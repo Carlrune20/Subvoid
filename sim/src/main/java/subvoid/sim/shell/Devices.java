@@ -1,0 +1,89 @@
+package subvoid.sim.shell;
+
+import java.util.Collection;
+import java.util.HashMap;
+import java.util.Map;
+import java.util.TreeMap;
+import java.util.TreeSet;
+import java.util.function.Consumer;
+import subvoid.api.Frame;
+
+/** Machines on the data network, as files. Reading one gives its last report, and writing to one tells it what to do. */
+final class Devices implements Volume {
+    /** Machines report every second. One that misses three reports is gone. */
+    private static final int SILENCE = 70;
+
+    private static final class Device {
+        final String address, kind;
+        String value;
+        int silent;
+
+        Device(String address, String kind) {
+            this.address = address;
+            this.kind = kind;
+        }
+    }
+
+    private final Consumer<Frame> network;
+    private final TreeMap<String, Device> devices = new TreeMap<>();
+    private final Map<String, String> names = new HashMap<>();
+    String self = "";
+
+    Devices(Consumer<Frame> network) { this.network = network; }
+
+    void heard(Frame frame) {
+        String[] report = frame.body().split(" ", 2);
+        if (report.length != 2) return;
+        String name = names.computeIfAbsent(frame.from(), from -> {
+            // Named machines go by their name. The others are numbered in the order they are heard.
+            if (!from.contains(",")) return from.replace('/', '_');
+            int number = 0;
+            while (names.containsValue(report[0] + number)) number++;
+            return report[0] + number;
+        });
+        Device device = devices.computeIfAbsent(name, n -> new Device(frame.from(), report[0]));
+        device.value = report[1];
+        device.silent = 0;
+    }
+
+    void tick() { devices.values().removeIf(d -> ++d.silent > SILENCE); }
+
+    void forget() {
+        devices.clear();
+        names.clear();
+    }
+
+    String describe(String name) { return devices.containsKey(name) ? devices.get(name).kind : "null"; }
+
+    @Override
+    public Kind kind(String path) { return path.isEmpty() ? Kind.FOLDER : path.equals("null") || devices.containsKey(path) ? Kind.FILE : null; }
+
+    @Override
+    public Collection<String> list(String folder) {
+        TreeSet<String> all = new TreeSet<>(devices.keySet());
+        all.add("null");
+        return all;
+    }
+
+    @Override
+    public String read(String path) throws ShellError { return path.equals("null") ? "" : device(path).value + "\n"; }
+
+    @Override
+    public void write(String path, String text) throws ShellError {
+        if (path.equals("null")) return;
+        Device device = device(path);
+        network.accept(new Frame(self, device.address, Frame.SET, text.strip()));
+    }
+
+    private Device device(String path) throws ShellError {
+        Device device = devices.get(path);
+        if (device == null) throw new ShellError("/dev/" + path + ": no such device");
+        return device;
+    }
+
+    @Override
+    public void makeFolder(String path) throws ShellError { throw new ShellError("/dev is read-only"); }
+
+    @Override
+    public void remove(String path) throws ShellError { throw new ShellError("/dev is read-only"); }
+}

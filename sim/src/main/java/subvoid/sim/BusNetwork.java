@@ -3,11 +3,14 @@ package subvoid.sim;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Collection;
+import java.util.Collections;
 import java.util.HashMap;
 import java.util.IdentityHashMap;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Optional;
+import java.util.Set;
 import java.util.UUID;
 import subvoid.api.BlockKey;
 import subvoid.api.Bus;
@@ -18,6 +21,7 @@ import subvoid.api.Port;
 import subvoid.api.PortKey;
 import subvoid.api.PowerResult;
 import subvoid.api.PowerSpec;
+import subvoid.api.Radio;
 import subvoid.api.RotationResult;
 import subvoid.api.RotationSpec;
 import subvoid.api.Side;
@@ -30,9 +34,13 @@ import subvoid.api.Wire;
  * a data network are lost.
  */
 public final class BusNetwork {
+    /** How long a wire can be overloaded before it burns through. */
+    public static final int BURN_TICKS = 100;
+
     private record Terminal(Machine machine, Port port) {}
 
-    private record Edge(int a, int b, long capacity, double ratio) {}
+    /** @param wire the wire it stands for, or null if it is a join or a radio link */
+    private record Edge(int a, int b, long capacity, double ratio, Wire wire, Join join) {}
 
     /** Ports that are connected to each other, and how. */
     private static final class Group {
@@ -41,6 +49,7 @@ public final class BusNetwork {
         final List<Edge> edges = new ArrayList<>();
         PowerSpec[] lastPower;
         PowerResult[] power;
+        boolean[] overloaded;
         RotationSpec[] lastRotation;
         RotationResult[] rotation;
         DataRouter data;
@@ -55,6 +64,8 @@ public final class BusNetwork {
     private List<Group> groups = List.of();
     private Map<PortKey, int[]> places = Map.of();
     private Map<Machine, BlockKey> positions = Map.of();
+    private final Map<UUID, Integer> heat = new HashMap<>();
+    private final List<Wire> burnt = new ArrayList<>();
     private boolean changed;
 
     public void add(BlockKey at, Machine machine) {
@@ -80,6 +91,13 @@ public final class BusNetwork {
 
     public Collection<Wire> wires() { return List.copyOf(wires.values()); }
 
+    /** Wires that have carried too much for too long since the last call. They keep working until something removes them. */
+    public List<Wire> takeBurnt() {
+        List<Wire> taken = List.copyOf(burnt);
+        burnt.clear();
+        return taken;
+    }
+
     public void tick() {
         if (changed) rebuild();
         List<Group> current = groups;
@@ -100,13 +118,28 @@ public final class BusNetwork {
         if (place != null && groups.get(place[0]).bus == Bus.DATA) groups.get(place[0]).data.send(place[1], frame);
     }
 
-    private static void tickPower(Group g) {
+    private void tickPower(Group g) {
         PowerSpec[] specs = g.terminals.stream().map(t -> t.machine.power(t.port.name())).toArray(PowerSpec[]::new);
         if (!Arrays.equals(specs, g.lastPower)) {
-            g.power = PowerSolver.solve(specs, g.edges.stream().map(e -> new PowerSolver.Link(e.a, e.b, e.capacity)).toList());
+            PowerSolver.Solution solution = PowerSolver.solve(specs, g.edges.stream().map(e -> new PowerSolver.Link(e.a, e.b, e.capacity)).toList());
+            g.power = solution.results();
+            g.overloaded = solution.overloaded();
             g.lastPower = specs;
         }
         for (int i = 0; i < specs.length; i++) g.terminals.get(i).machine.powered(g.terminals.get(i).port.name(), g.power[i]);
+        for (int i = 0; i < g.overloaded.length; i++) {
+            Edge edge = g.edges.get(i);
+            if (edge.join != null && g.overloaded[i]) g.terminals.get(edge.a).machine.overloaded(edge.join);
+            if (edge.wire != null) warm(edge.wire, g.overloaded[i]);
+        }
+    }
+
+    private void warm(Wire wire, boolean overloaded) {
+        int now = overloaded ? heat.merge(wire.id(), 1, Integer::sum)
+                : Optional.ofNullable(heat.computeIfPresent(wire.id(), (id, h) -> h > 1 ? h - 1 : null)).orElse(0);
+        if (now < BURN_TICKS) return;
+        heat.remove(wire.id());
+        burnt.add(wire);
     }
 
     private static void tickRotation(Group g) {
@@ -138,13 +171,14 @@ public final class BusNetwork {
         List<Edge> edges = new ArrayList<>();
         machines.forEach((at, machine) -> {
             for (Join join : machine.joins())
-                edges.add(new Edge(index.get(new PortKey(at, join.a())), index.get(new PortKey(at, join.b())), Long.MAX_VALUE / 4, join.ratio()));
+                edges.add(new Edge(index.get(new PortKey(at, join.a())), index.get(new PortKey(at, join.b())), join.capacity(), join.ratio(), null, join));
         });
         for (Wire wire : wires.values()) {
             Integer a = index.get(wire.a()), b = index.get(wire.b());
-            if (a != null && b != null && terminals.get(a).port.fits(terminals.get(b).port)) edges.add(new Edge(a, b, wire.capacity(), 1));
+            if (a != null && b != null && terminals.get(a).port.fits(terminals.get(b).port)) edges.add(new Edge(a, b, wire.capacity(), 1, wire, null));
         }
         addContacts(keys, terminals, edges);
+        addRadio(keys, terminals, edges);
 
         int[] parent = new int[keys.size()];
         Arrays.setAll(parent, i -> i);
@@ -164,7 +198,7 @@ public final class BusNetwork {
         }
         for (Edge edge : edges) {
             int[] a = placed.get(keys.get(edge.a)), b = placed.get(keys.get(edge.b));
-            built.get(a[0]).edges.add(new Edge(a[1], b[1], edge.capacity, edge.ratio));
+            built.get(a[0]).edges.add(new Edge(a[1], b[1], edge.capacity, edge.ratio, edge.wire, edge.join));
         }
         for (Group group : built) if (group.bus == Bus.DATA) group.data = new DataRouter(
                 group.terminals.stream().map(t -> t.machine.address()).toArray(String[]::new),
@@ -178,6 +212,26 @@ public final class BusNetwork {
         return i;
     }
 
+    /** Links every pair of radios that can hear each other. A machine's radio belongs to its first data port. */
+    private static void addRadio(List<PortKey> keys, List<Terminal> terminals, List<Edge> edges) {
+        List<Integer> radios = new ArrayList<>();
+        Set<Machine> seen = Collections.newSetFromMap(new IdentityHashMap<>());
+        for (int i = 0; i < keys.size(); i++) {
+            Terminal t = terminals.get(i);
+            if (t.port.bus() != Bus.DATA || t.machine.radio() == null || !seen.add(t.machine)) continue;
+            Radio mine = t.machine.radio();
+            BlockKey at = keys.get(i).block();
+            for (int j : radios) {
+                Radio other = terminals.get(j).machine.radio();
+                BlockKey d = keys.get(j).block().minus(at);
+                double range = Math.min(mine.range(), other.range());
+                if (mine.channel() == other.channel() && (double) d.x() * d.x() + (double) d.y() * d.y() + (double) d.z() * d.z() <= range * range)
+                    edges.add(new Edge(j, i, Radio.BANDWIDTH, 1, null, null));
+            }
+            radios.add(i);
+        }
+    }
+
     private record Face(BlockKey block, Side side) {}
 
     /** Joins shafts that touch: rotation ports on two faces that meet. A face holds one shaft, at its centre. */
@@ -188,7 +242,7 @@ public final class BusNetwork {
             if (port.bus() != Bus.ROTATION) continue;
             BlockKey block = keys.get(i).block();
             Integer other = shafts.get(new Face(block.next(port.side()), port.side().opposite()));
-            if (other != null) edges.add(new Edge(other, i, 0, 1));
+            if (other != null) edges.add(new Edge(other, i, 0, 1, null, null));
             shafts.put(new Face(block, port.side()), i);
         }
     }

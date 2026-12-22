@@ -28,5 +28,18 @@ public enum Side {
         return side;
     }
 
+    /** This side after its block tips the way a block state file's x does: the front goes down, in quarters. */
+    public Side tipped(int quarters) {
+        Side side = this;
+        for (int i = Math.floorMod(quarters, 4); i > 0; i--) side = switch (side) {
+            case NORTH -> DOWN;
+            case DOWN -> SOUTH;
+            case SOUTH -> UP;
+            case UP -> NORTH;
+            default -> side;
+        };
+        return side;
+    }
+
     public static Side of(int ordinal) { return ALL[ordinal]; }
 }

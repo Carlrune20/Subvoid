@@ -12,11 +12,13 @@ import subvoid.api.Bus;
 import subvoid.api.Cell;
 import subvoid.api.Flow;
 import subvoid.api.Frame;
+import subvoid.api.Join;
 import subvoid.api.Machine;
 import subvoid.api.Port;
 import subvoid.api.PortKey;
 import subvoid.api.PowerResult;
 import subvoid.api.PowerSpec;
+import subvoid.api.Radio;
 import subvoid.api.RotationResult;
 import subvoid.api.RotationSpec;
 import subvoid.api.Side;
@@ -33,10 +35,16 @@ class BusNetworkTest {
         PowerResult powered = PowerResult.NONE;
         RotationSpec rotation = RotationSpec.NONE;
         double rpm;
+        Radio radio;
+        List<Join> joins = List.of();
+        int overloads;
 
         Box(Port... ports) { this.ports = List.of(ports); }
 
         @Override public List<Port> ports() { return ports; }
+        @Override public Radio radio() { return radio; }
+        @Override public List<Join> joins() { return joins; }
+        @Override public void overloaded(Join join) { overloads++; }
         @Override public String address() { return address; }
         @Override public void receive(String port, Frame frame) { inbox.add(frame); }
         @Override public PowerSpec power(String port) { return power; }
@@ -133,6 +141,43 @@ class BusNetworkTest {
             network.tick();
             assertEquals(i, b.inbox.size());
         }
+    }
+
+    @Test
+    void overloadedWiresBurnUnlessABreakerIsWeaker() {
+        Box source = power(0, 1), load = power(5, 1);
+        source.power = PowerSpec.source(1000);
+        load.power = PowerSpec.load(800, 0);
+        Wire wire = wire(Bus.POWER, 0, 5, 500);
+        network.add(wire);
+        for (int i = 1; i < BusNetwork.BURN_TICKS; i++) network.tick();
+        assertEquals(List.of(), network.takeBurnt());
+        network.tick();
+        assertEquals(List.of(wire), network.takeBurnt());
+        assertEquals(List.of(), network.takeBurnt());
+
+        network.remove(wire.id());
+        Box breaker = new Box(new Port("p", Bus.POWER, Flow.BOTH, Side.UP, 3, 3, 1), new Port("q", Bus.POWER, Flow.BOTH, Side.DOWN, 3, 3, 1));
+        breaker.joins = List.of(Join.limited("p", "q", 400));
+        network.add(new BlockKey(2, 0, 0), breaker);
+        network.add(wire(Bus.POWER, 0, 2, 500));
+        network.add(new Wire(UUID.randomUUID(), Bus.POWER, new PortKey(new BlockKey(2, 0, 0), "q"), new PortKey(new BlockKey(5, 0, 0), "p"), 500, List.of(new Cell(0, 0, 0))));
+        for (int i = 0; i < 2 * BusNetwork.BURN_TICKS; i++) network.tick();
+        assertEquals(2 * BusNetwork.BURN_TICKS, breaker.overloads);
+        assertEquals(List.of(), network.takeBurnt());
+    }
+
+    @Test
+    void radiosNeedTheSameChannelAndRange() {
+        Box a = data(0, "a"), near = data(5, "near"), far = data(50, "far"), other = data(6, "other");
+        a.radio = near.radio = new Radio(1, 10);
+        far.radio = new Radio(1, 100);
+        other.radio = new Radio(2, 100);
+        a.outbox.add(new Frame("a", Frame.EVERYONE, "hi", ""));
+        network.tick();
+        network.tick();
+        assertEquals(1, near.inbox.size());
+        assertEquals(0, far.inbox.size() + other.inbox.size());
     }
 
     private Box power(int x, int grade) {

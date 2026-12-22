@@ -31,10 +31,13 @@ public record Port(String name, Bus bus, Flow flow, Side side, int u, int v, int
             case WEST -> 3;
             default -> throw new IllegalArgumentException("Blocks only turn to horizontal sides");
         };
-        Cell at = local().turned(quarters);
-        Side to = side.turned(quarters);
-        return new Port(name, bus, flow, to, to.dx == 0 ? at.x() : at.z(), to.dy == 0 ? at.y() : at.z(), grade);
+        return at(local().turned(quarters), side.turned(quarters));
     }
+
+    /** This port after its block tips. See {@link Side#tipped}. */
+    public Port tipped(int quarters) { return at(local().tipped(quarters), side.tipped(quarters)); }
+
+    private Port at(Cell at, Side to) { return new Port(name, bus, flow, to, to.dx == 0 ? at.x() : at.z(), to.dy == 0 ? at.y() : at.z(), grade); }
 
     private Cell local() {
         int out = side.dx + side.dy + side.dz > 0 ? Cell.PER_BLOCK : -1;

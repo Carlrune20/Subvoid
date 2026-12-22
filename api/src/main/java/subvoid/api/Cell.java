@@ -17,6 +17,13 @@ public record Cell(int x, int y, int z) {
         return at;
     }
 
+    /** Tips along with the block at 0, 0, 0. See {@link Side#tipped}. */
+    public Cell tipped(int quarters) {
+        Cell at = this;
+        for (int i = Math.floorMod(quarters, 4); i > 0; i--) at = new Cell(at.x, at.z, PER_BLOCK - 1 - at.y);
+        return at;
+    }
+
     /** The same cell, a number of whole blocks away. */
     public Cell plus(BlockKey blocks) { return new Cell(x + blocks.x() * PER_BLOCK, y + blocks.y() * PER_BLOCK, z + blocks.z() * PER_BLOCK); }
 

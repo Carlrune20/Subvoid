@@ -1,5 +1,6 @@
 package subvoid.sim;
 
+import static org.junit.jupiter.api.Assertions.assertArrayEquals;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
@@ -73,7 +74,7 @@ class PowerSolverTest {
             List<Link> links = new ArrayList<>();
             for (int i = 1; i < n; i++) links.add(new Link(random.nextInt(i), i, random.nextInt(800)));
             long in = 0, out = 0;
-            PowerResult[] results = PowerSolver.solve(specs, links);
+            PowerResult[] results = PowerSolver.solve(specs, links).results();
             for (int i = 0; i < n; i++) {
                 PowerResult r = results[i];
                 in += r.supplied();
@@ -86,5 +87,19 @@ class PowerSolverTest {
         }
     }
 
-    private static PowerResult[] solve(List<Link> links, PowerSpec... specs) { return PowerSolver.solve(specs, links); }
+    @Test
+    void onlyTheLinkInTheWayIsOverloaded() {
+        PowerSpec[] specs = {PowerSpec.source(1000), PowerSpec.NONE, PowerSpec.load(800, 0), PowerSpec.load(100, 0)};
+        List<Link> links = List.of(new Link(0, 1, 5000), new Link(1, 2, 300), new Link(1, 3, 100));
+        // The last link is full too, but its load has all it wants.
+        assertArrayEquals(new boolean[] {false, true, false}, PowerSolver.solve(specs, links).overloaded());
+        // Two equal links in a row are both to blame.
+        PowerSpec[] row = {specs[0], PowerSpec.NONE, specs[2]};
+        assertArrayEquals(new boolean[] {true, true}, PowerSolver.solve(row, List.of(new Link(1, 0, 300), new Link(1, 2, 300))).overloaded());
+        // With too little power to go round, the wires are not the problem.
+        specs[0] = PowerSpec.source(400);
+        assertArrayEquals(new boolean[3], PowerSolver.solve(specs, links).overloaded());
+    }
+
+    private static PowerResult[] solve(List<Link> links, PowerSpec... specs) { return PowerSolver.solve(specs, links).results(); }
 }

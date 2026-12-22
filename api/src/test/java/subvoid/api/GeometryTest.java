@@ -32,6 +32,16 @@ class GeometryTest {
     }
 
     @Test
+    void portsTipOntoFloorsAndCeilings() {
+        // Under a panel on the south wall, next to the wall.
+        Port wall = port(Side.DOWN, 3, 7);
+        // On the ceiling the panel looks down, and the wall is now above it.
+        assertEquals(port(Side.SOUTH, 3, 7), wall.tipped(1));
+        assertEquals(port(Side.NORTH, 3, 0), wall.tipped(3));
+        assertEquals(wall, wall.tipped(3).tipped(1));
+    }
+
+    @Test
     void wireBoxesCoverEachCellOnce() {
         Wire wire = wire(new Cell(0, 0, 0), new Cell(5, 0, 0), new Cell(5, -3, 0), new Cell(5, -3, 9));
         int volume = wire.boxes().stream().mapToInt(b -> (b.x1() - b.x0()) * (b.y1() - b.y0()) * (b.z1() - b.z0())).sum();

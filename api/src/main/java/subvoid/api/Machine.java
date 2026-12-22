@@ -16,6 +16,9 @@ public interface Machine {
     /** This machine's name on a data network. */
     default String address() { return ""; }
 
+    /** Links this machine's first data port by radio, or null. Must stay the same until the machine is added again. */
+    default Radio radio() { return null; }
+
     /** Data has arrived. */
     default void receive(String port, Frame frame) {}
 
@@ -25,6 +28,9 @@ public interface Machine {
     default PowerSpec power(String port) { return PowerSpec.NONE; }
 
     default void powered(String port, PowerResult result) {}
+
+    /** A join carried all it can this tick, and something beyond it still wants more. */
+    default void overloaded(Join join) {}
 
     default RotationSpec rotation(String port) { return RotationSpec.NONE; }
 

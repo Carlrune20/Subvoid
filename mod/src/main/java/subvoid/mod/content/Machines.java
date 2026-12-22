@@ -183,7 +183,7 @@ final class Machines {
 
         static Gears gearbox(BlockPos pos, BlockState state) { return new Gears(pos, state, "back", "front", 2); }
 
-        @Override public List<Join> joins() { return List.of(new Join(from, to, ratio)); }
+        @Override public List<Join> joins() { return List.of(Join.gear(from, to, ratio)); }
         @Override public void rotated(String port, RotationResult result) { if (port.equals(to)) turning = result; }
         @Override public String reading() { return turn(turning); }
     }
