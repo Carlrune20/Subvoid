@@ -52,6 +52,12 @@ final class Commands {
 
         boolean take(String word) { return word.equals(words.peek()) && words.pop() != null; }
 
+        String rest() {
+            String rest = String.join(" ", words);
+            words.clear();
+            return rest;
+        }
+
         int whole() {
             String word = word();
             try {
@@ -131,6 +137,16 @@ final class Commands {
             if (w.take("via")) while (w.more()) stops.add(w.cell());
             editor.connect(a, b, type, stops);
             return "Connected";
+        });
+        add("setting", "x y z name [value]", "Name a machine, choose its radio channel, and so on. Without a value it goes back to the usual", w -> {
+            BlockKey at = w.position();
+            editor.configure(at, w.word(), w.rest());
+            return "Set";
+        });
+        add("load", "x y z /name file.txt", "Put a text file on a terminal or microcontroller. /boot runs when it starts, and /disk/ is its disk", w -> {
+            BlockKey at = w.position();
+            editor.configure(at, w.word(), Files.readString(Path.of(w.word())).replace("\r", ""));
+            return "Loaded";
         });
         add("cut", "x y z [port]", "Remove the wires on a block or on one port", w -> "Wires removed: " + editor.cut(w.position(), w.more() ? w.word() : null));
         add("mark", "loot|spawn|node name x y z", "Add or move a marker", w -> {
@@ -216,6 +232,7 @@ final class Commands {
                 if (other != null) out.append(", wired to ").append(other.port()).append(" at ").append(other.block().x()).append(' ').append(other.block().y()).append(' ').append(other.block().z());
             }
         }
+        editor.site().settings(at).forEach((name, value) -> out.append("\n  ").append(name).append(" = ").append(value.strip().replace("\n", "\n    ")));
         return out.toString();
     }
 

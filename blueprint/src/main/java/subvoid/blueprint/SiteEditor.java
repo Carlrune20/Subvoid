@@ -3,11 +3,13 @@ package subvoid.blueprint;
 import java.util.ArrayDeque;
 import java.util.ArrayList;
 import java.util.Arrays;
+import java.util.Collections;
 import java.util.Deque;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
+import java.util.TreeMap;
 import subvoid.api.Bus;
 import subvoid.api.BlockKey;
 import subvoid.api.Cell;
@@ -26,7 +28,7 @@ public final class SiteEditor {
     private static final int HISTORY = 200;
 
     /** Everything about a site apart from its blocks. */
-    private record Rest(BlockKey size, List<SiteWire> wires, Map<String, Marker> markers) {}
+    private record Rest(BlockKey size, List<SiteWire> wires, Map<String, Marker> markers, Map<BlockKey, Map<String, String>> settings) {}
 
     /** The blocks that differ, or all of them if {@code at} is null. */
     private record Edit(String label, Rest before, Rest after, int[] at, short[] from, short[] to) {}
@@ -90,11 +92,14 @@ public final class SiteEditor {
         BlockKey corner = Area.between(new BlockKey(0, 0, 0), new BlockKey(size.x() - 1, 0, size.z() - 1).turned(quarters)).min();
         BlockKey shift = to.minus(corner);
         Map<BlockKey, BlockRef> copies = new HashMap<>();
+        Map<BlockKey, Map<String, String>> settings = new HashMap<>();
         from.each(at -> {
             BlockRef block = site.get(at);
             if (block == null) return;
             BlockRef turned = block.turned(quarters, mirror);
-            copies.put(moved(at.minus(from.min()), size, quarters, mirror).plus(shift), catalog.state(turned) == null ? block : turned);
+            BlockKey target = moved(at.minus(from.min()), size, quarters, mirror).plus(shift);
+            copies.put(target, catalog.state(turned) == null ? block : turned);
+            settings.put(target, site.settings(at));
         });
         List<SiteWire> wires = new ArrayList<>();
         for (SiteWire wire : site.wires) {
@@ -106,6 +111,10 @@ public final class SiteEditor {
         edit("Copy", () -> {
             for (BlockKey at : copies.keySet()) inside(at);
             copies.forEach(site::put);
+            Map<BlockKey, Map<String, String>> chosen = new HashMap<>(site.settings);
+            chosen.putAll(settings);
+            chosen.values().removeIf(Map::isEmpty);
+            site.settings = Map.copyOf(chosen);
             List<SiteWire> all = new ArrayList<>(site.wires);
             for (SiteWire wire : wires) {
                 all.removeIf(old -> old.joins(wire.a(), wire.b()));
@@ -168,6 +177,25 @@ public final class SiteEditor {
         return cut;
     }
 
+    // Settings
+
+    /** @param value what to choose, or an empty text for the usual */
+    public void configure(BlockKey at, String name, String value) {
+        Catalog.BlockType type = type(at);
+        if (type == null || type.settings().isEmpty()) throw new IllegalArgumentException("Nothing at " + text(at) + " has settings");
+        if (!type.takes(name)) throw new IllegalArgumentException(name(site.get(at)) + " has no setting called " + name + ". It has "
+                + String.join(", ", type.settings().stream().map(s -> s.equals("/") ? "files such as /boot" : s).toList()));
+        edit("Set " + name, () -> {
+            Map<String, String> chosen = new TreeMap<>(site.settings(at));
+            if (value.isEmpty()) chosen.remove(name);
+            else chosen.put(name, value);
+            Map<BlockKey, Map<String, String>> all = new HashMap<>(site.settings);
+            if (chosen.isEmpty()) all.remove(at);
+            else all.put(at, Collections.unmodifiableMap(chosen));
+            site.settings = Map.copyOf(all);
+        });
+    }
+
     // Markers
 
     public void mark(Marker marker) {
@@ -221,7 +249,10 @@ public final class SiteEditor {
         short[] cells = site.cells.clone();
         try {
             change.run();
-            if (!Arrays.equals(cells, site.cells)) repairWires();
+            if (!Arrays.equals(cells, site.cells)) {
+                dropSettings();
+                repairWires();
+            }
         } catch (RuntimeException e) {
             restore(before);
             site.cells = cells;
@@ -245,13 +276,26 @@ public final class SiteEditor {
         revision++;
     }
 
-    private Rest rest() { return new Rest(site.size, site.wires, site.markers); }
+    private Rest rest() { return new Rest(site.size, site.wires, site.markers, site.settings); }
 
     private void restore(Rest rest) {
         site.size = rest.size;
         site.wires = rest.wires;
         site.markers = rest.markers;
+        site.settings = rest.settings;
     }
+
+    /** Settings go when their machine does. */
+    private void dropSettings() {
+        Map<BlockKey, Map<String, String>> kept = new HashMap<>(site.settings);
+        kept.entrySet().removeIf(e -> {
+            Catalog.BlockType type = type(e.getKey());
+            return type == null || e.getValue().keySet().stream().anyMatch(name -> !type.takes(name));
+        });
+        if (kept.size() != site.settings.size()) site.settings = Map.copyOf(kept);
+    }
+
+    private Catalog.BlockType type(BlockKey at) { return site.get(at) == null || site.get(at).air() ? null : catalog.type(site.get(at).id()); }
 
     private void repairWires() {
         List<SiteWire> wires = new ArrayList<>(site.wires);

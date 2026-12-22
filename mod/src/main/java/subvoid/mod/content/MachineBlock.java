@@ -1,28 +1,39 @@
 package subvoid.mod.content;
 
+import java.util.Comparator;
 import java.util.List;
+import java.util.Map;
+import java.util.concurrent.ConcurrentHashMap;
+import java.util.function.Consumer;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
+import net.minecraft.world.ItemInteractionResult;
 import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.context.BlockPlaceContext;
 import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.EntityBlock;
 import net.minecraft.world.level.block.Mirror;
+import net.minecraft.world.level.block.RenderShape;
 import net.minecraft.world.level.block.RotatedPillarBlock;
 import net.minecraft.world.level.block.Rotation;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.StateDefinition;
+import net.minecraft.world.level.block.state.properties.AttachFace;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import net.minecraft.world.level.block.state.properties.BooleanProperty;
 import net.minecraft.world.level.block.state.properties.DirectionProperty;
 import net.minecraft.world.level.block.state.properties.EnumProperty;
+import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.shapes.CollisionContext;
+import net.minecraft.world.phys.shapes.Shapes;
 import net.minecraft.world.phys.shapes.VoxelShape;
 import subvoid.api.Bus;
 import subvoid.api.Flow;
@@ -38,12 +49,17 @@ public abstract class MachineBlock extends Block implements EntityBlock {
         MachineBlockEntity create(BlockPos pos, BlockState state);
     }
 
+    public static final BooleanProperty ACTIVE = BooleanProperty.create("active");
+
     private final Factory factory;
 
     protected MachineBlock(Properties properties, Factory factory) {
         super(properties);
         this.factory = factory;
     }
+
+    /** Opens a machine's screen on a client. Set by client code only. */
+    public static Consumer<MachineBlockEntity> OPENER = machine -> {};
 
     public abstract List<Port> ports(BlockState state);
 
@@ -53,26 +69,42 @@ public abstract class MachineBlock extends Block implements EntityBlock {
     @Override
     protected InteractionResult useWithoutItem(BlockState state, Level level, BlockPos pos, Player player, BlockHitResult hit) {
         if (!(level.getBlockEntity(pos) instanceof MachineBlockEntity machine) || !machine.usable()) return InteractionResult.PASS;
-        if (!level.isClientSide) machine.use();
+        if (level.isClientSide) OPENER.accept(machine);
+        else machine.use(player);
         return InteractionResult.sidedSuccess(level.isClientSide);
     }
 
     @Override
+    protected ItemInteractionResult useItemOn(ItemStack stack, BlockState state, Level level, BlockPos pos, Player player, InteractionHand hand, BlockHitResult hit) {
+        if (!(level.getBlockEntity(pos) instanceof MachineBlockEntity machine) || !machine.accepts(stack)) return ItemInteractionResult.PASS_TO_DEFAULT_BLOCK_INTERACTION;
+        if (!level.isClientSide) machine.insert(player, stack);
+        return ItemInteractionResult.sidedSuccess(level.isClientSide);
+    }
+
+    @Override
     protected void onRemove(BlockState state, Level level, BlockPos pos, BlockState next, boolean moved) {
-        if (!state.is(next.getBlock()) && level instanceof ServerLevel server) Wiring.cutAt(server, pos, null);
+        if (!state.is(next.getBlock()) && level instanceof ServerLevel server) {
+            Wiring.cutAt(server, pos, null);
+            if (level.getBlockEntity(pos) instanceof MachineBlockEntity machine) machine.broken();
+        }
         super.onRemove(state, level, pos, next, moved);
     }
 
     /** A machine that faces one of four ways and can be on or off. */
-    public static final class Facing extends MachineBlock {
+    public static class Facing extends MachineBlock {
         public static final DirectionProperty FACING = BlockStateProperties.HORIZONTAL_FACING;
-        public static final BooleanProperty ACTIVE = BooleanProperty.create("active");
 
         private final List<Port> ports;
+        private final VoxelShape[] shapes;
 
-        /** @param ports where the ports are when the block faces north */
-        public Facing(Properties properties, Factory factory, Port... ports) {
+        /**
+         * @param shape its size when it faces north, in pixels
+         * @param ports where the ports are when it faces north
+         */
+        @SuppressWarnings("this-escape")
+        public Facing(Properties properties, Factory factory, AABB shape, Port... ports) {
             super(properties, factory);
+            shapes = Direction.Plane.HORIZONTAL.stream().sorted(Comparator.comparingInt(Direction::get2DDataValue)).map(d -> turned(shape, d, 0)).toArray(VoxelShape[]::new);
             this.ports = List.of(ports);
             registerDefaultState(stateDefinition.any().setValue(FACING, Direction.NORTH).setValue(ACTIVE, false));
         }
@@ -82,6 +114,9 @@ public abstract class MachineBlock extends Block implements EntityBlock {
             Side facing = Convert.side(state.getValue(FACING));
             return ports.stream().map(port -> port.turned(facing)).toList();
         }
+
+        @Override
+        protected VoxelShape getShape(BlockState state, BlockGetter level, BlockPos pos, CollisionContext context) { return shapes[state.getValue(FACING).get2DDataValue()]; }
 
         @Override
         protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> builder) { builder.add(FACING, ACTIVE); }
@@ -98,12 +133,80 @@ public abstract class MachineBlock extends Block implements EntityBlock {
         protected BlockState mirror(BlockState state, Mirror mirror) { return state.setValue(FACING, mirror.mirror(state.getValue(FACING))); }
     }
 
+    /** A small machine on a floor, wall or ceiling. On a wall it stands like a {@link Facing} machine. */
+    public static final class Mounted extends MachineBlock {
+        public static final EnumProperty<AttachFace> FACE = BlockStateProperties.ATTACH_FACE;
+
+        private final List<Port> ports;
+        private final AABB shape;
+        private final Map<BlockState, VoxelShape> shapes = new ConcurrentHashMap<>();
+
+        /**
+         * @param shape its size on a wall when it faces north, in pixels
+         * @param ports where the ports are then
+         */
+        public Mounted(Properties properties, Factory factory, AABB shape, Port... ports) {
+            super(properties, factory);
+            this.ports = List.of(ports);
+            this.shape = shape;
+            registerDefaultState(stateDefinition.any().setValue(Facing.FACING, Direction.NORTH).setValue(FACE, AttachFace.WALL).setValue(ACTIVE, false));
+        }
+
+        /** Quarters it tips from the wall. The block state files must say the same. */
+        private static int tip(BlockState state) {
+            return switch (state.getValue(FACE)) {
+                case WALL -> 0;
+                case CEILING -> 1;
+                case FLOOR -> 3;
+            };
+        }
+
+        @Override
+        public List<Port> ports(BlockState state) {
+            Side facing = Convert.side(state.getValue(Facing.FACING));
+            return ports.stream().map(port -> port.tipped(tip(state)).turned(facing)).toList();
+        }
+
+        @Override
+        protected VoxelShape getShape(BlockState state, BlockGetter level, BlockPos pos, CollisionContext context) {
+            return shapes.computeIfAbsent(state, s -> turned(shape, s.getValue(Facing.FACING), tip(s)));
+        }
+
+        @Override
+        protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> builder) { builder.add(Facing.FACING, FACE, ACTIVE); }
+
+        @Override
+        public BlockState getStateForPlacement(BlockPlaceContext context) {
+            Direction side = context.getClickedFace();
+            BlockState state = defaultBlockState();
+            if (side.getAxis().isHorizontal()) return state.setValue(Facing.FACING, side);
+            return state.setValue(FACE, side == Direction.UP ? AttachFace.FLOOR : AttachFace.CEILING).setValue(Facing.FACING, context.getHorizontalDirection().getOpposite());
+        }
+
+        @Override
+        protected BlockState rotate(BlockState state, Rotation rotation) { return state.setValue(Facing.FACING, rotation.rotate(state.getValue(Facing.FACING))); }
+
+        @Override
+        protected BlockState mirror(BlockState state, Mirror mirror) { return state.setValue(Facing.FACING, mirror.mirror(state.getValue(Facing.FACING))); }
+    }
+
+    /** Tips a box from facing north, and then turns it. */
+    private static VoxelShape turned(AABB box, Direction facing, int tip) {
+        AABB b = box;
+        for (int i = 0; i < tip; i++) b = new AABB(b.minX, b.minZ, 16 - b.maxY, b.maxX, b.maxZ, 16 - b.minY);
+        for (Direction d = Direction.NORTH; d != facing; d = d.getClockWise()) b = new AABB(16 - b.maxZ, b.minY, b.minX, 16 - b.minZ, b.maxY, b.maxX);
+        return box(b.minX, b.minY, b.minZ, b.maxX, b.maxY, b.maxZ);
+    }
+
     /** A shaft along one axis, with a rotation port at each end. */
     public static final class Shaft extends MachineBlock {
         public static final EnumProperty<Direction.Axis> AXIS = BlockStateProperties.AXIS;
 
-        public Shaft(Properties properties, Factory factory) {
+        private final boolean covered;
+
+        public Shaft(Properties properties, Factory factory, boolean covered) {
             super(properties, factory);
+            this.covered = covered;
             registerDefaultState(stateDefinition.any().setValue(AXIS, Direction.Axis.Y));
         }
 
@@ -115,12 +218,17 @@ public abstract class MachineBlock extends Block implements EntityBlock {
 
         @Override
         protected VoxelShape getShape(BlockState state, BlockGetter level, BlockPos pos, CollisionContext context) {
+            if (covered) return Shapes.block();
             return switch (state.getValue(AXIS)) {
                 case X -> box(0, 6, 6, 16, 10, 10);
                 case Y -> box(6, 0, 6, 10, 16, 10);
                 case Z -> box(6, 6, 0, 10, 10, 16);
             };
         }
+
+        /** A bare shaft is drawn turning, by the client's block entity renderer. */
+        @Override
+        protected RenderShape getRenderShape(BlockState state) { return covered ? RenderShape.MODEL : RenderShape.ENTITYBLOCK_ANIMATED; }
 
         @Override
         protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> builder) { builder.add(AXIS); }

@@ -18,10 +18,13 @@ import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
 import java.util.Optional;
+import java.util.Set;
+import java.util.TreeSet;
 import org.joml.Vector3f;
 import org.joml.Vector4f;
 import org.lwjgl.glfw.GLFWErrorCallback;
@@ -108,6 +111,12 @@ final class Window {
     private boolean statusBad;
     private String log = "Type help for a list of commands.";
     private final ImString typed = new ImString(400), search = new ImString(60), markerName = new ImString("marker", 40);
+    private static final int MAX_FIELD = 10_000;
+    /** Text fields for the settings of the machine that is selected, until they are applied. */
+    private final Map<String, ImString> fields = new HashMap<>();
+    private BlockKey fieldsOf;
+    private int fieldsRevision;
+    private final ImString newFile = new ImString("/boot", 60);
     private final ImInt markerKind = new ImInt();
     private final int[] newSize = {DEFAULT_SIZE.x(), DEFAULT_SIZE.y(), DEFAULT_SIZE.z()};
     /** Waits until the person has decided what to do with unsaved changes. */
@@ -615,6 +624,39 @@ final class Window {
         ImGui.end();
     }
 
+    /** Names, channels and files of one machine. A change takes effect when the person leaves the field. */
+    private void machineSettings(BlockKey at, Catalog.BlockType type) {
+        if (type == null || type.settings().isEmpty()) return;
+        if (!at.equals(fieldsOf) || fieldsRevision != editor.revision()) {
+            fields.clear();
+            fieldsOf = at;
+            fieldsRevision = editor.revision();
+        }
+        ImGui.separator();
+        Set<String> names = new TreeSet<>(type.settings());
+        names.addAll(editor.site().settings(at).keySet());
+        names.remove("/");
+        for (String name : names) {
+            ImString field = fields.computeIfAbsent(name, n -> new ImString(editor.site().settings(at).getOrDefault(n, ""), MAX_FIELD));
+            if (name.startsWith("/")) {
+                ImGui.text(name);
+                ImGui.inputTextMultiline("##" + name, field, -1, 110 * scale());
+            } else {
+                ImGui.setNextItemWidth(130 * scale());
+                ImGui.inputText(name, field);
+            }
+            if (ImGui.isItemDeactivatedAfterEdit()) {
+                attempt(() -> editor.configure(at, name, field.get()));
+                return;
+            }
+        }
+        if (!type.takes("/file")) return;
+        ImGui.setNextItemWidth(130 * scale());
+        ImGui.inputText("##file", newFile);
+        ImGui.sameLine();
+        if (ImGui.button("Add file")) attempt(() -> editor.configure(at, newFile.get(), "# " + newFile.get().substring(1) + "\n"));
+    }
+
     private void areaDetails(Area area) {
         BlockKey size = area.size();
         BlockRef block = editor.site().get(area.min());
@@ -631,6 +673,7 @@ final class Window {
                 ImGui.sameLine();
                 if (ImGui.smallButton("Cut##" + port.name())) attempt(() -> editor.cut(first, port.name()));
             }
+            if (block != null && !block.air()) machineSettings(first, catalog.type(block.id()));
             ImGui.separator();
         } else {
             ImGui.text("Area " + size.x() + " x " + size.y() + " x " + size.z() + " from " + text(area.min()));

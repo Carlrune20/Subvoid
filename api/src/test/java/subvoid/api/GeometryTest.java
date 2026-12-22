@@ -48,6 +48,7 @@ class GeometryTest {
         assertEquals(18, wire.cells().size());
         assertEquals(18, new HashSet<>(wire.cells()).size());
         assertEquals(18, volume);
+        assertEquals(wire.corners(), Wire.corners(wire.cells()));
     }
 
     @Test

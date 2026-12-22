@@ -11,6 +11,8 @@ class Files implements Volume {
     final int capacity;
     /** Text by path. Folders map to null. */
     private final TreeMap<String, String> entries = new TreeMap<>();
+    /** Goes up with every change. */
+    int changes;
 
     /** @param capacity most letters it holds, counting some for each name */
     Files(int capacity) { this.capacity = capacity; }
@@ -62,11 +64,13 @@ class Files implements Volume {
         if (path.length() > MAX_PATH) throw new ShellError("name too long");
         if (growth > 0 && used() + growth > capacity) throw new ShellError("no space left");
         entries.put(path, text);
+        changes++;
     }
 
     @Override
     public void remove(String path) throws ShellError {
         if (path.isEmpty() || kind(path) == null) throw new ShellError(path + ": no such file");
         entries.keySet().removeIf(p -> p.equals(path) || p.startsWith(path + "/"));
+        changes++;
     }
 }

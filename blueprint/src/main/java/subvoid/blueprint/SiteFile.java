@@ -9,6 +9,7 @@ import java.nio.file.Path;
 import java.nio.file.StandardCopyOption;
 import java.util.ArrayList;
 import java.util.Arrays;
+import java.util.Collections;
 import java.util.HashMap;
 import java.util.LinkedHashMap;
 import java.util.LinkedHashSet;
@@ -16,6 +17,7 @@ import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 import java.util.Set;
+import java.util.TreeMap;
 import subvoid.api.BlockKey;
 import subvoid.api.Cell;
 import subvoid.api.PortKey;
@@ -34,7 +36,7 @@ public final class SiteFile {
 
     private record JsonMarker(String kind, int[] at) {}
 
-    private record Json(int format, int[] size, Map<String, String> palette, List<List<String>> layers, List<JsonWire> wires, Map<String, JsonMarker> markers) {}
+    private record Json(int format, int[] size, Map<String, String> palette, List<List<String>> layers, List<JsonWire> wires, Map<String, JsonMarker> markers, Map<String, Map<String, String>> settings) {}
 
     private SiteFile() {}
 
@@ -84,6 +86,10 @@ public final class SiteFile {
             Map<String, Marker> markers = new HashMap<>();
             json.markers.forEach((name, m) -> markers.put(name, new Marker(Marker.Kind.valueOf(m.kind.toUpperCase(Locale.ROOT)), name, block(m.at))));
             site.putMarkers(markers);
+            Map<BlockKey, Map<String, String>> settings = new HashMap<>();
+            // Older files have none.
+            if (json.settings != null) json.settings.forEach((at, chosen) -> settings.put(at(at), Collections.unmodifiableMap(new TreeMap<>(chosen))));
+            site.settings = Map.copyOf(settings);
             return site;
         } catch (JsonParseException | IllegalArgumentException | NullPointerException | ArrayIndexOutOfBoundsException e) {
             throw new IOException("The site file is damaged: " + e.getMessage(), e);
@@ -119,7 +125,13 @@ public final class SiteFile {
         out.append(String.join(",", lines)).append(lines.isEmpty() ? "" : "\n  ").append("],\n  \"markers\": {");
         lines.clear();
         site.markers().forEach((name, m) -> lines.add("\n    " + GSON.toJson(name) + ": " + GSON.toJson(new JsonMarker(m.kind().name().toLowerCase(Locale.ROOT), ints(m.at())))));
-        return out.append(String.join(",", lines)).append(lines.isEmpty() ? "" : "\n  ").append("}\n}\n").toString();
+        return out.append(String.join(",", lines)).append(lines.isEmpty() ? "" : "\n  ").append("},\n  \"settings\": {").append(settings(site)).append("}\n}\n").toString();
+    }
+
+    private static String settings(Site site) {
+        List<String> lines = new ArrayList<>();
+        Area.of(site.size()).each(at -> { if (!site.settings(at).isEmpty()) lines.add("\n    " + GSON.toJson(SiteEditor.text(at)) + ": " + GSON.toJson(site.settings(at))); });
+        return String.join(",", lines) + (lines.isEmpty() ? "" : "\n  ");
     }
 
     /** Gives every block a letter, or two each if there are too many. Blocks keep the letters they have. */
@@ -146,6 +158,11 @@ public final class SiteFile {
     private static PortKey port(String text) {
         String[] parts = text.split(" ", 4);
         return new PortKey(new BlockKey(Integer.parseInt(parts[0]), Integer.parseInt(parts[1]), Integer.parseInt(parts[2])), parts[3]);
+    }
+
+    private static BlockKey at(String text) {
+        String[] parts = text.split(" ", 3);
+        return new BlockKey(Integer.parseInt(parts[0]), Integer.parseInt(parts[1]), Integer.parseInt(parts[2]));
     }
 
     private static BlockKey block(int[] at) { return new BlockKey(at[0], at[1], at[2]); }

@@ -16,7 +16,7 @@ import subvoid.api.Port;
 
 /** Every block the mod has, read from the file that the mod exports. */
 public final class Catalog {
-    public static final int FORMAT = 2;
+    public static final int FORMAT = 3;
 
     /** Part of a block's shape, from 0 to 1 along each edge. */
     public record Box(double x0, double y0, double z0, double x1, double y1, double z1) {
@@ -32,8 +32,14 @@ public final class Catalog {
         public Port port(String name) { return ports.stream().filter(p -> p.name().equals(name)).findFirst().orElse(null); }
     }
 
-    /** @param choices every value each property can have */
-    public record BlockType(String id, MaterialProfile material, State usual, Map<BlockRef, State> states, Map<String, List<String>> choices) {
+    /**
+     * @param choices every value each property can have
+     * @param settings what can be chosen for one machine, where {@code /} stands for the name of any file
+     */
+    public record BlockType(String id, MaterialProfile material, State usual, Map<BlockRef, State> states, Map<String, List<String>> choices, List<String> settings) {
+        /** Whether it has a setting with this name. */
+        public boolean takes(String setting) { return settings.contains(setting) || setting.length() > 1 && setting.startsWith("/") && settings.contains("/"); }
+
         /** Whether a person can get through it in at least one state, like a door. */
         boolean passable() { return states.values().stream().anyMatch(state -> !state.solid(0.5, 0.5, 0.5)); }
     }
@@ -50,7 +56,7 @@ public final class Catalog {
     private record JsonState(Map<String, String> properties, @SerializedName("default") boolean usual, int light, double[][] shape,
             List<Port> ports, List<Join> joins) {}
 
-    private record JsonBlock(String id, MaterialProfile material, List<JsonState> states) {}
+    private record JsonBlock(String id, MaterialProfile material, List<String> settings, List<JsonState> states) {}
 
     private record Json(int format, int dataVersion, List<WireType> wires, List<JsonBlock> blocks) {}
 
@@ -74,7 +80,7 @@ public final class Catalog {
                     if (!values.contains(value)) values.add(value);
                 });
             }
-            blocks.put(block.id, new BlockType(block.id, block.material, usual, states, choices));
+            blocks.put(block.id, new BlockType(block.id, block.material, usual, states, choices, block.settings == null ? List.of() : List.copyOf(block.settings)));
         }
     }
 

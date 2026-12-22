@@ -23,6 +23,8 @@ import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.fml.event.lifecycle.FMLClientSetupEvent;
 import net.neoforged.neoforge.attachment.IAttachmentHolder;
 import net.neoforged.neoforge.client.event.AddSectionGeometryEvent;
+import net.neoforged.neoforge.client.event.EntityRenderersEvent;
+import net.neoforged.neoforge.client.event.ModelEvent;
 import net.neoforged.neoforge.client.event.RenderHighlightEvent;
 import subvoid.api.Bus;
 import subvoid.api.Cell;
@@ -31,11 +33,13 @@ import subvoid.api.Port;
 import subvoid.api.Wire;
 import subvoid.mod.Convert;
 import subvoid.mod.Subvoid;
+import subvoid.mod.content.Content;
 import subvoid.mod.content.MachineBlock;
+import subvoid.mod.content.Terminal;
 import subvoid.mod.content.WireSpoolItem;
 import subvoid.mod.wiring.WireStorage;
 
-/** Draws wires as part of the chunk, and shows ports while the player holds a wire spool. */
+/** Draws wires as part of the chunk, shows ports while the player holds a wire spool, and sets up everything else that is drawn. */
 public final class SubvoidClient {
     private static final int SECTION = 16 * Cell.PER_BLOCK;
 
@@ -56,7 +60,22 @@ public final class SubvoidClient {
         private record Piece(Bus bus, CellBox box) {}
 
         @SubscribeEvent
-        static void onSetup(FMLClientSetupEvent event) { WireStorage.clientListener = SubvoidClient::redraw; }
+        static void onSetup(FMLClientSetupEvent event) {
+            WireStorage.clientListener = SubvoidClient::redraw;
+            MachineBlock.OPENER = machine -> {
+                Minecraft minecraft = Minecraft.getInstance();
+                if (machine instanceof Terminal terminal && minecraft.player != null && !minecraft.player.isSecondaryUseActive()) minecraft.setScreen(new TerminalScreen(terminal));
+            };
+        }
+
+        @SubscribeEvent
+        static void onRenderers(EntityRenderersEvent.RegisterRenderers event) {
+            event.registerBlockEntityRenderer(Content.MACHINE.get(), MachineRenderer::new);
+            event.registerEntityRenderer(Content.PLATFORM_ENTITY.get(), PlatformRenderer::new);
+        }
+
+        @SubscribeEvent
+        static void onModels(ModelEvent.RegisterAdditional event) { event.register(MachineRenderer.FAN_ROTOR); }
 
         @SubscribeEvent
         static void onSection(AddSectionGeometryEvent event) {

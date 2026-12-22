@@ -45,7 +45,7 @@ public final class BusTests {
             for (int x = 0; x < 16; x++) for (int z = 4; z < 8; z++) t.setBlock(x, 1, z, Blocks.AIR);
         }).thenIdle(3).thenExecute(() -> {
             active(t, LAMP, false);
-            t.assertTrue(wires(t).isEmpty(), "The wire is still stored");
+            t.assertTrue(wires(t).size() == 1 && wires(t).getFirst().b().port().isEmpty(), "The end at the generator should be left: " + wires(t));
         }).thenSucceed();
     }
 

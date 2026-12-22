@@ -37,6 +37,9 @@ public final class BusNetwork {
     /** How long a wire can be overloaded before it burns through. */
     public static final int BURN_TICKS = 100;
 
+    /** How many missed ticks a group makes up for in one tick. */
+    private static final int CATCH_UP = 40;
+
     private record Terminal(Machine machine, Port port) {}
 
     /** @param wire the wire it stands for, or null if it is a join or a radio link */
@@ -78,6 +81,8 @@ public final class BusNetwork {
 
     public Machine machine(BlockKey at) { return machines.get(at); }
 
+    public Collection<Machine> machines() { return List.copyOf(machines.values()); }
+
     /** Adds a wire. Each chunk that holds part of a wire adds it once, and it stays until each has removed it. */
     public void add(Wire wire) {
         changed |= wires.putIfAbsent(wire.id(), wire) == null;
@@ -118,7 +123,23 @@ public final class BusNetwork {
         if (place != null && groups.get(place[0]).bus == Bus.DATA) groups.get(place[0]).data.send(place[1], frame);
     }
 
+    /** Runs a group's power, and then again a few times if some of it was unloaded and still has time to make up for. */
     private void tickPower(Group g) {
+        solvePower(g);
+        for (int i = 0; i < g.overloaded.length; i++) {
+            Edge edge = g.edges.get(i);
+            if (edge.join != null && g.overloaded[i]) g.terminals.get(edge.a).machine.overloaded(edge.join);
+            if (edge.wire != null) warm(edge.wire, g.overloaded[i]);
+        }
+        int owed = 0;
+        for (Terminal t : g.terminals) owed = Math.max(owed, t.machine.owed());
+        if (owed == 0) return;
+        int steps = Math.min(owed, CATCH_UP);
+        for (int i = 0; i < steps; i++) solvePower(g);
+        for (Terminal t : g.terminals) if (t.machine.owed() > 0) t.machine.repaid(steps);
+    }
+
+    private static void solvePower(Group g) {
         PowerSpec[] specs = g.terminals.stream().map(t -> t.machine.power(t.port.name())).toArray(PowerSpec[]::new);
         if (!Arrays.equals(specs, g.lastPower)) {
             PowerSolver.Solution solution = PowerSolver.solve(specs, g.edges.stream().map(e -> new PowerSolver.Link(e.a, e.b, e.capacity)).toList());
@@ -127,11 +148,6 @@ public final class BusNetwork {
             g.lastPower = specs;
         }
         for (int i = 0; i < specs.length; i++) g.terminals.get(i).machine.powered(g.terminals.get(i).port.name(), g.power[i]);
-        for (int i = 0; i < g.overloaded.length; i++) {
-            Edge edge = g.edges.get(i);
-            if (edge.join != null && g.overloaded[i]) g.terminals.get(edge.a).machine.overloaded(edge.join);
-            if (edge.wire != null) warm(edge.wire, g.overloaded[i]);
-        }
     }
 
     private void warm(Wire wire, boolean overloaded) {

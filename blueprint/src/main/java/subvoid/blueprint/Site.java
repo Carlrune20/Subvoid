@@ -17,6 +17,8 @@ public final class Site {
     short[] cells;
     private final List<BlockRef> states = new ArrayList<>();
     private final Map<BlockRef, Short> numbers = new HashMap<>();
+    /** Names, channels, files and other choices for single machines. */
+    Map<BlockKey, Map<String, String>> settings = Map.of();
     List<SiteWire> wires = List.of();
     Map<String, Marker> markers = Map.of();
     /** Letters that stand for blocks in the saved file. Kept so that saving again changes as little as possible. */
@@ -41,6 +43,9 @@ public final class Site {
 
     /** The block here, or null if the site leaves this position alone or does not reach it. */
     public BlockRef get(BlockKey at) { return contains(at) ? states.get(cells[index(at)]) : null; }
+
+    /** What was chosen for the machine here, by name. */
+    public Map<String, String> settings(BlockKey at) { return settings.getOrDefault(at, Map.of()); }
 
     public List<SiteWire> wires() { return wires; }
 

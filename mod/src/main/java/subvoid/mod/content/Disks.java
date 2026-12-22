@@ -1,0 +1,126 @@
+package subvoid.mod.content;
+
+import java.util.HashMap;
+import java.util.Map;
+import java.util.function.ObjDoubleConsumer;
+import net.minecraft.core.HolderLookup;
+import net.minecraft.nbt.CompoundTag;
+import net.minecraft.nbt.ListTag;
+import net.minecraft.nbt.StringTag;
+import net.minecraft.nbt.Tag;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.level.saveddata.SavedData;
+import net.minecraft.world.phys.Vec3;
+import subvoid.mod.Subvoid;
+import subvoid.sim.shell.Disk;
+
+/**
+ * Keeps the contents of disks on the server, one file per disk, the way Minecraft keeps maps. A disk item holds only a number,
+ * so its contents are never sent to players who carry it.
+ */
+public final class Disks {
+    private static final String COUNTER = Subvoid.ID + "_disks";
+
+    private Disks() {}
+
+    private static final class Counter extends SavedData {
+        private int next = 1;
+
+        static Counter load(CompoundTag tag, HolderLookup.Provider registries) {
+            Counter counter = new Counter();
+            counter.next = tag.getInt("next");
+            return counter;
+        }
+
+        @Override
+        public CompoundTag save(CompoundTag tag, HolderLookup.Provider registries) {
+            tag.putInt("next", next);
+            return tag;
+        }
+    }
+
+    private static final class Stored extends SavedData {
+        final Disk disk;
+
+        Stored(Disk disk) {
+            this.disk = disk;
+            disk.onChange(this::setDirty);
+        }
+
+        static Stored load(CompoundTag tag, HolderLookup.Provider registries) {
+            return new Stored(new Disk(Disk.Kind.valueOf(tag.getString("kind")), readFiles(tag.getCompound("files"))));
+        }
+
+        @Override
+        public CompoundTag save(CompoundTag tag, HolderLookup.Provider registries) {
+            tag.putString("kind", disk.kind.name());
+            tag.put("files", writeFiles(disk.contents()));
+            return tag;
+        }
+    }
+
+    /** The disk that an item stands for. A new item gets an empty disk. */
+    public static Disk of(ServerLevel level, ItemStack stack) {
+        Disk.Kind kind = ((DiskItem) stack.getItem()).kind;
+        var storage = level.getServer().overworld().getDataStorage();
+        Integer id = stack.get(Content.DISK_ID);
+        if (id == null) {
+            Counter counter = storage.computeIfAbsent(new SavedData.Factory<>(Counter::new, Counter::load), COUNTER);
+            id = counter.next++;
+            counter.setDirty();
+            stack.set(Content.DISK_ID, id);
+        }
+        return storage.computeIfAbsent(new SavedData.Factory<>(() -> {
+            Stored stored = new Stored(new Disk(kind, Map.of()));
+            stored.setDirty();
+            return stored;
+        }, Stored::load), Subvoid.ID + "_disk_" + id).disk;
+    }
+
+    /** Visits the disks that players within reach carry. Strength falls with distance, from 1 to 0. */
+    public static void near(ServerLevel level, Vec3 center, double reach, ObjDoubleConsumer<Disk> action) {
+        for (ServerPlayer player : level.players()) {
+            double strength = 1 - Math.sqrt(player.distanceToSqr(center)) / reach;
+            if (strength <= 0) continue;
+            for (int i = 0; i < player.getInventory().getContainerSize(); i++) {
+                ItemStack stack = player.getInventory().getItem(i);
+                if (stack.getItem() instanceof DiskItem && stack.has(Content.DISK_ID)) action.accept(of(level, stack), strength);
+            }
+        }
+    }
+
+    /** Folders are saved as a number, because they have no text. */
+    static CompoundTag writeFiles(Map<String, String> files) {
+        CompoundTag tag = new CompoundTag();
+        files.forEach((path, text) -> {
+            if (text == null) tag.putByte(path, (byte) 0);
+            else tag.put(path, Texts.write(text));
+        });
+        return tag;
+    }
+
+    static Map<String, String> readFiles(CompoundTag tag) {
+        Map<String, String> files = new HashMap<>();
+        for (String path : tag.getAllKeys()) files.put(path, tag.contains(path, Tag.TAG_LIST) ? Texts.read(tag.getList(path, Tag.TAG_STRING)) : null);
+        return files;
+    }
+
+    /** Splits long text, because one piece of saved text cannot be longer than 65,535 bytes. */
+    private static final class Texts {
+        private static final int PIECE = 16_000;
+
+        static ListTag write(String text) {
+            ListTag list = new ListTag();
+            for (int at = 0; at < text.length(); at += PIECE) list.add(StringTag.valueOf(text.substring(at, Math.min(at + PIECE, text.length()))));
+            return list;
+        }
+
+        static String read(ListTag list) {
+            StringBuilder out = new StringBuilder();
+            for (int i = 0; i < list.size(); i++) out.append(list.getString(i));
+            return out.toString();
+        }
+    }
+}

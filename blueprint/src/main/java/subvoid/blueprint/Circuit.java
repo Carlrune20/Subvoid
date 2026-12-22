@@ -51,12 +51,19 @@ public final class Circuit {
         for (SiteWire wire : site.wires()) if (space.fault(wire) == null) unite(wire.a(), wire.b());
 
         Set<PortKey> off = new HashSet<>(), live = new HashSet<>();
+        Set<List<Object>> aimed = new HashSet<>();
         each((t, group) -> {
             if (t.port.flow() != Flow.OUT) return;
             fed.add(group);
-            if (t.port.bus() == Bus.DATA && "false".equals(t.state.ref().get(BlockRef.ACTIVE))) off.add(group);
+            if (t.port.bus() == Bus.DATA && "false".equals(t.state.ref().get(BlockRef.ACTIVE))) {
+                // A switch works every machine it reaches, unless it is aimed at one by name.
+                String target = site.settings(t.at).get("target");
+                if (target == null) off.add(group);
+                else aimed.add(List.of(group, target));
+            }
         });
-        each((t, group) -> { if (t.port.bus() == Bus.DATA && t.port.flow() == Flow.IN && off.contains(group)) switchedOff.add(t.at); });
+        each((t, group) -> { if (t.port.bus() == Bus.DATA && t.port.flow() == Flow.IN
+                && (off.contains(group) || aimed.contains(List.of(group, site.settings(t.at).getOrDefault("name", ""))))) switchedOff.add(t.at); });
         for (int before = -1; before != running.size(); ) {
             before = running.size();
             machines.forEach((at, state) -> { if (runs(at, state, live)) running.add(at); });

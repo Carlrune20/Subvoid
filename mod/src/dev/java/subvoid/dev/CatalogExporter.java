@@ -71,6 +71,10 @@ public final class CatalogExporter {
         JsonObject out = new JsonObject();
         out.addProperty("id", id);
         out.add("material", GSON.toJsonTree(material));
+        if (block instanceof MachineBlock machine) {
+            var settings = ((MachineBlockEntity) machine.newBlockEntity(BlockPos.ZERO, block.defaultBlockState())).settingNames();
+            if (!settings.isEmpty()) out.add("settings", GSON.toJsonTree(settings.stream().sorted().toList()));
+        }
         JsonArray states = new JsonArray();
         for (BlockState state : block.getStateDefinition().getPossibleStates()) states.add(state(block, state));
         out.add("states", states);

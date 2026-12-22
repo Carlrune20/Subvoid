@@ -78,6 +78,12 @@ public final class Disk {
     /** Text by path, where folders map to null. */
     public Map<String, String> contents() { return new LinkedHashMap<>(files.entries()); }
 
+    /** Puts files on it, whatever its limits. */
+    public void fill(Map<String, String> contents) {
+        files.entries().putAll(contents);
+        onChange.run();
+    }
+
     Volume volume() { return files; }
 
     int used() { return files.used(); }

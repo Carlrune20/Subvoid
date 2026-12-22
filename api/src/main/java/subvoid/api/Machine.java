@@ -29,6 +29,12 @@ public interface Machine {
 
     default void powered(String port, PowerResult result) {}
 
+    /** Ticks that passed while this machine was unloaded and still have to be made up for. */
+    default int owed() { return 0; }
+
+    /** This many owed ticks have now been run through {@link #power} and {@link #powered}. */
+    default void repaid(int ticks) {}
+
     /** A join carried all it can this tick, and something beyond it still wants more. */
     default void overloaded(Join join) {}
 

@@ -1,0 +1,7 @@
+{
+  "variants": {
+    "": {
+      "model": "subvoid:block/elevator_platform"
+    }
+  }
+}

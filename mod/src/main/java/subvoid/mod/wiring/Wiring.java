@@ -6,8 +6,12 @@ import java.util.List;
 import java.util.Optional;
 import java.util.Set;
 import java.util.UUID;
+import java.util.function.Predicate;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.sounds.SoundEvents;
+import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.chunk.LevelChunk;
@@ -26,6 +30,10 @@ import subvoid.mod.content.MachineBlockEntity;
 
 /** Adds and removes wires in a world. */
 public final class Wiring {
+    /** Cells that burn away on each side of a wire's hottest spot. */
+    private static final int BURN = 2;
+    /** Where a cut wire ends. No machine has a port without a name. */
+    private static final PortKey LOOSE = new PortKey(new BlockKey(0, 0, 0), "");
     private static final int CHUNK = 16 * Cell.PER_BLOCK;
 
     public enum Outcome {
@@ -50,11 +58,15 @@ public final class Wiring {
         Set<PortKey> ends = Set.of(a, b);
         if (near.stream().anyMatch(w -> ends.equals(new HashSet<>(List.of(w.a(), w.b()))))) return Outcome.DUPLICATE;
 
+        // Ends left over from a cut wire give way to the new one.
+        List<Wire> loose = near.stream().filter(w -> loose(w) && (ends.contains(w.a()) || ends.contains(w.b()))).toList();
+        near = near.stream().filter(w -> !loose.contains(w)).toList();
         List<Cell> path = new ArrayList<>(List.of(start));
         path.addAll(stops);
         path.add(end);
         Optional<List<Cell>> route = WireRouter.route(new WorldSpace(level, near), path, WireRouter.MAX_LENGTH);
         if (route.isEmpty()) return Outcome.NO_ROUTE;
+        loose.forEach(wire -> remove(level, wire));
         add(level, new Wire(UUID.randomUUID(), from.bus(), a, b, capacity, route.get()));
         return Outcome.CONNECTED;
     }
@@ -67,7 +79,7 @@ public final class Wiring {
         return cut.size();
     }
 
-    /** Removes wires next to these blocks that no longer have a surface to hold them, or have a block in their way. */
+    /** Cuts wires next to these blocks where they no longer have a surface to hold them, or have a block in their way. */
     static void cutUnsupported(ServerLevel level, List<BlockPos> blocks) {
         Set<Wire> suspects = new HashSet<>();
         for (BlockPos pos : blocks) {
@@ -76,8 +88,33 @@ public final class Wiring {
                 if (wire.boxes().stream().anyMatch(box -> !box.clip(around).isEmpty())) suspects.add(wire);
         }
         WorldSpace space = new WorldSpace(level, List.of());
-        for (Wire wire : suspects) if (!wire.cells().stream().allMatch(cell -> WireRouter.supported(space, cell))) remove(level, wire);
+        for (Wire wire : suspects) cut(level, wire, cell -> !WireRouter.supported(space, cell));
     }
+
+    /** Burns a gap into the middle of a wire. */
+    static void burn(ServerLevel level, Wire wire) {
+        List<Cell> cells = wire.cells();
+        Cell middle = cells.get(cells.size() / 2);
+        cut(level, wire, cell -> cell.distance(middle) <= BURN);
+        double x = (middle.x() + 0.5) / Cell.PER_BLOCK, y = (middle.y() + 0.5) / Cell.PER_BLOCK, z = (middle.z() + 0.5) / Cell.PER_BLOCK;
+        level.sendParticles(ParticleTypes.LARGE_SMOKE, x, y, z, 12, 0.1, 0.1, 0.1, 0.01);
+        level.playSound(null, x, y, z, SoundEvents.FIRE_EXTINGUISH, SoundSource.BLOCKS, 0.6f, 1.4f);
+    }
+
+    /** Takes some cells out of a wire. What is still attached to a machine stays, with a loose end. */
+    private static void cut(ServerLevel level, Wire wire, Predicate<Cell> gone) {
+        List<Cell> cells = wire.cells();
+        int first = 0, last = cells.size() - 1;
+        while (first < cells.size() && !gone.test(cells.get(first))) first++;
+        if (first == cells.size()) return;
+        while (!gone.test(cells.get(last))) last--;
+        remove(level, wire);
+        if (first > 0 && !wire.a().port().isEmpty()) add(level, new Wire(UUID.randomUUID(), wire.bus(), wire.a(), LOOSE, wire.capacity(), Wire.corners(cells.subList(0, first))));
+        if (last < cells.size() - 1 && !wire.b().port().isEmpty())
+            add(level, new Wire(UUID.randomUUID(), wire.bus(), LOOSE, wire.b(), wire.capacity(), Wire.corners(cells.subList(last + 1, cells.size()))));
+    }
+
+    private static boolean loose(Wire wire) { return wire.a().port().isEmpty() || wire.b().port().isEmpty(); }
 
     private static boolean ends(PortKey end, BlockKey block, @Nullable String port) {
         return end.block().equals(block) && (port == null || end.port().equals(port));

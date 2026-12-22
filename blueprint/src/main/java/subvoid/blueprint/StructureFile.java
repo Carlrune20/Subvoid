@@ -20,6 +20,8 @@ public final class StructureFile {
     /** Version of the extra section. */
     public static final int FORMAT = 1;
 
+    private static final String MACHINE = "subvoid:machine";
+
     private StructureFile() {}
 
     /** Refuses a site that has errors, because the game would build something else. */
@@ -35,7 +37,10 @@ public final class StructureFile {
             if (ref == null) return;
             Integer state = palette.get(ref);
             if (state == null) palette.put(ref, state = palette.size());
-            blocks.add(Map.of("pos", list(at), "state", state));
+            Map<String, Object> block = ordered("pos", list(at), "state", state);
+            // Settings go where Minecraft keeps what is special about one block.
+            if (!site.settings(at).isEmpty()) block.put("nbt", ordered("id", MACHINE, "settings", site.settings(at)));
+            blocks.add(block);
         });
         List<Object> states = new ArrayList<>();
         for (BlockRef ref : palette.keySet()) states.add(ref.properties().isEmpty() ? Map.of("Name", ref.id()) : ordered("Name", ref.id(), "Properties", ref.properties()));

@@ -37,7 +37,7 @@ class BusNetworkTest {
         double rpm;
         Radio radio;
         List<Join> joins = List.of();
-        int overloads;
+        int overloads, owed, steps;
 
         Box(Port... ports) { this.ports = List.of(ports); }
 
@@ -48,7 +48,13 @@ class BusNetworkTest {
         @Override public String address() { return address; }
         @Override public void receive(String port, Frame frame) { inbox.add(frame); }
         @Override public PowerSpec power(String port) { return power; }
-        @Override public void powered(String port, PowerResult result) { powered = result; }
+        @Override public void powered(String port, PowerResult result) {
+            powered = result;
+            steps++;
+        }
+
+        @Override public int owed() { return owed; }
+        @Override public void repaid(int ticks) { owed -= ticks; }
         @Override public RotationSpec rotation(String port) { return rotation; }
         @Override public void rotated(String port, RotationResult result) { rpm = result.rpm(); }
 
@@ -165,6 +171,19 @@ class BusNetworkTest {
         for (int i = 0; i < 2 * BusNetwork.BURN_TICKS; i++) network.tick();
         assertEquals(2 * BusNetwork.BURN_TICKS, breaker.overloads);
         assertEquals(List.of(), network.takeBurnt());
+    }
+
+    @Test
+    void missedTicksAreMadeUpForTogether() {
+        Box source = power(0, 1), battery = power(5, 1);
+        source.power = PowerSpec.source(1000);
+        network.add(wire(Bus.POWER, 0, 5, 500));
+        battery.owed = 100;
+        for (int i = 0; i < 10; i++) network.tick();
+        // Both sides run the extra ticks, so nothing is made from nothing.
+        assertEquals(110, battery.steps);
+        assertEquals(110, source.steps);
+        assertEquals(0, battery.owed);
     }
 
     @Test

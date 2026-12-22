@@ -26,8 +26,8 @@ import subvoid.sim.shell.Script.Word;
  */
 public final class Computer {
     public static final int COLUMNS = 56, ROWS = 18;
-    /** Longest text the editor opens. */
-    public static final int MAX_EDIT = 16_384;
+    /** Longest text the editor opens. A client can send this much in one packet, whatever the letters. */
+    public static final int MAX_EDIT = 10_000;
     /** The script that runs when the computer starts, and the text it shows first. */
     public static final String BOOT = "boot", GREETING = "motd";
 
@@ -109,6 +109,9 @@ public final class Computer {
         storage.entries().clear();
         storage.entries().putAll(files);
     }
+
+    /** Goes up each time its own files change. */
+    public int fileChanges() { return storage.changes; }
 
     public void address(String address) { devices.self = address; }
 
