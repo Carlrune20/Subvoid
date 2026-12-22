@@ -3,6 +3,7 @@ package subvoid.mod.wiring;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import java.util.List;
+import java.util.UUID;
 import java.util.function.BiConsumer;
 import java.util.function.Supplier;
 import java.util.function.ToIntFunction;
@@ -32,10 +33,10 @@ public final class WireStorage {
     private static final Codec<PortKey> PORT = RecordCodecBuilder.create(i -> i.group(
             BLOCK.fieldOf("block").forGetter(PortKey::block), Codec.STRING.fieldOf("port").forGetter(PortKey::port)).apply(i, PortKey::new));
     private static final Codec<Wire> WIRE = RecordCodecBuilder.create(i -> i.group(
-            UUIDUtil.CODEC.fieldOf("id").forGetter(Wire::id), Codec.STRING.fieldOf("type").forGetter(Wire::type), BUS.fieldOf("bus").forGetter(Wire::bus),
+            UUIDUtil.CODEC.fieldOf("id").forGetter(Wire::id), Codec.STRING.optionalFieldOf("type", "").forGetter(Wire::type), BUS.fieldOf("bus").forGetter(Wire::bus),
             PORT.fieldOf("a").forGetter(Wire::a), PORT.fieldOf("b").forGetter(Wire::b),
             Codec.LONG.fieldOf("capacity").forGetter(Wire::capacity),
-            ExtraCodecs.nonEmptyList(CELL.listOf()).fieldOf("corners").forGetter(Wire::corners)).apply(i, Wire::new));
+            ExtraCodecs.nonEmptyList(CELL.listOf()).fieldOf("corners").forGetter(Wire::corners)).apply(i, WireStorage::wire));
     public static final Codec<List<Wire>> CODEC = WIRE.listOf();
 
     /** Told about a chunk and its wires when they change on a client. Set by client code only. */
@@ -48,6 +49,11 @@ public final class WireStorage {
     static { Welds.register(); }
 
     private WireStorage() {}
+
+    /** Wires saved before they had colors get the usual one. */
+    private static Wire wire(UUID id, String type, Bus bus, PortKey a, PortKey b, long capacity, List<Cell> corners) {
+        return new Wire(id, !type.isEmpty() ? type : bus == Bus.DATA ? "subvoid:data_wire" : "subvoid:red_wire", bus, a, b, capacity, corners);
+    }
 
     private interface Three<T> {
         T make(int x, int y, int z);

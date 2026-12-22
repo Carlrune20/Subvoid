@@ -6,6 +6,7 @@ import net.minecraft.core.Direction;
 import net.minecraft.gametest.framework.GameTest;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.nbt.CompoundTag;
+import net.minecraft.nbt.ListTag;
 import net.minecraft.nbt.NbtOps;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
@@ -119,6 +120,9 @@ public final class BusTests {
         List<Wire> wires = wires(t);
         var saved = WireStorage.CODEC.encodeStart(NbtOps.INSTANCE, wires).getOrThrow();
         t.assertTrue(WireStorage.CODEC.parse(NbtOps.INSTANCE, saved).getOrThrow().equals(wires), "Wires changed when saved");
+        // Older worlds do not say what color a wire has.
+        ((ListTag) saved).forEach(wire -> ((CompoundTag) wire).remove("type"));
+        t.assertTrue(WireStorage.CODEC.parse(NbtOps.INSTANCE, saved).getOrThrow().equals(wires), "Wires without a color were lost");
         t.succeed();
     }
 
