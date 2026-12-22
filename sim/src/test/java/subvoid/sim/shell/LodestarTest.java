@@ -80,7 +80,7 @@ class LodestarTest {
         // One that works starts by itself.
         insert(Drive.fixed(installed(Disk.Kind.SSD)));
         tick();
-        assertEquals("/home$ ", computer.prompt());
+        assertEquals("admin@localhost:~$ ", computer.prompt());
     }
 
     @ParameterizedTest
@@ -107,7 +107,7 @@ class LodestarTest {
         assertTrue(run("nope").endsWith("Password: ****|Wrong password"));
         for (int i = 0; i < 30; i++) computer.tick();
         run("hunter2");
-        assertEquals("/home$ ", computer.prompt());
+        assertEquals("admin@localhost:~$ ", computer.prompt());
         assertEquals("bin/|boot/|dev/|etc/|home/|media/|tmp/|usr/|var/", show("ls / > /tmp/x; cat /tmp/x"));
 
         // The other one can still be chosen.
@@ -242,7 +242,7 @@ class LodestarTest {
         computer.start();
         tick();
         assertEquals(List.of("old", "patrol", "quiet"), computer.screen());
-        assertEquals("/$ ", computer.prompt());
+        assertEquals("admin@localhost:/$ ", computer.prompt());
         assertEquals("see /media/disk2", show("cat notes"));
         assertEquals("a", show("cat /media/disk2/list"));
     }

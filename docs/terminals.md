@@ -35,6 +35,9 @@ only takes you away from the screen, so a program such as the dashboard keeps ru
 | Change the password or the name | `passwd`, `name gate` |
 | See the parts, the power and the temperature | `parts` |
 
+The prompt says who you are, on which computer and in which folder, as in `anna@gate:~/plans$`. `~` is your own folder. A computer
+without a name is `localhost`.
+
 ## Scripts
 
 | | |

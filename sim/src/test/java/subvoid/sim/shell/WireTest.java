@@ -82,7 +82,7 @@ class WireTest {
         int slow = lost > 0 ? 8 : 1;
         far.fill(Map.of("home/long", "\u2592 over there\n".repeat(400)));
         run("ssh far-away-laboratory-0007", 60 * slow);
-        assertEquals("far-away-laboratory-0007:/home$ ", here.prompt(), String.join("|", here.screen()));
+        assertEquals("admin@far-away-laboratory-0007:~$ ", here.prompt(), String.join("|", here.screen()));
         assertTrue(run("name; ls", 40 * slow).contains("|far-away-laboratory-0007|long"), String.join("|", here.screen()));
         here.recall(1);
         tick(20 * slow);
@@ -102,10 +102,10 @@ class WireTest {
         run("sleep 100", 20 * slow);
         here.interrupt();
         tick(30 * slow);
-        assertEquals("far-away-laboratory-0007:/home$ ", here.prompt());
+        assertEquals("admin@far-away-laboratory-0007:~$ ", here.prompt());
         run("exit", 40 * slow);
-        assertEquals("/home$ ", here.prompt());
-        assertEquals("/home$ ", there.prompt());
+        assertEquals("admin@near:~$ ", here.prompt());
+        assertEquals("admin@far-away-laboratory-0007:~$ ", there.prompt());
         assertTrue(largest <= CABLE, largest + " bytes in a frame");
     }
 
@@ -120,7 +120,7 @@ class WireTest {
         assertTrue(here.secret());
         assertTrue(run("nope", 60).contains("Wrong password"));
         run("rose", 60);
-        assertEquals("far-away-laboratory-0007:/home$ ", here.prompt());
+        assertEquals("admin@far-away-laboratory-0007:~$ ", here.prompt());
         run("logout", 40);
 
         assertTrue(run("ssh far-away-laboratory-0007 name", 60).endsWith("ssh far-away-laboratory-0007 name|Password: ") || here.secret());
@@ -150,7 +150,7 @@ class WireTest {
         run("ssh far-away-laboratory-0007", 60);
         cut = true;
         assertTrue(run("name", 200).contains("lost the connection"), String.join("|", here.screen()));
-        assertEquals("/home$ ", here.prompt());
+        assertEquals("admin@near:~$ ", here.prompt());
         assertEquals(1, there.shells().size());
         assertTrue(run("ssh far-away-laboratory-0007", 200).endsWith("does not answer"));
         cut = false;

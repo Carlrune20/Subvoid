@@ -105,7 +105,7 @@ public final class HallTests {
                 t.assertTrue(shown.contains("Gear case") && shown.contains("Elevator, floor") && !shown.contains("silent"), "The rack shows " + shown);
             });
             s.thenExecute(() -> computer(DESKTOP).act(ComputerMachine.Action.TYPE, "ssh terminal_b"));
-            s.thenWaitUntil(() -> t.assertTrue("terminal_b:/home$ ".equals(((ScreenView.Source) machine(DESKTOP_SCREEN)).view().prompt()), "The desktop shows " + shown(DESKTOP_SCREEN)));
+            s.thenWaitUntil(() -> t.assertTrue("admin@terminal_b:~$ ".equals(((ScreenView.Source) machine(DESKTOP_SCREEN)).view().prompt()), "The desktop shows " + shown(DESKTOP_SCREEN)));
             s.thenExecute(() -> computer(DESKTOP).act(ComputerMachine.Action.TYPE, "name > /tmp/x; cat /tmp/x"));
             s.thenWaitUntil(() -> t.assertTrue(shown(DESKTOP_SCREEN).contains("terminal_b"), "The desktop shows " + shown(DESKTOP_SCREEN)));
             s.thenExecute(() -> computer(DESKTOP).act(ComputerMachine.Action.TYPE, "exit"));

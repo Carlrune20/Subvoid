@@ -356,8 +356,13 @@ final class Console {
         if (!shell.idle()) return reading ? line.toString() : null;
         if (computer.root() == null) return "";
         if (user == null) return name == null && computer.accounts.several() ? NAME : PASSWORD;
-        String who = user.owner() ? "" : user.name(), where = visitor == null ? "" : computer.address();
-        return who + (who.isEmpty() || where.isEmpty() ? "" : "@") + where + (who.isEmpty() && where.isEmpty() ? "" : ":") + "/" + shell.folder + "$ ";
+        return user.name() + "@" + computer.host() + ":" + place() + "$ ";
+    }
+
+    /** The folder it is in, where ~ stands for the home of the user. */
+    private String place() {
+        String home = shell.home(), folder = shell.folder;
+        return !home.isEmpty() && (folder + "/").startsWith(home + "/") ? "~" + folder.substring(home.length()) : "/" + folder;
     }
 
     /** Whether what is typed now should not be shown. */

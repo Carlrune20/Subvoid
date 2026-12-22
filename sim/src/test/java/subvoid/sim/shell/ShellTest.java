@@ -36,10 +36,11 @@ class ShellTest {
     private String run(String command) {
         computer.type("clear");
         tick(1);
+        int prompt = computer.prompt().length();
         computer.type(command);
         for (int i = 0; i < 400 && (i < 2 || computer.busy() && computer.prompt() == null && !computer.keys()); i++) computer.tick();
         List<String> screen = computer.screen();
-        int typed = (computer.prompt() == null ? 8 : computer.prompt().length()) + command.length();
+        int typed = prompt + command.length() - 1;
         return screen.isEmpty() ? "" : String.join("|", screen.subList(Math.min(typed / Computer.COLUMNS + 1, screen.size()), screen.size()));
     }
 
@@ -124,12 +125,12 @@ class ShellTest {
         computer.type("it");
         tick(3);
         assertEquals("got it", computer.screen().getLast());
-        assertEquals("/home$ ", computer.prompt());
+        assertEquals("admin@lab:~$ ", computer.prompt());
         run("sleep 50 &");
         run("fg");
         computer.interrupt();
         tick(2);
-        assertEquals("/home$ ", computer.prompt());
+        assertEquals("admin@lab:~$ ", computer.prompt());
         assertEquals("", run("jobs"));
     }
 
@@ -224,7 +225,7 @@ class ShellTest {
         assertEquals("Name: ", computer.prompt());
         type("anna");
         type("rose");
-        assertEquals("anna:/home/anna$ ", computer.prompt());
+        assertEquals("anna@lab:~$ ", computer.prompt());
         assertEquals("anna", run("whoami"));
         assertEquals("", run("echo mine > note"));
         for (String forbidden : List.of("echo x > /etc/motd", "rm /bin/ls", "cat /etc/users", "echo 1 > /home/note", "passwd admin", "format disk0", "reboot", "user add bob admin", "service start x", "name x",
@@ -234,7 +235,7 @@ class ShellTest {
         run("logout");
         type("admin");
         type("boss");
-        assertEquals("/home$ ", computer.prompt());
+        assertEquals("admin@lab:~$ ", computer.prompt());
         assertTrue(run("log").contains("wrong password for anna"));
         assertEquals("", run("user remove anna"));
         assertEquals("admin                admin", run("user"));
@@ -288,7 +289,7 @@ class ShellTest {
         computer.key("q");
         tick(1);
         assertFalse(computer.keys());
-        assertEquals("/home$ ", computer.prompt());
+        assertEquals("admin@lab:~$ ", computer.prompt());
 
         disk.fill(Map.of("home/a", "text", "home/long", "line\n".repeat(50) + "needle\n"));
         run("mkdir box; files box");
@@ -306,7 +307,7 @@ class ShellTest {
         tick(1);
         assertTrue(computer.screen().contains("needle"));
         computer.interrupt();
-        assertEquals("/home$ ", computer.prompt());
+        assertEquals("admin@lab:~$ ", computer.prompt());
         assertEquals("top: needs a screen. Start it without &", run("top & wait").replaceAll("\\[.*?\\|", "").replaceAll("\\|.*", ""));
     }
 
@@ -373,7 +374,7 @@ class ShellTest {
         hear(20);
         assertEquals(new Frame("lab", "shaft", Frame.SET, "1"), sent.getLast());
         type("q");
-        assertEquals("/home$ ", computer.prompt());
+        assertEquals("admin@lab:~$ ", computer.prompt());
 
         insert(Software.WATCHMAN);
         hear(60, "gate door 0", "eye sensor 0");

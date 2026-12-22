@@ -332,7 +332,7 @@ public final class BusTests {
         for (String answer : List.of("", "lab", "")) s.thenExecute(() -> terminal.act(Terminal.Action.TYPE, answer)).thenIdle(3);
         s.thenWaitUntil(() -> shows(t, terminal, "Done. Type reboot")).thenExecute(() -> terminal.act(Terminal.Action.TYPE, "eject floppy0"));
         s.thenWaitUntil(() -> t.assertItemEntityPresent(Content.disk(Disk.Kind.FLOPPY).getItem(), new BlockPos(6, 2, 8), 3));
-        s.thenWaitUntil(() -> shows(t, terminal, "/home$ ")).thenIdle(2).thenExecute(() -> t.assertTrue(terminal.address().equals("lab"), "Its name is " + terminal.address())).thenSucceed();
+        s.thenWaitUntil(() -> shows(t, terminal, "admin@lab:~$ ")).thenIdle(2).thenExecute(() -> t.assertTrue(terminal.address().equals("lab"), "Its name is " + terminal.address())).thenSucceed();
     }
 
     @GameTest(template = "empty")

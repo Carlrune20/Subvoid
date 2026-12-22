@@ -97,7 +97,7 @@ final class Commands {
             case "cat" -> shell.out(io, text(args, io));
             case "ls" -> ls(args, io);
             case "cd" -> {
-                String to = args.isEmpty() ? "" : shell.resolve(args.getFirst());
+                String to = args.isEmpty() ? shell.home() : shell.resolve(args.getFirst());
                 if (shell.kind(to) != Volume.Kind.FOLDER) throw new ShellError("/" + to + ": no such folder");
                 shell.folder = to;
             }

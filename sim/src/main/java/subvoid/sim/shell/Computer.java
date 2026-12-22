@@ -214,6 +214,9 @@ public final class Computer {
         }
     }
 
+    /** Its name for people. One without a name is only known by its place, which says nothing. */
+    String host() { return address().isEmpty() || address().contains(",") ? "localhost" : address(); }
+
     /** Goes up each time the screen, the prompt or the editor changes. */
     public long version() { return console.version(); }
 

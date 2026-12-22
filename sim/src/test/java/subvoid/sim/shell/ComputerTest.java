@@ -30,7 +30,7 @@ class ComputerTest {
         computer.type(command);
         for (int i = 0; i < 400 && (i < 2 || computer.busy()); i++) computer.tick();
         List<String> screen = computer.screen();
-        return screen.isEmpty() ? "" : String.join("|", screen.subList((command.length() + 2) / Computer.COLUMNS + 1, screen.size()));
+        return screen.isEmpty() ? "" : String.join("|", screen.subList(("admin@me:/$ ".length() + command.length() - 1) / Computer.COLUMNS + 1, screen.size()));
     }
 
     private String script(String text) {
@@ -102,7 +102,7 @@ class ComputerTest {
         computer.type("it");
         computer.tick();
         assertEquals("got it", computer.screen().getLast());
-        assertEquals("/$ ", computer.prompt());
+        assertEquals("admin@me:/$ ", computer.prompt());
     }
 
     @Test
