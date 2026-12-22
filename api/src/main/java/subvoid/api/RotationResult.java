@@ -1,9 +1,14 @@
 package subvoid.api;
 
-/** @param effort share of the available torque in use, 0 to 1. A stalled group reports 1. */
-public record RotationResult(double rpm, double effort, State state) {
+/**
+ * How a rotation port turns.
+ *
+ * @param effort share of the available torque in use, 0 to 1. A stalled group reports 1.
+ * @param torque what comes in from the shafts and gears that this one touches. Negative if it goes out to them.
+ */
+public record RotationResult(double rpm, double effort, State state, double torque) {
     /** STALLED means too much load. JAMMED means the gears or sources fight each other. */
     public enum State { IDLE, TURNING, STALLED, JAMMED }
 
-    public static final RotationResult IDLE = new RotationResult(0, 0, State.IDLE);
+    public static final RotationResult IDLE = new RotationResult(0, 0, State.IDLE, 0);
 }

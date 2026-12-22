@@ -15,13 +15,15 @@ The first, rusty set is in `art/worn/`. It is for run-down places later, and is 
 | Block | Model files in `models/block/` | Notes |
 | --- | --- | --- |
 | Concrete, steel plate | `concrete.json`, `steel_plate.json` | The same picture on every side |
-| Generator, battery, breaker, lamp, switch, motor, fan, jammer, door drive, computer cases | `<name>.json`, `<name>_active.json` | The second model shows while it is on. Front faces north |
-| Junction box, gearbox, corner gearbox, EMP charge, rope pulley, keyboard | `<name>.json` | Front faces north |
+| Generator, battery, breaker, lamp, switch, motor, fan, jammer, door drive, clutch, brake, computer cases | `<name>.json`, `<name>_active.json` | The second model shows while it is on. Front faces north |
+| Junction box, gearbox, corner gearbox, gear case, EMP charge, rope pulley, keyboard | `<name>.json` | Front faces north |
 | Terminal | `terminal.json`, `terminal_active.json` | The game writes on the glass, which is tilted. `MachineRenderer` holds the numbers. `terminal_item.json` is for the hand |
 | Screen | `screen.json`, `screen_active.json` | The glass and the back. `screen_left.json`, `_right`, `_up` and `_down` are the edges, which are left out where another screen of the same display is |
 | Ceiling light, emergency light, sensor, antenna, microcontroller, elevator call panel | `<name>.json`, `<name>_active.json` | Drawn hanging on a wall behind them, facing north. The game tips them onto floors and ceilings |
 | Fan rotor | `fan_rotor.json` | Drawn separately inside the fan's housing, because it turns about the middle of the block. `fan_item.json` is the fan with its rotor, for the hand |
 | Platform | `platform.json` | A grate on a braced frame, for elevator floors and catwalks |
+| Gearshift | `gearshift_r.json`, `gearshift_n.json`, `gearshift_1.json` to `gearshift_3.json` | One for each position of its lever |
+| Loose gears | `models/obj/gear_small.obj`, `gear_medium.obj`, `gear_large.obj`, and `textures/item/basic_gear.png` to `advanced_gear.png` | One block wide between two shafts, turning about z through the middle of the block, with a tooth pointing at each of the four sides. The gear case draws the same models smaller |
 | Covered shaft, shaft | `covered_shaft.json`, `shaft.json` | Drawn upright |
 | Door panel | `door_panel.json` | A thin wall that runs from west to east, for sliding doors. Doors can be made of any other block too |
 

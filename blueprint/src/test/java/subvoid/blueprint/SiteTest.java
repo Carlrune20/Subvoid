@@ -237,6 +237,24 @@ class SiteTest {
     }
 
     @Test
+    void gearsPassTurningOn() {
+        BlockKey motor = new BlockKey(4, 1, 4), shaft = new BlockKey(4, 1, 5), beside = new BlockKey(5, 1, 5), fan = new BlockKey(5, 1, 6);
+        editor.set(motor, BlockRef.parse("motor[facing=south]"));
+        editor.connect(new PortKey(GENERATOR, "power"), new PortKey(motor, "power"), "red_wire", List.of());
+        for (BlockKey at : List.of(shaft, beside)) editor.set(at, BlockRef.parse("shaft[axis=z]"));
+        editor.set(fan, BlockRef.parse("fan[facing=south]"));
+        assertFalse(new Circuit(site, catalog).running(fan));
+        editor.configure(shaft, "gear", "basic_large");
+        editor.configure(beside, "gear", "basic_small");
+        assertTrue(new Circuit(site, catalog).running(fan));
+        editor.configure(beside, "gear", "basic_large");
+        assertFalse(new Circuit(site, catalog).running(fan));
+        assertTrue(problems().contains("The gears at 4 1 5 and 5 1 5 are too big to sit side by side"));
+        editor.configure(beside, "gear", "wooden_large");
+        assertTrue(problems().contains("The gears at 5 1 5 are left out. There is no gear called wooden_large"));
+    }
+
+    @Test
     void switchesAndShaftsDecideWhatRuns() {
         BlockKey motor = new BlockKey(4, 1, 4), button = new BlockKey(3, 3, 1);
         editor.set(motor, BlockRef.parse("motor[facing=south]"));

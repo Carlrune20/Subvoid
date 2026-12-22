@@ -2,6 +2,7 @@ package subvoid.mod.content;
 
 import com.mojang.serialization.Codec;
 import java.util.EnumMap;
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
@@ -29,6 +30,7 @@ import net.neoforged.neoforge.registries.DeferredItem;
 import net.neoforged.neoforge.registries.DeferredRegister;
 import subvoid.api.Bus;
 import subvoid.api.Flow;
+import subvoid.api.Gear;
 import subvoid.api.Port;
 import subvoid.api.Side;
 import subvoid.mod.Subvoid;
@@ -100,8 +102,19 @@ public final class Content {
             shaft("up", Flow.BOTH, Side.UP), shaft("down", Flow.BOTH, Side.DOWN), shaft("front", Flow.BOTH, Side.NORTH),
             shaft("back", Flow.BOTH, Side.SOUTH), shaft("left", Flow.BOTH, Side.WEST), shaft("right", Flow.BOTH, Side.EAST));
     public static final DeferredBlock<MachineBlock> FAN = facing("fan", machinery(), Machines.Fan::new, shaft("shaft", Flow.IN, Side.SOUTH));
-    public static final DeferredBlock<MachineBlock> SHAFT = machine("shaft", () -> new MachineBlock.Shaft(machinery(), Machines.Gears::shaft, false));
+    public static final DeferredBlock<MachineBlock> SHAFT = machine("shaft", () -> new MachineBlock.Shaft(machinery(), GearedShaft::new, false));
     public static final DeferredBlock<MachineBlock> COVERED_SHAFT = machine("covered_shaft", () -> new MachineBlock.Shaft(machinery(), Machines.Gears::shaft, true));
+
+    /** Its left and right are as seen from its open front. */
+    public static final DeferredBlock<MachineBlock> GEAR_CASE = facing("gear_case", machinery(), GearCase::new,
+            shaft("front", Flow.BOTH, Side.NORTH), shaft("back", Flow.BOTH, Side.SOUTH), shaft("up", Flow.BOTH, Side.UP), shaft("down", Flow.BOTH, Side.DOWN),
+            shaft("left", Flow.BOTH, Side.EAST), shaft("right", Flow.BOTH, Side.WEST), data(Flow.BOTH, Side.UP, 6, 6));
+    public static final DeferredBlock<MachineBlock> CLUTCH = facing("clutch", machinery(), Shifting.Clutch::new,
+            shaft("back", Flow.BOTH, Side.SOUTH), shaft("front", Flow.BOTH, Side.NORTH), data(Flow.IN, Side.UP, 6, 6));
+    public static final DeferredBlock<MachineBlock> GEARSHIFT = machine("gearshift", () -> new Shifting.GearshiftBlock(machinery(), Shifting.Gearshift::new, FULL,
+            shaft("back", Flow.BOTH, Side.SOUTH), shaft("front", Flow.BOTH, Side.NORTH), data(Flow.IN, Side.UP, 6, 6)));
+    public static final DeferredBlock<MachineBlock> BRAKE = facing("brake", machinery(), Shifting.Brake::new,
+            shaft("back", Flow.BOTH, Side.SOUTH), shaft("front", Flow.BOTH, Side.NORTH), data(Flow.IN, Side.UP, 6, 6));
 
     public static final DeferredBlock<Doors.Panel> DOOR_PANEL = block("door_panel", () -> new Doors.Panel(metal().noOcclusion()));
     public static final DeferredBlock<MachineBlock> DOOR_DRIVE = facing("door_drive", machinery(), Doors.Drive::new,
@@ -117,6 +130,14 @@ public final class Content {
     public static final DeferredItem<WireSpoolItem> USB_CABLE = ITEMS.registerItem("usb_cable", p -> new WireSpoolItem(p, Bus.USB, 1));
     public static final DeferredItem<WelderItem> WELDER = ITEMS.registerItem("welder", WelderItem::new, new Item.Properties().stacksTo(1).durability(99));
     public static final DeferredItem<MeterItem> METER = ITEMS.registerItem("meter", MeterItem::new, new Item.Properties().stacksTo(1));
+
+    private static final Map<Gear, DeferredItem<GearItem>> GEARS = new LinkedHashMap<>();
+    static {
+        for (Gear.Grade grade : Gear.Grade.values()) for (Gear.Size size : Gear.Size.values()) {
+            Gear gear = new Gear(grade, size);
+            GEARS.put(gear, ITEMS.registerItem(gear.id() + "_gear", p -> new GearItem(p, gear)));
+        }
+    }
 
     public static final DeferredItem<Item> FUEL_CAN = ITEMS.registerSimpleItem("fuel_can", new Item.Properties().stacksTo(8));
     private static final Map<Disk.Kind, DeferredItem<DiskItem>> DISKS = new EnumMap<>(Disk.Kind.class);
@@ -211,6 +232,8 @@ public final class Content {
         stack.set(DISK_LABEL, Disks.INSTALL_LABEL);
         return stack;
     }
+
+    public static ItemStack gear(Gear gear) { return GEARS.get(gear).toStack(); }
 
     /** A new part with this name. */
     static ItemStack part(String id) { return part(Part.valueOf(id.toUpperCase(Locale.ROOT))); }

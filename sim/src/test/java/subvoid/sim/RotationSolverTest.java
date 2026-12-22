@@ -1,5 +1,6 @@
 package subvoid.sim;
 
+import static org.junit.jupiter.api.Assertions.assertArrayEquals;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
 import java.util.List;
@@ -42,7 +43,16 @@ class RotationSolverTest {
     @Test
     void nothingTurnsWithoutASource() { assertEquals(State.IDLE, solve(List.of(new Link(0, 1, 1)), load(1), load(1))[0].state()); }
 
+    @Test
+    void linksTellWhatTheyPassOn() {
+        // A motor drives one load through a gear that halves its speed, and another one behind that.
+        List<Link> links = List.of(new Link(0, 1, 0.5), new Link(2, 1, 1));
+        assertArrayEquals(new double[] {10, -6}, RotationSolver.solve(new RotationSpec[] {MOTOR, load(14), load(6)}, links).torques(), 1e-9);
+        // Stalled, everything carries what the motor can give.
+        assertArrayEquals(new double[] {20, -20}, RotationSolver.solve(new RotationSpec[] {MOTOR, load(100), load(100)}, links).torques(), 1e-9);
+    }
+
     private static RotationSpec load(double torque) { return new RotationSpec(0, 0, torque); }
 
-    private static RotationResult[] solve(List<Link> links, RotationSpec... specs) { return RotationSolver.solve(specs, links); }
+    private static RotationResult[] solve(List<Link> links, RotationSpec... specs) { return RotationSolver.solve(specs, links).results(); }
 }

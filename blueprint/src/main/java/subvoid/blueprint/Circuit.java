@@ -5,19 +5,26 @@ import java.util.HashSet;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Objects;
 import java.util.Set;
 import subvoid.api.BlockKey;
 import subvoid.api.Bus;
 import subvoid.api.Flow;
+import subvoid.api.Gear;
+import subvoid.api.GearTrain;
 import subvoid.api.Join;
 import subvoid.api.Port;
 import subvoid.api.PortKey;
+import subvoid.api.Side;
 
 /**
  * Works out which machines will run when the game loads a site. It follows connections only. It does not add up watts, so a
  * machine it calls running can still be short of power.
  */
 public final class Circuit {
+    /** Settings of a gear case and of a shaft. */
+    static final String GEARS = "gears", GEAR = "gear";
+
     private record Terminal(BlockKey at, Catalog.State state, Port port) {}
 
     private final Map<PortKey, PortKey> parents = new HashMap<>();
@@ -39,13 +46,14 @@ public final class Circuit {
                 parents.put(key, key);
                 if (port.bus() == Bus.ROTATION) shafts.put(List.of(at, port.side()), key);
             }
-            for (Join join : state.joins()) unite(new PortKey(at, join.a()), new PortKey(at, join.b()));
+            for (Join join : joins(state, site.settings(at))) unite(new PortKey(at, join.a()), new PortKey(at, join.b()));
         });
         machines.forEach((at, state) -> {
             for (Port port : state.ports()) {
                 PortKey other = port.bus() == Bus.ROTATION ? shafts.get(List.of(at.next(port.side()), port.side().opposite())) : null;
                 if (other != null) unite(new PortKey(at, port.name()), other);
             }
+            for (Side side : List.of(Side.EAST, Side.UP, Side.SOUTH)) if (mesh(site, at, side) == Gear.BESIDE) unite(new PortKey(at, "a"), new PortKey(at.next(side), "a"));
         });
         SiteSpace space = new SiteSpace(site, catalog, List.of());
         for (SiteWire wire : site.wires()) if (space.fault(wire) == null) unite(wire.a(), wire.b());
@@ -68,6 +76,29 @@ public final class Circuit {
             before = running.size();
             machines.forEach((at, state) -> { if (runs(at, state, live)) running.add(at); });
             each((t, group) -> { if (t.port.bus() != Bus.DATA && feeds(site, t) && running.contains(t.at)) live.add(group); });
+        }
+    }
+
+    /** The gears in a gear case decide what its shafts do. */
+    private static List<Join> joins(Catalog.State state, Map<String, String> settings) {
+        if (!settings.containsKey(GEARS)) return state.joins();
+        try {
+            return new GearTrain(GearTrain.parse(settings.get(GEARS))).joins();
+        } catch (IllegalArgumentException e) {
+            return state.joins();
+        }
+    }
+
+    /** Teeth of the loose gears on this shaft and on the parallel one beside it, together. 0 if there are no two such gears. */
+    static int mesh(Site site, BlockKey at, Side side) {
+        BlockKey other = at.next(side);
+        BlockRef here = site.get(at), there = site.contains(other) ? site.get(other) : null;
+        String a = site.settings(at).get(GEAR), b = site.settings(other).get(GEAR), axis = side.dx != 0 ? "x" : side.dy != 0 ? "y" : "z";
+        if (a == null || b == null || here == null || there == null || axis.equals(here.get("axis")) || !Objects.equals(here.get("axis"), there.get("axis"))) return 0;
+        try {
+            return Gear.of(a).size().teeth + Gear.of(b).size().teeth;
+        } catch (IllegalArgumentException e) {
+            return 0;
         }
     }
 

@@ -1232,6 +1232,458 @@
       ]
     },
     {
+      "id": "subvoid:brake",
+      "material": {
+        "breachTier": 1,
+        "toughness": 25.0,
+        "reflectivity": 0.3,
+        "roughness": 0.5,
+        "wetness": 0.3,
+        "absorbLow": 0.08,
+        "absorbMid": 0.08,
+        "absorbHigh": 0.07,
+        "soundLoss": 22.0
+      },
+      "settings": [
+        "name"
+      ],
+      "states": [
+        {
+          "properties": {
+            "active": "true",
+            "facing": "north"
+          },
+          "light": 0,
+          "shape": [
+            [
+              0.0,
+              0.0,
+              0.0,
+              1.0,
+              1.0,
+              1.0
+            ]
+          ],
+          "ports": [
+            {
+              "name": "back",
+              "bus": "ROTATION",
+              "flow": "BOTH",
+              "side": "SOUTH",
+              "u": 3,
+              "v": 3,
+              "grade": 0
+            },
+            {
+              "name": "front",
+              "bus": "ROTATION",
+              "flow": "BOTH",
+              "side": "NORTH",
+              "u": 3,
+              "v": 3,
+              "grade": 0
+            },
+            {
+              "name": "data",
+              "bus": "DATA",
+              "flow": "IN",
+              "side": "UP",
+              "u": 6,
+              "v": 6,
+              "grade": 0
+            }
+          ],
+          "joins": [
+            {
+              "a": "back",
+              "b": "front",
+              "ratio": 1.0,
+              "capacity": 2305843009213693951
+            }
+          ]
+        },
+        {
+          "properties": {
+            "active": "true",
+            "facing": "south"
+          },
+          "light": 0,
+          "shape": [
+            [
+              0.0,
+              0.0,
+              0.0,
+              1.0,
+              1.0,
+              1.0
+            ]
+          ],
+          "ports": [
+            {
+              "name": "back",
+              "bus": "ROTATION",
+              "flow": "BOTH",
+              "side": "NORTH",
+              "u": 4,
+              "v": 3,
+              "grade": 0
+            },
+            {
+              "name": "front",
+              "bus": "ROTATION",
+              "flow": "BOTH",
+              "side": "SOUTH",
+              "u": 4,
+              "v": 3,
+              "grade": 0
+            },
+            {
+              "name": "data",
+              "bus": "DATA",
+              "flow": "IN",
+              "side": "UP",
+              "u": 1,
+              "v": 1,
+              "grade": 0
+            }
+          ],
+          "joins": [
+            {
+              "a": "back",
+              "b": "front",
+              "ratio": 1.0,
+              "capacity": 2305843009213693951
+            }
+          ]
+        },
+        {
+          "properties": {
+            "active": "true",
+            "facing": "west"
+          },
+          "light": 0,
+          "shape": [
+            [
+              0.0,
+              0.0,
+              0.0,
+              1.0,
+              1.0,
+              1.0
+            ]
+          ],
+          "ports": [
+            {
+              "name": "back",
+              "bus": "ROTATION",
+              "flow": "BOTH",
+              "side": "EAST",
+              "u": 4,
+              "v": 3,
+              "grade": 0
+            },
+            {
+              "name": "front",
+              "bus": "ROTATION",
+              "flow": "BOTH",
+              "side": "WEST",
+              "u": 4,
+              "v": 3,
+              "grade": 0
+            },
+            {
+              "name": "data",
+              "bus": "DATA",
+              "flow": "IN",
+              "side": "UP",
+              "u": 6,
+              "v": 1,
+              "grade": 0
+            }
+          ],
+          "joins": [
+            {
+              "a": "back",
+              "b": "front",
+              "ratio": 1.0,
+              "capacity": 2305843009213693951
+            }
+          ]
+        },
+        {
+          "properties": {
+            "active": "true",
+            "facing": "east"
+          },
+          "light": 0,
+          "shape": [
+            [
+              0.0,
+              0.0,
+              0.0,
+              1.0,
+              1.0,
+              1.0
+            ]
+          ],
+          "ports": [
+            {
+              "name": "back",
+              "bus": "ROTATION",
+              "flow": "BOTH",
+              "side": "WEST",
+              "u": 3,
+              "v": 3,
+              "grade": 0
+            },
+            {
+              "name": "front",
+              "bus": "ROTATION",
+              "flow": "BOTH",
+              "side": "EAST",
+              "u": 3,
+              "v": 3,
+              "grade": 0
+            },
+            {
+              "name": "data",
+              "bus": "DATA",
+              "flow": "IN",
+              "side": "UP",
+              "u": 1,
+              "v": 6,
+              "grade": 0
+            }
+          ],
+          "joins": [
+            {
+              "a": "back",
+              "b": "front",
+              "ratio": 1.0,
+              "capacity": 2305843009213693951
+            }
+          ]
+        },
+        {
+          "properties": {
+            "active": "false",
+            "facing": "north"
+          },
+          "default": true,
+          "light": 0,
+          "shape": [
+            [
+              0.0,
+              0.0,
+              0.0,
+              1.0,
+              1.0,
+              1.0
+            ]
+          ],
+          "ports": [
+            {
+              "name": "back",
+              "bus": "ROTATION",
+              "flow": "BOTH",
+              "side": "SOUTH",
+              "u": 3,
+              "v": 3,
+              "grade": 0
+            },
+            {
+              "name": "front",
+              "bus": "ROTATION",
+              "flow": "BOTH",
+              "side": "NORTH",
+              "u": 3,
+              "v": 3,
+              "grade": 0
+            },
+            {
+              "name": "data",
+              "bus": "DATA",
+              "flow": "IN",
+              "side": "UP",
+              "u": 6,
+              "v": 6,
+              "grade": 0
+            }
+          ],
+          "joins": [
+            {
+              "a": "back",
+              "b": "front",
+              "ratio": 1.0,
+              "capacity": 2305843009213693951
+            }
+          ]
+        },
+        {
+          "properties": {
+            "active": "false",
+            "facing": "south"
+          },
+          "light": 0,
+          "shape": [
+            [
+              0.0,
+              0.0,
+              0.0,
+              1.0,
+              1.0,
+              1.0
+            ]
+          ],
+          "ports": [
+            {
+              "name": "back",
+              "bus": "ROTATION",
+              "flow": "BOTH",
+              "side": "NORTH",
+              "u": 4,
+              "v": 3,
+              "grade": 0
+            },
+            {
+              "name": "front",
+              "bus": "ROTATION",
+              "flow": "BOTH",
+              "side": "SOUTH",
+              "u": 4,
+              "v": 3,
+              "grade": 0
+            },
+            {
+              "name": "data",
+              "bus": "DATA",
+              "flow": "IN",
+              "side": "UP",
+              "u": 1,
+              "v": 1,
+              "grade": 0
+            }
+          ],
+          "joins": [
+            {
+              "a": "back",
+              "b": "front",
+              "ratio": 1.0,
+              "capacity": 2305843009213693951
+            }
+          ]
+        },
+        {
+          "properties": {
+            "active": "false",
+            "facing": "west"
+          },
+          "light": 0,
+          "shape": [
+            [
+              0.0,
+              0.0,
+              0.0,
+              1.0,
+              1.0,
+              1.0
+            ]
+          ],
+          "ports": [
+            {
+              "name": "back",
+              "bus": "ROTATION",
+              "flow": "BOTH",
+              "side": "EAST",
+              "u": 4,
+              "v": 3,
+              "grade": 0
+            },
+            {
+              "name": "front",
+              "bus": "ROTATION",
+              "flow": "BOTH",
+              "side": "WEST",
+              "u": 4,
+              "v": 3,
+              "grade": 0
+            },
+            {
+              "name": "data",
+              "bus": "DATA",
+              "flow": "IN",
+              "side": "UP",
+              "u": 6,
+              "v": 1,
+              "grade": 0
+            }
+          ],
+          "joins": [
+            {
+              "a": "back",
+              "b": "front",
+              "ratio": 1.0,
+              "capacity": 2305843009213693951
+            }
+          ]
+        },
+        {
+          "properties": {
+            "active": "false",
+            "facing": "east"
+          },
+          "light": 0,
+          "shape": [
+            [
+              0.0,
+              0.0,
+              0.0,
+              1.0,
+              1.0,
+              1.0
+            ]
+          ],
+          "ports": [
+            {
+              "name": "back",
+              "bus": "ROTATION",
+              "flow": "BOTH",
+              "side": "WEST",
+              "u": 3,
+              "v": 3,
+              "grade": 0
+            },
+            {
+              "name": "front",
+              "bus": "ROTATION",
+              "flow": "BOTH",
+              "side": "EAST",
+              "u": 3,
+              "v": 3,
+              "grade": 0
+            },
+            {
+              "name": "data",
+              "bus": "DATA",
+              "flow": "IN",
+              "side": "UP",
+              "u": 1,
+              "v": 6,
+              "grade": 0
+            }
+          ],
+          "joins": [
+            {
+              "a": "back",
+              "b": "front",
+              "ratio": 1.0,
+              "capacity": 2305843009213693951
+            }
+          ]
+        }
+      ]
+    },
+    {
       "id": "subvoid:breaker",
       "material": {
         "breachTier": 1,
@@ -3294,6 +3746,426 @@
               "side": "SOUTH",
               "u": 3,
               "v": 7,
+              "grade": 0
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "subvoid:clutch",
+      "material": {
+        "breachTier": 1,
+        "toughness": 25.0,
+        "reflectivity": 0.3,
+        "roughness": 0.5,
+        "wetness": 0.3,
+        "absorbLow": 0.08,
+        "absorbMid": 0.08,
+        "absorbHigh": 0.07,
+        "soundLoss": 22.0
+      },
+      "settings": [
+        "name"
+      ],
+      "states": [
+        {
+          "properties": {
+            "active": "true",
+            "facing": "north"
+          },
+          "light": 0,
+          "shape": [
+            [
+              0.0,
+              0.0,
+              0.0,
+              1.0,
+              1.0,
+              1.0
+            ]
+          ],
+          "ports": [
+            {
+              "name": "back",
+              "bus": "ROTATION",
+              "flow": "BOTH",
+              "side": "SOUTH",
+              "u": 3,
+              "v": 3,
+              "grade": 0
+            },
+            {
+              "name": "front",
+              "bus": "ROTATION",
+              "flow": "BOTH",
+              "side": "NORTH",
+              "u": 3,
+              "v": 3,
+              "grade": 0
+            },
+            {
+              "name": "data",
+              "bus": "DATA",
+              "flow": "IN",
+              "side": "UP",
+              "u": 6,
+              "v": 6,
+              "grade": 0
+            }
+          ],
+          "joins": [
+            {
+              "a": "back",
+              "b": "front",
+              "ratio": 1.0,
+              "capacity": 2305843009213693951
+            }
+          ]
+        },
+        {
+          "properties": {
+            "active": "true",
+            "facing": "south"
+          },
+          "light": 0,
+          "shape": [
+            [
+              0.0,
+              0.0,
+              0.0,
+              1.0,
+              1.0,
+              1.0
+            ]
+          ],
+          "ports": [
+            {
+              "name": "back",
+              "bus": "ROTATION",
+              "flow": "BOTH",
+              "side": "NORTH",
+              "u": 4,
+              "v": 3,
+              "grade": 0
+            },
+            {
+              "name": "front",
+              "bus": "ROTATION",
+              "flow": "BOTH",
+              "side": "SOUTH",
+              "u": 4,
+              "v": 3,
+              "grade": 0
+            },
+            {
+              "name": "data",
+              "bus": "DATA",
+              "flow": "IN",
+              "side": "UP",
+              "u": 1,
+              "v": 1,
+              "grade": 0
+            }
+          ],
+          "joins": [
+            {
+              "a": "back",
+              "b": "front",
+              "ratio": 1.0,
+              "capacity": 2305843009213693951
+            }
+          ]
+        },
+        {
+          "properties": {
+            "active": "true",
+            "facing": "west"
+          },
+          "light": 0,
+          "shape": [
+            [
+              0.0,
+              0.0,
+              0.0,
+              1.0,
+              1.0,
+              1.0
+            ]
+          ],
+          "ports": [
+            {
+              "name": "back",
+              "bus": "ROTATION",
+              "flow": "BOTH",
+              "side": "EAST",
+              "u": 4,
+              "v": 3,
+              "grade": 0
+            },
+            {
+              "name": "front",
+              "bus": "ROTATION",
+              "flow": "BOTH",
+              "side": "WEST",
+              "u": 4,
+              "v": 3,
+              "grade": 0
+            },
+            {
+              "name": "data",
+              "bus": "DATA",
+              "flow": "IN",
+              "side": "UP",
+              "u": 6,
+              "v": 1,
+              "grade": 0
+            }
+          ],
+          "joins": [
+            {
+              "a": "back",
+              "b": "front",
+              "ratio": 1.0,
+              "capacity": 2305843009213693951
+            }
+          ]
+        },
+        {
+          "properties": {
+            "active": "true",
+            "facing": "east"
+          },
+          "light": 0,
+          "shape": [
+            [
+              0.0,
+              0.0,
+              0.0,
+              1.0,
+              1.0,
+              1.0
+            ]
+          ],
+          "ports": [
+            {
+              "name": "back",
+              "bus": "ROTATION",
+              "flow": "BOTH",
+              "side": "WEST",
+              "u": 3,
+              "v": 3,
+              "grade": 0
+            },
+            {
+              "name": "front",
+              "bus": "ROTATION",
+              "flow": "BOTH",
+              "side": "EAST",
+              "u": 3,
+              "v": 3,
+              "grade": 0
+            },
+            {
+              "name": "data",
+              "bus": "DATA",
+              "flow": "IN",
+              "side": "UP",
+              "u": 1,
+              "v": 6,
+              "grade": 0
+            }
+          ],
+          "joins": [
+            {
+              "a": "back",
+              "b": "front",
+              "ratio": 1.0,
+              "capacity": 2305843009213693951
+            }
+          ]
+        },
+        {
+          "properties": {
+            "active": "false",
+            "facing": "north"
+          },
+          "default": true,
+          "light": 0,
+          "shape": [
+            [
+              0.0,
+              0.0,
+              0.0,
+              1.0,
+              1.0,
+              1.0
+            ]
+          ],
+          "ports": [
+            {
+              "name": "back",
+              "bus": "ROTATION",
+              "flow": "BOTH",
+              "side": "SOUTH",
+              "u": 3,
+              "v": 3,
+              "grade": 0
+            },
+            {
+              "name": "front",
+              "bus": "ROTATION",
+              "flow": "BOTH",
+              "side": "NORTH",
+              "u": 3,
+              "v": 3,
+              "grade": 0
+            },
+            {
+              "name": "data",
+              "bus": "DATA",
+              "flow": "IN",
+              "side": "UP",
+              "u": 6,
+              "v": 6,
+              "grade": 0
+            }
+          ]
+        },
+        {
+          "properties": {
+            "active": "false",
+            "facing": "south"
+          },
+          "light": 0,
+          "shape": [
+            [
+              0.0,
+              0.0,
+              0.0,
+              1.0,
+              1.0,
+              1.0
+            ]
+          ],
+          "ports": [
+            {
+              "name": "back",
+              "bus": "ROTATION",
+              "flow": "BOTH",
+              "side": "NORTH",
+              "u": 4,
+              "v": 3,
+              "grade": 0
+            },
+            {
+              "name": "front",
+              "bus": "ROTATION",
+              "flow": "BOTH",
+              "side": "SOUTH",
+              "u": 4,
+              "v": 3,
+              "grade": 0
+            },
+            {
+              "name": "data",
+              "bus": "DATA",
+              "flow": "IN",
+              "side": "UP",
+              "u": 1,
+              "v": 1,
+              "grade": 0
+            }
+          ]
+        },
+        {
+          "properties": {
+            "active": "false",
+            "facing": "west"
+          },
+          "light": 0,
+          "shape": [
+            [
+              0.0,
+              0.0,
+              0.0,
+              1.0,
+              1.0,
+              1.0
+            ]
+          ],
+          "ports": [
+            {
+              "name": "back",
+              "bus": "ROTATION",
+              "flow": "BOTH",
+              "side": "EAST",
+              "u": 4,
+              "v": 3,
+              "grade": 0
+            },
+            {
+              "name": "front",
+              "bus": "ROTATION",
+              "flow": "BOTH",
+              "side": "WEST",
+              "u": 4,
+              "v": 3,
+              "grade": 0
+            },
+            {
+              "name": "data",
+              "bus": "DATA",
+              "flow": "IN",
+              "side": "UP",
+              "u": 6,
+              "v": 1,
+              "grade": 0
+            }
+          ]
+        },
+        {
+          "properties": {
+            "active": "false",
+            "facing": "east"
+          },
+          "light": 0,
+          "shape": [
+            [
+              0.0,
+              0.0,
+              0.0,
+              1.0,
+              1.0,
+              1.0
+            ]
+          ],
+          "ports": [
+            {
+              "name": "back",
+              "bus": "ROTATION",
+              "flow": "BOTH",
+              "side": "WEST",
+              "u": 3,
+              "v": 3,
+              "grade": 0
+            },
+            {
+              "name": "front",
+              "bus": "ROTATION",
+              "flow": "BOTH",
+              "side": "EAST",
+              "u": 3,
+              "v": 3,
+              "grade": 0
+            },
+            {
+              "name": "data",
+              "bus": "DATA",
+              "flow": "IN",
+              "side": "UP",
+              "u": 1,
+              "v": 6,
               "grade": 0
             }
           ]
@@ -7285,6 +8157,747 @@
       ]
     },
     {
+      "id": "subvoid:gear_case",
+      "material": {
+        "breachTier": 1,
+        "toughness": 25.0,
+        "reflectivity": 0.3,
+        "roughness": 0.5,
+        "wetness": 0.3,
+        "absorbLow": 0.08,
+        "absorbMid": 0.08,
+        "absorbHigh": 0.07,
+        "soundLoss": 22.0
+      },
+      "settings": [
+        "gears",
+        "name"
+      ],
+      "states": [
+        {
+          "properties": {
+            "active": "true",
+            "facing": "north"
+          },
+          "light": 0,
+          "shape": [
+            [
+              0.0,
+              0.0,
+              0.0,
+              1.0,
+              1.0,
+              1.0
+            ]
+          ],
+          "ports": [
+            {
+              "name": "front",
+              "bus": "ROTATION",
+              "flow": "BOTH",
+              "side": "NORTH",
+              "u": 3,
+              "v": 3,
+              "grade": 0
+            },
+            {
+              "name": "back",
+              "bus": "ROTATION",
+              "flow": "BOTH",
+              "side": "SOUTH",
+              "u": 3,
+              "v": 3,
+              "grade": 0
+            },
+            {
+              "name": "up",
+              "bus": "ROTATION",
+              "flow": "BOTH",
+              "side": "UP",
+              "u": 3,
+              "v": 3,
+              "grade": 0
+            },
+            {
+              "name": "down",
+              "bus": "ROTATION",
+              "flow": "BOTH",
+              "side": "DOWN",
+              "u": 3,
+              "v": 3,
+              "grade": 0
+            },
+            {
+              "name": "left",
+              "bus": "ROTATION",
+              "flow": "BOTH",
+              "side": "EAST",
+              "u": 3,
+              "v": 3,
+              "grade": 0
+            },
+            {
+              "name": "right",
+              "bus": "ROTATION",
+              "flow": "BOTH",
+              "side": "WEST",
+              "u": 3,
+              "v": 3,
+              "grade": 0
+            },
+            {
+              "name": "data",
+              "bus": "DATA",
+              "flow": "BOTH",
+              "side": "UP",
+              "u": 6,
+              "v": 6,
+              "grade": 0
+            }
+          ],
+          "joins": [
+            {
+              "a": "front",
+              "b": "back",
+              "ratio": 1.0,
+              "capacity": 2305843009213693951
+            }
+          ]
+        },
+        {
+          "properties": {
+            "active": "true",
+            "facing": "south"
+          },
+          "light": 0,
+          "shape": [
+            [
+              0.0,
+              0.0,
+              0.0,
+              1.0,
+              1.0,
+              1.0
+            ]
+          ],
+          "ports": [
+            {
+              "name": "front",
+              "bus": "ROTATION",
+              "flow": "BOTH",
+              "side": "SOUTH",
+              "u": 4,
+              "v": 3,
+              "grade": 0
+            },
+            {
+              "name": "back",
+              "bus": "ROTATION",
+              "flow": "BOTH",
+              "side": "NORTH",
+              "u": 4,
+              "v": 3,
+              "grade": 0
+            },
+            {
+              "name": "up",
+              "bus": "ROTATION",
+              "flow": "BOTH",
+              "side": "UP",
+              "u": 4,
+              "v": 4,
+              "grade": 0
+            },
+            {
+              "name": "down",
+              "bus": "ROTATION",
+              "flow": "BOTH",
+              "side": "DOWN",
+              "u": 4,
+              "v": 4,
+              "grade": 0
+            },
+            {
+              "name": "left",
+              "bus": "ROTATION",
+              "flow": "BOTH",
+              "side": "WEST",
+              "u": 4,
+              "v": 3,
+              "grade": 0
+            },
+            {
+              "name": "right",
+              "bus": "ROTATION",
+              "flow": "BOTH",
+              "side": "EAST",
+              "u": 4,
+              "v": 3,
+              "grade": 0
+            },
+            {
+              "name": "data",
+              "bus": "DATA",
+              "flow": "BOTH",
+              "side": "UP",
+              "u": 1,
+              "v": 1,
+              "grade": 0
+            }
+          ],
+          "joins": [
+            {
+              "a": "front",
+              "b": "back",
+              "ratio": 1.0,
+              "capacity": 2305843009213693951
+            }
+          ]
+        },
+        {
+          "properties": {
+            "active": "true",
+            "facing": "west"
+          },
+          "light": 0,
+          "shape": [
+            [
+              0.0,
+              0.0,
+              0.0,
+              1.0,
+              1.0,
+              1.0
+            ]
+          ],
+          "ports": [
+            {
+              "name": "front",
+              "bus": "ROTATION",
+              "flow": "BOTH",
+              "side": "WEST",
+              "u": 4,
+              "v": 3,
+              "grade": 0
+            },
+            {
+              "name": "back",
+              "bus": "ROTATION",
+              "flow": "BOTH",
+              "side": "EAST",
+              "u": 4,
+              "v": 3,
+              "grade": 0
+            },
+            {
+              "name": "up",
+              "bus": "ROTATION",
+              "flow": "BOTH",
+              "side": "UP",
+              "u": 3,
+              "v": 4,
+              "grade": 0
+            },
+            {
+              "name": "down",
+              "bus": "ROTATION",
+              "flow": "BOTH",
+              "side": "DOWN",
+              "u": 3,
+              "v": 4,
+              "grade": 0
+            },
+            {
+              "name": "left",
+              "bus": "ROTATION",
+              "flow": "BOTH",
+              "side": "NORTH",
+              "u": 3,
+              "v": 3,
+              "grade": 0
+            },
+            {
+              "name": "right",
+              "bus": "ROTATION",
+              "flow": "BOTH",
+              "side": "SOUTH",
+              "u": 3,
+              "v": 3,
+              "grade": 0
+            },
+            {
+              "name": "data",
+              "bus": "DATA",
+              "flow": "BOTH",
+              "side": "UP",
+              "u": 6,
+              "v": 1,
+              "grade": 0
+            }
+          ],
+          "joins": [
+            {
+              "a": "front",
+              "b": "back",
+              "ratio": 1.0,
+              "capacity": 2305843009213693951
+            }
+          ]
+        },
+        {
+          "properties": {
+            "active": "true",
+            "facing": "east"
+          },
+          "light": 0,
+          "shape": [
+            [
+              0.0,
+              0.0,
+              0.0,
+              1.0,
+              1.0,
+              1.0
+            ]
+          ],
+          "ports": [
+            {
+              "name": "front",
+              "bus": "ROTATION",
+              "flow": "BOTH",
+              "side": "EAST",
+              "u": 3,
+              "v": 3,
+              "grade": 0
+            },
+            {
+              "name": "back",
+              "bus": "ROTATION",
+              "flow": "BOTH",
+              "side": "WEST",
+              "u": 3,
+              "v": 3,
+              "grade": 0
+            },
+            {
+              "name": "up",
+              "bus": "ROTATION",
+              "flow": "BOTH",
+              "side": "UP",
+              "u": 4,
+              "v": 3,
+              "grade": 0
+            },
+            {
+              "name": "down",
+              "bus": "ROTATION",
+              "flow": "BOTH",
+              "side": "DOWN",
+              "u": 4,
+              "v": 3,
+              "grade": 0
+            },
+            {
+              "name": "left",
+              "bus": "ROTATION",
+              "flow": "BOTH",
+              "side": "SOUTH",
+              "u": 4,
+              "v": 3,
+              "grade": 0
+            },
+            {
+              "name": "right",
+              "bus": "ROTATION",
+              "flow": "BOTH",
+              "side": "NORTH",
+              "u": 4,
+              "v": 3,
+              "grade": 0
+            },
+            {
+              "name": "data",
+              "bus": "DATA",
+              "flow": "BOTH",
+              "side": "UP",
+              "u": 1,
+              "v": 6,
+              "grade": 0
+            }
+          ],
+          "joins": [
+            {
+              "a": "front",
+              "b": "back",
+              "ratio": 1.0,
+              "capacity": 2305843009213693951
+            }
+          ]
+        },
+        {
+          "properties": {
+            "active": "false",
+            "facing": "north"
+          },
+          "default": true,
+          "light": 0,
+          "shape": [
+            [
+              0.0,
+              0.0,
+              0.0,
+              1.0,
+              1.0,
+              1.0
+            ]
+          ],
+          "ports": [
+            {
+              "name": "front",
+              "bus": "ROTATION",
+              "flow": "BOTH",
+              "side": "NORTH",
+              "u": 3,
+              "v": 3,
+              "grade": 0
+            },
+            {
+              "name": "back",
+              "bus": "ROTATION",
+              "flow": "BOTH",
+              "side": "SOUTH",
+              "u": 3,
+              "v": 3,
+              "grade": 0
+            },
+            {
+              "name": "up",
+              "bus": "ROTATION",
+              "flow": "BOTH",
+              "side": "UP",
+              "u": 3,
+              "v": 3,
+              "grade": 0
+            },
+            {
+              "name": "down",
+              "bus": "ROTATION",
+              "flow": "BOTH",
+              "side": "DOWN",
+              "u": 3,
+              "v": 3,
+              "grade": 0
+            },
+            {
+              "name": "left",
+              "bus": "ROTATION",
+              "flow": "BOTH",
+              "side": "EAST",
+              "u": 3,
+              "v": 3,
+              "grade": 0
+            },
+            {
+              "name": "right",
+              "bus": "ROTATION",
+              "flow": "BOTH",
+              "side": "WEST",
+              "u": 3,
+              "v": 3,
+              "grade": 0
+            },
+            {
+              "name": "data",
+              "bus": "DATA",
+              "flow": "BOTH",
+              "side": "UP",
+              "u": 6,
+              "v": 6,
+              "grade": 0
+            }
+          ],
+          "joins": [
+            {
+              "a": "front",
+              "b": "back",
+              "ratio": 1.0,
+              "capacity": 2305843009213693951
+            }
+          ]
+        },
+        {
+          "properties": {
+            "active": "false",
+            "facing": "south"
+          },
+          "light": 0,
+          "shape": [
+            [
+              0.0,
+              0.0,
+              0.0,
+              1.0,
+              1.0,
+              1.0
+            ]
+          ],
+          "ports": [
+            {
+              "name": "front",
+              "bus": "ROTATION",
+              "flow": "BOTH",
+              "side": "SOUTH",
+              "u": 4,
+              "v": 3,
+              "grade": 0
+            },
+            {
+              "name": "back",
+              "bus": "ROTATION",
+              "flow": "BOTH",
+              "side": "NORTH",
+              "u": 4,
+              "v": 3,
+              "grade": 0
+            },
+            {
+              "name": "up",
+              "bus": "ROTATION",
+              "flow": "BOTH",
+              "side": "UP",
+              "u": 4,
+              "v": 4,
+              "grade": 0
+            },
+            {
+              "name": "down",
+              "bus": "ROTATION",
+              "flow": "BOTH",
+              "side": "DOWN",
+              "u": 4,
+              "v": 4,
+              "grade": 0
+            },
+            {
+              "name": "left",
+              "bus": "ROTATION",
+              "flow": "BOTH",
+              "side": "WEST",
+              "u": 4,
+              "v": 3,
+              "grade": 0
+            },
+            {
+              "name": "right",
+              "bus": "ROTATION",
+              "flow": "BOTH",
+              "side": "EAST",
+              "u": 4,
+              "v": 3,
+              "grade": 0
+            },
+            {
+              "name": "data",
+              "bus": "DATA",
+              "flow": "BOTH",
+              "side": "UP",
+              "u": 1,
+              "v": 1,
+              "grade": 0
+            }
+          ],
+          "joins": [
+            {
+              "a": "front",
+              "b": "back",
+              "ratio": 1.0,
+              "capacity": 2305843009213693951
+            }
+          ]
+        },
+        {
+          "properties": {
+            "active": "false",
+            "facing": "west"
+          },
+          "light": 0,
+          "shape": [
+            [
+              0.0,
+              0.0,
+              0.0,
+              1.0,
+              1.0,
+              1.0
+            ]
+          ],
+          "ports": [
+            {
+              "name": "front",
+              "bus": "ROTATION",
+              "flow": "BOTH",
+              "side": "WEST",
+              "u": 4,
+              "v": 3,
+              "grade": 0
+            },
+            {
+              "name": "back",
+              "bus": "ROTATION",
+              "flow": "BOTH",
+              "side": "EAST",
+              "u": 4,
+              "v": 3,
+              "grade": 0
+            },
+            {
+              "name": "up",
+              "bus": "ROTATION",
+              "flow": "BOTH",
+              "side": "UP",
+              "u": 3,
+              "v": 4,
+              "grade": 0
+            },
+            {
+              "name": "down",
+              "bus": "ROTATION",
+              "flow": "BOTH",
+              "side": "DOWN",
+              "u": 3,
+              "v": 4,
+              "grade": 0
+            },
+            {
+              "name": "left",
+              "bus": "ROTATION",
+              "flow": "BOTH",
+              "side": "NORTH",
+              "u": 3,
+              "v": 3,
+              "grade": 0
+            },
+            {
+              "name": "right",
+              "bus": "ROTATION",
+              "flow": "BOTH",
+              "side": "SOUTH",
+              "u": 3,
+              "v": 3,
+              "grade": 0
+            },
+            {
+              "name": "data",
+              "bus": "DATA",
+              "flow": "BOTH",
+              "side": "UP",
+              "u": 6,
+              "v": 1,
+              "grade": 0
+            }
+          ],
+          "joins": [
+            {
+              "a": "front",
+              "b": "back",
+              "ratio": 1.0,
+              "capacity": 2305843009213693951
+            }
+          ]
+        },
+        {
+          "properties": {
+            "active": "false",
+            "facing": "east"
+          },
+          "light": 0,
+          "shape": [
+            [
+              0.0,
+              0.0,
+              0.0,
+              1.0,
+              1.0,
+              1.0
+            ]
+          ],
+          "ports": [
+            {
+              "name": "front",
+              "bus": "ROTATION",
+              "flow": "BOTH",
+              "side": "EAST",
+              "u": 3,
+              "v": 3,
+              "grade": 0
+            },
+            {
+              "name": "back",
+              "bus": "ROTATION",
+              "flow": "BOTH",
+              "side": "WEST",
+              "u": 3,
+              "v": 3,
+              "grade": 0
+            },
+            {
+              "name": "up",
+              "bus": "ROTATION",
+              "flow": "BOTH",
+              "side": "UP",
+              "u": 4,
+              "v": 3,
+              "grade": 0
+            },
+            {
+              "name": "down",
+              "bus": "ROTATION",
+              "flow": "BOTH",
+              "side": "DOWN",
+              "u": 4,
+              "v": 3,
+              "grade": 0
+            },
+            {
+              "name": "left",
+              "bus": "ROTATION",
+              "flow": "BOTH",
+              "side": "SOUTH",
+              "u": 4,
+              "v": 3,
+              "grade": 0
+            },
+            {
+              "name": "right",
+              "bus": "ROTATION",
+              "flow": "BOTH",
+              "side": "NORTH",
+              "u": 4,
+              "v": 3,
+              "grade": 0
+            },
+            {
+              "name": "data",
+              "bus": "DATA",
+              "flow": "BOTH",
+              "side": "UP",
+              "u": 1,
+              "v": 6,
+              "grade": 0
+            }
+          ],
+          "joins": [
+            {
+              "a": "front",
+              "b": "back",
+              "ratio": 1.0,
+              "capacity": 2305843009213693951
+            }
+          ]
+        }
+      ]
+    },
+    {
       "id": "subvoid:gearbox",
       "material": {
         "breachTier": 1,
@@ -7647,6 +9260,2162 @@
               "side": "EAST",
               "u": 3,
               "v": 3,
+              "grade": 0
+            }
+          ],
+          "joins": [
+            {
+              "a": "back",
+              "b": "front",
+              "ratio": 2.0,
+              "capacity": 2305843009213693951
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "subvoid:gearshift",
+      "material": {
+        "breachTier": 1,
+        "toughness": 25.0,
+        "reflectivity": 0.3,
+        "roughness": 0.5,
+        "wetness": 0.3,
+        "absorbLow": 0.08,
+        "absorbMid": 0.08,
+        "absorbHigh": 0.07,
+        "soundLoss": 22.0
+      },
+      "settings": [
+        "name"
+      ],
+      "states": [
+        {
+          "properties": {
+            "active": "true",
+            "facing": "north",
+            "position": "r"
+          },
+          "light": 0,
+          "shape": [
+            [
+              0.0,
+              0.0,
+              0.0,
+              1.0,
+              1.0,
+              1.0
+            ]
+          ],
+          "ports": [
+            {
+              "name": "back",
+              "bus": "ROTATION",
+              "flow": "BOTH",
+              "side": "SOUTH",
+              "u": 3,
+              "v": 3,
+              "grade": 0
+            },
+            {
+              "name": "front",
+              "bus": "ROTATION",
+              "flow": "BOTH",
+              "side": "NORTH",
+              "u": 3,
+              "v": 3,
+              "grade": 0
+            },
+            {
+              "name": "data",
+              "bus": "DATA",
+              "flow": "IN",
+              "side": "UP",
+              "u": 6,
+              "v": 6,
+              "grade": 0
+            }
+          ],
+          "joins": [
+            {
+              "a": "back",
+              "b": "front",
+              "ratio": -0.5,
+              "capacity": 2305843009213693951
+            }
+          ]
+        },
+        {
+          "properties": {
+            "active": "true",
+            "facing": "north",
+            "position": "n"
+          },
+          "light": 0,
+          "shape": [
+            [
+              0.0,
+              0.0,
+              0.0,
+              1.0,
+              1.0,
+              1.0
+            ]
+          ],
+          "ports": [
+            {
+              "name": "back",
+              "bus": "ROTATION",
+              "flow": "BOTH",
+              "side": "SOUTH",
+              "u": 3,
+              "v": 3,
+              "grade": 0
+            },
+            {
+              "name": "front",
+              "bus": "ROTATION",
+              "flow": "BOTH",
+              "side": "NORTH",
+              "u": 3,
+              "v": 3,
+              "grade": 0
+            },
+            {
+              "name": "data",
+              "bus": "DATA",
+              "flow": "IN",
+              "side": "UP",
+              "u": 6,
+              "v": 6,
+              "grade": 0
+            }
+          ]
+        },
+        {
+          "properties": {
+            "active": "true",
+            "facing": "north",
+            "position": "1"
+          },
+          "light": 0,
+          "shape": [
+            [
+              0.0,
+              0.0,
+              0.0,
+              1.0,
+              1.0,
+              1.0
+            ]
+          ],
+          "ports": [
+            {
+              "name": "back",
+              "bus": "ROTATION",
+              "flow": "BOTH",
+              "side": "SOUTH",
+              "u": 3,
+              "v": 3,
+              "grade": 0
+            },
+            {
+              "name": "front",
+              "bus": "ROTATION",
+              "flow": "BOTH",
+              "side": "NORTH",
+              "u": 3,
+              "v": 3,
+              "grade": 0
+            },
+            {
+              "name": "data",
+              "bus": "DATA",
+              "flow": "IN",
+              "side": "UP",
+              "u": 6,
+              "v": 6,
+              "grade": 0
+            }
+          ],
+          "joins": [
+            {
+              "a": "back",
+              "b": "front",
+              "ratio": 0.5,
+              "capacity": 2305843009213693951
+            }
+          ]
+        },
+        {
+          "properties": {
+            "active": "true",
+            "facing": "north",
+            "position": "2"
+          },
+          "light": 0,
+          "shape": [
+            [
+              0.0,
+              0.0,
+              0.0,
+              1.0,
+              1.0,
+              1.0
+            ]
+          ],
+          "ports": [
+            {
+              "name": "back",
+              "bus": "ROTATION",
+              "flow": "BOTH",
+              "side": "SOUTH",
+              "u": 3,
+              "v": 3,
+              "grade": 0
+            },
+            {
+              "name": "front",
+              "bus": "ROTATION",
+              "flow": "BOTH",
+              "side": "NORTH",
+              "u": 3,
+              "v": 3,
+              "grade": 0
+            },
+            {
+              "name": "data",
+              "bus": "DATA",
+              "flow": "IN",
+              "side": "UP",
+              "u": 6,
+              "v": 6,
+              "grade": 0
+            }
+          ],
+          "joins": [
+            {
+              "a": "back",
+              "b": "front",
+              "ratio": 1.0,
+              "capacity": 2305843009213693951
+            }
+          ]
+        },
+        {
+          "properties": {
+            "active": "true",
+            "facing": "north",
+            "position": "3"
+          },
+          "light": 0,
+          "shape": [
+            [
+              0.0,
+              0.0,
+              0.0,
+              1.0,
+              1.0,
+              1.0
+            ]
+          ],
+          "ports": [
+            {
+              "name": "back",
+              "bus": "ROTATION",
+              "flow": "BOTH",
+              "side": "SOUTH",
+              "u": 3,
+              "v": 3,
+              "grade": 0
+            },
+            {
+              "name": "front",
+              "bus": "ROTATION",
+              "flow": "BOTH",
+              "side": "NORTH",
+              "u": 3,
+              "v": 3,
+              "grade": 0
+            },
+            {
+              "name": "data",
+              "bus": "DATA",
+              "flow": "IN",
+              "side": "UP",
+              "u": 6,
+              "v": 6,
+              "grade": 0
+            }
+          ],
+          "joins": [
+            {
+              "a": "back",
+              "b": "front",
+              "ratio": 2.0,
+              "capacity": 2305843009213693951
+            }
+          ]
+        },
+        {
+          "properties": {
+            "active": "true",
+            "facing": "south",
+            "position": "r"
+          },
+          "light": 0,
+          "shape": [
+            [
+              0.0,
+              0.0,
+              0.0,
+              1.0,
+              1.0,
+              1.0
+            ]
+          ],
+          "ports": [
+            {
+              "name": "back",
+              "bus": "ROTATION",
+              "flow": "BOTH",
+              "side": "NORTH",
+              "u": 4,
+              "v": 3,
+              "grade": 0
+            },
+            {
+              "name": "front",
+              "bus": "ROTATION",
+              "flow": "BOTH",
+              "side": "SOUTH",
+              "u": 4,
+              "v": 3,
+              "grade": 0
+            },
+            {
+              "name": "data",
+              "bus": "DATA",
+              "flow": "IN",
+              "side": "UP",
+              "u": 1,
+              "v": 1,
+              "grade": 0
+            }
+          ],
+          "joins": [
+            {
+              "a": "back",
+              "b": "front",
+              "ratio": -0.5,
+              "capacity": 2305843009213693951
+            }
+          ]
+        },
+        {
+          "properties": {
+            "active": "true",
+            "facing": "south",
+            "position": "n"
+          },
+          "light": 0,
+          "shape": [
+            [
+              0.0,
+              0.0,
+              0.0,
+              1.0,
+              1.0,
+              1.0
+            ]
+          ],
+          "ports": [
+            {
+              "name": "back",
+              "bus": "ROTATION",
+              "flow": "BOTH",
+              "side": "NORTH",
+              "u": 4,
+              "v": 3,
+              "grade": 0
+            },
+            {
+              "name": "front",
+              "bus": "ROTATION",
+              "flow": "BOTH",
+              "side": "SOUTH",
+              "u": 4,
+              "v": 3,
+              "grade": 0
+            },
+            {
+              "name": "data",
+              "bus": "DATA",
+              "flow": "IN",
+              "side": "UP",
+              "u": 1,
+              "v": 1,
+              "grade": 0
+            }
+          ]
+        },
+        {
+          "properties": {
+            "active": "true",
+            "facing": "south",
+            "position": "1"
+          },
+          "light": 0,
+          "shape": [
+            [
+              0.0,
+              0.0,
+              0.0,
+              1.0,
+              1.0,
+              1.0
+            ]
+          ],
+          "ports": [
+            {
+              "name": "back",
+              "bus": "ROTATION",
+              "flow": "BOTH",
+              "side": "NORTH",
+              "u": 4,
+              "v": 3,
+              "grade": 0
+            },
+            {
+              "name": "front",
+              "bus": "ROTATION",
+              "flow": "BOTH",
+              "side": "SOUTH",
+              "u": 4,
+              "v": 3,
+              "grade": 0
+            },
+            {
+              "name": "data",
+              "bus": "DATA",
+              "flow": "IN",
+              "side": "UP",
+              "u": 1,
+              "v": 1,
+              "grade": 0
+            }
+          ],
+          "joins": [
+            {
+              "a": "back",
+              "b": "front",
+              "ratio": 0.5,
+              "capacity": 2305843009213693951
+            }
+          ]
+        },
+        {
+          "properties": {
+            "active": "true",
+            "facing": "south",
+            "position": "2"
+          },
+          "light": 0,
+          "shape": [
+            [
+              0.0,
+              0.0,
+              0.0,
+              1.0,
+              1.0,
+              1.0
+            ]
+          ],
+          "ports": [
+            {
+              "name": "back",
+              "bus": "ROTATION",
+              "flow": "BOTH",
+              "side": "NORTH",
+              "u": 4,
+              "v": 3,
+              "grade": 0
+            },
+            {
+              "name": "front",
+              "bus": "ROTATION",
+              "flow": "BOTH",
+              "side": "SOUTH",
+              "u": 4,
+              "v": 3,
+              "grade": 0
+            },
+            {
+              "name": "data",
+              "bus": "DATA",
+              "flow": "IN",
+              "side": "UP",
+              "u": 1,
+              "v": 1,
+              "grade": 0
+            }
+          ],
+          "joins": [
+            {
+              "a": "back",
+              "b": "front",
+              "ratio": 1.0,
+              "capacity": 2305843009213693951
+            }
+          ]
+        },
+        {
+          "properties": {
+            "active": "true",
+            "facing": "south",
+            "position": "3"
+          },
+          "light": 0,
+          "shape": [
+            [
+              0.0,
+              0.0,
+              0.0,
+              1.0,
+              1.0,
+              1.0
+            ]
+          ],
+          "ports": [
+            {
+              "name": "back",
+              "bus": "ROTATION",
+              "flow": "BOTH",
+              "side": "NORTH",
+              "u": 4,
+              "v": 3,
+              "grade": 0
+            },
+            {
+              "name": "front",
+              "bus": "ROTATION",
+              "flow": "BOTH",
+              "side": "SOUTH",
+              "u": 4,
+              "v": 3,
+              "grade": 0
+            },
+            {
+              "name": "data",
+              "bus": "DATA",
+              "flow": "IN",
+              "side": "UP",
+              "u": 1,
+              "v": 1,
+              "grade": 0
+            }
+          ],
+          "joins": [
+            {
+              "a": "back",
+              "b": "front",
+              "ratio": 2.0,
+              "capacity": 2305843009213693951
+            }
+          ]
+        },
+        {
+          "properties": {
+            "active": "true",
+            "facing": "west",
+            "position": "r"
+          },
+          "light": 0,
+          "shape": [
+            [
+              0.0,
+              0.0,
+              0.0,
+              1.0,
+              1.0,
+              1.0
+            ]
+          ],
+          "ports": [
+            {
+              "name": "back",
+              "bus": "ROTATION",
+              "flow": "BOTH",
+              "side": "EAST",
+              "u": 4,
+              "v": 3,
+              "grade": 0
+            },
+            {
+              "name": "front",
+              "bus": "ROTATION",
+              "flow": "BOTH",
+              "side": "WEST",
+              "u": 4,
+              "v": 3,
+              "grade": 0
+            },
+            {
+              "name": "data",
+              "bus": "DATA",
+              "flow": "IN",
+              "side": "UP",
+              "u": 6,
+              "v": 1,
+              "grade": 0
+            }
+          ],
+          "joins": [
+            {
+              "a": "back",
+              "b": "front",
+              "ratio": -0.5,
+              "capacity": 2305843009213693951
+            }
+          ]
+        },
+        {
+          "properties": {
+            "active": "true",
+            "facing": "west",
+            "position": "n"
+          },
+          "light": 0,
+          "shape": [
+            [
+              0.0,
+              0.0,
+              0.0,
+              1.0,
+              1.0,
+              1.0
+            ]
+          ],
+          "ports": [
+            {
+              "name": "back",
+              "bus": "ROTATION",
+              "flow": "BOTH",
+              "side": "EAST",
+              "u": 4,
+              "v": 3,
+              "grade": 0
+            },
+            {
+              "name": "front",
+              "bus": "ROTATION",
+              "flow": "BOTH",
+              "side": "WEST",
+              "u": 4,
+              "v": 3,
+              "grade": 0
+            },
+            {
+              "name": "data",
+              "bus": "DATA",
+              "flow": "IN",
+              "side": "UP",
+              "u": 6,
+              "v": 1,
+              "grade": 0
+            }
+          ]
+        },
+        {
+          "properties": {
+            "active": "true",
+            "facing": "west",
+            "position": "1"
+          },
+          "light": 0,
+          "shape": [
+            [
+              0.0,
+              0.0,
+              0.0,
+              1.0,
+              1.0,
+              1.0
+            ]
+          ],
+          "ports": [
+            {
+              "name": "back",
+              "bus": "ROTATION",
+              "flow": "BOTH",
+              "side": "EAST",
+              "u": 4,
+              "v": 3,
+              "grade": 0
+            },
+            {
+              "name": "front",
+              "bus": "ROTATION",
+              "flow": "BOTH",
+              "side": "WEST",
+              "u": 4,
+              "v": 3,
+              "grade": 0
+            },
+            {
+              "name": "data",
+              "bus": "DATA",
+              "flow": "IN",
+              "side": "UP",
+              "u": 6,
+              "v": 1,
+              "grade": 0
+            }
+          ],
+          "joins": [
+            {
+              "a": "back",
+              "b": "front",
+              "ratio": 0.5,
+              "capacity": 2305843009213693951
+            }
+          ]
+        },
+        {
+          "properties": {
+            "active": "true",
+            "facing": "west",
+            "position": "2"
+          },
+          "light": 0,
+          "shape": [
+            [
+              0.0,
+              0.0,
+              0.0,
+              1.0,
+              1.0,
+              1.0
+            ]
+          ],
+          "ports": [
+            {
+              "name": "back",
+              "bus": "ROTATION",
+              "flow": "BOTH",
+              "side": "EAST",
+              "u": 4,
+              "v": 3,
+              "grade": 0
+            },
+            {
+              "name": "front",
+              "bus": "ROTATION",
+              "flow": "BOTH",
+              "side": "WEST",
+              "u": 4,
+              "v": 3,
+              "grade": 0
+            },
+            {
+              "name": "data",
+              "bus": "DATA",
+              "flow": "IN",
+              "side": "UP",
+              "u": 6,
+              "v": 1,
+              "grade": 0
+            }
+          ],
+          "joins": [
+            {
+              "a": "back",
+              "b": "front",
+              "ratio": 1.0,
+              "capacity": 2305843009213693951
+            }
+          ]
+        },
+        {
+          "properties": {
+            "active": "true",
+            "facing": "west",
+            "position": "3"
+          },
+          "light": 0,
+          "shape": [
+            [
+              0.0,
+              0.0,
+              0.0,
+              1.0,
+              1.0,
+              1.0
+            ]
+          ],
+          "ports": [
+            {
+              "name": "back",
+              "bus": "ROTATION",
+              "flow": "BOTH",
+              "side": "EAST",
+              "u": 4,
+              "v": 3,
+              "grade": 0
+            },
+            {
+              "name": "front",
+              "bus": "ROTATION",
+              "flow": "BOTH",
+              "side": "WEST",
+              "u": 4,
+              "v": 3,
+              "grade": 0
+            },
+            {
+              "name": "data",
+              "bus": "DATA",
+              "flow": "IN",
+              "side": "UP",
+              "u": 6,
+              "v": 1,
+              "grade": 0
+            }
+          ],
+          "joins": [
+            {
+              "a": "back",
+              "b": "front",
+              "ratio": 2.0,
+              "capacity": 2305843009213693951
+            }
+          ]
+        },
+        {
+          "properties": {
+            "active": "true",
+            "facing": "east",
+            "position": "r"
+          },
+          "light": 0,
+          "shape": [
+            [
+              0.0,
+              0.0,
+              0.0,
+              1.0,
+              1.0,
+              1.0
+            ]
+          ],
+          "ports": [
+            {
+              "name": "back",
+              "bus": "ROTATION",
+              "flow": "BOTH",
+              "side": "WEST",
+              "u": 3,
+              "v": 3,
+              "grade": 0
+            },
+            {
+              "name": "front",
+              "bus": "ROTATION",
+              "flow": "BOTH",
+              "side": "EAST",
+              "u": 3,
+              "v": 3,
+              "grade": 0
+            },
+            {
+              "name": "data",
+              "bus": "DATA",
+              "flow": "IN",
+              "side": "UP",
+              "u": 1,
+              "v": 6,
+              "grade": 0
+            }
+          ],
+          "joins": [
+            {
+              "a": "back",
+              "b": "front",
+              "ratio": -0.5,
+              "capacity": 2305843009213693951
+            }
+          ]
+        },
+        {
+          "properties": {
+            "active": "true",
+            "facing": "east",
+            "position": "n"
+          },
+          "light": 0,
+          "shape": [
+            [
+              0.0,
+              0.0,
+              0.0,
+              1.0,
+              1.0,
+              1.0
+            ]
+          ],
+          "ports": [
+            {
+              "name": "back",
+              "bus": "ROTATION",
+              "flow": "BOTH",
+              "side": "WEST",
+              "u": 3,
+              "v": 3,
+              "grade": 0
+            },
+            {
+              "name": "front",
+              "bus": "ROTATION",
+              "flow": "BOTH",
+              "side": "EAST",
+              "u": 3,
+              "v": 3,
+              "grade": 0
+            },
+            {
+              "name": "data",
+              "bus": "DATA",
+              "flow": "IN",
+              "side": "UP",
+              "u": 1,
+              "v": 6,
+              "grade": 0
+            }
+          ]
+        },
+        {
+          "properties": {
+            "active": "true",
+            "facing": "east",
+            "position": "1"
+          },
+          "light": 0,
+          "shape": [
+            [
+              0.0,
+              0.0,
+              0.0,
+              1.0,
+              1.0,
+              1.0
+            ]
+          ],
+          "ports": [
+            {
+              "name": "back",
+              "bus": "ROTATION",
+              "flow": "BOTH",
+              "side": "WEST",
+              "u": 3,
+              "v": 3,
+              "grade": 0
+            },
+            {
+              "name": "front",
+              "bus": "ROTATION",
+              "flow": "BOTH",
+              "side": "EAST",
+              "u": 3,
+              "v": 3,
+              "grade": 0
+            },
+            {
+              "name": "data",
+              "bus": "DATA",
+              "flow": "IN",
+              "side": "UP",
+              "u": 1,
+              "v": 6,
+              "grade": 0
+            }
+          ],
+          "joins": [
+            {
+              "a": "back",
+              "b": "front",
+              "ratio": 0.5,
+              "capacity": 2305843009213693951
+            }
+          ]
+        },
+        {
+          "properties": {
+            "active": "true",
+            "facing": "east",
+            "position": "2"
+          },
+          "light": 0,
+          "shape": [
+            [
+              0.0,
+              0.0,
+              0.0,
+              1.0,
+              1.0,
+              1.0
+            ]
+          ],
+          "ports": [
+            {
+              "name": "back",
+              "bus": "ROTATION",
+              "flow": "BOTH",
+              "side": "WEST",
+              "u": 3,
+              "v": 3,
+              "grade": 0
+            },
+            {
+              "name": "front",
+              "bus": "ROTATION",
+              "flow": "BOTH",
+              "side": "EAST",
+              "u": 3,
+              "v": 3,
+              "grade": 0
+            },
+            {
+              "name": "data",
+              "bus": "DATA",
+              "flow": "IN",
+              "side": "UP",
+              "u": 1,
+              "v": 6,
+              "grade": 0
+            }
+          ],
+          "joins": [
+            {
+              "a": "back",
+              "b": "front",
+              "ratio": 1.0,
+              "capacity": 2305843009213693951
+            }
+          ]
+        },
+        {
+          "properties": {
+            "active": "true",
+            "facing": "east",
+            "position": "3"
+          },
+          "light": 0,
+          "shape": [
+            [
+              0.0,
+              0.0,
+              0.0,
+              1.0,
+              1.0,
+              1.0
+            ]
+          ],
+          "ports": [
+            {
+              "name": "back",
+              "bus": "ROTATION",
+              "flow": "BOTH",
+              "side": "WEST",
+              "u": 3,
+              "v": 3,
+              "grade": 0
+            },
+            {
+              "name": "front",
+              "bus": "ROTATION",
+              "flow": "BOTH",
+              "side": "EAST",
+              "u": 3,
+              "v": 3,
+              "grade": 0
+            },
+            {
+              "name": "data",
+              "bus": "DATA",
+              "flow": "IN",
+              "side": "UP",
+              "u": 1,
+              "v": 6,
+              "grade": 0
+            }
+          ],
+          "joins": [
+            {
+              "a": "back",
+              "b": "front",
+              "ratio": 2.0,
+              "capacity": 2305843009213693951
+            }
+          ]
+        },
+        {
+          "properties": {
+            "active": "false",
+            "facing": "north",
+            "position": "r"
+          },
+          "light": 0,
+          "shape": [
+            [
+              0.0,
+              0.0,
+              0.0,
+              1.0,
+              1.0,
+              1.0
+            ]
+          ],
+          "ports": [
+            {
+              "name": "back",
+              "bus": "ROTATION",
+              "flow": "BOTH",
+              "side": "SOUTH",
+              "u": 3,
+              "v": 3,
+              "grade": 0
+            },
+            {
+              "name": "front",
+              "bus": "ROTATION",
+              "flow": "BOTH",
+              "side": "NORTH",
+              "u": 3,
+              "v": 3,
+              "grade": 0
+            },
+            {
+              "name": "data",
+              "bus": "DATA",
+              "flow": "IN",
+              "side": "UP",
+              "u": 6,
+              "v": 6,
+              "grade": 0
+            }
+          ],
+          "joins": [
+            {
+              "a": "back",
+              "b": "front",
+              "ratio": -0.5,
+              "capacity": 2305843009213693951
+            }
+          ]
+        },
+        {
+          "properties": {
+            "active": "false",
+            "facing": "north",
+            "position": "n"
+          },
+          "default": true,
+          "light": 0,
+          "shape": [
+            [
+              0.0,
+              0.0,
+              0.0,
+              1.0,
+              1.0,
+              1.0
+            ]
+          ],
+          "ports": [
+            {
+              "name": "back",
+              "bus": "ROTATION",
+              "flow": "BOTH",
+              "side": "SOUTH",
+              "u": 3,
+              "v": 3,
+              "grade": 0
+            },
+            {
+              "name": "front",
+              "bus": "ROTATION",
+              "flow": "BOTH",
+              "side": "NORTH",
+              "u": 3,
+              "v": 3,
+              "grade": 0
+            },
+            {
+              "name": "data",
+              "bus": "DATA",
+              "flow": "IN",
+              "side": "UP",
+              "u": 6,
+              "v": 6,
+              "grade": 0
+            }
+          ]
+        },
+        {
+          "properties": {
+            "active": "false",
+            "facing": "north",
+            "position": "1"
+          },
+          "light": 0,
+          "shape": [
+            [
+              0.0,
+              0.0,
+              0.0,
+              1.0,
+              1.0,
+              1.0
+            ]
+          ],
+          "ports": [
+            {
+              "name": "back",
+              "bus": "ROTATION",
+              "flow": "BOTH",
+              "side": "SOUTH",
+              "u": 3,
+              "v": 3,
+              "grade": 0
+            },
+            {
+              "name": "front",
+              "bus": "ROTATION",
+              "flow": "BOTH",
+              "side": "NORTH",
+              "u": 3,
+              "v": 3,
+              "grade": 0
+            },
+            {
+              "name": "data",
+              "bus": "DATA",
+              "flow": "IN",
+              "side": "UP",
+              "u": 6,
+              "v": 6,
+              "grade": 0
+            }
+          ],
+          "joins": [
+            {
+              "a": "back",
+              "b": "front",
+              "ratio": 0.5,
+              "capacity": 2305843009213693951
+            }
+          ]
+        },
+        {
+          "properties": {
+            "active": "false",
+            "facing": "north",
+            "position": "2"
+          },
+          "light": 0,
+          "shape": [
+            [
+              0.0,
+              0.0,
+              0.0,
+              1.0,
+              1.0,
+              1.0
+            ]
+          ],
+          "ports": [
+            {
+              "name": "back",
+              "bus": "ROTATION",
+              "flow": "BOTH",
+              "side": "SOUTH",
+              "u": 3,
+              "v": 3,
+              "grade": 0
+            },
+            {
+              "name": "front",
+              "bus": "ROTATION",
+              "flow": "BOTH",
+              "side": "NORTH",
+              "u": 3,
+              "v": 3,
+              "grade": 0
+            },
+            {
+              "name": "data",
+              "bus": "DATA",
+              "flow": "IN",
+              "side": "UP",
+              "u": 6,
+              "v": 6,
+              "grade": 0
+            }
+          ],
+          "joins": [
+            {
+              "a": "back",
+              "b": "front",
+              "ratio": 1.0,
+              "capacity": 2305843009213693951
+            }
+          ]
+        },
+        {
+          "properties": {
+            "active": "false",
+            "facing": "north",
+            "position": "3"
+          },
+          "light": 0,
+          "shape": [
+            [
+              0.0,
+              0.0,
+              0.0,
+              1.0,
+              1.0,
+              1.0
+            ]
+          ],
+          "ports": [
+            {
+              "name": "back",
+              "bus": "ROTATION",
+              "flow": "BOTH",
+              "side": "SOUTH",
+              "u": 3,
+              "v": 3,
+              "grade": 0
+            },
+            {
+              "name": "front",
+              "bus": "ROTATION",
+              "flow": "BOTH",
+              "side": "NORTH",
+              "u": 3,
+              "v": 3,
+              "grade": 0
+            },
+            {
+              "name": "data",
+              "bus": "DATA",
+              "flow": "IN",
+              "side": "UP",
+              "u": 6,
+              "v": 6,
+              "grade": 0
+            }
+          ],
+          "joins": [
+            {
+              "a": "back",
+              "b": "front",
+              "ratio": 2.0,
+              "capacity": 2305843009213693951
+            }
+          ]
+        },
+        {
+          "properties": {
+            "active": "false",
+            "facing": "south",
+            "position": "r"
+          },
+          "light": 0,
+          "shape": [
+            [
+              0.0,
+              0.0,
+              0.0,
+              1.0,
+              1.0,
+              1.0
+            ]
+          ],
+          "ports": [
+            {
+              "name": "back",
+              "bus": "ROTATION",
+              "flow": "BOTH",
+              "side": "NORTH",
+              "u": 4,
+              "v": 3,
+              "grade": 0
+            },
+            {
+              "name": "front",
+              "bus": "ROTATION",
+              "flow": "BOTH",
+              "side": "SOUTH",
+              "u": 4,
+              "v": 3,
+              "grade": 0
+            },
+            {
+              "name": "data",
+              "bus": "DATA",
+              "flow": "IN",
+              "side": "UP",
+              "u": 1,
+              "v": 1,
+              "grade": 0
+            }
+          ],
+          "joins": [
+            {
+              "a": "back",
+              "b": "front",
+              "ratio": -0.5,
+              "capacity": 2305843009213693951
+            }
+          ]
+        },
+        {
+          "properties": {
+            "active": "false",
+            "facing": "south",
+            "position": "n"
+          },
+          "light": 0,
+          "shape": [
+            [
+              0.0,
+              0.0,
+              0.0,
+              1.0,
+              1.0,
+              1.0
+            ]
+          ],
+          "ports": [
+            {
+              "name": "back",
+              "bus": "ROTATION",
+              "flow": "BOTH",
+              "side": "NORTH",
+              "u": 4,
+              "v": 3,
+              "grade": 0
+            },
+            {
+              "name": "front",
+              "bus": "ROTATION",
+              "flow": "BOTH",
+              "side": "SOUTH",
+              "u": 4,
+              "v": 3,
+              "grade": 0
+            },
+            {
+              "name": "data",
+              "bus": "DATA",
+              "flow": "IN",
+              "side": "UP",
+              "u": 1,
+              "v": 1,
+              "grade": 0
+            }
+          ]
+        },
+        {
+          "properties": {
+            "active": "false",
+            "facing": "south",
+            "position": "1"
+          },
+          "light": 0,
+          "shape": [
+            [
+              0.0,
+              0.0,
+              0.0,
+              1.0,
+              1.0,
+              1.0
+            ]
+          ],
+          "ports": [
+            {
+              "name": "back",
+              "bus": "ROTATION",
+              "flow": "BOTH",
+              "side": "NORTH",
+              "u": 4,
+              "v": 3,
+              "grade": 0
+            },
+            {
+              "name": "front",
+              "bus": "ROTATION",
+              "flow": "BOTH",
+              "side": "SOUTH",
+              "u": 4,
+              "v": 3,
+              "grade": 0
+            },
+            {
+              "name": "data",
+              "bus": "DATA",
+              "flow": "IN",
+              "side": "UP",
+              "u": 1,
+              "v": 1,
+              "grade": 0
+            }
+          ],
+          "joins": [
+            {
+              "a": "back",
+              "b": "front",
+              "ratio": 0.5,
+              "capacity": 2305843009213693951
+            }
+          ]
+        },
+        {
+          "properties": {
+            "active": "false",
+            "facing": "south",
+            "position": "2"
+          },
+          "light": 0,
+          "shape": [
+            [
+              0.0,
+              0.0,
+              0.0,
+              1.0,
+              1.0,
+              1.0
+            ]
+          ],
+          "ports": [
+            {
+              "name": "back",
+              "bus": "ROTATION",
+              "flow": "BOTH",
+              "side": "NORTH",
+              "u": 4,
+              "v": 3,
+              "grade": 0
+            },
+            {
+              "name": "front",
+              "bus": "ROTATION",
+              "flow": "BOTH",
+              "side": "SOUTH",
+              "u": 4,
+              "v": 3,
+              "grade": 0
+            },
+            {
+              "name": "data",
+              "bus": "DATA",
+              "flow": "IN",
+              "side": "UP",
+              "u": 1,
+              "v": 1,
+              "grade": 0
+            }
+          ],
+          "joins": [
+            {
+              "a": "back",
+              "b": "front",
+              "ratio": 1.0,
+              "capacity": 2305843009213693951
+            }
+          ]
+        },
+        {
+          "properties": {
+            "active": "false",
+            "facing": "south",
+            "position": "3"
+          },
+          "light": 0,
+          "shape": [
+            [
+              0.0,
+              0.0,
+              0.0,
+              1.0,
+              1.0,
+              1.0
+            ]
+          ],
+          "ports": [
+            {
+              "name": "back",
+              "bus": "ROTATION",
+              "flow": "BOTH",
+              "side": "NORTH",
+              "u": 4,
+              "v": 3,
+              "grade": 0
+            },
+            {
+              "name": "front",
+              "bus": "ROTATION",
+              "flow": "BOTH",
+              "side": "SOUTH",
+              "u": 4,
+              "v": 3,
+              "grade": 0
+            },
+            {
+              "name": "data",
+              "bus": "DATA",
+              "flow": "IN",
+              "side": "UP",
+              "u": 1,
+              "v": 1,
+              "grade": 0
+            }
+          ],
+          "joins": [
+            {
+              "a": "back",
+              "b": "front",
+              "ratio": 2.0,
+              "capacity": 2305843009213693951
+            }
+          ]
+        },
+        {
+          "properties": {
+            "active": "false",
+            "facing": "west",
+            "position": "r"
+          },
+          "light": 0,
+          "shape": [
+            [
+              0.0,
+              0.0,
+              0.0,
+              1.0,
+              1.0,
+              1.0
+            ]
+          ],
+          "ports": [
+            {
+              "name": "back",
+              "bus": "ROTATION",
+              "flow": "BOTH",
+              "side": "EAST",
+              "u": 4,
+              "v": 3,
+              "grade": 0
+            },
+            {
+              "name": "front",
+              "bus": "ROTATION",
+              "flow": "BOTH",
+              "side": "WEST",
+              "u": 4,
+              "v": 3,
+              "grade": 0
+            },
+            {
+              "name": "data",
+              "bus": "DATA",
+              "flow": "IN",
+              "side": "UP",
+              "u": 6,
+              "v": 1,
+              "grade": 0
+            }
+          ],
+          "joins": [
+            {
+              "a": "back",
+              "b": "front",
+              "ratio": -0.5,
+              "capacity": 2305843009213693951
+            }
+          ]
+        },
+        {
+          "properties": {
+            "active": "false",
+            "facing": "west",
+            "position": "n"
+          },
+          "light": 0,
+          "shape": [
+            [
+              0.0,
+              0.0,
+              0.0,
+              1.0,
+              1.0,
+              1.0
+            ]
+          ],
+          "ports": [
+            {
+              "name": "back",
+              "bus": "ROTATION",
+              "flow": "BOTH",
+              "side": "EAST",
+              "u": 4,
+              "v": 3,
+              "grade": 0
+            },
+            {
+              "name": "front",
+              "bus": "ROTATION",
+              "flow": "BOTH",
+              "side": "WEST",
+              "u": 4,
+              "v": 3,
+              "grade": 0
+            },
+            {
+              "name": "data",
+              "bus": "DATA",
+              "flow": "IN",
+              "side": "UP",
+              "u": 6,
+              "v": 1,
+              "grade": 0
+            }
+          ]
+        },
+        {
+          "properties": {
+            "active": "false",
+            "facing": "west",
+            "position": "1"
+          },
+          "light": 0,
+          "shape": [
+            [
+              0.0,
+              0.0,
+              0.0,
+              1.0,
+              1.0,
+              1.0
+            ]
+          ],
+          "ports": [
+            {
+              "name": "back",
+              "bus": "ROTATION",
+              "flow": "BOTH",
+              "side": "EAST",
+              "u": 4,
+              "v": 3,
+              "grade": 0
+            },
+            {
+              "name": "front",
+              "bus": "ROTATION",
+              "flow": "BOTH",
+              "side": "WEST",
+              "u": 4,
+              "v": 3,
+              "grade": 0
+            },
+            {
+              "name": "data",
+              "bus": "DATA",
+              "flow": "IN",
+              "side": "UP",
+              "u": 6,
+              "v": 1,
+              "grade": 0
+            }
+          ],
+          "joins": [
+            {
+              "a": "back",
+              "b": "front",
+              "ratio": 0.5,
+              "capacity": 2305843009213693951
+            }
+          ]
+        },
+        {
+          "properties": {
+            "active": "false",
+            "facing": "west",
+            "position": "2"
+          },
+          "light": 0,
+          "shape": [
+            [
+              0.0,
+              0.0,
+              0.0,
+              1.0,
+              1.0,
+              1.0
+            ]
+          ],
+          "ports": [
+            {
+              "name": "back",
+              "bus": "ROTATION",
+              "flow": "BOTH",
+              "side": "EAST",
+              "u": 4,
+              "v": 3,
+              "grade": 0
+            },
+            {
+              "name": "front",
+              "bus": "ROTATION",
+              "flow": "BOTH",
+              "side": "WEST",
+              "u": 4,
+              "v": 3,
+              "grade": 0
+            },
+            {
+              "name": "data",
+              "bus": "DATA",
+              "flow": "IN",
+              "side": "UP",
+              "u": 6,
+              "v": 1,
+              "grade": 0
+            }
+          ],
+          "joins": [
+            {
+              "a": "back",
+              "b": "front",
+              "ratio": 1.0,
+              "capacity": 2305843009213693951
+            }
+          ]
+        },
+        {
+          "properties": {
+            "active": "false",
+            "facing": "west",
+            "position": "3"
+          },
+          "light": 0,
+          "shape": [
+            [
+              0.0,
+              0.0,
+              0.0,
+              1.0,
+              1.0,
+              1.0
+            ]
+          ],
+          "ports": [
+            {
+              "name": "back",
+              "bus": "ROTATION",
+              "flow": "BOTH",
+              "side": "EAST",
+              "u": 4,
+              "v": 3,
+              "grade": 0
+            },
+            {
+              "name": "front",
+              "bus": "ROTATION",
+              "flow": "BOTH",
+              "side": "WEST",
+              "u": 4,
+              "v": 3,
+              "grade": 0
+            },
+            {
+              "name": "data",
+              "bus": "DATA",
+              "flow": "IN",
+              "side": "UP",
+              "u": 6,
+              "v": 1,
+              "grade": 0
+            }
+          ],
+          "joins": [
+            {
+              "a": "back",
+              "b": "front",
+              "ratio": 2.0,
+              "capacity": 2305843009213693951
+            }
+          ]
+        },
+        {
+          "properties": {
+            "active": "false",
+            "facing": "east",
+            "position": "r"
+          },
+          "light": 0,
+          "shape": [
+            [
+              0.0,
+              0.0,
+              0.0,
+              1.0,
+              1.0,
+              1.0
+            ]
+          ],
+          "ports": [
+            {
+              "name": "back",
+              "bus": "ROTATION",
+              "flow": "BOTH",
+              "side": "WEST",
+              "u": 3,
+              "v": 3,
+              "grade": 0
+            },
+            {
+              "name": "front",
+              "bus": "ROTATION",
+              "flow": "BOTH",
+              "side": "EAST",
+              "u": 3,
+              "v": 3,
+              "grade": 0
+            },
+            {
+              "name": "data",
+              "bus": "DATA",
+              "flow": "IN",
+              "side": "UP",
+              "u": 1,
+              "v": 6,
+              "grade": 0
+            }
+          ],
+          "joins": [
+            {
+              "a": "back",
+              "b": "front",
+              "ratio": -0.5,
+              "capacity": 2305843009213693951
+            }
+          ]
+        },
+        {
+          "properties": {
+            "active": "false",
+            "facing": "east",
+            "position": "n"
+          },
+          "light": 0,
+          "shape": [
+            [
+              0.0,
+              0.0,
+              0.0,
+              1.0,
+              1.0,
+              1.0
+            ]
+          ],
+          "ports": [
+            {
+              "name": "back",
+              "bus": "ROTATION",
+              "flow": "BOTH",
+              "side": "WEST",
+              "u": 3,
+              "v": 3,
+              "grade": 0
+            },
+            {
+              "name": "front",
+              "bus": "ROTATION",
+              "flow": "BOTH",
+              "side": "EAST",
+              "u": 3,
+              "v": 3,
+              "grade": 0
+            },
+            {
+              "name": "data",
+              "bus": "DATA",
+              "flow": "IN",
+              "side": "UP",
+              "u": 1,
+              "v": 6,
+              "grade": 0
+            }
+          ]
+        },
+        {
+          "properties": {
+            "active": "false",
+            "facing": "east",
+            "position": "1"
+          },
+          "light": 0,
+          "shape": [
+            [
+              0.0,
+              0.0,
+              0.0,
+              1.0,
+              1.0,
+              1.0
+            ]
+          ],
+          "ports": [
+            {
+              "name": "back",
+              "bus": "ROTATION",
+              "flow": "BOTH",
+              "side": "WEST",
+              "u": 3,
+              "v": 3,
+              "grade": 0
+            },
+            {
+              "name": "front",
+              "bus": "ROTATION",
+              "flow": "BOTH",
+              "side": "EAST",
+              "u": 3,
+              "v": 3,
+              "grade": 0
+            },
+            {
+              "name": "data",
+              "bus": "DATA",
+              "flow": "IN",
+              "side": "UP",
+              "u": 1,
+              "v": 6,
+              "grade": 0
+            }
+          ],
+          "joins": [
+            {
+              "a": "back",
+              "b": "front",
+              "ratio": 0.5,
+              "capacity": 2305843009213693951
+            }
+          ]
+        },
+        {
+          "properties": {
+            "active": "false",
+            "facing": "east",
+            "position": "2"
+          },
+          "light": 0,
+          "shape": [
+            [
+              0.0,
+              0.0,
+              0.0,
+              1.0,
+              1.0,
+              1.0
+            ]
+          ],
+          "ports": [
+            {
+              "name": "back",
+              "bus": "ROTATION",
+              "flow": "BOTH",
+              "side": "WEST",
+              "u": 3,
+              "v": 3,
+              "grade": 0
+            },
+            {
+              "name": "front",
+              "bus": "ROTATION",
+              "flow": "BOTH",
+              "side": "EAST",
+              "u": 3,
+              "v": 3,
+              "grade": 0
+            },
+            {
+              "name": "data",
+              "bus": "DATA",
+              "flow": "IN",
+              "side": "UP",
+              "u": 1,
+              "v": 6,
+              "grade": 0
+            }
+          ],
+          "joins": [
+            {
+              "a": "back",
+              "b": "front",
+              "ratio": 1.0,
+              "capacity": 2305843009213693951
+            }
+          ]
+        },
+        {
+          "properties": {
+            "active": "false",
+            "facing": "east",
+            "position": "3"
+          },
+          "light": 0,
+          "shape": [
+            [
+              0.0,
+              0.0,
+              0.0,
+              1.0,
+              1.0,
+              1.0
+            ]
+          ],
+          "ports": [
+            {
+              "name": "back",
+              "bus": "ROTATION",
+              "flow": "BOTH",
+              "side": "WEST",
+              "u": 3,
+              "v": 3,
+              "grade": 0
+            },
+            {
+              "name": "front",
+              "bus": "ROTATION",
+              "flow": "BOTH",
+              "side": "EAST",
+              "u": 3,
+              "v": 3,
+              "grade": 0
+            },
+            {
+              "name": "data",
+              "bus": "DATA",
+              "flow": "IN",
+              "side": "UP",
+              "u": 1,
+              "v": 6,
               "grade": 0
             }
           ],
@@ -17236,6 +21005,9 @@
         "absorbHigh": 0.03,
         "soundLoss": 2.0
       },
+      "settings": [
+        "gear"
+      ],
       "states": [
         {
           "properties": {

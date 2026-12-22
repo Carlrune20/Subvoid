@@ -13,6 +13,8 @@ import subvoid.api.BlockKey;
 import subvoid.api.Bus;
 import subvoid.api.Cell;
 import subvoid.api.Flow;
+import subvoid.api.Gear;
+import subvoid.api.GearTrain;
 import subvoid.api.Port;
 import subvoid.api.PortKey;
 import subvoid.api.Side;
@@ -39,6 +41,7 @@ public final class SiteCheck {
         checkMovers(site, moving, doors, issues);
         checkWires(site, catalog, moving, issues);
         checkMachines(site, catalog, issues);
+        checkGears(site, issues);
         checkMarkers(site, catalog, issues);
         checkRooms(site, catalog, moving, doors, issues);
         return issues;
@@ -141,6 +144,20 @@ public final class SiteCheck {
             boolean source = state.ports().stream().anyMatch(p -> p.bus() == Bus.POWER && p.flow() == Flow.OUT);
             if (circuit.switchedOff(at)) issues.add(new Issue(false, "The " + name + " starts switched off", at));
             else if (source) issues.add(new Issue(false, "The " + name + " starts off, so what it feeds does too", at));
+        });
+    }
+
+    private static void checkGears(Site site, List<Issue> issues) {
+        Area.of(site.size()).each(at -> {
+            Map<String, String> settings = site.settings(at);
+            try {
+                if (settings.containsKey(Circuit.GEARS)) GearTrain.parse(settings.get(Circuit.GEARS));
+                if (settings.containsKey(Circuit.GEAR)) Gear.of(settings.get(Circuit.GEAR));
+            } catch (IllegalArgumentException e) {
+                issues.add(new Issue(false, "The gears at " + SiteEditor.text(at) + " are left out. " + e.getMessage(), at));
+            }
+            for (Side side : List.of(Side.EAST, Side.UP, Side.SOUTH))
+                if (Circuit.mesh(site, at, side) > Gear.BESIDE) issues.add(new Issue(false, "The gears at " + SiteEditor.text(at) + " and " + SiteEditor.text(at.next(side)) + " are too big to sit side by side", at));
         });
     }
 

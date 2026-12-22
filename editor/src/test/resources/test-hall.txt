@@ -252,4 +252,69 @@ set 51 5 1 ceiling_light[face=wall,facing=south]
 wire 54 2 10 power 48 12 7 power
 wire 54 2 10 power 51 5 1 power
 wire 52 3 10 data 48 12 5 data
+
+# The gear room, beside the upper stop of the elevator
+room 22 8 0 41 13 11 concrete
+fill 23 8 1 40 8 10 steel_plate
+fill 41 9 4 41 10 6 air
+
+# Loose gears on bare shafts. The fan at the end turns twice as fast as the motor
+set 24 10 1 motor[facing=south]
+set 25 9 1 generator[facing=south,active=true]
+wire 25 9 1 power 24 10 1 power
+set 24 10 2 shaft[axis=z]
+setting 24 10 2 gear basic_large
+set 25 10 2 shaft[axis=z]
+setting 25 10 2 gear industrial_small
+set 26 10 2 shaft[axis=z]
+setting 26 10 2 gear military_large
+set 27 10 2 shaft[axis=z]
+setting 27 10 2 gear advanced_small
+set 27 10 3 fan[facing=south]
+
+# An open gear case. Its left shaft turns at half the speed, as seen from the front, and the right one just as fast as the motor
+set 31 10 1 motor[facing=south]
+set 32 9 1 generator[facing=south,active=true]
+wire 32 9 1 power 31 10 1 power
+set 31 10 2 gear_case[facing=south]
+setting 31 10 2 name gears
+setting 31 10 2 gears 5:basic_medium 6:industrial_medium 2:military_medium 5:basic_small 4:advanced_large 1:basic_small
+set 32 10 2 shaft[axis=x]
+set 33 10 2 fan[facing=east]
+set 30 10 2 shaft[axis=x]
+set 29 10 2 fan[facing=west]
+
+# Gears that slow a motor down twice, against a brake. That is too much for the basic ones, which lose their teeth
+set 35 10 1 motor[facing=south]
+set 36 9 1 generator[facing=south,active=true]
+wire 36 9 1 power 35 10 1 power
+set 35 10 2 shaft[axis=z]
+setting 35 10 2 gear basic_small
+set 36 10 2 shaft[axis=z]
+setting 36 10 2 gear basic_large
+set 36 10 3 shaft[axis=z]
+setting 36 10 3 gear basic_small
+set 37 10 3 shaft[axis=z]
+setting 37 10 3 gear basic_large
+set 37 10 4 brake[facing=south,active=true]
+
+# A gearshift, a clutch and a brake between a motor and a fan. The switches on the wall and the terminals downstairs work them
+set 39 10 1 motor[facing=south]
+set 40 9 1 generator[facing=south,active=true]
+wire 40 9 1 power 39 10 1 power
+set 39 10 2 gearshift[facing=south,position=2]
+setting 39 10 2 name gearshift
+set 39 10 3 clutch[facing=south,active=true]
+setting 39 10 3 name clutch
+set 39 10 4 brake[facing=south]
+setting 39 10 4 name brake
+set 39 10 5 fan[facing=south]
+wire 43 10 1 data 39 10 2 data
+wire 39 10 2 data 39 10 3 data
+wire 39 10 2 data 31 10 2 data
+wire 39 10 3 data 39 10 4 data
+set 31 12 5 ceiling_light[face=ceiling,facing=south]
+set 37 12 5 ceiling_light[face=ceiling,facing=south]
+wire 32 9 1 power 31 12 5 power
+wire 40 9 1 power 37 12 5 power
 check

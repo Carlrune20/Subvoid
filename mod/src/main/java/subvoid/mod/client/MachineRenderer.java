@@ -18,9 +18,15 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.AABB;
+import net.minecraft.world.phys.BlockHitResult;
 import net.neoforged.neoforge.client.model.data.ModelData;
+import subvoid.api.GearTrain;
 import subvoid.mod.Subvoid;
 import subvoid.mod.content.Content;
+import subvoid.mod.content.GearCase;
+import subvoid.mod.content.GearItem;
+import subvoid.mod.content.GearedShaft;
+import subvoid.mod.content.LooseGear;
 import subvoid.mod.content.MachineBlock;
 import subvoid.mod.content.MachineBlockEntity;
 import subvoid.mod.content.Peripherals;
@@ -39,7 +45,10 @@ final class MachineRenderer implements BlockEntityRenderer<MachineBlockEntity> {
     private static final float HINGE_Y = 6.6f, HINGE_Z = 6, TILT = 22.5f;
     /** The edge around the glass of a display, and how far back the glass is, in blocks. */
     private static final float FRAME = 1.25f / 16, GLASS = 12.5f / 16;
-    private static final int TEXT_RANGE = 12;
+    private static final int TEXT_RANGE = 12, GEAR_RANGE = 32;
+    /** Half the width of the outline around a pin, in blocks, and the thickness of a gear in a case, compared to one on a shaft. */
+    private static final double PIN = 0.05;
+    private static final float GEAR_DEPTH = 0.62f, STRIPPED = 0.88f;
 
     private final Font font;
 
@@ -52,12 +61,22 @@ final class MachineRenderer implements BlockEntityRenderer<MachineBlockEntity> {
             case Pulleys.Pulley pulley -> rope(pulley, partialTick, pose, buffers);
             case Terminal terminal -> screen(terminal, pose, buffers);
             case Peripherals.Panel panel -> display(panel, pose, buffers);
-            case Spinning part when state.is(Content.SHAFT) -> {
+            case GearedShaft shaft -> {
+                Direction.Axis axis = state.getValue(MachineBlock.Shaft.AXIS);
+                BlockPos at = machine.getBlockPos();
                 pose.pushPose();
-                spin(pose, state.getValue(MachineBlock.Shaft.AXIS), angle(machine, part.rpm(), partialTick));
+                spin(pose, axis, angle(machine, shaft.rpm(), partialTick));
                 model(Minecraft.getInstance().getBlockRenderer().getBlockModel(state), state, pose, buffers, light, overlay);
+                if (shaft.gear() != null) {
+                    // Every other gear is turned by half a tooth, so that they fit into each other.
+                    if ((at.getX() + at.getY() + at.getZ() & 1) != 0) spin(pose, axis, 180f / shaft.gear().gear.size().teeth);
+                    pose.translate(0.5, 0.5, 0.5);
+                    if (axis != Direction.Axis.Z) pose.mulPose((axis == Direction.Axis.X ? Axis.YP : Axis.XP).rotationDegrees(90));
+                    gear(shaft.gear(), 1, 1, state, pose, buffers, light, overlay);
+                }
                 pose.popPose();
             }
+            case GearCase gears -> gears(gears, partialTick, pose, buffers, overlay);
             case Spinning part when state.is(Content.FAN) -> {
                 Direction facing = state.getValue(MachineBlock.Facing.FACING);
                 BlockPos ahead = machine.getBlockPos().relative(facing);
@@ -69,6 +88,43 @@ final class MachineRenderer implements BlockEntityRenderer<MachineBlockEntity> {
             }
             default -> {}
         }
+    }
+
+    private void gears(GearCase gears, float partialTick, PoseStack pose, MultiBufferSource buffers, int overlay) {
+        if (!near(gears, GEAR_RANGE)) return;
+        BlockState state = gears.getBlockState();
+        int light = LevelRenderer.getLightColor(gears.getLevel(), gears.getBlockPos().relative(state.getValue(MachineBlock.Facing.FACING)));
+        pose.pushPose();
+        face(pose, state.getValue(MachineBlock.Facing.FACING));
+        for (int pin = 0; pin < GearTrain.PINS; pin++) for (int layer = 0; layer < GearTrain.LAYERS; layer++) {
+            LooseGear gear = gears.gear(pin, layer);
+            if (gear == null) continue;
+            pose.pushPose();
+            pose.translate(GearCase.x(pin) / 16, GearCase.y(pin) / 16, GearCase.z(layer) / 16);
+            float angle = angle(gears, gears.reversed() ? -gears.rpm(pin) : gears.rpm(pin), partialTick);
+            pose.mulPose(Axis.ZP.rotationDegrees(pin % 2 == 0 ? angle : angle + 180f / gear.gear.size().teeth));
+            gear(gear, (float) GearCase.SPACING / 16, GEAR_DEPTH, state, pose, buffers, light, overlay);
+            pose.popPose();
+        }
+        // Shows someone with a gear, or with an empty hand, which pin they point at.
+        Minecraft minecraft = Minecraft.getInstance();
+        if (minecraft.player != null && !minecraft.options.hideGui && minecraft.hitResult instanceof BlockHitResult hit && hit.getBlockPos().equals(gears.getBlockPos())
+                && (minecraft.player.getMainHandItem().isEmpty() || minecraft.player.getMainHandItem().getItem() instanceof GearItem)) {
+            GearCase.Pick pick = gears.pick(minecraft.player.getEyePosition(partialTick), hit.getLocation());
+            if (pick != null) {
+                double x = GearCase.x(pick.pin()) / 16, y = GearCase.y(pick.pin()) / 16;
+                LevelRenderer.renderLineBox(pose, buffers.getBuffer(RenderType.lines()), new AABB(x - PIN, y - PIN, 1 / 16.0, x + PIN, y + PIN, 14 / 16.0), 0.35f, 0.85f, 0.95f, 1);
+            }
+        }
+        pose.popPose();
+    }
+
+    /** Draws a gear around the origin, with its shaft along z. One without teeth is a little smaller. */
+    private static void gear(LooseGear gear, float size, float depth, BlockState state, PoseStack pose, MultiBufferSource buffers, int light, int overlay) {
+        float across = gear.stripped() ? size * STRIPPED : size;
+        pose.scale(across, across, depth);
+        pose.translate(-0.5, -0.5, -0.5);
+        model(Minecraft.getInstance().getItemRenderer().getItemModelShaper().getItemModel(gear.item()), state, pose, buffers, light, overlay);
     }
 
     /** Uses the world's clock, so that connected shafts stay lined up. */
@@ -169,6 +225,7 @@ final class MachineRenderer implements BlockEntityRenderer<MachineBlockEntity> {
         return switch (machine) {
             case Pulleys.Pulley pulley -> box.expandTowards(0, -64, 0);
             case Peripherals.Panel panel -> box.inflate(Math.max(panel.display().wide(), panel.display().high()));
+            case GearedShaft shaft when shaft.gear() != null -> box.inflate(0.25);
             default -> box.inflate(0.1);
         };
     }

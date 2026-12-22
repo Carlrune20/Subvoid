@@ -18,15 +18,22 @@ public final class RotationSolver {
     /** Node {@code b} turns {@code ratio} times as fast as node {@code a}. */
     public record Link(int a, int b, double ratio) {}
 
+    /** @param torques for each link, what goes from node {@code a} to node {@code b}, measured at {@code a}. Negative if it goes the other way */
+    public record Solution(RotationResult[] results, double[] torques) {}
+
+    /** How fast each node turns compared to node 0, and the links that lead to the others, nearest first. */
+    private record Tree(double[] ratios, List<Integer> links, List<Boolean> forward) {}
+
     private static final double TOLERANCE = 1e-6;
 
     private RotationSolver() {}
 
     /** All nodes must be connected. */
-    public static RotationResult[] solve(RotationSpec[] specs, List<Link> links) {
+    public static Solution solve(RotationSpec[] specs, List<Link> links) {
         RotationResult[] results = new RotationResult[specs.length];
-        double[] ratios = ratios(specs.length, links);
-        if (ratios == null) return fill(results, State.JAMMED);
+        Tree tree = tree(specs.length, links);
+        if (tree == null) return fill(results, links, State.JAMMED);
+        double[] ratios = tree.ratios;
 
         // Compare everything as if it sat on node 0's shaft.
         double[] speeds = new double[specs.length];
@@ -38,9 +45,9 @@ public final class RotationSolver {
             speeds[i] = specs[i].rpm() / ratios[i];
             targets.add(speeds[i]);
         }
-        if (targets.isEmpty()) return fill(results, State.IDLE);
+        if (targets.isEmpty()) return fill(results, links, State.IDLE);
         double direction = Math.signum(targets.getFirst());
-        if (targets.stream().anyMatch(t -> Math.signum(t) != direction)) return fill(results, State.JAMMED);
+        if (targets.stream().anyMatch(t -> Math.signum(t) != direction)) return fill(results, links, State.JAMMED);
 
         targets.sort((a, b) -> Double.compare(Math.abs(b), Math.abs(a)));
         for (double target : targets) {
@@ -48,38 +55,69 @@ public final class RotationSolver {
             for (int i = 0; i < specs.length; i++)
                 if (speeds[i] != 0 && Math.abs(speeds[i]) >= Math.abs(target) * (1 - TOLERANCE)) torque += specs[i].torque() * Math.abs(ratios[i]);
             if (load > torque * (1 + TOLERANCE)) continue;
-            for (int i = 0; i < specs.length; i++) results[i] = new RotationResult(target * ratios[i], Math.min(1, load / torque), State.TURNING);
-            return results;
+            for (int i = 0; i < specs.length; i++) results[i] = new RotationResult(target * ratios[i], Math.min(1, load / torque), State.TURNING, 0);
+            return new Solution(results, torques(specs, links, tree, speeds, target, torque == 0 ? 0 : load / torque, 1));
         }
-        return fill(results, State.STALLED);
+        // Everything pushes as hard as it can, and nothing moves.
+        double torque = 0;
+        for (int i = 0; i < specs.length; i++) if (speeds[i] != 0) torque += specs[i].torque() * Math.abs(ratios[i]);
+        return new Solution(fill(results, links, State.STALLED).results, torques(specs, links, tree, speeds, 0, 1, torque / load));
     }
 
-    private static RotationResult[] fill(RotationResult[] results, State state) {
-        Arrays.fill(results, new RotationResult(0, state == State.IDLE ? 0 : 1, state));
-        return results;
+    private static Solution fill(RotationResult[] results, List<Link> links, State state) {
+        Arrays.fill(results, new RotationResult(0, state == State.IDLE ? 0 : 1, state, 0));
+        return new Solution(results, new double[links.size()]);
     }
 
-    /** Each node's speed relative to node 0, or null if two paths between nodes disagree. */
-    private static double[] ratios(int nodes, List<Link> links) {
-        List<List<Link>> at = new ArrayList<>();
+    /**
+     * What each link passes on. Where there are several ways around, it all goes one way.
+     *
+     * @param effort share of their torque that the sources give
+     * @param share share of their load that the others take
+     */
+    private static double[] torques(RotationSpec[] specs, List<Link> links, Tree tree, double[] speeds, double target, double effort, double share) {
+        double[] given = new double[specs.length], torques = new double[links.size()];
+        for (int i = 0; i < specs.length; i++) {
+            boolean source = speeds[i] != 0 && Math.abs(speeds[i]) >= Math.abs(target) * (1 - TOLERANCE);
+            given[i] = ((source ? specs[i].torque() * effort : 0) - specs[i].load() * share) * Math.abs(tree.ratios[i]);
+        }
+        for (int i = tree.links.size() - 1; i >= 0; i--) {
+            int number = tree.links.get(i);
+            Link link = links.get(number);
+            int from = tree.forward.get(i) ? link.a : link.b, to = tree.forward.get(i) ? link.b : link.a;
+            given[from] += given[to];
+            torques[number] = (tree.forward.get(i) ? -given[to] : given[to]) / Math.abs(tree.ratios[link.a]);
+        }
+        return torques;
+    }
+
+    /** Null if two paths between nodes disagree. */
+    private static Tree tree(int nodes, List<Link> links) {
+        List<List<Integer>> at = new ArrayList<>();
         for (int i = 0; i < nodes; i++) at.add(new ArrayList<>());
-        for (Link link : links) {
-            at.get(link.a).add(link);
-            at.get(link.b).add(new Link(link.b, link.a, 1 / link.ratio));
+        for (int i = 0; i < links.size(); i++) {
+            at.get(links.get(i).a).add(i);
+            at.get(links.get(i).b).add(i);
         }
-        double[] ratios = new double[nodes];
+        Tree tree = new Tree(new double[nodes], new ArrayList<>(), new ArrayList<>());
+        double[] ratios = tree.ratios;
         ratios[0] = 1;
         ArrayDeque<Integer> queue = new ArrayDeque<>(List.of(0));
         while (!queue.isEmpty()) {
             int from = queue.poll();
-            for (Link link : at.get(from)) {
-                double ratio = ratios[from] * link.ratio;
-                if (ratios[link.b] == 0) {
-                    ratios[link.b] = ratio;
-                    queue.add(link.b);
-                } else if (Math.abs(ratios[link.b] - ratio) > Math.abs(ratio) * TOLERANCE) return null;
+            for (int number : at.get(from)) {
+                Link link = links.get(number);
+                boolean forward = link.a == from;
+                int to = forward ? link.b : link.a;
+                double ratio = forward ? ratios[from] * link.ratio : ratios[from] / link.ratio;
+                if (ratios[to] == 0) {
+                    ratios[to] = ratio;
+                    tree.links.add(number);
+                    tree.forward.add(forward);
+                    queue.add(to);
+                } else if (Math.abs(ratios[to] - ratio) > Math.abs(ratio) * TOLERANCE) return null;
             }
         }
-        return ratios;
+        return tree;
     }
 }

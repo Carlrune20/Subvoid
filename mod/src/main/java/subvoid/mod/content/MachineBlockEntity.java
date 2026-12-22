@@ -18,6 +18,7 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.phys.Vec3;
 import subvoid.api.Bus;
 import subvoid.api.Frame;
 import subvoid.api.Machine;
@@ -116,6 +117,16 @@ public abstract class MachineBlockEntity extends BlockEntity implements Machine 
     public boolean accepts(ItemStack stack) { return false; }
 
     public void insert(Player player, ItemStack stack) {}
+
+    // The same, for machines where it matters what part of them someone points at
+
+    public boolean usable(Player player, Vec3 point) { return usable(); }
+
+    public void use(Player player, Vec3 point) { use(player); }
+
+    public boolean accepts(ItemStack stack, Player player, Vec3 point) { return accepts(stack); }
+
+    public void insert(Player player, ItemStack stack, Vec3 point) { insert(player, stack); }
 
     /** Its block was broken. */
     protected void broken() {}

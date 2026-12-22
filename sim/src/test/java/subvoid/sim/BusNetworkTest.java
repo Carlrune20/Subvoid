@@ -34,7 +34,8 @@ class BusNetworkTest {
         PowerSpec power = PowerSpec.NONE;
         PowerResult powered = PowerResult.NONE;
         RotationSpec rotation = RotationSpec.NONE;
-        double rpm;
+        double rpm, torque, meshed;
+        int teeth;
         Radio radio;
         List<Join> joins = List.of();
         int overloads, owed, steps;
@@ -56,7 +57,12 @@ class BusNetworkTest {
         @Override public int owed() { return owed; }
         @Override public void repaid(int ticks) { owed -= ticks; }
         @Override public RotationSpec rotation(String port) { return rotation; }
-        @Override public void rotated(String port, RotationResult result) { rpm = result.rpm(); }
+        @Override public int teeth() { return teeth; }
+        @Override public void meshed(double torque) { meshed = torque; }
+        @Override public void rotated(String port, RotationResult result) {
+            rpm = result.rpm();
+            torque += result.torque();
+        }
 
         @Override public void control(Outbox out) {
             outbox.forEach(f -> out.send("p", f));
@@ -121,6 +127,21 @@ class BusNetworkTest {
         network.tick();
         assertEquals(120, fan.rpm);
         assertEquals(0, apart.rpm);
+    }
+
+    @Test
+    void gearsBesideEachOtherMesh() {
+        Box small = shaft(0, 0, 8), large = shaft(0, 1, 16), apart = shaft(0, 2, 16), other = shaft(1, 0, 0);
+        other.rotation = new RotationSpec(120, 5, 0);
+        large.rotation = new RotationSpec(0, 0, 2); // On each of its two ports.
+        network.tick();
+        assertEquals(120, small.rpm);
+        assertEquals(-60, large.rpm);
+        assertEquals(0, apart.rpm);
+        assertEquals(2, small.meshed);
+        assertEquals(4, large.meshed);
+        assertEquals(0, small.torque);
+        assertEquals(4, large.torque);
     }
 
     @Test
@@ -243,6 +264,15 @@ class BusNetworkTest {
         network.tick();
         assertEquals(1, near.inbox.size());
         assertEquals(0, far.inbox.size() + other.inbox.size());
+    }
+
+    /** A shaft along x. */
+    private Box shaft(int x, int y, int teeth) {
+        Box box = new Box(new Port("a", Bus.ROTATION, Flow.BOTH, Side.WEST, 3, 3, 0), new Port("b", Bus.ROTATION, Flow.BOTH, Side.EAST, 3, 3, 0));
+        box.joins = List.of(Join.gear("a", "b", 1));
+        box.teeth = teeth;
+        network.add(new BlockKey(x, y, 0), box);
+        return box;
     }
 
     private Box power(int x, int grade) {

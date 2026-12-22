@@ -37,6 +37,7 @@ import net.minecraft.world.phys.shapes.Shapes;
 import net.minecraft.world.phys.shapes.VoxelShape;
 import subvoid.api.Bus;
 import subvoid.api.Flow;
+import subvoid.api.Gear;
 import subvoid.api.Port;
 import subvoid.api.Side;
 import subvoid.mod.Convert;
@@ -68,16 +69,16 @@ public abstract class MachineBlock extends Block implements EntityBlock {
 
     @Override
     protected InteractionResult useWithoutItem(BlockState state, Level level, BlockPos pos, Player player, BlockHitResult hit) {
-        if (!(level.getBlockEntity(pos) instanceof MachineBlockEntity machine) || !machine.usable()) return InteractionResult.PASS;
+        if (!(level.getBlockEntity(pos) instanceof MachineBlockEntity machine) || !machine.usable(player, hit.getLocation())) return InteractionResult.PASS;
         if (level.isClientSide) OPENER.accept(machine);
-        else machine.use(player);
+        else machine.use(player, hit.getLocation());
         return InteractionResult.sidedSuccess(level.isClientSide);
     }
 
     @Override
     protected ItemInteractionResult useItemOn(ItemStack stack, BlockState state, Level level, BlockPos pos, Player player, InteractionHand hand, BlockHitResult hit) {
-        if (!(level.getBlockEntity(pos) instanceof MachineBlockEntity machine) || !machine.accepts(stack)) return ItemInteractionResult.PASS_TO_DEFAULT_BLOCK_INTERACTION;
-        if (!level.isClientSide) machine.insert(player, stack);
+        if (!(level.getBlockEntity(pos) instanceof MachineBlockEntity machine) || !machine.accepts(stack, player, hit.getLocation())) return ItemInteractionResult.PASS_TO_DEFAULT_BLOCK_INTERACTION;
+        if (!level.isClientSide) machine.insert(player, stack, hit.getLocation());
         return ItemInteractionResult.sidedSuccess(level.isClientSide);
     }
 
@@ -219,10 +220,21 @@ public abstract class MachineBlock extends Block implements EntityBlock {
         @Override
         protected VoxelShape getShape(BlockState state, BlockGetter level, BlockPos pos, CollisionContext context) {
             if (covered) return Shapes.block();
+            VoxelShape shape = along(state, 6, 0);
+            if (!(level.getBlockEntity(pos) instanceof GearedShaft shaft) || shaft.gear() == null) return shape;
+            return Shapes.or(shape, along(state, Math.max(0, 8 - 16.0 * shaft.gear().gear.size().teeth / Gear.BESIDE), 5.5));
+        }
+
+        /** People walk through a gear, but not through the shaft. */
+        @Override
+        protected VoxelShape getCollisionShape(BlockState state, BlockGetter level, BlockPos pos, CollisionContext context) { return covered ? Shapes.block() : along(state, 6, 0); }
+
+        /** A box in the middle, this far from the sides and the ends of the block. */
+        private static VoxelShape along(BlockState state, double side, double end) {
             return switch (state.getValue(AXIS)) {
-                case X -> box(0, 6, 6, 16, 10, 10);
-                case Y -> box(6, 0, 6, 10, 16, 10);
-                case Z -> box(6, 6, 0, 10, 10, 16);
+                case X -> box(end, side, side, 16 - end, 16 - side, 16 - side);
+                case Y -> box(side, end, side, 16 - side, 16 - end, 16 - side);
+                case Z -> box(side, side, end, 16 - side, 16 - side, 16 - end);
             };
         }
 

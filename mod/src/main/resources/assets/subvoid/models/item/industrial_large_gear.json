@@ -1,0 +1,7 @@
+{
+  "parent": "subvoid:item/gear_large",
+  "textures": {
+    "t": "subvoid:item/industrial_gear",
+    "particle": "subvoid:item/industrial_gear"
+  }
+}

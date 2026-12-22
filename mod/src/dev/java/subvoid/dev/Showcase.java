@@ -94,6 +94,8 @@ public final class Showcase {
             // Stands on the platform upstairs, and rides it down and up again like any other player.
             hall("ride-down", 44.5, 9.65, 5.5, 44.5, 9, 0).after(120, level -> ride(level, 1)), hall("ride-up", 44.5, 2.65, 5.5, 44.5, 2, 0).after(120, level -> ride(level, 2)),
             hall("gate-closed", 53.5, 3.6, 8.5, 48, 5, 4), hall("gate-moving", 53.5, 3.6, 8.5, 48, 5, 4).after(24, level -> bigDoor(level)),
+            hall("gears", 32, 10.3, 8, 31.5, 9.2, 2), hall("gears-loose", 24.4, 10.2, 5.2, 25.6, 9.4, 2), hall("gears-case", 31.5, 9.9, 4.3, 31.5, 9.4, 2.5), hall("gears-shifting", 37.6, 11.1, 6.6, 39.6, 9.7, 3.3),
+            hall("gears-pin", 31.3, 9.7, 4, 31.76, 9.24, 2.4), hall("hand-basic_large_gear", 33, 3.6, 5.5, 28, 2.6, 1),
             hall("car", 42.3, 10.9, 9.2, 44.6, 9.6, 5),
             weld("start", 0.5).after(60, Showcase::weldBlocks), weld("preview", 3.5), weld("done", 3.5), weld("selected", 1.5).after(80, level -> {}), weld("removed", 1.5), weld("placed", 0.5).after(60, Showcase::takeBlocks),
             new View("gallery-off", 13, 75.2, 12.5, 180, 4).after(60, level -> gallery(level, false)), new View("gallery-on", 13, 75.2, 12.5, 180, 4).after(60, level -> gallery(level, true)),
@@ -159,7 +161,7 @@ public final class Showcase {
     /** Clicks the way a player would, some time before the picture. */
     private static void clickWelds(Minecraft mc, String name) {
         mc.player.getInventory().selected = name.startsWith("weld-") ? 0 : 1;
-        mc.options.hideGui = !name.startsWith("weld-") && !name.startsWith("hall-hand-") && !name.startsWith("hall-wire-");
+        mc.options.hideGui = !name.startsWith("weld-") && !name.startsWith("hall-hand-") && !name.equals("hall-gears-pin") && !name.startsWith("hall-wire-");
         var key = switch (name) {
             case "weld-start", "weld-done", "weld-placed", "hall-wire-start", "hall-wire-bend", "hall-wire-unbent" -> mc.options.keyUse;
             case "weld-removed", "hall-wire-cancelled", "hall-wire-removed" -> mc.options.keyAttack;
