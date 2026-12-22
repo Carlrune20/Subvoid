@@ -59,6 +59,7 @@ neoForge {
             client()
             gameDirectory = file('run/showcase')
             systemProperty 'subvoid.shots', findProperty('shots') ?: file('build/shots').path
+            systemProperty 'subvoid.views', findProperty('views') ?: ''
             programArguments.addAll '--width', '1280', '--height', '720'
         }
         // Runs the in-game tests and writes the block catalog that the editor reads.

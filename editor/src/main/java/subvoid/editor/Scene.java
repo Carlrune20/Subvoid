@@ -70,7 +70,7 @@ final class Scene {
             if (circuit.running(at) && block.get(BlockRef.ACTIVE) != null) block = block.with(BlockRef.ACTIVE, "true");
             Catalog.State state = catalog.state(block);
             blocks[i] = block;
-            full[i] = covers.computeIfAbsent(block, b -> state != null && state.full() && !models.seeThrough(b));
+            full[i] = covers.computeIfAbsent(block, b -> state != null && state.full() && models.covers(b));
             if (state == null || state.light() == 0) continue;
             light[i] = (byte) state.light();
             queue.add(i);

@@ -1,80 +1,78 @@
 {
   "parent": "minecraft:block/block",
-  "textures": {
-    "particle": "subvoid:block/machine",
-    "front": "subvoid:block/emergency_light_off",
-    "side": "subvoid:block/machine"
-  },
+  "textures": {"particle": "subvoid:block/metal", "casing": "subvoid:block/casing", "machine": "subvoid:block/machine", "metal": "subvoid:block/metal", "red_lens_off": "subvoid:block/red_lens_off"},
   "elements": [
-    {
-      "from": [
-        3,
-        5,
-        13.5
-      ],
-      "to": [
-        13,
-        11,
-        16
-      ],
-      "faces": {
-        "north": {
-          "texture": "#side"
-        },
-        "south": {
-          "texture": "#side"
-        },
-        "east": {
-          "texture": "#side"
-        },
-        "west": {
-          "texture": "#side"
-        },
-        "up": {
-          "texture": "#side"
-        },
-        "down": {
-          "texture": "#side"
-        }
-      }
-    },
-    {
-      "from": [
-        5,
-        5,
-        12
-      ],
-      "to": [
-        11,
-        11,
-        16
-      ],
-      "faces": {
-        "north": {
-          "texture": "#front",
-          "uv": [
-            5,
-            5,
-            11,
-            11
-          ]
-        },
-        "south": {
-          "texture": "#side"
-        },
-        "east": {
-          "texture": "#side"
-        },
-        "west": {
-          "texture": "#side"
-        },
-        "up": {
-          "texture": "#side"
-        },
-        "down": {
-          "texture": "#side"
-        }
-      }
-    }
+    { "from": [3, 5, 14.5], "to": [13, 11, 16], "faces": {
+      "down": {"texture": "#machine"},
+      "up": {"texture": "#machine"},
+      "north": {"texture": "#machine"},
+      "south": {"texture": "#machine", "cullface": "south"},
+      "west": {"texture": "#machine"},
+      "east": {"texture": "#machine"}
+    } },
+    { "from": [4, 5.3, 13.8], "to": [12, 10.7, 14.5], "faces": {
+      "down": {"texture": "#metal"},
+      "up": {"texture": "#metal"},
+      "north": {"texture": "#metal"},
+      "south": {"texture": "#metal"},
+      "west": {"texture": "#metal"},
+      "east": {"texture": "#metal"}
+    } },
+    { "from": [5.8, 6, 10.8], "to": [10.2, 10, 13.8], "faces": {
+      "down": {"texture": "#red_lens_off"},
+      "up": {"texture": "#red_lens_off"},
+      "north": {"texture": "#red_lens_off"},
+      "south": {"texture": "#red_lens_off"},
+      "west": {"texture": "#red_lens_off"},
+      "east": {"texture": "#red_lens_off"}
+    } },
+    { "from": [5, 7.7, 10.4], "to": [5.6, 8.3, 13.8], "faces": {
+      "down": {"texture": "#casing"},
+      "up": {"texture": "#casing"},
+      "north": {"texture": "#casing"},
+      "south": {"texture": "#casing"},
+      "west": {"texture": "#casing"},
+      "east": {"texture": "#casing"}
+    } },
+    { "from": [10.4, 7.7, 10.4], "to": [11.0, 8.3, 13.8], "faces": {
+      "down": {"texture": "#casing"},
+      "up": {"texture": "#casing"},
+      "north": {"texture": "#casing"},
+      "south": {"texture": "#casing"},
+      "west": {"texture": "#casing"},
+      "east": {"texture": "#casing"}
+    } },
+    { "from": [7.7, 5.4, 10.4], "to": [8.3, 6.0, 13.8], "faces": {
+      "down": {"texture": "#casing"},
+      "up": {"texture": "#casing"},
+      "north": {"texture": "#casing"},
+      "south": {"texture": "#casing"},
+      "west": {"texture": "#casing"},
+      "east": {"texture": "#casing"}
+    } },
+    { "from": [7.7, 10, 10.4], "to": [8.3, 10.6, 13.8], "faces": {
+      "down": {"texture": "#casing"},
+      "up": {"texture": "#casing"},
+      "north": {"texture": "#casing"},
+      "south": {"texture": "#casing"},
+      "west": {"texture": "#casing"},
+      "east": {"texture": "#casing"}
+    } },
+    { "from": [5, 7.7, 10.2], "to": [11, 8.3, 10.6], "faces": {
+      "down": {"texture": "#casing"},
+      "up": {"texture": "#casing"},
+      "north": {"texture": "#casing"},
+      "south": {"texture": "#casing"},
+      "west": {"texture": "#casing"},
+      "east": {"texture": "#casing"}
+    } },
+    { "from": [7.7, 5.4, 10.1], "to": [8.3, 10.6, 10.5], "faces": {
+      "down": {"texture": "#casing"},
+      "up": {"texture": "#casing"},
+      "north": {"texture": "#casing"},
+      "south": {"texture": "#casing"},
+      "west": {"texture": "#casing"},
+      "east": {"texture": "#casing"}
+    } }
   ]
 }

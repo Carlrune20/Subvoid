@@ -22,6 +22,17 @@
       "absorb_high": 0.04,
       "sound_loss": 38
     },
+    "subvoid:platform": {
+      "breach_tier": 4,
+      "toughness": 90,
+      "reflectivity": 0.5,
+      "roughness": 0.35,
+      "wetness": 0.3,
+      "absorb_low": 0.05,
+      "absorb_mid": 0.05,
+      "absorb_high": 0.04,
+      "sound_loss": 38
+    },
     "subvoid:generator": {
       "breach_tier": 1,
       "toughness": 25,

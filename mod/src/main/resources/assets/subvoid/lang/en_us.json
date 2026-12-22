@@ -1,6 +1,7 @@
 {
   "block.subvoid.concrete": "Concrete",
   "block.subvoid.steel_plate": "Steel Plate",
+  "block.subvoid.platform": "Metal Platform",
   "block.subvoid.generator": "Combustion Generator",
   "block.subvoid.battery": "Battery",
   "block.subvoid.junction": "Junction Box",

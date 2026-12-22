@@ -3,8 +3,10 @@ package subvoid.dev;
 import com.mojang.logging.LogUtils;
 import java.io.File;
 import java.io.IOException;
+import java.util.Arrays;
 import java.util.List;
 import java.util.function.Consumer;
+import java.util.stream.Stream;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.Screenshot;
 import net.minecraft.client.gui.screens.TitleScreen;
@@ -71,7 +73,8 @@ public final class Showcase {
         View after(int ticks, Consumer<ServerLevel> action) { return new View(name, x, y, z, yaw, pitch, ticks, action); }
     }
 
-    private static final List<View> VIEWS = List.of(
+    /** Every picture, or only those with one of these words in their names. */
+    private static final List<View> VIEWS = Stream.of(
             new View("room", 13.6, 2.6, 8, 122, 4), new View("lamps", 8.5, 2.4, 7, 158, -4), new View("motor", 7.6, 2.4, 4.6, 58, 22),
             // The same view of the editor's test room as this preview: picture x.png from 9.3 2.7 7.3 to 2.5 2 1.5
             // The Phase 3 hall, from its way in to the elevator
@@ -88,7 +91,7 @@ public final class Showcase {
             weld("start", 0.5).after(60, Showcase::weldBlocks), weld("preview", 3.5), weld("done", 3.5), weld("selected", 1.5).after(80, level -> {}), weld("removed", 1.5), weld("placed", 0.5).after(60, Showcase::takeBlocks),
             new View("gallery-off", 14, 74, 13, 180, 8).after(60, level -> gallery(level, false)), new View("gallery-on", 14, 74, 13, 180, 8).after(60, level -> gallery(level, true)),
             new View("inventory", 14, 72.7, 13, 180, 8).after(60, Showcase::fillInventory),
-            new View("site", SITE.getX() + 9.3, SITE.getY() + 2.7, SITE.getZ() + 7.3, 130.46f, 4.48f));
+            new View("site", SITE.getX() + 9.3, SITE.getY() + 2.7, SITE.getZ() + 7.3, 130.46f, 4.48f)).filter(v -> Arrays.stream(System.getProperty("subvoid.views", "").split(",")).anyMatch(v.name::contains)).toList();
     private static int ticks, view, due, inventoryAt = -1;
     /** The test hall, relative to the showcase room. */
     private static final BlockPos HALL = new BlockPos(0, 39, 0);

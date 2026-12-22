@@ -1,8 +1,38 @@
 {
-  "parent": "minecraft:block/orientable",
-  "textures": {
-    "front": "subvoid:block/screen",
-    "side": "subvoid:block/machine",
-    "top": "subvoid:block/machine"
-  }
+  "parent": "minecraft:block/block",
+  "textures": {"particle": "subvoid:block/machine", "casing": "subvoid:block/casing", "machine": "subvoid:block/machine", "terminal": "subvoid:block/terminal", "vents": "subvoid:block/vents"},
+  "elements": [
+    { "from": [0, 0, 0], "to": [16, 16, 6], "faces": {
+      "down": {"texture": "#machine", "cullface": "down"},
+      "up": {"texture": "#machine", "cullface": "up"},
+      "north": {"texture": "#terminal", "uv": [0, 0, 16, 16], "cullface": "north"},
+      "south": {"texture": "#machine"},
+      "west": {"texture": "#machine", "cullface": "west"},
+      "east": {"texture": "#machine", "cullface": "east"}
+    } },
+    { "from": [1, 1.5, 6], "to": [15, 15, 14.5], "faces": {
+      "down": {"texture": "#machine"},
+      "up": {"texture": "#machine"},
+      "north": {"texture": "#machine"},
+      "south": {"texture": "#machine"},
+      "west": {"texture": "#vents", "uv": [0, 0, 16, 16]},
+      "east": {"texture": "#vents", "uv": [0, 0, 16, 16]}
+    } },
+    { "from": [3, 3, 14.5], "to": [13, 13, 16], "faces": {
+      "down": {"texture": "#casing"},
+      "up": {"texture": "#casing"},
+      "north": {"texture": "#casing"},
+      "south": {"texture": "#vents", "uv": [0, 0, 16, 16], "cullface": "south"},
+      "west": {"texture": "#casing"},
+      "east": {"texture": "#casing"}
+    } },
+    { "from": [0, 0, 6], "to": [16, 1.5, 16], "faces": {
+      "down": {"texture": "#casing", "cullface": "down"},
+      "up": {"texture": "#casing"},
+      "north": {"texture": "#casing"},
+      "south": {"texture": "#casing", "cullface": "south"},
+      "west": {"texture": "#casing", "cullface": "west"},
+      "east": {"texture": "#casing", "cullface": "east"}
+    } }
+  ]
 }

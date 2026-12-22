@@ -9372,6 +9372,37 @@
       ]
     },
     {
+      "id": "subvoid:platform",
+      "material": {
+        "breachTier": 4,
+        "toughness": 90.0,
+        "reflectivity": 0.5,
+        "roughness": 0.35,
+        "wetness": 0.3,
+        "absorbLow": 0.05,
+        "absorbMid": 0.05,
+        "absorbHigh": 0.04,
+        "soundLoss": 38.0
+      },
+      "states": [
+        {
+          "properties": {},
+          "default": true,
+          "light": 0,
+          "shape": [
+            [
+              0.0,
+              0.0,
+              0.0,
+              1.0,
+              1.0,
+              1.0
+            ]
+          ]
+        }
+      ]
+    },
+    {
       "id": "subvoid:rope_pulley",
       "material": {
         "breachTier": 1,

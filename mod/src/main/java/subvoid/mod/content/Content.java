@@ -45,51 +45,53 @@ public final class Content {
 
     public static final DeferredBlock<Block> CONCRETE = block("concrete", stone());
     public static final DeferredBlock<Block> STEEL_PLATE = block("steel_plate", metal());
+    /** A grating on a frame, for elevators and walkways. */
+    public static final DeferredBlock<Block> PLATFORM = block("platform", machinery());
 
-    public static final DeferredBlock<MachineBlock> GENERATOR = facing("generator", metal(), Machines.Generator::new, power("power", Flow.OUT, Side.UP), data(Flow.IN, Side.UP, 6, 6));
-    public static final DeferredBlock<MachineBlock> BATTERY = facing("battery", metal(), Machines.Battery::new, power("power", Flow.BOTH, Side.UP));
-    public static final DeferredBlock<MachineBlock> JUNCTION = facing("junction", metal(), Machines.Junction::new,
+    public static final DeferredBlock<MachineBlock> GENERATOR = facing("generator", machinery(), Machines.Generator::new, power("power", Flow.OUT, Side.UP), data(Flow.IN, Side.UP, 6, 6));
+    public static final DeferredBlock<MachineBlock> BATTERY = facing("battery", machinery(), Machines.Battery::new, power("power", Flow.BOTH, Side.UP));
+    public static final DeferredBlock<MachineBlock> JUNCTION = facing("junction", machinery(), Machines.Junction::new,
             power("up", Flow.BOTH, Side.UP), power("down", Flow.BOTH, Side.DOWN), power("front", Flow.BOTH, Side.NORTH),
             power("back", Flow.BOTH, Side.SOUTH), power("left", Flow.BOTH, Side.WEST), power("right", Flow.BOTH, Side.EAST));
-    public static final DeferredBlock<MachineBlock> BREAKER = facing("breaker", metal(), Machines.Breaker::new,
+    public static final DeferredBlock<MachineBlock> BREAKER = facing("breaker", machinery(), Machines.Breaker::new,
             power("in", Flow.BOTH, Side.WEST), power("out", Flow.BOTH, Side.EAST), data(Flow.IN, Side.DOWN, 3, 6));
 
-    public static final DeferredBlock<MachineBlock> LAMP = facing("lamp", light(metal(), 15), Machines.Lamp::new,
+    public static final DeferredBlock<MachineBlock> LAMP = facing("lamp", light(machinery(), 15), Machines.Lamp::new,
             power("power", Flow.IN, Side.DOWN, 1, 6), data(Flow.IN, Side.DOWN, 6, 6));
-    public static final DeferredBlock<MachineBlock> CEILING_LIGHT = mounted("ceiling_light", light(metal(), 14), Machines.CeilingLight::new, plate(1, 6, 15, 10, 2),
+    public static final DeferredBlock<MachineBlock> CEILING_LIGHT = mounted("ceiling_light", light(machinery(), 14), Machines.CeilingLight::new, plate(1, 6, 15, 10, 2),
             power("power", Flow.IN, Side.WEST, 7, 3), data(Flow.IN, Side.EAST, 7, 3));
-    public static final DeferredBlock<MachineBlock> EMERGENCY_LIGHT = mounted("emergency_light", light(metal(), 9), Machines.EmergencyLight::new, plate(3, 5, 13, 11, 4),
+    public static final DeferredBlock<MachineBlock> EMERGENCY_LIGHT = mounted("emergency_light", light(machinery(), 9), Machines.EmergencyLight::new, plate(3, 5, 13, 11, 4),
             power("power", Flow.IN, Side.DOWN, 3, 7));
 
-    public static final DeferredBlock<MachineBlock> SWITCH = facing("switch", metal(), Machines.Switch::new, data(Flow.OUT, Side.DOWN, 3, 6));
-    public static final DeferredBlock<MachineBlock> SENSOR = mounted("sensor", metal(), Devices.Sensor::new, plate(5, 5, 11, 11, 4),
+    public static final DeferredBlock<MachineBlock> SWITCH = facing("switch", machinery(), Machines.Switch::new, data(Flow.OUT, Side.DOWN, 3, 6));
+    public static final DeferredBlock<MachineBlock> SENSOR = mounted("sensor", machinery(), Devices.Sensor::new, plate(5, 5, 11, 11, 4),
             power("power", Flow.IN, Side.DOWN, 2, 7), data(Flow.BOTH, Side.DOWN, 5, 7));
-    public static final DeferredBlock<MachineBlock> ANTENNA = mounted("antenna", metal(), Devices.Antenna::new, plate(5, 2, 11, 14, 4),
+    public static final DeferredBlock<MachineBlock> ANTENNA = mounted("antenna", machinery(), Devices.Antenna::new, plate(5, 2, 11, 14, 4),
             power("power", Flow.IN, Side.DOWN, 2, 7), data(Flow.BOTH, Side.DOWN, 5, 7));
-    public static final DeferredBlock<MachineBlock> JAMMER = facing("jammer", metal(), Devices.Jammer::new, power("power", Flow.IN, Side.UP), data(Flow.IN, Side.UP, 6, 6));
-    public static final DeferredBlock<MachineBlock> EMP_CHARGE = facing("emp_charge", metal(), Devices.EmpCharge::new, data(Flow.IN, Side.UP, 6, 6));
-    public static final DeferredBlock<MachineBlock> MICROCONTROLLER = mounted("microcontroller", metal(), Devices.Microcontroller::new, plate(4, 5, 12, 11, 3),
+    public static final DeferredBlock<MachineBlock> JAMMER = facing("jammer", machinery(), Devices.Jammer::new, power("power", Flow.IN, Side.UP), data(Flow.IN, Side.UP, 6, 6));
+    public static final DeferredBlock<MachineBlock> EMP_CHARGE = facing("emp_charge", machinery(), Devices.EmpCharge::new, data(Flow.IN, Side.UP, 6, 6));
+    public static final DeferredBlock<MachineBlock> MICROCONTROLLER = mounted("microcontroller", machinery(), Devices.Microcontroller::new, plate(4, 5, 12, 11, 3),
             power("power", Flow.IN, Side.DOWN, 2, 7), data(Flow.BOTH, Side.DOWN, 5, 7));
-    public static final DeferredBlock<MachineBlock> TERMINAL = machine("terminal", () -> new Terminal.TerminalBlock(light(metal(), 5), Terminal::new, FULL,
+    public static final DeferredBlock<MachineBlock> TERMINAL = machine("terminal", () -> new Terminal.TerminalBlock(light(machinery(), 5), Terminal::new, FULL,
             power("power", Flow.IN, Side.WEST, 6, 0), data(Flow.BOTH, Side.EAST, 6, 0)));
 
-    public static final DeferredBlock<MachineBlock> MOTOR = facing("motor", metal(), Machines.Motor::new,
+    public static final DeferredBlock<MachineBlock> MOTOR = facing("motor", machinery(), Machines.Motor::new,
             power("power", Flow.IN, Side.UP), data(Flow.IN, Side.UP, 6, 6), shaft("shaft", Flow.OUT, Side.NORTH));
-    public static final DeferredBlock<MachineBlock> GEARBOX = facing("gearbox", metal(), Machines.Gears::gearbox,
+    public static final DeferredBlock<MachineBlock> GEARBOX = facing("gearbox", machinery(), Machines.Gears::gearbox,
             shaft("back", Flow.BOTH, Side.SOUTH), shaft("front", Flow.BOTH, Side.NORTH));
-    public static final DeferredBlock<MachineBlock> CORNER_GEARBOX = facing("corner_gearbox", metal(), Machines.CornerGears::new,
+    public static final DeferredBlock<MachineBlock> CORNER_GEARBOX = facing("corner_gearbox", machinery(), Machines.CornerGears::new,
             shaft("up", Flow.BOTH, Side.UP), shaft("down", Flow.BOTH, Side.DOWN), shaft("front", Flow.BOTH, Side.NORTH),
             shaft("back", Flow.BOTH, Side.SOUTH), shaft("left", Flow.BOTH, Side.WEST), shaft("right", Flow.BOTH, Side.EAST));
-    public static final DeferredBlock<MachineBlock> FAN = facing("fan", metal(), Machines.Fan::new, shaft("shaft", Flow.IN, Side.SOUTH));
-    public static final DeferredBlock<MachineBlock> SHAFT = machine("shaft", () -> new MachineBlock.Shaft(metal().noOcclusion(), Machines.Gears::shaft, false));
-    public static final DeferredBlock<MachineBlock> COVERED_SHAFT = machine("covered_shaft", () -> new MachineBlock.Shaft(metal(), Machines.Gears::shaft, true));
+    public static final DeferredBlock<MachineBlock> FAN = facing("fan", machinery(), Machines.Fan::new, shaft("shaft", Flow.IN, Side.SOUTH));
+    public static final DeferredBlock<MachineBlock> SHAFT = machine("shaft", () -> new MachineBlock.Shaft(machinery(), Machines.Gears::shaft, false));
+    public static final DeferredBlock<MachineBlock> COVERED_SHAFT = machine("covered_shaft", () -> new MachineBlock.Shaft(machinery(), Machines.Gears::shaft, true));
 
     public static final DeferredBlock<Doors.Panel> DOOR_PANEL = block("door_panel", () -> new Doors.Panel(metal().noOcclusion()));
-    public static final DeferredBlock<MachineBlock> DOOR_DRIVE = facing("door_drive", metal(), Doors.Drive::new,
+    public static final DeferredBlock<MachineBlock> DOOR_DRIVE = facing("door_drive", machinery(), Doors.Drive::new,
             power("power", Flow.IN, Side.NORTH, 1, 6), data(Flow.IN, Side.NORTH, 6, 6));
-    public static final DeferredBlock<MachineBlock> ROPE_PULLEY = facing("rope_pulley", metal(), Pulleys.Pulley::new,
+    public static final DeferredBlock<MachineBlock> ROPE_PULLEY = facing("rope_pulley", machinery(), Pulleys.Pulley::new,
             shaft("shaft", Flow.IN, Side.SOUTH), data(Flow.IN, Side.NORTH, 6, 6));
-    public static final DeferredBlock<MachineBlock> CALL_PANEL = mounted("call_panel", metal(), Devices.CallPanel::new, plate(5, 4, 11, 12, 2), data(Flow.BOTH, Side.DOWN, 3, 7));
+    public static final DeferredBlock<MachineBlock> CALL_PANEL = mounted("call_panel", machinery(), Devices.CallPanel::new, plate(5, 4, 11, 12, 2), data(Flow.BOTH, Side.DOWN, 3, 7));
 
     public static final DeferredItem<WireSpoolItem> POWER_WIRE = ITEMS.registerItem("power_wire", p -> new WireSpoolItem(p, Bus.POWER, 2_000_000));
     /** Cheap, and burns through if more than three lamps hang on it. */
@@ -135,6 +137,9 @@ public final class Content {
 
     private static BlockBehaviour.Properties stone() { return BlockBehaviour.Properties.of().strength(3, 9).sound(SoundType.STONE); }
 
+    /** For models with gaps, so that the blocks behind them are drawn. */
+    private static BlockBehaviour.Properties machinery() { return metal().noOcclusion(); }
+
     private static BlockBehaviour.Properties metal() { return BlockBehaviour.Properties.of().strength(4, 12).sound(SoundType.METAL); }
 
     private static BlockBehaviour.Properties light(BlockBehaviour.Properties properties, int level) {
@@ -166,7 +171,7 @@ public final class Content {
     }
 
     private static DeferredBlock<MachineBlock> mounted(String name, BlockBehaviour.Properties properties, MachineBlock.Factory factory, AABB shape, Port... ports) {
-        return machine(name, () -> new MachineBlock.Mounted(properties.noOcclusion(), factory, shape, ports));
+        return machine(name, () -> new MachineBlock.Mounted(properties, factory, shape, ports));
     }
 
     private static DeferredBlock<MachineBlock> machine(String name, Supplier<MachineBlock> maker) { return block(name, maker); }

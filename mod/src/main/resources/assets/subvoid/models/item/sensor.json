@@ -1,3 +1,22 @@
 {
-  "parent": "subvoid:block/sensor_active"
+  "parent": "subvoid:block/sensor_active",
+  "display": {
+    "gui": {
+      "rotation": [
+        20,
+        200,
+        0
+      ],
+      "translation": [
+        0,
+        0,
+        0
+      ],
+      "scale": [
+        1.7,
+        1.7,
+        1.7
+      ]
+    }
+  }
 }

@@ -31,7 +31,7 @@ import subvoid.mod.content.Terminal;
 final class MachineRenderer implements BlockEntityRenderer<MachineBlockEntity> {
     static final ModelResourceLocation FAN_ROTOR = ModelResourceLocation.standalone(Subvoid.id("block/fan_rotor"));
     /** The glass on a terminal's front, in pixels from its left and top edges. */
-    private static final float SCREEN_LEFT = 1, SCREEN_TOP = 2, SCREEN_WIDTH = 14;
+    private static final float SCREEN_LEFT = 2.2f, SCREEN_TOP = 2.2f, SCREEN_WIDTH = 11.6f;
     private static final int TEXT_RANGE = 12;
 
     private final Font font;

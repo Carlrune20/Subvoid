@@ -3,25 +3,25 @@
 Textures are in `mod/src/main/resources/assets/subvoid/textures/`. To replace one, save the new file under the same name. It must be
 square, and 16, 32, 64, 128 or 256 pixels wide. No code changes are needed. The game and the block editor use the same files.
 
-- Each machine's front is `block/<name>.png`, drawn switched on. `block/<name>_off.png` shows while it is off. The current off
-  versions are the same pictures with their lights dimmed.
-- The other sides of every machine are `block/machine.png`.
-- Items are `item/<name>.png`.
-- On small wall devices only the drawn part in the middle shows. The models follow its outline, so a new drawing with another
-  outline needs a new model too.
+The block textures are 32 pixels wide, cut from the pictures CJizzy supplied. The models are built after the same pictures and share
+textures: `steel_plate.png`, `machine.png`, `metal.png` and `casing.png` are on most machines, so replacing one changes them all.
+Each model lists the textures it uses, and opens in [Blockbench](https://www.blockbench.net) as a "Java Block/Item" model.
 
-Still stand-ins: the terminal's screen (`block/screen.png`), the three wires in the world, all models, and the covered shaft, which
-looks like the side of a machine.
+- Parts that glow have two textures, such as `lens.png` and `lens_off.png`, or are a small box with its own light in the model.
+- Items carried in hand are flat pictures, `item/<name>.png`, 16 pixels wide.
+
+Still from before: the items in hand and the three wires in the world, which were not in the pictures.
 
 | Block | Model files in `models/block/` | Notes |
 | --- | --- | --- |
 | Concrete, steel plate | `concrete.json`, `steel_plate.json` | Textures `concrete.png` and `steel_plate.png` |
 | Generator, battery, breaker, lamp, switch, motor, fan, jammer, door drive | `<name>.json`, `<name>_active.json` | The second model shows while it is on. Front faces north |
 | Junction box, gearbox, corner gearbox, EMP charge, rope pulley | `<name>.json` | Front faces north |
-| Terminal | `terminal.json` | The game writes on the front, 14 pixels wide and 9 high, starting 1 pixel from the side and 2 from the top |
+| Terminal | `terminal.json` | The game writes on the front, on the glass, 11.6 pixels wide, starting 2.2 pixels from the side and from the top. `MachineRenderer` holds these numbers |
 | Ceiling light, emergency light, sensor, antenna, microcontroller, elevator call panel | `<name>.json`, `<name>_active.json` | Drawn hanging on a wall behind them, facing north. The game tips them onto floors and ceilings |
-| Fan rotor | `fan_rotor.json` | Drawn separately in front of the fan, because it turns about the middle of the block |
-| Covered shaft | `covered_shaft.json` | A full block, drawn upright |
+| Fan rotor | `fan_rotor.json` | Drawn separately inside the fan's housing, because it turns about the middle of the block. `fan_item.json` is the fan with its rotor, for the hand |
+| Platform | `platform.json` | A grate on a braced frame, for elevator floors and catwalks |
+| Covered shaft | `covered_shaft.json` | Drawn upright |
 | Door panel | `door_panel.json` | A thin wall that runs from west to east, for sliding doors. Doors can be made of any other block too |
 | Shaft | `shaft.json` | 4 pixels thick, drawn upright |
 

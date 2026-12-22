@@ -1,6 +1,34 @@
 {
-  "parent": "minecraft:block/cube_all",
-  "textures": {
-    "all": "subvoid:block/machine"
-  }
+  "parent": "minecraft:block/block",
+  "textures": {"particle": "subvoid:block/metal", "bearing": "subvoid:block/bearing", "casing_long": "subvoid:block/casing_long", "metal": "subvoid:block/metal"},
+  "elements": [
+    { "from": [1.5, 1.5, 1.5], "to": [14.5, 14.5, 14.5], "faces": {
+      "down": {"texture": "#casing_long"},
+      "up": {"texture": "#casing_long"},
+      "north": {"texture": "#casing_long", "uv": [0, 0, 16, 16]},
+      "south": {"texture": "#casing_long", "uv": [0, 0, 16, 16]},
+      "west": {"texture": "#casing_long", "uv": [0, 0, 16, 16]},
+      "east": {"texture": "#casing_long", "uv": [0, 0, 16, 16]}
+    } },
+    { "from": [0, 0, 0], "to": [16, 1.5, 16], "faces": {
+      "down": {"texture": "#bearing", "uv": [0, 0, 16, 16], "cullface": "down"},
+      "up": {"texture": "#bearing", "uv": [0, 0, 16, 16]},
+      "north": {"texture": "#metal", "cullface": "north"},
+      "south": {"texture": "#metal", "cullface": "south"},
+      "west": {"texture": "#metal", "cullface": "west"},
+      "east": {"texture": "#metal", "cullface": "east"}
+    } },
+    { "from": [0, 14.5, 0], "to": [16, 16.0, 16], "faces": {
+      "down": {"texture": "#bearing", "uv": [0, 0, 16, 16]},
+      "up": {"texture": "#bearing", "uv": [0, 0, 16, 16], "cullface": "up"},
+      "north": {"texture": "#metal", "cullface": "north"},
+      "south": {"texture": "#metal", "cullface": "south"},
+      "west": {"texture": "#metal", "cullface": "west"},
+      "east": {"texture": "#metal", "cullface": "east"}
+    } },
+    { "from": [6, -0.02, 6], "to": [10, 16.02, 10], "faces": {
+      "down": {"texture": "#metal"},
+      "up": {"texture": "#metal"}
+    } }
+  ]
 }

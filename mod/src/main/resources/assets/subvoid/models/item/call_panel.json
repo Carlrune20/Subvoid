@@ -1,3 +1,22 @@
 {
-  "parent": "subvoid:block/call_panel_active"
+  "parent": "subvoid:block/call_panel_active",
+  "display": {
+    "gui": {
+      "rotation": [
+        20,
+        200,
+        0
+      ],
+      "translation": [
+        0,
+        0,
+        0
+      ],
+      "scale": [
+        1.5,
+        1.5,
+        1.5
+      ]
+    }
+  }
 }

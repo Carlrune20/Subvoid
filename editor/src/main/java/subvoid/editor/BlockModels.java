@@ -20,6 +20,7 @@ import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 import java.util.TreeSet;
+import java.util.stream.IntStream;
 import javax.imageio.ImageIO;
 import org.joml.Matrix4f;
 import org.joml.Vector3f;
@@ -80,6 +81,19 @@ final class BlockModels {
     /** Whether any part of this block's textures can be seen through. */
     boolean seeThrough(BlockRef block) { return quads(block).stream().anyMatch(q -> seeThrough.get(q.layer)); }
 
+    /** Whether its model hides everything behind it. Many machines have gaps, even though people cannot walk through them. */
+    boolean covers(BlockRef block) {
+        return !seeThrough(block) && Arrays.stream(Side.values()).allMatch(side -> quads(block).stream().anyMatch(q -> q.facing == side && wall(q.corners, side)));
+    }
+
+    /** Whether a face fills one side of the block. */
+    private static boolean wall(Vector3f[] corners, Side side) {
+        int across = side.dx != 0 ? 0 : side.dy != 0 ? 1 : 2;
+        float edge = side.dx + side.dy + side.dz > 0 ? 1 : 0;
+        return Arrays.stream(corners).allMatch(c -> Math.abs(c.get(across) - edge) < 1e-3
+                && IntStream.range(0, 3).allMatch(i -> i == across || Math.abs(c.get(i) - Math.round(c.get(i))) < 1e-3));
+    }
+
     int wireLayer(String wire) { return layers.getOrDefault(wireTexture(wire), 0); }
 
     private static String wireTexture(String wire) { return wire.replace(":", ":block/"); }
@@ -113,6 +127,13 @@ final class BlockModels {
                 found = true;
             }
             if (!found) throw new IOException("no model for " + state.ref());
+            // The game draws the rotor by itself, because it turns.
+            if (id.equals("subvoid:fan")) {
+                JsonObject rotor = new JsonObject();
+                rotor.addProperty("model", "subvoid:block/fan_rotor");
+                rotor.addProperty("y", 90 * List.of("north", "east", "south", "west").indexOf(state.ref().get("facing")));
+                quads.addAll(variant(rotor));
+            }
             return List.copyOf(quads);
         } catch (IOException | JsonParseException | IllegalStateException | ClassCastException | NullPointerException | IndexOutOfBoundsException e) {
             problems.add(id + ": " + e.getMessage());

@@ -18,7 +18,7 @@ This mod is GPL-3.0. It adapts open source code from the projects below.
 
 ## Assets
 
-CJizzy supplied the block and item textures. The placeholder textures listed in [docs/assets.md](docs/assets.md) and the dimmed `_off` versions were made for this mod.
+CJizzy supplied the item textures and the pictures, made with Gemini, that the block textures are cut from. The block models were built for this mod after those pictures.
 
 ## Libraries
 

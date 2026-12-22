@@ -1,3 +1,22 @@
 {
-  "parent": "subvoid:block/microcontroller_active"
+  "parent": "subvoid:block/microcontroller_active",
+  "display": {
+    "gui": {
+      "rotation": [
+        20,
+        200,
+        0
+      ],
+      "translation": [
+        0,
+        0,
+        0
+      ],
+      "scale": [
+        1.4,
+        1.4,
+        1.4
+      ]
+    }
+  }
 }
