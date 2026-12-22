@@ -114,15 +114,20 @@ set 31 3 1 terminal[facing=south]
 setting 25 3 1 name terminal_a
 setting 25 3 1 disk hdd
 setting 27 3 1 name terminal_b
-setting 27 3 1 disk tape
+setting 27 3 1 disk hdd tape
 setting 29 3 1 name terminal_c
 setting 29 3 1 disk ssd
-load 25 3 1 /motd src/test/resources/test-hall/welcome.txt
-load 27 3 1 /motd src/test/resources/test-hall/welcome.txt
-load 29 3 1 /motd src/test/resources/test-hall/welcome.txt
-load 25 3 1 /disk/notes src/test/resources/test-hall/notes.txt
-load 27 3 1 /disk/notes src/test/resources/test-hall/notes.txt
-load 29 3 1 /disk/notes src/test/resources/test-hall/notes.txt
+load 25 3 1 /etc/motd src/test/resources/test-hall/welcome.txt
+load 27 3 1 /etc/motd src/test/resources/test-hall/welcome.txt
+load 29 3 1 /etc/motd src/test/resources/test-hall/welcome.txt
+load 25 3 1 /home/notes src/test/resources/test-hall/notes.txt
+load 27 3 1 /media/tape/notes src/test/resources/test-hall/notes.txt
+load 29 3 1 /home/notes src/test/resources/test-hall/notes.txt
+# One with an empty hard disk and an install floppy
+fill 23 2 1 24 2 1 steel_plate
+set 23 3 1 terminal[facing=south]
+setting 23 3 1 system none
+setting 23 3 1 disk hdd floppy:install
 set 32 3 1 emp_charge[facing=south]
 setting 32 3 1 name emp
 load 25 3 1 /bin/status src/test/resources/test-hall/status.sh
@@ -132,6 +137,7 @@ set 33 2 1 generator[facing=south,active=true]
 wire 33 2 1 power 29 3 1 power
 wire 29 3 1 power 27 3 1 power
 wire 27 3 1 power 25 3 1 power
+wire 25 3 1 power 23 3 1 power
 wire 25 3 1 data 27 3 1 data
 wire 27 3 1 data 29 3 1 data
 wire 25 6 5 data 25 3 1 data
@@ -141,27 +147,33 @@ wire 29 3 1 data 32 3 1 data
 fill 24 2 9 26 2 10 steel_plate
 set 25 3 10 desktop_case[facing=north]
 setting 25 3 10 name desktop
-setting 25 3 10 parts basic_board basic_supply basic_processor basic_memory basic_graphics basic_network
-setting 25 3 10 disk hdd
-load 25 3 10 /motd src/test/resources/test-hall/welcome.txt
+setting 25 3 10 parts basic_board basic_supply basic_processor basic_memory basic_graphics basic_network floppy_drive
+setting 25 3 10 disk hdd floppy
+load 25 3 10 /etc/motd src/test/resources/test-hall/welcome.txt
 set 25 4 10 screen[facing=north]
 set 25 3 9 keyboard[facing=north]
 set 31 2 10 rack_case[facing=north]
 setting 31 2 10 name rack
 setting 31 2 10 phosphor cyan
 setting 31 2 10 parts advanced_board advanced_supply advanced_processor advanced_processor advanced_memory advanced_memory advanced_graphics basic_network basic_control military_radio advanced_cooler advanced_cooler
-setting 31 2 10 disk ssd flash
-load 31 2 10 /motd src/test/resources/test-hall/welcome.txt
+setting 31 2 10 disk nvme ssd flash
+load 31 2 10 /etc/motd src/test/resources/test-hall/welcome.txt
 load 31 2 10 /bin/watch src/test/resources/test-hall/watch.sh
-load 31 2 10 /boot src/test/resources/test-hall/boot.sh
+load 31 2 10 /etc/startup src/test/resources/test-hall/boot.sh
 fill 28 3 10 30 5 10 screen[facing=north]
 set 29 2 9 steel_plate
 set 29 3 9 keyboard[facing=north]
+# A drive on top of the rack, with a scratched CD
+set 31 3 10 external_cd_drive[facing=north]
+setting 31 3 10 disk cd
+setting 31 3 10 label archive
+setting 31 3 10 scratches 25
+load 31 3 10 /log src/test/resources/test-hall/log.txt
 set 33 3 10 rugged_case[facing=north]
 setting 33 3 10 name rugged
 setting 33 3 10 phosphor green
 setting 33 3 10 parts military_board military_supply military_processor military_memory industrial_graphics industrial_control military_radio
-load 33 3 10 /motd src/test/resources/test-hall/welcome.txt
+load 33 3 10 /etc/motd src/test/resources/test-hall/welcome.txt
 fill 33 2 9 34 2 10 steel_plate
 set 33 4 10 screen[facing=north]
 set 33 3 9 keyboard[facing=north]

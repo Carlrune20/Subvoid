@@ -82,6 +82,14 @@ public abstract class MachineBlockEntity extends BlockEntity implements Machine 
         rejoin();
     }
 
+    /** Takes out all settings whose names start with this. */
+    final Map<String, String> take(String prefix) {
+        Map<String, String> taken = new TreeMap<>(settings);
+        taken.keySet().removeIf(name -> !name.startsWith(prefix));
+        taken.keySet().forEach(settings::remove);
+        return taken;
+    }
+
     @Override
     public final void control(Outbox outbox) {
         run(outbox);

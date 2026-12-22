@@ -28,15 +28,18 @@ public record Build(String problem, int steps, int memory, long constant, long w
     private static final int MICRO_STEPS = 40, MICRO_MEMORY = 16_384, MICRO_WATTS = 5, SCREEN_WATTS = 22;
     private static final long MILLI = 1000, UNLIMITED = Long.MAX_VALUE / 4;
 
-    /** @param parts what stands at each of the housing's places. Null where there is nothing, or a disk */
-    public static Build of(Housing housing, List<Fitted> parts) {
+    /**
+     * @param parts what stands at each of the housing's places. Null where there is nothing, or a disk
+     * @param disks watts that its disks use
+     */
+    public static Build of(Housing housing, List<Fitted> parts, int disks) {
         Fitted board = housing.open() ? parts.get(housing.places.indexOf(Socket.BOARD)) : null;
         Part sockets = board == null || board.broken() ? null : board.part();
         List<Fitted> working = IntStream.range(0, parts.size())
                 .filter(i -> parts.get(i) != null && !parts.get(i).broken() && housing.connected(i, sockets)).mapToObj(parts::get).toList();
 
         int steps = sum(working, Role.PROCESSOR, f -> f.number(0)), memory = sum(working, Role.MEMORY, f -> f.number(0));
-        int constant = working.stream().filter(f -> !f.part().idles()).mapToInt(f -> f.part().watts).sum();
+        int constant = disks + working.stream().filter(f -> !f.part().idles()).mapToInt(f -> f.part().watts).sum();
         int busy = working.stream().filter(f -> f.part().idles()).mapToInt(f -> f.part().watts).sum();
         boolean micro = housing == Housing.MICROCONTROLLER, terminal = housing == Housing.TERMINAL;
         if (micro) {

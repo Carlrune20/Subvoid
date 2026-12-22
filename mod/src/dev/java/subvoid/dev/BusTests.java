@@ -1,15 +1,20 @@
 package subvoid.dev;
 
 import java.util.List;
+import java.util.Map;
 import java.util.Random;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
+import net.minecraft.core.NonNullList;
 import net.minecraft.gametest.framework.GameTest;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.gametest.framework.GameTestSequence;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.ListTag;
 import net.minecraft.nbt.NbtOps;
+import net.minecraft.nbt.StringTag;
+import net.minecraft.world.ContainerHelper;
+import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
@@ -23,7 +28,9 @@ import subvoid.api.Wire;
 import subvoid.blueprint.Area;
 import subvoid.mod.Convert;
 import subvoid.mod.Subvoid;
+import subvoid.mod.content.ComputerMachine;
 import subvoid.mod.content.Content;
+import subvoid.mod.content.Disks;
 import subvoid.mod.content.MachineBlock;
 import subvoid.mod.content.MachineBlockEntity;
 import subvoid.mod.content.Terminal;
@@ -31,6 +38,8 @@ import subvoid.mod.wiring.Welds;
 import subvoid.mod.wiring.WireStorage;
 import subvoid.mod.wiring.Wiring;
 import subvoid.sim.BusNetwork;
+import subvoid.sim.hardware.Part;
+import subvoid.sim.shell.Disk;
 
 /** The bus network running in a real world. */
 @GameTestHolder(Subvoid.ID)
@@ -204,20 +213,101 @@ public final class BusTests {
             t.setBlock(at, Content.TERMINAL.get().defaultBlockState());
             CompoundTag settings = new CompoundTag(), all = new CompoundTag();
             settings.putString("disk", at == hard ? "hdd" : "tape");
-            settings.putString("/disk/log", "0123456789 ".repeat(20));
+            settings.putString(at == hard ? "/home/log" : "/media/tape/log", "0123456789 ".repeat(20));
             all.put("settings", settings);
             machine(t, at).loadWithComponents(all, t.getLevel().registryAccess());
             connect(t, SOURCE, "power", at, "power", 2_000_000);
         }
         Vec3 between = t.absolutePos(new BlockPos(8, 3, 8)).getCenter();
         t.startSequence().thenIdle(3).thenExecute(() -> t.getLevel().explode(null, between.x, between.y, between.z, 3, Level.ExplosionInteraction.NONE)).thenExecute(() -> {
-            for (BlockPos at : List.of(hard, tape)) ((Terminal) machine(t, at)).act(Terminal.Action.TYPE, "cat /disk/log");
-        }).thenIdle(20).thenExecute(() -> {
-            for (BlockPos at : List.of(hard, tape)) {
-                List<String> lines = ((Terminal) machine(t, at)).current().lines();
-                t.assertTrue(lines.size() >= 4 && String.join("", lines).contains("\u2592") == (at == hard), "Screen: " + lines);
-            }
+            t.assertTrue(damaged(disk(t, hard, Disk.Kind.HDD)), "The hard disk survived");
+            t.assertTrue(!damaged(disk(t, tape, Disk.Kind.TAPE)), "The tape was damaged");
         }).thenSucceed();
+    }
+
+    private static Disk disk(GameTestHelper t, BlockPos at, Disk.Kind kind) { return ((ComputerMachine) machine(t, at)).disks().stream().filter(d -> d.kind == kind).findFirst().orElseThrow(); }
+
+    private static boolean damaged(Disk disk) { return disk.contents().values().stream().anyMatch(text -> text != null && text.indexOf(Disk.LOST) >= 0); }
+
+    /** Puts a terminal with power here, set up from saved data. */
+    private static Terminal terminal(GameTestHelper t, BlockPos at, CompoundTag saved) {
+        t.setBlock(at, Content.TERMINAL.get().defaultBlockState());
+        machine(t, at).loadWithComponents(saved, t.getLevel().registryAccess());
+        connect(t, SOURCE, "power", at, "power", 2_000_000);
+        return (Terminal) machine(t, at);
+    }
+
+    private static CompoundTag settings(String... pairs) {
+        CompoundTag settings = new CompoundTag(), all = new CompoundTag();
+        for (int i = 0; i < pairs.length; i += 2) settings.putString(pairs[i], pairs[i + 1]);
+        all.put("settings", settings);
+        return all;
+    }
+
+    private static void shows(GameTestHelper t, Terminal terminal, String text) {
+        List<String> lines = terminal.current().lines();
+        t.assertTrue(String.join("|", lines).contains(text) || text.equals(terminal.current().prompt()), "It shows " + lines + " and " + terminal.current().prompt() + ", not " + text);
+    }
+
+    @GameTest(template = "empty", timeoutTicks = 600)
+    public static void aTerminalInstallsItsSystem(GameTestHelper t) {
+        floor(t);
+        generator(t);
+        Terminal terminal = terminal(t, new BlockPos(6, 2, 8), settings("system", "none", "disk", "hdd floppy:install"));
+        GameTestSequence s = t.startSequence().thenWaitUntil(() -> shows(t, terminal, "Drive [disk0]: "));
+        for (String answer : List.of("", "lab", "")) s.thenExecute(() -> terminal.act(Terminal.Action.TYPE, answer)).thenIdle(3);
+        s.thenWaitUntil(() -> shows(t, terminal, "Done. Type reboot")).thenExecute(() -> terminal.act(Terminal.Action.TYPE, "eject floppy0"));
+        s.thenWaitUntil(() -> t.assertItemEntityPresent(Content.disk(Disk.Kind.FLOPPY).getItem(), new BlockPos(6, 2, 8), 3));
+        s.thenWaitUntil(() -> shows(t, terminal, "/home$ ")).thenIdle(2).thenExecute(() -> t.assertTrue(terminal.address().equals("lab"), "Its name is " + terminal.address())).thenSucceed();
+    }
+
+    @GameTest(template = "empty")
+    public static void terminalsNeedASystem(GameTestHelper t) {
+        floor(t);
+        generator(t);
+        BlockPos at = new BlockPos(6, 2, 8);
+        t.setBlock(at, Content.TERMINAL.get().defaultBlockState());
+        connect(t, SOURCE, "power", at, "power", 2_000_000);
+        t.startSequence().thenWaitUntil(() -> shows(t, (Terminal) machine(t, at), "No bootable device")).thenSucceed();
+    }
+
+    /** Terminals from older worlds had files of their own, and a disk at /disk. */
+    @GameTest(template = "empty", timeoutTicks = 200)
+    public static void oldTerminalsKeepWorking(GameTestHelper t) {
+        floor(t);
+        generator(t);
+        CompoundTag old = settings("name", "gate"), files = new CompoundTag();
+        for (String[] file : new String[][] {{"boot", "patrol; ls /disk"}, {"bin/patrol", "echo on patrol"}}) {
+            ListTag text = new ListTag();
+            text.add(StringTag.valueOf(file[1]));
+            files.put(file[0], text);
+        }
+        old.put("files", files);
+        NonNullList<ItemStack> items = NonNullList.of(ItemStack.EMPTY, Content.part(Part.BASIC_PROCESSOR), Content.part(Part.BASIC_MEMORY), ItemStack.EMPTY, Content.disk(Disk.Kind.TAPE));
+        Disks.of(t.getLevel(), items.get(3)).fill(Map.of("list", "a"));
+        ContainerHelper.saveAllItems(old, items, t.getLevel().registryAccess());
+        Terminal terminal = terminal(t, new BlockPos(6, 2, 8), old);
+        t.startSequence().thenWaitUntil(() -> shows(t, terminal, "on patrol|list")).thenExecute(() -> {
+            t.assertTrue(terminal.address().equals("gate"), "Its name is " + terminal.address());
+            var saved = terminal.saveWithFullMetadata(t.getLevel().registryAccess());
+            terminal.loadWithComponents(saved, t.getLevel().registryAccess());
+            t.assertTrue(terminal.disks().size() == 2 && terminal.saveWithFullMetadata(t.getLevel().registryAccess()).equals(saved), "It changed when saved again");
+        }).thenIdle(20).thenExecute(() -> shows(t, terminal, "on patrol|list")).thenSucceed();
+    }
+
+    @GameTest(template = "empty", timeoutTicks = 200)
+    public static void drivesWorkOverUsb(GameTestHelper t) {
+        floor(t);
+        generator(t);
+        BlockPos box = new BlockPos(10, 2, 8);
+        Terminal terminal = terminal(t, new BlockPos(6, 2, 8), settings("disk", "hdd"));
+        t.setBlock(box, Content.EXTERNAL_DRIVES.getFirst().get().defaultBlockState());
+        machine(t, box).loadWithComponents(settings("disk", "floppy", "label", "notes", "/todo", "sleep"), t.getLevel().registryAccess());
+        t.startSequence().thenIdle(5).thenExecute(() -> Wiring.connect(t.getLevel(), new PortKey(Convert.key(terminal.getBlockPos()), "usb"), new PortKey(Convert.key(t.absolutePos(box)), "usb"), List.of(), "subvoid:usb_cable", 1))
+                .thenIdle(15).thenExecute(() -> terminal.act(Terminal.Action.TYPE, "cat /media/notes/todo; echo hi > /media/notes/new; label floppy0 plans"))
+                .thenWaitUntil(() -> shows(t, terminal, "sleep")).thenWaitUntil(() -> t.assertTrue(machine(t, box).reading().equals("floppy disk plans"), machine(t, box).reading()))
+                .thenExecute(() -> Wiring.cutAt(t.getLevel(), t.absolutePos(box), null)).thenIdle(15).thenExecute(() -> terminal.act(Terminal.Action.TYPE, "clear; ls /media; ls /dev"))
+                .thenIdle(5).thenExecute(() -> t.assertTrue(String.join("|", terminal.current().lines()).equals("disk0|null"), "It shows " + terminal.current().lines())).thenSucceed();
     }
 
     private static void lampAndGenerator(GameTestHelper t) {

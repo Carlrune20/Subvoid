@@ -80,11 +80,13 @@ public final class Content {
     public static final DeferredBlock<MachineBlock> MICROCONTROLLER = mounted("microcontroller", machinery(), Devices.Microcontroller::new, plate(4, 5, 12, 11, 3),
             power("power", Flow.IN, Side.DOWN, 2, 7), data(Flow.BOTH, Side.DOWN, 5, 7));
     public static final DeferredBlock<MachineBlock> TERMINAL = machine("terminal", () -> new Terminal.TerminalBlock(light(machinery(), 5), Terminal::new, FULL,
-            power("power", Flow.IN, Side.WEST, 6, 0), data(Flow.BOTH, Side.EAST, 6, 0)));
+            power("power", Flow.IN, Side.WEST, 6, 0), data(Flow.BOTH, Side.EAST, 6, 0), usb(Side.EAST)));
 
     /** Computer cases. They come empty. */
     public static final DeferredBlock<MachineBlock> DESKTOP_CASE = computer("desktop_case", Housing.DESKTOP, new AABB(1, 0, 1, 15, 6, 16)),
             RACK_CASE = computer("rack_case", Housing.RACK, FULL), RUGGED_CASE = computer("rugged_case", Housing.RUGGED, new AABB(1, 0, 2, 15, 11, 16));
+    /** Drives for disks that people carry around, outside the computer. */
+    public static final List<DeferredBlock<MachineBlock>> EXTERNAL_DRIVES = Stream.of(Part.FLOPPY_DRIVE, Part.CD_DRIVE, Part.BLURAY_DRIVE, Part.TAPE_DRIVE).map(Content::drive).toList();
     public static final DeferredBlock<MachineBlock> SCREEN = machine("screen", () -> new Peripherals.PanelBlock(light(machinery(), 6), Peripherals.Panel::new,
             new AABB(0, 0, 12, 16, 16, 16), data(Flow.BOTH, Side.DOWN, 3, 7)));
     public static final DeferredBlock<MachineBlock> KEYBOARD = machine("keyboard", () -> new MachineBlock.Facing(machinery(), Peripherals.Keyboard::new,
@@ -112,6 +114,7 @@ public final class Content {
     public static final List<DeferredItem<WireSpoolItem>> POWER_WIRES = Stream.of("red", "orange", "yellow", "green", "blue", "purple", "white", "black")
             .map(color -> ITEMS.registerItem(color + "_wire", p -> new WireSpoolItem(p, Bus.POWER, 2_000_000))).toList();
     public static final DeferredItem<WireSpoolItem> DATA_WIRE = ITEMS.registerItem("data_wire", p -> new WireSpoolItem(p, Bus.DATA, 256));
+    public static final DeferredItem<WireSpoolItem> USB_CABLE = ITEMS.registerItem("usb_cable", p -> new WireSpoolItem(p, Bus.USB, 1));
     public static final DeferredItem<WelderItem> WELDER = ITEMS.registerItem("welder", WelderItem::new, new Item.Properties().stacksTo(1).durability(99));
     public static final DeferredItem<MeterItem> METER = ITEMS.registerItem("meter", MeterItem::new, new Item.Properties().stacksTo(1));
 
@@ -131,6 +134,13 @@ public final class Content {
     /** Which stored disk an item stands for. */
     public static final Supplier<DataComponentType<Integer>> DISK_ID = COMPONENTS.registerComponentType("disk", b -> b.persistent(Codec.INT).networkSynchronized(ByteBufCodecs.VAR_INT));
 
+    /** What is written on it, so that people who carry it can read that. */
+    public static final Supplier<DataComponentType<String>> DISK_LABEL = COMPONENTS.registerComponentType("disk_label", b -> b.persistent(Codec.STRING).networkSynchronized(ByteBufCodecs.STRING_UTF8));
+    /** Its tab protects it from changes. */
+    public static final Supplier<DataComponentType<Boolean>> DISK_LOCKED = COMPONENTS.registerComponentType("disk_locked", b -> b.persistent(Codec.BOOL).networkSynchronized(ByteBufCodecs.BOOL));
+    /** A new disk that will install the system. */
+    public static final Supplier<DataComponentType<Boolean>> INSTALL_DISK = COMPONENTS.registerComponentType("install_disk", b -> b.persistent(Codec.BOOL).networkSynchronized(ByteBufCodecs.BOOL));
+
     public static final Supplier<EntityType<Moving>> MOVING = ENTITY_TYPES.register("moving_blocks",
             () -> EntityType.Builder.<Moving>of(Moving::new, MobCategory.MISC).sized(1, 1).clientTrackingRange(10).updateInterval(2).fireImmune().build("moving_blocks"));
 
@@ -143,7 +153,10 @@ public final class Content {
     static {
         TABS.register("main", () -> CreativeModeTab.builder().title(Component.translatable("itemGroup.subvoid"))
                 .icon(() -> GENERATOR.toStack())
-                .displayItems((parameters, output) -> ITEMS.getEntries().forEach(item -> output.accept(item.get()))).build());
+                .displayItems((parameters, output) -> {
+                    ITEMS.getEntries().forEach(item -> output.accept(item.get()));
+                    for (Disk.Kind kind : List.of(Disk.Kind.FLOPPY, Disk.Kind.CD, Disk.Kind.FLASH)) output.accept(installDisk(kind));
+                }).build());
     }
 
     private Content() {}
@@ -187,7 +200,17 @@ public final class Content {
     }
 
     /** A new disk of the kind with this name. */
-    static ItemStack disk(String kind) { return DISKS.get(Disk.Kind.valueOf(kind.toUpperCase(Locale.ROOT))).toStack(); }
+    static ItemStack disk(String kind) { return disk(Disk.Kind.valueOf(kind.toUpperCase(Locale.ROOT))); }
+
+    public static ItemStack disk(Disk.Kind kind) { return DISKS.get(kind).toStack(); }
+
+    /** A disk that installs the system on a computer. */
+    public static ItemStack installDisk(Disk.Kind kind) {
+        ItemStack stack = disk(kind);
+        stack.set(INSTALL_DISK, true);
+        stack.set(DISK_LABEL, Disks.INSTALL_LABEL);
+        return stack;
+    }
 
     /** A new part with this name. */
     static ItemStack part(String id) { return part(Part.valueOf(id.toUpperCase(Locale.ROOT))); }
@@ -196,8 +219,14 @@ public final class Content {
 
     private static DeferredBlock<MachineBlock> computer(String name, Housing housing, AABB shape) {
         return machine(name, () -> new MachineBlock.Facing(machinery(), (pos, state) -> new Peripherals.Case(pos, state, housing), shape,
-                power("power", Flow.IN, Side.WEST, 6, 0), data(Flow.BOTH, Side.EAST, 6, 0)));
+                power("power", Flow.IN, Side.WEST, 6, 0), data(Flow.BOTH, Side.EAST, 6, 0), usb(Side.EAST)));
     }
+
+    private static DeferredBlock<MachineBlock> drive(Part part) {
+        return machine("external_" + part.id(), () -> new MachineBlock.Facing(machinery(), (pos, state) -> new ExternalDrive(pos, state, part), new AABB(1, 0, 3, 15, 5, 16), usb(Side.WEST)));
+    }
+
+    private static Port usb(Side side) { return new Port("usb", Bus.USB, Flow.BOTH, side, 3, 0, 0); }
 
     private static DeferredBlock<MachineBlock> facing(String name, BlockBehaviour.Properties properties, MachineBlock.Factory factory, Port... ports) {
         return machine(name, () -> new MachineBlock.Facing(properties, factory, FULL, ports));

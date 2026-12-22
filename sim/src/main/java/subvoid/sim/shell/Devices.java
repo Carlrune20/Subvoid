@@ -8,7 +8,7 @@ import java.util.TreeSet;
 import java.util.function.Consumer;
 import subvoid.api.Frame;
 
-/** Machines on the data network, as files. Reading one gives its last report, and writing to one tells it what to do. */
+/** Machines on the data network and the computer's own drives, as files. Reading one gives its last report, and writing to one tells it what to do. */
 final class Devices implements Volume {
     /** Machines report every second. One that misses three reports is gone. */
     private static final int SILENCE = 70;
@@ -27,6 +27,8 @@ final class Devices implements Volume {
     private final Consumer<Frame> network;
     private final TreeMap<String, Device> devices = new TreeMap<>();
     private final Map<String, String> names = new HashMap<>();
+    /** Drives of the computer itself, by name. */
+    private Map<String, Drive> drives = Map.of();
     String self = "";
 
     Devices(Consumer<Frame> network) { this.network = network; }
@@ -53,24 +55,37 @@ final class Devices implements Volume {
         names.clear();
     }
 
-    String describe(String name) { return devices.containsKey(name) ? devices.get(name).kind : "null"; }
+    void drives(Map<String, Drive> drives) { this.drives = drives; }
+
+    Map<String, Drive> drives() { return drives; }
+
+    /** The drive that a word means, which may start with /dev/. */
+    Drive drive(String name) throws ShellError {
+        Drive drive = drives.get(name.startsWith("/dev/") ? name.substring(5) : name);
+        if (drive == null) throw new ShellError(name + ": no such drive. Type df for a list");
+        return drive;
+    }
+
+    String describe(String name) { return drives.containsKey(name) ? drives.get(name).title() : devices.containsKey(name) ? devices.get(name).kind : "null"; }
 
     @Override
-    public Kind kind(String path) { return path.isEmpty() ? Kind.FOLDER : path.equals("null") || devices.containsKey(path) ? Kind.FILE : null; }
+    public Kind kind(String path) { return path.isEmpty() ? Kind.FOLDER : path.equals("null") || drives.containsKey(path) || devices.containsKey(path) ? Kind.FILE : null; }
 
     @Override
     public Collection<String> list(String folder) {
         TreeSet<String> all = new TreeSet<>(devices.keySet());
+        all.addAll(drives.keySet());
         all.add("null");
         return all;
     }
 
     @Override
-    public String read(String path) throws ShellError { return path.equals("null") ? "" : device(path).value + "\n"; }
+    public String read(String path) throws ShellError { return path.equals("null") ? "" : (drives.containsKey(path) ? drives.get(path).state() : device(path).value) + "\n"; }
 
     @Override
     public void write(String path, String text) throws ShellError {
         if (path.equals("null")) return;
+        if (drives.containsKey(path)) throw new ShellError("/dev/" + path + ": is a drive. Its files are in /media");
         Device device = device(path);
         network.accept(new Frame(self, device.address, Frame.SET, text.strip()));
     }

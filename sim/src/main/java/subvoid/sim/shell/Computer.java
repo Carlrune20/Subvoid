@@ -2,13 +2,17 @@ package subvoid.sim.shell;
 
 import java.util.ArrayDeque;
 import java.util.ArrayList;
-import java.util.Collections;
+import java.util.Collection;
+import java.util.Comparator;
 import java.util.Deque;
 import java.util.IdentityHashMap;
 import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
+import java.util.Objects;
 import java.util.TreeMap;
+import java.util.TreeSet;
 import java.util.function.Consumer;
 import java.util.function.Supplier;
 import subvoid.api.Frame;
@@ -23,20 +27,25 @@ import subvoid.sim.shell.Script.Variable;
 import subvoid.sim.shell.Script.Word;
 
 /**
- * A small computer that runs shell scripts, a fixed number of steps each tick. Everything it can reach is in memory:
- * its own files, disks at {@code /disk}, {@code /disk2} and so on, and machines on its data network at {@code /dev}.
+ * A small computer that runs shell scripts, a fixed number of steps each tick. Everything it can reach is in memory: the files
+ * of the disk it started from, other disks in {@code /media}, and machines on its data network in {@code /dev}. A simple one
+ * keeps its files itself and needs no disk.
  */
 public final class Computer {
     /** The size of a terminal's screen, in letters. */
     public static final int COLUMNS = 56, ROWS = 18;
     /** Longest text the editor opens. A client can send this much in one packet, whatever the letters. */
     public static final int MAX_EDIT = 10_000;
-    /** The script that runs when the computer starts, and the text it shows first. */
+    /** On a computer that needs no disk, the script that runs when it starts and the text it shows first. */
     public static final String BOOT = "boot", GREETING = "motd";
+    static final String MEDIA = "media", DEV = "dev";
 
     private static final int STORAGE = 32_768, MAX_VALUE = 8192, MAX_VARIABLES = 200, MAX_STACK = 200, MAX_TYPED = 16, SCROLLBACK = 200;
     /** Handling this many letters counts as one step. */
     private static final int LETTERS_PER_STEP = 64;
+    private static final String PASSWORD = "Password: ";
+    /** Ticks to wait after a wrong password. */
+    private static final int WRONG_TICKS = 20;
     /** Stand for an unquoted * and ? until file names replace them. */
     private static final char ANY = '\uE000', ONE = '\uE001';
 
@@ -75,9 +84,16 @@ public final class Computer {
         abstract boolean step() throws ShellError;
     }
 
-    final TreeMap<String, Volume> mounts = new TreeMap<>();
+    /** Files that a computer without a disk keeps itself. Null in the others. */
+    private final Files own;
+    /** Its top folder. Null while there is nothing to start from. */
+    private Volume root;
+    /** The disk that it runs from, or null. */
+    private Disk system;
+    /** Other disks, by their name in /media. */
+    private TreeMap<String, Disk> mounts = new TreeMap<>();
+    private final Volume media = new Media();
     final Map<String, String> variables = new LinkedHashMap<>();
-    private final Files storage = new Files(STORAGE);
     private final Devices devices;
     final Supplier<String> hardware;
     private final Commands commands = new Commands(this);
@@ -85,8 +101,11 @@ public final class Computer {
     private final Deque<String> typed = new ArrayDeque<>();
     private final ArrayDeque<String> lines = new ArrayDeque<>();
     private final StringBuilder line = new StringBuilder();
-    /** By slot. Null where there is no disk. */
-    private List<Disk> disks = List.of();
+    private List<Drive> drives = List.of();
+    /** The name of the drive to start from next, or null for the first that works. */
+    private String wanted;
+    /** Nobody can use it until the right password is typed. */
+    private boolean locked, secret;
     private Edit edit;
     private boolean on, restart, reading;
     private int stepsPerTick, columns = COLUMNS, rows = ROWS, pause, budget, idle;
@@ -98,31 +117,45 @@ public final class Computer {
     String folder = "";
     List<String> arguments = List.of("shell");
 
+    /** What is in /media: a folder for each disk. */
+    private final class Media implements Volume {
+        @Override public Kind kind(String path) { return path.isEmpty() ? Kind.FOLDER : null; }
+        @Override public Collection<String> list(String folder) { return mounts.keySet(); }
+        @Override public String read(String path) throws ShellError { throw new ShellError("/media/" + path + ": no such file"); }
+        @Override public void write(String path, String text) throws ShellError { makeFolder(path); }
+        @Override public void makeFolder(String path) throws ShellError { throw new ShellError("/media/" + path + ": there is no such disk"); }
+        @Override public void remove(String path) throws ShellError { makeFolder(path); }
+    }
+
     /**
+     * @param simple whether it keeps its files itself, rather than starting from a disk
      * @param network takes the frames it sends
      * @param hardware describes its parts
      */
-    public Computer(int stepsPerTick, int memory, Consumer<Frame> network, Supplier<String> hardware) {
+    public Computer(boolean simple, int stepsPerTick, int memory, Consumer<Frame> network, Supplier<String> hardware) {
+        own = simple ? new Files(STORAGE) : null;
+        root = own;
         this.stepsPerTick = stepsPerTick;
         this.memory = memory;
         this.hardware = hardware;
         devices = new Devices(network);
-        mounts.put("", storage);
-        mounts.put("dev", devices);
     }
 
     // What the machine around it uses.
 
-    /** Its own files, where folders map to null. */
-    public Map<String, String> files() { return new LinkedHashMap<>(storage.entries()); }
+    /** Whether it keeps its files itself. */
+    public boolean simple() { return own != null; }
+
+    /** The files of a simple computer, where folders map to null. */
+    public Map<String, String> files() { return new LinkedHashMap<>(own.entries()); }
 
     public void files(Map<String, String> files) {
-        storage.entries().clear();
-        storage.entries().putAll(files);
+        own.entries().clear();
+        own.entries().putAll(files);
     }
 
-    /** Goes up each time its own files change. */
-    public int fileChanges() { return storage.changes; }
+    /** Goes up each time the files of a simple computer change. */
+    public int fileChanges() { return own == null ? 0 : own.changes; }
 
     public void address(String address) { devices.self = address; }
 
@@ -152,30 +185,121 @@ public final class Computer {
         version++;
     }
 
-    public List<Disk> disks() { return disks; }
+    public List<Drive> drives() { return drives; }
 
-    /** Changes the disks. Null stands for an empty slot. */
-    public void disks(List<Disk> disks) {
-        for (int i = 0; i < this.disks.size(); i++) mounts.remove(mount(i));
-        this.disks = Collections.unmodifiableList(new ArrayList<>(disks));
-        for (int i = 0; i < disks.size(); i++) if (disks.get(i) != null) mounts.put(mount(i), disks.get(i).volume());
+    /** Disks in its drives. */
+    public List<Disk> disks() { return drives.stream().map(Drive::disk).filter(Objects::nonNull).toList(); }
+
+    /** The disk that it runs from, or null. */
+    public Disk system() { return system; }
+
+    /** Changes the drives and what is in them. A computer that loses the disk it runs from starts again. */
+    public void drives(List<Drive> drives) {
+        this.drives = List.copyOf(drives);
+        TreeMap<String, Drive> named = new TreeMap<>();
+        for (Drive drive : drives) {
+            int number = 0;
+            while (named.containsKey(drive.type() + number)) number++;
+            named.put(drive.type() + number, drive);
+        }
+        devices.drives(named);
+        mount();
+        if (own == null && on && (system == null || !disks().contains(system))) {
+            system = null;
+            root = null;
+            restart = true;
+        }
     }
 
-    /** The folder where the disk in this slot is. */
-    public static String mount(int slot) { return slot == 0 ? "disk" : "disk" + (slot + 1); }
+    /** Gives each disk but its own a folder in /media. */
+    void mount() {
+        mounts = Lodestar.folders(disks().stream().filter(disk -> disk != system).distinct().toList());
+        version++;
+    }
+
+    Volume root() { return root; }
+
+    Map<String, Disk> mounted() { return mounts; }
+
+    Map<String, Drive> named() { return devices.drives(); }
+
+    Drive drive(String name) throws ShellError { return devices.drive(name); }
+
+    /** What it calls itself, or nothing. */
+    public String name() {
+        if (system == null || system.volume().kind(Lodestar.NAME) != Volume.Kind.FILE) return "";
+        try {
+            String name = system.volume().read(Lodestar.NAME).strip();
+            return name.matches(Disk.NAME) ? name : "";
+        } catch (ShellError e) {
+            return "";
+        }
+    }
 
     /** Goes up each time the screen, the prompt or the editor changes. */
     public long version() { return version; }
 
     public void start() {
+        String from = wanted;
         on = true;
         reset();
         try {
-            if (storage.kind(GREETING) == Volume.Kind.FILE) print(storage.read(GREETING).stripTrailing() + "\n");
-            if (storage.kind(BOOT) == Volume.Kind.FILE) push(commands.script(storage.read(BOOT), List.of("/" + BOOT), new Io(null, null)));
+            if (own == null) start(from);
+            else begin(BOOT, GREETING);
         } catch (ShellError e) {
             print(e.getMessage() + "\n");
         }
+    }
+
+    /** Shows the greeting and runs the script, where they exist. */
+    private void begin(String script, String greeting) throws ShellError {
+        if (kind(greeting) == Volume.Kind.FILE) print(read(greeting).stripTrailing() + "\n");
+        if (kind(script) == Volume.Kind.FILE) push(commands.script(read(script), List.of("/" + script), new Io(null, null)));
+    }
+
+    /** Starts the system on this drive, or on the first that has one. Install disks come last. */
+    private void start(String from) throws ShellError {
+        List<Disk> able = new ArrayList<>(disks());
+        able.removeIf(disk -> !Lodestar.starts(disk));
+        able.sort(Comparator.comparing(Lodestar::installer));
+        Drive chosen = from == null ? null : named().get(from);
+        system = chosen != null && able.contains(chosen.disk()) ? chosen.disk() : able.isEmpty() ? null : able.getFirst();
+        root = system == null ? null : system.volume();
+        mount();
+        if (system == null) {
+            firmware();
+            return;
+        }
+        read(Lodestar.FILE);
+        boolean installer = Lodestar.installer(system);
+        if (!installer) tidy();
+        String settings = kind(Lodestar.SETTINGS) == Volume.Kind.FILE ? read(Lodestar.SETTINGS) : "";
+        folder = installer ? "" : resolve(Lodestar.setting(settings, "folder", "/"));
+        if (kind(folder) != Volume.Kind.FOLDER) folder = "";
+        locked = kind(Lodestar.PASSWORD) == Volume.Kind.FILE && !read(Lodestar.PASSWORD).isBlank();
+        begin(resolve(Lodestar.setting(settings, "startup", "/" + Lodestar.STARTUP)), resolve(Lodestar.setting(settings, "greeting", "/" + Lodestar.GREETING)));
+    }
+
+    /** Throws away temporary files, and writes down what it found. A full disk is no reason not to start. */
+    private void tidy() {
+        try {
+            if (root.kind(Lodestar.TEMPORARY) == Volume.Kind.FOLDER) for (String name : List.copyOf(root.list(Lodestar.TEMPORARY))) root.remove(Lodestar.TEMPORARY + "/" + name);
+            if (root.kind(Lodestar.LOG.substring(0, Lodestar.LOG.lastIndexOf('/'))) == Volume.Kind.FOLDER) root.write(Lodestar.LOG, inventory());
+        } catch (ShellError e) {
+            print(e.getMessage() + "\n");
+        }
+    }
+
+    /** What the firmware finds. */
+    private String inventory() {
+        StringBuilder out = new StringBuilder(String.format(Locale.ROOT, "%-9s %d steps a tick\n%-9s %d letters\n", "cpu", stepsPerTick, "memory", memory));
+        named().forEach((name, drive) -> out.append(String.format(Locale.ROOT, "%-9s %-17s %s\n", name, drive.title(), drive.state())));
+        return out.toString();
+    }
+
+    /** Says what is there, when there is nothing to start from. */
+    private void firmware() {
+        print("FIRMWARE\n\n" + inventory() + "\nNo bootable device\nPut in a disk with a system, or an install disk.\nPress Enter to look again.\n");
     }
 
     public void stop() {
@@ -191,7 +315,8 @@ public final class Computer {
         variables.clear();
         devices.forget();
         edit = null;
-        restart = reading = false;
+        wanted = null;
+        restart = reading = locked = secret = false;
         pause = status = 0;
         uptime = 0;
         folder = "";
@@ -199,7 +324,11 @@ public final class Computer {
         version++;
     }
 
-    void restart() { restart = true; }
+    /** @param from the name of a drive to start from, or null */
+    void restart(String from) {
+        wanted = from;
+        restart = true;
+    }
 
     long uptime() { return uptime; }
 
@@ -216,7 +345,7 @@ public final class Computer {
         stack.clear();
         typed.clear();
         edit = null;
-        reading = false;
+        reading = secret = false;
         pause = 0;
         status = 130;
         arguments = List.of("shell");
@@ -258,7 +387,7 @@ public final class Computer {
         if (!on) return;
         uptime++;
         devices.tick();
-        for (Disk disk : disks) if (disk != null) disk.tick();
+        for (Disk disk : disks()) disk.tick();
         if (restart) start();
         if (pause > 0) {
             pause--;
@@ -274,6 +403,14 @@ public final class Computer {
             if (stack.isEmpty()) {
                 if (typed.isEmpty()) return;
                 String command = typed.poll();
+                if (root == null) {
+                    restart = true;
+                    return;
+                }
+                if (locked) {
+                    unlock(command);
+                    continue;
+                }
                 print(prompt() + command + "\n");
                 try {
                     push(run(Script.parse(command), new Io(null, null)));
@@ -296,6 +433,16 @@ public final class Computer {
         }
     }
 
+    private void unlock(String password) {
+        try {
+            locked = kind(Lodestar.PASSWORD) == Volume.Kind.FILE && !read(Lodestar.PASSWORD).strip().equals(Lodestar.scramble(password));
+        } catch (ShellError e) {
+            print(e.getMessage() + "\n");
+        }
+        print(PASSWORD + "*".repeat(password.length()) + "\n" + (locked ? "Wrong password\n" : ""));
+        if (locked) pause += WRONG_TICKS;
+    }
+
     private void fail(ShellError e) {
         print(e.getMessage() + "\n");
         status = 1;
@@ -307,12 +454,19 @@ public final class Computer {
     /** What the screen shows, from the top. */
     public List<String> screen() {
         List<String> all = new ArrayList<>(lines);
-        if (!line.isEmpty()) all.add(line.toString());
+        // The line that someone is typing on is part of the prompt.
+        if (!line.isEmpty() && !reading) all.add(line.toString());
         return all.subList(Math.max(0, all.size() - rows), all.size());
     }
 
     /** What stands in front of the line being typed, or null while a script runs without reading. */
-    public String prompt() { return !on || !stack.isEmpty() ? reading ? "" : null : "/" + folder + "$ "; }
+    public String prompt() {
+        if (!on || !stack.isEmpty()) return reading ? line.toString() : null;
+        return root == null ? "" : locked ? PASSWORD : "/" + folder + "$ ";
+    }
+
+    /** Whether what is typed now should not be shown. */
+    public boolean secret() { return on && (reading ? secret : locked && stack.isEmpty()); }
 
     void print(String text) {
         version++;
@@ -367,9 +521,11 @@ public final class Computer {
 
     private Place place(String path) {
         int slash = path.indexOf('/');
-        Volume mounted = mounts.get(slash < 0 ? path : path.substring(0, slash));
-        if (path.isEmpty() || mounted == null) return new Place(storage, path);
-        return new Place(mounted, slash < 0 ? "" : path.substring(slash + 1));
+        String top = slash < 0 ? path : path.substring(0, slash), rest = slash < 0 ? "" : path.substring(slash + 1);
+        if (top.equals(DEV)) return new Place(devices, rest);
+        if (!top.equals(MEDIA)) return new Place(root == null ? new Files(0) : root, path);
+        Disk disk = mounts.get(rest.contains("/") ? rest.substring(0, rest.indexOf('/')) : rest);
+        return disk == null ? new Place(media, rest) : new Place(disk.volume(), rest.contains("/") ? rest.substring(rest.indexOf('/') + 1) : "");
     }
 
     Volume.Kind kind(String path) {
@@ -379,10 +535,9 @@ public final class Computer {
 
     List<String> list(String path) {
         Place place = place(path);
-        List<String> names = new ArrayList<>(place.volume.list(place.path));
-        if (path.isEmpty()) mounts.keySet().stream().filter(m -> !m.isEmpty()).forEach(names::add);
-        names.sort(null);
-        return names;
+        TreeSet<String> names = new TreeSet<>(place.volume.list(place.path));
+        if (path.isEmpty()) names.addAll(List.of(DEV, MEDIA));
+        return List.copyOf(names);
     }
 
     String read(String path) throws ShellError {
@@ -391,6 +546,20 @@ public final class Computer {
         spend(text.length());
         pause += place.volume.delay(text.length());
         return text;
+    }
+
+    /** What can be saved of a scratched file, slowly. */
+    String recover(String path) throws ShellError {
+        Place place = place(path);
+        String text = place.volume.recover(place.path);
+        spend(text.length());
+        pause += place.volume.patience(text.length());
+        return text;
+    }
+
+    int size(String path) throws ShellError {
+        Place place = place(path);
+        return place.volume.size(place.path);
     }
 
     void write(String path, String text) throws ShellError {
@@ -416,9 +585,9 @@ public final class Computer {
 
     String address() { return devices.self; }
 
-    int storageUsed() { return storage.used(); }
+    int ownUsed() { return own.used(); }
 
-    int storageSize() { return storage.capacity; }
+    int ownSize() { return own.capacity; }
 
     // Running scripts.
 
@@ -789,12 +958,16 @@ public final class Computer {
     }
 
     /** Waits for a typed line, or takes one from the input. */
-    void readLine(Io io, Consumer<String> then) throws ShellError {
+    void readLine(Io io, Consumer<String> then) throws ShellError { readLine(io, false, then); }
+
+    /** @param secret whether to hide what is typed */
+    void readLine(Io io, boolean secret, Consumer<String> then) throws ShellError {
         if (io.in != null) {
             then.accept(io.in.line());
             return;
         }
         reading = true;
+        this.secret = secret;
         version++;
         push(new Task() {
             @Override
@@ -805,7 +978,7 @@ public final class Computer {
                 }
                 reading = false;
                 String text = typed.poll();
-                print(text + "\n");
+                print((secret ? "*".repeat(text.length()) : text) + "\n");
                 then.accept(text);
                 return true;
             }

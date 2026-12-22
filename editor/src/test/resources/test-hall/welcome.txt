@@ -2,4 +2,4 @@ SUBVOID TEST HALL
 Type help, or try:
   status               what is on the network
   echo 2 > /dev/elevator
-  cat /disk/notes
+  df                   which disks there are

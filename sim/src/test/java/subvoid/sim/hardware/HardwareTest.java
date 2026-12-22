@@ -26,7 +26,7 @@ class HardwareTest {
             while (housing.places.get(place) != part.role.socket || fitted.get(place) != null) place++;
             fitted.set(place, new Fitted(part, damage));
         }
-        return Build.of(housing, fitted);
+        return Build.of(housing, fitted, 0);
     }
 
     private static Build basic(Part... more) {
@@ -62,6 +62,10 @@ class HardwareTest {
         Part[] two = {Part.BASIC_PROCESSOR, Part.BASIC_PROCESSOR, Part.BASIC_MEMORY, Part.BASIC_SUPPLY};
         assertEquals(100, build(Housing.RACK, 0, with(two, Part.BASIC_BOARD)).steps());
         assertEquals(200, build(Housing.RACK, 0, with(two, Part.ADVANCED_BOARD)).steps());
+        int nvme = Housing.DESKTOP.places.indexOf(Socket.M2), sata = Housing.DESKTOP.places.indexOf(Socket.SATA);
+        assertFalse(Housing.DESKTOP.connected(nvme, Part.BASIC_BOARD));
+        assertTrue(Housing.DESKTOP.connected(nvme, Part.INDUSTRIAL_BOARD));
+        assertFalse(Housing.DESKTOP.connected(sata + 1, Part.BASIC_BOARD));
     }
 
     private static Part[] with(Part[] parts, Part more) {

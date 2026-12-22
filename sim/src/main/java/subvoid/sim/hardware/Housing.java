@@ -5,14 +5,14 @@ import java.util.List;
 
 /** What parts go into. Each has a fixed row of places, and the mainboard decides how many of them work. */
 public enum Housing {
-    DESKTOP(40, 1, places(1, 2, 2, 1, 1)),
-    RACK(60, 1, places(2, 4, 4, 2, 4)),
+    DESKTOP(40, 1, places(1, 2, 2, 1, 2, 1, 1, 2)),
+    RACK(60, 1, places(2, 4, 4, 2, 4, 2, 2, 2)),
     /** Keeps most of a blast away from its parts. */
-    RUGGED(50, 4, places(1, 2, 4, 1, 2)),
+    RUGGED(50, 4, places(1, 2, 4, 1, 2, 1, 1, 1)),
     /** Has its own board, power supply, screen and network card. */
-    TERMINAL(60, 1, List.of(Socket.PROCESSOR, Socket.MEMORY, Socket.CARD, Socket.DISK)),
+    TERMINAL(60, 1, List.of(Socket.PROCESSOR, Socket.MEMORY, Socket.CARD, Socket.SATA, Socket.BAY, Socket.MEDIA, Socket.USB)),
     /** Has everything it needs. */
-    MICROCONTROLLER(60, 1, List.of(Socket.CARD, Socket.DISK));
+    MICROCONTROLLER(60, 1, List.of(Socket.CARD, Socket.USB));
 
     /** Watts of heat it loses by itself. */
     final int cooling;
@@ -26,10 +26,10 @@ public enum Housing {
         this.places = places;
     }
 
-    private static List<Socket> places(int processors, int memory, int cards, int coolers, int disks) {
+    private static List<Socket> places(int processors, int memory, int cards, int coolers, int sata, int m2, int bays, int usb) {
         List<Socket> places = new ArrayList<>(List.of(Socket.BOARD, Socket.SUPPLY));
-        int[] counts = {processors, memory, cards, coolers, disks};
-        Socket[] sockets = {Socket.PROCESSOR, Socket.MEMORY, Socket.CARD, Socket.COOLER, Socket.DISK};
+        int[] counts = {processors, memory, cards, coolers, sata, m2, bays, bays, usb};
+        Socket[] sockets = {Socket.PROCESSOR, Socket.MEMORY, Socket.CARD, Socket.COOLER, Socket.SATA, Socket.M2, Socket.BAY, Socket.MEDIA, Socket.USB};
         for (int i = 0; i < counts.length; i++) for (int j = 0; j < counts[i]; j++) places.add(sockets[i]);
         return List.copyOf(places);
     }
@@ -43,7 +43,8 @@ public enum Housing {
             case PROCESSOR -> 0;
             case MEMORY -> 1;
             case CARD -> 2;
-            case DISK -> 3;
+            case SATA -> 3;
+            case M2 -> 4;
             default -> -1;
         };
         if (!open() || column < 0) return true;

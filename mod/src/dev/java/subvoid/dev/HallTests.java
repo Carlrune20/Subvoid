@@ -26,6 +26,7 @@ import subvoid.mod.content.Terminal;
 import subvoid.mod.wiring.SitePlacer;
 import subvoid.sim.hardware.Housing;
 import subvoid.sim.hardware.Socket;
+import subvoid.sim.shell.Disk;
 
 /** The test hall, built from the editor's file. Every part has to work where it should and fail where it should. */
 @GameTestHolder(Subvoid.ID)
@@ -81,6 +82,9 @@ public final class HallTests {
             check(s, "Door", DOOR, r -> r.startsWith("closed"));
             wait(s, "Radio lamp", new BlockKey(37, 4, 10), r -> r.equals("60 W of 60 W"));
 
+            check(s, "Terminal that installs its system", new BlockKey(23, 3, 1), r -> r.equals("running"));
+            check(s, "CD drive", new BlockKey(31, 3, 10), r -> r.equals("CD archive"));
+
             // Computers made of parts. The nine screens of the rack work as one.
             check(s, "Desktop", DESKTOP, r -> r.equals("waiting"));
             check(s, "Rugged computer", RUGGED, r -> r.equals("waiting"));
@@ -102,6 +106,13 @@ public final class HallTests {
             check(s, "Desktop switched off", DESKTOP, r -> r.equals("switched off"));
             s.thenExecute(() -> computer(DESKTOP).toggle());
 
+            // The rack saves what is left of a scratched CD in the drive on top of it.
+            s.thenExecute(() -> computer(RACK).act(ComputerMachine.Action.INTERRUPT, "")).thenExecute(() -> computer(RACK).act(ComputerMachine.Action.TYPE, "clear; cat /media/archive/log; recover /media/archive/log /home"));
+            s.thenWaitUntil(() -> {
+                String shown = String.join("|", shown(new BlockKey(29, 4, 10)));
+                t.assertTrue(shown.contains("log: is scratched") && shown.contains("% saved  /home/log"), "The rack shows " + shown);
+            });
+
             for (int x = 17; x <= 20; x++) check(s, "Lamp on colored wires", new BlockKey(x, 4, 1), r -> r.equals("60 W of 60 W"));
 
             // The door slides open for a pig, but not into another one. It waits for the first, and closes behind it.
@@ -119,7 +130,7 @@ public final class HallTests {
             wait(s, "Door after the pig", DOOR, r -> r.startsWith("closed"));
 
             // A terminal reads its disk and gives orders. The door without power hears them, but cannot move.
-            s.thenExecute(() -> terminal(TERMINAL_TAPE).act(Terminal.Action.TYPE, "grep -c disk /disk/notes; echo 1 > /dev/stuck_door; echo 2 > /dev/elevator"));
+            s.thenExecute(() -> terminal(TERMINAL_TAPE).act(Terminal.Action.TYPE, "grep -c disk /media/tape/notes; echo 1 > /dev/stuck_door; echo 2 > /dev/elevator"));
             s.thenWaitUntil(() -> t.assertTrue(terminal(TERMINAL_TAPE).current().lines().contains("2"), "The terminal shows " + terminal(TERMINAL_TAPE).current().lines()));
             wait(s, "Door without power", new BlockKey(21, 4, 9), r -> r.equals("closed, no power"));
 
@@ -167,18 +178,16 @@ public final class HallTests {
             s.thenExecute(() -> terminal(TERMINAL_HDD).act(Terminal.Action.TYPE, "echo 1 > /dev/emp"));
             s.thenWaitUntil(() -> t.assertTrue(level.getBlockState(world(new BlockKey(32, 3, 1))).isAir(), "The EMP charge is still there")).thenIdle(5);
             check(s, "Antenna after the pulse", new BlockKey(35, 4, 1), r -> r.endsWith("knocked out"));
-            for (BlockKey at : List.of(TERMINAL_HDD, TERMINAL_TAPE, TERMINAL_SSD)) s.thenExecute(() -> terminal(at).act(Terminal.Action.TYPE, "clear; cat /disk/notes"));
-            s.thenIdle(40).thenExecute(() -> {
-                t.assertTrue(damaged(TERMINAL_HDD), "The hard disk survived");
-                t.assertTrue(damaged(TERMINAL_SSD), "The solid state disk survived");
-                t.assertTrue(!damaged(TERMINAL_TAPE), "The tape was damaged");
+            s.thenExecute(() -> {
+                t.assertTrue(damaged(TERMINAL_HDD, Disk.Kind.HDD), "The hard disk survived");
+                t.assertTrue(damaged(TERMINAL_SSD, Disk.Kind.SSD), "The solid state disk survived");
+                t.assertTrue(!damaged(TERMINAL_TAPE, Disk.Kind.TAPE), "The tape was damaged");
             }).thenSucceed();
         }
 
-        private boolean damaged(BlockKey at) {
-            String screen = String.join("\n", terminal(at).current().lines());
-            t.assertTrue(screen.length() > 100, "The terminal shows " + screen);
-            return screen.indexOf('\u2592') >= 0;
+        private boolean damaged(BlockKey at, Disk.Kind kind) {
+            Disk disk = computer(at).disks().stream().filter(d -> d.kind == kind).findFirst().orElseThrow();
+            return disk.contents().values().stream().anyMatch(text -> text != null && text.indexOf(Disk.LOST) >= 0);
         }
 
         private void check(GameTestSequence s, String what, BlockKey at, Predicate<String> expected) { s.thenExecute(() -> expect(what, at, expected)); }

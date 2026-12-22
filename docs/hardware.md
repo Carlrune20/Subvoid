@@ -1,16 +1,18 @@
 # Computers made of parts
 
 A computer is a case with parts in it. Click a case to open it, or click it with a part in hand to put the part in. It needs a
-mainboard, a power supply, a CPU and DRAM. Everything else is a choice. A terminal has its own mainboard, power supply,
-screen and network card, and comes with a basic CPU and basic DRAM. A microcontroller only takes one card and one disk.
+mainboard, a power supply, a CPU, DRAM and a [disk with the system](terminals.md#starting-a-computer). Everything else is a choice. A terminal has its own mainboard, power supply,
+screen and network card, and comes with a basic CPU and basic DRAM. A microcontroller only takes one card and one flash drive.
 
-| Case | CPUs | DRAM | Cards | Coolers | Disks | Loses by itself |
-| --- | --- | --- | --- | --- | --- | --- |
-| Desktop | 1 | 2 | 2 | 1 | 1 | 40 W |
-| Rack | 2 | 4 | 4 | 2 | 4 | 60 W |
-| Rugged. Lets through a quarter of a blast | 1 | 2 | 4 | 1 | 2 | 50 W |
+| Case | CPUs | DRAM | Cards | Coolers | SATA | M.2 | Bays | USB | Loses by itself |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| Desktop | 1 | 2 | 2 | 1 | 2 | 1 | 1 | 2 | 40 W |
+| Rack | 2 | 4 | 4 | 2 | 4 | 2 | 2 | 2 | 60 W |
+| Rugged. Lets through a quarter of a blast | 1 | 2 | 4 | 1 | 2 | 1 | 1 | 1 | 50 W |
 
 The mainboard decides how many of those places work. Places without a socket are red.
+The SATA disks it takes are 1, 2, 3 and 4 by tier, and the NVMe drives 0, 1, 1 and 2. A bay takes a floppy, CD, Blu-ray or tape
+drive, and the disk goes next to it. A terminal has one SATA socket, one bay and one USB port.
 
 ## Tiers
 
@@ -54,6 +56,9 @@ nearest one within 32 blocks on their data wires. The `computer` setting names a
 | Setting | Example |
 | --- | --- |
 | `parts` | `basic_board basic_supply basic_processor basic_memory basic_graphics basic_network` |
-| `disk` | `hdd`, or several, such as `ssd flash` |
+| `disk` | `hdd`, or several, such as `nvme floppy cd`. `floppy:install` is an install disk. The first hard disk, SSD or NVMe gets the system |
+| `system` | `none` leaves the disks as they are |
+| `scratches` | How many of 100 places on its floppies and discs are scratched |
+| `label` | The label of the disk in an external drive |
 | `phosphor` | `white`, `green` or `cyan` |
 | `channel` | The radio channel, 1 to 16 |

@@ -2,12 +2,12 @@ package subvoid.sim.hardware;
 
 import java.util.Locale;
 
-/** Every computer part except disks. Better ones use more power and make more heat. */
+/** Every computer part except what stores files. Better ones use more power and make more heat. */
 public enum Part {
-    BASIC_BOARD(Role.BOARD, Tier.BASIC, 5, new int[] {1, 2, 2, 1}),
-    INDUSTRIAL_BOARD(Role.BOARD, Tier.INDUSTRIAL, 6, new int[] {1, 2, 3, 2}),
-    MILITARY_BOARD(Role.BOARD, Tier.MILITARY, 10, new int[] {1, 4, 4, 3}),
-    ADVANCED_BOARD(Role.BOARD, Tier.ADVANCED, 15, new int[] {2, 4, 4, 4}),
+    BASIC_BOARD(Role.BOARD, Tier.BASIC, 5, new int[] {1, 2, 2, 1, 0}),
+    INDUSTRIAL_BOARD(Role.BOARD, Tier.INDUSTRIAL, 6, new int[] {1, 2, 3, 2, 1}),
+    MILITARY_BOARD(Role.BOARD, Tier.MILITARY, 10, new int[] {1, 4, 4, 3, 1}),
+    ADVANCED_BOARD(Role.BOARD, Tier.ADVANCED, 15, new int[] {2, 4, 4, 4, 2}),
 
     BASIC_PROCESSOR(Role.PROCESSOR, Tier.BASIC, 15, 100),
     INDUSTRIAL_PROCESSOR(Role.PROCESSOR, Tier.INDUSTRIAL, 25, 140),
@@ -40,11 +40,17 @@ public enum Part {
     BASIC_COOLER(Role.COOLER, Tier.BASIC, 2, 40),
     INDUSTRIAL_COOLER(Role.COOLER, Tier.INDUSTRIAL, 3, 60),
     MILITARY_COOLER(Role.COOLER, Tier.MILITARY, 4, 75),
-    ADVANCED_COOLER(Role.COOLER, Tier.ADVANCED, 5, 95);
+    ADVANCED_COOLER(Role.COOLER, Tier.ADVANCED, 5, 95),
+
+    FLOPPY_DRIVE(Role.DRIVE, Tier.INDUSTRIAL, 1, 0),
+    CD_DRIVE(Role.DRIVE, Tier.INDUSTRIAL, 2, 0),
+    /** Takes CDs too. */
+    BLURAY_DRIVE(Role.DRIVE, Tier.INDUSTRIAL, 3, 0),
+    TAPE_DRIVE(Role.DRIVE, Tier.INDUSTRIAL, 2, 0);
 
     /** What a part does, and what its numbers mean. */
     public enum Role {
-        /** How many processors, memory modules, cards and disks fit on it. */
+        /** How many processors, memory modules, cards, SATA disks and NVMe drives fit on it. */
         BOARD(Socket.BOARD),
         /** Steps a tick. */
         PROCESSOR(Socket.PROCESSOR),
@@ -61,7 +67,9 @@ public enum Part {
         /** Most watts it gives, and ticks it lasts without power. */
         SUPPLY(Socket.SUPPLY),
         /** Watts of heat it carries away. */
-        COOLER(Socket.COOLER);
+        COOLER(Socket.COOLER),
+        /** Reads and writes disks that people carry around. */
+        DRIVE(Socket.BAY);
 
         public final Socket socket;
 

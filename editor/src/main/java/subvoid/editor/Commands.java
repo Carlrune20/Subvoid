@@ -143,7 +143,7 @@ final class Commands {
             editor.configure(at, w.word(), w.rest());
             return "Set";
         });
-        add("load", "x y z /name file.txt", "Put a text file on a terminal or microcontroller. /boot runs when it starts, and /disk/ is its disk", w -> {
+        add("load", "x y z /name file.txt", "Put a text file on a computer, or on the disk in an external drive. /etc/startup runs when a computer starts, /boot on a microcontroller. /media/tape/ is its tape", w -> {
             BlockKey at = w.position();
             editor.configure(at, w.word(), Files.readString(Path.of(w.word())).replace("\r", ""));
             return "Loaded";

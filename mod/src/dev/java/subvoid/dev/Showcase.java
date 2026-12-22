@@ -83,7 +83,9 @@ public final class Showcase {
             hall("power", 3.5, 2.8, 6.5, 6, 2.6, 1), hall("colors", 18.6, 3.4, 5.5, 18.3, 3, 1), hall("faults", 15, 2.8, 6.5, 15.5, 2.6, 1), hall("rotation", 9, 3.2, 4.5, 10, 1.6, 9.5),
             hall("door-closed", 30, 3, 8.5, 23, 2.6, 6.5), hall("door-moving", 26.5, 3, 4, 23, 2.6, 7).after(22, level -> {}),
             hall("terminals", 28, 3, 4.6, 28, 2.3, 1),
-            hall("terminal", 27.5, 2.8, 4, 27.5, 2.55, 2).after(WAIT, level -> terminal(level).act(Terminal.Action.TYPE, "status; grep EMP /disk/notes")),
+            hall("terminal", 27.5, 2.8, 4, 27.5, 2.55, 2).after(WAIT, level -> terminal(level).act(Terminal.Action.TYPE, "clear; df; grep EMP /media/tape/notes; ls -l /dev")),
+            hall("install", 23.5, 2.8, 4, 23.5, 2.55, 2), hall("installing", 23.5, 2.8, 4, 23.5, 2.55, 2).after(140, level -> { for (String answer : List.of("", "lab", "pass")) install(level, answer); }),
+            hall("password", 23.5, 2.8, 4, 23.5, 2.55, 2).after(60, level -> install(level, "reboot")),
             hall("screen", 27.5, 2.8, 4, 27.5, 2.55, 2), hall("computers", 29, 3.3, 5, 29, 3, 10), hall("desktop", 26.2, 4, 8, 25.4, 3.6, 10.5), hall("rack", 31.4, 3.6, 7.2, 30.3, 3.3, 10.5), hall("rugged", 34.4, 4.2, 8, 33.5, 3.7, 10.5),
             hall("parts", 31.5, 3.2, 8.5, 31.5, 2.6, 10), hall("typing", 25.5, 3.8, 8, 25.5, 3.6, 10), hall("wall", 29.5, 4.2, 7.9, 29.5, 4.4, 10.5),
             hall("hand-welder", 33, 3.6, 5.5, 28, 2.6, 1), hall("hand-meter", 33, 3.6, 5.5, 28, 2.6, 1), hall("hand-advanced_board", 33, 3.6, 5.5, 28, 2.6, 1), hall("hand-green_wire", 33, 3.6, 5.5, 28, 2.6, 1), hall("hand-fuel_can", 33, 3.6, 5.5, 28, 2.6, 1), hall("wire-start", 9, 3.6, 4, 7.5, 2.95, 1.5).after(60, level -> {}), hall("wire-preview", 9, 3.6, 4, 10.5, 4.3, 1.5), hall("wire-bend", 9, 3.6, 4, 9.2, 2, 2.5),
@@ -102,6 +104,8 @@ public final class Showcase {
     private static final BlockPos HALL = new BlockPos(0, 39, 0);
 
     private static final BlockPos TERMINAL = ROOM.offset(HALL).offset(27, 3, 1);
+
+    private static void install(ServerLevel level, String answer) { ((Terminal) level.getBlockEntity(TERMINAL.west(4))).act(Terminal.Action.TYPE, answer); }
 
     private static Terminal terminal(ServerLevel level) { return (Terminal) level.getBlockEntity(TERMINAL); }
 
@@ -189,7 +193,7 @@ public final class Showcase {
             if (mc.screen instanceof TitleScreen && ++ticks == 20) open(mc);
             return;
         }
-        if (mc.screen != null && !List.of("hall-screen", "hall-parts", "hall-typing", "inventory", "inventory-more").contains(VIEWS.get(Math.max(view - 1, 0)).name)) mc.setScreen(null);
+        if (mc.screen != null && !List.of("hall-screen", "hall-install", "hall-installing", "hall-password", "hall-parts", "hall-typing", "inventory", "inventory-more").contains(VIEWS.get(Math.max(view - 1, 0)).name)) mc.setScreen(null);
         ServerPlayer player = mc.getSingleplayerServer().getPlayerList().getPlayer(mc.player.getUUID());
         if (player == null) return;
         ticks++;
@@ -221,6 +225,7 @@ public final class Showcase {
         mc.getSingleplayerServer().execute(() -> next.action.accept(player.serverLevel()));
         if (next.name.startsWith("inventory")) inventoryAt = ticks + 30;
         if (next.name.equals("hall-screen")) MachineBlock.OPENER.accept((MachineBlockEntity) mc.level.getBlockEntity(TERMINAL));
+        if (List.of("hall-install", "hall-installing", "hall-password").contains(next.name)) MachineBlock.OPENER.accept((MachineBlockEntity) mc.level.getBlockEntity(TERMINAL.west(4)));
         if (next.name.equals("hall-typing")) MachineBlock.OPENER.accept((MachineBlockEntity) mc.level.getBlockEntity(ROOM.offset(HALL).offset(25, 3, 9)));
         if (next.name.equals("hall-parts")) mc.getSingleplayerServer().execute(() -> ((MachineBlockEntity) player.level().getBlockEntity(ROOM.offset(HALL).offset(31, 2, 10))).use(player));
         String hand = "hall-hand-";

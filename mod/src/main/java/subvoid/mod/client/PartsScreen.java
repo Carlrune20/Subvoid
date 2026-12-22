@@ -30,7 +30,7 @@ final class PartsScreen extends AbstractContainerScreen<PartsMenu> {
     protected void init() {
         super.init();
         power = addRenderableWidget(Button.builder(Component.empty(), b -> minecraft.gameMode.handleInventoryButtonClick(menu.containerId, PartsMenu.POWER_BUTTON))
-                .bounds(leftPos + imageWidth - 72, topPos + 98, 64, 16).build());
+                .bounds(leftPos + imageWidth - 72, topPos + 118, 64, 16).build());
     }
 
     @Override
@@ -58,11 +58,11 @@ final class PartsScreen extends AbstractContainerScreen<PartsMenu> {
         String problem = menu.build().problem();
         Component state = menu.state() == Rig.State.INCOMPLETE && problem != null ? Component.translatable("subvoid.computer.missing." + problem.replace("no ", "").replace(' ', '_'))
                 : Component.translatable("subvoid.computer." + menu.state().name().toLowerCase(Locale.ROOT));
-        g.drawString(font, state, 8, 101, bad ? WARNING : TEXT, false);
+        g.drawString(font, state, 8, 129, bad ? WARNING : TEXT, false);
         long supply = menu.build().supply() / 1000;
         Component used = menu.housing.open() ? Component.translatable("subvoid.computer.watts_of", menu.watts(), supply) : Component.translatable("subvoid.computer.watts", menu.watts());
-        g.drawString(font, Component.translatable("subvoid.computer.temperature", menu.temperature()), PartsMenu.LEFT_X + 4 * 18 + 6, 84, menu.temperature() > 80 ? WARNING : TEXT, false);
-        g.drawString(font, used, PartsMenu.LEFT_X + 4 * 18 + 56, 84, TEXT, false);
+        g.drawString(font, Component.translatable("subvoid.computer.temperature", menu.temperature()), 8, 117, menu.temperature() > 80 ? WARNING : TEXT, false);
+        g.drawString(font, used, 58, 117, TEXT, false);
     }
 
     private void labels(GuiGraphics g, List<Socket> sockets, int x) {
@@ -78,6 +78,6 @@ final class PartsScreen extends AbstractContainerScreen<PartsMenu> {
         renderTooltip(g, mouseX, mouseY);
         Slot slot = getSlotUnderMouse();
         if (slot != null && !slot.hasItem() && slot.index < menu.housing.places.size() && menu.getCarried().isEmpty())
-            g.renderTooltip(font, menu.connected(slot.index) ? name(menu.housing.places.get(slot.index)) : Component.translatable("subvoid.computer.not_connected"), mouseX, mouseY);
+            g.renderTooltip(font, menu.connected(slot.index) ? name(menu.housing.places.get(slot.index)) : Component.translatable(menu.housing.places.get(slot.index) == Socket.MEDIA ? "subvoid.computer.no_drive" : "subvoid.computer.not_connected"), mouseX, mouseY);
     }
 }

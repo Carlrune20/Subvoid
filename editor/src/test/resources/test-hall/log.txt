@@ -1,0 +1,8 @@
+DAY 1    Power is back on the upper floor.
+DAY 3    The elevator stops between floors. Somebody has cut its cable.
+DAY 4    We hear the pulley at night, but nobody is up there.
+DAY 9    The rack writes to a drive that is not on any list.
+DAY 10   Unplugged the drive. The rack still writes to it.
+DAY 12   Everyone is to sleep on the lower floor from now on.
+DAY 15   Counted the beds again. There is one too many.
+DAY 16   Burned this disc. If you can read it, do not go upstairs.

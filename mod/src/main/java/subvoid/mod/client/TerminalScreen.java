@@ -74,7 +74,7 @@ final class TerminalScreen extends Screen {
     static List<String> lines(ScreenView view, String typed) {
         List<String> lines = new ArrayList<>(view.lines());
         if (view.prompt() != null) {
-            String line = view.prompt() + typed;
+            String line = view.prompt() + (view.secret() ? "*".repeat(typed.length()) : typed);
             lines.add(line.length() < view.columns() ? line : line.substring(line.length() - view.columns() + 1));
         }
         return lines.subList(Math.max(0, lines.size() - view.rows()), lines.size());
@@ -157,7 +157,7 @@ final class TerminalScreen extends Screen {
     private void enter() {
         String line = typing.text();
         send(ComputerMachine.Action.TYPE, line);
-        if (!line.isBlank() && (TYPED.isEmpty() || !TYPED.getLast().equals(line))) TYPED.add(line);
+        if (!line.isBlank() && !view().secret() && (TYPED.isEmpty() || !TYPED.getLast().equals(line))) TYPED.add(line);
         if (TYPED.size() > HISTORY) TYPED.removeFirst();
         recalled = TYPED.size();
         typing = new TextBuffer("", MAX_LINE);

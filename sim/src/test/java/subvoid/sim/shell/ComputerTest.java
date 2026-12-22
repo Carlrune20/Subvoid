@@ -7,7 +7,6 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.time.Duration;
 import java.util.ArrayList;
-import java.util.Arrays;
 import java.util.List;
 import java.util.Map;
 import java.util.Random;
@@ -19,7 +18,7 @@ import subvoid.api.Frame;
 
 class ComputerTest {
     private final List<Frame> sent = new ArrayList<>();
-    private final Computer computer = new Computer(200, 65_536, sent::add, () -> "a processor\n");
+    private final Computer computer = new Computer(true, 200, 65_536, sent::add, () -> "a processor\n");
 
     ComputerTest() {
         computer.address("me");
@@ -146,31 +145,32 @@ class ComputerTest {
     @Test
     void slowDisksTakeTime() {
         computer.files(Map.of("f", "x".repeat(3200)));
-        computer.disks(List.of(new Disk(Disk.Kind.TAPE, Map.of())));
-        computer.type("cp f /disk/f; echo done");
+        computer.drives(List.of(Drive.fixed(new Disk(Disk.Kind.TAPE, Map.of()))));
+        computer.type("cp f /media/tape/f; echo done");
         for (int i = 0; i < 90; i++) computer.tick();
         assertTrue(computer.busy());
         for (int i = 0; i < 20; i++) computer.tick();
         assertEquals("done", computer.screen().getLast());
-        computer.disks(List.of());
-        assertEquals("cat: disk/f: no such file", run("cat /disk/f"));
+        computer.drives(List.of());
+        assertEquals("cat: /media/tape/f: no such file", run("cat /media/tape/f"));
     }
 
     @Test
     void eachDiskFailsInItsOwnWay() {
         for (Disk.Kind kind : Disk.Kind.values()) {
-            String text = "0123456789\n".repeat(200);
+            String text = "0123456789\n".repeat(100);
             Disk shocked = new Disk(kind, Map.of("f", text)), pulsed = new Disk(kind, Map.of("f", text)), cut = new Disk(kind, Map.of("old", text));
             shocked.shock(1, new Random(1));
             pulsed.pulse(1, new Random(1));
-            computer.disks(List.of(cut));
-            run("cp /disk/old /disk/f");
+            computer.drives(List.of(Drive.fixed(cut)));
+            String folder = "/media/" + computer.list("media").getFirst();
+            run("cp " + folder + "/old " + folder + "/f");
             cut.powerLost(new Random(1));
             assertEquals(kind == Disk.Kind.HDD, damaged(shocked, "f"), kind + " shock");
-            assertEquals(kind == Disk.Kind.HDD || kind == Disk.Kind.SSD, damaged(pulsed, "f"), kind + " pulse");
+            assertEquals(kind == Disk.Kind.HDD || kind == Disk.Kind.SSD || kind == Disk.Kind.FLOPPY, damaged(pulsed, "f"), kind + " pulse");
             assertEquals(kind == Disk.Kind.SSD, damaged(cut, "f"), kind + " power cut");
             assertFalse(damaged(cut, "old"), kind + " old file");
-            run("cp /disk/old /disk/g; sync");
+            run("cp " + folder + "/old " + folder + "/g; sync");
             cut.powerLost(new Random(1));
             assertFalse(damaged(cut, "g"), kind + " after sync");
         }
@@ -194,11 +194,6 @@ class ComputerTest {
         assertTrue(run("x=$(seq 400)").contains("too much output"));
         assertTrue(script("x=$(seq 200)\ny=$(seq 200)\necho no $#").contains("out of memory"));
         assertEquals("a processor", run("parts"));
-
-        // One disk in the second slot.
-        computer.disks(Arrays.asList(null, new Disk(Disk.Kind.FLASH, Map.of("f", "hi"))));
-        assertEquals("hi", run("cat /disk2/f"));
-        assertEquals("cat: disk/f: no such file", run("cat /disk/f"));
 
         computer.resize(20, 4);
         assertEquals("7|8|9", run("clear; seq 9").replaceAll(".*?(7\\|8\\|9)", "$1"));

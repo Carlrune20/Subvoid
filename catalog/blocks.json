@@ -46,6 +46,11 @@
       "id": "subvoid:data_wire",
       "bus": "DATA",
       "capacity": 256
+    },
+    {
+      "id": "subvoid:usb_cable",
+      "bus": "USB",
+      "capacity": 1
     }
   ],
   "blocks": [
@@ -4351,7 +4356,9 @@
         "disk",
         "name",
         "parts",
-        "phosphor"
+        "phosphor",
+        "scratches",
+        "system"
       ],
       "states": [
         {
@@ -4386,6 +4393,15 @@
               "flow": "BOTH",
               "side": "EAST",
               "u": 6,
+              "v": 0,
+              "grade": 0
+            },
+            {
+              "name": "usb",
+              "bus": "USB",
+              "flow": "BOTH",
+              "side": "EAST",
+              "u": 3,
               "v": 0,
               "grade": 0
             }
@@ -4425,6 +4441,15 @@
               "u": 1,
               "v": 0,
               "grade": 0
+            },
+            {
+              "name": "usb",
+              "bus": "USB",
+              "flow": "BOTH",
+              "side": "WEST",
+              "u": 4,
+              "v": 0,
+              "grade": 0
             }
           ]
         },
@@ -4462,6 +4487,15 @@
               "u": 6,
               "v": 0,
               "grade": 0
+            },
+            {
+              "name": "usb",
+              "bus": "USB",
+              "flow": "BOTH",
+              "side": "NORTH",
+              "u": 3,
+              "v": 0,
+              "grade": 0
             }
           ]
         },
@@ -4497,6 +4531,15 @@
               "flow": "BOTH",
               "side": "SOUTH",
               "u": 1,
+              "v": 0,
+              "grade": 0
+            },
+            {
+              "name": "usb",
+              "bus": "USB",
+              "flow": "BOTH",
+              "side": "SOUTH",
+              "u": 4,
               "v": 0,
               "grade": 0
             }
@@ -4537,6 +4580,15 @@
               "u": 6,
               "v": 0,
               "grade": 0
+            },
+            {
+              "name": "usb",
+              "bus": "USB",
+              "flow": "BOTH",
+              "side": "EAST",
+              "u": 3,
+              "v": 0,
+              "grade": 0
             }
           ]
         },
@@ -4572,6 +4624,15 @@
               "flow": "BOTH",
               "side": "WEST",
               "u": 1,
+              "v": 0,
+              "grade": 0
+            },
+            {
+              "name": "usb",
+              "bus": "USB",
+              "flow": "BOTH",
+              "side": "WEST",
+              "u": 4,
               "v": 0,
               "grade": 0
             }
@@ -4611,6 +4672,15 @@
               "u": 6,
               "v": 0,
               "grade": 0
+            },
+            {
+              "name": "usb",
+              "bus": "USB",
+              "flow": "BOTH",
+              "side": "NORTH",
+              "u": 3,
+              "v": 0,
+              "grade": 0
             }
           ]
         },
@@ -4646,6 +4716,15 @@
               "flow": "BOTH",
               "side": "SOUTH",
               "u": 1,
+              "v": 0,
+              "grade": 0
+            },
+            {
+              "name": "usb",
+              "bus": "USB",
+              "flow": "BOTH",
+              "side": "SOUTH",
+              "u": 4,
               "v": 0,
               "grade": 0
             }
@@ -5970,6 +6049,994 @@
               "side": "UP",
               "u": 1,
               "v": 6,
+              "grade": 0
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "subvoid:external_bluray_drive",
+      "material": {
+        "breachTier": 1,
+        "toughness": 25.0,
+        "reflectivity": 0.3,
+        "roughness": 0.5,
+        "wetness": 0.3,
+        "absorbLow": 0.08,
+        "absorbMid": 0.08,
+        "absorbHigh": 0.07,
+        "soundLoss": 22.0
+      },
+      "settings": [
+        "/",
+        "disk",
+        "label",
+        "scratches"
+      ],
+      "states": [
+        {
+          "properties": {
+            "active": "true",
+            "facing": "north"
+          },
+          "light": 0,
+          "shape": [
+            [
+              0.0625,
+              0.0,
+              0.1875,
+              0.9375,
+              0.3125,
+              1.0
+            ]
+          ],
+          "ports": [
+            {
+              "name": "usb",
+              "bus": "USB",
+              "flow": "BOTH",
+              "side": "WEST",
+              "u": 3,
+              "v": 0,
+              "grade": 0
+            }
+          ]
+        },
+        {
+          "properties": {
+            "active": "true",
+            "facing": "south"
+          },
+          "light": 0,
+          "shape": [
+            [
+              0.0625,
+              0.0,
+              0.0,
+              0.9375,
+              0.3125,
+              0.8125
+            ]
+          ],
+          "ports": [
+            {
+              "name": "usb",
+              "bus": "USB",
+              "flow": "BOTH",
+              "side": "EAST",
+              "u": 4,
+              "v": 0,
+              "grade": 0
+            }
+          ]
+        },
+        {
+          "properties": {
+            "active": "true",
+            "facing": "west"
+          },
+          "light": 0,
+          "shape": [
+            [
+              0.1875,
+              0.0,
+              0.0625,
+              1.0,
+              0.3125,
+              0.9375
+            ]
+          ],
+          "ports": [
+            {
+              "name": "usb",
+              "bus": "USB",
+              "flow": "BOTH",
+              "side": "SOUTH",
+              "u": 3,
+              "v": 0,
+              "grade": 0
+            }
+          ]
+        },
+        {
+          "properties": {
+            "active": "true",
+            "facing": "east"
+          },
+          "light": 0,
+          "shape": [
+            [
+              0.0,
+              0.0,
+              0.0625,
+              0.8125,
+              0.3125,
+              0.9375
+            ]
+          ],
+          "ports": [
+            {
+              "name": "usb",
+              "bus": "USB",
+              "flow": "BOTH",
+              "side": "NORTH",
+              "u": 4,
+              "v": 0,
+              "grade": 0
+            }
+          ]
+        },
+        {
+          "properties": {
+            "active": "false",
+            "facing": "north"
+          },
+          "default": true,
+          "light": 0,
+          "shape": [
+            [
+              0.0625,
+              0.0,
+              0.1875,
+              0.9375,
+              0.3125,
+              1.0
+            ]
+          ],
+          "ports": [
+            {
+              "name": "usb",
+              "bus": "USB",
+              "flow": "BOTH",
+              "side": "WEST",
+              "u": 3,
+              "v": 0,
+              "grade": 0
+            }
+          ]
+        },
+        {
+          "properties": {
+            "active": "false",
+            "facing": "south"
+          },
+          "light": 0,
+          "shape": [
+            [
+              0.0625,
+              0.0,
+              0.0,
+              0.9375,
+              0.3125,
+              0.8125
+            ]
+          ],
+          "ports": [
+            {
+              "name": "usb",
+              "bus": "USB",
+              "flow": "BOTH",
+              "side": "EAST",
+              "u": 4,
+              "v": 0,
+              "grade": 0
+            }
+          ]
+        },
+        {
+          "properties": {
+            "active": "false",
+            "facing": "west"
+          },
+          "light": 0,
+          "shape": [
+            [
+              0.1875,
+              0.0,
+              0.0625,
+              1.0,
+              0.3125,
+              0.9375
+            ]
+          ],
+          "ports": [
+            {
+              "name": "usb",
+              "bus": "USB",
+              "flow": "BOTH",
+              "side": "SOUTH",
+              "u": 3,
+              "v": 0,
+              "grade": 0
+            }
+          ]
+        },
+        {
+          "properties": {
+            "active": "false",
+            "facing": "east"
+          },
+          "light": 0,
+          "shape": [
+            [
+              0.0,
+              0.0,
+              0.0625,
+              0.8125,
+              0.3125,
+              0.9375
+            ]
+          ],
+          "ports": [
+            {
+              "name": "usb",
+              "bus": "USB",
+              "flow": "BOTH",
+              "side": "NORTH",
+              "u": 4,
+              "v": 0,
+              "grade": 0
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "subvoid:external_cd_drive",
+      "material": {
+        "breachTier": 1,
+        "toughness": 25.0,
+        "reflectivity": 0.3,
+        "roughness": 0.5,
+        "wetness": 0.3,
+        "absorbLow": 0.08,
+        "absorbMid": 0.08,
+        "absorbHigh": 0.07,
+        "soundLoss": 22.0
+      },
+      "settings": [
+        "/",
+        "disk",
+        "label",
+        "scratches"
+      ],
+      "states": [
+        {
+          "properties": {
+            "active": "true",
+            "facing": "north"
+          },
+          "light": 0,
+          "shape": [
+            [
+              0.0625,
+              0.0,
+              0.1875,
+              0.9375,
+              0.3125,
+              1.0
+            ]
+          ],
+          "ports": [
+            {
+              "name": "usb",
+              "bus": "USB",
+              "flow": "BOTH",
+              "side": "WEST",
+              "u": 3,
+              "v": 0,
+              "grade": 0
+            }
+          ]
+        },
+        {
+          "properties": {
+            "active": "true",
+            "facing": "south"
+          },
+          "light": 0,
+          "shape": [
+            [
+              0.0625,
+              0.0,
+              0.0,
+              0.9375,
+              0.3125,
+              0.8125
+            ]
+          ],
+          "ports": [
+            {
+              "name": "usb",
+              "bus": "USB",
+              "flow": "BOTH",
+              "side": "EAST",
+              "u": 4,
+              "v": 0,
+              "grade": 0
+            }
+          ]
+        },
+        {
+          "properties": {
+            "active": "true",
+            "facing": "west"
+          },
+          "light": 0,
+          "shape": [
+            [
+              0.1875,
+              0.0,
+              0.0625,
+              1.0,
+              0.3125,
+              0.9375
+            ]
+          ],
+          "ports": [
+            {
+              "name": "usb",
+              "bus": "USB",
+              "flow": "BOTH",
+              "side": "SOUTH",
+              "u": 3,
+              "v": 0,
+              "grade": 0
+            }
+          ]
+        },
+        {
+          "properties": {
+            "active": "true",
+            "facing": "east"
+          },
+          "light": 0,
+          "shape": [
+            [
+              0.0,
+              0.0,
+              0.0625,
+              0.8125,
+              0.3125,
+              0.9375
+            ]
+          ],
+          "ports": [
+            {
+              "name": "usb",
+              "bus": "USB",
+              "flow": "BOTH",
+              "side": "NORTH",
+              "u": 4,
+              "v": 0,
+              "grade": 0
+            }
+          ]
+        },
+        {
+          "properties": {
+            "active": "false",
+            "facing": "north"
+          },
+          "default": true,
+          "light": 0,
+          "shape": [
+            [
+              0.0625,
+              0.0,
+              0.1875,
+              0.9375,
+              0.3125,
+              1.0
+            ]
+          ],
+          "ports": [
+            {
+              "name": "usb",
+              "bus": "USB",
+              "flow": "BOTH",
+              "side": "WEST",
+              "u": 3,
+              "v": 0,
+              "grade": 0
+            }
+          ]
+        },
+        {
+          "properties": {
+            "active": "false",
+            "facing": "south"
+          },
+          "light": 0,
+          "shape": [
+            [
+              0.0625,
+              0.0,
+              0.0,
+              0.9375,
+              0.3125,
+              0.8125
+            ]
+          ],
+          "ports": [
+            {
+              "name": "usb",
+              "bus": "USB",
+              "flow": "BOTH",
+              "side": "EAST",
+              "u": 4,
+              "v": 0,
+              "grade": 0
+            }
+          ]
+        },
+        {
+          "properties": {
+            "active": "false",
+            "facing": "west"
+          },
+          "light": 0,
+          "shape": [
+            [
+              0.1875,
+              0.0,
+              0.0625,
+              1.0,
+              0.3125,
+              0.9375
+            ]
+          ],
+          "ports": [
+            {
+              "name": "usb",
+              "bus": "USB",
+              "flow": "BOTH",
+              "side": "SOUTH",
+              "u": 3,
+              "v": 0,
+              "grade": 0
+            }
+          ]
+        },
+        {
+          "properties": {
+            "active": "false",
+            "facing": "east"
+          },
+          "light": 0,
+          "shape": [
+            [
+              0.0,
+              0.0,
+              0.0625,
+              0.8125,
+              0.3125,
+              0.9375
+            ]
+          ],
+          "ports": [
+            {
+              "name": "usb",
+              "bus": "USB",
+              "flow": "BOTH",
+              "side": "NORTH",
+              "u": 4,
+              "v": 0,
+              "grade": 0
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "subvoid:external_floppy_drive",
+      "material": {
+        "breachTier": 1,
+        "toughness": 25.0,
+        "reflectivity": 0.3,
+        "roughness": 0.5,
+        "wetness": 0.3,
+        "absorbLow": 0.08,
+        "absorbMid": 0.08,
+        "absorbHigh": 0.07,
+        "soundLoss": 22.0
+      },
+      "settings": [
+        "/",
+        "disk",
+        "label",
+        "scratches"
+      ],
+      "states": [
+        {
+          "properties": {
+            "active": "true",
+            "facing": "north"
+          },
+          "light": 0,
+          "shape": [
+            [
+              0.0625,
+              0.0,
+              0.1875,
+              0.9375,
+              0.3125,
+              1.0
+            ]
+          ],
+          "ports": [
+            {
+              "name": "usb",
+              "bus": "USB",
+              "flow": "BOTH",
+              "side": "WEST",
+              "u": 3,
+              "v": 0,
+              "grade": 0
+            }
+          ]
+        },
+        {
+          "properties": {
+            "active": "true",
+            "facing": "south"
+          },
+          "light": 0,
+          "shape": [
+            [
+              0.0625,
+              0.0,
+              0.0,
+              0.9375,
+              0.3125,
+              0.8125
+            ]
+          ],
+          "ports": [
+            {
+              "name": "usb",
+              "bus": "USB",
+              "flow": "BOTH",
+              "side": "EAST",
+              "u": 4,
+              "v": 0,
+              "grade": 0
+            }
+          ]
+        },
+        {
+          "properties": {
+            "active": "true",
+            "facing": "west"
+          },
+          "light": 0,
+          "shape": [
+            [
+              0.1875,
+              0.0,
+              0.0625,
+              1.0,
+              0.3125,
+              0.9375
+            ]
+          ],
+          "ports": [
+            {
+              "name": "usb",
+              "bus": "USB",
+              "flow": "BOTH",
+              "side": "SOUTH",
+              "u": 3,
+              "v": 0,
+              "grade": 0
+            }
+          ]
+        },
+        {
+          "properties": {
+            "active": "true",
+            "facing": "east"
+          },
+          "light": 0,
+          "shape": [
+            [
+              0.0,
+              0.0,
+              0.0625,
+              0.8125,
+              0.3125,
+              0.9375
+            ]
+          ],
+          "ports": [
+            {
+              "name": "usb",
+              "bus": "USB",
+              "flow": "BOTH",
+              "side": "NORTH",
+              "u": 4,
+              "v": 0,
+              "grade": 0
+            }
+          ]
+        },
+        {
+          "properties": {
+            "active": "false",
+            "facing": "north"
+          },
+          "default": true,
+          "light": 0,
+          "shape": [
+            [
+              0.0625,
+              0.0,
+              0.1875,
+              0.9375,
+              0.3125,
+              1.0
+            ]
+          ],
+          "ports": [
+            {
+              "name": "usb",
+              "bus": "USB",
+              "flow": "BOTH",
+              "side": "WEST",
+              "u": 3,
+              "v": 0,
+              "grade": 0
+            }
+          ]
+        },
+        {
+          "properties": {
+            "active": "false",
+            "facing": "south"
+          },
+          "light": 0,
+          "shape": [
+            [
+              0.0625,
+              0.0,
+              0.0,
+              0.9375,
+              0.3125,
+              0.8125
+            ]
+          ],
+          "ports": [
+            {
+              "name": "usb",
+              "bus": "USB",
+              "flow": "BOTH",
+              "side": "EAST",
+              "u": 4,
+              "v": 0,
+              "grade": 0
+            }
+          ]
+        },
+        {
+          "properties": {
+            "active": "false",
+            "facing": "west"
+          },
+          "light": 0,
+          "shape": [
+            [
+              0.1875,
+              0.0,
+              0.0625,
+              1.0,
+              0.3125,
+              0.9375
+            ]
+          ],
+          "ports": [
+            {
+              "name": "usb",
+              "bus": "USB",
+              "flow": "BOTH",
+              "side": "SOUTH",
+              "u": 3,
+              "v": 0,
+              "grade": 0
+            }
+          ]
+        },
+        {
+          "properties": {
+            "active": "false",
+            "facing": "east"
+          },
+          "light": 0,
+          "shape": [
+            [
+              0.0,
+              0.0,
+              0.0625,
+              0.8125,
+              0.3125,
+              0.9375
+            ]
+          ],
+          "ports": [
+            {
+              "name": "usb",
+              "bus": "USB",
+              "flow": "BOTH",
+              "side": "NORTH",
+              "u": 4,
+              "v": 0,
+              "grade": 0
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "subvoid:external_tape_drive",
+      "material": {
+        "breachTier": 1,
+        "toughness": 25.0,
+        "reflectivity": 0.3,
+        "roughness": 0.5,
+        "wetness": 0.3,
+        "absorbLow": 0.08,
+        "absorbMid": 0.08,
+        "absorbHigh": 0.07,
+        "soundLoss": 22.0
+      },
+      "settings": [
+        "/",
+        "disk",
+        "label",
+        "scratches"
+      ],
+      "states": [
+        {
+          "properties": {
+            "active": "true",
+            "facing": "north"
+          },
+          "light": 0,
+          "shape": [
+            [
+              0.0625,
+              0.0,
+              0.1875,
+              0.9375,
+              0.3125,
+              1.0
+            ]
+          ],
+          "ports": [
+            {
+              "name": "usb",
+              "bus": "USB",
+              "flow": "BOTH",
+              "side": "WEST",
+              "u": 3,
+              "v": 0,
+              "grade": 0
+            }
+          ]
+        },
+        {
+          "properties": {
+            "active": "true",
+            "facing": "south"
+          },
+          "light": 0,
+          "shape": [
+            [
+              0.0625,
+              0.0,
+              0.0,
+              0.9375,
+              0.3125,
+              0.8125
+            ]
+          ],
+          "ports": [
+            {
+              "name": "usb",
+              "bus": "USB",
+              "flow": "BOTH",
+              "side": "EAST",
+              "u": 4,
+              "v": 0,
+              "grade": 0
+            }
+          ]
+        },
+        {
+          "properties": {
+            "active": "true",
+            "facing": "west"
+          },
+          "light": 0,
+          "shape": [
+            [
+              0.1875,
+              0.0,
+              0.0625,
+              1.0,
+              0.3125,
+              0.9375
+            ]
+          ],
+          "ports": [
+            {
+              "name": "usb",
+              "bus": "USB",
+              "flow": "BOTH",
+              "side": "SOUTH",
+              "u": 3,
+              "v": 0,
+              "grade": 0
+            }
+          ]
+        },
+        {
+          "properties": {
+            "active": "true",
+            "facing": "east"
+          },
+          "light": 0,
+          "shape": [
+            [
+              0.0,
+              0.0,
+              0.0625,
+              0.8125,
+              0.3125,
+              0.9375
+            ]
+          ],
+          "ports": [
+            {
+              "name": "usb",
+              "bus": "USB",
+              "flow": "BOTH",
+              "side": "NORTH",
+              "u": 4,
+              "v": 0,
+              "grade": 0
+            }
+          ]
+        },
+        {
+          "properties": {
+            "active": "false",
+            "facing": "north"
+          },
+          "default": true,
+          "light": 0,
+          "shape": [
+            [
+              0.0625,
+              0.0,
+              0.1875,
+              0.9375,
+              0.3125,
+              1.0
+            ]
+          ],
+          "ports": [
+            {
+              "name": "usb",
+              "bus": "USB",
+              "flow": "BOTH",
+              "side": "WEST",
+              "u": 3,
+              "v": 0,
+              "grade": 0
+            }
+          ]
+        },
+        {
+          "properties": {
+            "active": "false",
+            "facing": "south"
+          },
+          "light": 0,
+          "shape": [
+            [
+              0.0625,
+              0.0,
+              0.0,
+              0.9375,
+              0.3125,
+              0.8125
+            ]
+          ],
+          "ports": [
+            {
+              "name": "usb",
+              "bus": "USB",
+              "flow": "BOTH",
+              "side": "EAST",
+              "u": 4,
+              "v": 0,
+              "grade": 0
+            }
+          ]
+        },
+        {
+          "properties": {
+            "active": "false",
+            "facing": "west"
+          },
+          "light": 0,
+          "shape": [
+            [
+              0.1875,
+              0.0,
+              0.0625,
+              1.0,
+              0.3125,
+              0.9375
+            ]
+          ],
+          "ports": [
+            {
+              "name": "usb",
+              "bus": "USB",
+              "flow": "BOTH",
+              "side": "SOUTH",
+              "u": 3,
+              "v": 0,
+              "grade": 0
+            }
+          ]
+        },
+        {
+          "properties": {
+            "active": "false",
+            "facing": "east"
+          },
+          "light": 0,
+          "shape": [
+            [
+              0.0,
+              0.0,
+              0.0625,
+              0.8125,
+              0.3125,
+              0.9375
+            ]
+          ],
+          "ports": [
+            {
+              "name": "usb",
+              "bus": "USB",
+              "flow": "BOTH",
+              "side": "NORTH",
+              "u": 4,
+              "v": 0,
               "grade": 0
             }
           ]
@@ -8662,7 +9729,9 @@
         "channel",
         "disk",
         "name",
-        "parts"
+        "parts",
+        "scratches",
+        "system"
       ],
       "states": [
         {
@@ -10018,7 +11087,9 @@
         "disk",
         "name",
         "parts",
-        "phosphor"
+        "phosphor",
+        "scratches",
+        "system"
       ],
       "states": [
         {
@@ -10053,6 +11124,15 @@
               "flow": "BOTH",
               "side": "EAST",
               "u": 6,
+              "v": 0,
+              "grade": 0
+            },
+            {
+              "name": "usb",
+              "bus": "USB",
+              "flow": "BOTH",
+              "side": "EAST",
+              "u": 3,
               "v": 0,
               "grade": 0
             }
@@ -10092,6 +11172,15 @@
               "u": 1,
               "v": 0,
               "grade": 0
+            },
+            {
+              "name": "usb",
+              "bus": "USB",
+              "flow": "BOTH",
+              "side": "WEST",
+              "u": 4,
+              "v": 0,
+              "grade": 0
             }
           ]
         },
@@ -10129,6 +11218,15 @@
               "u": 6,
               "v": 0,
               "grade": 0
+            },
+            {
+              "name": "usb",
+              "bus": "USB",
+              "flow": "BOTH",
+              "side": "NORTH",
+              "u": 3,
+              "v": 0,
+              "grade": 0
             }
           ]
         },
@@ -10164,6 +11262,15 @@
               "flow": "BOTH",
               "side": "SOUTH",
               "u": 1,
+              "v": 0,
+              "grade": 0
+            },
+            {
+              "name": "usb",
+              "bus": "USB",
+              "flow": "BOTH",
+              "side": "SOUTH",
+              "u": 4,
               "v": 0,
               "grade": 0
             }
@@ -10204,6 +11311,15 @@
               "u": 6,
               "v": 0,
               "grade": 0
+            },
+            {
+              "name": "usb",
+              "bus": "USB",
+              "flow": "BOTH",
+              "side": "EAST",
+              "u": 3,
+              "v": 0,
+              "grade": 0
             }
           ]
         },
@@ -10239,6 +11355,15 @@
               "flow": "BOTH",
               "side": "WEST",
               "u": 1,
+              "v": 0,
+              "grade": 0
+            },
+            {
+              "name": "usb",
+              "bus": "USB",
+              "flow": "BOTH",
+              "side": "WEST",
+              "u": 4,
               "v": 0,
               "grade": 0
             }
@@ -10278,6 +11403,15 @@
               "u": 6,
               "v": 0,
               "grade": 0
+            },
+            {
+              "name": "usb",
+              "bus": "USB",
+              "flow": "BOTH",
+              "side": "NORTH",
+              "u": 3,
+              "v": 0,
+              "grade": 0
             }
           ]
         },
@@ -10313,6 +11447,15 @@
               "flow": "BOTH",
               "side": "SOUTH",
               "u": 1,
+              "v": 0,
+              "grade": 0
+            },
+            {
+              "name": "usb",
+              "bus": "USB",
+              "flow": "BOTH",
+              "side": "SOUTH",
+              "u": 4,
               "v": 0,
               "grade": 0
             }
@@ -10656,7 +11799,9 @@
         "disk",
         "name",
         "parts",
-        "phosphor"
+        "phosphor",
+        "scratches",
+        "system"
       ],
       "states": [
         {
@@ -10691,6 +11836,15 @@
               "flow": "BOTH",
               "side": "EAST",
               "u": 6,
+              "v": 0,
+              "grade": 0
+            },
+            {
+              "name": "usb",
+              "bus": "USB",
+              "flow": "BOTH",
+              "side": "EAST",
+              "u": 3,
               "v": 0,
               "grade": 0
             }
@@ -10730,6 +11884,15 @@
               "u": 1,
               "v": 0,
               "grade": 0
+            },
+            {
+              "name": "usb",
+              "bus": "USB",
+              "flow": "BOTH",
+              "side": "WEST",
+              "u": 4,
+              "v": 0,
+              "grade": 0
             }
           ]
         },
@@ -10767,6 +11930,15 @@
               "u": 6,
               "v": 0,
               "grade": 0
+            },
+            {
+              "name": "usb",
+              "bus": "USB",
+              "flow": "BOTH",
+              "side": "NORTH",
+              "u": 3,
+              "v": 0,
+              "grade": 0
             }
           ]
         },
@@ -10802,6 +11974,15 @@
               "flow": "BOTH",
               "side": "SOUTH",
               "u": 1,
+              "v": 0,
+              "grade": 0
+            },
+            {
+              "name": "usb",
+              "bus": "USB",
+              "flow": "BOTH",
+              "side": "SOUTH",
+              "u": 4,
               "v": 0,
               "grade": 0
             }
@@ -10842,6 +12023,15 @@
               "u": 6,
               "v": 0,
               "grade": 0
+            },
+            {
+              "name": "usb",
+              "bus": "USB",
+              "flow": "BOTH",
+              "side": "EAST",
+              "u": 3,
+              "v": 0,
+              "grade": 0
             }
           ]
         },
@@ -10877,6 +12067,15 @@
               "flow": "BOTH",
               "side": "WEST",
               "u": 1,
+              "v": 0,
+              "grade": 0
+            },
+            {
+              "name": "usb",
+              "bus": "USB",
+              "flow": "BOTH",
+              "side": "WEST",
+              "u": 4,
               "v": 0,
               "grade": 0
             }
@@ -10916,6 +12115,15 @@
               "u": 6,
               "v": 0,
               "grade": 0
+            },
+            {
+              "name": "usb",
+              "bus": "USB",
+              "flow": "BOTH",
+              "side": "NORTH",
+              "u": 3,
+              "v": 0,
+              "grade": 0
             }
           ]
         },
@@ -10951,6 +12159,15 @@
               "flow": "BOTH",
               "side": "SOUTH",
               "u": 1,
+              "v": 0,
+              "grade": 0
+            },
+            {
+              "name": "usb",
+              "bus": "USB",
+              "flow": "BOTH",
+              "side": "SOUTH",
+              "u": 4,
               "v": 0,
               "grade": 0
             }
@@ -16449,7 +17666,9 @@
         "channel",
         "disk",
         "name",
-        "parts"
+        "parts",
+        "scratches",
+        "system"
       ],
       "states": [
         {
@@ -16487,6 +17706,15 @@
               "u": 6,
               "v": 0,
               "grade": 0
+            },
+            {
+              "name": "usb",
+              "bus": "USB",
+              "flow": "BOTH",
+              "side": "EAST",
+              "u": 3,
+              "v": 0,
+              "grade": 0
             }
           ]
         },
@@ -16525,6 +17753,15 @@
               "u": 6,
               "v": 0,
               "grade": 0
+            },
+            {
+              "name": "usb",
+              "bus": "USB",
+              "flow": "BOTH",
+              "side": "EAST",
+              "u": 3,
+              "v": 0,
+              "grade": 0
             }
           ]
         },
@@ -16563,6 +17800,15 @@
               "u": 6,
               "v": 0,
               "grade": 0
+            },
+            {
+              "name": "usb",
+              "bus": "USB",
+              "flow": "BOTH",
+              "side": "EAST",
+              "u": 3,
+              "v": 0,
+              "grade": 0
             }
           ]
         },
@@ -16599,6 +17845,15 @@
               "flow": "BOTH",
               "side": "WEST",
               "u": 1,
+              "v": 0,
+              "grade": 0
+            },
+            {
+              "name": "usb",
+              "bus": "USB",
+              "flow": "BOTH",
+              "side": "WEST",
+              "u": 4,
               "v": 0,
               "grade": 0
             }
@@ -16639,6 +17894,15 @@
               "u": 1,
               "v": 0,
               "grade": 0
+            },
+            {
+              "name": "usb",
+              "bus": "USB",
+              "flow": "BOTH",
+              "side": "WEST",
+              "u": 4,
+              "v": 0,
+              "grade": 0
             }
           ]
         },
@@ -16677,6 +17941,15 @@
               "u": 1,
               "v": 0,
               "grade": 0
+            },
+            {
+              "name": "usb",
+              "bus": "USB",
+              "flow": "BOTH",
+              "side": "WEST",
+              "u": 4,
+              "v": 0,
+              "grade": 0
             }
           ]
         },
@@ -16713,6 +17986,15 @@
               "flow": "BOTH",
               "side": "NORTH",
               "u": 6,
+              "v": 0,
+              "grade": 0
+            },
+            {
+              "name": "usb",
+              "bus": "USB",
+              "flow": "BOTH",
+              "side": "NORTH",
+              "u": 3,
               "v": 0,
               "grade": 0
             }
@@ -16753,6 +18035,15 @@
               "u": 6,
               "v": 0,
               "grade": 0
+            },
+            {
+              "name": "usb",
+              "bus": "USB",
+              "flow": "BOTH",
+              "side": "NORTH",
+              "u": 3,
+              "v": 0,
+              "grade": 0
             }
           ]
         },
@@ -16789,6 +18080,15 @@
               "flow": "BOTH",
               "side": "NORTH",
               "u": 6,
+              "v": 0,
+              "grade": 0
+            },
+            {
+              "name": "usb",
+              "bus": "USB",
+              "flow": "BOTH",
+              "side": "NORTH",
+              "u": 3,
               "v": 0,
               "grade": 0
             }
@@ -16829,6 +18129,15 @@
               "u": 1,
               "v": 0,
               "grade": 0
+            },
+            {
+              "name": "usb",
+              "bus": "USB",
+              "flow": "BOTH",
+              "side": "SOUTH",
+              "u": 4,
+              "v": 0,
+              "grade": 0
             }
           ]
         },
@@ -16867,6 +18176,15 @@
               "u": 1,
               "v": 0,
               "grade": 0
+            },
+            {
+              "name": "usb",
+              "bus": "USB",
+              "flow": "BOTH",
+              "side": "SOUTH",
+              "u": 4,
+              "v": 0,
+              "grade": 0
             }
           ]
         },
@@ -16903,6 +18221,15 @@
               "flow": "BOTH",
               "side": "SOUTH",
               "u": 1,
+              "v": 0,
+              "grade": 0
+            },
+            {
+              "name": "usb",
+              "bus": "USB",
+              "flow": "BOTH",
+              "side": "SOUTH",
+              "u": 4,
               "v": 0,
               "grade": 0
             }
@@ -16944,6 +18271,15 @@
               "u": 6,
               "v": 0,
               "grade": 0
+            },
+            {
+              "name": "usb",
+              "bus": "USB",
+              "flow": "BOTH",
+              "side": "EAST",
+              "u": 3,
+              "v": 0,
+              "grade": 0
             }
           ]
         },
@@ -16982,6 +18318,15 @@
               "u": 6,
               "v": 0,
               "grade": 0
+            },
+            {
+              "name": "usb",
+              "bus": "USB",
+              "flow": "BOTH",
+              "side": "EAST",
+              "u": 3,
+              "v": 0,
+              "grade": 0
             }
           ]
         },
@@ -17020,6 +18365,15 @@
               "u": 6,
               "v": 0,
               "grade": 0
+            },
+            {
+              "name": "usb",
+              "bus": "USB",
+              "flow": "BOTH",
+              "side": "EAST",
+              "u": 3,
+              "v": 0,
+              "grade": 0
             }
           ]
         },
@@ -17056,6 +18410,15 @@
               "flow": "BOTH",
               "side": "WEST",
               "u": 1,
+              "v": 0,
+              "grade": 0
+            },
+            {
+              "name": "usb",
+              "bus": "USB",
+              "flow": "BOTH",
+              "side": "WEST",
+              "u": 4,
               "v": 0,
               "grade": 0
             }
@@ -17096,6 +18459,15 @@
               "u": 1,
               "v": 0,
               "grade": 0
+            },
+            {
+              "name": "usb",
+              "bus": "USB",
+              "flow": "BOTH",
+              "side": "WEST",
+              "u": 4,
+              "v": 0,
+              "grade": 0
             }
           ]
         },
@@ -17134,6 +18506,15 @@
               "u": 1,
               "v": 0,
               "grade": 0
+            },
+            {
+              "name": "usb",
+              "bus": "USB",
+              "flow": "BOTH",
+              "side": "WEST",
+              "u": 4,
+              "v": 0,
+              "grade": 0
             }
           ]
         },
@@ -17170,6 +18551,15 @@
               "flow": "BOTH",
               "side": "NORTH",
               "u": 6,
+              "v": 0,
+              "grade": 0
+            },
+            {
+              "name": "usb",
+              "bus": "USB",
+              "flow": "BOTH",
+              "side": "NORTH",
+              "u": 3,
               "v": 0,
               "grade": 0
             }
@@ -17210,6 +18600,15 @@
               "u": 6,
               "v": 0,
               "grade": 0
+            },
+            {
+              "name": "usb",
+              "bus": "USB",
+              "flow": "BOTH",
+              "side": "NORTH",
+              "u": 3,
+              "v": 0,
+              "grade": 0
             }
           ]
         },
@@ -17246,6 +18645,15 @@
               "flow": "BOTH",
               "side": "NORTH",
               "u": 6,
+              "v": 0,
+              "grade": 0
+            },
+            {
+              "name": "usb",
+              "bus": "USB",
+              "flow": "BOTH",
+              "side": "NORTH",
+              "u": 3,
               "v": 0,
               "grade": 0
             }
@@ -17286,6 +18694,15 @@
               "u": 1,
               "v": 0,
               "grade": 0
+            },
+            {
+              "name": "usb",
+              "bus": "USB",
+              "flow": "BOTH",
+              "side": "SOUTH",
+              "u": 4,
+              "v": 0,
+              "grade": 0
             }
           ]
         },
@@ -17324,6 +18741,15 @@
               "u": 1,
               "v": 0,
               "grade": 0
+            },
+            {
+              "name": "usb",
+              "bus": "USB",
+              "flow": "BOTH",
+              "side": "SOUTH",
+              "u": 4,
+              "v": 0,
+              "grade": 0
             }
           ]
         },
@@ -17360,6 +18786,15 @@
               "flow": "BOTH",
               "side": "SOUTH",
               "u": 1,
+              "v": 0,
+              "grade": 0
+            },
+            {
+              "name": "usb",
+              "bus": "USB",
+              "flow": "BOTH",
+              "side": "SOUTH",
+              "u": 4,
               "v": 0,
               "grade": 0
             }
