@@ -15,6 +15,24 @@ sourceSets {
 
 configurations.devImplementation.extendsFrom configurations.implementation
 
+// The in-game tests build sites from sites/, exported by the block editor itself.
+evaluationDependsOn(':editor')
+def exportedSites = layout.buildDirectory.dir('sites')
+def exportSites = tasks.register('exportSites', JavaExec) {
+    def sites = rootProject.fileTree('sites') { include '*.site.json' }
+    def folder = exportedSites.get().asFile
+    inputs.files sites, rootProject.file('catalog/blocks.json')
+    outputs.dir folder
+    classpath = project(':editor').sourceSets.main.runtimeClasspath
+    mainClass = 'subvoid.editor.Main'
+    workingDir = rootProject.projectDir
+    // One site for now. A second one needs its own run.
+    def site = sites.singleFile
+    args site.path, '-c', "export ${new File(folder, "subvoid_sites/${site.name.replace('.site.json', '.nbt')}")}"
+    doLast { copy { from sites; into new File(folder, 'subvoid_sites') } }
+}
+sourceSets.dev.resources.srcDir exportSites
+
 neoForge {
     version = neoforge_version
     addModdingDependenciesTo(sourceSets.dev)

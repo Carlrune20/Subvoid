@@ -2,6 +2,7 @@ package subvoid.dev;
 
 import com.mojang.logging.LogUtils;
 import java.io.File;
+import java.io.IOException;
 import java.util.List;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.Screenshot;
@@ -21,6 +22,7 @@ import net.minecraft.world.level.LevelSettings;
 import net.minecraft.world.level.WorldDataConfiguration;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.Rotation;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.levelgen.WorldOptions;
 import net.minecraft.world.level.levelgen.presets.WorldPresets;
@@ -35,6 +37,7 @@ import subvoid.mod.Subvoid;
 import subvoid.mod.content.Content;
 import subvoid.mod.content.MachineBlock;
 import subvoid.mod.content.MachineBlockEntity;
+import subvoid.mod.wiring.SitePlacer;
 import subvoid.mod.wiring.WireStorage;
 import subvoid.mod.wiring.Wiring;
 
@@ -45,13 +48,17 @@ public final class Showcase {
     private static final String SHOTS = System.getProperty("subvoid.shots"), WORLD = "showcase";
     /** Minimum corner of the air inside the room, which spans two chunks. */
     private static final BlockPos ROOM = new BlockPos(8, 100, 2);
+    /** The editor's test room, relative to the showcase room. */
+    private static final BlockPos SITE = new BlockPos(2, 20, 0);
     private static final int LENGTH = 15, HEIGHT = 5, WIDTH = 9;
 
     /** A camera position relative to the room, at eye height. */
     private record View(String name, double x, double y, double z, float yaw, float pitch) {}
 
     private static final List<View> VIEWS = List.of(
-            new View("room", 13.6, 2.6, 8, 122, 4), new View("lamps", 8.5, 2.4, 7, 158, -4), new View("motor", 7.6, 2.4, 4.6, 58, 22));
+            new View("room", 13.6, 2.6, 8, 122, 4), new View("lamps", 8.5, 2.4, 7, 158, -4), new View("motor", 7.6, 2.4, 4.6, 58, 22),
+            // The same view of the editor's test room as this preview: picture x.png from 9.3 2.7 7.3 to 2.5 2 1.5
+            new View("site", SITE.getX() + 9.3, SITE.getY() + 2.7, SITE.getZ() + 7.3, 130.46f, 4.48f));
     private static int ticks, view;
 
     private Showcase() {}
@@ -104,7 +111,14 @@ public final class Showcase {
         level.setDayTime(18000);
         level.getGameRules().getRule(GameRules.RULE_DAYLIGHT).set(false, level.getServer());
         if (level.getBlockState(ROOM.below()).is(Content.CONCRETE.get())) LOG.info("SHOWCASE loaded from disk");
-        else build(level);
+        else {
+            build(level);
+            try {
+                SitePlacer.place(level, SiteTests.room(), ROOM.offset(SITE), Rotation.NONE);
+            } catch (IOException e) {
+                LOG.error("The site did not load", e);
+            }
+        }
         level.getServer().tell(new TickTask(level.getServer().getTickCount() + 60, () -> report(level)));
     }
 

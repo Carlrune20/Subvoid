@@ -15,5 +15,18 @@ public enum Side {
 
     public Side opposite() { return ALL[ordinal() ^ 1]; }
 
+    /** This side after a turn about the vertical axis, in quarters clockwise seen from above. */
+    public Side turned(int quarters) {
+        Side side = this;
+        for (int i = Math.floorMod(quarters, 4); i > 0; i--) side = switch (side) {
+            case NORTH -> EAST;
+            case EAST -> SOUTH;
+            case SOUTH -> WEST;
+            case WEST -> NORTH;
+            default -> side;
+        };
+        return side;
+    }
+
     public static Side of(int ordinal) { return ALL[ordinal]; }
 }

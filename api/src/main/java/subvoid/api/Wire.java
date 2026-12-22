@@ -22,7 +22,9 @@ public record Wire(UUID id, Bus bus, PortKey a, PortKey b, long capacity, List<C
     }
 
     /** One box per straight run. Runs share no cells, apart from where a wire crosses itself. */
-    public List<CellBox> boxes() {
+    public List<CellBox> boxes() { return boxes(corners); }
+
+    public static List<CellBox> boxes(List<Cell> corners) {
         List<CellBox> boxes = new ArrayList<>();
         Cell from = corners.getFirst();
         if (corners.size() == 1) boxes.add(CellBox.between(from, from));
@@ -35,7 +37,9 @@ public record Wire(UUID id, Bus bus, PortKey a, PortKey b, long capacity, List<C
     }
 
     /** Every cell from one end to the other. */
-    public List<Cell> cells() {
+    public List<Cell> cells() { return cells(corners); }
+
+    public static List<Cell> cells(List<Cell> corners) {
         List<Cell> cells = new ArrayList<>();
         cells.add(corners.getFirst());
         for (int i = 1; i < corners.size(); i++)

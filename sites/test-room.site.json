@@ -1,0 +1,95 @@
+{
+  "format": 1,
+  "size": [11,6,9],
+  "palette": {
+    "c": "subvoid:concrete",
+    "s": "subvoid:steel_plate",
+    "g": "subvoid:generator[active=true,facing=south]",
+    "m": "subvoid:motor[active=false,facing=south]",
+    "h": "subvoid:shaft[axis=z]",
+    "e": "subvoid:gearbox[active=false,facing=south]",
+    "f": "subvoid:fan[active=false,facing=south]",
+    "w": "subvoid:switch[active=true,facing=south]",
+    "j": "subvoid:junction[active=false,facing=south]",
+    "l": "subvoid:lamp[active=false,facing=south]"
+  },
+  "layers": [
+    [
+      "ccccccccccc",
+      "csssssssssc",
+      "csssssssssc",
+      "csssssssssc",
+      "csssssssssc",
+      "csssssssssc",
+      "csssssssssc",
+      "csssssssssc",
+      "ccccccccccc"
+    ],
+    [
+      "ccccccccccc",
+      "cg        c",
+      "c         c",
+      "cm        c",
+      "ch        c",
+      "ce        c",
+      "cf         ",
+      "c         c",
+      "ccccccccccc"
+    ],
+    [
+      "ccccccccccc",
+      "c      w  c",
+      "c         c",
+      "c         c",
+      "c         c",
+      "c         c",
+      "c          ",
+      "c         c",
+      "ccccccccccc"
+    ],
+    [
+      "ccccccccccc",
+      "c  j l  l c",
+      "c         c",
+      "c         c",
+      "c         c",
+      "c         c",
+      "c         c",
+      "c         c",
+      "ccccccccccc"
+    ],
+    [
+      "ccccccccccc",
+      "c         c",
+      "c         c",
+      "c         c",
+      "c         c",
+      "c         c",
+      "c         c",
+      "c         c",
+      "ccccccccccc"
+    ],
+    [
+      "ccccccccccc",
+      "ccccccccccc",
+      "ccccccccccc",
+      "ccccccccccc",
+      "ccccccccccc",
+      "ccccccccccc",
+      "ccccccccccc",
+      "ccccccccccc",
+      "ccccccccccc"
+    ]
+  ],
+  "wires": [
+    {"type":"subvoid:power_wire","from":"1 1 1 power","to":"3 3 1 right","stops":[],"path":[[12,16,12],[12,16,8],[23,16,8],[23,27,8],[23,27,12]]},
+    {"type":"subvoid:power_wire","from":"3 3 1 left","to":"5 3 1 power","stops":[],"path":[[32,27,12],[32,27,8],[32,23,8],[46,23,8],[46,23,9]]},
+    {"type":"subvoid:power_wire","from":"3 3 1 down","to":"8 3 1 power","stops":[],"path":[[28,23,12],[28,23,8],[28,15,8],[64,15,8],[64,23,8],[70,23,8],[70,23,9]]},
+    {"type":"subvoid:data_wire","from":"7 2 1 data","to":"8 3 1 data","stops":[],"path":[[60,15,9],[64,15,9],[64,23,9],[65,23,9]]},
+    {"type":"subvoid:power_wire","from":"1 1 1 power","to":"1 1 3 power","stops":[],"path":[[12,16,12],[8,16,12],[8,16,28],[12,16,28]]}
+  ],
+  "markers": {
+    "crate": {"kind":"loot","at":[9,1,2]},
+    "guard": {"kind":"spawn","at":[5,1,5]}
+  }
+}

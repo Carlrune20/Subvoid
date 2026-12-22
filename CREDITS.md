@@ -21,4 +21,8 @@ This mod is GPL-3.0. It adapts open source code from the projects below.
 | Project | Authors | Licence | Used for |
 | --- | --- | --- | --- |
 | [Veil](https://github.com/FoundryMC/Veil) | FoundryMC | LGPL-3.0 | Planned: lighting, shaders, post-processing |
-| [LWJGL](https://www.lwjgl.org) | LWJGL contributors | BSD-3-Clause | Block editor rendering |
+| [LWJGL](https://www.lwjgl.org) | LWJGL contributors | BSD-3-Clause | Block editor window and rendering |
+| [Dear ImGui](https://github.com/ocornut/imgui) | Omar Cornut | MIT | Block editor panels |
+| [imgui-java](https://github.com/SpaiR/imgui-java) | Ilya "SpaiR" Prymshyts | MIT | Dear ImGui from Java |
+| [JOML](https://github.com/JOML-CI/JOML) | JOML contributors | MIT | Block editor geometry |
+| [Gson](https://github.com/google/gson) | Google | Apache-2.0 | Reading and writing site files |

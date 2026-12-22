@@ -1,0 +1,63 @@
+package subvoid.blueprint;
+
+import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.LinkedHashMap;
+import java.util.List;
+import java.util.Map;
+import java.util.TreeMap;
+import subvoid.api.BlockKey;
+
+/** One building or place, as edited. Change it through {@link SiteEditor}, which can undo. */
+public final class Site {
+    public static final int MAX_EDGE = 256, MAX_VOLUME = 4_000_000;
+
+    BlockKey size;
+    /** One number per position, which points into {@link #states}. Zero leaves the position alone. */
+    short[] cells;
+    private final List<BlockRef> states = new ArrayList<>();
+    private final Map<BlockRef, Short> numbers = new HashMap<>();
+    List<SiteWire> wires = List.of();
+    Map<String, Marker> markers = Map.of();
+    /** Letters that stand for blocks in the saved file. Kept so that saving again changes as little as possible. */
+    final Map<BlockRef, String> letters = new LinkedHashMap<>();
+
+    public Site(BlockKey size) {
+        states.add(null);
+        checkSize(size);
+        this.size = size;
+        cells = new short[size.x() * size.y() * size.z()];
+    }
+
+    static void checkSize(BlockKey size) {
+        if (Math.min(size.x(), Math.min(size.y(), size.z())) < 1 || Math.max(size.x(), Math.max(size.y(), size.z())) > MAX_EDGE
+                || (long) size.x() * size.y() * size.z() > MAX_VOLUME)
+            throw new IllegalArgumentException("A site can be 1 to " + MAX_EDGE + " blocks along each edge and " + MAX_VOLUME + " blocks in all");
+    }
+
+    public BlockKey size() { return size; }
+
+    public boolean contains(BlockKey at) { return at.x() >= 0 && at.y() >= 0 && at.z() >= 0 && at.x() < size.x() && at.y() < size.y() && at.z() < size.z(); }
+
+    /** The block here, or null if the site leaves this position alone or does not reach it. */
+    public BlockRef get(BlockKey at) { return contains(at) ? states.get(cells[index(at)]) : null; }
+
+    public List<SiteWire> wires() { return wires; }
+
+    public Map<String, Marker> markers() { return markers; }
+
+    void put(BlockKey at, BlockRef block) { cells[index(at)] = number(block); }
+
+    void putMarkers(Map<String, Marker> changed) { markers = java.util.Collections.unmodifiableMap(new TreeMap<>(changed)); }
+
+    private int index(BlockKey at) { return (at.y() * size.z() + at.z()) * size.x() + at.x(); }
+
+    private short number(BlockRef block) {
+        if (block == null) return 0;
+        return numbers.computeIfAbsent(block, b -> {
+            if (states.size() > Short.MAX_VALUE) throw new IllegalStateException("Too many different block states");
+            states.add(b);
+            return (short) (states.size() - 1);
+        });
+    }
+}

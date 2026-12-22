@@ -26,8 +26,6 @@ import subvoid.mod.content.MachineBlockEntity;
 
 /** Adds and removes wires in a world. */
 public final class Wiring {
-    /** Longest wire, in cells. */
-    public static final int MAX_LENGTH = 32 * Cell.PER_BLOCK;
     private static final int CHUNK = 16 * Cell.PER_BLOCK;
 
     public enum Outcome {
@@ -47,7 +45,7 @@ public final class Wiring {
         Port from = port(level, a), to = port(level, b);
         if (from == null || to == null || !from.fits(to)) return Outcome.MISMATCH;
         Cell start = from.cell(a.block()), end = to.cell(b.block());
-        if (start.distance(end) > MAX_LENGTH) return Outcome.NO_ROUTE;
+        if (start.distance(end) > WireRouter.MAX_LENGTH) return Outcome.NO_ROUTE;
         List<Wire> near = wiresNear(level, CellBox.between(start, end).grow(CHUNK));
         Set<PortKey> ends = Set.of(a, b);
         if (near.stream().anyMatch(w -> ends.equals(new HashSet<>(List.of(w.a(), w.b()))))) return Outcome.DUPLICATE;
@@ -55,7 +53,7 @@ public final class Wiring {
         List<Cell> path = new ArrayList<>(List.of(start));
         path.addAll(stops);
         path.add(end);
-        Optional<List<Cell>> route = WireRouter.route(new WorldSpace(level, near), path, MAX_LENGTH);
+        Optional<List<Cell>> route = WireRouter.route(new WorldSpace(level, near), path, WireRouter.MAX_LENGTH);
         if (route.isEmpty()) return Outcome.NO_ROUTE;
         add(level, new Wire(UUID.randomUUID(), from.bus(), a, b, capacity, route.get()));
         return Outcome.CONNECTED;
@@ -90,7 +88,8 @@ public final class Wiring {
         return machine.ports().stream().filter(p -> p.name().equals(key.port())).findFirst().orElse(null);
     }
 
-    private static void add(ServerLevel level, Wire wire) {
+    /** Adds a wire that already has its route. */
+    static void add(ServerLevel level, Wire wire) {
         for (ChunkPos at : chunks(wire)) {
             LevelChunk chunk = level.getChunk(at.x, at.z);
             List<Wire> wires = new ArrayList<>(chunk.getData(WireStorage.WIRES));

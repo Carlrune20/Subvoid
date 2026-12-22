@@ -8,6 +8,7 @@ import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.List;
+import net.minecraft.SharedConstants;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.world.level.EmptyBlockGetter;
@@ -18,11 +19,15 @@ import net.minecraft.world.phys.AABB;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.event.server.ServerStartedEvent;
+import subvoid.api.Join;
 import subvoid.api.MaterialProfile;
 import subvoid.api.Port;
+import subvoid.blueprint.Catalog;
 import subvoid.mod.Subvoid;
 import subvoid.mod.content.MachineBlock;
+import subvoid.mod.content.MachineBlockEntity;
 import subvoid.mod.content.Materials;
+import subvoid.mod.content.WireSpoolItem;
 
 /**
  * Writes every block, state, port, shape and material to one file for the block editor. Models and textures are not copied.
@@ -42,11 +47,21 @@ public final class CatalogExporter {
         BuiltInRegistries.BLOCK.entrySet().stream().filter(e -> e.getKey().location().getNamespace().equals(Subvoid.ID))
                 .sorted((a, b) -> a.getKey().location().compareTo(b.getKey().location())).forEach(e -> blocks.add(block(e.getValue())));
         JsonObject catalog = new JsonObject();
-        catalog.addProperty("format", 1);
+        catalog.addProperty("format", Catalog.FORMAT);
+        catalog.addProperty("dataVersion", SharedConstants.getCurrentVersion().getDataVersion().getVersion());
+        catalog.add("wires", wires());
         catalog.add("blocks", blocks);
         Path file = Path.of(target);
         Files.createDirectories(file.getParent());
         Files.writeString(file, GSON.toJson(catalog) + "\n");
+    }
+
+    private static JsonArray wires() {
+        JsonArray wires = new JsonArray();
+        BuiltInRegistries.ITEM.entrySet().stream().sorted((a, b) -> a.getKey().location().compareTo(b.getKey().location())).forEach(e -> {
+            if (e.getValue() instanceof WireSpoolItem spool) wires.add(GSON.toJsonTree(new Catalog.WireType(e.getKey().location().toString(), spool.bus, spool.capacity)));
+        });
+        return wires;
     }
 
     private static JsonObject block(Block block) {
@@ -77,6 +92,9 @@ public final class CatalogExporter {
             JsonArray ports = new JsonArray();
             for (Port port : machine.ports(state)) ports.add(GSON.toJsonTree(port));
             out.add("ports", ports);
+            JsonArray joins = new JsonArray();
+            for (Join join : ((MachineBlockEntity) machine.newBlockEntity(BlockPos.ZERO, state)).joins()) joins.add(GSON.toJsonTree(join));
+            if (!joins.isEmpty()) out.add("joins", joins);
         }
         return out;
     }

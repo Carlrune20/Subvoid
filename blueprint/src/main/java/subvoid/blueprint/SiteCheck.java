@@ -1,0 +1,136 @@
+package subvoid.blueprint;
+
+import java.util.ArrayDeque;
+import java.util.ArrayList;
+import java.util.Deque;
+import java.util.HashMap;
+import java.util.HashSet;
+import java.util.LinkedHashSet;
+import java.util.List;
+import java.util.Map;
+import java.util.Set;
+import subvoid.api.BlockKey;
+import subvoid.api.Bus;
+import subvoid.api.Cell;
+import subvoid.api.Flow;
+import subvoid.api.Port;
+import subvoid.api.PortKey;
+import subvoid.api.Side;
+import subvoid.api.Wire;
+
+/** Looks for mistakes in a site. Errors stop an export. Warnings may be intended. */
+public final class SiteCheck {
+    /** How far a person can climb up and drop down in one step. */
+    private static final int CLIMB = 1, DROP = 3;
+
+    public record Issue(boolean error, String message, BlockKey at) {}
+
+    private SiteCheck() {}
+
+    public static List<Issue> check(Site site, Catalog catalog) {
+        List<Issue> issues = new ArrayList<>();
+        Set<BlockRef> unknown = new HashSet<>();
+        Area.of(site.size()).each(at -> {
+            BlockRef ref = site.get(at);
+            if (ref != null && catalog.state(ref) == null && unknown.add(ref)) issues.add(new Issue(true, "The mod has no block " + ref, at));
+        });
+        checkWires(site, catalog, issues);
+        checkMachines(site, catalog, issues);
+        checkMarkers(site, catalog, issues);
+        checkRooms(site, catalog, issues);
+        return issues;
+    }
+
+    private static void checkWires(Site site, Catalog catalog, List<Issue> issues) {
+        SiteSpace space = new SiteSpace(site, catalog, List.of());
+        Map<Cell, SiteWire> used = new HashMap<>();
+        Set<Set<SiteWire>> crossed = new HashSet<>();
+        for (SiteWire wire : site.wires()) {
+            String fault = space.fault(wire);
+            if (fault != null) issues.add(new Issue(true, "The wire from " + SiteEditor.text(wire.a()) + " to " + SiteEditor.text(wire.b()) + " " + fault, wire.a().block()));
+            for (Cell cell : Wire.cells(wire.path())) {
+                SiteWire other = used.putIfAbsent(cell, wire);
+                // Wires on the same port always meet there.
+                if (other == null || other == wire || cell.equals(wire.path().getFirst()) || cell.equals(wire.path().getLast())) continue;
+                if (cell.equals(other.path().getFirst()) || cell.equals(other.path().getLast())) continue;
+                if (crossed.add(Set.of(other, wire))) issues.add(new Issue(false, "Two wires pass through each other at " + SiteEditor.text(cell.block()), cell.block()));
+            }
+        }
+    }
+
+    private static void checkMachines(Site site, Catalog catalog, List<Issue> issues) {
+        Circuit circuit = new Circuit(site, catalog);
+        Area.of(site.size()).each(at -> {
+            BlockRef ref = site.get(at);
+            Catalog.State state = ref == null ? null : catalog.state(ref);
+            if (state == null || circuit.running(at)) return;
+            String name = SiteEditor.name(ref) + " at " + SiteEditor.text(at);
+            for (Port port : state.ports()) {
+                if (port.bus() == Bus.DATA || port.flow() != Flow.IN || circuit.fed(new PortKey(at, port.name()))) continue;
+                issues.add(new Issue(false, "Nothing " + (port.bus() == Bus.POWER ? "powers" : "turns") + " the " + name, at));
+                return;
+            }
+            boolean source = state.ports().stream().anyMatch(p -> p.bus() == Bus.POWER && p.flow() == Flow.OUT);
+            if (circuit.switchedOff(at)) issues.add(new Issue(false, "The " + name + " starts switched off", at));
+            else if (source) issues.add(new Issue(false, "The " + name + " starts off, so what it feeds does too", at));
+        });
+    }
+
+    private static void checkMarkers(Site site, Catalog catalog, List<Issue> issues) {
+        for (Marker marker : site.markers().values()) {
+            BlockRef ref = site.get(marker.at());
+            Catalog.State state = ref == null ? null : catalog.state(ref);
+            // A network node may sit in its terminal, and loot in its container.
+            if (marker.kind() == Marker.Kind.SPAWN && state != null && state.solid(0.5, 0.5, 0.5))
+                issues.add(new Issue(true, "Spawn marker " + marker.name() + " is inside a block", marker.at()));
+        }
+    }
+
+    /** Finds places to stand that nobody can walk to from the edge of the site. */
+    private static void checkRooms(Site site, Catalog catalog, List<Issue> issues) {
+        Map<BlockRef, Boolean> passable = new HashMap<>();
+        java.util.function.Predicate<BlockKey> open = at -> {
+            BlockRef ref = site.get(at);
+            if (ref == null || ref.air()) return true;
+            return passable.computeIfAbsent(ref, r -> catalog.type(r.id()) != null && catalog.type(r.id()).passable());
+        };
+        Set<BlockKey> spots = new LinkedHashSet<>();
+        Area.of(site.size()).each(at -> { if (open.test(at) && open.test(at.next(Side.UP)) && at.y() > 0 && !open.test(at.next(Side.DOWN))) spots.add(at); });
+
+        Map<BlockKey, List<BlockKey>> steps = new HashMap<>();
+        for (BlockKey at : spots)
+            for (Side side : Side.values()) {
+                if (side.dy != 0) continue;
+                BlockKey next = at.next(side);
+                for (int dy = CLIMB; dy >= -DROP; dy--) {
+                    BlockKey to = new BlockKey(next.x(), next.y() + dy, next.z());
+                    if (!spots.contains(to)) continue;
+                    // Both columns have to be clear up to head height at the higher of the two.
+                    if (dy > 0 && !open.test(new BlockKey(at.x(), at.y() + 2, at.z()))) continue;
+                    if (dy < 0 && !clear(open, to, -dy)) continue;
+                    steps.computeIfAbsent(at, k -> new ArrayList<>()).add(to);
+                    steps.computeIfAbsent(to, k -> new ArrayList<>()).add(at);
+                }
+            }
+
+        Set<BlockKey> seen = new HashSet<>();
+        for (BlockKey first : spots) {
+            if (!seen.add(first)) continue;
+            Deque<BlockKey> queue = new ArrayDeque<>(List.of(first));
+            int count = 0;
+            boolean reached = false;
+            while (!queue.isEmpty()) {
+                BlockKey at = queue.poll();
+                count++;
+                for (Side side : Side.values()) reached |= side.dy == 0 && site.get(at.next(side)) == null;
+                for (BlockKey to : steps.getOrDefault(at, List.of())) if (seen.add(to)) queue.add(to);
+            }
+            if (!reached) issues.add(new Issue(false, "Nobody can walk into the space around " + SiteEditor.text(first) + " (" + count + " blocks of floor)", first));
+        }
+    }
+
+    private static boolean clear(java.util.function.Predicate<BlockKey> open, BlockKey from, int blocks) {
+        for (int i = 2; i < 2 + blocks; i++) if (!open.test(new BlockKey(from.x(), from.y() + i, from.z()))) return false;
+        return true;
+    }
+}

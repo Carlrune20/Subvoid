@@ -1,5 +1,18 @@
 {
-  "format": 1,
+  "format": 2,
+  "dataVersion": 3955,
+  "wires": [
+    {
+      "id": "subvoid:data_wire",
+      "bus": "DATA",
+      "capacity": 256
+    },
+    {
+      "id": "subvoid:power_wire",
+      "bus": "POWER",
+      "capacity": 2000000
+    }
+  ],
   "blocks": [
     {
       "id": "subvoid:battery",
@@ -563,6 +576,13 @@
               "v": 3,
               "grade": 0
             }
+          ],
+          "joins": [
+            {
+              "a": "back",
+              "b": "front",
+              "ratio": 2.0
+            }
           ]
         },
         {
@@ -599,6 +619,13 @@
               "u": 4,
               "v": 3,
               "grade": 0
+            }
+          ],
+          "joins": [
+            {
+              "a": "back",
+              "b": "front",
+              "ratio": 2.0
             }
           ]
         },
@@ -637,6 +664,13 @@
               "v": 3,
               "grade": 0
             }
+          ],
+          "joins": [
+            {
+              "a": "back",
+              "b": "front",
+              "ratio": 2.0
+            }
           ]
         },
         {
@@ -673,6 +707,13 @@
               "u": 3,
               "v": 3,
               "grade": 0
+            }
+          ],
+          "joins": [
+            {
+              "a": "back",
+              "b": "front",
+              "ratio": 2.0
             }
           ]
         },
@@ -712,6 +753,13 @@
               "v": 3,
               "grade": 0
             }
+          ],
+          "joins": [
+            {
+              "a": "back",
+              "b": "front",
+              "ratio": 2.0
+            }
           ]
         },
         {
@@ -748,6 +796,13 @@
               "u": 4,
               "v": 3,
               "grade": 0
+            }
+          ],
+          "joins": [
+            {
+              "a": "back",
+              "b": "front",
+              "ratio": 2.0
             }
           ]
         },
@@ -786,6 +841,13 @@
               "v": 3,
               "grade": 0
             }
+          ],
+          "joins": [
+            {
+              "a": "back",
+              "b": "front",
+              "ratio": 2.0
+            }
           ]
         },
         {
@@ -822,6 +884,13 @@
               "u": 3,
               "v": 3,
               "grade": 0
+            }
+          ],
+          "joins": [
+            {
+              "a": "back",
+              "b": "front",
+              "ratio": 2.0
             }
           ]
         }
@@ -1153,6 +1222,33 @@
               "v": 3,
               "grade": 1
             }
+          ],
+          "joins": [
+            {
+              "a": "up",
+              "b": "down",
+              "ratio": 1.0
+            },
+            {
+              "a": "up",
+              "b": "front",
+              "ratio": 1.0
+            },
+            {
+              "a": "up",
+              "b": "back",
+              "ratio": 1.0
+            },
+            {
+              "a": "up",
+              "b": "left",
+              "ratio": 1.0
+            },
+            {
+              "a": "up",
+              "b": "right",
+              "ratio": 1.0
+            }
           ]
         },
         {
@@ -1225,6 +1321,33 @@
               "u": 4,
               "v": 3,
               "grade": 1
+            }
+          ],
+          "joins": [
+            {
+              "a": "up",
+              "b": "down",
+              "ratio": 1.0
+            },
+            {
+              "a": "up",
+              "b": "front",
+              "ratio": 1.0
+            },
+            {
+              "a": "up",
+              "b": "back",
+              "ratio": 1.0
+            },
+            {
+              "a": "up",
+              "b": "left",
+              "ratio": 1.0
+            },
+            {
+              "a": "up",
+              "b": "right",
+              "ratio": 1.0
             }
           ]
         },
@@ -1299,6 +1422,33 @@
               "v": 3,
               "grade": 1
             }
+          ],
+          "joins": [
+            {
+              "a": "up",
+              "b": "down",
+              "ratio": 1.0
+            },
+            {
+              "a": "up",
+              "b": "front",
+              "ratio": 1.0
+            },
+            {
+              "a": "up",
+              "b": "back",
+              "ratio": 1.0
+            },
+            {
+              "a": "up",
+              "b": "left",
+              "ratio": 1.0
+            },
+            {
+              "a": "up",
+              "b": "right",
+              "ratio": 1.0
+            }
           ]
         },
         {
@@ -1371,6 +1521,33 @@
               "u": 4,
               "v": 3,
               "grade": 1
+            }
+          ],
+          "joins": [
+            {
+              "a": "up",
+              "b": "down",
+              "ratio": 1.0
+            },
+            {
+              "a": "up",
+              "b": "front",
+              "ratio": 1.0
+            },
+            {
+              "a": "up",
+              "b": "back",
+              "ratio": 1.0
+            },
+            {
+              "a": "up",
+              "b": "left",
+              "ratio": 1.0
+            },
+            {
+              "a": "up",
+              "b": "right",
+              "ratio": 1.0
             }
           ]
         },
@@ -1446,6 +1623,33 @@
               "v": 3,
               "grade": 1
             }
+          ],
+          "joins": [
+            {
+              "a": "up",
+              "b": "down",
+              "ratio": 1.0
+            },
+            {
+              "a": "up",
+              "b": "front",
+              "ratio": 1.0
+            },
+            {
+              "a": "up",
+              "b": "back",
+              "ratio": 1.0
+            },
+            {
+              "a": "up",
+              "b": "left",
+              "ratio": 1.0
+            },
+            {
+              "a": "up",
+              "b": "right",
+              "ratio": 1.0
+            }
           ]
         },
         {
@@ -1518,6 +1722,33 @@
               "u": 4,
               "v": 3,
               "grade": 1
+            }
+          ],
+          "joins": [
+            {
+              "a": "up",
+              "b": "down",
+              "ratio": 1.0
+            },
+            {
+              "a": "up",
+              "b": "front",
+              "ratio": 1.0
+            },
+            {
+              "a": "up",
+              "b": "back",
+              "ratio": 1.0
+            },
+            {
+              "a": "up",
+              "b": "left",
+              "ratio": 1.0
+            },
+            {
+              "a": "up",
+              "b": "right",
+              "ratio": 1.0
             }
           ]
         },
@@ -1592,6 +1823,33 @@
               "v": 3,
               "grade": 1
             }
+          ],
+          "joins": [
+            {
+              "a": "up",
+              "b": "down",
+              "ratio": 1.0
+            },
+            {
+              "a": "up",
+              "b": "front",
+              "ratio": 1.0
+            },
+            {
+              "a": "up",
+              "b": "back",
+              "ratio": 1.0
+            },
+            {
+              "a": "up",
+              "b": "left",
+              "ratio": 1.0
+            },
+            {
+              "a": "up",
+              "b": "right",
+              "ratio": 1.0
+            }
           ]
         },
         {
@@ -1664,6 +1922,33 @@
               "u": 4,
               "v": 3,
               "grade": 1
+            }
+          ],
+          "joins": [
+            {
+              "a": "up",
+              "b": "down",
+              "ratio": 1.0
+            },
+            {
+              "a": "up",
+              "b": "front",
+              "ratio": 1.0
+            },
+            {
+              "a": "up",
+              "b": "back",
+              "ratio": 1.0
+            },
+            {
+              "a": "up",
+              "b": "left",
+              "ratio": 1.0
+            },
+            {
+              "a": "up",
+              "b": "right",
+              "ratio": 1.0
             }
           ]
         }
@@ -2415,6 +2700,13 @@
               "v": 3,
               "grade": 0
             }
+          ],
+          "joins": [
+            {
+              "a": "a",
+              "b": "b",
+              "ratio": 1.0
+            }
           ]
         },
         {
@@ -2452,6 +2744,13 @@
               "v": 3,
               "grade": 0
             }
+          ],
+          "joins": [
+            {
+              "a": "a",
+              "b": "b",
+              "ratio": 1.0
+            }
           ]
         },
         {
@@ -2487,6 +2786,13 @@
               "u": 3,
               "v": 3,
               "grade": 0
+            }
+          ],
+          "joins": [
+            {
+              "a": "a",
+              "b": "b",
+              "ratio": 1.0
             }
           ]
         }

@@ -1,0 +1,185 @@
+package subvoid.blueprint;
+
+import static org.junit.jupiter.api.Assertions.*;
+
+import java.io.ByteArrayInputStream;
+import java.io.ByteArrayOutputStream;
+import java.io.IOException;
+import java.io.Reader;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.util.List;
+import java.util.zip.GZIPInputStream;
+import org.junit.jupiter.api.BeforeAll;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
+import subvoid.api.BlockKey;
+import subvoid.api.Cell;
+import subvoid.api.PortKey;
+
+class SiteTest {
+    private static Catalog catalog;
+    private static final BlockKey GENERATOR = new BlockKey(1, 1, 1), LAMP = new BlockKey(6, 3, 1);
+    private Site site;
+    private SiteEditor editor;
+
+    @BeforeAll
+    static void load() throws IOException {
+        try (Reader reader = Files.newBufferedReader(Path.of("../catalog/blocks.json"))) {
+            catalog = new Catalog(reader);
+        }
+    }
+
+    /** A closed room with a running generator wired to a lamp. */
+    @BeforeEach
+    void room() {
+        site = new Site(new BlockKey(20, 6, 20));
+        editor = new SiteEditor(site, catalog);
+        editor.room(Area.between(new BlockKey(0, 0, 0), new BlockKey(8, 5, 8)), BlockRef.parse("concrete"));
+        editor.set(GENERATOR, BlockRef.parse("generator[facing=south,active=true]"));
+        editor.set(LAMP, BlockRef.parse("lamp[facing=south]"));
+        editor.connect(new PortKey(GENERATOR, "power"), new PortKey(LAMP, "power"), null, List.of());
+    }
+
+    private List<String> problems() { return SiteCheck.check(site, catalog).stream().map(SiteCheck.Issue::message).toList(); }
+
+    private List<Object> contents() {
+        List<Object> all = new java.util.ArrayList<>(List.of(site.size(), site.wires(), site.markers()));
+        Area.of(site.size()).each(at -> all.add(String.valueOf(site.get(at))));
+        return all;
+    }
+
+    private void reachable() { editor.fill(Area.between(new BlockKey(8, 1, 4), new BlockKey(8, 2, 4)), BlockRef.AIR); }
+
+    @Test
+    void savesAndLoadsWithoutLoss() throws IOException {
+        editor.mark(new Marker(Marker.Kind.LOOT, "crate", new BlockKey(3, 1, 3)));
+        String text = SiteFile.print(site);
+        Site loaded = SiteFile.parse(text);
+        assertEquals(text, SiteFile.print(loaded));
+        assertEquals(site.wires(), loaded.wires());
+        assertEquals(site.markers(), loaded.markers());
+        Area.of(site.size()).each(at -> assertEquals(site.get(at), loaded.get(at)));
+    }
+
+    @Test
+    void smallEditsChangeFewLinesOfTheFile() throws IOException {
+        Site loaded = SiteFile.parse(SiteFile.print(site));
+        List<String> before = SiteFile.print(loaded).lines().toList();
+        new SiteEditor(loaded, catalog).set(new BlockKey(3, 1, 5), BlockRef.parse("steel_plate"));
+        List<String> after = SiteFile.print(loaded).lines().toList();
+        // One row, one new palette line, and the comma on the line before it.
+        assertEquals(before.size() + 1, after.size());
+        assertEquals(3, after.stream().filter(line -> !before.contains(line)).count());
+    }
+
+    @Test
+    void damagedFilesAreRefused() {
+        assertThrows(IOException.class, () -> SiteFile.parse("{}"));
+        assertThrows(IOException.class, () -> SiteFile.parse("not json"));
+        assertThrows(IOException.class, () -> SiteFile.parse(SiteFile.print(site).replaceFirst("ccccccccc", "cccccccc")));
+    }
+
+    @Test
+    void manyBlockStatesStillFitTheFile() throws IOException {
+        List<BlockRef> all = catalog.blocks().stream().flatMap(b -> b.states().keySet().stream()).toList();
+        Site wide = new Site(new BlockKey(all.size() + 40, 1, 1));
+        for (int i = 0; i < all.size(); i++) wide.put(new BlockKey(i, 0, 0), all.get(i));
+        // Blocks the mod no longer has are kept too.
+        for (int i = 0; i < 40; i++) wide.put(new BlockKey(all.size() + i, 0, 0), BlockRef.parse("gone_" + i));
+        Site loaded = SiteFile.parse(SiteFile.print(wide));
+        Area.of(wide.size()).each(at -> assertEquals(wide.get(at), loaded.get(at)));
+    }
+
+    @Test
+    void undoAndRedoRestoreEverything() {
+        List<Object> before = contents();
+        editor.set(GENERATOR, BlockRef.AIR);
+        assertTrue(site.wires().isEmpty(), "Removing a block removes its wires");
+        editor.resize(new BlockKey(12, 6, 12));
+        List<Object> after = contents();
+        assertNotNull(editor.undo());
+        assertNotNull(editor.undo());
+        assertEquals(before, contents());
+        editor.redo();
+        editor.redo();
+        assertEquals(after, contents());
+        assertNull(editor.redo());
+    }
+
+    @Test
+    void failedEditsChangeNothing() {
+        int revision = editor.revision();
+        String before = SiteFile.print(site);
+        assertThrows(IllegalArgumentException.class, () -> editor.set(new BlockKey(20, 0, 0), BlockRef.AIR));
+        assertThrows(IllegalArgumentException.class, () -> editor.set(GENERATOR, BlockRef.parse("lamp[facing=up]")));
+        assertThrows(IllegalArgumentException.class, () -> editor.copy(Area.between(new BlockKey(0, 0, 0), new BlockKey(8, 5, 8)), new BlockKey(15, 0, 0), 0, false));
+        assertThrows(IllegalArgumentException.class, () -> editor.connect(new PortKey(GENERATOR, "power"), new PortKey(LAMP, "data"), null, List.of()));
+        assertEquals(before, SiteFile.print(site));
+        assertEquals(revision, editor.revision());
+    }
+
+    @Test
+    void wiresMoveOutOfTheWay() {
+        List<Cell> before = site.wires().getFirst().path();
+        BlockKey middle = subvoid.api.Wire.cells(before).get(subvoid.api.Wire.cells(before).size() / 2).block();
+        editor.set(middle, BlockRef.parse("steel_plate"));
+        assertNotEquals(before, site.wires().getFirst().path());
+        assertNull(new SiteSpace(site, catalog, List.of()).fault(site.wires().getFirst()));
+    }
+
+    @Test
+    void turnedAndMirroredCopiesStillWork() {
+        reachable();
+        for (int turn = 0; turn < 4; turn++) for (boolean mirror : new boolean[] {false, true}) {
+            editor.copy(Area.between(new BlockKey(0, 0, 0), new BlockKey(8, 5, 8)), new BlockKey(10, 0, 10), turn, mirror);
+            assertEquals(2, site.wires().size());
+            assertEquals(List.of(), problems(), "Turned " + turn + ", mirrored " + mirror);
+            Circuit circuit = new Circuit(site, catalog);
+            long lamps = java.util.stream.IntStream.range(0, 20 * 20 * 6).mapToObj(i -> new BlockKey(i % 20, i / 400, i / 20 % 20))
+                    .filter(at -> site.get(at) != null && site.get(at).id().endsWith("lamp") && circuit.running(at)).count();
+            assertEquals(2, lamps);
+            editor.undo();
+        }
+    }
+
+    @Test
+    void checkFindsMistakes() {
+        assertEquals(1, problems().size());
+        assertTrue(problems().getFirst().startsWith("Nobody can walk into the space"));
+        reachable();
+        assertEquals(List.of(), problems());
+        editor.set(GENERATOR, BlockRef.parse("generator[facing=south]"));
+        assertEquals(List.of("The generator at 1 1 1 starts off, so what it feeds does too"), problems());
+        editor.cut(LAMP, null);
+        assertTrue(problems().contains("Nothing powers the lamp at 6 3 1"));
+        site.put(new BlockKey(4, 1, 4), BlockRef.parse("missing"));
+        assertTrue(problems().contains("The mod has no block subvoid:missing"));
+        assertThrows(IllegalArgumentException.class, () -> StructureFile.write(site, catalog, new ByteArrayOutputStream()));
+    }
+
+    @Test
+    void switchesAndShaftsDecideWhatRuns() {
+        BlockKey motor = new BlockKey(4, 1, 4), button = new BlockKey(3, 3, 1);
+        editor.set(motor, BlockRef.parse("motor[facing=south]"));
+        editor.set(new BlockKey(4, 1, 5), BlockRef.parse("shaft[axis=z]"));
+        editor.set(new BlockKey(4, 1, 6), BlockRef.parse("fan[facing=south]"));
+        assertFalse(new Circuit(site, catalog).running(new BlockKey(4, 1, 6)));
+        editor.connect(new PortKey(GENERATOR, "power"), new PortKey(motor, "power"), "power_wire", List.of());
+        assertTrue(new Circuit(site, catalog).running(new BlockKey(4, 1, 6)));
+        editor.set(button, BlockRef.parse("switch[facing=south]"));
+        editor.connect(new PortKey(button, "data"), new PortKey(LAMP, "data"), null, List.of());
+        assertFalse(new Circuit(site, catalog).running(LAMP));
+        assertTrue(new Circuit(site, catalog).running(motor));
+    }
+
+    @Test
+    void structureFileIsTheSameEveryTime() throws IOException {
+        ByteArrayOutputStream one = new ByteArrayOutputStream(), two = new ByteArrayOutputStream();
+        StructureFile.write(site, catalog, one);
+        StructureFile.write(SiteFile.parse(SiteFile.print(site)), catalog, two);
+        assertArrayEquals(one.toByteArray(), two.toByteArray());
+        byte[] tags = new GZIPInputStream(new ByteArrayInputStream(one.toByteArray())).readAllBytes();
+        assertEquals(10, tags[0]);
+    }
+}

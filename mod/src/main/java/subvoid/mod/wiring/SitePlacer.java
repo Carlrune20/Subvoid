@@ -1,0 +1,47 @@
+package subvoid.mod.wiring;
+
+import java.util.List;
+import java.util.UUID;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.HolderLookup;
+import net.minecraft.core.registries.Registries;
+import net.minecraft.nbt.CompoundTag;
+import net.minecraft.nbt.NbtOps;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.Rotation;
+import net.minecraft.world.level.levelgen.structure.templatesystem.StructurePlaceSettings;
+import net.minecraft.world.level.levelgen.structure.templatesystem.StructureTemplate;
+import subvoid.api.BlockKey;
+import subvoid.api.PortKey;
+import subvoid.api.Wire;
+import subvoid.blueprint.StructureFile;
+import subvoid.mod.Convert;
+import subvoid.mod.Subvoid;
+
+/** Builds a site from the block editor in a world, with its wires. */
+public final class SitePlacer {
+    private SitePlacer() {}
+
+    /**
+     * @param site a whole structure file from the editor
+     * @param origin where the site's lowest corner goes. The site turns about this block
+     */
+    public static void place(ServerLevel level, CompoundTag site, BlockPos origin, Rotation rotation) {
+        CompoundTag extra = site.getCompound(Subvoid.ID);
+        if (extra.getInt("format") != StructureFile.FORMAT) throw new IllegalArgumentException("This file was not made by this version of the block editor");
+        List<Wire> wires = WireStorage.CODEC.parse(NbtOps.INSTANCE, extra.get("wires")).getOrThrow(IllegalArgumentException::new);
+
+        StructureTemplate template = new StructureTemplate();
+        HolderLookup.RegistryLookup<Block> blocks = level.registryAccess().lookupOrThrow(Registries.BLOCK);
+        template.load(blocks, site);
+        template.placeInWorld(level, origin, origin, new StructurePlaceSettings().setRotation(rotation).setKnownShape(true), level.random, Block.UPDATE_CLIENTS);
+
+        int quarters = rotation.ordinal();
+        BlockKey at = Convert.key(origin);
+        for (Wire wire : wires) Wiring.add(level, new Wire(UUID.randomUUID(), wire.bus(), moved(wire.a(), quarters, at), moved(wire.b(), quarters, at),
+                wire.capacity(), wire.corners().stream().map(cell -> cell.turned(quarters).plus(at)).toList()));
+    }
+
+    private static PortKey moved(PortKey port, int quarters, BlockKey origin) { return new PortKey(port.block().turned(quarters).plus(origin), port.port()); }
+}

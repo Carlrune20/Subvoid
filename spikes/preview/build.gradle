@@ -1,9 +1,0 @@
-plugins { id 'application' }
-
-application { mainClass = 'spike.PreviewSpike' }
-
-dependencies {
-    implementation platform('org.lwjgl:lwjgl-bom:3.3.3')
-    ['lwjgl', 'lwjgl-opengl', 'lwjgl-egl'].each { implementation "org.lwjgl:$it" }
-    ['lwjgl', 'lwjgl-opengl'].each { runtimeOnly "org.lwjgl:$it::natives-linux" }
-}

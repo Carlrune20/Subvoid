@@ -23,5 +23,8 @@
   "subvoid.wire.same_port": "Pick a different port to finish",
   "subvoid.wire.mismatch": "These ports do not fit together",
   "subvoid.wire.duplicate": "These ports are already connected",
-  "subvoid.wire.no_route": "No path along surfaces within 32 blocks"
+  "subvoid.wire.no_route": "No path along surfaces within 32 blocks",
+  "subvoid.site.placed": "Placed %s at %s",
+  "subvoid.site.missing": "There is no site called %s in %s",
+  "subvoid.site.failed": "Could not place %s: %s"
 }

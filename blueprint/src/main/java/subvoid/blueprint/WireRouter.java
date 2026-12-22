@@ -19,15 +19,20 @@ public final class WireRouter {
 
         /** True if another wire already uses this cell. */
         boolean taken(Cell cell);
+
+        /** True if wires must keep out of this cell although nothing fills it. */
+        default boolean closed(Cell cell) { return false; }
     }
 
+    /** Longest wire, in cells. */
+    public static final int MAX_LENGTH = 32 * Cell.PER_BLOCK;
     private static final int CORNER = 2, SURFACE = 3, EDGE = 6, TURN = 8, CROSSING = 12;
     private static final int SEARCH_LIMIT = 120_000;
 
     private WireRouter() {}
 
     /** Whether a wire may occupy this cell: it is free, and touches a surface or the edge of one. */
-    public static boolean supported(Space space, Cell cell) { return !space.solid(cell) && cost(space, cell) > 0; }
+    public static boolean supported(Space space, Cell cell) { return !space.solid(cell) && !space.closed(cell) && cost(space, cell) > 0; }
 
     /**
      * Routes through each stop in order. The result lists the ends and the turns, ready for a wire. It is empty if there is
@@ -48,7 +53,7 @@ public final class WireRouter {
     private record Entry(Step step, int cost, int estimate) {}
 
     private static List<Cell> leg(Space space, Cell from, Cell to, int maxCells) {
-        if (space.solid(from) || space.solid(to) || from.distance(to) > maxCells) return null;
+        if (space.solid(from) || space.solid(to) || space.closed(from) || space.closed(to) || from.distance(to) > maxCells) return null;
         Map<Step, Integer> best = new HashMap<>();
         Map<Step, Step> before = new HashMap<>();
         Map<Cell, Integer> costs = new HashMap<>();
@@ -71,7 +76,7 @@ public final class WireRouter {
                 Side side = Side.of(i);
                 if (at.arrived == side.opposite()) continue;
                 Cell cell = at.cell.next(side);
-                int step = costs.computeIfAbsent(cell, c -> space.solid(c) ? 0 : cost(space, c) + (space.taken(c) ? CROSSING : 0));
+                int step = costs.computeIfAbsent(cell, c -> space.solid(c) || space.closed(c) ? 0 : cost(space, c) + (space.taken(c) ? CROSSING : 0));
                 if (cell.equals(to)) step = CORNER;
                 else if (step == 0 || step == CROSSING) continue;
                 int cost = entry.cost + step + (at.arrived == null || at.arrived == side ? 0 : TURN);

@@ -18,6 +18,7 @@ public final class Subvoid {
         WireStorage.ATTACHMENTS.register(bus);
         bus.addListener(Materials::register);
         NeoForge.EVENT_BUS.register(LevelNetwork.class);
+        NeoForge.EVENT_BUS.addListener(SiteCommand::register);
     }
 
     public static ResourceLocation id(String path) { return ResourceLocation.fromNamespaceAndPath(ID, path); }

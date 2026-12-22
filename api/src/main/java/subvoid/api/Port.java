@@ -19,8 +19,7 @@ public record Port(String name, Bus bus, Flow flow, Side side, int u, int v, int
 
     /** The cell in front of this port, where a wire ends. */
     public Cell cell(BlockKey block) {
-        Cell local = local();
-        return new Cell(block.x() * Cell.PER_BLOCK + local.x(), block.y() * Cell.PER_BLOCK + local.y(), block.z() * Cell.PER_BLOCK + local.z());
+        return local().plus(block);
     }
 
     /** This port after its block turns from facing north to facing another horizontal side. */
@@ -32,18 +31,8 @@ public record Port(String name, Bus bus, Flow flow, Side side, int u, int v, int
             case WEST -> 3;
             default -> throw new IllegalArgumentException("Blocks only turn to horizontal sides");
         };
-        Cell at = local();
-        Side to = side;
-        for (int i = 0; i < quarters; i++) {
-            at = new Cell(LAST - at.z(), at.y(), at.x());
-            to = switch (to) {
-                case NORTH -> Side.EAST;
-                case EAST -> Side.SOUTH;
-                case SOUTH -> Side.WEST;
-                case WEST -> Side.NORTH;
-                default -> to;
-            };
-        }
+        Cell at = local().turned(quarters);
+        Side to = side.turned(quarters);
         return new Port(name, bus, flow, to, to.dx == 0 ? at.x() : at.z(), to.dy == 0 ? at.y() : at.z(), grade);
     }
 
