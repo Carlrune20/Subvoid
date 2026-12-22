@@ -149,11 +149,11 @@ final class Commands {
             return "Loaded";
         });
         add("cut", "x y z [port]", "Remove the wires on a block or on one port", w -> "Wires removed: " + editor.cut(w.position(), w.more() ? w.word() : null));
-        add("glue", "x y z x y z", "Hold the blocks in a box together, so that a rope pulley moves them as one. Boxes that share a block hold on to each other", w -> {
-            editor.glue(w.area());
-            return "Glued";
+        add("weld", "x y z x y z", "Hold the blocks in a box together, so that a rope pulley moves them as one. Boxes that share a block hold on to each other", w -> {
+            editor.weld(w.area());
+            return "Welded";
         });
-        add("unglue", "x y z", "Remove the glue that covers a position", w -> "Glue removed: " + editor.unglue(w.position()));
+        add("unweld", "x y z", "Remove the welds that covers a position", w -> "Welds removed: " + editor.unweld(w.position()));
         add("mark", "loot|spawn|node name x y z", "Add or move a marker", w -> {
             Marker.Kind kind;
             try {
@@ -237,8 +237,8 @@ final class Commands {
                 if (other != null) out.append(", wired to ").append(other.port()).append(" at ").append(other.block().x()).append(' ').append(other.block().y()).append(' ').append(other.block().z());
             }
         }
-        int glued = editor.site().glued(at).blocks().size();
-        if (glued > 0) out.append("\n  glued together with ").append(glued - 1).append(" other blocks");
+        int welded = editor.site().welded(at).blocks().size();
+        if (welded > 0) out.append("\n  welded together with ").append(welded - 1).append(" other blocks");
         editor.site().settings(at).forEach((name, value) -> out.append("\n  ").append(name).append(" = ").append(value.strip().replace("\n", "\n    ")));
         return out.toString();
     }

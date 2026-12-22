@@ -78,29 +78,32 @@ set 15 2 9 fan[facing=east]
 set 14 2 10 fan[facing=south]
 wire 4 2 9 power 12 2 9 power
 
-# A door that opens for people, and one without power
-fill 22 2 4 22 4 6 door_panel[axis=z]
-set 22 5 5 door_drive[facing=west]
-setting 22 5 5 name door
-wire 15 6 5 power 22 5 5 power
+# A door of welded panels that slides aside for people, and one without power
+fill 22 2 4 22 4 6 air
+fill 23 2 4 23 4 6 door_panel[axis=z]
+weld 23 2 4 23 4 6
+set 23 5 5 door_drive[facing=east]
+setting 23 5 5 name door
+wire 15 6 5 power 23 5 5 power
 set 20 6 5 sensor[face=ceiling,facing=west]
 setting 20 6 5 name sensor_a
-set 24 6 5 sensor[face=ceiling,facing=east]
-setting 24 6 5 name sensor_b
-wire 22 5 5 power 20 6 5 power
-wire 20 6 5 power 24 6 5 power
-set 21 4 8 microcontroller[facing=west]
-setting 21 4 8 name door_control
-load 21 4 8 /boot src/test/resources/test-hall/door.sh
-wire 22 5 5 power 21 4 8 power
-wire 21 4 8 data 22 5 5 data
-wire 21 4 8 data 20 6 5 data
-wire 20 6 5 data 24 6 5 data
-fill 22 2 9 22 3 10 door_panel[axis=z]
-set 22 4 9 door_drive[facing=west]
-setting 22 4 9 name stuck_door
-wire 7 4 1 power 22 4 9 power
-wire 21 4 8 data 22 4 9 data
+set 25 6 5 sensor[face=ceiling,facing=east]
+setting 25 6 5 name sensor_b
+wire 23 5 5 power 20 6 5 power
+wire 23 5 5 power 25 6 5 power
+set 21 4 7 microcontroller[facing=west]
+setting 21 4 7 name door_control
+load 21 4 7 /boot src/test/resources/test-hall/door.sh
+wire 20 6 5 power 21 4 7 power
+wire 21 4 7 data 23 5 5 data
+wire 21 4 7 data 20 6 5 data
+wire 23 5 5 data 25 6 5 data
+fill 22 2 9 22 3 10 air
+fill 21 2 9 21 3 10 door_panel[axis=z]
+weld 21 2 9 21 3 10
+set 21 4 9 door_drive[facing=west]
+setting 21 4 9 name stuck_door
+wire 21 4 7 data 21 4 9 data
 
 # Terminals: abandoned, military, Usurpation, and one without power
 fill 24 2 1 32 2 1 steel_plate
@@ -131,7 +134,7 @@ wire 29 3 1 power 27 3 1 power
 wire 27 3 1 power 25 3 1 power
 wire 25 3 1 data 27 3 1 data
 wire 27 3 1 data 29 3 1 data
-wire 24 6 5 data 25 3 1 data
+wire 25 6 5 data 25 3 1 data
 wire 29 3 1 data 32 3 1 data
 
 # A switch that reaches its lamp by radio, and a jammer that stops it
@@ -155,7 +158,7 @@ setting 39 3 1 target jammer
 wire 33 2 1 power 38 2 1 power
 wire 39 3 1 data 38 2 1 data
 
-# The elevator: a car of ordinary blocks with a battery and a light, glued together and hung on a rope pulley. The gap in the upper floor is for the cable
+# The elevator: a car of ordinary blocks with a battery and a light, welded together and hung on a rope pulley. The gap in the upper floor is for the cable
 fill 42 8 1 46 8 10 steel_plate
 fill 43 8 4 45 8 6 air
 set 42 8 1 air
@@ -167,7 +170,7 @@ setting 44 2 4 charge 100
 set 44 3 5 ceiling_light[face=ceiling,facing=north]
 setting 44 3 5 name car_light
 wire 44 2 4 power 44 3 5 power
-glue 43 1 4 45 4 6
+weld 43 1 4 45 4 6
 fill 42 12 5 43 12 5 steel_plate
 fill 44 12 8 44 12 10 steel_plate
 set 44 12 5 rope_pulley[facing=north]
@@ -189,7 +192,7 @@ wire 44 11 1 power 45 6 1 power
 # A big door made the same way. Its pulley raises it by its own height
 fill 47 2 3 47 5 7 air
 fill 48 2 3 48 5 7 steel_plate
-glue 48 2 3 48 5 7
+weld 48 2 3 48 5 7
 set 48 12 5 rope_pulley[facing=north]
 setting 48 12 5 name big_door
 setting 48 12 5 mode door

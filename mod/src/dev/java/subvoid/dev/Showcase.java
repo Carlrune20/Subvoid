@@ -68,7 +68,7 @@ public final class Showcase {
             // The same view of the editor's test room as this preview: picture x.png from 9.3 2.7 7.3 to 2.5 2 1.5
             // The Phase 3 hall, from its way in to the elevator
             hall("power", 3.5, 2.8, 6.5, 6, 2.6, 1), hall("faults", 15, 2.8, 6.5, 15.5, 2.6, 1), hall("rotation", 9, 3.2, 4.5, 10, 1.6, 9.5),
-            hall("door-closed", 14, 2.8, 5.5, 22, 2.3, 5.5), hall("door-moving", 17.9, 2.8, 5.5, 22, 2.6, 5.5).after(30, level -> {}),
+            hall("door-closed", 30, 3, 8.5, 23, 2.6, 6.5), hall("door-moving", 26.5, 3, 4, 23, 2.6, 7).after(22, level -> {}),
             hall("terminals", 28, 3, 4.6, 28, 2.3, 1),
             hall("terminal", 27.5, 2.8, 4, 27.5, 2.55, 2).after(WAIT, level -> terminal(level).act(Terminal.Action.TYPE, "status; grep EMP /disk/notes")),
             hall("screen", 27.5, 2.8, 4, 27.5, 2.55, 2), hall("radio", 32.5, 2.8, 6, 38, 2.4, 1),

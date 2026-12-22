@@ -12,41 +12,41 @@ import net.minecraft.world.level.chunk.LevelChunk;
 import net.neoforged.neoforge.attachment.AttachmentType;
 import subvoid.api.BlockKey;
 import subvoid.blueprint.Area;
-import subvoid.blueprint.Glued;
+import subvoid.blueprint.Welded;
 import subvoid.mod.Convert;
 
-/** Boxes of glue in a world. Every chunk that a box touches holds it, and sends it to clients. */
-public final class Glue {
+/** Welded boxes in a world. Every chunk that a box touches holds it, and sends it to clients. */
+public final class Welds {
     private static final Codec<Area> AREA = Codec.INT.listOf(6, 6).xmap(l -> Area.between(new BlockKey(l.get(0), l.get(1), l.get(2)), new BlockKey(l.get(3), l.get(4), l.get(5))),
             a -> List.of(a.min().x(), a.min().y(), a.min().z(), a.max().x(), a.max().y(), a.max().z()));
     public static final Codec<List<Area>> CODEC = AREA.listOf();
-    private static final Supplier<AttachmentType<List<Area>>> GLUE = WireStorage.ATTACHMENTS.register("glue",
-            () -> AttachmentType.<List<Area>>builder(() -> List.of()).serialize(CODEC, glue -> !glue.isEmpty()).sync(ByteBufCodecs.fromCodecWithRegistries(CODEC)).build());
+    private static final Supplier<AttachmentType<List<Area>>> WELDS = WireStorage.ATTACHMENTS.register("welds",
+            () -> AttachmentType.<List<Area>>builder(() -> List.of()).serialize(CODEC, welds -> !welds.isEmpty()).sync(ByteBufCodecs.fromCodecWithRegistries(CODEC)).build());
 
-    private Glue() {}
+    private Welds() {}
 
     /** Makes sure that the storage is registered. */
     static void register() {}
 
-    public static List<Area> in(LevelChunk chunk) { return chunk.getExistingData(GLUE).orElse(List.of()); }
+    public static List<Area> in(LevelChunk chunk) { return chunk.getExistingData(WELDS).orElse(List.of()); }
 
     /** The boxes that cover a block. */
     public static List<Area> at(Level level, BlockKey at) { return in(level.getChunk(at.x() >> 4, at.z() >> 4)).stream().filter(g -> g.contains(at)).toList(); }
 
     /** What moves together with a block. */
-    public static Glued glued(Level level, BlockPos first) { return Glued.to(Convert.key(first), at -> at(level, at), at -> !level.getBlockState(Convert.pos(at)).isAir()); }
+    public static Welded welded(Level level, BlockPos first) { return Welded.to(Convert.key(first), at -> at(level, at), at -> !level.getBlockState(Convert.pos(at)).isAir()); }
 
     public static void add(Level level, Area area) {
         for (LevelChunk chunk : chunks(level, area)) {
             if (in(chunk).contains(area)) continue;
-            List<Area> glue = new ArrayList<>(in(chunk));
-            glue.add(area);
-            chunk.setData(GLUE, List.copyOf(glue));
+            List<Area> welds = new ArrayList<>(in(chunk));
+            welds.add(area);
+            chunk.setData(WELDS, List.copyOf(welds));
         }
     }
 
     public static void remove(Level level, Area area) {
-        for (LevelChunk chunk : chunks(level, area)) if (in(chunk).contains(area)) chunk.setData(GLUE, in(chunk).stream().filter(g -> !g.equals(area)).toList());
+        for (LevelChunk chunk : chunks(level, area)) if (in(chunk).contains(area)) chunk.setData(WELDS, in(chunk).stream().filter(g -> !g.equals(area)).toList());
     }
 
     private static List<LevelChunk> chunks(Level level, Area area) {

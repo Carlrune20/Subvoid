@@ -68,7 +68,7 @@ final class Window {
         }
     }
 
-    private static final float[] YELLOW = {1, 0.8f, 0.25f, 1}, WHITE = {1, 1, 1, 0.8f}, RED = {1, 0.25f, 0.2f, 1}, GREEN = {0.4f, 1, 0.5f, 1}, GLUE = {0.45f, 0.9f, 0.75f, 0.6f};
+    private static final float[] YELLOW = {1, 0.8f, 0.25f, 1}, WHITE = {1, 1, 1, 0.8f}, RED = {1, 0.25f, 0.2f, 1}, GREEN = {0.4f, 1, 0.5f, 1}, WELD = {0.45f, 0.9f, 0.75f, 0.6f};
     /** Seconds without a change before the site is checked. On large sites a check takes longer than a frame. */
     private static final double CHECK_DELAY = 0.3;
     private static final float FIELD_OF_VIEW = 70;
@@ -421,7 +421,7 @@ final class Window {
             blockBox(front, marker.at(), marker.at(), 0.3f, color);
             label(marker.name(), marker.at(), color);
         }
-        for (Area glue : editor.site().glue()) if (glue.min().y() <= top()) blockBox(front, glue.min(), glue.max(), -0.03f, GLUE);
+        for (Area weld : editor.site().welds()) if (weld.min().y() <= top()) blockBox(front, weld.min(), weld.max(), -0.03f, WELD);
         for (SiteWire wire : editor.site().wires()) if (issues.stream().anyMatch(i -> i.error() && i.at().equals(wire.a().block()))) wireBoxes(front, wire.path(), RED);
         if (area() != null) blockBox(front, area().min(), area().max(), -0.01f, YELLOW);
         if (tool == Tool.WIRE) {
@@ -691,8 +691,8 @@ final class Window {
         if (block != null && !block.air() && ImGui.button("Replace " + name(block) + " with " + name(held))) attempt(() -> editor.replace(area, block.id(), held));
         if (ImGui.button("Fill with air")) attempt(() -> editor.fill(area, BlockRef.AIR));
         if (ImGui.button("Leave terrain as it is")) attempt(() -> editor.fill(area, null));
-        if (ImGui.button("Glue together")) attempt(() -> editor.glue(area));
-        if (editor.site().glue().stream().anyMatch(g -> g.contains(first)) && ImGui.button("Remove glue")) attempt(() -> editor.unglue(first));
+        if (ImGui.button("Weld together")) attempt(() -> editor.weld(area));
+        if (editor.site().welds().stream().anyMatch(g -> g.contains(first)) && ImGui.button("Remove welds")) attempt(() -> editor.unweld(first));
         if (ImGui.button("Copy")) copyArea();
     }
 

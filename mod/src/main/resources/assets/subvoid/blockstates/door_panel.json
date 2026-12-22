@@ -1,16 +1,9 @@
 {
   "variants": {
-    "axis=x,open=false": {
+    "axis=x": {
       "model": "subvoid:block/door_panel"
     },
-    "axis=x,open=true": {
-      "model": "subvoid:block/door_panel"
-    },
-    "axis=z,open=false": {
-      "model": "subvoid:block/door_panel",
-      "y": 90
-    },
-    "axis=z,open=true": {
+    "axis=z": {
       "model": "subvoid:block/door_panel",
       "y": 90
     }

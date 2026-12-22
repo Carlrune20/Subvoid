@@ -12,16 +12,16 @@ import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.inventory.InventoryMenu;
 import subvoid.api.CellBox;
 import subvoid.api.Wire;
-import subvoid.mod.content.Pulleys;
+import subvoid.mod.content.Moving;
 
-/** Draws glued blocks on the move, with the wires on them. Parts that turn or show text stand still until they arrive. */
-final class MovingRenderer extends EntityRenderer<Pulleys.Moving> {
+/** Draws welded blocks on the move, with the wires on them. Parts that turn or show text stand still until they arrive. */
+final class MovingRenderer extends EntityRenderer<Moving> {
     MovingRenderer(EntityRendererProvider.Context context) { super(context); }
 
     @Override
-    public void render(Pulleys.Moving moving, float yaw, float partialTick, PoseStack pose, MultiBufferSource buffers, int light) {
+    public void render(Moving moving, float yaw, float partialTick, PoseStack pose, MultiBufferSource buffers, int light) {
         if (moving.standing()) return;
-        BlockPos origin = BlockPos.containing(moving.getX(), moving.getY() + 0.5, moving.getZ());
+        BlockPos origin = moving.origin();
         pose.pushPose();
         pose.translate(-0.5, 0, -0.5);
         moving.eachBlock((at, state) -> {
@@ -35,5 +35,5 @@ final class MovingRenderer extends EntityRenderer<Pulleys.Moving> {
         pose.popPose();
     }
 
-    @Override public ResourceLocation getTextureLocation(Pulleys.Moving moving) { return InventoryMenu.BLOCK_ATLAS; }
+    @Override public ResourceLocation getTextureLocation(Moving moving) { return InventoryMenu.BLOCK_ATLAS; }
 }

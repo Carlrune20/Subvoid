@@ -65,21 +65,21 @@ class SiteTest {
     }
 
     @Test
-    void glueJoinsBoxesThatShareABlock() throws IOException {
+    void weldsJoinBoxesThatShareABlock() throws IOException {
         BlockKey a = new BlockKey(10, 0, 10), b = new BlockKey(11, 0, 10), c = new BlockKey(12, 0, 10), other = new BlockKey(12, 0, 12);
         for (BlockKey at : List.of(a, b, c, other)) editor.set(at, BlockRef.parse("concrete"));
-        assertTrue(site.glued(a).blocks().isEmpty());
-        editor.glue(new Area(a, b));
-        editor.glue(new Area(b, new BlockKey(12, 1, 10)));
-        assertEquals(java.util.Set.of(a, b, c), site.glued(a).blocks());
-        assertEquals(site.glue(), SiteFile.parse(SiteFile.print(site)).glue());
+        assertTrue(site.welded(a).blocks().isEmpty());
+        editor.weld(new Area(a, b));
+        editor.weld(new Area(b, new BlockKey(12, 1, 10)));
+        assertEquals(java.util.Set.of(a, b, c), site.welded(a).blocks());
+        assertEquals(site.welds(), SiteFile.parse(SiteFile.print(site)).welds());
         editor.copy(Area.between(a, new BlockKey(12, 1, 10)), new BlockKey(14, 0, 10), 1, false);
-        assertEquals(3, site.glued(new BlockKey(14, 0, 10)).blocks().size());
-        assertEquals(2, editor.unglue(b));
-        assertTrue(site.glued(a).blocks().isEmpty());
+        assertEquals(3, site.welded(new BlockKey(14, 0, 10)).blocks().size());
+        assertEquals(2, editor.unweld(b));
+        assertTrue(site.welded(a).blocks().isEmpty());
         editor.undo();
-        assertEquals(3, site.glued(a).blocks().size());
-        assertThrows(IllegalArgumentException.class, () -> editor.glue(new Area(new BlockKey(0, 0, 0), new BlockKey(17, 0, 0))));
+        assertEquals(3, site.welded(a).blocks().size());
+        assertThrows(IllegalArgumentException.class, () -> editor.weld(new Area(new BlockKey(0, 0, 0), new BlockKey(17, 0, 0))));
     }
 
     @Test
@@ -87,8 +87,8 @@ class SiteTest {
         BlockKey pulley = new BlockKey(12, 5, 12), load = new BlockKey(12, 1, 12);
         editor.set(pulley, BlockRef.parse("rope_pulley"));
         editor.set(load, BlockRef.parse("jammer[facing=south]"));
-        assertTrue(problems().stream().anyMatch(p -> p.contains("nothing glued below")), problems()::toString);
-        editor.glue(new Area(load, load));
+        assertTrue(problems().stream().anyMatch(p -> p.contains("nothing welded below")), problems()::toString);
+        editor.weld(new Area(load, load));
         assertTrue(problems().stream().noneMatch(p -> p.contains("rope pulley")), problems()::toString);
         editor.fill(Area.between(new BlockKey(9, 0, 9), new BlockKey(16, 0, 16)), BlockRef.parse("concrete"));
         editor.fill(Area.between(new BlockKey(13, 1, 12), new BlockKey(15, 4, 14)), BlockRef.AIR);
@@ -97,7 +97,22 @@ class SiteTest {
         BlockKey still = new BlockKey(15, 1, 12);
         editor.set(still, BlockRef.parse("jammer[facing=south]"));
         editor.connect(new PortKey(load, "data"), new PortKey(still, "data"), null, List.of());
-        assertTrue(problems().stream().anyMatch(p -> p.contains("ties what hangs")), problems()::toString);
+        assertTrue(problems().stream().anyMatch(p -> p.contains("ties a door")), problems()::toString);
+    }
+
+    @Test
+    void checkFindsDoorsThatCannotOpen() {
+        BlockKey drive = new BlockKey(12, 3, 12), door = new BlockKey(12, 2, 12);
+        editor.set(door, BlockRef.parse("concrete"));
+        editor.set(drive, BlockRef.parse("door_drive[facing=north]"));
+        assertTrue(problems().stream().anyMatch(p -> p.contains("nothing welded below")), problems()::toString);
+        editor.weld(new Area(door, door));
+        editor.set(new BlockKey(13, 2, 12), BlockRef.parse("concrete"));
+        assertTrue(problems().stream().anyMatch(p -> p.contains("cannot open its door")), problems()::toString);
+        editor.configure(drive, "slide", "right");
+        assertTrue(problems().stream().noneMatch(p -> p.contains("cannot open its door")), problems()::toString);
+        editor.copy(Area.between(new BlockKey(12, 2, 12), drive), new BlockKey(16, 2, 16), 0, true);
+        assertTrue(site.settings(new BlockKey(16, 3, 16)).isEmpty());
     }
 
     @Test

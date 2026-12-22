@@ -28,14 +28,14 @@ import subvoid.api.BlockKey;
 import subvoid.api.PortKey;
 import subvoid.api.Wire;
 import subvoid.blueprint.Area;
-import subvoid.blueprint.Glued;
+import subvoid.blueprint.Welded;
 import subvoid.mod.Convert;
-import subvoid.mod.wiring.Glue;
+import subvoid.mod.wiring.Welds;
 import subvoid.mod.wiring.WireStorage;
 import subvoid.mod.wiring.Wiring;
 
-/** Glued blocks that have been taken out of the world to move, with what they contain, their glue and the wires between them. */
-record Assembly(List<Piece> pieces, List<Area> glue, List<Wire> wires) {
+/** Welded blocks that have been taken out of the world to move, with what they contain, their welds and the wires between them. */
+record Assembly(List<Piece> pieces, List<Area> welds, List<Wire> wires) {
     static final Assembly NONE = new Assembly(List.of(), List.of(), List.of());
     /** Tells clients, but wakes no neighbours and drops nothing. */
     private static final int QUIET = Block.UPDATE_CLIENTS | Block.UPDATE_KNOWN_SHAPE | Block.UPDATE_SUPPRESS_DROPS;
@@ -44,8 +44,8 @@ record Assembly(List<Piece> pieces, List<Area> glue, List<Wire> wires) {
     record Piece(BlockPos at, BlockState state, @Nullable CompoundTag data) {}
 
     /** Looks at the blocks without touching them. */
-    static Assembly look(Level level, Glued glued, BlockPos origin) {
-        return new Assembly(glued.blocks().stream().map(at -> new Piece(Convert.pos(at).subtract(origin), level.getBlockState(Convert.pos(at)), null)).toList(), List.of(), List.of());
+    static Assembly look(Level level, Welded welded, BlockPos origin) {
+        return new Assembly(welded.blocks().stream().map(at -> new Piece(Convert.pos(at).subtract(origin), level.getBlockState(Convert.pos(at)), null)).toList(), List.of(), List.of());
     }
 
     /** Whether the same blocks still stand there. Lights may have gone on or off. */
@@ -55,7 +55,7 @@ record Assembly(List<Piece> pieces, List<Area> glue, List<Wire> wires) {
     Assembly lift(ServerLevel level, BlockPos origin) {
         BlockKey back = new BlockKey(0, 0, 0).minus(Convert.key(origin));
         List<BlockPos> places = pieces.stream().map(p -> origin.offset(p.at)).toList();
-        List<Area> glue = Glue.glued(level, places.getFirst()).glue().stream().toList();
+        List<Area> welds = Welds.welded(level, places.getFirst()).welds().stream().toList();
         List<Wire> wires = Wiring.take(level, places);
         List<Piece> taken = new ArrayList<>();
         for (Piece piece : pieces) {
@@ -65,10 +65,10 @@ record Assembly(List<Piece> pieces, List<Area> glue, List<Wire> wires) {
             // Without its contents a block has nothing to drop.
             if (entity != null) level.removeBlockEntity(at);
         }
-        glue.forEach(area -> Glue.remove(level, area));
+        welds.forEach(area -> Welds.remove(level, area));
         for (BlockPos at : places) level.setBlock(at, Blocks.AIR.defaultBlockState(), QUIET);
         Wiring.cutUnsupported(level, places);
-        return new Assembly(List.copyOf(taken), glue.stream().map(area -> moved(area, back)).toList(), wires.stream().map(wire -> moved(wire, back)).toList());
+        return new Assembly(List.copyOf(taken), welds.stream().map(area -> moved(area, back)).toList(), wires.stream().map(wire -> moved(wire, back)).toList());
     }
 
     /** Puts the blocks into the world. */
@@ -85,7 +85,7 @@ record Assembly(List<Piece> pieces, List<Area> glue, List<Wire> wires) {
                 level.sendBlockUpdated(at, piece.state, piece.state, Block.UPDATE_CLIENTS);
             }
         }
-        glue.forEach(area -> Glue.add(level, moved(area, shift)));
+        welds.forEach(area -> Welds.add(level, moved(area, shift)));
         wires.forEach(wire -> Wiring.add(level, moved(wire, shift)));
         Wiring.cutUnsupported(level, pieces.stream().map(p -> origin.offset(p.at)).toList());
     }
@@ -119,7 +119,7 @@ record Assembly(List<Piece> pieces, List<Area> glue, List<Wire> wires) {
         }
         CompoundTag tag = new CompoundTag();
         tag.put("blocks", list);
-        tag.put("glue", Glue.CODEC.encodeStart(NbtOps.INSTANCE, glue).getOrThrow());
+        tag.put("welds", Welds.CODEC.encodeStart(NbtOps.INSTANCE, welds).getOrThrow());
         tag.put("wires", WireStorage.CODEC.encodeStart(NbtOps.INSTANCE, wires).getOrThrow());
         return tag;
     }
@@ -131,7 +131,7 @@ record Assembly(List<Piece> pieces, List<Area> glue, List<Wire> wires) {
             CompoundTag piece = (CompoundTag) each;
             pieces.add(new Piece(BlockPos.of(piece.getLong("at")), NbtUtils.readBlockState(blocks, piece.getCompound("state")), piece.contains("data") ? piece.getCompound("data") : null));
         }
-        return new Assembly(List.copyOf(pieces), Glue.CODEC.parse(NbtOps.INSTANCE, tag.get("glue")).result().orElse(List.of()),
+        return new Assembly(List.copyOf(pieces), Welds.CODEC.parse(NbtOps.INSTANCE, tag.get("welds")).result().orElse(List.of()),
                 WireStorage.CODEC.parse(NbtOps.INSTANCE, tag.get("wires")).result().orElse(List.of()));
     }
 

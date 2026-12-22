@@ -4316,7 +4316,8 @@
         "soundLoss": 22.0
       },
       "settings": [
-        "name"
+        "name",
+        "slide"
       ],
       "states": [
         {
@@ -4634,16 +4635,7 @@
       "states": [
         {
           "properties": {
-            "axis": "x",
-            "open": "true"
-          },
-          "light": 0,
-          "shape": []
-        },
-        {
-          "properties": {
-            "axis": "x",
-            "open": "false"
+            "axis": "x"
           },
           "default": true,
           "light": 0,
@@ -4660,16 +4652,7 @@
         },
         {
           "properties": {
-            "axis": "z",
-            "open": "true"
-          },
-          "light": 0,
-          "shape": []
-        },
-        {
-          "properties": {
-            "axis": "z",
-            "open": "false"
+            "axis": "z"
           },
           "light": 0,
           "shape": [

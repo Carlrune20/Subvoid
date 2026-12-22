@@ -39,10 +39,10 @@ import subvoid.mod.Convert;
 import subvoid.mod.Subvoid;
 import subvoid.mod.content.Content;
 import subvoid.mod.content.MachineBlock;
-import subvoid.mod.content.Pulleys;
+import subvoid.mod.content.Moving;
 import subvoid.mod.content.Terminal;
 import subvoid.mod.content.WireSpoolItem;
-import subvoid.mod.wiring.Glue;
+import subvoid.mod.wiring.Welds;
 import subvoid.mod.wiring.WireStorage;
 
 /** Draws wires as part of the chunk, shows ports while the player holds a wire spool, and sets up everything else that is drawn. */
@@ -73,7 +73,7 @@ public final class SubvoidClient {
         @SubscribeEvent
         static void onSetup(FMLClientSetupEvent event) {
             WireStorage.clientListener = SubvoidClient::redraw;
-            Pulleys.Moving.partsListener = moving -> { for (PartEntity<?> part : moving.getParts()) ((ClientLevel) moving.level()).partEntities.put(part.getId(), part); };
+            Moving.partsListener = moving -> { for (PartEntity<?> part : moving.getParts()) ((ClientLevel) moving.level()).partEntities.put(part.getId(), part); };
             MachineBlock.OPENER = machine -> {
                 Minecraft minecraft = Minecraft.getInstance();
                 if (machine instanceof Terminal terminal && minecraft.player != null && !minecraft.player.isSecondaryUseActive()) minecraft.setScreen(new TerminalScreen(terminal));
@@ -149,11 +149,11 @@ public final class SubvoidClient {
             }
         }
 
-        private static void showGlue(RenderHighlightEvent.Block event, Level level) {
+        private static void showWelds(RenderHighlightEvent.Block event, Level level) {
             Vec3 camera = event.getCamera().getPosition();
             ChunkPos here = new ChunkPos(event.getTarget().getBlockPos());
-            ChunkPos.rangeClosed(here, 1).filter(at -> level.hasChunk(at.x, at.z)).flatMap(at -> Glue.in(level.getChunk(at.x, at.z)).stream()).distinct().forEach(glue -> {
-                AABB box = AABB.encapsulatingFullBlocks(Convert.pos(glue.min()), Convert.pos(glue.max())).inflate(0.02).move(camera.reverse());
+            ChunkPos.rangeClosed(here, 1).filter(at -> level.hasChunk(at.x, at.z)).flatMap(at -> Welds.in(level.getChunk(at.x, at.z)).stream()).distinct().forEach(weld -> {
+                AABB box = AABB.encapsulatingFullBlocks(Convert.pos(weld.min()), Convert.pos(weld.max())).inflate(0.02).move(camera.reverse());
                 LevelRenderer.renderLineBox(event.getPoseStack(), event.getMultiBufferSource().getBuffer(RenderType.lines()), box, 0.45f, 0.9f, 0.75f, 1);
             });
         }
@@ -161,7 +161,7 @@ public final class SubvoidClient {
         @SubscribeEvent
         static void onHighlight(RenderHighlightEvent.Block event) {
             Minecraft minecraft = Minecraft.getInstance();
-            if (minecraft.player != null && minecraft.player.getMainHandItem().is(Content.GLUE)) showGlue(event, minecraft.player.level());
+            if (minecraft.player != null && minecraft.player.getMainHandItem().is(Content.WELDER)) showWelds(event, minecraft.player.level());
             if (minecraft.player == null || !(minecraft.player.getMainHandItem().getItem() instanceof WireSpoolItem spool)) return;
             BlockPos pos = event.getTarget().getBlockPos();
             var state = minecraft.player.level().getBlockState(pos);

@@ -12,14 +12,14 @@ save the final file under the same name. No code changes are needed.
 | Ceiling light, emergency light, sensor, antenna, microcontroller, elevator call panel | `<name>.json`, `<name>_active.json` | Drawn hanging on a wall behind them, facing north. The game tips them onto floors and ceilings |
 | Fan rotor | `fan_rotor.json` | Drawn separately in front of the fan, because it turns about the middle of the block |
 | Covered shaft | `covered_shaft.json` | A full block, drawn upright |
-| Door panel | `door_panel.json` | One block of a door that runs from west to east. These are small doors, up to 3 by 3 panels. Big doors are made of ordinary blocks and need no model |
+| Door panel | `door_panel.json` | A thin wall that runs from west to east, for sliding doors. Doors can be made of any other block too |
 | Shaft | `shaft.json` | 4 pixels thick, drawn upright |
 
 | Other | File |
 | --- | --- |
 | Wires in the world | `textures/block/power_wire.png`, `textures/block/thin_power_wire.png`, `textures/block/data_wire.png` |
 | Wire spools and meter in hand | `models/item/power_wire.json`, `thin_power_wire.json`, `data_wire.json`, `meter.json` |
-| Glue in hand | `models/item/glue.json` |
+| Welding tool in hand | `models/item/welder.json` |
 | Fuel can and disks | `models/item/fuel_can.json`, `tape_disk.json`, `hdd_disk.json`, `ssd_disk.json`, `flash_disk.json` |
 
 ## Where wires attach

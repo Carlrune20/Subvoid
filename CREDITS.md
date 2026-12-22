@@ -14,7 +14,7 @@ This mod is GPL-3.0. It adapts open source code from the projects below.
 
 | Project | Authors | Licence | Used for |
 | --- | --- | --- | --- |
-| [Create](https://github.com/Creators-of-Create/Create) | The Create Team / The Creators of Create | MIT (code only, assets are all rights reserved) | The idea of gluing ordinary blocks together and lifting them with a rope pulley. No code is copied so far |
+| [Create](https://github.com/Creators-of-Create/Create) | The Create Team / The Creators of Create | MIT (code only, assets are all rights reserved) | The idea of welding ordinary blocks together and lifting them with a rope pulley. No code is copied so far |
 
 ## Libraries
 

@@ -13,7 +13,7 @@ import subvoid.api.BlockKey;
 import subvoid.api.PortKey;
 
 /**
- * Writes a site as a Minecraft structure. Wires, glue and markers go in an extra section called {@code subvoid}, which the mod reads
+ * Writes a site as a Minecraft structure. Wires, welds and markers go in an extra section called {@code subvoid}, which the mod reads
  * and Minecraft ignores.
  */
 public final class StructureFile {
@@ -54,7 +54,7 @@ public final class StructureFile {
         for (Marker m : site.markers().values()) markers.add(ordered("kind", m.kind().name().toLowerCase(Locale.ROOT), "name", m.name(), "at", SiteFile.ints(m.at())));
 
         Nbt.write(ordered("DataVersion", catalog.dataVersion, "size", list(site.size()), "palette", states, "blocks", blocks, "entities", List.of(),
-                "subvoid", ordered("format", FORMAT, "wires", wires, "glue", site.glue().stream().map(SiteFile::ints).toList(), "markers", markers)), out);
+                "subvoid", ordered("format", FORMAT, "wires", wires, "welds", site.welds().stream().map(SiteFile::ints).toList(), "markers", markers)), out);
     }
 
     /** Only has to differ between wires of one site. The game gives every wire it places a new id. */

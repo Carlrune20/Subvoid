@@ -21,7 +21,7 @@ public final class Site {
     Map<BlockKey, Map<String, String>> settings = Map.of();
     List<SiteWire> wires = List.of();
     /** Boxes whose blocks move as one. */
-    List<Area> glue = List.of();
+    List<Area> welds = List.of();
     Map<String, Marker> markers = Map.of();
     /** Letters that stand for blocks in the saved file. Kept so that saving again changes as little as possible. */
     final Map<BlockRef, String> letters = new LinkedHashMap<>();
@@ -51,10 +51,10 @@ public final class Site {
 
     public List<SiteWire> wires() { return wires; }
 
-    public List<Area> glue() { return glue; }
+    public List<Area> welds() { return welds; }
 
     /** What moves together with the block here. */
-    public Glued glued(BlockKey at) { return Glued.to(at, a -> glue.stream().filter(g -> g.contains(a)).toList(), a -> get(a) != null && !get(a).air()); }
+    public Welded welded(BlockKey at) { return Welded.to(at, a -> welds.stream().filter(g -> g.contains(a)).toList(), a -> get(a) != null && !get(a).air()); }
 
     public Map<String, Marker> markers() { return markers; }
 

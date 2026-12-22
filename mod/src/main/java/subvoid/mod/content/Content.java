@@ -95,7 +95,7 @@ public final class Content {
     /** Cheap, and burns through if more than three lamps hang on it. */
     public static final DeferredItem<WireSpoolItem> THIN_POWER_WIRE = ITEMS.registerItem("thin_power_wire", p -> new WireSpoolItem(p, Bus.POWER, 200_000));
     public static final DeferredItem<WireSpoolItem> DATA_WIRE = ITEMS.registerItem("data_wire", p -> new WireSpoolItem(p, Bus.DATA, 256));
-    public static final DeferredItem<GlueItem> GLUE = ITEMS.registerItem("glue", GlueItem::new, new Item.Properties().stacksTo(1));
+    public static final DeferredItem<WelderItem> WELDER = ITEMS.registerItem("welds", WelderItem::new, new Item.Properties().stacksTo(1));
     public static final DeferredItem<MeterItem> METER = ITEMS.registerItem("meter", MeterItem::new, new Item.Properties().stacksTo(1));
 
     public static final DeferredItem<Item> FUEL_CAN = ITEMS.registerSimpleItem("fuel_can", new Item.Properties().stacksTo(8));
@@ -107,8 +107,8 @@ public final class Content {
     /** Which stored disk an item stands for. */
     public static final Supplier<DataComponentType<Integer>> DISK_ID = COMPONENTS.registerComponentType("disk", b -> b.persistent(Codec.INT).networkSynchronized(ByteBufCodecs.VAR_INT));
 
-    public static final Supplier<EntityType<Pulleys.Moving>> MOVING = ENTITY_TYPES.register("moving_blocks",
-            () -> EntityType.Builder.<Pulleys.Moving>of(Pulleys.Moving::new, MobCategory.MISC).sized(1, 1).clientTrackingRange(10).updateInterval(2).fireImmune().build("moving_blocks"));
+    public static final Supplier<EntityType<Moving>> MOVING = ENTITY_TYPES.register("moving_blocks",
+            () -> EntityType.Builder.<Moving>of(Moving::new, MobCategory.MISC).sized(1, 1).clientTrackingRange(10).updateInterval(2).fireImmune().build("moving_blocks"));
 
     public static final Supplier<BlockEntityType<MachineBlockEntity>> MACHINE = ENTITIES.register("machine", () -> {
         Block[] machines = BLOCKS.getEntries().stream().map(Supplier::get).filter(MachineBlock.class::isInstance).toArray(Block[]::new);

@@ -20,7 +20,7 @@ import subvoid.api.Wire;
 
 /** Looks for mistakes in a site. Errors stop an export. Warnings may be intended. */
 public final class SiteCheck {
-    private static final String PULLEY = "subvoid:rope_pulley";
+    private static final String PULLEY = "subvoid:rope_pulley", DOOR_DRIVE = "subvoid:door_drive";
     /** How far a person can climb up and drop down in one step. */
     private static final int CLIMB = 1, DROP = 3;
 
@@ -36,7 +36,7 @@ public final class SiteCheck {
             if (ref != null && catalog.state(ref) == null && unknown.add(ref)) issues.add(new Issue(true, "The mod has no block " + ref, at));
         });
         Set<BlockKey> moving = new HashSet<>(), doors = new HashSet<>();
-        checkPulleys(site, moving, doors, issues);
+        checkMovers(site, moving, doors, issues);
         checkWires(site, catalog, moving, issues);
         checkMachines(site, catalog, issues);
         checkMarkers(site, catalog, issues);
@@ -44,35 +44,61 @@ public final class SiteCheck {
         return issues;
     }
 
-    /** Collects every block that hangs on a pulley, and those among them that are part of a door. */
-    private static void checkPulleys(Site site, Set<BlockKey> moving, Set<BlockKey> doors, List<Issue> issues) {
+    /** Collects every block that a pulley or door drive moves, and those among them that are part of a door. */
+    private static void checkMovers(Site site, Set<BlockKey> moving, Set<BlockKey> doors, List<Issue> issues) {
         Area.of(site.size()).each(at -> {
-            if (site.get(at) == null || !site.get(at).id().equals(PULLEY)) return;
-            BlockKey hook = at.next(Side.DOWN);
-            while (site.contains(hook) && (site.get(hook) == null || site.get(hook).air())) hook = hook.next(Side.DOWN);
-            Set<BlockKey> load = site.glued(hook).blocks();
-            String name = "The rope pulley at " + SiteEditor.text(at);
-            if (load.isEmpty()) issues.add(new Issue(false, name + " has nothing glued below it to lift", at));
-            else if (load.contains(at)) issues.add(new Issue(false, name + " is glued to its own load", at));
-            else if (load.size() > Glued.MAX_BLOCKS) issues.add(new Issue(false, name + " can lift at most " + Glued.MAX_BLOCKS + " blocks", at));
+            BlockRef ref = site.get(at);
+            boolean pulley = ref != null && ref.id().equals(PULLEY);
+            if (!pulley && (ref == null || !ref.id().equals(DOOR_DRIVE))) return;
+            BlockKey first = at.next(Side.DOWN);
+            while (pulley && site.contains(first) && (site.get(first) == null || site.get(first).air())) first = first.next(Side.DOWN);
+            Set<BlockKey> load = site.welded(first).blocks();
+            String name = "The " + SiteEditor.name(ref) + " at " + SiteEditor.text(at);
+            if (load.isEmpty()) issues.add(new Issue(false, name + " has nothing welded below it to move", at));
+            else if (load.contains(at)) issues.add(new Issue(false, name + " is welded to its own load", at));
+            else if (load.size() > Welded.MAX_BLOCKS) issues.add(new Issue(false, name + " can move at most " + Welded.MAX_BLOCKS + " blocks", at));
             else {
                 moving.addAll(load);
-                if ("door".equals(site.settings(at).get("mode"))) doors.addAll(load);
+                boolean door = !pulley || "door".equals(site.settings(at).get("mode"));
+                if (!door) return;
+                doors.addAll(load);
+                BlockKey blocked = blocked(site, load, pulley ? Side.UP : slide(ref, site.settings(at)));
+                if (blocked != null) issues.add(new Issue(false, name + " cannot open its door, because of the block at " + SiteEditor.text(blocked), at));
             }
         });
+    }
+
+    /** The way a door drive opens, for someone who looks at its front. */
+    private static Side slide(BlockRef drive, Map<String, String> settings) {
+        Side front = Side.valueOf(drive.get("facing").toUpperCase(java.util.Locale.ROOT)), left = front.turned(1);
+        return "right".equals(settings.get("slide")) ? left.opposite() : left;
+    }
+
+    /** The first block in the way of a door that opens by its own length, or null. */
+    private static BlockKey blocked(Site site, Set<BlockKey> door, Side way) {
+        java.util.IntSummaryStatistics reach = door.stream().mapToInt(b -> b.x() * way.dx + b.y() * way.dy + b.z() * way.dz).summaryStatistics();
+        for (BlockKey block : door) {
+            BlockKey at = block;
+            for (int i = reach.getMin(); i <= reach.getMax(); i++) {
+                at = at.next(way);
+                if (!site.contains(at)) break;
+                if (!door.contains(at) && site.get(at) != null && !site.get(at).air()) return at;
+            }
+        }
+        return null;
     }
 
     /** How a wire gets in the way of something that moves, or null if it does not. */
     private static String caught(SiteWire wire, SiteSpace space, Set<BlockKey> moving) {
         boolean a = moving.contains(wire.a().block()), b = moving.contains(wire.b().block());
         if (a && b) return null;
-        if (a || b) return "ties what hangs on a rope pulley to its surroundings, so it will not move";
+        if (a || b) return "ties a door or elevator to its surroundings, so it will not move";
         WireRouter.Space without = new WireRouter.Space() {
             @Override public boolean solid(Cell cell) { return !moving.contains(cell.block()) && space.solid(cell); }
             @Override public boolean taken(Cell cell) { return false; }
             @Override public boolean closed(Cell cell) { return space.closed(cell); }
         };
-        return Wire.cells(wire.path()).stream().allMatch(cell -> WireRouter.supported(without, cell)) ? null : "is held up by blocks on a rope pulley, which cut it by moving";
+        return Wire.cells(wire.path()).stream().allMatch(cell -> WireRouter.supported(without, cell)) ? null : "is held up by a door or elevator, which cuts it by moving";
     }
 
     private static void checkWires(Site site, Catalog catalog, Set<BlockKey> moving, List<Issue> issues) {

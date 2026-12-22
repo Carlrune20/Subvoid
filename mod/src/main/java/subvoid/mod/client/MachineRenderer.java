@@ -21,14 +21,13 @@ import net.minecraft.world.phys.AABB;
 import net.neoforged.neoforge.client.model.data.ModelData;
 import subvoid.mod.Subvoid;
 import subvoid.mod.content.Content;
-import subvoid.mod.content.Doors;
 import subvoid.mod.content.MachineBlock;
 import subvoid.mod.content.MachineBlockEntity;
 import subvoid.mod.content.Pulleys;
 import subvoid.mod.content.Spinning;
 import subvoid.mod.content.Terminal;
 
-/** Draws the parts of machines that move or change: shafts, fan rotors, doors, ropes and terminal screens. */
+/** Draws the parts of machines that move or change: shafts, fan rotors, ropes and terminal screens. */
 final class MachineRenderer implements BlockEntityRenderer<MachineBlockEntity> {
     static final ModelResourceLocation FAN_ROTOR = ModelResourceLocation.standalone(Subvoid.id("block/fan_rotor"));
     /** The glass on a terminal's front, in pixels from its left and top edges. */
@@ -43,7 +42,6 @@ final class MachineRenderer implements BlockEntityRenderer<MachineBlockEntity> {
     public void render(MachineBlockEntity machine, float partialTick, PoseStack pose, MultiBufferSource buffers, int light, int overlay) {
         BlockState state = machine.getBlockState();
         switch (machine) {
-            case Doors.Drive door -> door(door, partialTick, pose, buffers, overlay);
             case Pulleys.Pulley pulley -> rope(pulley, partialTick, pose, buffers);
             case Terminal terminal -> screen(terminal, pose, buffers);
             case Spinning part when state.is(Content.SHAFT) -> {
@@ -97,21 +95,6 @@ final class MachineRenderer implements BlockEntityRenderer<MachineBlockEntity> {
         model(Minecraft.getInstance().getBlockRenderer().getBlockModel(state), state, pose, buffers, light, overlay);
     }
 
-    private static void door(Doors.Drive door, float partialTick, PoseStack pose, MultiBufferSource buffers, int overlay) {
-        List<BlockPos> panels = door.panels();
-        double up = door.progress(partialTick) * door.height();
-        for (BlockPos panel : panels) {
-            BlockPos at = door.getBlockPos().offset(panel);
-            BlockState state = door.getLevel().getBlockState(at);
-            // Panels vanish once they are inside the wall above.
-            if (!state.is(Content.DOOR_PANEL) || panel.getY() + up >= 0) continue;
-            pose.pushPose();
-            pose.translate(panel.getX(), panel.getY() + up, panel.getZ());
-            block(state.setValue(Doors.Panel.OPEN, false), pose, buffers, LevelRenderer.getLightColor(door.getLevel(), at), overlay);
-            pose.popPose();
-        }
-    }
-
     private static void rope(Pulleys.Pulley pulley, float partialTick, PoseStack pose, MultiBufferSource buffers) {
         Double end = pulley.ropeEnd(partialTick);
         if (end == null) return;
@@ -157,11 +140,10 @@ final class MachineRenderer implements BlockEntityRenderer<MachineBlockEntity> {
     public AABB getRenderBoundingBox(MachineBlockEntity machine) {
         AABB box = new AABB(machine.getBlockPos());
         return switch (machine) {
-            case Doors.Drive door -> box.inflate(4, 0, 4).expandTowards(0, -8, 0);
             case Pulleys.Pulley pulley -> box.expandTowards(0, -64, 0);
             default -> box.inflate(0.1);
         };
     }
 
-    @Override public boolean shouldRenderOffScreen(MachineBlockEntity machine) { return machine instanceof Doors.Drive || machine instanceof Pulleys.Pulley; }
+    @Override public boolean shouldRenderOffScreen(MachineBlockEntity machine) { return machine instanceof Pulleys.Pulley; }
 }

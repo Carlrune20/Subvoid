@@ -18,7 +18,6 @@ import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
 import subvoid.api.BlockKey;
 import subvoid.mod.Subvoid;
 import subvoid.mod.content.Content;
-import subvoid.mod.content.Doors;
 import subvoid.mod.content.MachineBlockEntity;
 import subvoid.mod.content.Terminal;
 import subvoid.mod.wiring.SitePlacer;
@@ -30,7 +29,7 @@ public final class HallTests {
     /** Ticks that a whole tour of the hall may take. */
     private static final int TOUR = 1600;
     private static final BlockKey TERMINAL_HDD = new BlockKey(25, 3, 1), TERMINAL_TAPE = new BlockKey(27, 3, 1), TERMINAL_SSD = new BlockKey(29, 3, 1);
-    private static final BlockKey ELEVATOR = new BlockKey(44, 12, 5), DOOR = new BlockKey(22, 5, 5), DOORWAY = new BlockKey(22, 2, 5), BIG_DOOR = new BlockKey(48, 12, 5);
+    private static final BlockKey ELEVATOR = new BlockKey(44, 12, 5), DOOR = new BlockKey(23, 5, 5), DOORWAY = new BlockKey(23, 2, 5), BIG_DOOR = new BlockKey(48, 12, 5);
 
     private HallTests() {}
 
@@ -77,11 +76,14 @@ public final class HallTests {
             // The thin wire burns through.
             wait(s, "Lamps on the thin wire", new BlockKey(17, 4, 1), r -> r.equals("0 W of 60 W"));
 
-            // The door opens for a pig, waits for it, and closes behind it.
-            s.thenExecute(() -> pig(new BlockKey(20, 2, 5)));
+            // The door slides open for a pig, but not into another one. It waits for the first, and closes behind it.
+            s.thenExecute(() -> pig(new BlockKey(20, 2, 5))).thenExecute(() -> pig(new BlockKey(23, 2, 8)));
+            wait(s, "Door with a pig in its way", DOOR, r -> r.startsWith("moving") && r.contains("in the way"));
+            s.thenExecute(() -> pigs.removeLast().discard());
             wait(s, "Door for a pig", DOOR, r -> r.startsWith("open"));
             s.thenExecute(() -> {
-                t.assertTrue(level.getBlockState(world(DOORWAY)).getValue(Doors.Panel.OPEN), "The door panel is still solid");
+                t.assertTrue(level.getBlockState(world(DOORWAY)).isAir(), "The door is still in the doorway");
+                t.assertTrue(level.getBlockState(world(new BlockKey(23, 2, 8))).is(Content.DOOR_PANEL.get()), "The door did not turn back into blocks");
                 pigs.getFirst().setPos(world(DOORWAY).getBottomCenter());
             }).thenIdle(80);
             check(s, "Door with a pig in it", DOOR, r -> r.startsWith("open"));
@@ -91,7 +93,7 @@ public final class HallTests {
             // A terminal reads its disk and gives orders. The door without power hears them, but cannot move.
             s.thenExecute(() -> terminal(TERMINAL_TAPE).act(Terminal.Action.TYPE, "grep -c disk /disk/notes; echo 1 > /dev/stuck_door; echo 2 > /dev/elevator"));
             s.thenWaitUntil(() -> t.assertTrue(terminal(TERMINAL_TAPE).current().lines().contains("2"), "The terminal shows " + terminal(TERMINAL_TAPE).current().lines()));
-            wait(s, "Door without power", new BlockKey(22, 4, 9), r -> r.startsWith("closed") && r.endsWith("0%"));
+            wait(s, "Door without power", new BlockKey(21, 4, 9), r -> r.equals("closed, no power"));
 
             // The elevator goes up, and comes back with three pigs but not with four.
             wait(s, "Elevator upstairs", ELEVATOR, r -> r.startsWith("at height " + (origin.getY() + 8)));

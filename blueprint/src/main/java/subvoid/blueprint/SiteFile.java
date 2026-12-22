@@ -3,6 +3,7 @@ package subvoid.blueprint;
 import com.google.gson.Gson;
 import com.google.gson.GsonBuilder;
 import com.google.gson.JsonParseException;
+import com.google.gson.annotations.SerializedName;
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
@@ -36,7 +37,7 @@ public final class SiteFile {
 
     private record JsonMarker(String kind, int[] at) {}
 
-    private record Json(int format, int[] size, Map<String, String> palette, List<List<String>> layers, List<JsonWire> wires, Map<String, JsonMarker> markers, Map<String, Map<String, String>> settings, int[][] glue) {}
+    private record Json(int format, int[] size, Map<String, String> palette, List<List<String>> layers, List<JsonWire> wires, Map<String, JsonMarker> markers, Map<String, Map<String, String>> settings, int[][] welds) {}
 
     private SiteFile() {}
 
@@ -89,7 +90,7 @@ public final class SiteFile {
             Map<BlockKey, Map<String, String>> settings = new HashMap<>();
             if (json.settings != null) json.settings.forEach((at, chosen) -> settings.put(at(at), Collections.unmodifiableMap(new TreeMap<>(chosen))));
             site.settings = Map.copyOf(settings);
-            if (json.glue != null) site.glue = Arrays.stream(json.glue).map(g -> Area.between(new BlockKey(g[0], g[1], g[2]), new BlockKey(g[3], g[4], g[5]))).toList();
+            if (json.welds != null) site.welds = Arrays.stream(json.welds).map(g -> Area.between(new BlockKey(g[0], g[1], g[2]), new BlockKey(g[3], g[4], g[5]))).toList();
             return site;
         } catch (JsonParseException | IllegalArgumentException | NullPointerException | ArrayIndexOutOfBoundsException e) {
             throw new IOException("The site file is damaged: " + e.getMessage(), e);
@@ -125,7 +126,7 @@ public final class SiteFile {
         out.append(String.join(",", lines)).append(lines.isEmpty() ? "" : "\n  ").append("],\n  \"markers\": {");
         lines.clear();
         site.markers().forEach((name, m) -> lines.add("\n    " + GSON.toJson(name) + ": " + GSON.toJson(new JsonMarker(m.kind().name().toLowerCase(Locale.ROOT), ints(m.at())))));
-        return out.append(String.join(",", lines)).append(lines.isEmpty() ? "" : "\n  ").append("}").append(settings(site)).append(glue(site)).append("\n}\n").toString();
+        return out.append(String.join(",", lines)).append(lines.isEmpty() ? "" : "\n  ").append("}").append(settings(site)).append(welds(site)).append("\n}\n").toString();
     }
 
     private static String settings(Site site) {
@@ -134,9 +135,9 @@ public final class SiteFile {
         return lines.isEmpty() ? "" : ",\n  \"settings\": {" + String.join(",", lines) + "\n  }";
     }
 
-    private static String glue(Site site) {
-        if (site.glue().isEmpty()) return "";
-        return ",\n  \"glue\": [" + String.join(",", site.glue().stream().map(g -> "\n    " + GSON.toJson(ints(g))).toList()) + "\n  ]";
+    private static String welds(Site site) {
+        if (site.welds().isEmpty()) return "";
+        return ",\n  \"welds\": [" + String.join(",", site.welds().stream().map(g -> "\n    " + GSON.toJson(ints(g))).toList()) + "\n  ]";
     }
 
     /** Gives every block a letter, or two each if there are too many. Blocks keep the letters they have. */
