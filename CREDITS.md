@@ -16,6 +16,10 @@ This mod is GPL-3.0. It adapts open source code from the projects below.
 | --- | --- | --- | --- |
 | [Create](https://github.com/Creators-of-Create/Create) | The Create Team / The Creators of Create | MIT (code only, assets are all rights reserved) | The welding tool is adapted from super glue, with the rules for which blocks move together. The idea of a rope pulley |
 
+## Assets
+
+CJizzy supplied the block and item textures. The placeholder textures listed in [docs/assets.md](docs/assets.md) and the dimmed `_off` versions were made for this mod.
+
 ## Libraries
 
 | Project | Authors | Licence | Used for |

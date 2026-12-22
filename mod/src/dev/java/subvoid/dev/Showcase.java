@@ -8,8 +8,10 @@ import java.util.function.Consumer;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.Screenshot;
 import net.minecraft.client.gui.screens.TitleScreen;
+import net.minecraft.client.gui.screens.inventory.InventoryScreen;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
+import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.server.TickTask;
 import net.minecraft.server.level.ServerLevel;
@@ -17,6 +19,7 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.Difficulty;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.effect.MobEffects;
+import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.GameRules;
 import net.minecraft.world.level.GameType;
 import net.minecraft.world.level.LevelSettings;
@@ -25,6 +28,8 @@ import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.Rotation;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.block.state.properties.AttachFace;
+import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import net.minecraft.world.level.levelgen.WorldOptions;
 import net.minecraft.world.level.levelgen.presets.WorldPresets;
 import net.neoforged.api.distmarker.Dist;
@@ -81,14 +86,43 @@ public final class Showcase {
             hall("gate-closed", 53.5, 3.6, 8.5, 48, 5, 4), hall("gate-moving", 53.5, 3.6, 8.5, 48, 5, 4).after(24, level -> bigDoor(level)),
             hall("car", 42.3, 10.9, 9.2, 44.6, 9.6, 5),
             weld("start", 0.5).after(60, Showcase::weldBlocks), weld("preview", 3.5), weld("done", 3.5), weld("selected", 1.5).after(80, level -> {}), weld("removed", 1.5), weld("placed", 0.5).after(60, Showcase::takeBlocks),
+            new View("gallery-off", 14, 74, 13, 180, 8).after(60, level -> gallery(level, false)), new View("gallery-on", 14, 74, 13, 180, 8).after(60, level -> gallery(level, true)),
+            new View("inventory", 14, 72.7, 13, 180, 8).after(60, Showcase::fillInventory),
             new View("site", SITE.getX() + 9.3, SITE.getY() + 2.7, SITE.getZ() + 7.3, 130.46f, 4.48f));
-    private static int ticks, view, due;
+    private static int ticks, view, due, inventoryAt = -1;
     /** The test hall, relative to the showcase room. */
     private static final BlockPos HALL = new BlockPos(0, 39, 0);
 
     private static final BlockPos TERMINAL = ROOM.offset(HALL).offset(27, 3, 1);
 
     private static Terminal terminal(ServerLevel level) { return (Terminal) level.getBlockEntity(TERMINAL); }
+
+    /** Every block side by side, with the small devices on a wall. Time stands still, so that nothing switches itself on or off. */
+    private static void gallery(ServerLevel level, boolean active) {
+        level.getServer().tickRateManager().setFrozen(true);
+        BlockPos at = ROOM.offset(4, 71, 6);
+        for (BlockPos floor : BlockPos.betweenClosed(at.offset(-1, -1, -1), at.offset(21, -1, 9))) level.setBlock(floor, Content.CONCRETE.get().defaultBlockState(), Block.UPDATE_CLIENTS);
+        int i = 0;
+        for (var holder : BuiltInRegistries.BLOCK.entrySet()) {
+            if (!holder.getKey().location().getNamespace().equals(Subvoid.ID)) continue;
+            BlockState state = holder.getValue().defaultBlockState();
+            if (state.hasProperty(BlockStateProperties.HORIZONTAL_FACING)) state = state.setValue(BlockStateProperties.HORIZONTAL_FACING, Direction.SOUTH);
+            if (state.hasProperty(BlockStateProperties.ATTACH_FACE)) state = state.setValue(BlockStateProperties.ATTACH_FACE, AttachFace.WALL);
+            if (state.hasProperty(MachineBlock.ACTIVE)) state = state.setValue(MachineBlock.ACTIVE, active);
+            BlockPos place = at.offset(i % 9 * 2 + 2, i / 9 * 2, 0);
+            if (state.hasProperty(BlockStateProperties.ATTACH_FACE)) level.setBlock(place.north(), Content.CONCRETE.get().defaultBlockState(), Block.UPDATE_CLIENTS);
+            level.setBlock(place, state, Block.UPDATE_CLIENTS);
+            i++;
+        }
+    }
+
+    private static void fillInventory(ServerLevel level) {
+        level.getServer().tickRateManager().setFrozen(false);
+        ServerPlayer player = level.players().getFirst();
+        player.setGameMode(GameType.SURVIVAL);
+        int slot = 0;
+        for (var item : BuiltInRegistries.ITEM.entrySet()) if (item.getKey().location().getNamespace().equals(Subvoid.ID) && slot < 36) player.getInventory().setItem(slot++, new ItemStack(item.getValue()));
+    }
 
     /** Looks at a row of blocks in the yard from the front. */
     private static View weld(String name, double x) { return new View("weld-" + name, YARD.getX() + 2, YARD.getY() + 1.8, YARD.getZ() + 4, (float) Math.toDegrees(Math.atan2(2 - x, -3)), (float) Math.toDegrees(Math.atan2(1.3, Math.hypot(2 - x, 3)))); }
@@ -99,7 +133,7 @@ public final class Showcase {
         for (int x = 0; x < 4; x++) level.setBlockAndUpdate(at.offset(x, 0, 0), Content.CONCRETE.get().defaultBlockState());
         level.setBlockAndUpdate(at.offset(1, 1, 0), Content.CONCRETE.get().defaultBlockState());
         level.players().getFirst().getInventory().setItem(0, Content.WELDER.toStack());
-        level.players().getFirst().getInventory().setItem(1, net.minecraft.world.item.ItemStack.EMPTY);
+        level.players().getFirst().getInventory().setItem(1, ItemStack.EMPTY);
     }
 
     /** Blocks in one hand and the tool in the other. */
@@ -145,11 +179,12 @@ public final class Showcase {
             if (mc.screen instanceof TitleScreen && ++ticks == 20) open(mc);
             return;
         }
-        if (mc.screen != null && !VIEWS.get(Math.max(view - 1, 0)).name.equals("hall-screen")) mc.setScreen(null);
+        if (mc.screen != null && !List.of("hall-screen", "inventory").contains(VIEWS.get(Math.max(view - 1, 0)).name)) mc.setScreen(null);
         ServerPlayer player = mc.getSingleplayerServer().getPlayerList().getPlayer(mc.player.getUUID());
         if (player == null) return;
         ticks++;
         if (ticks == 40) mc.getSingleplayerServer().execute(() -> prepare(player));
+        if (ticks == inventoryAt) mc.setScreen(new InventoryScreen(mc.player));
         if (view > 0 && ticks == due - 25) clickWelds(mc, VIEWS.get(view - 1).name);
         // A computer that hangs for a moment must not lose its player off the elevator.
         if (view > 0 && due - ticks > 30 && (due - ticks) % 12 == 0 && VIEWS.get(view - 1).name.startsWith("hall-ride")) hang();
@@ -173,6 +208,7 @@ public final class Showcase {
         player.onUpdateAbilities();
         player.connection.teleport(ROOM.getX() + next.x, ROOM.getY() + next.y - player.getEyeHeight(), ROOM.getZ() + next.z, next.yaw, next.pitch);
         mc.getSingleplayerServer().execute(() -> next.action.accept(player.serverLevel()));
+        if (next.name.equals("inventory")) inventoryAt = ticks + 30;
         if (next.name.equals("hall-screen")) MachineBlock.OPENER.accept((MachineBlockEntity) mc.level.getBlockEntity(TERMINAL));
     }
 

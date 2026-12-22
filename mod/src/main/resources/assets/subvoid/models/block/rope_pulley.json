@@ -1,7 +1,7 @@
 {
   "parent": "minecraft:block/orientable",
   "textures": {
-    "front": "subvoid:block/front",
+    "front": "subvoid:block/rope_pulley",
     "side": "subvoid:block/machine",
     "top": "subvoid:block/machine"
   }

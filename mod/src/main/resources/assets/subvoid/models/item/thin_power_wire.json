@@ -1,6 +1,6 @@
 {
   "parent": "minecraft:item/generated",
   "textures": {
-    "layer0": "subvoid:block/thin_power_wire"
+    "layer0": "subvoid:item/thin_power_wire"
   }
 }

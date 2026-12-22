@@ -1,7 +1,7 @@
 {
   "parent": "minecraft:block/orientable",
   "textures": {
-    "front": "subvoid:block/front",
+    "front": "subvoid:block/switch_off",
     "side": "subvoid:block/machine",
     "top": "subvoid:block/machine"
   }

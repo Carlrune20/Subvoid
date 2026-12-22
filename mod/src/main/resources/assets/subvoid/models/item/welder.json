@@ -1,6 +1,6 @@
 {
   "parent": "minecraft:item/generated",
   "textures": {
-    "layer0": "subvoid:block/front_active"
+    "layer0": "subvoid:item/welder"
   }
 }

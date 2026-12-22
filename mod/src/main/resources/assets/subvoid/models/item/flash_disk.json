@@ -1,6 +1,6 @@
 {
   "parent": "minecraft:item/generated",
   "textures": {
-    "layer0": "subvoid:block/front"
+    "layer0": "subvoid:item/flash_disk"
   }
 }

@@ -2,7 +2,7 @@
   "parent": "minecraft:block/block",
   "textures": {
     "particle": "subvoid:block/machine",
-    "front": "subvoid:block/front",
+    "front": "subvoid:block/microcontroller_off",
     "side": "subvoid:block/machine"
   },
   "elements": [
@@ -10,7 +10,7 @@
       "from": [
         4,
         5,
-        13
+        14
       ],
       "to": [
         12,
@@ -19,7 +19,45 @@
       ],
       "faces": {
         "north": {
-          "texture": "#front"
+          "texture": "#side"
+        },
+        "south": {
+          "texture": "#side"
+        },
+        "east": {
+          "texture": "#side"
+        },
+        "west": {
+          "texture": "#side"
+        },
+        "up": {
+          "texture": "#side"
+        },
+        "down": {
+          "texture": "#side"
+        }
+      }
+    },
+    {
+      "from": [
+        5,
+        5,
+        13
+      ],
+      "to": [
+        11,
+        11,
+        16
+      ],
+      "faces": {
+        "north": {
+          "texture": "#front",
+          "uv": [
+            5,
+            5,
+            11,
+            11
+          ]
         },
         "south": {
           "texture": "#side"

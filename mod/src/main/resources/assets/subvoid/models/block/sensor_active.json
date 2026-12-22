@@ -2,7 +2,7 @@
   "parent": "minecraft:block/block",
   "textures": {
     "particle": "subvoid:block/machine",
-    "front": "subvoid:block/front_active",
+    "front": "subvoid:block/sensor",
     "side": "subvoid:block/machine"
   },
   "elements": [

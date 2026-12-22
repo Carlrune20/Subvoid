@@ -2,24 +2,68 @@
   "parent": "minecraft:block/block",
   "textures": {
     "particle": "subvoid:block/machine",
-    "front": "subvoid:block/front",
+    "front": "subvoid:block/antenna_off",
     "side": "subvoid:block/machine"
   },
   "elements": [
     {
       "from": [
-        5,
-        2,
+        6,
+        4,
         12
       ],
       "to": [
-        11,
-        14,
+        10,
+        8,
         16
       ],
       "faces": {
         "north": {
-          "texture": "#front"
+          "texture": "#front",
+          "uv": [
+            6,
+            8,
+            10,
+            12
+          ]
+        },
+        "south": {
+          "texture": "#side"
+        },
+        "east": {
+          "texture": "#side"
+        },
+        "west": {
+          "texture": "#side"
+        },
+        "up": {
+          "texture": "#side"
+        },
+        "down": {
+          "texture": "#side"
+        }
+      }
+    },
+    {
+      "from": [
+        7,
+        8,
+        13
+      ],
+      "to": [
+        9,
+        13,
+        15
+      ],
+      "faces": {
+        "north": {
+          "texture": "#front",
+          "uv": [
+            7,
+            3,
+            9,
+            8
+          ]
         },
         "south": {
           "texture": "#side"

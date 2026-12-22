@@ -1,7 +1,17 @@
 # Assets to replace
 
-Everything under `mod/src/main/resources/assets/subvoid/` is a stand-in: ten flat colours and plain cubes. To replace one,
-save the final file under the same name. No code changes are needed.
+Textures are in `mod/src/main/resources/assets/subvoid/textures/`. To replace one, save the new 16x16 file under the same name. No
+code changes are needed. The game and the block editor use the same files.
+
+- Each machine's front is `block/<name>.png`, drawn switched on. `block/<name>_off.png` shows while it is off. The current off
+  versions are the same pictures with their lights dimmed.
+- The other sides of every machine are `block/machine.png`.
+- Items are `item/<name>.png`.
+- On small wall devices only the drawn part in the middle shows. The models follow its outline, so a new drawing with another
+  outline needs a new model too.
+
+Still stand-ins: the terminal's screen (`block/screen.png`), the three wires in the world, all models, and the covered shaft, which
+looks like the side of a machine.
 
 | Block | Model files in `models/block/` | Notes |
 | --- | --- | --- |
