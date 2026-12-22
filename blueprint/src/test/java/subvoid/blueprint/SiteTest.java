@@ -65,6 +65,42 @@ class SiteTest {
     }
 
     @Test
+    void glueJoinsBoxesThatShareABlock() throws IOException {
+        BlockKey a = new BlockKey(10, 0, 10), b = new BlockKey(11, 0, 10), c = new BlockKey(12, 0, 10), other = new BlockKey(12, 0, 12);
+        for (BlockKey at : List.of(a, b, c, other)) editor.set(at, BlockRef.parse("concrete"));
+        assertTrue(site.glued(a).blocks().isEmpty());
+        editor.glue(new Area(a, b));
+        editor.glue(new Area(b, new BlockKey(12, 1, 10)));
+        assertEquals(java.util.Set.of(a, b, c), site.glued(a).blocks());
+        assertEquals(site.glue(), SiteFile.parse(SiteFile.print(site)).glue());
+        editor.copy(Area.between(a, new BlockKey(12, 1, 10)), new BlockKey(14, 0, 10), 1, false);
+        assertEquals(3, site.glued(new BlockKey(14, 0, 10)).blocks().size());
+        assertEquals(2, editor.unglue(b));
+        assertTrue(site.glued(a).blocks().isEmpty());
+        editor.undo();
+        assertEquals(3, site.glued(a).blocks().size());
+        assertThrows(IllegalArgumentException.class, () -> editor.glue(new Area(new BlockKey(0, 0, 0), new BlockKey(17, 0, 0))));
+    }
+
+    @Test
+    void checkFindsPulleysThatCannotLift() {
+        BlockKey pulley = new BlockKey(12, 5, 12), load = new BlockKey(12, 1, 12);
+        editor.set(pulley, BlockRef.parse("rope_pulley"));
+        editor.set(load, BlockRef.parse("jammer[facing=south]"));
+        assertTrue(problems().stream().anyMatch(p -> p.contains("nothing glued below")), problems()::toString);
+        editor.glue(new Area(load, load));
+        assertTrue(problems().stream().noneMatch(p -> p.contains("rope pulley")), problems()::toString);
+        editor.fill(Area.between(new BlockKey(9, 0, 9), new BlockKey(16, 0, 16)), BlockRef.parse("concrete"));
+        editor.fill(Area.between(new BlockKey(13, 1, 12), new BlockKey(15, 4, 14)), BlockRef.AIR);
+        editor.fill(Area.between(new BlockKey(12, 1, 13), new BlockKey(12, 4, 14)), BlockRef.AIR);
+        editor.fill(Area.between(new BlockKey(12, 2, 12), new BlockKey(12, 4, 12)), BlockRef.AIR);
+        BlockKey still = new BlockKey(15, 1, 12);
+        editor.set(still, BlockRef.parse("jammer[facing=south]"));
+        editor.connect(new PortKey(load, "data"), new PortKey(still, "data"), null, List.of());
+        assertTrue(problems().stream().anyMatch(p -> p.contains("ties what hangs")), problems()::toString);
+    }
+
+    @Test
     void savesAndLoadsWithoutLoss() throws IOException {
         editor.mark(new Marker(Marker.Kind.LOOT, "crate", new BlockKey(3, 1, 3)));
         String text = SiteFile.print(site);

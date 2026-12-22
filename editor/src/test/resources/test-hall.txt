@@ -1,12 +1,14 @@
 # The Phase 3 test hall. Each station shows a part working, and next to it the same part failing.
-new 48 15 12
+new 56 15 12
 # The ground, so that nobody falls through the shaft
-fill 0 0 0 47 0 11 concrete
+fill 0 0 0 55 0 11 concrete
 room 0 1 0 22 7 11 concrete
 room 22 1 0 41 7 11 concrete
 room 41 1 0 47 14 11 concrete
+room 47 1 0 55 14 11 concrete
 fill 1 1 1 40 1 10 steel_plate
 fill 42 1 1 46 1 10 steel_plate
+fill 48 1 1 54 1 10 steel_plate
 # The way in, the way to the elevator, and a gap for cables between the rooms
 fill 0 2 5 0 3 5 air
 fill 41 2 3 41 5 8 air
@@ -153,14 +155,22 @@ setting 39 3 1 target jammer
 wire 33 2 1 power 38 2 1 power
 wire 39 3 1 data 38 2 1 data
 
-# The elevator. The gap in its upper floor is for the cable
+# The elevator: a car of ordinary blocks with a battery and a light, glued together and hung on a rope pulley. The gap in the upper floor is for the cable
 fill 42 8 1 46 8 10 steel_plate
 fill 43 8 4 45 8 6 air
 set 42 8 1 air
-fill 43 1 4 45 1 6 elevator_platform
+fill 43 1 4 45 1 6 steel_plate
+fill 45 2 4 45 3 6 concrete
+fill 43 4 4 45 4 6 steel_plate
+set 44 2 4 battery[facing=south,active=true]
+setting 44 2 4 charge 100
+set 44 3 5 ceiling_light[face=ceiling,facing=north]
+setting 44 3 5 name car_light
+wire 44 2 4 power 44 3 5 power
+glue 43 1 4 45 4 6
 fill 42 12 5 43 12 5 steel_plate
 fill 44 12 8 44 12 10 steel_plate
-set 44 12 5 elevator_drive[facing=north]
+set 44 12 5 rope_pulley[facing=north]
 setting 44 12 5 name elevator
 set 44 12 6 shaft[axis=z]
 set 44 12 7 motor[facing=north]
@@ -173,4 +183,22 @@ wire 42 3 1 data 29 3 1 data
 wire 42 3 1 data 43 10 1 data
 set 44 11 1 lamp[facing=south]
 wire 46 9 10 power 44 11 1 power
+set 45 6 1 lamp[facing=south]
+wire 44 11 1 power 45 6 1 power
+
+# A big door made the same way. Its pulley raises it by its own height
+fill 47 2 3 47 5 7 air
+fill 48 2 3 48 5 7 steel_plate
+glue 48 2 3 48 5 7
+set 48 12 5 rope_pulley[facing=north]
+setting 48 12 5 name big_door
+setting 48 12 5 mode door
+set 48 12 6 shaft[axis=z]
+set 48 12 7 motor[facing=north]
+set 54 2 10 generator[facing=north,active=true]
+set 52 3 10 switch[facing=north]
+set 51 5 1 ceiling_light[face=wall,facing=south]
+wire 54 2 10 power 48 12 7 power
+wire 54 2 10 power 51 5 1 power
+wire 52 3 10 data 48 12 5 data
 check

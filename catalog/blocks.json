@@ -4686,353 +4686,6 @@
       ]
     },
     {
-      "id": "subvoid:elevator_drive",
-      "material": {
-        "breachTier": 1,
-        "toughness": 25.0,
-        "reflectivity": 0.3,
-        "roughness": 0.5,
-        "wetness": 0.3,
-        "absorbLow": 0.08,
-        "absorbMid": 0.08,
-        "absorbHigh": 0.07,
-        "soundLoss": 22.0
-      },
-      "settings": [
-        "name"
-      ],
-      "states": [
-        {
-          "properties": {
-            "active": "true",
-            "facing": "north"
-          },
-          "light": 0,
-          "shape": [
-            [
-              0.0,
-              0.0,
-              0.0,
-              1.0,
-              1.0,
-              1.0
-            ]
-          ],
-          "ports": [
-            {
-              "name": "shaft",
-              "bus": "ROTATION",
-              "flow": "IN",
-              "side": "SOUTH",
-              "u": 3,
-              "v": 3,
-              "grade": 0
-            },
-            {
-              "name": "data",
-              "bus": "DATA",
-              "flow": "IN",
-              "side": "NORTH",
-              "u": 6,
-              "v": 6,
-              "grade": 0
-            }
-          ]
-        },
-        {
-          "properties": {
-            "active": "true",
-            "facing": "south"
-          },
-          "light": 0,
-          "shape": [
-            [
-              0.0,
-              0.0,
-              0.0,
-              1.0,
-              1.0,
-              1.0
-            ]
-          ],
-          "ports": [
-            {
-              "name": "shaft",
-              "bus": "ROTATION",
-              "flow": "IN",
-              "side": "NORTH",
-              "u": 4,
-              "v": 3,
-              "grade": 0
-            },
-            {
-              "name": "data",
-              "bus": "DATA",
-              "flow": "IN",
-              "side": "SOUTH",
-              "u": 1,
-              "v": 6,
-              "grade": 0
-            }
-          ]
-        },
-        {
-          "properties": {
-            "active": "true",
-            "facing": "west"
-          },
-          "light": 0,
-          "shape": [
-            [
-              0.0,
-              0.0,
-              0.0,
-              1.0,
-              1.0,
-              1.0
-            ]
-          ],
-          "ports": [
-            {
-              "name": "shaft",
-              "bus": "ROTATION",
-              "flow": "IN",
-              "side": "EAST",
-              "u": 4,
-              "v": 3,
-              "grade": 0
-            },
-            {
-              "name": "data",
-              "bus": "DATA",
-              "flow": "IN",
-              "side": "WEST",
-              "u": 1,
-              "v": 6,
-              "grade": 0
-            }
-          ]
-        },
-        {
-          "properties": {
-            "active": "true",
-            "facing": "east"
-          },
-          "light": 0,
-          "shape": [
-            [
-              0.0,
-              0.0,
-              0.0,
-              1.0,
-              1.0,
-              1.0
-            ]
-          ],
-          "ports": [
-            {
-              "name": "shaft",
-              "bus": "ROTATION",
-              "flow": "IN",
-              "side": "WEST",
-              "u": 3,
-              "v": 3,
-              "grade": 0
-            },
-            {
-              "name": "data",
-              "bus": "DATA",
-              "flow": "IN",
-              "side": "EAST",
-              "u": 6,
-              "v": 6,
-              "grade": 0
-            }
-          ]
-        },
-        {
-          "properties": {
-            "active": "false",
-            "facing": "north"
-          },
-          "default": true,
-          "light": 0,
-          "shape": [
-            [
-              0.0,
-              0.0,
-              0.0,
-              1.0,
-              1.0,
-              1.0
-            ]
-          ],
-          "ports": [
-            {
-              "name": "shaft",
-              "bus": "ROTATION",
-              "flow": "IN",
-              "side": "SOUTH",
-              "u": 3,
-              "v": 3,
-              "grade": 0
-            },
-            {
-              "name": "data",
-              "bus": "DATA",
-              "flow": "IN",
-              "side": "NORTH",
-              "u": 6,
-              "v": 6,
-              "grade": 0
-            }
-          ]
-        },
-        {
-          "properties": {
-            "active": "false",
-            "facing": "south"
-          },
-          "light": 0,
-          "shape": [
-            [
-              0.0,
-              0.0,
-              0.0,
-              1.0,
-              1.0,
-              1.0
-            ]
-          ],
-          "ports": [
-            {
-              "name": "shaft",
-              "bus": "ROTATION",
-              "flow": "IN",
-              "side": "NORTH",
-              "u": 4,
-              "v": 3,
-              "grade": 0
-            },
-            {
-              "name": "data",
-              "bus": "DATA",
-              "flow": "IN",
-              "side": "SOUTH",
-              "u": 1,
-              "v": 6,
-              "grade": 0
-            }
-          ]
-        },
-        {
-          "properties": {
-            "active": "false",
-            "facing": "west"
-          },
-          "light": 0,
-          "shape": [
-            [
-              0.0,
-              0.0,
-              0.0,
-              1.0,
-              1.0,
-              1.0
-            ]
-          ],
-          "ports": [
-            {
-              "name": "shaft",
-              "bus": "ROTATION",
-              "flow": "IN",
-              "side": "EAST",
-              "u": 4,
-              "v": 3,
-              "grade": 0
-            },
-            {
-              "name": "data",
-              "bus": "DATA",
-              "flow": "IN",
-              "side": "WEST",
-              "u": 1,
-              "v": 6,
-              "grade": 0
-            }
-          ]
-        },
-        {
-          "properties": {
-            "active": "false",
-            "facing": "east"
-          },
-          "light": 0,
-          "shape": [
-            [
-              0.0,
-              0.0,
-              0.0,
-              1.0,
-              1.0,
-              1.0
-            ]
-          ],
-          "ports": [
-            {
-              "name": "shaft",
-              "bus": "ROTATION",
-              "flow": "IN",
-              "side": "WEST",
-              "u": 3,
-              "v": 3,
-              "grade": 0
-            },
-            {
-              "name": "data",
-              "bus": "DATA",
-              "flow": "IN",
-              "side": "EAST",
-              "u": 6,
-              "v": 6,
-              "grade": 0
-            }
-          ]
-        }
-      ]
-    },
-    {
-      "id": "subvoid:elevator_platform",
-      "material": {
-        "breachTier": 4,
-        "toughness": 90.0,
-        "reflectivity": 0.5,
-        "roughness": 0.35,
-        "wetness": 0.3,
-        "absorbLow": 0.05,
-        "absorbMid": 0.05,
-        "absorbHigh": 0.04,
-        "soundLoss": 38.0
-      },
-      "states": [
-        {
-          "properties": {},
-          "default": true,
-          "light": 0,
-          "shape": [
-            [
-              0.0,
-              0.75,
-              0.0,
-              1.0,
-              1.0,
-              1.0
-            ]
-          ]
-        }
-      ]
-    },
-    {
       "id": "subvoid:emergency_light",
       "material": {
         "breachTier": 1,
@@ -9729,6 +9382,323 @@
               "side": "EAST",
               "u": 3,
               "v": 3,
+              "grade": 0
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "subvoid:rope_pulley",
+      "material": {
+        "breachTier": 1,
+        "toughness": 25.0,
+        "reflectivity": 0.3,
+        "roughness": 0.5,
+        "wetness": 0.3,
+        "absorbLow": 0.08,
+        "absorbMid": 0.08,
+        "absorbHigh": 0.07,
+        "soundLoss": 22.0
+      },
+      "settings": [
+        "mode",
+        "name"
+      ],
+      "states": [
+        {
+          "properties": {
+            "active": "true",
+            "facing": "north"
+          },
+          "light": 0,
+          "shape": [
+            [
+              0.0,
+              0.0,
+              0.0,
+              1.0,
+              1.0,
+              1.0
+            ]
+          ],
+          "ports": [
+            {
+              "name": "shaft",
+              "bus": "ROTATION",
+              "flow": "IN",
+              "side": "SOUTH",
+              "u": 3,
+              "v": 3,
+              "grade": 0
+            },
+            {
+              "name": "data",
+              "bus": "DATA",
+              "flow": "IN",
+              "side": "NORTH",
+              "u": 6,
+              "v": 6,
+              "grade": 0
+            }
+          ]
+        },
+        {
+          "properties": {
+            "active": "true",
+            "facing": "south"
+          },
+          "light": 0,
+          "shape": [
+            [
+              0.0,
+              0.0,
+              0.0,
+              1.0,
+              1.0,
+              1.0
+            ]
+          ],
+          "ports": [
+            {
+              "name": "shaft",
+              "bus": "ROTATION",
+              "flow": "IN",
+              "side": "NORTH",
+              "u": 4,
+              "v": 3,
+              "grade": 0
+            },
+            {
+              "name": "data",
+              "bus": "DATA",
+              "flow": "IN",
+              "side": "SOUTH",
+              "u": 1,
+              "v": 6,
+              "grade": 0
+            }
+          ]
+        },
+        {
+          "properties": {
+            "active": "true",
+            "facing": "west"
+          },
+          "light": 0,
+          "shape": [
+            [
+              0.0,
+              0.0,
+              0.0,
+              1.0,
+              1.0,
+              1.0
+            ]
+          ],
+          "ports": [
+            {
+              "name": "shaft",
+              "bus": "ROTATION",
+              "flow": "IN",
+              "side": "EAST",
+              "u": 4,
+              "v": 3,
+              "grade": 0
+            },
+            {
+              "name": "data",
+              "bus": "DATA",
+              "flow": "IN",
+              "side": "WEST",
+              "u": 1,
+              "v": 6,
+              "grade": 0
+            }
+          ]
+        },
+        {
+          "properties": {
+            "active": "true",
+            "facing": "east"
+          },
+          "light": 0,
+          "shape": [
+            [
+              0.0,
+              0.0,
+              0.0,
+              1.0,
+              1.0,
+              1.0
+            ]
+          ],
+          "ports": [
+            {
+              "name": "shaft",
+              "bus": "ROTATION",
+              "flow": "IN",
+              "side": "WEST",
+              "u": 3,
+              "v": 3,
+              "grade": 0
+            },
+            {
+              "name": "data",
+              "bus": "DATA",
+              "flow": "IN",
+              "side": "EAST",
+              "u": 6,
+              "v": 6,
+              "grade": 0
+            }
+          ]
+        },
+        {
+          "properties": {
+            "active": "false",
+            "facing": "north"
+          },
+          "default": true,
+          "light": 0,
+          "shape": [
+            [
+              0.0,
+              0.0,
+              0.0,
+              1.0,
+              1.0,
+              1.0
+            ]
+          ],
+          "ports": [
+            {
+              "name": "shaft",
+              "bus": "ROTATION",
+              "flow": "IN",
+              "side": "SOUTH",
+              "u": 3,
+              "v": 3,
+              "grade": 0
+            },
+            {
+              "name": "data",
+              "bus": "DATA",
+              "flow": "IN",
+              "side": "NORTH",
+              "u": 6,
+              "v": 6,
+              "grade": 0
+            }
+          ]
+        },
+        {
+          "properties": {
+            "active": "false",
+            "facing": "south"
+          },
+          "light": 0,
+          "shape": [
+            [
+              0.0,
+              0.0,
+              0.0,
+              1.0,
+              1.0,
+              1.0
+            ]
+          ],
+          "ports": [
+            {
+              "name": "shaft",
+              "bus": "ROTATION",
+              "flow": "IN",
+              "side": "NORTH",
+              "u": 4,
+              "v": 3,
+              "grade": 0
+            },
+            {
+              "name": "data",
+              "bus": "DATA",
+              "flow": "IN",
+              "side": "SOUTH",
+              "u": 1,
+              "v": 6,
+              "grade": 0
+            }
+          ]
+        },
+        {
+          "properties": {
+            "active": "false",
+            "facing": "west"
+          },
+          "light": 0,
+          "shape": [
+            [
+              0.0,
+              0.0,
+              0.0,
+              1.0,
+              1.0,
+              1.0
+            ]
+          ],
+          "ports": [
+            {
+              "name": "shaft",
+              "bus": "ROTATION",
+              "flow": "IN",
+              "side": "EAST",
+              "u": 4,
+              "v": 3,
+              "grade": 0
+            },
+            {
+              "name": "data",
+              "bus": "DATA",
+              "flow": "IN",
+              "side": "WEST",
+              "u": 1,
+              "v": 6,
+              "grade": 0
+            }
+          ]
+        },
+        {
+          "properties": {
+            "active": "false",
+            "facing": "east"
+          },
+          "light": 0,
+          "shape": [
+            [
+              0.0,
+              0.0,
+              0.0,
+              1.0,
+              1.0,
+              1.0
+            ]
+          ],
+          "ports": [
+            {
+              "name": "shaft",
+              "bus": "ROTATION",
+              "flow": "IN",
+              "side": "WEST",
+              "u": 3,
+              "v": 3,
+              "grade": 0
+            },
+            {
+              "name": "data",
+              "bus": "DATA",
+              "flow": "IN",
+              "side": "EAST",
+              "u": 6,
+              "v": 6,
               "grade": 0
             }
           ]

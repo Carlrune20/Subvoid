@@ -264,18 +264,7 @@
       "absorb_high": 0.07,
       "sound_loss": 22
     },
-    "subvoid:elevator_platform": {
-      "breach_tier": 4,
-      "toughness": 90,
-      "reflectivity": 0.5,
-      "roughness": 0.35,
-      "wetness": 0.3,
-      "absorb_low": 0.05,
-      "absorb_mid": 0.05,
-      "absorb_high": 0.04,
-      "sound_loss": 38
-    },
-    "subvoid:elevator_drive": {
+    "subvoid:rope_pulley": {
       "breach_tier": 1,
       "toughness": 25,
       "reflectivity": 0.3,

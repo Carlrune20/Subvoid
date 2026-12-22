@@ -45,6 +45,8 @@ public final class WireStorage {
     public static final Supplier<AttachmentType<List<Wire>>> WIRES = ATTACHMENTS.register("wires",
             () -> AttachmentType.<List<Wire>>builder(() -> List.of()).serialize(CODEC, wires -> !wires.isEmpty()).sync(new Sync()).build());
 
+    static { Glue.register(); }
+
     private WireStorage() {}
 
     private interface Three<T> {

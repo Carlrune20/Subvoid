@@ -75,6 +75,8 @@ public final class Showcase {
             hall("elevator-moving", 41.3, 3.2, 9.6, 44.5, 4, 4).after(35, level -> terminal(level).act(Terminal.Action.TYPE, "echo 2 > /dev/elevator")),
             // Stands on the platform upstairs, and rides it down and up again like any other player.
             hall("ride-down", 44.5, 9.65, 5.5, 44.5, 9, 0).after(120, level -> ride(level, 1)), hall("ride-up", 44.5, 2.65, 5.5, 44.5, 2, 0).after(120, level -> ride(level, 2)),
+            hall("gate-closed", 53.5, 3.6, 8.5, 48, 5, 4), hall("gate-moving", 53.5, 3.6, 8.5, 48, 5, 4).after(24, level -> bigDoor(level)),
+            hall("car", 42.3, 10.9, 9.2, 44.6, 9.6, 5),
             new View("site", SITE.getX() + 9.3, SITE.getY() + 2.7, SITE.getZ() + 7.3, 130.46f, 4.48f));
     private static int ticks, view, due;
     /** The test hall, relative to the showcase room. */
@@ -83,6 +85,8 @@ public final class Showcase {
     private static final BlockPos TERMINAL = ROOM.offset(HALL).offset(27, 3, 1);
 
     private static Terminal terminal(ServerLevel level) { return (Terminal) level.getBlockEntity(TERMINAL); }
+
+    private static void bigDoor(ServerLevel level) { ((MachineBlockEntity) level.getBlockEntity(ROOM.offset(HALL).offset(52, 3, 10))).use(); }
 
     private static void ride(ServerLevel level, int floor) {
         ServerPlayer player = level.players().getFirst();
@@ -170,7 +174,7 @@ public final class Showcase {
     }
 
     private static void report(ServerLevel level) {
-        for (BlockPos pos : BlockPos.betweenClosed(ROOM, ROOM.offset(HALL).offset(48, 15, 12)))
+        for (BlockPos pos : BlockPos.betweenClosed(ROOM, ROOM.offset(HALL).offset(56, 15, 12)))
             if (level.getBlockEntity(pos) instanceof MachineBlockEntity machine)
                 LOG.info("SHOWCASE {}: {}", machine.getBlockState().getBlock().getDescriptionId(), machine.reading());
         LOG.info("SHOWCASE wires: {} and {}", level.getChunk(0, 0).getData(WireStorage.WIRES).size(), level.getChunk(1, 0).getData(WireStorage.WIRES).size());

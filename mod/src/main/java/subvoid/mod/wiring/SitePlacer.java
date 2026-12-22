@@ -15,11 +15,12 @@ import net.minecraft.world.level.levelgen.structure.templatesystem.StructureTemp
 import subvoid.api.BlockKey;
 import subvoid.api.PortKey;
 import subvoid.api.Wire;
+import subvoid.blueprint.Area;
 import subvoid.blueprint.StructureFile;
 import subvoid.mod.Convert;
 import subvoid.mod.Subvoid;
 
-/** Builds a site from the block editor in a world, with its wires. */
+/** Builds a site from the block editor in a world, with its wires and glue. */
 public final class SitePlacer {
     private SitePlacer() {}
 
@@ -32,6 +33,8 @@ public final class SitePlacer {
         if (extra.getInt("format") != StructureFile.FORMAT) throw new IllegalArgumentException("This file was not made by this version of the block editor");
         List<Wire> wires = WireStorage.CODEC.parse(NbtOps.INSTANCE, extra.get("wires")).getOrThrow(IllegalArgumentException::new);
 
+        List<Area> glue = extra.contains("glue") ? Glue.CODEC.parse(NbtOps.INSTANCE, extra.get("glue")).getOrThrow(IllegalArgumentException::new) : List.of();
+
         StructureTemplate template = new StructureTemplate();
         HolderLookup.RegistryLookup<Block> blocks = level.registryAccess().lookupOrThrow(Registries.BLOCK);
         template.load(blocks, site);
@@ -41,6 +44,7 @@ public final class SitePlacer {
         BlockKey at = Convert.key(origin);
         for (Wire wire : wires) Wiring.add(level, new Wire(UUID.randomUUID(), wire.bus(), moved(wire.a(), quarters, at), moved(wire.b(), quarters, at),
                 wire.capacity(), wire.corners().stream().map(cell -> cell.turned(quarters).plus(at)).toList()));
+        for (Area area : glue) Glue.add(level, Area.between(area.min().turned(quarters).plus(at), area.max().turned(quarters).plus(at)));
     }
 
     private static PortKey moved(PortKey port, int quarters, BlockKey origin) { return new PortKey(port.block().turned(quarters).plus(origin), port.port()); }

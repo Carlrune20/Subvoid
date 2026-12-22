@@ -7,6 +7,7 @@ import java.util.Optional;
 import java.util.Set;
 import java.util.UUID;
 import java.util.function.Predicate;
+import java.util.stream.Collectors;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.server.level.ServerLevel;
@@ -80,7 +81,7 @@ public final class Wiring {
     }
 
     /** Cuts wires next to these blocks where they no longer have a surface to hold them, or have a block in their way. */
-    static void cutUnsupported(ServerLevel level, List<BlockPos> blocks) {
+    public static void cutUnsupported(ServerLevel level, List<BlockPos> blocks) {
         Set<Wire> suspects = new HashSet<>();
         for (BlockPos pos : blocks) {
             CellBox around = Convert.cells(pos).grow(1);
@@ -89,6 +90,32 @@ public final class Wiring {
         }
         WorldSpace space = new WorldSpace(level, List.of());
         for (Wire wire : suspects) cut(level, wire, cell -> !WireRouter.supported(space, cell));
+    }
+
+    /** Whether a wire runs from these blocks to something else. */
+    public static boolean tied(ServerLevel level, List<BlockPos> blocks) {
+        Set<BlockKey> moving = keys(blocks);
+        return wiresOn(level, moving).stream().anyMatch(w -> !loose(w) && moving.contains(w.a().block()) != moving.contains(w.b().block()));
+    }
+
+    /** Removes the wires that belong to these blocks alone, and returns them. */
+    public static List<Wire> take(ServerLevel level, List<BlockPos> blocks) {
+        List<Wire> taken = wiresOn(level, keys(blocks));
+        taken.forEach(wire -> remove(level, wire));
+        return taken;
+    }
+
+    private static Set<BlockKey> keys(List<BlockPos> blocks) { return blocks.stream().map(Convert::key).collect(Collectors.toSet()); }
+
+    /** Every wire with an end on one of these blocks. */
+    private static List<Wire> wiresOn(ServerLevel level, Set<BlockKey> blocks) {
+        Set<Wire> on = new HashSet<>();
+        Set<ChunkPos> chunks = new HashSet<>();
+        for (BlockKey at : blocks) chunks.addAll(chunks(Convert.cells(Convert.pos(at)).grow(1)));
+        for (ChunkPos at : chunks)
+            for (Wire wire : level.getChunk(at.x, at.z).getExistingData(WireStorage.WIRES).orElse(List.of()))
+                if (!wire.a().port().isEmpty() && blocks.contains(wire.a().block()) || !wire.b().port().isEmpty() && blocks.contains(wire.b().block())) on.add(wire);
+        return List.copyOf(on);
     }
 
     /** Burns a gap into the middle of a wire. */
@@ -126,7 +153,7 @@ public final class Wiring {
     }
 
     /** Adds a wire that already has its route. */
-    static void add(ServerLevel level, Wire wire) {
+    public static void add(ServerLevel level, Wire wire) {
         for (ChunkPos at : chunks(wire)) {
             LevelChunk chunk = level.getChunk(at.x, at.z);
             List<Wire> wires = new ArrayList<>(chunk.getData(WireStorage.WIRES));

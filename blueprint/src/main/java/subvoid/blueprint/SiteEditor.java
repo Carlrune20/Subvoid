@@ -10,6 +10,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 import java.util.TreeMap;
+import java.util.stream.Stream;
 import subvoid.api.Bus;
 import subvoid.api.BlockKey;
 import subvoid.api.Cell;
@@ -28,7 +29,7 @@ public final class SiteEditor {
     private static final int HISTORY = 200;
 
     /** Everything about a site apart from its blocks. */
-    private record Rest(BlockKey size, List<SiteWire> wires, Map<String, Marker> markers, Map<BlockKey, Map<String, String>> settings) {}
+    private record Rest(BlockKey size, List<SiteWire> wires, List<Area> glue, Map<String, Marker> markers, Map<BlockKey, Map<String, String>> settings) {}
 
     /** The blocks that differ, or all of them if {@code at} is null. */
     private record Edit(String label, Rest before, Rest after, int[] at, short[] from, short[] to) {}
@@ -80,7 +81,7 @@ public final class SiteEditor {
     }
 
     /**
-     * Copies blocks and the wires between them. Positions the site leaves alone are not copied.
+     * Copies blocks, and the wires and glue between them. Positions the site leaves alone are not copied.
      *
      * @param to where the lowest corner of the copy goes
      * @param quarters turn, clockwise seen from above
@@ -108,6 +109,8 @@ public final class SiteEditor {
                     wire.stops().stream().map(c -> moved(c, from, shift, quarters, mirror)).toList(),
                     wire.path().stream().map(c -> moved(c, from, shift, quarters, mirror)).toList()));
         }
+        List<Area> glue = site.glue.stream().filter(g -> from.contains(g.min()) && from.contains(g.max()))
+                .map(g -> Area.between(moved(g.min().minus(from.min()), size, quarters, mirror).plus(shift), moved(g.max().minus(from.min()), size, quarters, mirror).plus(shift))).toList();
         edit("Copy", () -> {
             for (BlockKey at : copies.keySet()) inside(at);
             copies.forEach(site::put);
@@ -121,6 +124,7 @@ public final class SiteEditor {
                 all.add(wire);
             }
             site.wires = List.copyOf(all);
+            site.glue = Stream.concat(site.glue.stream(), glue.stream()).distinct().toList();
         });
     }
 
@@ -143,6 +147,7 @@ public final class SiteEditor {
             kept.forEach(site::put);
             Map<String, Marker> markers = new HashMap<>(site.markers);
             markers.values().removeIf(m -> !site.contains(m.at()));
+            site.glue = site.glue.stream().filter(g -> site.contains(g.max())).toList();
             site.putMarkers(markers);
         });
     }
@@ -175,6 +180,22 @@ public final class SiteEditor {
         int cut = site.wires.size() - kept.size();
         if (cut > 0) edit("Remove wires", () -> site.wires = kept);
         return cut;
+    }
+
+    // Glue
+
+    /** Holds the blocks in a box together, so that a rope pulley moves them as one. */
+    public void glue(Area area) {
+        Glued.check(area);
+        edit("Glue", () -> site.glue = Stream.concat(site.glue.stream(), Stream.of(within(area))).distinct().toList());
+    }
+
+    /** Removes the glue that covers a position. Returns how many boxes there were. */
+    public int unglue(BlockKey at) {
+        List<Area> kept = site.glue.stream().filter(g -> !g.contains(at)).toList();
+        int removed = site.glue.size() - kept.size();
+        if (removed > 0) edit("Remove glue", () -> site.glue = kept);
+        return removed;
     }
 
     // Settings
@@ -276,11 +297,12 @@ public final class SiteEditor {
         revision++;
     }
 
-    private Rest rest() { return new Rest(site.size, site.wires, site.markers, site.settings); }
+    private Rest rest() { return new Rest(site.size, site.wires, site.glue, site.markers, site.settings); }
 
     private void restore(Rest rest) {
         site.size = rest.size;
         site.wires = rest.wires;
+        site.glue = rest.glue;
         site.markers = rest.markers;
         site.settings = rest.settings;
     }

@@ -30,7 +30,7 @@ public final class HallTests {
     /** Ticks that a whole tour of the hall may take. */
     private static final int TOUR = 1600;
     private static final BlockKey TERMINAL_HDD = new BlockKey(25, 3, 1), TERMINAL_TAPE = new BlockKey(27, 3, 1), TERMINAL_SSD = new BlockKey(29, 3, 1);
-    private static final BlockKey ELEVATOR = new BlockKey(44, 12, 5), DOOR = new BlockKey(22, 5, 5), DOORWAY = new BlockKey(22, 2, 5);
+    private static final BlockKey ELEVATOR = new BlockKey(44, 12, 5), DOOR = new BlockKey(22, 5, 5), DOORWAY = new BlockKey(22, 2, 5), BIG_DOOR = new BlockKey(48, 12, 5);
 
     private HallTests() {}
 
@@ -95,16 +95,35 @@ public final class HallTests {
 
             // The elevator goes up, and comes back with three pigs but not with four.
             wait(s, "Elevator upstairs", ELEVATOR, r -> r.startsWith("at height " + (origin.getY() + 8)));
-            s.thenExecute(() -> { for (int z = 4; z < 7; z++) pig(new BlockKey(43, 9, z)); }).thenExecute(() -> pig(new BlockKey(45, 9, 5))).thenIdle(5)
+            s.thenExecute(() -> { for (int z = 4; z < 7; z++) pig(new BlockKey(43, 9, z)); }).thenExecute(() -> pig(new BlockKey(44, 9, 5))).thenIdle(5)
                     .thenExecute(() -> machine(new BlockKey(42, 3, 1)).use()).thenIdle(40);
             check(s, "Elevator with four pigs", ELEVATOR, r -> r.startsWith("moving") && r.endsWith("stalled"));
             s.thenExecute(() -> pigs.removeLast().discard());
             wait(s, "Elevator with three pigs", ELEVATOR, r -> r.startsWith("at height " + (origin.getY() + 1) + ","));
             s.thenExecute(() -> {
                 for (Entity pig : pigs) t.assertTrue(Math.abs(pig.getY() - origin.getY() - 2) < 0.01, "A pig arrived at " + (pig.getY() - origin.getY()));
-                t.assertTrue(level.getBlockState(world(new BlockKey(45, 1, 6))).is(Content.ELEVATOR_PLATFORM.get()), "The platform did not turn back into blocks");
+                t.assertTrue(level.getBlockState(world(new BlockKey(45, 1, 6))).is(Content.STEEL_PLATE.get()), "The car did not turn back into blocks");
+                t.assertTrue(level.getBlockState(world(new BlockKey(45, 8, 6))).isAir(), "The car left blocks upstairs");
+                t.assertTrue(machine(new BlockKey(44, 3, 5)).address().equals("car_light"), "The light in the car lost its name");
                 removePigs();
             });
+
+            check(s, "Light in the car, which came along with its wire", new BlockKey(44, 3, 5), r -> r.equals("40 W of 40 W"));
+
+            // The big door stops above a pig, closes once it is gone, and is made of its own blocks again.
+            s.thenExecute(() -> machine(new BlockKey(52, 3, 10)).use());
+            wait(s, "Big door", BIG_DOOR, r -> r.startsWith("open"));
+            s.thenExecute(() -> {
+                for (int z = 3; z < 8; z++) for (int y = 2; y < 10; y++)
+                    t.assertTrue(level.getBlockState(world(new BlockKey(48, y, z))).isAir() == y < 6, "The open door is wrong at height " + y);
+                pig(new BlockKey(48, 2, 4));
+                machine(new BlockKey(52, 3, 10)).use();
+            });
+            s.thenIdle(80);
+            check(s, "Big door above a pig", BIG_DOOR, r -> r.startsWith("moving") && r.contains("in the way"));
+            s.thenExecute(this::removePigs);
+            wait(s, "Big door after the pig", BIG_DOOR, r -> r.startsWith("closed"));
+            s.thenExecute(() -> t.assertTrue(level.getBlockState(world(new BlockKey(48, 2, 3))).is(Content.STEEL_PLATE.get()), "The big door is not closed"));
 
             // The jammer cuts the radio link, so the lamp no longer hears its switch.
             s.thenExecute(() -> machine(new BlockKey(39, 3, 1)).use());

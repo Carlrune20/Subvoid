@@ -6,6 +6,7 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.function.ToIntFunction;
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.client.renderer.LevelRenderer;
 import net.minecraft.client.renderer.RenderType;
 import net.minecraft.client.renderer.texture.OverlayTexture;
@@ -14,8 +15,10 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.SectionPos;
 import net.minecraft.world.inventory.InventoryMenu;
+import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.chunk.LevelChunk;
+import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.bus.api.SubscribeEvent;
@@ -26,6 +29,7 @@ import net.neoforged.neoforge.client.event.AddSectionGeometryEvent;
 import net.neoforged.neoforge.client.event.EntityRenderersEvent;
 import net.neoforged.neoforge.client.event.ModelEvent;
 import net.neoforged.neoforge.client.event.RenderHighlightEvent;
+import net.neoforged.neoforge.entity.PartEntity;
 import subvoid.api.Bus;
 import subvoid.api.Cell;
 import subvoid.api.CellBox;
@@ -35,8 +39,10 @@ import subvoid.mod.Convert;
 import subvoid.mod.Subvoid;
 import subvoid.mod.content.Content;
 import subvoid.mod.content.MachineBlock;
+import subvoid.mod.content.Pulleys;
 import subvoid.mod.content.Terminal;
 import subvoid.mod.content.WireSpoolItem;
+import subvoid.mod.wiring.Glue;
 import subvoid.mod.wiring.WireStorage;
 
 /** Draws wires as part of the chunk, shows ports while the player holds a wire spool, and sets up everything else that is drawn. */
@@ -55,6 +61,11 @@ public final class SubvoidClient {
         });
     }
 
+    /** Draws a piece of wire outside of a chunk. */
+    static void wire(Wire wire, CellBox box, VertexConsumer buffer, PoseStack.Pose pose, ToIntFunction<BlockPos> light) {
+        Events.draw(buffer, pose, box, Minecraft.getInstance().getTextureAtlas(InventoryMenu.BLOCK_ATLAS).apply(Subvoid.id("block/" + Events.texture(wire))), light);
+    }
+
     @EventBusSubscriber(modid = Subvoid.ID, value = Dist.CLIENT)
     static final class Events {
         private record Piece(String texture, CellBox box) {}
@@ -62,6 +73,7 @@ public final class SubvoidClient {
         @SubscribeEvent
         static void onSetup(FMLClientSetupEvent event) {
             WireStorage.clientListener = SubvoidClient::redraw;
+            Pulleys.Moving.partsListener = moving -> { for (PartEntity<?> part : moving.getParts()) ((ClientLevel) moving.level()).partEntities.put(part.getId(), part); };
             MachineBlock.OPENER = machine -> {
                 Minecraft minecraft = Minecraft.getInstance();
                 if (machine instanceof Terminal terminal && minecraft.player != null && !minecraft.player.isSecondaryUseActive()) minecraft.setScreen(new TerminalScreen(terminal));
@@ -71,7 +83,7 @@ public final class SubvoidClient {
         @SubscribeEvent
         static void onRenderers(EntityRenderersEvent.RegisterRenderers event) {
             event.registerBlockEntityRenderer(Content.MACHINE.get(), MachineRenderer::new);
-            event.registerEntityRenderer(Content.PLATFORM_ENTITY.get(), PlatformRenderer::new);
+            event.registerEntityRenderer(Content.MOVING.get(), MovingRenderer::new);
         }
 
         @SubscribeEvent
@@ -113,12 +125,12 @@ public final class SubvoidClient {
                 for (int y = box.y0(); y < box.y1(); y = after(y))
                     for (int z = box.z0(); z < box.z1(); z = after(z)) {
                         int[] lo = {x, y, z}, hi = {Math.min(after(x), box.x1()), Math.min(after(y), box.y1()), Math.min(after(z), box.z1())};
-                        int packed = light.applyAsInt(new BlockPos(x / Cell.PER_BLOCK, y / Cell.PER_BLOCK, z / Cell.PER_BLOCK));
+                        int packed = light.applyAsInt(new BlockPos(Math.floorDiv(x, Cell.PER_BLOCK), Math.floorDiv(y, Cell.PER_BLOCK), Math.floorDiv(z, Cell.PER_BLOCK)));
                         for (Direction side : Direction.values()) face(buffer, pose, lo, hi, side, sprite, packed);
                     }
         }
 
-        private static int after(int cell) { return (cell / Cell.PER_BLOCK + 1) * Cell.PER_BLOCK; }
+        private static int after(int cell) { return (Math.floorDiv(cell, Cell.PER_BLOCK) + 1) * Cell.PER_BLOCK; }
 
         private static void face(VertexConsumer buffer, PoseStack.Pose pose, int[] lo, int[] hi, Direction side, TextureAtlasSprite sprite, int light) {
             int axis = side.getAxis().ordinal(), u = (axis + 1) % 3, v = (axis + 2) % 3;
@@ -137,9 +149,19 @@ public final class SubvoidClient {
             }
         }
 
+        private static void showGlue(RenderHighlightEvent.Block event, Level level) {
+            Vec3 camera = event.getCamera().getPosition();
+            ChunkPos here = new ChunkPos(event.getTarget().getBlockPos());
+            ChunkPos.rangeClosed(here, 1).filter(at -> level.hasChunk(at.x, at.z)).flatMap(at -> Glue.in(level.getChunk(at.x, at.z)).stream()).distinct().forEach(glue -> {
+                AABB box = AABB.encapsulatingFullBlocks(Convert.pos(glue.min()), Convert.pos(glue.max())).inflate(0.02).move(camera.reverse());
+                LevelRenderer.renderLineBox(event.getPoseStack(), event.getMultiBufferSource().getBuffer(RenderType.lines()), box, 0.45f, 0.9f, 0.75f, 1);
+            });
+        }
+
         @SubscribeEvent
         static void onHighlight(RenderHighlightEvent.Block event) {
             Minecraft minecraft = Minecraft.getInstance();
+            if (minecraft.player != null && minecraft.player.getMainHandItem().is(Content.GLUE)) showGlue(event, minecraft.player.level());
             if (minecraft.player == null || !(minecraft.player.getMainHandItem().getItem() instanceof WireSpoolItem spool)) return;
             BlockPos pos = event.getTarget().getBlockPos();
             var state = minecraft.player.level().getBlockState(pos);

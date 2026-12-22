@@ -87,8 +87,7 @@ public final class Content {
     public static final DeferredBlock<Doors.Panel> DOOR_PANEL = block("door_panel", () -> new Doors.Panel(metal().noOcclusion()));
     public static final DeferredBlock<MachineBlock> DOOR_DRIVE = facing("door_drive", metal(), Doors.Drive::new,
             power("power", Flow.IN, Side.NORTH, 1, 6), data(Flow.IN, Side.NORTH, 6, 6));
-    public static final DeferredBlock<Elevators.PlatformBlock> ELEVATOR_PLATFORM = block("elevator_platform", () -> new Elevators.PlatformBlock(metal().noOcclusion()));
-    public static final DeferredBlock<MachineBlock> ELEVATOR_DRIVE = facing("elevator_drive", metal(), Elevators.Drive::new,
+    public static final DeferredBlock<MachineBlock> ROPE_PULLEY = facing("rope_pulley", metal(), Pulleys.Pulley::new,
             shaft("shaft", Flow.IN, Side.SOUTH), data(Flow.IN, Side.NORTH, 6, 6));
     public static final DeferredBlock<MachineBlock> CALL_PANEL = mounted("call_panel", metal(), Devices.CallPanel::new, plate(5, 4, 11, 12, 2), data(Flow.BOTH, Side.DOWN, 3, 7));
 
@@ -96,6 +95,7 @@ public final class Content {
     /** Cheap, and burns through if more than three lamps hang on it. */
     public static final DeferredItem<WireSpoolItem> THIN_POWER_WIRE = ITEMS.registerItem("thin_power_wire", p -> new WireSpoolItem(p, Bus.POWER, 200_000));
     public static final DeferredItem<WireSpoolItem> DATA_WIRE = ITEMS.registerItem("data_wire", p -> new WireSpoolItem(p, Bus.DATA, 256));
+    public static final DeferredItem<GlueItem> GLUE = ITEMS.registerItem("glue", GlueItem::new, new Item.Properties().stacksTo(1));
     public static final DeferredItem<MeterItem> METER = ITEMS.registerItem("meter", MeterItem::new, new Item.Properties().stacksTo(1));
 
     public static final DeferredItem<Item> FUEL_CAN = ITEMS.registerSimpleItem("fuel_can", new Item.Properties().stacksTo(8));
@@ -107,8 +107,8 @@ public final class Content {
     /** Which stored disk an item stands for. */
     public static final Supplier<DataComponentType<Integer>> DISK_ID = COMPONENTS.registerComponentType("disk", b -> b.persistent(Codec.INT).networkSynchronized(ByteBufCodecs.VAR_INT));
 
-    public static final Supplier<EntityType<Elevators.Platform>> PLATFORM_ENTITY = ENTITY_TYPES.register("elevator_platform",
-            () -> EntityType.Builder.<Elevators.Platform>of(Elevators.Platform::new, MobCategory.MISC).sized(1, 1).clientTrackingRange(10).updateInterval(2).fireImmune().build("elevator_platform"));
+    public static final Supplier<EntityType<Pulleys.Moving>> MOVING = ENTITY_TYPES.register("moving_blocks",
+            () -> EntityType.Builder.<Pulleys.Moving>of(Pulleys.Moving::new, MobCategory.MISC).sized(1, 1).clientTrackingRange(10).updateInterval(2).fireImmune().build("moving_blocks"));
 
     public static final Supplier<BlockEntityType<MachineBlockEntity>> MACHINE = ENTITIES.register("machine", () -> {
         Block[] machines = BLOCKS.getEntries().stream().map(Supplier::get).filter(MachineBlock.class::isInstance).toArray(Block[]::new);

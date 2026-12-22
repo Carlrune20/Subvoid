@@ -22,9 +22,9 @@ import net.neoforged.neoforge.client.model.data.ModelData;
 import subvoid.mod.Subvoid;
 import subvoid.mod.content.Content;
 import subvoid.mod.content.Doors;
-import subvoid.mod.content.Elevators;
 import subvoid.mod.content.MachineBlock;
 import subvoid.mod.content.MachineBlockEntity;
+import subvoid.mod.content.Pulleys;
 import subvoid.mod.content.Spinning;
 import subvoid.mod.content.Terminal;
 
@@ -44,7 +44,7 @@ final class MachineRenderer implements BlockEntityRenderer<MachineBlockEntity> {
         BlockState state = machine.getBlockState();
         switch (machine) {
             case Doors.Drive door -> door(door, partialTick, pose, buffers, overlay);
-            case Elevators.Drive drive -> rope(drive, partialTick, pose, buffers);
+            case Pulleys.Pulley pulley -> rope(pulley, partialTick, pose, buffers);
             case Terminal terminal -> screen(terminal, pose, buffers);
             case Spinning part when state.is(Content.SHAFT) -> {
                 pose.pushPose();
@@ -112,27 +112,27 @@ final class MachineRenderer implements BlockEntityRenderer<MachineBlockEntity> {
         }
     }
 
-    private static void rope(Elevators.Drive drive, float partialTick, PoseStack pose, MultiBufferSource buffers) {
-        Double end = drive.ropeEnd(partialTick);
+    private static void rope(Pulleys.Pulley pulley, float partialTick, PoseStack pose, MultiBufferSource buffers) {
+        Double end = pulley.ropeEnd(partialTick);
         if (end == null) return;
-        BlockPos at = drive.getBlockPos();
+        BlockPos at = pulley.getBlockPos();
         VertexConsumer buffer = buffers.getBuffer(RenderType.leash());
         float low = (float) (end - at.getY()), half = 1 / 32f;
         for (int turn = 0; turn < 2; turn++) {
             float x = turn == 0 ? half : 0, z = turn == 0 ? 0 : half;
             // The leash type draws one long strip, so the first and last points are doubled to keep the pieces apart.
-            point(buffer, pose, -x, 0, -z, drive);
-            point(buffer, pose, -x, 0, -z, drive);
-            point(buffer, pose, x, 0, z, drive);
-            point(buffer, pose, -x, low, -z, drive);
-            point(buffer, pose, x, low, z, drive);
-            point(buffer, pose, x, low, z, drive);
+            point(buffer, pose, -x, 0, -z, pulley);
+            point(buffer, pose, -x, 0, -z, pulley);
+            point(buffer, pose, x, 0, z, pulley);
+            point(buffer, pose, -x, low, -z, pulley);
+            point(buffer, pose, x, low, z, pulley);
+            point(buffer, pose, x, low, z, pulley);
         }
     }
 
-    private static void point(VertexConsumer buffer, PoseStack pose, float x, float y, float z, Elevators.Drive drive) {
-        BlockPos at = drive.getBlockPos().offset(0, (int) Math.floor(y - 0.01), 0);
-        buffer.addVertex(pose.last(), 0.5f + x, y, 0.5f + z).setColor(0.12f, 0.12f, 0.13f, 1).setLight(LevelRenderer.getLightColor(drive.getLevel(), at));
+    private static void point(VertexConsumer buffer, PoseStack pose, float x, float y, float z, Pulleys.Pulley pulley) {
+        BlockPos at = pulley.getBlockPos().offset(0, (int) Math.floor(y - 0.01), 0);
+        buffer.addVertex(pose.last(), 0.5f + x, y, 0.5f + z).setColor(0.12f, 0.12f, 0.13f, 1).setLight(LevelRenderer.getLightColor(pulley.getLevel(), at));
     }
 
     private void screen(Terminal terminal, PoseStack pose, MultiBufferSource buffers) {
@@ -158,10 +158,10 @@ final class MachineRenderer implements BlockEntityRenderer<MachineBlockEntity> {
         AABB box = new AABB(machine.getBlockPos());
         return switch (machine) {
             case Doors.Drive door -> box.inflate(4, 0, 4).expandTowards(0, -8, 0);
-            case Elevators.Drive drive -> box.expandTowards(0, -64, 0);
+            case Pulleys.Pulley pulley -> box.expandTowards(0, -64, 0);
             default -> box.inflate(0.1);
         };
     }
 
-    @Override public boolean shouldRenderOffScreen(MachineBlockEntity machine) { return machine instanceof Doors.Drive || machine instanceof Elevators.Drive; }
+    @Override public boolean shouldRenderOffScreen(MachineBlockEntity machine) { return machine instanceof Doors.Drive || machine instanceof Pulleys.Pulley; }
 }

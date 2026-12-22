@@ -7,19 +7,19 @@ save the final file under the same name. No code changes are needed.
 | --- | --- | --- |
 | Concrete, steel plate | `concrete.json`, `steel_plate.json` | Textures `concrete.png` and `steel_plate.png` |
 | Generator, battery, breaker, lamp, switch, motor, fan, jammer, door drive | `<name>.json`, `<name>_active.json` | The second model shows while it is on. Front faces north |
-| Junction box, gearbox, corner gearbox, EMP charge, elevator drive | `<name>.json` | Front faces north |
+| Junction box, gearbox, corner gearbox, EMP charge, rope pulley | `<name>.json` | Front faces north |
 | Terminal | `terminal.json` | The game writes on the front, 14 pixels wide and 9 high, starting 1 pixel from the side and 2 from the top |
 | Ceiling light, emergency light, sensor, antenna, microcontroller, elevator call panel | `<name>.json`, `<name>_active.json` | Drawn hanging on a wall behind them, facing north. The game tips them onto floors and ceilings |
 | Fan rotor | `fan_rotor.json` | Drawn separately in front of the fan, because it turns about the middle of the block |
 | Covered shaft | `covered_shaft.json` | A full block, drawn upright |
-| Door panel | `door_panel.json` | One block of a door that runs from west to east. Doors are up to 7 by 7 panels |
-| Elevator platform | `elevator_platform.json` | The top 4 pixels of a block |
+| Door panel | `door_panel.json` | One block of a door that runs from west to east. These are small doors, up to 3 by 3 panels. Big doors are made of ordinary blocks and need no model |
 | Shaft | `shaft.json` | 4 pixels thick, drawn upright |
 
 | Other | File |
 | --- | --- |
 | Wires in the world | `textures/block/power_wire.png`, `textures/block/thin_power_wire.png`, `textures/block/data_wire.png` |
 | Wire spools and meter in hand | `models/item/power_wire.json`, `thin_power_wire.json`, `data_wire.json`, `meter.json` |
+| Glue in hand | `models/item/glue.json` |
 | Fuel can and disks | `models/item/fuel_can.json`, `tape_disk.json`, `hdd_disk.json`, `ssd_disk.json`, `flash_disk.json` |
 
 ## Where wires attach

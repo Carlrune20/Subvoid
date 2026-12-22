@@ -53,7 +53,7 @@ public final class Circuit {
         Set<PortKey> off = new HashSet<>(), live = new HashSet<>();
         Set<List<Object>> aimed = new HashSet<>();
         each((t, group) -> {
-            if (t.port.flow() != Flow.OUT) return;
+            if (!feeds(site, t)) return;
             fed.add(group);
             if (t.port.bus() == Bus.DATA && "false".equals(t.state.ref().get(BlockRef.ACTIVE))) {
                 // A switch works every machine it reaches, unless it is aimed at one by name.
@@ -67,9 +67,12 @@ public final class Circuit {
         for (int before = -1; before != running.size(); ) {
             before = running.size();
             machines.forEach((at, state) -> { if (runs(at, state, live)) running.add(at); });
-            each((t, group) -> { if (t.port.bus() != Bus.DATA && t.port.flow() == Flow.OUT && running.contains(t.at)) live.add(group); });
+            each((t, group) -> { if (t.port.bus() != Bus.DATA && feeds(site, t) && running.contains(t.at)) live.add(group); });
         }
     }
+
+    /** Whether something comes out of this port. A battery takes and gives, but only gives if it starts with a charge. */
+    private static boolean feeds(Site site, Terminal t) { return t.port.flow() == Flow.OUT || t.port.bus() == Bus.POWER && !site.settings(t.at).getOrDefault("charge", "0").equals("0"); }
 
     /** Whether this machine will be working. */
     public boolean running(BlockKey at) { return running.contains(at); }

@@ -28,7 +28,7 @@ import subvoid.api.Frame;
 import subvoid.api.PowerResult;
 import subvoid.api.PowerSpec;
 
-/** Doors that slide up. A drive in the wall above lifts every door panel that hangs below it. */
+/** Small doors that slide into the wall above. A drive there lifts the door panels below it. Larger doors hang on a {@link Pulleys.Pulley}. */
 public final class Doors {
     private Doors() {}
 
@@ -65,7 +65,7 @@ public final class Doors {
 
     /** Moves the panels below it. Without power the door stays where it is. */
     public static final class Drive extends MachineBlockEntity {
-        private static final int MAX_WIDTH = 7, MAX_HEIGHT = 7, TICKS_PER_BLOCK = 8;
+        private static final int MAX_WIDTH = 3, MAX_HEIGHT = 3, TICKS_PER_BLOCK = 8;
         private static final long MOVING = 300_000, RESTING = 5_000;
         private boolean open, blocked;
         private double share, progress, before;
