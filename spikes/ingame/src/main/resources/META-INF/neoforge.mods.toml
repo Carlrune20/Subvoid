@@ -1,0 +1,23 @@
+modLoader = "javafml"
+loaderVersion = "[4,)"
+license = "GPL-3.0-only"
+
+[[mods]]
+modId = "scifi_spike"
+version = "0.0.1"
+displayName = "Sci-fi mod: Phase 0 test"
+
+[[dependencies.scifi_spike]]
+modId = "neoforge"
+type = "required"
+versionRange = "[21.1.268,)"
+
+[[dependencies.scifi_spike]]
+modId = "minecraft"
+type = "required"
+versionRange = "[1.21.1]"
+
+[[dependencies.scifi_spike]]
+modId = "veil"
+type = "required"
+versionRange = "[4.6.0,)"

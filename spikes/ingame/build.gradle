@@ -1,0 +1,19 @@
+plugins { id 'net.neoforged.moddev' }
+
+base.archivesName = 'scifi-phase0-test'
+
+repositories { maven { url = 'https://maven.blamejared.com' } }
+
+neoForge {
+    version = neoforge_version
+    runs {
+        client {
+            client()
+            systemProperty 'spike.shots', findProperty('shots') ?: ''
+            programArguments.addAll '--width', '1280', '--height', '720'
+        }
+    }
+    mods { scifi_spike { sourceSet sourceSets.main } }
+}
+
+dependencies { implementation "foundry.veil:veil-neoforge-1.21.1:${veil_version}" }

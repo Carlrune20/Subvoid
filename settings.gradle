@@ -3,5 +3,8 @@ rootProject.name = 'scifi'
 // Plain Java modules. None of these may depend on Minecraft.
 include 'api', 'sim', 'blueprint', 'editor'
 
+// The NeoForge mod.
+include 'mod'
+
 // Throwaway Phase 0 tests. Deleted once their results are recorded.
-include 'spikes:preview'
+include 'spikes:preview', 'spikes:ingame'

@@ -1,0 +1,18 @@
+plugins { id 'net.neoforged.moddev' }
+
+base.archivesName = 'scifi'
+
+neoForge {
+    version = neoforge_version
+    runs {
+        client { client() }
+        server { server() }
+    }
+    mods { scifi { sourceSet sourceSets.main } }
+}
+
+dependencies {
+    implementation project(':api')
+    implementation project(':sim')
+    implementation project(':blueprint')
+}

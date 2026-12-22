@@ -1,3 +1,7 @@
+plugins {
+    id "net.neoforged.moddev" version "2.0.151" apply false
+}
+
 subprojects {
     apply plugin: 'java-library'
 
@@ -10,6 +14,6 @@ subprojects {
 
     tasks.withType(JavaCompile).configureEach {
         options.encoding = 'UTF-8'
-        options.compilerArgs += ['-Xlint:all', '-Werror']
+        options.compilerArgs += ['-Xlint:all,-classfile,-processing', '-Werror']
     }
 }
