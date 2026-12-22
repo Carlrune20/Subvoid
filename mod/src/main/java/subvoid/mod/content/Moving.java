@@ -41,6 +41,8 @@ import subvoid.mod.wiring.Wiring;
  */
 public final class Moving extends Entity implements IEntityWithComplexSpawn {
     private static final EntityDataAccessor<Float> SPEED = SynchedEntityData.defineId(Moving.class, EntityDataSerializers.FLOAT);
+    /** Where it is going, along its axis. */
+    private static final EntityDataAccessor<Float> END = SynchedEntityData.defineId(Moving.class, EntityDataSerializers.FLOAT);
     /** How long blocks and entity overlap, so that nobody falls through while one replaces the other. */
     private static final int HANDOVER = 4;
     /** How far a client lets its own reckoning drift from the server's. */
@@ -134,7 +136,7 @@ public final class Moving extends Entity implements IEntityWithComplexSpawn {
         setPos(position());
     }
 
-    @Override protected void defineSynchedData(SynchedEntityData.Builder builder) { builder.define(SPEED, 0f); }
+    @Override protected void defineSynchedData(SynchedEntityData.Builder builder) { builder.define(SPEED, 0f).define(END, 0f); }
 
     @Override
     public void setPos(double x, double y, double z) {
@@ -183,7 +185,11 @@ public final class Moving extends Entity implements IEntityWithComplexSpawn {
         zo = zOld = getZ();
         age++;
         if (level() instanceof ServerLevel server) tickServer(server);
-        else if (entityData.get(SPEED) != 0) move(entityData.get(SPEED));
+        else {
+            // A client runs ahead when the server is slow, but it must not show the blocks beyond their end.
+            double speed = entityData.get(SPEED), left = entityData.get(END) - along();
+            if (speed * left > 0) move(Math.copySign(Math.min(Math.abs(speed), Math.abs(left)), speed));
+        }
     }
 
     private void tickServer(ServerLevel server) {
@@ -212,6 +218,7 @@ public final class Moving extends Entity implements IEntityWithComplexSpawn {
         boolean blocked = step != 0 && blocked(server, step);
         if (machine != null) machine.trouble(blocked ? "something is in the way" : "");
         if (blocked) step = 0;
+        entityData.set(END, (float) to);
         entityData.set(SPEED, (float) step);
         if (step != 0) move(step);
         if (Math.abs(to - along()) < 1e-4 || machine == null) land(server, machine);

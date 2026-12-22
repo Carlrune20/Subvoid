@@ -80,6 +80,7 @@
   "itemGroup.subvoid": "Subvoid",
   "subvoid.wire.started": "Wire started. Click surfaces to bend it, or another machine to finish.",
   "subvoid.wire.bend": "Bend added",
+  "subvoid.wire.unbent": "Last bend taken back",
   "subvoid.wire.connected": "Connected",
   "subvoid.wire.cancelled": "Wire cancelled",
   "subvoid.wire.cut": "Wires removed: %s",

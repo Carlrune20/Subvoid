@@ -21,7 +21,7 @@ import subvoid.sim.shell.Computer;
 /** A computer's screen up close. The line being typed and the file being edited live here until they are sent. */
 final class TerminalScreen extends Screen {
     static final int CELL = 5, LINE = 10;
-    private static final int MARGIN = 8, GLASS = 0xFF0A0D0B, MAX_LINE = 400, HISTORY = 50;
+    private static final int MARGIN = 8, GLASS = 0xFF000000, MAX_LINE = 400, HISTORY = 50;
     /** Its letters all fit in one cell. */
     private static final Style FONT = Style.EMPTY.withFont(Minecraft.UNIFORM_FONT);
     /** Lines typed at any terminal, oldest first. */

@@ -44,7 +44,7 @@ public final class LevelNetwork {
         if (!network.changed.isEmpty()) {
             List<BlockPos> blocks = List.copyOf(network.changed);
             network.changed.clear();
-            Wiring.cutUnsupported(level, blocks);
+            Wiring.adapt(level, blocks);
         }
         network.bus.tick();
         for (Wire wire : network.bus.takeBurnt()) Wiring.burn(level, wire);

@@ -1,10 +1,12 @@
 package subvoid.dev;
 
 import java.util.List;
+import java.util.Random;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.gametest.framework.GameTest;
 import net.minecraft.gametest.framework.GameTestHelper;
+import net.minecraft.gametest.framework.GameTestSequence;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.ListTag;
 import net.minecraft.nbt.NbtOps;
@@ -15,14 +17,17 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.neoforge.gametest.GameTestHolder;
 import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
+import subvoid.api.Frame;
 import subvoid.api.PortKey;
 import subvoid.api.Wire;
+import subvoid.blueprint.Area;
 import subvoid.mod.Convert;
 import subvoid.mod.Subvoid;
 import subvoid.mod.content.Content;
 import subvoid.mod.content.MachineBlock;
 import subvoid.mod.content.MachineBlockEntity;
 import subvoid.mod.content.Terminal;
+import subvoid.mod.wiring.Welds;
 import subvoid.mod.wiring.WireStorage;
 import subvoid.mod.wiring.Wiring;
 import subvoid.sim.BusNetwork;
@@ -45,23 +50,54 @@ public final class BusTests {
     }
 
     @GameTest(template = "empty")
-    public static void breakingTheFloorCutsTheWire(GameTestHelper t) {
+    public static void wireGoesThroughATrenchAndIsCutAtABuriedPort(GameTestHelper t) {
         lampAndGenerator(t);
         t.startSequence().thenIdle(3).thenExecute(() -> active(t, LAMP, true)).thenExecute(() -> {
             for (int x = 0; x < 16; x++) for (int z = 4; z < 8; z++) t.setBlock(x, 1, z, Blocks.AIR);
-        }).thenIdle(3).thenExecute(() -> {
+        }).thenIdle(3).thenExecute(() -> active(t, LAMP, true)).thenExecute(() -> bury(t, Content.CONCRETE.get())).thenIdle(3).thenExecute(() -> {
             active(t, LAMP, false);
             t.assertTrue(wires(t).size() == 1 && wires(t).getFirst().b().port().isEmpty(), "The end at the generator should be left: " + wires(t));
         }).thenSucceed();
     }
 
     @GameTest(template = "empty")
-    public static void blockPlacedOnAWireCutsIt(GameTestHelper t) {
+    public static void wireMovesAsideForABlock(GameTestHelper t) {
         lampAndGenerator(t);
         t.startSequence().thenIdle(3).thenExecute(() -> {
             var cells = wires(t).getFirst().cells();
             t.getLevel().setBlockAndUpdate(Convert.pos(cells.get(cells.size() / 2).block()), Content.CONCRETE.get().defaultBlockState());
+        }).thenIdle(3).thenExecute(() -> active(t, LAMP, true)).thenExecute(() -> {
+            // It stays connected when the block goes away again too. Something on its port cuts it.
+            var cells = wires(t).getFirst().cells();
+            t.getLevel().setBlockAndUpdate(Convert.pos(cells.get(cells.size() / 2).block()).above(), Blocks.AIR.defaultBlockState());
+            bury(t, Content.CONCRETE.get());
         }).thenIdle(3).thenExecute(() -> active(t, LAMP, false)).thenSucceed();
+    }
+
+    /** Orders that come at any moment, faster than the door can follow. It must always end where it belongs. */
+    @GameTest(template = "empty", timeoutTicks = 1000)
+    public static void doorEndsWhereItShould(GameTestHelper t) {
+        BlockPos drive = new BlockPos(8, 5, 8);
+        floor(t);
+        generator(t);
+        // Four blocks wide, with the drive above the second. It opens to the west, seen from the south.
+        for (int x = 7; x <= 10; x++) for (int y = 2; y <= 4; y++) t.setBlock(x, y, 8, Content.STEEL_PLATE.get());
+        Welds.add(t.getLevel(), Area.between(Convert.key(t.absolutePos(new BlockPos(7, 2, 8))), Convert.key(t.absolutePos(new BlockPos(10, 4, 8)))));
+        // The wall above, and beside the space that the door needs. The wire may run along the door at first, and then has to move.
+        for (int x = 0; x < 16; x++) for (int y = 2; y <= 6; y++) if (y >= 5 || x < 2 || x > 10) t.setBlock(x, y, 8, Content.CONCRETE.get());
+        t.setBlock(drive, Content.DOOR_DRIVE.get().defaultBlockState().setValue(MachineBlock.Facing.FACING, Direction.SOUTH));
+        connect(t, SOURCE, "power", drive, "power", 2_000_000);
+        Random random = new Random(4);
+        GameTestSequence s = t.startSequence().thenIdle(15);
+        for (int i = 0; i < 40; i++) {
+            String on = String.valueOf(random.nextInt(2));
+            s.thenExecute(() -> machine(t, drive).receive("data", new Frame("test", "door", Frame.SET, on))).thenIdle(1 + random.nextInt(12));
+        }
+        for (String on : List.of("1", "0", "1")) s.thenExecute(() -> machine(t, drive).receive("data", new Frame("test", "door", Frame.SET, on))).thenIdle(80).thenExecute(() -> {
+            t.assertTrue(machine(t, drive).reading().equals(on.equals("1") ? "open" : "closed"), "The door is " + machine(t, drive).reading());
+            for (int x = 1; x < 15; x++) t.assertTrue(t.getBlockState(new BlockPos(x, 3, 8)).is(Content.STEEL_PLATE.get()) == (on.equals("1") ? x >= 3 && x <= 6 : x >= 7 && x <= 10), "Order " + on + ", wrong at " + x);
+        });
+        s.thenSucceed();
     }
 
     @GameTest(template = "empty")
@@ -151,9 +187,9 @@ public final class BusTests {
     @GameTest(template = "empty")
     public static void aNewWireReplacesLooseEnds(GameTestHelper t) {
         lampAndGenerator(t);
-        t.startSequence().thenIdle(2).thenExecute(() -> t.setBlock(Convert.pos(wires(t).getFirst().cells().get(30).block()).subtract(t.absolutePos(BlockPos.ZERO)), Content.CONCRETE.get()))
-                .thenIdle(2).thenExecute(() -> {
+        t.startSequence().thenIdle(2).thenExecute(() -> bury(t, Content.CONCRETE.get())).thenIdle(2).thenExecute(() -> {
                     active(t, LAMP, false);
+                    bury(t, Blocks.AIR);
                     connect(t, SOURCE, "power", LAMP, "power", 2_000_000);
                     t.assertTrue(wires(t).size() == 1, "Wires at the generator: " + wires(t).size());
                 }).thenIdle(2).thenExecute(() -> active(t, LAMP, true)).thenSucceed();
@@ -201,6 +237,9 @@ public final class BusTests {
     private static void floor(GameTestHelper t) {
         for (int x = 0; x < 16; x++) for (int z = 0; z < 16; z++) t.setBlock(x, 1, z, Content.CONCRETE.get());
     }
+
+    /** Fills the space under the lamp, where its wire ends, so that there is no way around. */
+    private static void bury(GameTestHelper t, Block block) { t.setBlock(LAMP.below(), block); }
 
     private static void generator(GameTestHelper t) {
         t.setBlock(SOURCE, Content.GENERATOR.get().defaultBlockState());

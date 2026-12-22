@@ -67,7 +67,7 @@ record Assembly(List<Piece> pieces, List<Area> welds, List<Wire> wires) {
         }
         welded.welds().forEach(area -> Welds.remove(level, area));
         for (BlockPos at : places) level.setBlock(at, Blocks.AIR.defaultBlockState(), QUIET);
-        Wiring.cutUnsupported(level, places);
+        Wiring.adapt(level, places);
         return new Assembly(List.copyOf(taken), welded.trimmed().stream().map(area -> moved(area, back)).toList(), wires.stream().map(wire -> moved(wire, back)).toList());
     }
 
@@ -87,7 +87,7 @@ record Assembly(List<Piece> pieces, List<Area> welds, List<Wire> wires) {
         }
         welds.forEach(area -> Welds.add(level, moved(area, shift)));
         wires.forEach(wire -> Wiring.add(level, moved(wire, shift)));
-        Wiring.cutUnsupported(level, pieces.stream().map(p -> origin.offset(p.at)).toList());
+        Wiring.adapt(level, pieces.stream().map(p -> origin.offset(p.at)).toList());
     }
 
     private static Area moved(Area area, BlockKey by) { return new Area(area.min().plus(by), area.max().plus(by)); }

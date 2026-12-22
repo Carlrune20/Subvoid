@@ -86,7 +86,8 @@ public final class Showcase {
             hall("terminal", 27.5, 2.8, 4, 27.5, 2.55, 2).after(WAIT, level -> terminal(level).act(Terminal.Action.TYPE, "status; grep EMP /disk/notes")),
             hall("screen", 27.5, 2.8, 4, 27.5, 2.55, 2), hall("computers", 29, 3.3, 5, 29, 3, 10), hall("desktop", 26.2, 4, 8, 25.4, 3.6, 10.5), hall("rack", 31.4, 3.6, 7.2, 30.3, 3.3, 10.5), hall("rugged", 34.4, 4.2, 8, 33.5, 3.7, 10.5),
             hall("parts", 31.5, 3.2, 8.5, 31.5, 2.6, 10), hall("typing", 25.5, 3.8, 8, 25.5, 3.6, 10), hall("wall", 29.5, 4.2, 7.9, 29.5, 4.4, 10.5),
-            hall("hand-welder", 33, 3.6, 5.5, 28, 2.6, 1), hall("hand-meter", 33, 3.6, 5.5, 28, 2.6, 1), hall("hand-advanced_board", 33, 3.6, 5.5, 28, 2.6, 1), hall("hand-green_wire", 33, 3.6, 5.5, 28, 2.6, 1), hall("hand-fuel_can", 33, 3.6, 5.5, 28, 2.6, 1), hall("radio", 32.5, 2.8, 6, 38, 2.4, 1),
+            hall("hand-welder", 33, 3.6, 5.5, 28, 2.6, 1), hall("hand-meter", 33, 3.6, 5.5, 28, 2.6, 1), hall("hand-advanced_board", 33, 3.6, 5.5, 28, 2.6, 1), hall("hand-green_wire", 33, 3.6, 5.5, 28, 2.6, 1), hall("hand-fuel_can", 33, 3.6, 5.5, 28, 2.6, 1), hall("wire-start", 9, 3.6, 4, 7.5, 2.95, 1.5).after(60, level -> {}), hall("wire-preview", 9, 3.6, 4, 10.5, 4.3, 1.5), hall("wire-bend", 9, 3.6, 4, 9.2, 2, 2.5),
+            hall("wire-unbent", 9, 3.6, 4, 9.2, 2, 2.5), hall("wire-cancelled", 9, 3.6, 4, 9.2, 2, 2.5), hall("wire-select", 9, 3.6, 4, 7.93, 2.45, 1.06), hall("wire-removed", 9, 3.6, 4, 7.93, 2.45, 1.06), hall("radio", 32.5, 2.8, 6, 38, 2.4, 1),
             hall("elevator-moving", 41.3, 3.2, 9.6, 44.5, 4, 4).after(35, level -> terminal(level).act(Terminal.Action.TYPE, "echo 2 > /dev/elevator")),
             // Stands on the platform upstairs, and rides it down and up again like any other player.
             hall("ride-down", 44.5, 9.65, 5.5, 44.5, 9, 0).after(120, level -> ride(level, 1)), hall("ride-up", 44.5, 2.65, 5.5, 44.5, 2, 0).after(120, level -> ride(level, 2)),
@@ -154,10 +155,10 @@ public final class Showcase {
     /** Clicks the way a player would, some time before the picture. */
     private static void clickWelds(Minecraft mc, String name) {
         mc.player.getInventory().selected = name.startsWith("weld-") ? 0 : 1;
-        mc.options.hideGui = !name.startsWith("weld-") && !name.startsWith("hall-hand-");
+        mc.options.hideGui = !name.startsWith("weld-") && !name.startsWith("hall-hand-") && !name.startsWith("hall-wire-");
         var key = switch (name) {
-            case "weld-start", "weld-done", "weld-placed" -> mc.options.keyUse;
-            case "weld-removed" -> mc.options.keyAttack;
+            case "weld-start", "weld-done", "weld-placed", "hall-wire-start", "hall-wire-bend", "hall-wire-unbent" -> mc.options.keyUse;
+            case "weld-removed", "hall-wire-cancelled", "hall-wire-removed" -> mc.options.keyAttack;
             default -> null;
         };
         if (key != null) net.minecraft.client.KeyMapping.click(key.getKey());
@@ -194,6 +195,7 @@ public final class Showcase {
         ticks++;
         if (ticks == 40) mc.getSingleplayerServer().execute(() -> prepare(player));
         if (ticks == inventoryAt) mc.setScreen(new InventoryScreen(mc.player));
+        if (view > 0) mc.options.keyShift.setDown(VIEWS.get(view - 1).name.equals("hall-wire-unbent") && due - ticks < 35);
         if (view > 0 && ticks == due - 25) clickWelds(mc, VIEWS.get(view - 1).name);
         // A computer that hangs for a moment must not lose its player off the elevator.
         if (view > 0 && due - ticks > 30 && (due - ticks) % 12 == 0 && VIEWS.get(view - 1).name.startsWith("hall-ride")) hang();
@@ -222,6 +224,7 @@ public final class Showcase {
         if (next.name.equals("hall-typing")) MachineBlock.OPENER.accept((MachineBlockEntity) mc.level.getBlockEntity(ROOM.offset(HALL).offset(25, 3, 9)));
         if (next.name.equals("hall-parts")) mc.getSingleplayerServer().execute(() -> ((MachineBlockEntity) player.level().getBlockEntity(ROOM.offset(HALL).offset(31, 2, 10))).use(player));
         String hand = "hall-hand-";
+        if (next.name.equals("hall-wire-start")) mc.getSingleplayerServer().execute(() -> player.getInventory().setItem(1, Content.POWER_WIRES.get(3).toStack()));
         if (next.name.startsWith(hand)) mc.getSingleplayerServer().execute(() -> {
             player.getInventory().setItem(1, new ItemStack(BuiltInRegistries.ITEM.get(Subvoid.id(next.name.substring(hand.length())))));
             // An invisible player has invisible hands.

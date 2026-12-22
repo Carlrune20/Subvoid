@@ -48,6 +48,7 @@ A meter on the pulley or drive says why:
 
 - **nothing below to move**: there is no block under it. A block without a weld moves alone.
 - **held back by a wire**: a wire runs from a welded block to something outside.
+- **no power**: the wire to the drive is cut, or something else on it uses too much.
 - **something is in the way**: a block or a person.
 - **welded to something that cannot move**, **welded to its own load**, or **more than 512 blocks**.
 

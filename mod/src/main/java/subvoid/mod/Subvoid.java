@@ -9,6 +9,7 @@ import subvoid.mod.content.Materials;
 import subvoid.mod.content.Moving;
 import subvoid.mod.content.TerminalInput;
 import subvoid.mod.content.WeldInput;
+import subvoid.mod.content.WireInput;
 import subvoid.mod.content.WelderItem;
 import subvoid.mod.wiring.LevelNetwork;
 import subvoid.mod.wiring.WireStorage;
@@ -23,6 +24,7 @@ public final class Subvoid {
         bus.addListener(Materials::register);
         bus.addListener(TerminalInput::register);
         bus.addListener(WeldInput::register);
+        bus.addListener(WireInput::register);
         NeoForge.EVENT_BUS.register(LevelNetwork.class);
         NeoForge.EVENT_BUS.addListener(SiteCommand::register);
         NeoForge.EVENT_BUS.addListener(WelderItem::onPlace);
