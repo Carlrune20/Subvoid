@@ -1,9 +1,10 @@
-# Terminals and microcontrollers
+# Computers
 
-Both run the same small shell. It can reach its own files, a disk in its slot, and machines on its data wires or radio. It
+Terminals, microcontrollers and [computers made of parts](hardware.md) run the same small shell. It can reach its own files, its disks, and machines on its data wires or radio. It
 cannot reach the computer that Minecraft runs on.
 
-Click a terminal to use it. Click it with a disk to put the disk in, and sneak and click to take it out. Ctrl+C stops a
+Click a terminal to use it. Click it with a disk or a part to put that in, and sneak and click to open
+it up. Ctrl+C stops a
 script. In `nano`, Ctrl+S saves and Ctrl+X closes.
 
 | To do this | Type |
@@ -18,7 +19,8 @@ script. In `nano`, Ctrl+S saves and Ctrl+X closes.
 | Run a script when the computer starts | Save it as `/boot` |
 | Put a script on a microcontroller | `cat patrol > /dev/micro0` |
 | Show a greeting at start | Save it as `/motd` |
-| Read a disk | `ls /disk` |
+| Read a disk | `ls /disk`, and `ls /disk2` for a second one |
+| See the parts, the power and the temperature | `parts` |
 
 Scripts have variables, `$((1 + 2))`, `$(command)`, pipes, `>` and `>>` and `<`, `if`, `while`, `until`, `for`, `break`,
 `continue`, `exit` and `read`. Commands in a pipe run one after another, so a command that never ends cannot feed the next one.
@@ -30,7 +32,7 @@ editor. A wall switch works every machine it reaches, unless its `target` settin
 
 | | |
 | --- | --- |
-| Speed | 100 steps a tick for a terminal, 40 for a microcontroller |
+| Speed | 100 steps a tick for a new terminal, 40 for a microcontroller. Other computers depend on their parts |
 | Own files | 32,768 letters |
 | Editor | 10,000 letters in a file |
 

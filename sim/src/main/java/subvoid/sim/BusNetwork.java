@@ -7,6 +7,7 @@ import java.util.Collections;
 import java.util.HashMap;
 import java.util.IdentityHashMap;
 import java.util.LinkedHashMap;
+import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
@@ -103,6 +104,14 @@ public final class BusNetwork {
         List<Wire> taken = List.copyOf(burnt);
         burnt.clear();
         return taken;
+    }
+
+    /** Every machine on the same wires as this port, by the last tick. */
+    public Set<BlockKey> connected(PortKey port) {
+        int[] place = places.get(port);
+        Set<BlockKey> found = new LinkedHashSet<>();
+        if (place != null) for (Terminal t : groups.get(place[0]).terminals) if (positions.containsKey(t.machine)) found.add(positions.get(t.machine));
+        return found;
     }
 
     public void tick() {

@@ -1,0 +1,32 @@
+{
+  "parent": "minecraft:block/block",
+  "gui_light": "side",
+  "textures": {"particle": "subvoid:item/laboratory_processor", "t": "subvoid:item/laboratory_processor"},
+  "display": {"gui": {"rotation": [14, 205, 0], "translation": [0, 0, 0], "scale": [1.1, 1.1, 1.1]}, "ground": {"rotation": [0, 0, 0], "translation": [0, 2, 0], "scale": [0.5, 0.5, 0.5]}, "fixed": {"rotation": [0, 0, 0], "translation": [0, 0, 0], "scale": [1, 1, 1]}, "thirdperson_righthand": {"rotation": [75, 160, 0], "translation": [0, 3, 1], "scale": [0.5, 0.5, 0.5]}, "thirdperson_lefthand": {"rotation": [75, 160, 0], "translation": [0, 3, 1], "scale": [0.5, 0.5, 0.5]}, "firstperson_righthand": {"rotation": [-10, 195, 0], "translation": [1, 3.5, 0], "scale": [0.42, 0.42, 0.42]}, "firstperson_lefthand": {"rotation": [-10, 195, 0], "translation": [1, 3.5, 0], "scale": [0.42, 0.42, 0.42]}},
+  "elements": [
+    { "from": [3, 3, 8], "to": [13, 13, 8.8], "faces": {
+      "down": {"texture": "#t", "uv": [5.25, 5.75, 10.25, 6.25]},
+      "up": {"texture": "#t", "uv": [5.25, 5.75, 10.25, 6.25]},
+      "north": {"texture": "#t", "uv": [0.25, 0.25, 5.25, 5.25]},
+      "south": {"texture": "#t", "uv": [5.75, 0.25, 10.75, 5.25]},
+      "west": {"texture": "#t", "uv": [11.25, 0.25, 11.75, 5.25]},
+      "east": {"texture": "#t", "uv": [11.25, 0.25, 11.75, 5.25]}
+    } },
+    { "from": [4.6, 4.6, 7.1], "to": [11.4, 11.4, 8], "faces": {
+      "down": {"texture": "#t", "uv": [10.75, 5.75, 14.25, 6.25]},
+      "up": {"texture": "#t", "uv": [10.75, 5.75, 14.25, 6.25]},
+      "north": {"texture": "#t", "uv": [12.25, 0.25, 15.75, 3.75]},
+      "south": {"texture": "#t", "uv": [0.25, 5.75, 3.75, 9.25]},
+      "west": {"texture": "#t", "uv": [4.25, 5.75, 4.75, 9.25]},
+      "east": {"texture": "#t", "uv": [4.25, 5.75, 4.75, 9.25]}
+    } },
+    { "from": [3.5, 12, 7.9], "to": [4, 12.5, 8], "faces": {
+      "down": {"texture": "#t", "uv": [14.75, 5.75, 15.0, 6.0]},
+      "up": {"texture": "#t", "uv": [14.75, 5.75, 15.0, 6.0]},
+      "north": {"texture": "#t", "uv": [14.75, 5.75, 15.0, 6.0]},
+      "south": {"texture": "#t", "uv": [14.75, 5.75, 15.0, 6.0]},
+      "west": {"texture": "#t", "uv": [14.75, 5.75, 15.0, 6.0]},
+      "east": {"texture": "#t", "uv": [14.75, 5.75, 15.0, 6.0]}
+    } }
+  ]
+}

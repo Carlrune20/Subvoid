@@ -23,15 +23,22 @@ import subvoid.mod.Subvoid;
 import subvoid.mod.content.Content;
 import subvoid.mod.content.MachineBlock;
 import subvoid.mod.content.MachineBlockEntity;
+import subvoid.mod.content.Peripherals;
 import subvoid.mod.content.Pulleys;
+import subvoid.mod.content.ScreenView;
 import subvoid.mod.content.Spinning;
 import subvoid.mod.content.Terminal;
+import subvoid.sim.hardware.Panels;
 
 /** Draws the parts of machines that move or change: shafts, fan rotors, ropes and terminal screens. */
 final class MachineRenderer implements BlockEntityRenderer<MachineBlockEntity> {
     static final ModelResourceLocation FAN_ROTOR = ModelResourceLocation.standalone(Subvoid.id("block/fan_rotor"));
-    /** The glass on a terminal's front, in pixels from its left and top edges. */
-    private static final float SCREEN_LEFT = 2.2f, SCREEN_TOP = 2.2f, SCREEN_WIDTH = 11.6f;
+    /** The top left corner and the width of a terminal's text, in pixels, before its screen is tilted. */
+    private static final float SCREEN_X = 13.6f, SCREEN_Y = 14.8f, SCREEN_Z = 5.9f, SCREEN_WIDTH = 11.4f;
+    /** What the screen of a terminal is tilted around, in pixels, and how far. */
+    private static final float HINGE_Y = 6.6f, HINGE_Z = 6, TILT = 22.5f;
+    /** The edge around the glass of a display, and how far back the glass is, in blocks. */
+    private static final float FRAME = 1.25f / 16, GLASS = 12.5f / 16;
     private static final int TEXT_RANGE = 12;
 
     private final Font font;
@@ -44,6 +51,7 @@ final class MachineRenderer implements BlockEntityRenderer<MachineBlockEntity> {
         switch (machine) {
             case Pulleys.Pulley pulley -> rope(pulley, partialTick, pose, buffers);
             case Terminal terminal -> screen(terminal, pose, buffers);
+            case Peripherals.Panel panel -> display(panel, pose, buffers);
             case Spinning part when state.is(Content.SHAFT) -> {
                 pose.pushPose();
                 spin(pose, state.getValue(MachineBlock.Shaft.AXIS), angle(machine, part.rpm(), partialTick));
@@ -119,21 +127,40 @@ final class MachineRenderer implements BlockEntityRenderer<MachineBlockEntity> {
     }
 
     private void screen(Terminal terminal, PoseStack pose, MultiBufferSource buffers) {
-        if (!terminal.getBlockPos().closerToCenterThan(Minecraft.getInstance().gameRenderer.getMainCamera().getPosition(), TEXT_RANGE)) return;
-        List<String> lines = TerminalScreen.lines(terminal.view(), "");
-        if (lines.isEmpty()) return;
+        if (!near(terminal, TEXT_RANGE) || !terminal.view().on()) return;
         pose.pushPose();
         face(pose, terminal.getBlockState().getValue(MachineBlock.Facing.FACING));
-        // Seen from the north, west is on the right.
-        pose.translate(1 - SCREEN_LEFT / 16, 1 - SCREEN_TOP / 16, -0.002);
-        float scale = SCREEN_WIDTH / 16 / TerminalScreen.WIDTH;
+        pose.translate(0, HINGE_Y / 16, HINGE_Z / 16);
+        pose.mulPose(Axis.XP.rotationDegrees(TILT));
+        pose.translate(SCREEN_X / 16, (SCREEN_Y - HINGE_Y) / 16, (SCREEN_Z - HINGE_Z) / 16);
+        text(terminal.view(), SCREEN_WIDTH / 16 / (terminal.view().columns() * TerminalScreen.CELL), pose, buffers);
+        pose.popPose();
+    }
+
+    /** Text across a whole display, in the middle of its glass. */
+    private void display(Peripherals.Panel panel, PoseStack pose, MultiBufferSource buffers) {
+        Panels.Display size = panel.display();
+        if (size.x() != 0 || size.y() != 0 || !panel.view().on() || !near(panel, TEXT_RANGE + 2 * Math.max(size.wide(), size.high()))) return;
+        ScreenView view = panel.view();
+        float wide = size.wide() - 2 * FRAME, high = size.high() - 2 * FRAME, across = view.columns() * TerminalScreen.CELL, down = view.rows() * TerminalScreen.LINE;
+        float scale = Math.min(wide / across, high / down);
+        pose.pushPose();
+        face(pose, panel.getBlockState().getValue(MachineBlock.Facing.FACING));
+        pose.translate(1 - FRAME - (wide - across * scale) / 2, 1 - FRAME - (high - down * scale) / 2, GLASS - 0.002);
+        text(view, scale, pose, buffers);
+        pose.popPose();
+    }
+
+    private static boolean near(MachineBlockEntity machine, int range) { return machine.getBlockPos().closerToCenterThan(Minecraft.getInstance().gameRenderer.getMainCamera().getPosition(), range); }
+
+    private void text(ScreenView view, float scale, PoseStack pose, MultiBufferSource buffers) {
         pose.scale(-scale, -scale, scale);
+        List<String> lines = TerminalScreen.lines(view, "");
         for (int i = 0; i < lines.size(); i++) {
             float y = i * TerminalScreen.LINE;
-            TerminalScreen.write(font, lines.get(i), (letter, x) -> font.drawInBatch(letter, x, y, 0xFF000000 | terminal.phosphor().color, false, pose.last().pose(), buffers,
+            TerminalScreen.write(font, lines.get(i), (letter, x) -> font.drawInBatch(letter, x, y, 0xFF000000 | view.color(), false, pose.last().pose(), buffers,
                     Font.DisplayMode.POLYGON_OFFSET, 0, LightTexture.FULL_BRIGHT));
         }
-        pose.popPose();
     }
 
     @Override
@@ -141,6 +168,7 @@ final class MachineRenderer implements BlockEntityRenderer<MachineBlockEntity> {
         AABB box = new AABB(machine.getBlockPos());
         return switch (machine) {
             case Pulleys.Pulley pulley -> box.expandTowards(0, -64, 0);
+            case Peripherals.Panel panel -> box.inflate(Math.max(panel.display().wide(), panel.display().high()));
             default -> box.inflate(0.1);
         };
     }

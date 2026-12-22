@@ -1,36 +1,33 @@
-# Assets to replace
+# Models and textures
 
-Textures are in `mod/src/main/resources/assets/subvoid/textures/`. To replace one, save the new file under the same name. It must be
-square, and 16, 32, 64, 128 or 256 pixels wide. No code changes are needed. The game and the block editor use the same files.
+Models are in `mod/src/main/resources/assets/subvoid/models/`, textures in `textures/` next to it. The game and the block editor use
+the same files. They follow CJizzy's concept art: light grey shells, dark frames, blue, cyan, green and amber accents, and 32 pixels
+to a block.
 
-The block textures are 32 pixels wide, cut from the pictures CJizzy supplied. The models are built after the same pictures and share
-textures: `steel_plate.png`, `machine.png`, `metal.png` and `casing.png` are on most machines, so replacing one changes them all.
-Each model lists the textures it uses, and opens in [Blockbench](https://www.blockbench.net) as a "Java Block/Item" model.
+Every block and item has one texture sheet with its own name, which holds all its sides, and a model that says where each side is on
+the sheet. The states of a block share its sheet. To repaint something, change the sheet and keep its size. To change its shape, open
+the model in [Blockbench](https://www.blockbench.net) as a "Java Block/Item" model.
 
-- Parts that glow have two textures, such as `lens.png` and `lens_off.png`, or are a small box with its own light in the model.
-- Items carried in hand are flat pictures, `item/<name>.png`, 16 pixels wide.
+Lights, screens and other parts that glow are thin boxes of their own in the model, with their own light.
 
-Still from before: the items in hand and the three wires in the world, which were not in the pictures.
+The first, rusty set is in `art/worn/`. It is for run-down places later, and is not part of the mod yet.
 
 | Block | Model files in `models/block/` | Notes |
 | --- | --- | --- |
-| Concrete, steel plate | `concrete.json`, `steel_plate.json` | Textures `concrete.png` and `steel_plate.png` |
-| Generator, battery, breaker, lamp, switch, motor, fan, jammer, door drive | `<name>.json`, `<name>_active.json` | The second model shows while it is on. Front faces north |
-| Junction box, gearbox, corner gearbox, EMP charge, rope pulley | `<name>.json` | Front faces north |
-| Terminal | `terminal.json` | The game writes on the front, on the glass, 11.6 pixels wide, starting 2.2 pixels from the side and from the top. `MachineRenderer` holds these numbers |
+| Concrete, steel plate | `concrete.json`, `steel_plate.json` | The same picture on every side |
+| Generator, battery, breaker, lamp, switch, motor, fan, jammer, door drive, computer cases | `<name>.json`, `<name>_active.json` | The second model shows while it is on. Front faces north |
+| Junction box, gearbox, corner gearbox, EMP charge, rope pulley, keyboard | `<name>.json` | Front faces north |
+| Terminal | `terminal.json`, `terminal_active.json` | The game writes on the glass, which is tilted. `MachineRenderer` holds the numbers. `terminal_item.json` is for the hand |
+| Screen | `screen.json`, `screen_active.json` | The glass and the back. `screen_left.json`, `_right`, `_up` and `_down` are the edges, which are left out where another screen of the same display is |
 | Ceiling light, emergency light, sensor, antenna, microcontroller, elevator call panel | `<name>.json`, `<name>_active.json` | Drawn hanging on a wall behind them, facing north. The game tips them onto floors and ceilings |
 | Fan rotor | `fan_rotor.json` | Drawn separately inside the fan's housing, because it turns about the middle of the block. `fan_item.json` is the fan with its rotor, for the hand |
 | Platform | `platform.json` | A grate on a braced frame, for elevator floors and catwalks |
-| Covered shaft | `covered_shaft.json` | Drawn upright |
+| Covered shaft, shaft | `covered_shaft.json`, `shaft.json` | Drawn upright |
 | Door panel | `door_panel.json` | A thin wall that runs from west to east, for sliding doors. Doors can be made of any other block too |
-| Shaft | `shaft.json` | 4 pixels thick, drawn upright |
 
-| Other | File |
-| --- | --- |
-| Wires in the world | `textures/block/power_wire.png`, `textures/block/thin_power_wire.png`, `textures/block/data_wire.png` |
-| Wire spools and meter in hand | `models/item/power_wire.json`, `thin_power_wire.json`, `data_wire.json`, `meter.json` |
-| Welding tool in hand | `models/item/welder.json` |
-| Fuel can and disks | `models/item/fuel_can.json`, `tape_disk.json`, `hdd_disk.json`, `ssd_disk.json`, `flash_disk.json` |
+Items carried in hand are models too, in `models/item/`. Computer parts are `<origin>_<part>.json`. Office parts are light grey and
+green, industrial ones dark with orange, military ones olive, and laboratory ones white and blue. Wires in the world are plain colors
+in `textures/block/`.
 
 ## Where wires attach
 
@@ -46,6 +43,9 @@ in pixels from the west, bottom and north edges of the block.
 | Switch | Data | Bottom | 6-7 from west, 12-13 from north |
 | Terminal | Power | West | 12-13 from north, 0-1 from bottom |
 | Terminal | Data | East | 12-13 from north, 0-1 from bottom |
+| Desktop, rack and rugged computer | Power | West | 12-13 from north, 0-1 from bottom |
+| Desktop, rack and rugged computer | Data | East | 12-13 from north, 0-1 from bottom |
+| Screen | Data | Bottom | 6-7 from west, 14-15 from north |
 | Door drive | Power, data | Front | 2-3 and 12-13 from west, 12-13 from bottom |
 | Junction box | Power | All six faces | 6-7 on both axes |
 

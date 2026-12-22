@@ -2,6 +2,7 @@ package subvoid.sim.shell;
 
 import java.util.ArrayDeque;
 import java.util.ArrayList;
+import java.util.Collections;
 import java.util.Deque;
 import java.util.IdentityHashMap;
 import java.util.LinkedHashMap;
@@ -9,6 +10,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.TreeMap;
 import java.util.function.Consumer;
+import java.util.function.Supplier;
 import subvoid.api.Frame;
 import subvoid.sim.shell.Script.Assign;
 import subvoid.sim.shell.Script.Node;
@@ -22,16 +24,16 @@ import subvoid.sim.shell.Script.Word;
 
 /**
  * A small computer that runs shell scripts, a fixed number of steps each tick. Everything it can reach is in memory:
- * its own files, an inserted disk at {@code /disk}, and machines on its data network at {@code /dev}.
+ * its own files, disks at {@code /disk}, {@code /disk2} and so on, and machines on its data network at {@code /dev}.
  */
 public final class Computer {
+    /** The size of a terminal's screen, in letters. */
     public static final int COLUMNS = 56, ROWS = 18;
     /** Longest text the editor opens. A client can send this much in one packet, whatever the letters. */
     public static final int MAX_EDIT = 10_000;
     /** The script that runs when the computer starts, and the text it shows first. */
     public static final String BOOT = "boot", GREETING = "motd";
 
-    static final int MAX_BUFFER = 65_536;
     private static final int STORAGE = 32_768, MAX_VALUE = 8192, MAX_VARIABLES = 200, MAX_STACK = 200, MAX_TYPED = 16, SCROLLBACK = 200;
     /** Handling this many letters counts as one step. */
     private static final int LETTERS_PER_STEP = 64;
@@ -77,24 +79,33 @@ public final class Computer {
     final Map<String, String> variables = new LinkedHashMap<>();
     private final Files storage = new Files(STORAGE);
     private final Devices devices;
+    final Supplier<String> hardware;
     private final Commands commands = new Commands(this);
-    private final int stepsPerTick;
     private final Deque<Task> stack = new ArrayDeque<>();
     private final Deque<String> typed = new ArrayDeque<>();
     private final ArrayDeque<String> lines = new ArrayDeque<>();
     private final StringBuilder line = new StringBuilder();
-    private Disk disk;
+    /** By slot. Null where there is no disk. */
+    private List<Disk> disks = List.of();
     private Edit edit;
     private boolean on, restart, reading;
-    private int pause, budget;
+    private int stepsPerTick, columns = COLUMNS, rows = ROWS, pause, budget, idle;
+    /** Letters that scripts can hold in variables, or in one text on its way between commands. */
+    int memory;
+    private double used;
     private long uptime, version;
     int status;
     String folder = "";
     List<String> arguments = List.of("shell");
 
-    /** @param network takes the frames it sends */
-    public Computer(int stepsPerTick, Consumer<Frame> network) {
+    /**
+     * @param network takes the frames it sends
+     * @param hardware describes its parts
+     */
+    public Computer(int stepsPerTick, int memory, Consumer<Frame> network, Supplier<String> hardware) {
         this.stepsPerTick = stepsPerTick;
+        this.memory = memory;
+        this.hardware = hardware;
         devices = new Devices(network);
         mounts.put("", storage);
         mounts.put("dev", devices);
@@ -120,14 +131,38 @@ public final class Computer {
     /** Whether a script is running, rather than waiting for a command. */
     public boolean busy() { return !stack.isEmpty(); }
 
-    public Disk disk() { return disk; }
+    /** How much of its steps it used in the last tick, from 0 to 1. */
+    public double used() { return used; }
 
-    /** Puts in a disk, or takes it out if null. */
-    public void disk(Disk disk) {
-        this.disk = disk;
-        if (disk == null) mounts.remove("disk");
-        else mounts.put("disk", disk.volume());
+    /** Changes how fast it is, and how much it can hold. */
+    public void limits(int stepsPerTick, int memory) {
+        this.stepsPerTick = stepsPerTick;
+        this.memory = memory;
     }
+
+    public int columns() { return columns; }
+
+    public int rows() { return rows; }
+
+    /** Changes the size of the screen. Lines already on it stay as they are. */
+    public void resize(int columns, int rows) {
+        if (columns == this.columns && rows == this.rows) return;
+        this.columns = columns;
+        this.rows = rows;
+        version++;
+    }
+
+    public List<Disk> disks() { return disks; }
+
+    /** Changes the disks. Null stands for an empty slot. */
+    public void disks(List<Disk> disks) {
+        for (int i = 0; i < this.disks.size(); i++) mounts.remove(mount(i));
+        this.disks = Collections.unmodifiableList(new ArrayList<>(disks));
+        for (int i = 0; i < disks.size(); i++) if (disks.get(i) != null) mounts.put(mount(i), disks.get(i).volume());
+    }
+
+    /** The folder where the disk in this slot is. */
+    public static String mount(int slot) { return slot == 0 ? "disk" : "disk" + (slot + 1); }
 
     /** Goes up each time the screen, the prompt or the editor changes. */
     public long version() { return version; }
@@ -212,22 +247,29 @@ public final class Computer {
         version++;
         push(new Task() {
             @Override boolean step() {
-                if (edit != null) budget = 0;
+                if (edit != null) rest();
                 return edit == null;
             }
         });
     }
 
     public void tick() {
+        used = 0;
         if (!on) return;
         uptime++;
         devices.tick();
-        if (disk != null) disk.tick();
+        for (Disk disk : disks) if (disk != null) disk.tick();
         if (restart) start();
         if (pause > 0) {
             pause--;
             return;
         }
+        idle = 0;
+        work();
+        used = Math.clamp(1 - (double) (budget + idle) / Math.max(1, stepsPerTick), 0, 1);
+    }
+
+    private void work() {
         for (budget = stepsPerTick; budget > 0 && pause == 0 && !restart; budget--) {
             if (stack.isEmpty()) {
                 if (typed.isEmpty()) return;
@@ -266,7 +308,7 @@ public final class Computer {
     public List<String> screen() {
         List<String> all = new ArrayList<>(lines);
         if (!line.isEmpty()) all.add(line.toString());
-        return all.subList(Math.max(0, all.size() - ROWS), all.size());
+        return all.subList(Math.max(0, all.size() - rows), all.size());
     }
 
     /** What stands in front of the line being typed, or null while a script runs without reading. */
@@ -277,7 +319,7 @@ public final class Computer {
         for (int i = 0; i < text.length(); i++) {
             char c = text.charAt(i);
             if (c != '\n') line.append(c == '\t' ? ' ' : c < ' ' || c == '\u00A7' ? '?' : c);
-            if (c != '\n' && line.length() < COLUMNS) continue;
+            if (c != '\n' && line.length() < columns) continue;
             if (c != '\n' && i + 1 < text.length() && text.charAt(i + 1) == '\n') i++;
             lines.add(line.toString());
             line.setLength(0);
@@ -297,8 +339,14 @@ public final class Computer {
     void out(Io io, String text) throws ShellError {
         spend(text.length());
         if (io.out == null) print(text);
-        else if (io.out.length() + text.length() > MAX_BUFFER) throw new ShellError("too much output");
+        else if (io.out.length() + text.length() > memory) throw new ShellError("too much output");
         else io.out.append(text);
+    }
+
+    /** Does nothing for the rest of the tick. */
+    private void rest() {
+        idle = budget;
+        budget = 0;
     }
 
     void spend(int letters) { budget -= letters / LETTERS_PER_STEP; }
@@ -380,8 +428,10 @@ public final class Computer {
     }
 
     void set(String name, String value) throws ShellError {
-        if (value.length() > MAX_VALUE) throw new ShellError(name + ": value too long");
+        if (value.length() > Math.min(MAX_VALUE, memory)) throw new ShellError(name + ": value too long");
         if (variables.size() >= MAX_VARIABLES && !variables.containsKey(name)) throw new ShellError("too many variables");
+        int held = variables.entrySet().stream().filter(v -> !v.getKey().equals(name)).mapToInt(v -> v.getValue().length()).sum();
+        if (held + value.length() > memory) throw new ShellError("out of memory");
         variables.put(name, value);
     }
 
@@ -665,7 +715,7 @@ public final class Computer {
         String text(List<Part> parts) throws ShellError {
             StringBuilder out = new StringBuilder();
             for (Part part : parts) out.append(value(part));
-            if (out.length() > MAX_BUFFER) throw new ShellError("value too long");
+            if (out.length() > memory) throw new ShellError("value too long");
             return out.toString();
         }
 
@@ -679,7 +729,7 @@ public final class Computer {
                 for (Part part : word.parts()) {
                     String value = value(part);
                     size += value.length();
-                    if (size > MAX_BUFFER) throw new ShellError("too many arguments");
+                    if (size > memory) throw new ShellError("too many arguments");
                     if (part.quoted() || part instanceof Text) {
                         if (field == null) field = new StringBuilder();
                         field.append(part.quoted() ? value : value.replace('*', ANY).replace('?', ONE));
@@ -750,7 +800,7 @@ public final class Computer {
             @Override
             boolean step() {
                 if (typed.isEmpty()) {
-                    budget = 0;
+                    rest();
                     return false;
                 }
                 reading = false;

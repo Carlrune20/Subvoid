@@ -296,6 +296,61 @@
       "absorb_mid": 0.08,
       "absorb_high": 0.07,
       "sound_loss": 22
+    },
+    "subvoid:desktop_case": {
+      "breach_tier": 1,
+      "toughness": 25,
+      "reflectivity": 0.3,
+      "roughness": 0.5,
+      "wetness": 0.3,
+      "absorb_low": 0.08,
+      "absorb_mid": 0.08,
+      "absorb_high": 0.07,
+      "sound_loss": 22
+    },
+    "subvoid:rack_case": {
+      "breach_tier": 1,
+      "toughness": 25,
+      "reflectivity": 0.3,
+      "roughness": 0.5,
+      "wetness": 0.3,
+      "absorb_low": 0.08,
+      "absorb_mid": 0.08,
+      "absorb_high": 0.07,
+      "sound_loss": 22
+    },
+    "subvoid:rugged_case": {
+      "breach_tier": 3,
+      "toughness": 70,
+      "reflectivity": 0.3,
+      "roughness": 0.5,
+      "wetness": 0.3,
+      "absorb_low": 0.08,
+      "absorb_mid": 0.08,
+      "absorb_high": 0.07,
+      "sound_loss": 22
+    },
+    "subvoid:screen": {
+      "breach_tier": 1,
+      "toughness": 25,
+      "reflectivity": 0.3,
+      "roughness": 0.5,
+      "wetness": 0.3,
+      "absorb_low": 0.08,
+      "absorb_mid": 0.08,
+      "absorb_high": 0.07,
+      "sound_loss": 22
+    },
+    "subvoid:keyboard": {
+      "breach_tier": 1,
+      "toughness": 25,
+      "reflectivity": 0.3,
+      "roughness": 0.5,
+      "wetness": 0.3,
+      "absorb_low": 0.08,
+      "absorb_mid": 0.08,
+      "absorb_high": 0.07,
+      "sound_loss": 22
     }
   }
 }

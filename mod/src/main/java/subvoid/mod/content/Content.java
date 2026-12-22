@@ -11,6 +11,7 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.network.codec.ByteBufCodecs;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.MobCategory;
+import net.minecraft.world.inventory.MenuType;
 import net.minecraft.world.item.CreativeModeTab;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
@@ -20,6 +21,7 @@ import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockBehaviour;
 import net.minecraft.world.phys.AABB;
 import net.neoforged.bus.api.IEventBus;
+import net.neoforged.neoforge.common.extensions.IMenuTypeExtension;
 import net.neoforged.neoforge.registries.DeferredBlock;
 import net.neoforged.neoforge.registries.DeferredItem;
 import net.neoforged.neoforge.registries.DeferredRegister;
@@ -28,6 +30,8 @@ import subvoid.api.Flow;
 import subvoid.api.Port;
 import subvoid.api.Side;
 import subvoid.mod.Subvoid;
+import subvoid.sim.hardware.Housing;
+import subvoid.sim.hardware.Part;
 import subvoid.sim.shell.Disk;
 
 /** Every block and item. */
@@ -37,6 +41,7 @@ public final class Content {
     private static final DeferredRegister<BlockEntityType<?>> ENTITIES = DeferredRegister.create(Registries.BLOCK_ENTITY_TYPE, Subvoid.ID);
     private static final DeferredRegister<EntityType<?>> ENTITY_TYPES = DeferredRegister.create(Registries.ENTITY_TYPE, Subvoid.ID);
     private static final DeferredRegister.DataComponents COMPONENTS = DeferredRegister.createDataComponents(Registries.DATA_COMPONENT_TYPE, Subvoid.ID);
+    private static final DeferredRegister<MenuType<?>> MENUS = DeferredRegister.create(Registries.MENU, Subvoid.ID);
     private static final DeferredRegister<CreativeModeTab> TABS = DeferredRegister.create(Registries.CREATIVE_MODE_TAB, Subvoid.ID);
 
     /** Voltage class of all machines so far. */
@@ -75,6 +80,14 @@ public final class Content {
     public static final DeferredBlock<MachineBlock> TERMINAL = machine("terminal", () -> new Terminal.TerminalBlock(light(machinery(), 5), Terminal::new, FULL,
             power("power", Flow.IN, Side.WEST, 6, 0), data(Flow.BOTH, Side.EAST, 6, 0)));
 
+    /** Computer cases. They come empty. */
+    public static final DeferredBlock<MachineBlock> DESKTOP_CASE = computer("desktop_case", Housing.DESKTOP, new AABB(1, 0, 1, 15, 6, 16)),
+            RACK_CASE = computer("rack_case", Housing.RACK, FULL), RUGGED_CASE = computer("rugged_case", Housing.RUGGED, new AABB(1, 0, 2, 15, 11, 16));
+    public static final DeferredBlock<MachineBlock> SCREEN = machine("screen", () -> new Peripherals.PanelBlock(light(machinery(), 6), Peripherals.Panel::new,
+            new AABB(0, 0, 12, 16, 16, 16), data(Flow.BOTH, Side.DOWN, 3, 7)));
+    public static final DeferredBlock<MachineBlock> KEYBOARD = machine("keyboard", () -> new MachineBlock.Facing(machinery(), Peripherals.Keyboard::new,
+            new AABB(1, 0, 5, 15, 2, 12), data(Flow.BOTH, Side.SOUTH, 3, 0)));
+
     public static final DeferredBlock<MachineBlock> MOTOR = facing("motor", machinery(), Machines.Motor::new,
             power("power", Flow.IN, Side.UP), data(Flow.IN, Side.UP, 6, 6), shaft("shaft", Flow.OUT, Side.NORTH));
     public static final DeferredBlock<MachineBlock> GEARBOX = facing("gearbox", machinery(), Machines.Gears::gearbox,
@@ -106,6 +119,13 @@ public final class Content {
         for (Disk.Kind kind : Disk.Kind.values()) DISKS.put(kind, ITEMS.registerItem(kind.name().toLowerCase(Locale.ROOT) + "_disk", p -> new DiskItem(p, kind)));
     }
 
+    private static final Map<Part, DeferredItem<PartItem>> PARTS = new EnumMap<>(Part.class);
+    static {
+        for (Part part : Part.values()) PARTS.put(part, ITEMS.registerItem(part.id(), p -> new PartItem(p, part)));
+    }
+
+    public static final Supplier<MenuType<PartsMenu>> PARTS_MENU = MENUS.register("parts", () -> IMenuTypeExtension.create(PartsMenu::new));
+
     /** Which stored disk an item stands for. */
     public static final Supplier<DataComponentType<Integer>> DISK_ID = COMPONENTS.registerComponentType("disk", b -> b.persistent(Codec.INT).networkSynchronized(ByteBufCodecs.VAR_INT));
 
@@ -132,6 +152,7 @@ public final class Content {
         ENTITIES.register(bus);
         ENTITY_TYPES.register(bus);
         COMPONENTS.register(bus);
+        MENUS.register(bus);
         TABS.register(bus);
     }
 
@@ -164,7 +185,17 @@ public final class Content {
     }
 
     /** A new disk of the kind with this name. */
-    static ItemStack disk(String kind) { return DISKS.get(Disk.Kind.valueOf(kind)).toStack(); }
+    static ItemStack disk(String kind) { return DISKS.get(Disk.Kind.valueOf(kind.toUpperCase(Locale.ROOT))).toStack(); }
+
+    /** A new part with this name. */
+    static ItemStack part(String id) { return part(Part.valueOf(id.toUpperCase(Locale.ROOT))); }
+
+    public static ItemStack part(Part part) { return PARTS.get(part).toStack(); }
+
+    private static DeferredBlock<MachineBlock> computer(String name, Housing housing, AABB shape) {
+        return machine(name, () -> new MachineBlock.Facing(machinery(), (pos, state) -> new Peripherals.Case(pos, state, housing), shape,
+                power("power", Flow.IN, Side.WEST, 6, 0), data(Flow.BOTH, Side.EAST, 6, 0)));
+    }
 
     private static DeferredBlock<MachineBlock> facing(String name, BlockBehaviour.Properties properties, MachineBlock.Factory factory, Port... ports) {
         return machine(name, () -> new MachineBlock.Facing(properties, factory, FULL, ports));

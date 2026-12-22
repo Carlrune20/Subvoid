@@ -91,7 +91,7 @@ public final class Disk {
     void tick() { unsettled.entrySet().removeIf(e -> e.setValue(e.getValue() - 1) <= 1); }
 
     /** Finishes storing everything, so a power cut can do no harm. */
-    void settle() { unsettled.clear(); }
+    public void settle() { unsettled.clear(); }
 
     public void powerLost(RandomGenerator random) {
         if (kind == Kind.SSD) for (String path : List.copyOf(unsettled.keySet())) damage(path, random.nextInt(Math.max(files.entries().get(path).length(), 1)), Integer.MAX_VALUE);

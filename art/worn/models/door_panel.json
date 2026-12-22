@@ -1,0 +1,46 @@
+{
+  "parent": "minecraft:block/block",
+  "textures": {"particle": "subvoid:block/metal", "casing": "subvoid:block/casing", "metal": "subvoid:block/metal", "steel_plate": "subvoid:block/steel_plate"},
+  "elements": [
+    { "from": [0, 0, 7], "to": [16, 16, 9], "faces": {
+      "down": {"texture": "#metal", "cullface": "down"},
+      "up": {"texture": "#metal", "cullface": "up"},
+      "north": {"texture": "#metal"},
+      "south": {"texture": "#metal"},
+      "west": {"texture": "#metal", "cullface": "west"},
+      "east": {"texture": "#metal", "cullface": "east"}
+    } },
+    { "from": [0, 0.6, 6], "to": [16, 2.8, 10], "faces": {
+      "down": {"texture": "#steel_plate"},
+      "up": {"texture": "#steel_plate"},
+      "north": {"texture": "#steel_plate"},
+      "south": {"texture": "#steel_plate"},
+      "west": {"texture": "#steel_plate", "cullface": "west"},
+      "east": {"texture": "#steel_plate", "cullface": "east"}
+    } },
+    { "from": [0, 5.9, 6], "to": [16, 8.1, 10], "faces": {
+      "down": {"texture": "#steel_plate"},
+      "up": {"texture": "#steel_plate"},
+      "north": {"texture": "#steel_plate"},
+      "south": {"texture": "#steel_plate"},
+      "west": {"texture": "#steel_plate", "cullface": "west"},
+      "east": {"texture": "#steel_plate", "cullface": "east"}
+    } },
+    { "from": [0, 11.2, 6], "to": [16, 13.4, 10], "faces": {
+      "down": {"texture": "#steel_plate"},
+      "up": {"texture": "#steel_plate"},
+      "north": {"texture": "#steel_plate"},
+      "south": {"texture": "#steel_plate"},
+      "west": {"texture": "#steel_plate", "cullface": "west"},
+      "east": {"texture": "#steel_plate", "cullface": "east"}
+    } },
+    { "from": [0, 14.8, 6.4], "to": [16, 16, 9.6], "faces": {
+      "down": {"texture": "#casing"},
+      "up": {"texture": "#casing", "cullface": "up"},
+      "north": {"texture": "#casing"},
+      "south": {"texture": "#casing"},
+      "west": {"texture": "#casing", "cullface": "west"},
+      "east": {"texture": "#casing", "cullface": "east"}
+    } }
+  ]
+}

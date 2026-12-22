@@ -7,6 +7,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.time.Duration;
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.List;
 import java.util.Map;
 import java.util.Random;
@@ -18,7 +19,7 @@ import subvoid.api.Frame;
 
 class ComputerTest {
     private final List<Frame> sent = new ArrayList<>();
-    private final Computer computer = new Computer(200, sent::add);
+    private final Computer computer = new Computer(200, 65_536, sent::add, () -> "a processor\n");
 
     ComputerTest() {
         computer.address("me");
@@ -145,13 +146,13 @@ class ComputerTest {
     @Test
     void slowDisksTakeTime() {
         computer.files(Map.of("f", "x".repeat(3200)));
-        computer.disk(new Disk(Disk.Kind.TAPE, Map.of()));
+        computer.disks(List.of(new Disk(Disk.Kind.TAPE, Map.of())));
         computer.type("cp f /disk/f; echo done");
         for (int i = 0; i < 90; i++) computer.tick();
         assertTrue(computer.busy());
         for (int i = 0; i < 20; i++) computer.tick();
         assertEquals("done", computer.screen().getLast());
-        computer.disk(null);
+        computer.disks(List.of());
         assertEquals("cat: disk/f: no such file", run("cat /disk/f"));
     }
 
@@ -162,7 +163,7 @@ class ComputerTest {
             Disk shocked = new Disk(kind, Map.of("f", text)), pulsed = new Disk(kind, Map.of("f", text)), cut = new Disk(kind, Map.of("old", text));
             shocked.shock(1, new Random(1));
             pulsed.pulse(1, new Random(1));
-            computer.disk(cut);
+            computer.disks(List.of(cut));
             run("cp /disk/old /disk/f");
             cut.powerLost(new Random(1));
             assertEquals(kind == Disk.Kind.HDD, damaged(shocked, "f"), kind + " shock");
@@ -185,5 +186,36 @@ class ComputerTest {
         assertEquals(List.of("hello", "booted /boot"), computer.screen());
         computer.stop();
         assertNull(computer.prompt());
+    }
+
+    @Test
+    void hardwareSetsTheLimits() {
+        computer.limits(200, 1000);
+        assertTrue(run("x=$(seq 400)").contains("too much output"));
+        assertTrue(script("x=$(seq 200)\ny=$(seq 200)\necho no $#").contains("out of memory"));
+        assertEquals("a processor", run("parts"));
+
+        // One disk in the second slot.
+        computer.disks(Arrays.asList(null, new Disk(Disk.Kind.FLASH, Map.of("f", "hi"))));
+        assertEquals("hi", run("cat /disk2/f"));
+        assertEquals("cat: disk/f: no such file", run("cat /disk/f"));
+
+        computer.resize(20, 4);
+        assertEquals("7|8|9", run("clear; seq 9").replaceAll(".*?(7\\|8\\|9)", "$1"));
+        run("echo " + "x".repeat(30));
+        assertTrue(computer.screen().contains("x".repeat(20)));
+    }
+
+    @Test
+    void onlyWorkCountsAsUse() {
+        computer.tick();
+        assertEquals(0, computer.used());
+        computer.type("read x");
+        for (int i = 0; i < 5; i++) computer.tick();
+        assertTrue(computer.used() < 0.05, "Waiting uses " + computer.used());
+        computer.interrupt();
+        computer.type("while true; do x=1; done");
+        for (int i = 0; i < 5; i++) computer.tick();
+        assertEquals(1, computer.used(), 0.01);
     }
 }

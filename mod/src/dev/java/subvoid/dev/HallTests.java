@@ -11,16 +11,21 @@ import net.minecraft.gametest.framework.GameTestSequence;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.animal.Pig;
+import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Rotation;
 import net.neoforged.neoforge.gametest.GameTestHolder;
 import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
 import subvoid.api.BlockKey;
 import subvoid.mod.Subvoid;
+import subvoid.mod.content.ComputerMachine;
 import subvoid.mod.content.Content;
 import subvoid.mod.content.MachineBlockEntity;
+import subvoid.mod.content.ScreenView;
 import subvoid.mod.content.Terminal;
 import subvoid.mod.wiring.SitePlacer;
+import subvoid.sim.hardware.Housing;
+import subvoid.sim.hardware.Socket;
 
 /** The test hall, built from the editor's file. Every part has to work where it should and fail where it should. */
 @GameTestHolder(Subvoid.ID)
@@ -30,6 +35,7 @@ public final class HallTests {
     private static final int TOUR = 1600;
     private static final BlockKey TERMINAL_HDD = new BlockKey(25, 3, 1), TERMINAL_TAPE = new BlockKey(27, 3, 1), TERMINAL_SSD = new BlockKey(29, 3, 1);
     private static final BlockKey ELEVATOR = new BlockKey(44, 12, 5), DOOR = new BlockKey(23, 5, 5), DOORWAY = new BlockKey(23, 2, 5), BIG_DOOR = new BlockKey(48, 12, 5);
+    private static final BlockKey DESKTOP = new BlockKey(25, 3, 10), DESKTOP_SCREEN = new BlockKey(25, 4, 10), RACK = new BlockKey(31, 2, 10), RUGGED = new BlockKey(33, 3, 10);
 
     private HallTests() {}
 
@@ -72,6 +78,27 @@ public final class HallTests {
             check(s, "Terminal without power", new BlockKey(31, 3, 1), r -> r.equals("no power"));
             check(s, "Door", DOOR, r -> r.startsWith("closed"));
             wait(s, "Radio lamp", new BlockKey(37, 4, 10), r -> r.equals("60 W of 60 W"));
+
+            // Computers made of parts. The nine screens of the rack work as one.
+            check(s, "Desktop", DESKTOP, r -> r.equals("waiting"));
+            check(s, "Rugged computer", RUGGED, r -> r.equals("waiting"));
+            check(s, "Rack", RACK, r -> r.equals("running") || r.equals("waiting"));
+            check(s, "Display wall", new BlockKey(29, 4, 10), r -> r.equals("3 by 3, 80 by 40 letters"));
+            check(s, "Screen", DESKTOP_SCREEN, r -> r.equals("1 by 1, 48 by 24 letters"));
+            check(s, "Keyboard", new BlockKey(25, 3, 9), r -> r.equals("belongs to desktop"));
+            check(s, "Keyboard of the rack", new BlockKey(29, 3, 9), r -> r.equals("belongs to rack"));
+            s.thenExecute(() -> computer(DESKTOP).act(ComputerMachine.Action.TYPE, "clear; echo $((6 * 7)); ls /dev | grep rack"));
+            s.thenWaitUntil(() -> t.assertTrue(shown(DESKTOP_SCREEN).contains("42") && shown(DESKTOP_SCREEN).contains("rack"), "The desktop shows " + shown(DESKTOP_SCREEN)));
+            int memory = Housing.DESKTOP.places.indexOf(Socket.MEMORY);
+            ItemStack[] taken = new ItemStack[1];
+            s.thenExecute(() -> taken[0] = computer(DESKTOP).parts().removeItemNoUpdate(memory)).thenExecute(() -> computer(DESKTOP).parts().setChanged()).thenIdle(12);
+            check(s, "Desktop without memory", DESKTOP, r -> r.equals("no memory"));
+            check(s, "Its screen", DESKTOP_SCREEN, r -> r.equals("1 by 1, off"));
+            s.thenExecute(() -> computer(DESKTOP).parts().setItem(memory, taken[0])).thenIdle(12);
+            check(s, "Desktop with its memory back", DESKTOP, r -> r.equals("waiting"));
+            s.thenExecute(() -> computer(DESKTOP).toggle()).thenIdle(12);
+            check(s, "Desktop switched off", DESKTOP, r -> r.equals("switched off"));
+            s.thenExecute(() -> computer(DESKTOP).toggle());
 
             // The thin wire burns through.
             wait(s, "Lamps on the thin wire", new BlockKey(17, 4, 1), r -> r.equals("0 W of 60 W"));
@@ -165,6 +192,10 @@ public final class HallTests {
         private BlockPos world(BlockKey at) { return SiteTests.world(at, rotation.ordinal(), origin); }
 
         private MachineBlockEntity machine(BlockKey at) { return (MachineBlockEntity) level.getBlockEntity(world(at)); }
+
+        private ComputerMachine computer(BlockKey at) { return (ComputerMachine) machine(at); }
+
+        private List<String> shown(BlockKey screen) { return ((ScreenView.Source) machine(screen)).view().lines(); }
 
         private Terminal terminal(BlockKey at) { return (Terminal) machine(at); }
 

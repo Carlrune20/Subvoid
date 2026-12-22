@@ -1,0 +1,74 @@
+package subvoid.sim.hardware;
+
+import java.util.Comparator;
+import java.util.List;
+import java.util.function.ToIntFunction;
+import java.util.stream.IntStream;
+import subvoid.sim.hardware.Part.Role;
+
+/**
+ * What a computer can do with the parts it has.
+ *
+ * @param problem why it cannot run, or null
+ * @param steps most steps a tick
+ * @param memory letters that scripts can hold at once
+ * @param constant milliwatts it always uses
+ * @param working milliwatts it uses on top of that when it works as hard as it can
+ * @param supply most milliwatts it can use
+ * @param hold ticks it keeps running without power
+ * @param cooling milliwatts of heat it can lose
+ * @param graphics the best graphics card, or null
+ * @param network whether it can use its data wires
+ * @param radio range in blocks, or 0
+ * @param control ticks between looking at the machines that touch it, or 0 if it cannot
+ * @param shielded whether a pulse leaves it running
+ */
+public record Build(String problem, int steps, int memory, long constant, long working, long supply, int hold, long cooling, Fitted graphics,
+                    boolean network, int radio, int control, boolean shielded) {
+    private static final int MICRO_STEPS = 40, MICRO_MEMORY = 16_384, MICRO_WATTS = 5, SCREEN_WATTS = 22;
+    private static final long MILLI = 1000, UNLIMITED = Long.MAX_VALUE / 4;
+
+    /** @param parts what stands at each of the housing's places. Null where there is nothing, or a disk */
+    public static Build of(Housing housing, List<Fitted> parts) {
+        Fitted board = housing.open() ? parts.get(housing.places.indexOf(Socket.BOARD)) : null;
+        Part sockets = board == null || board.broken() ? null : board.part();
+        List<Fitted> working = IntStream.range(0, parts.size())
+                .filter(i -> parts.get(i) != null && !parts.get(i).broken() && housing.connected(i, sockets)).mapToObj(parts::get).toList();
+
+        int steps = sum(working, Role.PROCESSOR, f -> f.number(0)), memory = sum(working, Role.MEMORY, f -> f.number(0));
+        int constant = working.stream().filter(f -> !f.part().idles()).mapToInt(f -> f.part().watts).sum();
+        int busy = working.stream().filter(f -> f.part().idles()).mapToInt(f -> f.part().watts).sum();
+        boolean micro = housing == Housing.MICROCONTROLLER, terminal = housing == Housing.TERMINAL;
+        if (micro) {
+            steps = MICRO_STEPS;
+            memory = MICRO_MEMORY;
+            constant += MICRO_WATTS;
+        }
+        if (terminal) constant += SCREEN_WATTS;
+        Fitted supply = best(working, Role.SUPPLY), radio = best(working, Role.RADIO);
+        String problem = housing.open() && sockets == null ? "no mainboard" : housing.open() && supply == null ? "no power supply" : steps == 0 ? "no processor" : memory == 0 ? "no memory" : null;
+        int control = working.stream().filter(f -> f.part().role == Role.CONTROL).mapToInt(f -> f.part().number(0)).min().orElse(0);
+        // A processor still uses some power while it waits.
+        return new Build(problem, steps, memory, constant * MILLI + busy * MILLI * 2 / 5, busy * MILLI * 3 / 5,
+                supply == null ? UNLIMITED : supply.number(0) * MILLI, supply == null ? 0 : supply.number(1),
+                (housing.cooling + sum(working, Role.COOLER, f -> f.number(0))) * MILLI, best(working, Role.GRAPHICS),
+                !housing.open() || best(working, Role.NETWORK) != null, radio == null ? 0 : radio.number(0), control,
+                working.stream().filter(f -> f.part().role == Role.BOARD || f.part().role == Role.MEMORY).allMatch(f -> f.part().origin.shielded()) && !micro);
+    }
+
+    private static int sum(List<Fitted> parts, Role role, ToIntFunction<Fitted> number) { return parts.stream().filter(f -> f.part().role == role).mapToInt(number).sum(); }
+
+    /** The one with the largest first number. */
+    private static Fitted best(List<Fitted> parts, Role role) {
+        return parts.stream().filter(f -> f.part().role == role).max(Comparator.comparingInt(f -> f.part().number(role == Role.GRAPHICS ? 1 : 0) * (f.worn() ? 1 : 2))).orElse(null);
+    }
+
+    /** Letters across and down on a display of this many screens, or null without a working graphics card. */
+    public int[] resolution(int wide, int high) {
+        if (graphics == null) return null;
+        int across = graphics.part().number(0);
+        // Letters are twice as high as they are wide. A display that is too big for the card gets bigger letters.
+        double fit = Math.min(1, Math.min((double) graphics.number(1) / (wide * across), graphics.number(2) * 2.0 / (high * across)));
+        return new int[] {(int) Math.round(wide * across * fit), (int) Math.round(high * across * fit / 2)};
+    }
+}

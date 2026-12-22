@@ -137,6 +137,42 @@ wire 27 3 1 data 29 3 1 data
 wire 25 6 5 data 25 3 1 data
 wire 29 3 1 data 32 3 1 data
 
+# Computers made of parts, across from the terminals. A desktop on a desk, a rack with nine joined screens, and a rugged one
+fill 24 2 9 26 2 10 steel_plate
+set 25 3 10 desktop_case[facing=north]
+setting 25 3 10 name desktop
+setting 25 3 10 parts office_board office_supply office_processor office_memory office_graphics office_network
+setting 25 3 10 disk hdd
+load 25 3 10 /motd src/test/resources/test-hall/welcome.txt
+set 25 4 10 screen[facing=north]
+set 25 3 9 keyboard[facing=north]
+set 31 2 10 rack_case[facing=north]
+setting 31 2 10 name rack
+setting 31 2 10 phosphor cyan
+setting 31 2 10 parts laboratory_board laboratory_supply laboratory_processor laboratory_processor laboratory_memory laboratory_memory laboratory_graphics office_network office_control military_radio laboratory_cooler laboratory_cooler
+setting 31 2 10 disk ssd flash
+load 31 2 10 /motd src/test/resources/test-hall/welcome.txt
+load 31 2 10 /bin/watch src/test/resources/test-hall/watch.sh
+load 31 2 10 /boot src/test/resources/test-hall/boot.sh
+fill 28 3 10 30 5 10 screen[facing=north]
+set 29 2 9 steel_plate
+set 29 3 9 keyboard[facing=north]
+set 33 3 10 rugged_case[facing=north]
+setting 33 3 10 name rugged
+setting 33 3 10 phosphor green
+setting 33 3 10 parts military_board military_supply military_processor military_memory industrial_graphics industrial_control military_radio
+load 33 3 10 /motd src/test/resources/test-hall/welcome.txt
+fill 33 2 9 34 2 10 steel_plate
+set 33 4 10 screen[facing=north]
+set 33 3 9 keyboard[facing=north]
+set 27 2 10 generator[facing=north,active=true]
+wire 27 2 10 power 25 3 10 power
+wire 27 2 10 power 31 2 10 power
+wire 31 2 10 power 33 3 10 power
+wire 25 3 10 data 31 2 10 data
+wire 29 3 1 data 31 2 10 data
+wire 31 2 10 data 30 3 10 data
+
 # A switch that reaches its lamp by radio, and a jammer that stops it
 set 36 3 1 switch[facing=south,active=true]
 setting 36 3 1 target radio_lamp

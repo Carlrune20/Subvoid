@@ -13,9 +13,11 @@ A sci-fi total conversion for Minecraft 1.21.1 on NeoForge.
 | `sites` | Sites made in the block editor | |
 
 Build with `./gradlew build`. Run the in-game tests with `./gradlew :mod:runGameTest`. See [CREDITS.md](CREDITS.md) for reused
-code and [docs/assets.md](docs/assets.md) for the textures and models still to come.
+code and [docs/assets.md](docs/assets.md) for the models and textures.
 
-[docs/terminals.md](docs/terminals.md) explains the shell that terminals and microcontrollers run.
+[docs/hardware.md](docs/hardware.md) explains computers made of parts, and [docs/terminals.md](docs/terminals.md) the shell they run.
 [docs/moving-blocks.md](docs/moving-blocks.md) explains elevators and doors, which are welded from ordinary blocks.
 
 Open the block editor with `./gradlew :editor:run`. [docs/editor.md](docs/editor.md) explains how to use it.
+
+Vehicles are not part of version 1.

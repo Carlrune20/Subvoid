@@ -21,6 +21,7 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.Difficulty;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.effect.MobEffects;
+import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.GameRules;
 import net.minecraft.world.level.GameType;
@@ -82,15 +83,17 @@ public final class Showcase {
             hall("door-closed", 30, 3, 8.5, 23, 2.6, 6.5), hall("door-moving", 26.5, 3, 4, 23, 2.6, 7).after(22, level -> {}),
             hall("terminals", 28, 3, 4.6, 28, 2.3, 1),
             hall("terminal", 27.5, 2.8, 4, 27.5, 2.55, 2).after(WAIT, level -> terminal(level).act(Terminal.Action.TYPE, "status; grep EMP /disk/notes")),
-            hall("screen", 27.5, 2.8, 4, 27.5, 2.55, 2), hall("radio", 32.5, 2.8, 6, 38, 2.4, 1),
+            hall("screen", 27.5, 2.8, 4, 27.5, 2.55, 2), hall("computers", 29, 3.3, 5, 29, 3, 10), hall("desktop", 26.2, 4, 8, 25.4, 3.6, 10.5), hall("rack", 31.4, 3.6, 7.2, 30.3, 3.3, 10.5), hall("rugged", 34.4, 4.2, 8, 33.5, 3.7, 10.5),
+            hall("parts", 31.5, 3.2, 8.5, 31.5, 2.6, 10), hall("typing", 25.5, 3.8, 8, 25.5, 3.6, 10), hall("wall", 29.5, 4.2, 7.9, 29.5, 4.4, 10.5),
+            hall("hand-welder", 33, 3.6, 5.5, 28, 2.6, 1), hall("hand-meter", 33, 3.6, 5.5, 28, 2.6, 1), hall("hand-laboratory_board", 33, 3.6, 5.5, 28, 2.6, 1), hall("hand-power_wire", 33, 3.6, 5.5, 28, 2.6, 1), hall("radio", 32.5, 2.8, 6, 38, 2.4, 1),
             hall("elevator-moving", 41.3, 3.2, 9.6, 44.5, 4, 4).after(35, level -> terminal(level).act(Terminal.Action.TYPE, "echo 2 > /dev/elevator")),
             // Stands on the platform upstairs, and rides it down and up again like any other player.
             hall("ride-down", 44.5, 9.65, 5.5, 44.5, 9, 0).after(120, level -> ride(level, 1)), hall("ride-up", 44.5, 2.65, 5.5, 44.5, 2, 0).after(120, level -> ride(level, 2)),
             hall("gate-closed", 53.5, 3.6, 8.5, 48, 5, 4), hall("gate-moving", 53.5, 3.6, 8.5, 48, 5, 4).after(24, level -> bigDoor(level)),
             hall("car", 42.3, 10.9, 9.2, 44.6, 9.6, 5),
             weld("start", 0.5).after(60, Showcase::weldBlocks), weld("preview", 3.5), weld("done", 3.5), weld("selected", 1.5).after(80, level -> {}), weld("removed", 1.5), weld("placed", 0.5).after(60, Showcase::takeBlocks),
-            new View("gallery-off", 14, 74, 13, 180, 8).after(60, level -> gallery(level, false)), new View("gallery-on", 14, 74, 13, 180, 8).after(60, level -> gallery(level, true)),
-            new View("inventory", 14, 72.7, 13, 180, 8).after(60, Showcase::fillInventory),
+            new View("gallery-off", 13, 75.2, 12.5, 180, 4).after(60, level -> gallery(level, false)), new View("gallery-on", 13, 75.2, 12.5, 180, 4).after(60, level -> gallery(level, true)),
+            new View("inventory", 14, 72.7, 13, 180, 8).after(60, level -> fillInventory(level, 0)), new View("inventory-more", 14, 72.7, 13, 180, 8).after(60, level -> fillInventory(level, 36)),
             new View("site", SITE.getX() + 9.3, SITE.getY() + 2.7, SITE.getZ() + 7.3, 130.46f, 4.48f)).filter(v -> Arrays.stream(System.getProperty("subvoid.views", "").split(",")).anyMatch(v.name::contains)).toList();
     private static int ticks, view, due, inventoryAt = -1;
     /** The test hall, relative to the showcase room. */
@@ -103,6 +106,7 @@ public final class Showcase {
     /** Every block side by side, with the small devices on a wall. Time stands still, so that nothing switches itself on or off. */
     private static void gallery(ServerLevel level, boolean active) {
         level.getServer().tickRateManager().setFrozen(true);
+        level.setDayTime(6000);
         BlockPos at = ROOM.offset(4, 71, 6);
         for (BlockPos floor : BlockPos.betweenClosed(at.offset(-1, -1, -1), at.offset(21, -1, 9))) level.setBlock(floor, Content.CONCRETE.get().defaultBlockState(), Block.UPDATE_CLIENTS);
         int i = 0;
@@ -112,19 +116,20 @@ public final class Showcase {
             if (state.hasProperty(BlockStateProperties.HORIZONTAL_FACING)) state = state.setValue(BlockStateProperties.HORIZONTAL_FACING, Direction.SOUTH);
             if (state.hasProperty(BlockStateProperties.ATTACH_FACE)) state = state.setValue(BlockStateProperties.ATTACH_FACE, AttachFace.WALL);
             if (state.hasProperty(MachineBlock.ACTIVE)) state = state.setValue(MachineBlock.ACTIVE, active);
-            BlockPos place = at.offset(i % 9 * 2 + 2, i / 9 * 2, 0);
+            BlockPos place = at.offset(i % 8 * 2 + 2, i / 8 * 2, 0);
             if (state.hasProperty(BlockStateProperties.ATTACH_FACE)) level.setBlock(place.north(), Content.CONCRETE.get().defaultBlockState(), Block.UPDATE_CLIENTS);
             level.setBlock(place, state, Block.UPDATE_CLIENTS);
             i++;
         }
     }
 
-    private static void fillInventory(ServerLevel level) {
+    private static void fillInventory(ServerLevel level, int from) {
         level.getServer().tickRateManager().setFrozen(false);
         ServerPlayer player = level.players().getFirst();
         player.setGameMode(GameType.SURVIVAL);
-        int slot = 0;
-        for (var item : BuiltInRegistries.ITEM.entrySet()) if (item.getKey().location().getNamespace().equals(Subvoid.ID) && slot < 36) player.getInventory().setItem(slot++, new ItemStack(item.getValue()));
+        player.getInventory().clearContent();
+        List<Item> items = BuiltInRegistries.ITEM.stream().filter(item -> BuiltInRegistries.ITEM.getKey(item).getNamespace().equals(Subvoid.ID)).skip(from).limit(36).toList();
+        for (int i = 0; i < items.size(); i++) player.getInventory().setItem(i, new ItemStack(items.get(i)));
     }
 
     /** Looks at a row of blocks in the yard from the front. */
@@ -148,7 +153,7 @@ public final class Showcase {
     /** Clicks the way a player would, some time before the picture. */
     private static void clickWelds(Minecraft mc, String name) {
         mc.player.getInventory().selected = name.startsWith("weld-") ? 0 : 1;
-        mc.options.hideGui = !name.startsWith("weld-");
+        mc.options.hideGui = !name.startsWith("weld-") && !name.startsWith("hall-hand-");
         var key = switch (name) {
             case "weld-start", "weld-done", "weld-placed" -> mc.options.keyUse;
             case "weld-removed" -> mc.options.keyAttack;
@@ -182,7 +187,7 @@ public final class Showcase {
             if (mc.screen instanceof TitleScreen && ++ticks == 20) open(mc);
             return;
         }
-        if (mc.screen != null && !List.of("hall-screen", "inventory").contains(VIEWS.get(Math.max(view - 1, 0)).name)) mc.setScreen(null);
+        if (mc.screen != null && !List.of("hall-screen", "hall-parts", "hall-typing", "inventory", "inventory-more").contains(VIEWS.get(Math.max(view - 1, 0)).name)) mc.setScreen(null);
         ServerPlayer player = mc.getSingleplayerServer().getPlayerList().getPlayer(mc.player.getUUID());
         if (player == null) return;
         ticks++;
@@ -211,8 +216,16 @@ public final class Showcase {
         player.onUpdateAbilities();
         player.connection.teleport(ROOM.getX() + next.x, ROOM.getY() + next.y - player.getEyeHeight(), ROOM.getZ() + next.z, next.yaw, next.pitch);
         mc.getSingleplayerServer().execute(() -> next.action.accept(player.serverLevel()));
-        if (next.name.equals("inventory")) inventoryAt = ticks + 30;
+        if (next.name.startsWith("inventory")) inventoryAt = ticks + 30;
         if (next.name.equals("hall-screen")) MachineBlock.OPENER.accept((MachineBlockEntity) mc.level.getBlockEntity(TERMINAL));
+        if (next.name.equals("hall-typing")) MachineBlock.OPENER.accept((MachineBlockEntity) mc.level.getBlockEntity(ROOM.offset(HALL).offset(25, 3, 9)));
+        if (next.name.equals("hall-parts")) mc.getSingleplayerServer().execute(() -> ((MachineBlockEntity) player.level().getBlockEntity(ROOM.offset(HALL).offset(31, 2, 10))).use(player));
+        String hand = "hall-hand-";
+        if (next.name.startsWith(hand)) mc.getSingleplayerServer().execute(() -> {
+            player.getInventory().setItem(1, new ItemStack(BuiltInRegistries.ITEM.get(Subvoid.id(next.name.substring(hand.length())))));
+            // An invisible player has invisible hands.
+            player.removeAllEffects();
+        });
     }
 
     private static void hang() {

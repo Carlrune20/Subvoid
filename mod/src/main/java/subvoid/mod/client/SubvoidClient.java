@@ -26,6 +26,7 @@ import net.neoforged.neoforge.attachment.IAttachmentHolder;
 import net.neoforged.neoforge.client.event.AddSectionGeometryEvent;
 import net.neoforged.neoforge.client.event.EntityRenderersEvent;
 import net.neoforged.neoforge.client.event.ModelEvent;
+import net.neoforged.neoforge.client.event.RegisterMenuScreensEvent;
 import net.neoforged.neoforge.client.event.RenderHighlightEvent;
 import net.neoforged.neoforge.entity.PartEntity;
 import subvoid.api.Bus;
@@ -38,6 +39,7 @@ import subvoid.mod.Subvoid;
 import subvoid.mod.content.Content;
 import subvoid.mod.content.MachineBlock;
 import subvoid.mod.content.Moving;
+import subvoid.mod.content.Peripherals;
 import subvoid.mod.content.Terminal;
 import subvoid.mod.content.WireSpoolItem;
 import subvoid.mod.wiring.WireStorage;
@@ -73,7 +75,13 @@ public final class SubvoidClient {
             Moving.partsListener = moving -> { for (PartEntity<?> part : moving.getParts()) ((ClientLevel) moving.level()).partEntities.put(part.getId(), part); };
             MachineBlock.OPENER = machine -> {
                 Minecraft minecraft = Minecraft.getInstance();
-                if (machine instanceof Terminal terminal && minecraft.player != null && !minecraft.player.isSecondaryUseActive()) minecraft.setScreen(new TerminalScreen(terminal));
+                if (minecraft.player == null || minecraft.player.isSecondaryUseActive()) return;
+                switch (machine) {
+                    case Terminal terminal -> minecraft.setScreen(new TerminalScreen(terminal));
+                    case Peripherals.Panel panel -> minecraft.setScreen(new TerminalScreen(panel));
+                    case Peripherals.Keyboard keyboard -> minecraft.setScreen(new TerminalScreen(keyboard));
+                    default -> {}
+                }
             };
         }
 
@@ -82,6 +90,9 @@ public final class SubvoidClient {
             event.registerBlockEntityRenderer(Content.MACHINE.get(), MachineRenderer::new);
             event.registerEntityRenderer(Content.MOVING.get(), MovingRenderer::new);
         }
+
+        @SubscribeEvent
+        static void onMenus(RegisterMenuScreensEvent event) { event.register(Content.PARTS_MENU.get(), PartsScreen::new); }
 
         @SubscribeEvent
         static void onModels(ModelEvent.RegisterAdditional event) { event.register(MachineRenderer.FAN_ROTOR); }

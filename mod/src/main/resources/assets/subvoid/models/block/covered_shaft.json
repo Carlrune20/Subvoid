@@ -1,34 +1,32 @@
 {
   "parent": "minecraft:block/block",
-  "textures": {"particle": "subvoid:block/metal", "bearing": "subvoid:block/bearing", "casing_long": "subvoid:block/casing_long", "metal": "subvoid:block/metal"},
+  "textures": {"particle": "subvoid:block/covered_shaft", "t": "subvoid:block/covered_shaft"},
   "elements": [
     { "from": [1.5, 1.5, 1.5], "to": [14.5, 14.5, 14.5], "faces": {
-      "down": {"texture": "#casing_long"},
-      "up": {"texture": "#casing_long"},
-      "north": {"texture": "#casing_long", "uv": [0, 0, 16, 16]},
-      "south": {"texture": "#casing_long", "uv": [0, 0, 16, 16]},
-      "west": {"texture": "#casing_long", "uv": [0, 0, 16, 16]},
-      "east": {"texture": "#casing_long", "uv": [0, 0, 16, 16]}
+      "north": {"texture": "#t", "uv": [8.25, 0.25, 14.75, 6.75]},
+      "south": {"texture": "#t", "uv": [8.25, 0.25, 14.75, 6.75]},
+      "west": {"texture": "#t", "uv": [8.25, 0.25, 14.75, 6.75]},
+      "east": {"texture": "#t", "uv": [8.25, 0.25, 14.75, 6.75]}
     } },
-    { "from": [0, 0, 0], "to": [16, 1.5, 16], "faces": {
-      "down": {"texture": "#bearing", "uv": [0, 0, 16, 16], "cullface": "down"},
-      "up": {"texture": "#bearing", "uv": [0, 0, 16, 16]},
-      "north": {"texture": "#metal", "cullface": "north"},
-      "south": {"texture": "#metal", "cullface": "south"},
-      "west": {"texture": "#metal", "cullface": "west"},
-      "east": {"texture": "#metal", "cullface": "east"}
+    { "from": [0.5, 0, 0.5], "to": [15.5, 1.5, 15.5], "faces": {
+      "down": {"texture": "#t", "uv": [0.25, 0.25, 7.75, 7.75], "cullface": "down"},
+      "up": {"texture": "#t", "uv": [0.25, 0.25, 7.75, 7.75]},
+      "north": {"texture": "#t", "uv": [2.5, 8.25, 10.0, 9.0]},
+      "south": {"texture": "#t", "uv": [2.5, 8.25, 10.0, 9.0]},
+      "west": {"texture": "#t", "uv": [2.5, 8.25, 10.0, 9.0]},
+      "east": {"texture": "#t", "uv": [2.5, 8.25, 10.0, 9.0]}
     } },
-    { "from": [0, 14.5, 0], "to": [16, 16.0, 16], "faces": {
-      "down": {"texture": "#bearing", "uv": [0, 0, 16, 16]},
-      "up": {"texture": "#bearing", "uv": [0, 0, 16, 16], "cullface": "up"},
-      "north": {"texture": "#metal", "cullface": "north"},
-      "south": {"texture": "#metal", "cullface": "south"},
-      "west": {"texture": "#metal", "cullface": "west"},
-      "east": {"texture": "#metal", "cullface": "east"}
+    { "from": [0.5, 14.5, 0.5], "to": [15.5, 16.0, 15.5], "faces": {
+      "down": {"texture": "#t", "uv": [0.25, 0.25, 7.75, 7.75]},
+      "up": {"texture": "#t", "uv": [0.25, 0.25, 7.75, 7.75], "cullface": "up"},
+      "north": {"texture": "#t", "uv": [2.5, 8.25, 10.0, 9.0]},
+      "south": {"texture": "#t", "uv": [2.5, 8.25, 10.0, 9.0]},
+      "west": {"texture": "#t", "uv": [2.5, 8.25, 10.0, 9.0]},
+      "east": {"texture": "#t", "uv": [2.5, 8.25, 10.0, 9.0]}
     } },
-    { "from": [6, -0.02, 6], "to": [10, 16.02, 10], "faces": {
-      "down": {"texture": "#metal"},
-      "up": {"texture": "#metal"}
+    { "from": [6.2, -0.02, 6.2], "to": [9.8, 16.02, 9.8], "faces": {
+      "down": {"texture": "#t", "uv": [0.25, 8.25, 2.0, 10.0]},
+      "up": {"texture": "#t", "uv": [0.25, 8.25, 2.0, 10.0]}
     } }
   ]
 }

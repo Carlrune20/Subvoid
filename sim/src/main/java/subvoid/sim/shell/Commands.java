@@ -15,7 +15,7 @@ final class Commands {
             Files    ls cat nano journal cp mv rm mkdir cd pwd df sync
             Text     echo grep head tail wc sort seq read
             Scripts  sh test [ sleep true false exit break continue
-            System   help clear name uptime reboot
+            System   help clear name uptime parts reboot
             cat /dev/door0       see how a device is doing
             echo 1 > /dev/door0  tell a device what to do
             /boot runs when the computer starts
@@ -119,15 +119,18 @@ final class Commands {
             case "clear" -> computer.clear();
             case "nano" -> edit(computer.resolve(need(args, 1, "a file").getFirst()));
             case "journal" -> edit("journal");
-            case "sync" -> { if (computer.disk() != null) computer.disk().settle(); }
+            case "sync" -> { for (Disk disk : computer.disks()) if (disk != null) disk.settle(); }
             case "df" -> {
                 String row = "%-6s %6d of %6d\n";
                 computer.out(io, String.format(Locale.ROOT, row, "/", computer.storageUsed(), computer.storageSize()));
-                Disk disk = computer.disk();
-                if (disk != null) computer.out(io, String.format(Locale.ROOT, row, "/disk", disk.used(), disk.kind.capacity));
+                for (int i = 0; i < computer.disks().size(); i++) {
+                    Disk disk = computer.disks().get(i);
+                    if (disk != null) computer.out(io, String.format(Locale.ROOT, row, "/" + Computer.mount(i), disk.used(), disk.kind.capacity));
+                }
             }
             case "name" -> computer.out(io, computer.address() + "\n");
             case "uptime" -> computer.out(io, computer.uptime() / TICKS + "\n");
+            case "parts" -> computer.out(io, computer.hardware.get());
             case "reboot" -> computer.restart();
             default -> {
                 String path = name.contains("/") ? computer.resolve(name) : "bin/" + name;
@@ -252,7 +255,7 @@ final class Commands {
         StringBuilder out = new StringBuilder();
         for (String file : files) {
             out.append(computer.read(computer.resolve(file)));
-            if (out.length() > 2 * Computer.MAX_BUFFER) throw new ShellError("too much text");
+            if (out.length() > 2 * computer.memory) throw new ShellError("too much text");
         }
         return out.toString();
     }
