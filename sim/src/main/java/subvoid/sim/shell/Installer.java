@@ -5,12 +5,13 @@ import java.util.Deque;
 import java.util.Locale;
 import java.util.Map;
 import java.util.TreeMap;
-import subvoid.sim.shell.Computer.Io;
+import subvoid.sim.shell.Shell.Io;
 
 /** Asks where to install the system, and then copies it there one file after another. */
-final class Installer extends Computer.Task {
+final class Installer extends Shell.Task {
     private enum Phase { WHERE, ERASE, NAME, PASSWORD, COPY }
 
+    private final Shell shell;
     private final Computer computer;
     private final Io io;
     private final Map<String, Drive> targets = new TreeMap<>();
@@ -22,16 +23,17 @@ final class Installer extends Computer.Task {
     private int failed;
 
     /** @param where the drive to install on, or null to ask */
-    Installer(Computer computer, String where, Io io) throws ShellError {
-        this.computer = computer;
+    Installer(Shell shell, String where, Io io) throws ShellError {
+        this.shell = shell;
+        computer = shell.computer;
         this.io = io;
         programs = new ArrayDeque<>(Lodestar.programs(computer.root()));
         computer.named().forEach((name, drive) -> { if (drive.disk() != null && drive.disk() != computer.system() && drive.disk().kind.seek < Disk.Kind.TAPE.seek) targets.put(name, drive); });
         if (targets.isEmpty()) throw new ShellError("there is no other disk to install on");
         if (where != null) answer = where;
         else {
-            computer.out(io, "Where to install Lodestar?\n");
-            for (var entry : targets.entrySet()) computer.out(io, String.format(Locale.ROOT, "  %-9s %-17s %s\n", entry.getKey(), entry.getValue().title(), entry.getValue().state()));
+            shell.out(io, "Where to install Lodestar?\n");
+            for (var entry : targets.entrySet()) shell.out(io, String.format(Locale.ROOT, "  %-9s %-17s %s\n", entry.getKey(), entry.getValue().title(), entry.getValue().state()));
         }
         asked = where != null;
     }
@@ -57,8 +59,8 @@ final class Installer extends Computer.Task {
             case NAME -> "Name of this computer [none]: ";
             default -> "Password [none]: ";
         };
-        computer.out(io, question);
-        computer.readLine(io, phase == Phase.PASSWORD, line -> answer = line);
+        shell.out(io, question);
+        shell.readLine(io, phase == Phase.PASSWORD, line -> answer = line);
     }
 
     /** What it suggests: a drive that can keep a system, if there is one. */
@@ -78,7 +80,7 @@ final class Installer extends Computer.Task {
                 phase = next();
             }
             case NAME -> {
-                if (!text.isEmpty() && !text.matches(Disk.NAME)) computer.out(io, "Use up to 24 letters, digits, - and _\n");
+                if (!text.isEmpty() && !text.matches(Disk.NAME)) shell.out(io, "Use up to 24 letters, digits, - and _\n");
                 else {
                     name = text;
                     phase = Phase.PASSWORD;
@@ -99,7 +101,8 @@ final class Installer extends Computer.Task {
         Volume to = target.volume();
         for (var entry : Lodestar.system(target.kind.fixed()).entrySet()) {
             String path = entry.getKey();
-            if (path.equals(Lodestar.FILE)) continue;
+            // An install disk from before does not have all programs, so the first start has to add them.
+            if (path.equals(Lodestar.FILE) || path.equals(Lodestar.VERSION_FILE) && computer.kind(path) == null) continue;
             if (entry.getValue() == null) {
                 if (to.kind(path) == null) to.makeFolder(path);
             } else if (to.kind(path) == null) write(path, entry.getValue());
@@ -110,29 +113,29 @@ final class Installer extends Computer.Task {
 
     private void write(String path, String text) throws ShellError {
         target.volume().write(path, text);
-        computer.spend(text.length());
-        computer.pause(target.volume().delay(text.length()));
+        computer.spendLetters(text.length());
+        shell.pause(target.volume().delay(text.length()));
     }
 
     private boolean copy() throws ShellError {
         if (!computer.disks().contains(target)) throw new ShellError("the disk is gone");
         if (programs.isEmpty()) {
             write(Lodestar.FILE, Lodestar.system(target.kind.fixed()).get(Lodestar.FILE));
-            if (failed > 0) computer.out(io, failed + " programs could not be read\n");
-            computer.out(io, target.kind.fixed() ? "Done. Type reboot to start it.\n" : "Done. This is an install disk now.\n");
+            if (failed > 0) shell.out(io, failed + " programs could not be read\n");
+            shell.out(io, target.kind.fixed() ? "Done. Type reboot to start it.\n" : "Done. This is an install disk now.\n");
             target.settle();
             return true;
         }
         String path = programs.poll();
         try {
-            String text = computer.read(path);
+            String text = shell.read(path);
             Lodestar.program(text);
             write(path, text);
-            computer.out(io, path + "\n");
+            shell.out(io, path + "\n");
         } catch (ShellError e) {
             if (!computer.disks().contains(computer.system())) throw e;
             failed++;
-            computer.out(io, e.getMessage() + "\n");
+            shell.out(io, e.getMessage() + "\n");
         }
         return false;
     }

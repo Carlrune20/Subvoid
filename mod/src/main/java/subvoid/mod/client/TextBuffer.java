@@ -1,10 +1,18 @@
 package subvoid.mod.client;
 
+import java.util.ArrayDeque;
 import java.util.ArrayList;
+import java.util.Deque;
 import java.util.List;
+import java.util.Locale;
+import org.lwjgl.glfw.GLFW;
 
 /** Text being edited, with a cursor. */
 final class TextBuffer {
+    private static final int MAX_UNDO = 100;
+    /** Milliseconds between changes that are undone together. */
+    private static final int TOGETHER = 700;
+
     private final int limit;
     private final List<StringBuilder> lines = new ArrayList<>();
     int row, column;
@@ -62,6 +70,78 @@ final class TextBuffer {
             column = 0;
         } else if (right < 0 && column > 0) column--;
         else if (right < 0 && row > 0) column = lines.get(--row).length();
+    }
+
+    /** Handles the keys that work the same everywhere. */
+    void press(int key) {
+        switch (key) {
+            case GLFW.GLFW_KEY_BACKSPACE -> delete(false);
+            case GLFW.GLFW_KEY_DELETE -> delete(true);
+            case GLFW.GLFW_KEY_LEFT -> move(0, -1);
+            case GLFW.GLFW_KEY_RIGHT -> move(0, 1);
+            case GLFW.GLFW_KEY_HOME -> home();
+            case GLFW.GLFW_KEY_END -> end();
+            default -> {}
+        }
+    }
+
+    /** Puts the cursor somewhere, or as close to it as there is text. */
+    void go(int row, int column) {
+        this.row = Math.clamp(row, 0, lines.size() - 1);
+        this.column = Math.clamp(column, 0, lines.get(this.row).length());
+    }
+
+    /** Goes to the next place with this text, whatever the case, and starts over at the end. Returns whether there is one. */
+    boolean find(String wanted) {
+        String small = wanted.toLowerCase(Locale.ROOT);
+        for (int i = 0; i <= lines.size(); i++) {
+            int at = (row + i) % lines.size(), found = lines.get(at).toString().toLowerCase(Locale.ROOT).indexOf(small, i == 0 ? column + 1 : 0);
+            if (found < 0) continue;
+            go(at, found);
+            return true;
+        }
+        return false;
+    }
+
+    /** Takes out the line with the cursor. Returns it with its line break. */
+    String cutLine() {
+        String line = lines.get(row) + "\n";
+        if (lines.size() > 1) lines.remove(row);
+        else lines.getFirst().setLength(0);
+        go(row, 0);
+        return line;
+    }
+
+    // Undoing.
+
+    private record State(String text, int row, int column) {}
+
+    private final Deque<State> before = new ArrayDeque<>(), after = new ArrayDeque<>();
+    private long kept;
+
+    /** Remembers how it is now, before a change. Letters typed in one go count as one change. */
+    void keep() {
+        long now = System.currentTimeMillis();
+        boolean same = now - kept < TOGETHER && !before.isEmpty() && before.peek().row == row;
+        kept = now;
+        after.clear();
+        if (same) return;
+        before.push(new State(text(), row, column));
+        if (before.size() > MAX_UNDO) before.removeLast();
+    }
+
+    void undo() { swap(before, after); }
+
+    void redo() { swap(after, before); }
+
+    private void swap(Deque<State> from, Deque<State> to) {
+        if (from.isEmpty()) return;
+        to.push(new State(text(), row, column));
+        State state = from.pop();
+        lines.clear();
+        for (String line : state.text.split("\n", -1)) lines.add(new StringBuilder(line));
+        go(state.row, state.column);
+        kept = 0;
     }
 
     void home() { column = 0; }

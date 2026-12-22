@@ -46,6 +46,7 @@ import subvoid.sim.shell.Computer;
 import subvoid.sim.shell.Disk;
 import subvoid.sim.shell.Drive;
 import subvoid.sim.shell.Lodestar;
+import subvoid.sim.shell.Software;
 
 /** A machine with a computer, built from the parts inside it. */
 public abstract class ComputerMachine extends MachineBlockEntity {
@@ -56,10 +57,10 @@ public abstract class ComputerMachine extends MachineBlockEntity {
     /** Goes up when the places in a housing change. Computers saved without it kept their own files. */
     private static final int LAYOUT = 2;
     /** After the kind of a disk in a site: one that installs the system. */
-    private static final String INSTALL = ":install";
+    private static final String INSTALL = "install";
 
     /** What a player does at the keyboard. */
-    public enum Action { TYPE, INTERRUPT, SAVE, CLOSE_EDITOR }
+    public enum Action { TYPE, INTERRUPT, SAVE, CLOSE_EDITOR, KEY, COMPLETE, RECALL }
 
     /** What stands at each place of the housing. */
     private final class Parts extends SimpleContainer {
@@ -277,10 +278,11 @@ public abstract class ComputerMachine extends MachineBlockEntity {
         if (level instanceof ServerLevel) setUp();
     }
 
-    /** Disks by the names of their kinds, such as "hdd floppy:install". */
+    /** Disks by the names of their kinds, such as "hdd floppy:install cd:radar". What follows is software, or an installer. */
     static List<ItemStack> disks(String names) {
         return Arrays.stream(names.split("[\\s,]+")).filter(name -> !name.isEmpty())
-                .map(name -> name.endsWith(INSTALL) ? Content.installDisk(Disk.Kind.valueOf(name.substring(0, name.length() - INSTALL.length()).toUpperCase(Locale.ROOT))) : Content.disk(name)).toList();
+                .map(name -> name.split(":", 2)).map(parts -> parts.length == 1 ? Content.disk(parts[0]) : parts[1].equals(INSTALL) ? Content.installDisk(Disk.Kind.valueOf(parts[0].toUpperCase(Locale.ROOT)))
+                        : Content.softwareDisk(Disk.Kind.valueOf(parts[0].toUpperCase(Locale.ROOT)), Software.valueOf(parts[1].toUpperCase(Locale.ROOT)))).toList();
     }
 
     /** Files that a site puts on a machine, by path. */
@@ -386,10 +388,11 @@ public abstract class ComputerMachine extends MachineBlockEntity {
         this.outbox = outbox;
         if (rig.tick(computer.used())) damage(Rig::burn, true);
         boolean on = rig.state() == Rig.State.RUNNING;
+        computer.time(level.getDayTime());
         if (on && !computer.on()) computer.start();
         else if (!on && computer.on()) {
-            if (rig.state() == Rig.State.SWITCHED_OFF) computer.disks().forEach(Disk::settle);
-            crash();
+            if (rig.state() == Rig.State.SWITCHED_OFF) computer.shutDown();
+            else crash();
         }
         active(on);
         if (level.getGameTime() % LOOK_TICKS == 0) look();
@@ -429,6 +432,9 @@ public abstract class ComputerMachine extends MachineBlockEntity {
             case INTERRUPT -> computer.interrupt();
             case SAVE -> computer.save(text);
             case CLOSE_EDITOR -> computer.closeEditor();
+            case KEY -> computer.key(text);
+            case COMPLETE -> computer.complete(text);
+            case RECALL -> computer.recall(text.equals("older") ? 1 : -1);
         }
     }
 

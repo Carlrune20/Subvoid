@@ -381,7 +381,7 @@ public final class BusTests {
                 .thenIdle(15).thenExecute(() -> terminal.act(Terminal.Action.TYPE, "cat /media/notes/todo; echo hi > /media/notes/new; label floppy0 plans"))
                 .thenWaitUntil(() -> shows(t, terminal, "sleep")).thenWaitUntil(() -> t.assertTrue(machine(t, box).reading().equals("floppy disk plans"), machine(t, box).reading()))
                 .thenExecute(() -> Wiring.cutAt(t.getLevel(), t.absolutePos(box), null)).thenIdle(15).thenExecute(() -> terminal.act(Terminal.Action.TYPE, "clear; ls /media; ls /dev"))
-                .thenIdle(5).thenExecute(() -> t.assertTrue(String.join("|", terminal.current().lines()).equals("disk0|null"), "It shows " + terminal.current().lines())).thenSucceed();
+                .thenIdle(5).thenExecute(() -> t.assertTrue(String.join("|", terminal.current().lines()).equals("disk0  null"), "It shows " + terminal.current().lines())).thenSucceed();
     }
 
     private static void lampAndGenerator(GameTestHelper t) {

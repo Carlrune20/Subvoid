@@ -8,21 +8,32 @@ import java.util.HashMap;
 import java.util.HexFormat;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 import java.util.TreeMap;
 import java.util.TreeSet;
 
 /** The system that computers run: the files that make a disk start one, and how they get there. */
 public final class Lodestar {
     static final String FILE = "boot/lodestar.sys", SETTINGS = "boot/settings", NAME = "etc/name", GREETING = "etc/motd", STARTUP = "etc/startup",
-            PASSWORD = "etc/password", LOG = "var/log/boot", TEMPORARY = "tmp";
+            PASSWORD = "etc/password", USERS = "etc/users", TRUSTED = "etc/trusted", PROFILE = "etc/profile", SERVICES = "etc/service", FOUND = "var/log/boot", LOG = "var/log/system", TEMPORARY = "tmp",
+            VERSION_FILE = "boot/version", VERSION = "2";
+    /** Files that only administrators can read. */
+    static final Set<String> SECRET = Set.of(PASSWORD, USERS);
+    /** What the name of a service ends in if it does not start with the computer. */
+    static final String DISABLED = ".off";
     /** What the system file says. The firmware starts nothing else, so a damaged one is of no use. */
     private static final String SYSTEM = "LODESTAR SYSTEM 1\nLoads /bin and runs /etc/startup.\n", INSTALLER = "LODESTAR INSTALLER 1\nPuts Lodestar on another disk.\n";
     /** A file that starts with this and a name runs that program. */
     private static final String PROGRAM = "#!program ";
-    private static final List<String> FOLDERS = List.of("bin", "boot", "etc", "home", "tmp", "usr", "usr/bin", "var", "var/log");
+    private static final List<String> FOLDERS = List.of("bin", "boot", "etc", "etc/service", "home", "tmp", "usr", "usr/bin", "usr/pkg", "var", "var/log");
+    /** Programs that the first version did not have. */
+    private static final List<String> NEW = List.of("ps", "top", "fsck", "log", "ping", "mount", "unmount", "files", "dash", "ssh", "scp", "pkg", "service", "user", "whoami", "date", "cut", "tr", "uniq",
+            "printf", "less", "tree", "devices");
     /** Programs that come with it. Without its file in /bin, a program cannot be used. */
     static final TreeSet<String> PROGRAMS = new TreeSet<>(List.of("ls", "cat", "nano", "journal", "cp", "mv", "rm", "mkdir", "grep", "head", "tail", "wc", "sort", "seq", "sh", "sleep",
             "clear", "name", "passwd", "uptime", "parts", "df", "label", "format", "eject", "sync", "recover", "install"));
+
+    static { PROGRAMS.addAll(NEW); }
 
     private Lodestar() {}
 
@@ -71,10 +82,31 @@ public final class Lodestar {
         TreeMap<String, String> files = new TreeMap<>();
         FOLDERS.forEach(folder -> files.put(folder, null));
         files.put(FILE, fixed ? SYSTEM : INSTALLER);
+        files.put(VERSION_FILE, VERSION + "\n");
         files.put(SETTINGS, "greeting=/" + GREETING + "\nstartup=/" + STARTUP + "\nfolder=/home\n");
-        files.put(GREETING, fixed ? "Lodestar 1. Type help for a list of commands.\n" : "Lodestar 1 install disk\n");
+        files.put(GREETING, fixed ? "Lodestar " + VERSION + ". Type help for a list of commands.\n" : "Lodestar " + VERSION + " install disk\n");
         if (!fixed) files.put(STARTUP, "install\n");
         return files;
+    }
+
+    /** Adds what is new to a system from an older version. Programs that someone deleted stay away. */
+    static void update(Disk disk) {
+        Volume files = disk.volume();
+        if (files.kind(VERSION_FILE) != null) return;
+        try {
+            for (String folder : FOLDERS) if (files.kind(folder) == null) files.makeFolder(folder);
+            for (String program : NEW) if (files.kind("bin/" + program) == null) files.write("bin/" + program, PROGRAM + program + "\n");
+            files.write(VERSION_FILE, VERSION + "\n");
+        } catch (ShellError e) {
+            // A full disk keeps what fits, and it tries again at the next start.
+            return;
+        }
+    }
+
+    /** What a file of the system should say, or null for other files. */
+    static String original(String path, Disk disk) {
+        if (path.startsWith("bin/")) return PROGRAMS.contains(path.substring(4)) ? PROGRAM + path.substring(4) + "\n" : null;
+        return path.equals(FILE) || path.equals(SETTINGS) || path.equals(VERSION_FILE) ? system(disk.kind.fixed()).get(path) : null;
     }
 
     /** The value of one boot setting. */

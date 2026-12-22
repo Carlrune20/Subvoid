@@ -56,9 +56,8 @@ class ComputerTest {
         "echo a | ~ syntax error near the end",
         "echo $((1 / 0)) ~ division by zero",
         "if true; then echo ~ syntax error: expected fi after then, not the end",
-        "echo a & ~ background jobs are not supported",
         "echo # not shown ~ ``",
-        "echo 1 2 3 | { ~ {: not found. Type help for a list"})
+        "echo 1 2 3 | { ~ syntax error: expected } after {, not the end"})
     void commands(String command, String expected) { assertEquals(expected, run(command)); }
 
     @Test

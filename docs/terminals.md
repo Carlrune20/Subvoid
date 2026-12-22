@@ -4,18 +4,21 @@ Terminals, microcontrollers and [computers made of parts](hardware.md) run the s
 cannot reach the computer that Minecraft runs on.
 
 Click a terminal to use it. Click it with a disk or a part to put that in, and sneak and click to open
-it up. Ctrl+C stops a
-script. In `nano`, Ctrl+S saves and Ctrl+X closes.
+it up. Ctrl+C stops a script or program. Tab finishes names, and the up arrow brings back earlier commands. Escape
+only takes you away from the screen, so a program such as the dashboard keeps running.
 
 | To do this | Type |
 | --- | --- |
 | List the commands | `help` |
-| See every machine on the network | `ls -l /dev` |
+| See every machine on the network | `devices`, or `dash` for live gauges |
+| Look through folders and move files | `files` |
+| See what runs, and stop it | `top`, or `ps` and `kill 3` |
+| Use another computer from here | `ssh gate` |
 | See how one machine is doing | `cat /dev/door0` |
 | Switch a machine on or off, or open and close a door | `echo 1 > /dev/door0`, `echo 0 > /dev/door0` |
 | Send an elevator to floor 2 | `echo 2 > /dev/elevator0` |
 | Write a script and run it | `nano patrol`, then `sh patrol` |
-| Run a script by name | Save it in `/bin` |
+| Run a script by name | Save it in `/usr/bin` |
 | Run a script when the computer starts | Save it as `/etc/startup`, or `/boot` on a microcontroller |
 | Put a script on a microcontroller | `cat patrol > /dev/micro0` |
 | Show a greeting at start | Save it as `/etc/motd`, or `/motd` on a microcontroller |
@@ -25,15 +28,95 @@ script. In `nano`, Ctrl+S saves and Ctrl+X closes.
 | Copy a folder | `cp -r /home /media/tape` |
 | Erase a disk | `format floppy0` |
 | Take a disk out | `eject floppy0` |
+| Look for damaged files, and repair programs | `fsck`, or `fsck -f` with an install disk in a drive |
+| See what happened | `log` |
+| Install software from a disk | `pkg search`, then `pkg install radar` |
 | Save what is left on a scratched disk | `recover /media/cd /home/saved` |
 | Change the password or the name | `passwd`, `name gate` |
 | See the parts, the power and the temperature | `parts` |
 
-Scripts have variables, `$((1 + 2))`, `$(command)`, pipes, `>` and `>>` and `<`, `if`, `while`, `until`, `for`, `break`,
-`continue`, `exit` and `read`. Commands in a pipe run one after another, so a command that never ends cannot feed the next one.
+## Scripts
+
+| | |
+| --- | --- |
+| Variables | `x=5`, `x+=6`, `$x`, `${x:-5}` if it may be empty, `${#x}` for its length |
+| Cutting | `${x%.*}` and `${x#*.}` cut off an end, `${x/a/b}` replaces, `${x:2:3}` takes a part, `${x^^}` makes capitals |
+| Lists | `doors=(gate hatch)`, `doors+=(vent)`, `${doors[0]}`, `"${doors[@]}"` for all, `${#doors[@]}` for how many |
+| Sums | `$((x * 2 + 1))` |
+| Choices | `if`, `elif`, `else`, `fi`, and `case $x in door*) ... ;; esac` |
+| Loops | `while`, `until`, `for`, `break`, `continue` |
+| Functions | `shut() { echo 0 > /dev/$1; }`, then `shut gate`. `local` keeps a variable inside, and `return` leaves |
+| Input and output | `read`, `$(command)`, pipes, `>`, `>>` and `<` |
+| Known names | `$1`, `$@`, `$#`, `$?`, `$RANDOM`, `$SECONDS`, `$USER`, `$HOSTNAME`, `$HOME`, `$PWD`, `$COLUMNS`, `$LINES` |
+
+Commands in a pipe run one after another, so a command that never ends cannot feed the next one. `alias ll='ls -l'` gives a command
+a short name. `/etc/profile` runs each time someone logs in, which is the place for aliases and functions that should stay.
+
+An `&` behind a command runs it in the background. `jobs` lists those, `fg` brings one to the front, `wait` waits for them and `kill 2`
+stops one. Everything that runs shares the steps of the computer, so a busy one gets slower. At most 16 things run at once.
+
+The editor shows line numbers. Ctrl+S saves and says so if the script has a mistake. Ctrl+X closes, Ctrl+F finds, Ctrl+G goes to a line,
+Ctrl+Z and Ctrl+Y undo and redo, Ctrl+K cuts a line and Ctrl+U puts it back.
 
 A machine without a name gets a number, in the order the computer hears of it. Name the machines that scripts use, in the block
 editor. A wall switch works every machine it reaches, unless its `target` setting names one.
+
+## Services and the log
+
+A script in `/etc/service` starts with the computer and runs in the background, even while nobody is logged in. What it says goes to the
+log. `service` lists them, `service stop beacon` stops one, and `service disable beacon` keeps it from starting by itself.
+
+`log` shows the last 100 things that happened: starts, power cuts, logins, wrong passwords and what services said. `log text` adds a line.
+
+## The dashboard
+
+`dash` shows every machine, and Enter switches one on or off. To choose machines, write `/etc/dashboard` with one on each line: the
+machine, a title, the lowest and highest value, and a unit.
+
+```
+reactor_fan | Reactor fan | 0 | 360 | rpm
+gate | Main gate
+```
+
+Put `dash` in `/etc/startup` of a computer with a display wall to have it there all the time.
+
+## People
+
+`passwd` sets the password of the computer. `user add anna` adds someone with their own folder in `/home`, and from then on the computer
+asks for a name. Guests can only change files in their own folder, in `/tmp` and on other disks, and they cannot switch machines.
+`user add anna admin` lets someone change everything. `logout` is for the next one.
+
+## Other computers
+
+Computers on the same data wires, or on the same radio channel, can reach each other by name.
+
+| To do this | Type |
+| --- | --- |
+| Find them | `ping` |
+| Use one as if you sat there | `ssh gate`, or `ssh anna@gate`. `exit` comes back |
+| Run one command there | `ssh gate cat /dev/door0` |
+| Copy a file there, or from there | `scp notes gate:/home`, `scp gate:/home/notes .` |
+
+It asks for the password of the other computer if that has one. Names in its `/etc/trusted`, one on each line, get in without. Anyone can
+call their computer by a trusted name, so choose with care. `remote=off` in `/boot/settings` keeps everyone out.
+
+The network carries one small frame a tick for each connection, so a screen takes about a second and a long file some seconds more.
+Microcontrollers only answer `ping`.
+
+## Software
+
+`pkg search` lists what is on the disks in the drives, `pkg install` and `pkg remove` do what they say, and `pkg` shows what is installed. The
+creative menu has these.
+
+| Disk | What it does |
+| --- | --- |
+| `lift`, a CD | Shows every elevator and sends them to a floor |
+| `radar`, a CD | Watches every sensor, and remembers who was seen last |
+| `watchman`, a floppy | A service that logs every door that opens and every sensor that sees someone |
+| `safe`, a floppy | A game |
+
+`pkg make beacon /media/floppy beacon.sh` puts your own script on a disk for others. In a site, `cd:radar` in the `disk` setting is a CD with
+the radar on it.
 
 ## Starting a computer
 
@@ -49,12 +132,13 @@ Then type `reboot`. `install floppy0` on a computer that works makes another ins
 | `/bin` | Programs. Delete one and its command is gone. Copy it back from an install disk |
 | `/boot` | The system file and `settings`, which says what runs first and where you start |
 | `/dev` | Drives and machines |
-| `/etc` | `name`, `motd`, `startup` and the scrambled `password` |
-| `/home` | Your files |
+| `/etc` | `name`, `motd`, `startup`, `profile`, `dashboard`, `trusted`, the folder `service`, and the scrambled `password` and `users` |
+| `/home` | Your files. `.history` holds what you typed |
 | `/media` | Every other disk, by its label |
 | `/tmp` | Is emptied at every start |
-| `/usr/bin` | Your own programs |
-| `/var/log` | What the computer found when it started |
+| `/usr/bin` | Your own programs, and installed ones |
+| `/usr/pkg` | Which files belong to installed software |
+| `/var/log` | `system` is the log, and `boot` is what the computer found when it started |
 
 A computer looks at its own drives first and at install disks last. `reboot floppy0` starts from another one, which also gets you
 past a forgotten password.
@@ -85,3 +169,5 @@ a disk to put that in, and click it again to take it out.
 
 Computers from before this change get a hard disk with the system and all their files. If they already had a hard disk or SSD, the
 system goes there. Other old disks are in `/media/disk`, `/media/disk2` and so on, and scripts are changed to look there.
+
+Computers with the first version of the system get the new programs at their next start. What someone deleted stays deleted.

@@ -1,0 +1,11 @@
+# machine | title | lowest | highest | unit
+elevator | Elevator, floor | 0 | 2
+gears | Gear case | 0 | 360 | rpm
+gearshift | Gearshift | -1 | 3
+clutch | Clutch
+brake | Brake
+door | Sliding door
+stuck_door | Stuck door
+sensor_a | Hallway, west
+sensor_b | Hallway, east
+radio_lamp | Radio lamp

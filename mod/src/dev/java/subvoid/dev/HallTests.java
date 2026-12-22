@@ -99,6 +99,22 @@ public final class HallTests {
             check(s, "Keyboard of the rack", new BlockKey(29, 3, 9), r -> r.equals("belongs to rack"));
             s.thenExecute(() -> computer(DESKTOP).act(ComputerMachine.Action.TYPE, "clear; echo $((6 * 7)); ls /dev | grep rack"));
             s.thenWaitUntil(() -> t.assertTrue(shown(DESKTOP_SCREEN).contains("42") && shown(DESKTOP_SCREEN).contains("rack"), "The desktop shows " + shown(DESKTOP_SCREEN)));
+            // The wall shows every machine. The desktop looks around on a terminal, and leaves again.
+            s.thenWaitUntil(() -> {
+                String shown = String.join("|", shown(new BlockKey(29, 4, 10)));
+                t.assertTrue(shown.contains("Gear case") && shown.contains("Elevator, floor") && !shown.contains("silent"), "The rack shows " + shown);
+            });
+            s.thenExecute(() -> computer(DESKTOP).act(ComputerMachine.Action.TYPE, "ssh terminal_b"));
+            s.thenWaitUntil(() -> t.assertTrue("terminal_b:/home$ ".equals(((ScreenView.Source) machine(DESKTOP_SCREEN)).view().prompt()), "The desktop shows " + shown(DESKTOP_SCREEN)));
+            s.thenExecute(() -> computer(DESKTOP).act(ComputerMachine.Action.TYPE, "name > /tmp/x; cat /tmp/x"));
+            s.thenWaitUntil(() -> t.assertTrue(shown(DESKTOP_SCREEN).contains("terminal_b"), "The desktop shows " + shown(DESKTOP_SCREEN)));
+            s.thenExecute(() -> computer(DESKTOP).act(ComputerMachine.Action.TYPE, "exit"));
+            s.thenWaitUntil(() -> t.assertTrue(shown(DESKTOP_SCREEN).contains("Left terminal_b"), "The desktop shows " + shown(DESKTOP_SCREEN)));
+
+            // Software from a CD.
+            s.thenExecute(() -> computer(TERMINAL_SSD).act(ComputerMachine.Action.TYPE, "pkg install radar; radar"));
+            s.thenWaitUntil(() -> t.assertTrue(String.join("|", terminal(TERMINAL_SSD).current().lines()).matches("RADAR.*sensor_a.*sensor_b.*"), "The terminal shows " + terminal(TERMINAL_SSD).current().lines()));
+            s.thenExecute(() -> computer(TERMINAL_SSD).act(ComputerMachine.Action.INTERRUPT, ""));
             int memory = Housing.DESKTOP.places.indexOf(Socket.MEMORY);
             ItemStack[] taken = new ItemStack[1];
             s.thenExecute(() -> taken[0] = computer(DESKTOP).parts().removeItemNoUpdate(memory)).thenExecute(() -> computer(DESKTOP).parts().setChanged()).thenIdle(12);

@@ -66,6 +66,15 @@ final class Devices implements Volume {
         return drive;
     }
 
+    /** Where a machine is on the network. A name that nobody reported may still be right. */
+    String address(String name) {
+        String plain = name.startsWith("/dev/") ? name.substring(5) : name;
+        return devices.containsKey(plain) ? devices.get(plain).address : plain;
+    }
+
+    /** Machines on the network, without the drives. */
+    Collection<String> machines() { return devices.keySet(); }
+
     String describe(String name) { return drives.containsKey(name) ? drives.get(name).title() : devices.containsKey(name) ? devices.get(name).kind : "null"; }
 
     @Override

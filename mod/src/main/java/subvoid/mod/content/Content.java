@@ -1,6 +1,7 @@
 package subvoid.mod.content;
 
 import com.mojang.serialization.Codec;
+import java.util.Arrays;
 import java.util.EnumMap;
 import java.util.LinkedHashMap;
 import java.util.List;
@@ -28,6 +29,7 @@ import net.neoforged.neoforge.common.extensions.IMenuTypeExtension;
 import net.neoforged.neoforge.registries.DeferredBlock;
 import net.neoforged.neoforge.registries.DeferredItem;
 import net.neoforged.neoforge.registries.DeferredRegister;
+import org.jetbrains.annotations.Nullable;
 import subvoid.api.Bus;
 import subvoid.api.Flow;
 import subvoid.api.Gear;
@@ -37,6 +39,7 @@ import subvoid.mod.Subvoid;
 import subvoid.sim.hardware.Housing;
 import subvoid.sim.hardware.Part;
 import subvoid.sim.shell.Disk;
+import subvoid.sim.shell.Software;
 
 /** Every block and item. */
 public final class Content {
@@ -162,6 +165,9 @@ public final class Content {
     /** A new disk that will install the system. */
     public static final Supplier<DataComponentType<Boolean>> INSTALL_DISK = COMPONENTS.registerComponentType("install_disk", b -> b.persistent(Codec.BOOL).networkSynchronized(ByteBufCodecs.BOOL));
 
+    /** A new disk with the software of this name. */
+    public static final Supplier<DataComponentType<String>> SOFTWARE = COMPONENTS.registerComponentType("software", b -> b.persistent(Codec.STRING).networkSynchronized(ByteBufCodecs.STRING_UTF8));
+
     public static final Supplier<EntityType<Moving>> MOVING = ENTITY_TYPES.register("moving_blocks",
             () -> EntityType.Builder.<Moving>of(Moving::new, MobCategory.MISC).sized(1, 1).clientTrackingRange(10).updateInterval(2).fireImmune().build("moving_blocks"));
 
@@ -177,6 +183,7 @@ public final class Content {
                 .displayItems((parameters, output) -> {
                     ITEMS.getEntries().forEach(item -> output.accept(item.get()));
                     for (Disk.Kind kind : List.of(Disk.Kind.FLOPPY, Disk.Kind.CD, Disk.Kind.FLASH)) output.accept(installDisk(kind));
+                    for (Software software : Software.values()) output.accept(softwareDisk(software.kind, software));
                 }).build());
     }
 
@@ -231,6 +238,20 @@ public final class Content {
         stack.set(INSTALL_DISK, true);
         stack.set(DISK_LABEL, Disks.INSTALL_LABEL);
         return stack;
+    }
+
+    /** A disk with software to install. */
+    public static ItemStack softwareDisk(Disk.Kind kind, Software software) {
+        ItemStack stack = disk(kind);
+        stack.set(SOFTWARE, software.id());
+        stack.set(DISK_LABEL, software.id());
+        return stack;
+    }
+
+    /** The software that a new disk will have, or null. */
+    static @Nullable Software software(ItemStack stack) {
+        String id = stack.get(SOFTWARE);
+        return Arrays.stream(Software.values()).filter(software -> software.id().equals(id)).findFirst().orElse(null);
     }
 
     public static ItemStack gear(Gear gear) { return GEARS.get(gear).toStack(); }

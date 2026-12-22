@@ -108,7 +108,7 @@ class LodestarTest {
         for (int i = 0; i < 30; i++) computer.tick();
         run("hunter2");
         assertEquals("/home$ ", computer.prompt());
-        assertEquals("bin/|boot/|dev/|etc/|home/|media/|tmp/|usr/|var/", show("ls /"));
+        assertEquals("bin/|boot/|dev/|etc/|home/|media/|tmp/|usr/|var/", show("ls / > /tmp/x; cat /tmp/x"));
 
         // The other one can still be chosen.
         run("reboot media0");

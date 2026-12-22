@@ -51,6 +51,6 @@ public final class DiskItem extends Item {
         if (stack.has(Content.DISK_LOCKED)) lines.add(Component.translatable("subvoid.disk.locked").withStyle(ChatFormatting.GRAY));
         Integer id = stack.get(Content.DISK_ID);
         if (id != null) lines.add(Component.translatable("subvoid.disk.number", id).withStyle(ChatFormatting.DARK_GRAY));
-        else if (!stack.has(Content.INSTALL_DISK)) lines.add(Component.translatable("subvoid.disk.blank").withStyle(ChatFormatting.DARK_GRAY));
+        else if (!stack.has(Content.INSTALL_DISK) && !stack.has(Content.SOFTWARE)) lines.add(Component.translatable("subvoid.disk.blank").withStyle(ChatFormatting.DARK_GRAY));
     }
 }

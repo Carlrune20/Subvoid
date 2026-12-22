@@ -16,6 +16,7 @@ import net.minecraft.world.phys.Vec3;
 import subvoid.mod.Subvoid;
 import subvoid.sim.shell.Disk;
 import subvoid.sim.shell.Lodestar;
+import subvoid.sim.shell.Software;
 
 /**
  * Keeps the contents of disks on the server, one file per disk, the way Minecraft keeps maps. A disk item holds only a number,
@@ -68,7 +69,7 @@ public final class Disks {
         }
     }
 
-    /** The disk that an item stands for. A new item gets an empty disk, or one that installs the system if the item says so. */
+    /** The disk that an item stands for. A new item gets an empty disk, or one with the system or the software that the item names. */
     public static Disk of(ServerLevel level, ItemStack stack) {
         Disk.Kind kind = ((DiskItem) stack.getItem()).kind;
         var storage = level.getServer().overworld().getDataStorage();
@@ -88,6 +89,12 @@ public final class Disks {
             Lodestar.install(disk, "");
             disk.label(INSTALL_LABEL);
             stack.remove(Content.INSTALL_DISK);
+        }
+        Software software = Content.software(stack);
+        if (software != null) {
+            disk.fill(software.contents());
+            disk.label(software.id());
+            stack.remove(Content.SOFTWARE);
         }
         disk.locked(stack.has(Content.DISK_LOCKED));
         mark(stack, disk);

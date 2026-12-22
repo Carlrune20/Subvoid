@@ -40,6 +40,7 @@ import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.client.event.ClientTickEvent;
 import org.slf4j.Logger;
+import org.lwjgl.glfw.GLFW;
 import subvoid.api.PortKey;
 import subvoid.mod.Convert;
 import subvoid.mod.Subvoid;
@@ -86,7 +87,8 @@ public final class Showcase {
             hall("terminal", 27.5, 2.8, 4, 27.5, 2.55, 2).after(WAIT, level -> terminal(level).act(Terminal.Action.TYPE, "clear; df; grep EMP /media/tape/notes; ls -l /dev")),
             hall("install", 23.5, 2.8, 4, 23.5, 2.55, 2), hall("installing", 23.5, 2.8, 4, 23.5, 2.55, 2).after(140, level -> { for (String answer : List.of("", "lab", "pass")) install(level, answer); }),
             hall("password", 23.5, 2.8, 4, 23.5, 2.55, 2).after(60, level -> install(level, "reboot")),
-            hall("screen", 27.5, 2.8, 4, 27.5, 2.55, 2), hall("computers", 29, 3.3, 5, 29, 3, 10), hall("desktop", 26.2, 4, 8, 25.4, 3.6, 10.5), hall("rack", 31.4, 3.6, 7.2, 30.3, 3.3, 10.5), hall("rugged", 34.4, 4.2, 8, 33.5, 3.7, 10.5),
+            hall("screen", 27.5, 2.8, 4, 27.5, 2.55, 2), system("shell", "clear; ls /; hello() { echo Hello $1.; }; hello Gordon; sleep 90 &"), system("files", "files /media/tape"), system("editor", "nano /usr/bin/patrol"),
+            system("top", "sleep 90 & sleep 99 & top"), system("ssh", "ssh desktop"), hall("computers", 29, 3.3, 5, 29, 3, 10), hall("desktop", 26.2, 4, 8, 25.4, 3.6, 10.5), hall("rack", 31.4, 3.6, 7.2, 30.3, 3.3, 10.5), hall("rugged", 34.4, 4.2, 8, 33.5, 3.7, 10.5),
             hall("parts", 31.5, 3.2, 8.5, 31.5, 2.6, 10), hall("typing", 25.5, 3.8, 8, 25.5, 3.6, 10), hall("wall", 29.5, 4.2, 7.9, 29.5, 4.4, 10.5),
             hall("hand-welder", 33, 3.6, 5.5, 28, 2.6, 1), hall("hand-meter", 33, 3.6, 5.5, 28, 2.6, 1), hall("hand-advanced_board", 33, 3.6, 5.5, 28, 2.6, 1), hall("hand-green_wire", 33, 3.6, 5.5, 28, 2.6, 1), hall("hand-fuel_can", 33, 3.6, 5.5, 28, 2.6, 1), hall("wire-start", 9, 3.6, 4, 7.5, 2.95, 1.5).after(60, level -> {}), hall("wire-preview", 9, 3.6, 4, 10.5, 4.3, 1.5), hall("wire-bend", 9, 3.6, 4, 9.2, 2, 2.5),
             hall("wire-unbent", 9, 3.6, 4, 9.2, 2, 2.5), hall("wire-cancelled", 9, 3.6, 4, 9.2, 2, 2.5), hall("wire-select", 9, 3.6, 4, 7.93, 2.45, 1.06), hall("wire-removed", 9, 3.6, 4, 7.93, 2.45, 1.06), hall("radio", 32.5, 2.8, 6, 38, 2.4, 1),
@@ -170,6 +172,32 @@ public final class Showcase {
         if (key != null) net.minecraft.client.KeyMapping.click(key.getKey());
     }
 
+    /** The screen of a terminal up close, after typing this. */
+    private static View system(String name, String line) {
+        return hall("system-" + name, 27.5, 2.8, 4, 27.5, 2.55, 2).after(60, level -> {
+            terminal(level).act(Terminal.Action.INTERRUPT, "");
+            terminal(level).act(Terminal.Action.TYPE, line);
+        });
+    }
+
+    /** Presses keys on the open screen, the way a player would. */
+    private static void press(Minecraft mc, String name) {
+        if (mc.screen == null) return;
+        switch (name) {
+            case "hall-system-shell" -> {
+                "cat /etc/".chars().forEach(c -> mc.screen.charTyped((char) c, 0));
+                mc.screen.keyPressed(GLFW.GLFW_KEY_TAB, 0, 0);
+            }
+            case "hall-system-files" -> List.of(GLFW.GLFW_KEY_TAB, GLFW.GLFW_KEY_DOWN, GLFW.GLFW_KEY_DOWN).forEach(key -> mc.screen.keyPressed(key, 0, 0));
+            case "hall-system-editor" -> {
+                List.of(GLFW.GLFW_KEY_DOWN, GLFW.GLFW_KEY_END, GLFW.GLFW_KEY_ENTER).forEach(key -> mc.screen.keyPressed(key, 0, 0));
+                "# new".chars().forEach(c -> mc.screen.charTyped((char) c, 0));
+            }
+            case "hall-system-top" -> mc.screen.keyPressed(GLFW.GLFW_KEY_DOWN, 0, 0);
+            default -> {}
+        }
+    }
+
     private static void bigDoor(ServerLevel level) { ((MachineBlockEntity) level.getBlockEntity(ROOM.offset(HALL).offset(52, 3, 10))).use(); }
 
     private static void ride(ServerLevel level, int floor) {
@@ -195,7 +223,7 @@ public final class Showcase {
             if (mc.screen instanceof TitleScreen && ++ticks == 20) open(mc);
             return;
         }
-        if (mc.screen != null && !List.of("hall-screen", "hall-install", "hall-installing", "hall-password", "hall-parts", "hall-typing", "inventory", "inventory-more").contains(VIEWS.get(Math.max(view - 1, 0)).name)) mc.setScreen(null);
+        if (mc.screen != null && !VIEWS.get(Math.max(view - 1, 0)).name.startsWith("hall-system-") && !List.of("hall-screen", "hall-install", "hall-installing", "hall-password", "hall-parts", "hall-typing", "inventory", "inventory-more").contains(VIEWS.get(Math.max(view - 1, 0)).name)) mc.setScreen(null);
         ServerPlayer player = mc.getSingleplayerServer().getPlayerList().getPlayer(mc.player.getUUID());
         if (player == null) return;
         ticks++;
@@ -203,6 +231,7 @@ public final class Showcase {
         if (ticks == inventoryAt) mc.setScreen(new InventoryScreen(mc.player));
         if (view > 0) mc.options.keyShift.setDown(VIEWS.get(view - 1).name.equals("hall-wire-unbent") && due - ticks < 35);
         if (view > 0 && ticks == due - 25) clickWelds(mc, VIEWS.get(view - 1).name);
+        if (view > 0 && ticks == due - 20) press(mc, VIEWS.get(view - 1).name);
         // A computer that hangs for a moment must not lose its player off the elevator.
         if (view > 0 && due - ticks > 30 && (due - ticks) % 12 == 0 && VIEWS.get(view - 1).name.startsWith("hall-ride")) hang();
         if (ticks < FIRST || ticks < due) return;
@@ -226,7 +255,7 @@ public final class Showcase {
         player.connection.teleport(ROOM.getX() + next.x, ROOM.getY() + next.y - player.getEyeHeight(), ROOM.getZ() + next.z, next.yaw, next.pitch);
         mc.getSingleplayerServer().execute(() -> next.action.accept(player.serverLevel()));
         if (next.name.startsWith("inventory")) inventoryAt = ticks + 30;
-        if (next.name.equals("hall-screen")) MachineBlock.OPENER.accept((MachineBlockEntity) mc.level.getBlockEntity(TERMINAL));
+        if (next.name.equals("hall-screen") || next.name.startsWith("hall-system-")) MachineBlock.OPENER.accept((MachineBlockEntity) mc.level.getBlockEntity(TERMINAL));
         if (List.of("hall-install", "hall-installing", "hall-password").contains(next.name)) MachineBlock.OPENER.accept((MachineBlockEntity) mc.level.getBlockEntity(TERMINAL.west(4)));
         if (next.name.equals("hall-typing")) MachineBlock.OPENER.accept((MachineBlockEntity) mc.level.getBlockEntity(ROOM.offset(HALL).offset(25, 3, 9)));
         if (next.name.equals("hall-parts")) mc.getSingleplayerServer().execute(() -> ((MachineBlockEntity) player.level().getBlockEntity(ROOM.offset(HALL).offset(31, 2, 10))).use(player));

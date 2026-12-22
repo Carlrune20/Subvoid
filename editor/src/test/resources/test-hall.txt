@@ -112,11 +112,11 @@ set 27 3 1 terminal[facing=south,phosphor=green]
 set 29 3 1 terminal[facing=south,phosphor=cyan]
 set 31 3 1 terminal[facing=south]
 setting 25 3 1 name terminal_a
-setting 25 3 1 disk hdd
+setting 25 3 1 disk hdd floppy:watchman
 setting 27 3 1 name terminal_b
 setting 27 3 1 disk hdd tape
 setting 29 3 1 name terminal_c
-setting 29 3 1 disk ssd
+setting 29 3 1 disk ssd cd:radar
 load 25 3 1 /etc/motd src/test/resources/test-hall/welcome.txt
 load 27 3 1 /etc/motd src/test/resources/test-hall/welcome.txt
 load 29 3 1 /etc/motd src/test/resources/test-hall/welcome.txt
@@ -132,6 +132,7 @@ set 32 3 1 emp_charge[facing=south]
 setting 32 3 1 name emp
 load 25 3 1 /bin/status src/test/resources/test-hall/status.sh
 load 27 3 1 /bin/status src/test/resources/test-hall/status.sh
+load 27 3 1 /usr/bin/patrol src/test/resources/test-hall/patrol.sh
 load 29 3 1 /bin/status src/test/resources/test-hall/status.sh
 set 33 2 1 generator[facing=south,active=true]
 wire 33 2 1 power 29 3 1 power
@@ -148,7 +149,7 @@ fill 24 2 9 26 2 10 steel_plate
 set 25 3 10 desktop_case[facing=north]
 setting 25 3 10 name desktop
 setting 25 3 10 parts basic_board basic_supply basic_processor basic_memory basic_graphics basic_network floppy_drive
-setting 25 3 10 disk hdd floppy
+setting 25 3 10 disk hdd floppy:safe
 load 25 3 10 /etc/motd src/test/resources/test-hall/welcome.txt
 set 25 4 10 screen[facing=north]
 set 25 3 9 keyboard[facing=north]
@@ -158,7 +159,7 @@ setting 31 2 10 phosphor cyan
 setting 31 2 10 parts advanced_board advanced_supply advanced_processor advanced_processor advanced_memory advanced_memory advanced_graphics basic_network basic_control military_radio advanced_cooler advanced_cooler
 setting 31 2 10 disk nvme ssd flash
 load 31 2 10 /etc/motd src/test/resources/test-hall/welcome.txt
-load 31 2 10 /bin/watch src/test/resources/test-hall/watch.sh
+load 31 2 10 /etc/dashboard src/test/resources/test-hall/dashboard.txt
 load 31 2 10 /etc/startup src/test/resources/test-hall/boot.sh
 fill 28 3 10 30 5 10 screen[facing=north]
 set 29 2 9 steel_plate
