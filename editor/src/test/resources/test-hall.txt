@@ -52,15 +52,15 @@ wire 11 2 1 power 14 4 1 in
 wire 14 4 1 out 12 4 1 power
 wire 12 4 1 power 11 4 1 power
 
-# Four lamps on a wire that is too thin for them: it burns through
+# Four lamps, each on a wire of another color
 set 17 4 1 lamp[facing=south]
 set 18 4 1 lamp[facing=south]
 set 19 4 1 lamp[facing=south]
 set 20 4 1 lamp[facing=south]
-wire 11 2 1 power 17 4 1 power type thin_power_wire
-wire 17 4 1 power 18 4 1 power
-wire 18 4 1 power 19 4 1 power
-wire 19 4 1 power 20 4 1 power
+wire 11 2 1 power 17 4 1 power type yellow_wire
+wire 17 4 1 power 18 4 1 power type green_wire
+wire 18 4 1 power 19 4 1 power type purple_wire
+wire 19 4 1 power 20 4 1 power type white_wire
 
 # A motor turns a fan around a corner. The next one has three fans to turn and stalls. Together they brown out the generator
 set 2 2 10 generator[facing=north,active=true]

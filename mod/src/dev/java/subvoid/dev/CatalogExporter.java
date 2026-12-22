@@ -12,6 +12,7 @@ import net.minecraft.SharedConstants;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.world.level.EmptyBlockGetter;
+import net.minecraft.world.item.Item;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.Property;
@@ -58,9 +59,9 @@ public final class CatalogExporter {
 
     private static JsonArray wires() {
         JsonArray wires = new JsonArray();
-        BuiltInRegistries.ITEM.entrySet().stream().sorted((a, b) -> a.getKey().location().compareTo(b.getKey().location())).forEach(e -> {
-            if (e.getValue() instanceof WireSpoolItem spool) wires.add(GSON.toJsonTree(new Catalog.WireType(e.getKey().location().toString(), spool.bus, spool.capacity)));
-        });
+        // In the order they are registered, so that the usual one comes first.
+        for (Item item : BuiltInRegistries.ITEM)
+            if (item instanceof WireSpoolItem spool) wires.add(GSON.toJsonTree(new Catalog.WireType(BuiltInRegistries.ITEM.getKey(item).toString(), spool.bus, spool.capacity)));
         return wires;
     }
 

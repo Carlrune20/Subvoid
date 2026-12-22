@@ -3,19 +3,49 @@
   "dataVersion": 3955,
   "wires": [
     {
-      "id": "subvoid:data_wire",
-      "bus": "DATA",
-      "capacity": 256
-    },
-    {
-      "id": "subvoid:power_wire",
+      "id": "subvoid:red_wire",
       "bus": "POWER",
       "capacity": 2000000
     },
     {
-      "id": "subvoid:thin_power_wire",
+      "id": "subvoid:orange_wire",
       "bus": "POWER",
-      "capacity": 200000
+      "capacity": 2000000
+    },
+    {
+      "id": "subvoid:yellow_wire",
+      "bus": "POWER",
+      "capacity": 2000000
+    },
+    {
+      "id": "subvoid:green_wire",
+      "bus": "POWER",
+      "capacity": 2000000
+    },
+    {
+      "id": "subvoid:blue_wire",
+      "bus": "POWER",
+      "capacity": 2000000
+    },
+    {
+      "id": "subvoid:purple_wire",
+      "bus": "POWER",
+      "capacity": 2000000
+    },
+    {
+      "id": "subvoid:white_wire",
+      "bus": "POWER",
+      "capacity": 2000000
+    },
+    {
+      "id": "subvoid:black_wire",
+      "bus": "POWER",
+      "capacity": 2000000
+    },
+    {
+      "id": "subvoid:data_wire",
+      "bus": "DATA",
+      "capacity": 256
     }
   ],
   "blocks": [

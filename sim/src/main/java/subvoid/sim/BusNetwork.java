@@ -31,8 +31,8 @@ import subvoid.api.Wire;
 /**
  * Every loaded machine and wire in one world. A wire whose machine is missing or unloaded does nothing until it returns.
  *
- * <p>Machines may change the network while it ticks. The change takes effect on the next tick, and frames still waiting on
- * a data network that changed are lost.
+ * <p>Machines may change the network while it ticks. The change takes effect on the next tick. Frames still waiting on a data
+ * network that changed go on from the machine that sent them, and are lost only if that machine is gone.
  */
 public final class BusNetwork {
     /** How long a wire can be overloaded before it burns through. */
@@ -237,6 +237,12 @@ public final class BusNetwork {
         for (Group group : built) if (group.bus == Bus.DATA && group.data == null) group.data = new DataRouter(
                 group.terminals.stream().map(Terminal::address).toArray(String[]::new),
                 group.edges.stream().map(e -> new DataRouter.Link(e.a, e.b, e.capacity)).toList());
+        places.forEach((key, at) -> {
+            Group old = groups.get(at[0]);
+            int[] now = placed.get(key);
+            if (old.bus != Bus.DATA || now == null || built.get(now[0]) == old) return;
+            for (Frame frame : old.data.takeFrom(at[1])) built.get(now[0]).data.send(now[1], frame);
+        });
         groups = built;
         places = placed;
     }

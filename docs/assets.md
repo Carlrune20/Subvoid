@@ -27,7 +27,7 @@ The first, rusty set is in `art/worn/`. It is for run-down places later, and is 
 
 Items carried in hand are models too, in `models/item/`. Computer parts are `<tier>_<part>.json`. Basic parts are light grey and
 green, industrial ones dark with orange, military ones olive, and advanced ones white and blue. Wires in the world are plain colors
-in `textures/block/`.
+in `textures/block/`, one for data and eight for power.
 
 ## Where wires attach
 

@@ -32,7 +32,7 @@ public final class WireStorage {
     private static final Codec<PortKey> PORT = RecordCodecBuilder.create(i -> i.group(
             BLOCK.fieldOf("block").forGetter(PortKey::block), Codec.STRING.fieldOf("port").forGetter(PortKey::port)).apply(i, PortKey::new));
     private static final Codec<Wire> WIRE = RecordCodecBuilder.create(i -> i.group(
-            UUIDUtil.CODEC.fieldOf("id").forGetter(Wire::id), BUS.fieldOf("bus").forGetter(Wire::bus),
+            UUIDUtil.CODEC.fieldOf("id").forGetter(Wire::id), Codec.STRING.fieldOf("type").forGetter(Wire::type), BUS.fieldOf("bus").forGetter(Wire::bus),
             PORT.fieldOf("a").forGetter(Wire::a), PORT.fieldOf("b").forGetter(Wire::b),
             Codec.LONG.fieldOf("capacity").forGetter(Wire::capacity),
             ExtraCodecs.nonEmptyList(CELL.listOf()).fieldOf("corners").forGetter(Wire::corners)).apply(i, Wire::new));

@@ -42,7 +42,7 @@ public final class SitePlacer {
 
         int quarters = rotation.ordinal();
         BlockKey at = Convert.key(origin);
-        for (Wire wire : wires) Wiring.add(level, new Wire(UUID.randomUUID(), wire.bus(), moved(wire.a(), quarters, at), moved(wire.b(), quarters, at),
+        for (Wire wire : wires) Wiring.add(level, new Wire(UUID.randomUUID(), wire.type(), wire.bus(), moved(wire.a(), quarters, at), moved(wire.b(), quarters, at),
                 wire.capacity(), wire.corners().stream().map(cell -> cell.turned(quarters).plus(at)).toList()));
         for (Area area : welds) Welds.add(level, Area.between(area.min().turned(quarters).plus(at), area.max().turned(quarters).plus(at)));
     }

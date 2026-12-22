@@ -60,6 +60,6 @@ class GeometryTest {
 
     private static Wire wire(Cell... corners) {
         PortKey end = new PortKey(new BlockKey(0, 0, 0), "p");
-        return new Wire(UUID.randomUUID(), Bus.POWER, end, end, 1, List.of(corners));
+        return new Wire(UUID.randomUUID(), "wire", Bus.POWER, end, end, 1, List.of(corners));
     }
 }

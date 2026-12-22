@@ -2,9 +2,11 @@ package subvoid.mod.content;
 
 import com.mojang.serialization.Codec;
 import java.util.EnumMap;
+import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 import java.util.function.Supplier;
+import java.util.stream.Stream;
 import net.minecraft.core.component.DataComponentType;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.network.chat.Component;
@@ -106,9 +108,9 @@ public final class Content {
             shaft("shaft", Flow.IN, Side.SOUTH), data(Flow.IN, Side.NORTH, 6, 6));
     public static final DeferredBlock<MachineBlock> CALL_PANEL = mounted("call_panel", machinery(), Devices.CallPanel::new, plate(5, 4, 11, 12, 2), data(Flow.BOTH, Side.DOWN, 3, 7));
 
-    public static final DeferredItem<WireSpoolItem> POWER_WIRE = ITEMS.registerItem("power_wire", p -> new WireSpoolItem(p, Bus.POWER, 2_000_000));
-    /** Cheap, and burns through if more than three lamps hang on it. */
-    public static final DeferredItem<WireSpoolItem> THIN_POWER_WIRE = ITEMS.registerItem("thin_power_wire", p -> new WireSpoolItem(p, Bus.POWER, 200_000));
+    /** Power wires differ only in color. The first is the one the block editor uses unless told otherwise. */
+    public static final List<DeferredItem<WireSpoolItem>> POWER_WIRES = Stream.of("red", "orange", "yellow", "green", "blue", "purple", "white", "black")
+            .map(color -> ITEMS.registerItem(color + "_wire", p -> new WireSpoolItem(p, Bus.POWER, 2_000_000))).toList();
     public static final DeferredItem<WireSpoolItem> DATA_WIRE = ITEMS.registerItem("data_wire", p -> new WireSpoolItem(p, Bus.DATA, 256));
     public static final DeferredItem<WelderItem> WELDER = ITEMS.registerItem("welder", WelderItem::new, new Item.Properties().stacksTo(1).durability(99));
     public static final DeferredItem<MeterItem> METER = ITEMS.registerItem("meter", MeterItem::new, new Item.Properties().stacksTo(1));

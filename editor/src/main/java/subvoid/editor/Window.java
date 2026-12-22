@@ -33,6 +33,7 @@ import org.lwjgl.system.MemoryStack;
 import org.lwjgl.system.MemoryUtil;
 import org.lwjgl.util.tinyfd.TinyFileDialogs;
 import subvoid.api.BlockKey;
+import subvoid.api.Bus;
 import subvoid.api.Cell;
 import subvoid.api.CellBox;
 import subvoid.api.Port;
@@ -95,6 +96,8 @@ final class Window {
     private int pasteTurn;
     private boolean pasteMirror;
     private PortKey wireStart, wireAim;
+    /** The color to use, or null for the usual one. */
+    private String powerWire;
     private final List<Cell> wireStops = new ArrayList<>();
     private List<Cell> wirePath;
     private int floor, drawnRevision = -1, drawnTop = -1, savedRevision;
@@ -363,7 +366,7 @@ final class Window {
             wireStart = wireAim;
             say("Now click another port, or a surface to bend around");
         } else {
-            editor.connect(wireStart, wireAim, null, wireStops);
+            editor.connect(wireStart, wireAim, port(wireStart).bus() == Bus.POWER ? powerWire : null, wireStops);
             cancelWire();
             say("Connected");
         }
@@ -371,11 +374,13 @@ final class Window {
 
     private static int cell(float at) { return (int) Math.floor(at * Cell.PER_BLOCK); }
 
+    private Port port(PortKey key) { return new SiteSpace(editor.site(), catalog, List.of()).port(key); }
+
     /** Finds the port nearest the mouse, and the path a wire to it would take. */
     private void aimWire() {
         PortKey aim = null;
         if (tool == Tool.WIRE && hover != null && hover.block() != null) {
-            Port start = wireStart == null ? null : new SiteSpace(editor.site(), catalog, List.of()).port(wireStart);
+            Port start = wireStart == null ? null : port(wireStart);
             float best = Float.MAX_VALUE;
             for (Port port : ports(hover.block())) {
                 if (port.bus() == subvoid.api.Bus.ROTATION || start != null && !start.fits(port)) continue;
@@ -599,6 +604,12 @@ final class Window {
         float s = scale(), menu = ImGui.getFrameHeight();
         panel("Details", io.getDisplaySizeX() - RIGHT * s, menu, RIGHT * s, io.getDisplaySizeY() - menu - BOTTOM * s);
         ImGui.textWrapped(tool.help);
+        if (tool == Tool.WIRE) {
+            List<String> wires = catalog.wires().stream().filter(w -> w.bus() == Bus.POWER).map(Catalog.WireType::id).toList();
+            ImInt index = new ImInt(Math.max(0, wires.indexOf(powerWire)));
+            ImGui.setNextItemWidth(160 * s);
+            if (ImGui.combo("Power wire", index, wires.stream().map(id -> name(new BlockRef(id, Map.of()))).toArray(String[]::new))) powerWire = wires.get(index.get());
+        }
         ImGui.separator();
         int[] level = {floor};
         ImGui.setNextItemWidth(130 * s);

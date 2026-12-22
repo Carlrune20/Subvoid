@@ -14,6 +14,7 @@ import net.minecraft.client.renderer.texture.TextureAtlasSprite;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.SectionPos;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.inventory.InventoryMenu;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.chunk.LevelChunk;
@@ -122,10 +123,7 @@ public final class SubvoidClient {
             });
         }
 
-        private static String texture(Wire wire) {
-            if (wire.bus() == Bus.DATA) return "data_wire";
-            return wire.capacity() > Content.THIN_POWER_WIRE.get().capacity ? "power_wire" : "thin_power_wire";
-        }
+        private static String texture(Wire wire) { return ResourceLocation.parse(wire.type()).getPath(); }
 
         /** Draws a run of wire in one piece per block, so each piece takes the light of its own block. */
         private static void draw(VertexConsumer buffer, PoseStack.Pose pose, CellBox box, TextureAtlasSprite sprite, ToIntFunction<BlockPos> light) {

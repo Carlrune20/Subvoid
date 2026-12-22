@@ -80,6 +80,6 @@ class WireRouterTest {
 
     private static List<Cell> cells(List<Cell> corners) {
         PortKey end = new PortKey(new BlockKey(0, 0, 0), "p");
-        return new Wire(UUID.randomUUID(), Bus.POWER, end, end, 1, corners).cells();
+        return new Wire(UUID.randomUUID(), "wire", Bus.POWER, end, end, 1, corners).cells();
     }
 }

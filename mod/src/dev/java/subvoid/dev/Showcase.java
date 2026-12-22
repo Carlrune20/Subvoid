@@ -47,6 +47,7 @@ import subvoid.mod.content.Content;
 import subvoid.mod.content.MachineBlock;
 import subvoid.mod.content.MachineBlockEntity;
 import subvoid.mod.content.Terminal;
+import subvoid.mod.content.WireSpoolItem;
 import subvoid.mod.wiring.SitePlacer;
 import subvoid.mod.wiring.Welds;
 import subvoid.mod.wiring.WireStorage;
@@ -79,13 +80,13 @@ public final class Showcase {
             new View("room", 13.6, 2.6, 8, 122, 4), new View("lamps", 8.5, 2.4, 7, 158, -4), new View("motor", 7.6, 2.4, 4.6, 58, 22),
             // The same view of the editor's test room as this preview: picture x.png from 9.3 2.7 7.3 to 2.5 2 1.5
             // The Phase 3 hall, from its way in to the elevator
-            hall("power", 3.5, 2.8, 6.5, 6, 2.6, 1), hall("faults", 15, 2.8, 6.5, 15.5, 2.6, 1), hall("rotation", 9, 3.2, 4.5, 10, 1.6, 9.5),
+            hall("power", 3.5, 2.8, 6.5, 6, 2.6, 1), hall("colors", 18.6, 3.4, 5.5, 18.3, 3, 1), hall("faults", 15, 2.8, 6.5, 15.5, 2.6, 1), hall("rotation", 9, 3.2, 4.5, 10, 1.6, 9.5),
             hall("door-closed", 30, 3, 8.5, 23, 2.6, 6.5), hall("door-moving", 26.5, 3, 4, 23, 2.6, 7).after(22, level -> {}),
             hall("terminals", 28, 3, 4.6, 28, 2.3, 1),
             hall("terminal", 27.5, 2.8, 4, 27.5, 2.55, 2).after(WAIT, level -> terminal(level).act(Terminal.Action.TYPE, "status; grep EMP /disk/notes")),
             hall("screen", 27.5, 2.8, 4, 27.5, 2.55, 2), hall("computers", 29, 3.3, 5, 29, 3, 10), hall("desktop", 26.2, 4, 8, 25.4, 3.6, 10.5), hall("rack", 31.4, 3.6, 7.2, 30.3, 3.3, 10.5), hall("rugged", 34.4, 4.2, 8, 33.5, 3.7, 10.5),
             hall("parts", 31.5, 3.2, 8.5, 31.5, 2.6, 10), hall("typing", 25.5, 3.8, 8, 25.5, 3.6, 10), hall("wall", 29.5, 4.2, 7.9, 29.5, 4.4, 10.5),
-            hall("hand-welder", 33, 3.6, 5.5, 28, 2.6, 1), hall("hand-meter", 33, 3.6, 5.5, 28, 2.6, 1), hall("hand-advanced_board", 33, 3.6, 5.5, 28, 2.6, 1), hall("hand-power_wire", 33, 3.6, 5.5, 28, 2.6, 1), hall("radio", 32.5, 2.8, 6, 38, 2.4, 1),
+            hall("hand-welder", 33, 3.6, 5.5, 28, 2.6, 1), hall("hand-meter", 33, 3.6, 5.5, 28, 2.6, 1), hall("hand-advanced_board", 33, 3.6, 5.5, 28, 2.6, 1), hall("hand-green_wire", 33, 3.6, 5.5, 28, 2.6, 1), hall("hand-fuel_can", 33, 3.6, 5.5, 28, 2.6, 1), hall("radio", 32.5, 2.8, 6, 38, 2.4, 1),
             hall("elevator-moving", 41.3, 3.2, 9.6, 44.5, 4, 4).after(35, level -> terminal(level).act(Terminal.Action.TYPE, "echo 2 > /dev/elevator")),
             // Stands on the platform upstairs, and rides it down and up again like any other player.
             hall("ride-down", 44.5, 9.65, 5.5, 44.5, 9, 0).after(120, level -> ride(level, 1)), hall("ride-up", 44.5, 2.65, 5.5, 44.5, 2, 0).after(120, level -> ride(level, 2)),
@@ -314,8 +315,8 @@ public final class Showcase {
 
     private static void wire(ServerLevel level, BlockPos a, String portA, BlockPos b, String portB) {
         long start = System.nanoTime();
-        long capacity = portA.equals("data") ? Content.DATA_WIRE.get().capacity : Content.POWER_WIRE.get().capacity;
-        var outcome = Wiring.connect(level, new PortKey(Convert.key(a), portA), new PortKey(Convert.key(b), portB), List.of(), capacity);
+        WireSpoolItem wire = (portA.equals("data") ? Content.DATA_WIRE : Content.POWER_WIRES.getFirst()).get();
+        var outcome = Wiring.connect(level, new PortKey(Convert.key(a), portA), new PortKey(Convert.key(b), portB), List.of(), BuiltInRegistries.ITEM.getKey(wire).toString(), wire.capacity);
         LOG.info("SHOWCASE wire {} to {}: {} in {} ms", portA, portB, outcome, (System.nanoTime() - start) / 1_000_000);
     }
 }

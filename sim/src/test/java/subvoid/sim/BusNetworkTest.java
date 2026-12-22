@@ -149,6 +149,26 @@ class BusNetworkTest {
     }
 
     @Test
+    void framesOutliveChangesToTheirNetwork() {
+        Box a = data(0, "a"), b = data(5, "b");
+        network.add(wire(Bus.DATA, 0, 5, 1000));
+        a.outbox.add(new Frame("a", "b", "first", ""));
+        a.outbox.add(new Frame("a", Frame.EVERYONE, "second", ""));
+        network.tick();
+        Box c = data(9, "c");
+        network.add(wire(Bus.DATA, 5, 9, 1000));
+        network.tick();
+        assertEquals(List.of("first", "second"), b.inbox.stream().map(Frame::topic).toList());
+        assertEquals(List.of("second"), c.inbox.stream().map(Frame::topic).toList());
+
+        a.outbox.add(new Frame("a", "b", "third", ""));
+        network.tick();
+        network.remove(new BlockKey(0, 0, 0), a);
+        network.tick();
+        assertEquals(2, b.inbox.size());
+    }
+
+    @Test
     void slowLinksMakeFramesWait() {
         Box a = data(0, "a"), b = data(5, "b");
         network.add(wire(Bus.DATA, 0, 5, 12));
@@ -158,6 +178,21 @@ class BusNetworkTest {
             network.tick();
             assertEquals(i, b.inbox.size());
         }
+    }
+
+    @Test
+    void framesToEveryoneWaitForRoomToo() {
+        Box a = data(0, "a"), b = data(5, "b"), c = data(9, "c");
+        network.add(wire(Bus.DATA, 0, 5, 1000));
+        network.add(wire(Bus.DATA, 5, 9, 12));
+        for (int i = 0; i < 3; i++) a.outbox.add(new Frame("a", Frame.EVERYONE, "012345" + i, ""));
+        network.tick();
+        for (int i = 1; i <= 3; i++) {
+            network.tick();
+            assertEquals(3, b.inbox.size());
+            assertEquals(i, c.inbox.size());
+        }
+        assertEquals(List.of("0123450", "0123451", "0123452"), c.inbox.stream().map(Frame::topic).toList());
     }
 
     @Test
@@ -178,7 +213,7 @@ class BusNetworkTest {
         breaker.joins = List.of(Join.limited("p", "q", 400));
         network.add(new BlockKey(2, 0, 0), breaker);
         network.add(wire(Bus.POWER, 0, 2, 500));
-        network.add(new Wire(UUID.randomUUID(), Bus.POWER, new PortKey(new BlockKey(2, 0, 0), "q"), new PortKey(new BlockKey(5, 0, 0), "p"), 500, List.of(new Cell(0, 0, 0))));
+        network.add(new Wire(UUID.randomUUID(), "wire", Bus.POWER, new PortKey(new BlockKey(2, 0, 0), "q"), new PortKey(new BlockKey(5, 0, 0), "p"), 500, List.of(new Cell(0, 0, 0))));
         for (int i = 0; i < 2 * BusNetwork.BURN_TICKS; i++) network.tick();
         assertEquals(2 * BusNetwork.BURN_TICKS, breaker.overloads);
         assertEquals(List.of(), network.takeBurnt());
@@ -224,7 +259,7 @@ class BusNetworkTest {
     }
 
     private static Wire wire(Bus bus, int fromX, int toX, long capacity) {
-        return new Wire(UUID.randomUUID(), bus, new PortKey(new BlockKey(fromX, 0, 0), "p"), new PortKey(new BlockKey(toX, 0, 0), "p"),
+        return new Wire(UUID.randomUUID(), "wire", bus, new PortKey(new BlockKey(fromX, 0, 0), "p"), new PortKey(new BlockKey(toX, 0, 0), "p"),
                 capacity, List.of(new Cell(fromX * 8 + 3, 8, 3), new Cell(toX * 8 + 3, 8, 3)));
     }
 }

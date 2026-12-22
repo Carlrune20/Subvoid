@@ -58,6 +58,8 @@ public final class HallTests {
             level = t.getLevel();
             origin = t.absolutePos(corner);
             SitePlacer.place(t.getLevel(), SiteTests.site("test-hall"), origin, rotation);
+            // The halls can end up side by side, and must not hear each other's radios.
+            for (BlockKey radio : List.of(new BlockKey(35, 4, 1), new BlockKey(35, 4, 10), RACK, RUGGED)) machine(radio).configure("channel", String.valueOf(2 + rotation.ordinal()));
         }
 
         void tour() {
@@ -100,8 +102,7 @@ public final class HallTests {
             check(s, "Desktop switched off", DESKTOP, r -> r.equals("switched off"));
             s.thenExecute(() -> computer(DESKTOP).toggle());
 
-            // The thin wire burns through.
-            wait(s, "Lamps on the thin wire", new BlockKey(17, 4, 1), r -> r.equals("0 W of 60 W"));
+            for (int x = 17; x <= 20; x++) check(s, "Lamp on colored wires", new BlockKey(x, 4, 1), r -> r.equals("60 W of 60 W"));
 
             // The door slides open for a pig, but not into another one. It waits for the first, and closes behind it.
             s.thenExecute(() -> pig(new BlockKey(20, 2, 5))).thenExecute(() -> pig(new BlockKey(23, 2, 8)));

@@ -48,8 +48,8 @@ public final class Wiring {
 
     private Wiring() {}
 
-    /** Routes a wire between two ports, by way of any stops. */
-    public static Outcome connect(ServerLevel level, PortKey a, PortKey b, List<Cell> stops, long capacity) {
+    /** Routes a wire between two ports, by way of any stops. The type is the id of the wire item. */
+    public static Outcome connect(ServerLevel level, PortKey a, PortKey b, List<Cell> stops, String type, long capacity) {
         if (a.equals(b)) return Outcome.SAME_PORT;
         Port from = port(level, a), to = port(level, b);
         if (from == null || to == null || !from.fits(to)) return Outcome.MISMATCH;
@@ -68,7 +68,7 @@ public final class Wiring {
         Optional<List<Cell>> route = WireRouter.route(new WorldSpace(level, near), path, WireRouter.MAX_LENGTH);
         if (route.isEmpty()) return Outcome.NO_ROUTE;
         loose.forEach(wire -> remove(level, wire));
-        add(level, new Wire(UUID.randomUUID(), from.bus(), a, b, capacity, route.get()));
+        add(level, new Wire(UUID.randomUUID(), type, from.bus(), a, b, capacity, route.get()));
         return Outcome.CONNECTED;
     }
 
@@ -136,9 +136,9 @@ public final class Wiring {
         if (first == cells.size()) return;
         while (!gone.test(cells.get(last))) last--;
         remove(level, wire);
-        if (first > 0 && !wire.a().port().isEmpty()) add(level, new Wire(UUID.randomUUID(), wire.bus(), wire.a(), LOOSE, wire.capacity(), Wire.corners(cells.subList(0, first))));
+        if (first > 0 && !wire.a().port().isEmpty()) add(level, new Wire(UUID.randomUUID(), wire.type(), wire.bus(), wire.a(), LOOSE, wire.capacity(), Wire.corners(cells.subList(0, first))));
         if (last < cells.size() - 1 && !wire.b().port().isEmpty())
-            add(level, new Wire(UUID.randomUUID(), wire.bus(), LOOSE, wire.b(), wire.capacity(), Wire.corners(cells.subList(last + 1, cells.size()))));
+            add(level, new Wire(UUID.randomUUID(), wire.type(), wire.bus(), LOOSE, wire.b(), wire.capacity(), Wire.corners(cells.subList(last + 1, cells.size()))));
     }
 
     private static boolean loose(Wire wire) { return wire.a().port().isEmpty() || wire.b().port().isEmpty(); }

@@ -93,7 +93,7 @@ record Assembly(List<Piece> pieces, List<Area> welds, List<Wire> wires) {
     private static Area moved(Area area, BlockKey by) { return new Area(area.min().plus(by), area.max().plus(by)); }
 
     private static Wire moved(Wire wire, BlockKey by) {
-        return new Wire(UUID.randomUUID(), wire.bus(), moved(wire.a(), by), moved(wire.b(), by), wire.capacity(), wire.corners().stream().map(c -> c.plus(by)).toList());
+        return new Wire(UUID.randomUUID(), wire.type(), wire.bus(), moved(wire.a(), by), moved(wire.b(), by), wire.capacity(), wire.corners().stream().map(c -> c.plus(by)).toList());
     }
 
     /** A loose end belongs to no block, so it does not move. */

@@ -24,6 +24,7 @@ import subvoid.mod.content.MachineBlockEntity;
 import subvoid.mod.content.Terminal;
 import subvoid.mod.wiring.WireStorage;
 import subvoid.mod.wiring.Wiring;
+import subvoid.sim.BusNetwork;
 
 /** The bus network running in a real world. */
 @GameTestHolder(Subvoid.ID)
@@ -100,15 +101,16 @@ public final class BusTests {
         }).thenExecute(() -> t.setBlock(motor.east(1), Blocks.AIR)).thenIdle(3).thenExecute(() -> active(t, motor.east(3), false)).thenSucceed();
     }
 
-    @GameTest(template = "empty")
-    public static void thinWireDimsTheMotor(GameTestHelper t) {
+    @GameTest(template = "empty", timeoutTicks = 200)
+    public static void weakWireDimsTheMotorAndBurns(GameTestHelper t) {
         BlockPos motor = new BlockPos(12, 2, 9);
         floor(t);
         generator(t);
         t.setBlock(motor, Content.MOTOR.get().defaultBlockState());
         connect(t, SOURCE, "power", motor, "power", 100_000);
         t.startSequence().thenIdle(3).thenExecute(() ->
-                t.assertTrue(machine(t, motor).reading().startsWith("100 W of 400 W"), machine(t, motor).reading())).thenSucceed();
+                t.assertTrue(machine(t, motor).reading().startsWith("100 W of 400 W"), machine(t, motor).reading()))
+                .thenIdle(BusNetwork.BURN_TICKS + 5).thenExecute(() -> t.assertTrue(machine(t, motor).reading().startsWith("0 W of 400 W"), "The wire did not burn through: " + machine(t, motor).reading())).thenSucceed();
     }
 
     @GameTest(template = "empty")
@@ -203,7 +205,7 @@ public final class BusTests {
 
     private static void connect(GameTestHelper t, BlockPos a, String portA, BlockPos b, String portB, long capacity) {
         Wiring.Outcome outcome = Wiring.connect(t.getLevel(), new PortKey(Convert.key(t.absolutePos(a)), portA),
-                new PortKey(Convert.key(t.absolutePos(b)), portB), List.of(), capacity);
+                new PortKey(Convert.key(t.absolutePos(b)), portB), List.of(), "subvoid:red_wire", capacity);
         t.assertTrue(outcome == Wiring.Outcome.CONNECTED, "Wire: " + outcome);
     }
 

@@ -48,7 +48,7 @@ public final class StructureFile {
         List<Object> wires = new ArrayList<>(), markers = new ArrayList<>();
         for (SiteWire wire : site.wires()) {
             Catalog.WireType type = catalog.wire(wire.type());
-            wires.add(ordered("id", id(wire), "bus", type.bus().name(), "a", port(wire.a()), "b", port(wire.b()), "capacity", type.capacity(),
+            wires.add(ordered("id", id(wire), "type", type.id(), "bus", type.bus().name(), "a", port(wire.a()), "b", port(wire.b()), "capacity", type.capacity(),
                     "corners", wire.path().stream().map(SiteFile::ints).toList()));
         }
         for (Marker m : site.markers().values()) markers.add(ordered("kind", m.kind().name().toLowerCase(Locale.ROOT), "name", m.name(), "at", SiteFile.ints(m.at())));

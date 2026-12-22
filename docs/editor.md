@@ -22,6 +22,9 @@ run `bin/subvoid-editor`. Both need Java 21. On a Mac, set `JAVA_OPTS=-XstartOnF
 Names, radio channels, disks and files are chosen for one machine at a time. Select it and fill in the fields on the right.
 [terminals.md](terminals.md) explains names and files.
 
+Power wires come in eight colors, which all carry 2,000 W. Choose one in the Details panel while the wire tool is active, or end
+the `wire` command with `type green_wire`. Red is the usual one.
+
 Wires follow their blocks. If something gets in the way, a wire finds another path. If there is none, it turns red and the
 problem list says why. A site with errors cannot be exported. Yellow warnings are only advice.
 

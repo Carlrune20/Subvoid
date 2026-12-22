@@ -243,7 +243,7 @@ class SiteTest {
         editor.set(new BlockKey(4, 1, 5), BlockRef.parse("shaft[axis=z]"));
         editor.set(new BlockKey(4, 1, 6), BlockRef.parse("fan[facing=south]"));
         assertFalse(new Circuit(site, catalog).running(new BlockKey(4, 1, 6)));
-        editor.connect(new PortKey(GENERATOR, "power"), new PortKey(motor, "power"), "power_wire", List.of());
+        editor.connect(new PortKey(GENERATOR, "power"), new PortKey(motor, "power"), "yellow_wire", List.of());
         assertTrue(new Circuit(site, catalog).running(new BlockKey(4, 1, 6)));
         editor.set(button, BlockRef.parse("switch[facing=south]"));
         editor.connect(new PortKey(button, "data"), new PortKey(LAMP, "data"), null, List.of());
