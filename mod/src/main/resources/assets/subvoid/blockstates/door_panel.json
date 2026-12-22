@@ -1,0 +1,11 @@
+{
+  "variants": {
+    "axis=x": {
+      "model": "subvoid:block/door_panel"
+    },
+    "axis=z": {
+      "model": "subvoid:block/door_panel",
+      "y": 90
+    }
+  }
+}

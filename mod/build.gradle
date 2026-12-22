@@ -2,17 +2,79 @@ plugins { id 'net.neoforged.moddev' }
 
 base.archivesName = 'subvoid'
 
-neoForge {
-    version = neoforge_version
-    runs {
-        client { client() }
-        server { server() }
+def plainModules = ['api', 'sim', 'blueprint'].collect { project(":$it") }
+plainModules.each { evaluationDependsOn(it.path) }
+
+// Tests and tools that run inside the game. Never part of the released jar.
+sourceSets {
+    dev {
+        compileClasspath += main.output
+        runtimeClasspath += main.output
     }
-    mods { subvoid { sourceSet sourceSets.main } }
 }
 
-dependencies {
-    implementation project(':api')
-    implementation project(':sim')
-    implementation project(':blueprint')
+configurations.devImplementation.extendsFrom configurations.implementation
+
+// The in-game tests build sites from sites/, exported by the block editor itself.
+evaluationDependsOn(':editor')
+def exportedSites = layout.buildDirectory.dir('sites')
+def siteFiles = rootProject.fileTree('sites') { include '*.site.json' }
+def siteExports = siteFiles.collect { site ->
+    def name = site.name.replace('.site.json', '')
+    def target = exportedSites.get().file("nbt/${name}.nbt").asFile
+    tasks.register("exportSite_$name", JavaExec) {
+        inputs.files site, rootProject.file('catalog/blocks.json')
+        outputs.file target
+        classpath = project(':editor').sourceSets.main.runtimeClasspath
+        mainClass = 'subvoid.editor.Main'
+        workingDir = rootProject.projectDir
+        args site.path, '-c', "export $target"
+    }
+}
+def exportSites = tasks.register('exportSites', Sync) {
+    into exportedSites.map { it.dir('resources') }
+    into('subvoid_sites') {
+        from siteExports
+        from siteFiles
+    }
+}
+sourceSets.dev.resources.srcDir exportSites
+
+neoForge {
+    version = neoforge_version
+    addModdingDependenciesTo(sourceSets.dev)
+    mods {
+        subvoid {
+            sourceSet sourceSets.main
+            sourceSet sourceSets.dev
+            plainModules.each { sourceSet it.sourceSets.main }
+        }
+    }
+    runs {
+        configureEach { sourceSet = sourceSets.dev }
+        client { client() }
+        server { server() }
+        // Builds the showcase room, saves pictures of it, and quits: ./gradlew :mod:runShowcase -Pshots=/some/folder
+        showcase {
+            client()
+            gameDirectory = file('run/showcase')
+            systemProperty 'subvoid.shots', findProperty('shots') ?: file('build/shots').path
+            systemProperty 'subvoid.views', findProperty('views') ?: ''
+            programArguments.addAll '--width', '1280', '--height', '720'
+        }
+        // Runs the in-game tests and writes the block catalog that the editor reads.
+        gameTest {
+            type = 'gameTestServer'
+            gameDirectory = file('run/gametest')
+            systemProperty 'neoforge.enabledGameTestNamespaces', 'subvoid'
+            systemProperty 'subvoid.catalog', rootProject.file('catalog/blocks.json').path
+        }
+    }
+}
+
+dependencies { plainModules.each { implementation it } }
+
+jar {
+    plainModules.each { from it.sourceSets.main.output }
+    from rootProject.files('LICENSE', 'CREDITS.md')
 }

@@ -1,0 +1,16 @@
+{
+  "variants": {
+    "axis=y": {
+      "model": "subvoid:block/covered_shaft"
+    },
+    "axis=z": {
+      "model": "subvoid:block/covered_shaft",
+      "x": 90
+    },
+    "axis=x": {
+      "model": "subvoid:block/covered_shaft",
+      "x": 90,
+      "y": 90
+    }
+  }
+}

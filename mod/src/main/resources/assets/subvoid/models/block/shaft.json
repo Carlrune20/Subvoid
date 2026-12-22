@@ -1,0 +1,30 @@
+{
+  "parent": "minecraft:block/block",
+  "textures": {"particle": "subvoid:block/metal", "casing": "subvoid:block/casing", "metal": "subvoid:block/metal", "ribs": "subvoid:block/ribs"},
+  "elements": [
+    { "from": [6, 0, 6], "to": [10, 16, 10], "faces": {
+      "down": {"texture": "#metal", "cullface": "down"},
+      "up": {"texture": "#metal", "cullface": "up"},
+      "north": {"texture": "#ribs"},
+      "south": {"texture": "#ribs"},
+      "west": {"texture": "#ribs"},
+      "east": {"texture": "#ribs"}
+    } },
+    { "from": [5, 5.5, 5], "to": [11, 10.5, 11], "faces": {
+      "down": {"texture": "#metal"},
+      "up": {"texture": "#metal"},
+      "north": {"texture": "#ribs"},
+      "south": {"texture": "#ribs"},
+      "west": {"texture": "#ribs"},
+      "east": {"texture": "#ribs"}
+    } },
+    { "from": [5.3, 4.8, 5.3], "to": [10.7, 11.2, 10.7], "faces": {
+      "down": {"texture": "#casing"},
+      "up": {"texture": "#casing"},
+      "north": {"texture": "#casing"},
+      "south": {"texture": "#casing"},
+      "west": {"texture": "#casing"},
+      "east": {"texture": "#casing"}
+    } }
+  ]
+}

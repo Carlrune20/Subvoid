@@ -1,0 +1,38 @@
+{
+  "parent": "minecraft:block/block",
+  "textures": {"particle": "subvoid:block/metal", "call_panel": "subvoid:block/call_panel", "casing": "subvoid:block/casing", "lights": "subvoid:block/lights", "metal": "subvoid:block/metal"},
+  "elements": [
+    { "from": [5, 4, 14.5], "to": [11, 12, 16], "faces": {
+      "down": {"texture": "#metal"},
+      "up": {"texture": "#metal"},
+      "north": {"texture": "#call_panel", "uv": [0, 0, 16, 16]},
+      "south": {"texture": "#metal", "cullface": "south"},
+      "west": {"texture": "#metal"},
+      "east": {"texture": "#metal"}
+    } },
+    { "from": [9.2, 10.9, 14.35], "to": [9.9, 11.5, 14.5], "faces": {
+      "down": {"texture": "#lights", "uv": [1, 5, 3, 7]},
+      "up": {"texture": "#lights", "uv": [1, 5, 3, 7]},
+      "north": {"texture": "#lights", "uv": [1, 5, 3, 7]},
+      "south": {"texture": "#lights", "uv": [1, 5, 3, 7]},
+      "west": {"texture": "#lights", "uv": [1, 5, 3, 7]},
+      "east": {"texture": "#lights", "uv": [1, 5, 3, 7]}
+    } },
+    { "from": [5.7, 5, 14], "to": [7.1, 6.4, 14.5], "faces": {
+      "down": {"texture": "#casing"},
+      "up": {"texture": "#casing"},
+      "north": {"texture": "#casing"},
+      "south": {"texture": "#casing"},
+      "west": {"texture": "#casing"},
+      "east": {"texture": "#casing"}
+    } },
+    { "from": [5.9, 5.2, 13.8], "to": [6.9, 6.2, 14], "faces": {
+      "down": {"texture": "#lights", "uv": [5, 5, 7, 7]},
+      "up": {"texture": "#lights", "uv": [5, 5, 7, 7]},
+      "north": {"texture": "#lights", "uv": [5, 5, 7, 7]},
+      "south": {"texture": "#lights", "uv": [5, 5, 7, 7]},
+      "west": {"texture": "#lights", "uv": [5, 5, 7, 7]},
+      "east": {"texture": "#lights", "uv": [5, 5, 7, 7]}
+    } }
+  ]
+}

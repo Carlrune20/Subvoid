@@ -1,0 +1,274 @@
+package subvoid.sim;
+
+import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.Collection;
+import java.util.Collections;
+import java.util.HashMap;
+import java.util.IdentityHashMap;
+import java.util.LinkedHashMap;
+import java.util.List;
+import java.util.Map;
+import java.util.Optional;
+import java.util.Set;
+import java.util.UUID;
+import subvoid.api.BlockKey;
+import subvoid.api.Bus;
+import subvoid.api.Frame;
+import subvoid.api.Join;
+import subvoid.api.Machine;
+import subvoid.api.Port;
+import subvoid.api.PortKey;
+import subvoid.api.PowerResult;
+import subvoid.api.PowerSpec;
+import subvoid.api.Radio;
+import subvoid.api.RotationResult;
+import subvoid.api.RotationSpec;
+import subvoid.api.Side;
+import subvoid.api.Wire;
+
+/**
+ * Every loaded machine and wire in one world. A wire whose machine is missing or unloaded does nothing until it returns.
+ *
+ * <p>Machines may change the network while it ticks. The change takes effect on the next tick, and frames still waiting on
+ * a data network that changed are lost.
+ */
+public final class BusNetwork {
+    /** How long a wire can be overloaded before it burns through. */
+    public static final int BURN_TICKS = 100;
+
+    /** How many missed ticks a group makes up for in one tick. */
+    private static final int CATCH_UP = 40;
+
+    private record Terminal(Machine machine, Port port, String address) {}
+
+    /** @param wire the wire it stands for, or null if it is a join or a radio link */
+    private record Edge(int a, int b, long capacity, double ratio, Wire wire, Join join) {}
+
+    /** Ports that are connected to each other, and how. */
+    private static final class Group {
+        final Bus bus;
+        final List<Terminal> terminals = new ArrayList<>();
+        final List<Edge> edges = new ArrayList<>();
+        PowerSpec[] lastPower;
+        PowerResult[] power;
+        boolean[] overloaded;
+        RotationSpec[] lastRotation;
+        RotationResult[] rotation;
+        DataRouter data;
+
+        Group(Bus bus) { this.bus = bus; }
+
+        boolean same(Group other) { return terminals.equals(other.terminals) && edges.equals(other.edges); }
+    }
+
+    private final Map<BlockKey, Machine> machines = new LinkedHashMap<>();
+    private final Map<UUID, Wire> wires = new LinkedHashMap<>();
+    private final Map<UUID, Integer> wireUses = new HashMap<>();
+    private List<Machine> ticking = List.of();
+    private List<Group> groups = List.of();
+    private Map<PortKey, int[]> places = Map.of();
+    private Map<Machine, BlockKey> positions = Map.of();
+    private final Map<UUID, Integer> heat = new HashMap<>();
+    private final List<Wire> burnt = new ArrayList<>();
+    private boolean changed;
+
+    public void add(BlockKey at, Machine machine) {
+        machines.put(at, machine);
+        changed = true;
+    }
+
+    /** Removes a machine, unless another has already replaced it. */
+    public void remove(BlockKey at, Machine machine) { changed |= machines.remove(at, machine); }
+
+    public Machine machine(BlockKey at) { return machines.get(at); }
+
+    public Collection<Machine> machines() { return List.copyOf(machines.values()); }
+
+    /** Adds a wire. Each chunk that holds part of a wire adds it once, and it stays until each has removed it. */
+    public void add(Wire wire) {
+        changed |= wires.putIfAbsent(wire.id(), wire) == null;
+        wireUses.merge(wire.id(), 1, Integer::sum);
+    }
+
+    public void remove(UUID wire) {
+        Integer uses = wireUses.computeIfPresent(wire, (id, count) -> count > 1 ? count - 1 : null);
+        if (uses == null) changed |= wires.remove(wire) != null;
+    }
+
+    public Collection<Wire> wires() { return List.copyOf(wires.values()); }
+
+    /** Wires that have carried too much for too long since the last call. They keep working until something removes them. */
+    public List<Wire> takeBurnt() {
+        List<Wire> taken = List.copyOf(burnt);
+        burnt.clear();
+        return taken;
+    }
+
+    public void tick() {
+        if (changed) rebuild();
+        List<Group> current = groups;
+        for (Group g : current) if (g.bus == Bus.DATA) g.data.tick((node, frame) -> {
+            Terminal t = g.terminals.get(node);
+            t.machine.receive(t.port.name(), frame);
+        });
+        for (Machine machine : ticking) {
+            BlockKey at = positions.get(machine);
+            machine.control((port, frame) -> send(new PortKey(at, port), frame));
+        }
+        for (Group g : current) if (g.bus == Bus.POWER) tickPower(g);
+        for (Group g : current) if (g.bus == Bus.ROTATION) tickRotation(g);
+    }
+
+    private void send(PortKey from, Frame frame) {
+        int[] place = places.get(from);
+        if (place != null && groups.get(place[0]).bus == Bus.DATA) groups.get(place[0]).data.send(place[1], frame);
+    }
+
+    /** Runs a group's power, and then again a few times if some of it was unloaded and still has time to make up for. */
+    private void tickPower(Group g) {
+        solvePower(g);
+        for (int i = 0; i < g.overloaded.length; i++) {
+            Edge edge = g.edges.get(i);
+            if (edge.join != null && g.overloaded[i]) g.terminals.get(edge.a).machine.overloaded(edge.join);
+            if (edge.wire != null) warm(edge.wire, g.overloaded[i]);
+        }
+        int owed = 0;
+        for (Terminal t : g.terminals) owed = Math.max(owed, t.machine.owed());
+        if (owed == 0) return;
+        int steps = Math.min(owed, CATCH_UP);
+        for (int i = 0; i < steps; i++) solvePower(g);
+        for (Terminal t : g.terminals) if (t.machine.owed() > 0) t.machine.repaid(steps);
+    }
+
+    private static void solvePower(Group g) {
+        PowerSpec[] specs = g.terminals.stream().map(t -> t.machine.power(t.port.name())).toArray(PowerSpec[]::new);
+        if (!Arrays.equals(specs, g.lastPower)) {
+            PowerSolver.Solution solution = PowerSolver.solve(specs, g.edges.stream().map(e -> new PowerSolver.Link(e.a, e.b, e.capacity)).toList());
+            g.power = solution.results();
+            g.overloaded = solution.overloaded();
+            g.lastPower = specs;
+        }
+        for (int i = 0; i < specs.length; i++) g.terminals.get(i).machine.powered(g.terminals.get(i).port.name(), g.power[i]);
+    }
+
+    private void warm(Wire wire, boolean overloaded) {
+        int now = overloaded ? heat.merge(wire.id(), 1, Integer::sum)
+                : Optional.ofNullable(heat.computeIfPresent(wire.id(), (id, h) -> h > 1 ? h - 1 : null)).orElse(0);
+        if (now < BURN_TICKS) return;
+        heat.remove(wire.id());
+        burnt.add(wire);
+    }
+
+    private static void tickRotation(Group g) {
+        RotationSpec[] specs = g.terminals.stream().map(t -> t.machine.rotation(t.port.name())).toArray(RotationSpec[]::new);
+        if (!Arrays.equals(specs, g.lastRotation)) {
+            g.rotation = RotationSolver.solve(specs, g.edges.stream().map(e -> new RotationSolver.Link(e.a, e.b, e.ratio)).toList());
+            g.lastRotation = specs;
+        }
+        for (int i = 0; i < specs.length; i++) g.terminals.get(i).machine.rotated(g.terminals.get(i).port.name(), g.rotation[i]);
+    }
+
+    private void rebuild() {
+        changed = false;
+        List<PortKey> keys = new ArrayList<>();
+        List<Terminal> terminals = new ArrayList<>();
+        Map<PortKey, Integer> index = new HashMap<>();
+        positions = new IdentityHashMap<>();
+        machines.forEach((at, machine) -> {
+            positions.put(machine, at);
+            for (Port port : machine.ports()) {
+                PortKey key = new PortKey(at, port.name());
+                index.put(key, keys.size());
+                keys.add(key);
+                terminals.add(new Terminal(machine, port, machine.address()));
+            }
+        });
+        ticking = List.copyOf(machines.values());
+
+        List<Edge> edges = new ArrayList<>();
+        machines.forEach((at, machine) -> {
+            for (Join join : machine.joins())
+                edges.add(new Edge(index.get(new PortKey(at, join.a())), index.get(new PortKey(at, join.b())), join.capacity(), join.ratio(), null, join));
+        });
+        for (Wire wire : wires.values()) {
+            Integer a = index.get(wire.a()), b = index.get(wire.b());
+            if (a != null && b != null && terminals.get(a).port.fits(terminals.get(b).port)) edges.add(new Edge(a, b, wire.capacity(), 1, wire, null));
+        }
+        addContacts(keys, terminals, edges);
+        addRadio(keys, terminals, edges);
+
+        int[] parent = new int[keys.size()];
+        Arrays.setAll(parent, i -> i);
+        for (Edge edge : edges) parent[root(parent, edge.a)] = root(parent, edge.b);
+        Map<Integer, Integer> numbers = new HashMap<>();
+        List<Group> built = new ArrayList<>();
+        List<PortKey> firstKeys = new ArrayList<>();
+        Map<PortKey, int[]> placed = new HashMap<>();
+        for (int i = 0; i < parent.length; i++) {
+            Bus bus = terminals.get(i).port.bus();
+            int number = numbers.computeIfAbsent(root(parent, i), r -> {
+                built.add(new Group(bus));
+                return built.size() - 1;
+            });
+            Group group = built.get(number);
+            if (group.terminals.isEmpty()) firstKeys.add(keys.get(i));
+            placed.put(keys.get(i), new int[] {number, group.terminals.size()});
+            group.terminals.add(terminals.get(i));
+        }
+        for (Edge edge : edges) {
+            int[] a = placed.get(keys.get(edge.a)), b = placed.get(keys.get(edge.b));
+            built.get(a[0]).edges.add(new Edge(a[1], b[1], edge.capacity, edge.ratio, edge.wire, edge.join));
+        }
+        // A group that did not change goes on as it was, so one breaker does not lose messages all over the world.
+        for (int i = 0; i < built.size(); i++) {
+            int[] before = places.get(firstKeys.get(i));
+            if (before != null && groups.get(before[0]).same(built.get(i))) built.set(i, groups.get(before[0]));
+        }
+        for (Group group : built) if (group.bus == Bus.DATA && group.data == null) group.data = new DataRouter(
+                group.terminals.stream().map(Terminal::address).toArray(String[]::new),
+                group.edges.stream().map(e -> new DataRouter.Link(e.a, e.b, e.capacity)).toList());
+        groups = built;
+        places = placed;
+    }
+
+    private static int root(int[] parent, int i) {
+        while (parent[i] != i) i = parent[i] = parent[parent[i]];
+        return i;
+    }
+
+    /** Links every pair of radios that can hear each other. A machine's radio belongs to its first data port. */
+    private static void addRadio(List<PortKey> keys, List<Terminal> terminals, List<Edge> edges) {
+        List<Integer> radios = new ArrayList<>();
+        Set<Machine> seen = Collections.newSetFromMap(new IdentityHashMap<>());
+        for (int i = 0; i < keys.size(); i++) {
+            Terminal t = terminals.get(i);
+            if (t.port.bus() != Bus.DATA || t.machine.radio() == null || !seen.add(t.machine)) continue;
+            Radio mine = t.machine.radio();
+            BlockKey at = keys.get(i).block();
+            for (int j : radios) {
+                Radio other = terminals.get(j).machine.radio();
+                BlockKey d = keys.get(j).block().minus(at);
+                double range = Math.min(mine.range(), other.range());
+                if (mine.channel() == other.channel() && (double) d.x() * d.x() + (double) d.y() * d.y() + (double) d.z() * d.z() <= range * range)
+                    edges.add(new Edge(j, i, Radio.BANDWIDTH, 1, null, null));
+            }
+            radios.add(i);
+        }
+    }
+
+    private record Face(BlockKey block, Side side) {}
+
+    /** Joins shafts that touch: rotation ports on two faces that meet. A face holds one shaft, at its centre. */
+    private static void addContacts(List<PortKey> keys, List<Terminal> terminals, List<Edge> edges) {
+        Map<Face, Integer> shafts = new HashMap<>();
+        for (int i = 0; i < keys.size(); i++) {
+            Port port = terminals.get(i).port;
+            if (port.bus() != Bus.ROTATION) continue;
+            BlockKey block = keys.get(i).block();
+            Integer other = shafts.get(new Face(block.next(port.side()), port.side().opposite()));
+            if (other != null) edges.add(new Edge(other, i, 0, 1, null, null));
+            shafts.put(new Face(block, port.side()), i);
+        }
+    }
+}

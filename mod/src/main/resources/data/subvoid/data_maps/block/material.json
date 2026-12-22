@@ -1,0 +1,301 @@
+{
+  "values": {
+    "subvoid:concrete": {
+      "breach_tier": 3,
+      "toughness": 60,
+      "reflectivity": 0.05,
+      "roughness": 0.9,
+      "wetness": 0.7,
+      "absorb_low": 0.01,
+      "absorb_mid": 0.02,
+      "absorb_high": 0.03,
+      "sound_loss": 45
+    },
+    "subvoid:steel_plate": {
+      "breach_tier": 4,
+      "toughness": 90,
+      "reflectivity": 0.5,
+      "roughness": 0.35,
+      "wetness": 0.3,
+      "absorb_low": 0.05,
+      "absorb_mid": 0.05,
+      "absorb_high": 0.04,
+      "sound_loss": 38
+    },
+    "subvoid:platform": {
+      "breach_tier": 4,
+      "toughness": 90,
+      "reflectivity": 0.5,
+      "roughness": 0.35,
+      "wetness": 0.3,
+      "absorb_low": 0.05,
+      "absorb_mid": 0.05,
+      "absorb_high": 0.04,
+      "sound_loss": 38
+    },
+    "subvoid:generator": {
+      "breach_tier": 1,
+      "toughness": 25,
+      "reflectivity": 0.3,
+      "roughness": 0.5,
+      "wetness": 0.3,
+      "absorb_low": 0.08,
+      "absorb_mid": 0.08,
+      "absorb_high": 0.07,
+      "sound_loss": 22
+    },
+    "subvoid:battery": {
+      "breach_tier": 1,
+      "toughness": 25,
+      "reflectivity": 0.3,
+      "roughness": 0.5,
+      "wetness": 0.3,
+      "absorb_low": 0.08,
+      "absorb_mid": 0.08,
+      "absorb_high": 0.07,
+      "sound_loss": 22
+    },
+    "subvoid:junction": {
+      "breach_tier": 1,
+      "toughness": 25,
+      "reflectivity": 0.3,
+      "roughness": 0.5,
+      "wetness": 0.3,
+      "absorb_low": 0.08,
+      "absorb_mid": 0.08,
+      "absorb_high": 0.07,
+      "sound_loss": 22
+    },
+    "subvoid:lamp": {
+      "breach_tier": 1,
+      "toughness": 25,
+      "reflectivity": 0.3,
+      "roughness": 0.5,
+      "wetness": 0.3,
+      "absorb_low": 0.08,
+      "absorb_mid": 0.08,
+      "absorb_high": 0.07,
+      "sound_loss": 22
+    },
+    "subvoid:switch": {
+      "breach_tier": 1,
+      "toughness": 25,
+      "reflectivity": 0.3,
+      "roughness": 0.5,
+      "wetness": 0.3,
+      "absorb_low": 0.08,
+      "absorb_mid": 0.08,
+      "absorb_high": 0.07,
+      "sound_loss": 22
+    },
+    "subvoid:motor": {
+      "breach_tier": 1,
+      "toughness": 25,
+      "reflectivity": 0.3,
+      "roughness": 0.5,
+      "wetness": 0.3,
+      "absorb_low": 0.08,
+      "absorb_mid": 0.08,
+      "absorb_high": 0.07,
+      "sound_loss": 22
+    },
+    "subvoid:gearbox": {
+      "breach_tier": 1,
+      "toughness": 25,
+      "reflectivity": 0.3,
+      "roughness": 0.5,
+      "wetness": 0.3,
+      "absorb_low": 0.08,
+      "absorb_mid": 0.08,
+      "absorb_high": 0.07,
+      "sound_loss": 22
+    },
+    "subvoid:fan": {
+      "breach_tier": 1,
+      "toughness": 25,
+      "reflectivity": 0.3,
+      "roughness": 0.5,
+      "wetness": 0.3,
+      "absorb_low": 0.08,
+      "absorb_mid": 0.08,
+      "absorb_high": 0.07,
+      "sound_loss": 22
+    },
+    "subvoid:shaft": {
+      "breach_tier": 2,
+      "toughness": 30,
+      "reflectivity": 0.45,
+      "roughness": 0.4,
+      "wetness": 0.3,
+      "absorb_low": 0.02,
+      "absorb_mid": 0.03,
+      "absorb_high": 0.03,
+      "sound_loss": 2
+    },
+    "subvoid:breaker": {
+      "breach_tier": 1,
+      "toughness": 25,
+      "reflectivity": 0.3,
+      "roughness": 0.5,
+      "wetness": 0.3,
+      "absorb_low": 0.08,
+      "absorb_mid": 0.08,
+      "absorb_high": 0.07,
+      "sound_loss": 22
+    },
+    "subvoid:ceiling_light": {
+      "breach_tier": 1,
+      "toughness": 25,
+      "reflectivity": 0.3,
+      "roughness": 0.5,
+      "wetness": 0.3,
+      "absorb_low": 0.08,
+      "absorb_mid": 0.08,
+      "absorb_high": 0.07,
+      "sound_loss": 22
+    },
+    "subvoid:emergency_light": {
+      "breach_tier": 1,
+      "toughness": 25,
+      "reflectivity": 0.3,
+      "roughness": 0.5,
+      "wetness": 0.3,
+      "absorb_low": 0.08,
+      "absorb_mid": 0.08,
+      "absorb_high": 0.07,
+      "sound_loss": 22
+    },
+    "subvoid:sensor": {
+      "breach_tier": 1,
+      "toughness": 25,
+      "reflectivity": 0.3,
+      "roughness": 0.5,
+      "wetness": 0.3,
+      "absorb_low": 0.08,
+      "absorb_mid": 0.08,
+      "absorb_high": 0.07,
+      "sound_loss": 22
+    },
+    "subvoid:antenna": {
+      "breach_tier": 1,
+      "toughness": 25,
+      "reflectivity": 0.3,
+      "roughness": 0.5,
+      "wetness": 0.3,
+      "absorb_low": 0.08,
+      "absorb_mid": 0.08,
+      "absorb_high": 0.07,
+      "sound_loss": 22
+    },
+    "subvoid:jammer": {
+      "breach_tier": 1,
+      "toughness": 25,
+      "reflectivity": 0.3,
+      "roughness": 0.5,
+      "wetness": 0.3,
+      "absorb_low": 0.08,
+      "absorb_mid": 0.08,
+      "absorb_high": 0.07,
+      "sound_loss": 22
+    },
+    "subvoid:emp_charge": {
+      "breach_tier": 1,
+      "toughness": 25,
+      "reflectivity": 0.3,
+      "roughness": 0.5,
+      "wetness": 0.3,
+      "absorb_low": 0.08,
+      "absorb_mid": 0.08,
+      "absorb_high": 0.07,
+      "sound_loss": 22
+    },
+    "subvoid:microcontroller": {
+      "breach_tier": 1,
+      "toughness": 25,
+      "reflectivity": 0.3,
+      "roughness": 0.5,
+      "wetness": 0.3,
+      "absorb_low": 0.08,
+      "absorb_mid": 0.08,
+      "absorb_high": 0.07,
+      "sound_loss": 22
+    },
+    "subvoid:terminal": {
+      "breach_tier": 1,
+      "toughness": 25,
+      "reflectivity": 0.3,
+      "roughness": 0.5,
+      "wetness": 0.3,
+      "absorb_low": 0.08,
+      "absorb_mid": 0.08,
+      "absorb_high": 0.07,
+      "sound_loss": 22
+    },
+    "subvoid:corner_gearbox": {
+      "breach_tier": 1,
+      "toughness": 25,
+      "reflectivity": 0.3,
+      "roughness": 0.5,
+      "wetness": 0.3,
+      "absorb_low": 0.08,
+      "absorb_mid": 0.08,
+      "absorb_high": 0.07,
+      "sound_loss": 22
+    },
+    "subvoid:covered_shaft": {
+      "breach_tier": 1,
+      "toughness": 25,
+      "reflectivity": 0.3,
+      "roughness": 0.5,
+      "wetness": 0.3,
+      "absorb_low": 0.08,
+      "absorb_mid": 0.08,
+      "absorb_high": 0.07,
+      "sound_loss": 22
+    },
+    "subvoid:door_panel": {
+      "breach_tier": 4,
+      "toughness": 90,
+      "reflectivity": 0.5,
+      "roughness": 0.35,
+      "wetness": 0.3,
+      "absorb_low": 0.05,
+      "absorb_mid": 0.05,
+      "absorb_high": 0.04,
+      "sound_loss": 38
+    },
+    "subvoid:door_drive": {
+      "breach_tier": 1,
+      "toughness": 25,
+      "reflectivity": 0.3,
+      "roughness": 0.5,
+      "wetness": 0.3,
+      "absorb_low": 0.08,
+      "absorb_mid": 0.08,
+      "absorb_high": 0.07,
+      "sound_loss": 22
+    },
+    "subvoid:rope_pulley": {
+      "breach_tier": 1,
+      "toughness": 25,
+      "reflectivity": 0.3,
+      "roughness": 0.5,
+      "wetness": 0.3,
+      "absorb_low": 0.08,
+      "absorb_mid": 0.08,
+      "absorb_high": 0.07,
+      "sound_loss": 22
+    },
+    "subvoid:call_panel": {
+      "breach_tier": 1,
+      "toughness": 25,
+      "reflectivity": 0.3,
+      "roughness": 0.5,
+      "wetness": 0.3,
+      "absorb_low": 0.08,
+      "absorb_mid": 0.08,
+      "absorb_high": 0.07,
+      "sound_loss": 22
+    }
+  }
+}

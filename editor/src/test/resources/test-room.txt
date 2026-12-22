@@ -1,0 +1,28 @@
+# The Phase 2 test room: a generator feeds a lamp, a second lamp behind a switch, and a motor that turns a fan.
+new 11 6 9
+room 0 0 0 10 5 8 concrete
+fill 1 0 1 9 0 7 steel_plate
+# The way in
+fill 10 1 6 10 2 6 air
+
+# Power along the north wall
+set 1 1 1 generator[facing=south,active=true]
+set 3 3 1 junction[facing=south]
+wire 1 1 1 power 3 3 1 right
+set 5 3 1 lamp[facing=south]
+wire 3 3 1 left 5 3 1 power
+set 8 3 1 lamp[facing=south]
+wire 3 3 1 down 8 3 1 power
+set 7 2 1 switch[facing=south,active=true]
+wire 7 2 1 data 8 3 1 data
+
+# Motor, shaft, gearbox and fan along the west wall
+set 1 1 3 motor[facing=south]
+set 1 1 4 shaft[axis=z]
+set 1 1 5 gearbox[facing=south]
+set 1 1 6 fan[facing=south]
+wire 1 1 1 power 1 1 3 power
+
+mark loot crate 9 1 2
+mark spawn guard 5 1 5
+check

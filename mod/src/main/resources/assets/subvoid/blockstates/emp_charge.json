@@ -1,0 +1,34 @@
+{
+  "variants": {
+    "active=false,facing=north": {
+      "model": "subvoid:block/emp_charge"
+    },
+    "active=true,facing=north": {
+      "model": "subvoid:block/emp_charge"
+    },
+    "active=false,facing=east": {
+      "model": "subvoid:block/emp_charge",
+      "y": 90
+    },
+    "active=true,facing=east": {
+      "model": "subvoid:block/emp_charge",
+      "y": 90
+    },
+    "active=false,facing=south": {
+      "model": "subvoid:block/emp_charge",
+      "y": 180
+    },
+    "active=true,facing=south": {
+      "model": "subvoid:block/emp_charge",
+      "y": 180
+    },
+    "active=false,facing=west": {
+      "model": "subvoid:block/emp_charge",
+      "y": 270
+    },
+    "active=true,facing=west": {
+      "model": "subvoid:block/emp_charge",
+      "y": 270
+    }
+  }
+}

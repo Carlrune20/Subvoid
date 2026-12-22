@@ -1,0 +1,62 @@
+{
+  "parent": "minecraft:block/block",
+  "textures": {"particle": "subvoid:block/metal", "machine": "subvoid:block/machine", "port": "subvoid:block/port"},
+  "elements": [
+    { "from": [0.5, 0.5, 0.5], "to": [15.5, 15.5, 15.5], "faces": {
+      "down": {"texture": "#machine", "uv": [0, 0, 16, 16]},
+      "up": {"texture": "#machine", "uv": [0, 0, 16, 16]},
+      "north": {"texture": "#machine", "uv": [0, 0, 16, 16]},
+      "south": {"texture": "#machine", "uv": [0, 0, 16, 16]},
+      "west": {"texture": "#machine", "uv": [0, 0, 16, 16]},
+      "east": {"texture": "#machine", "uv": [0, 0, 16, 16]}
+    } },
+    { "from": [4, 4, 0], "to": [12, 12, 1], "faces": {
+      "down": {"texture": "#port"},
+      "up": {"texture": "#port"},
+      "north": {"texture": "#port", "uv": [0, 0, 16, 16], "cullface": "north"},
+      "south": {"texture": "#port"},
+      "west": {"texture": "#port"},
+      "east": {"texture": "#port"}
+    } },
+    { "from": [4, 4, 15], "to": [12, 12, 16], "faces": {
+      "down": {"texture": "#port"},
+      "up": {"texture": "#port"},
+      "north": {"texture": "#port"},
+      "south": {"texture": "#port", "uv": [0, 0, 16, 16], "cullface": "south"},
+      "west": {"texture": "#port"},
+      "east": {"texture": "#port"}
+    } },
+    { "from": [0, 4, 4], "to": [1, 12, 12], "faces": {
+      "down": {"texture": "#port"},
+      "up": {"texture": "#port"},
+      "north": {"texture": "#port"},
+      "south": {"texture": "#port"},
+      "west": {"texture": "#port", "uv": [0, 0, 16, 16], "cullface": "west"},
+      "east": {"texture": "#port"}
+    } },
+    { "from": [15, 4, 4], "to": [16, 12, 12], "faces": {
+      "down": {"texture": "#port"},
+      "up": {"texture": "#port"},
+      "north": {"texture": "#port"},
+      "south": {"texture": "#port"},
+      "west": {"texture": "#port"},
+      "east": {"texture": "#port", "uv": [0, 0, 16, 16], "cullface": "east"}
+    } },
+    { "from": [4, 0, 4], "to": [12, 1, 12], "faces": {
+      "down": {"texture": "#port", "uv": [0, 0, 16, 16], "cullface": "down"},
+      "up": {"texture": "#port"},
+      "north": {"texture": "#port"},
+      "south": {"texture": "#port"},
+      "west": {"texture": "#port"},
+      "east": {"texture": "#port"}
+    } },
+    { "from": [4, 15, 4], "to": [12, 16, 12], "faces": {
+      "down": {"texture": "#port"},
+      "up": {"texture": "#port", "uv": [0, 0, 16, 16], "cullface": "up"},
+      "north": {"texture": "#port"},
+      "south": {"texture": "#port"},
+      "west": {"texture": "#port"},
+      "east": {"texture": "#port"}
+    } }
+  ]
+}

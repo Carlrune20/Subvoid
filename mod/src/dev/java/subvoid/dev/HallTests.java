@@ -1,0 +1,184 @@
+package subvoid.dev;
+
+import java.io.IOException;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.function.Predicate;
+import net.minecraft.core.BlockPos;
+import net.minecraft.gametest.framework.GameTest;
+import net.minecraft.gametest.framework.GameTestHelper;
+import net.minecraft.gametest.framework.GameTestSequence;
+import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.animal.Pig;
+import net.minecraft.world.level.Level;
+import net.minecraft.world.level.block.Rotation;
+import net.neoforged.neoforge.gametest.GameTestHolder;
+import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
+import subvoid.api.BlockKey;
+import subvoid.mod.Subvoid;
+import subvoid.mod.content.Content;
+import subvoid.mod.content.MachineBlockEntity;
+import subvoid.mod.content.Terminal;
+import subvoid.mod.wiring.SitePlacer;
+
+/** The test hall, built from the editor's file. Every part has to work where it should and fail where it should. */
+@GameTestHolder(Subvoid.ID)
+@PrefixGameTestTemplate(false)
+public final class HallTests {
+    /** Ticks that a whole tour of the hall may take. */
+    private static final int TOUR = 1600;
+    private static final BlockKey TERMINAL_HDD = new BlockKey(25, 3, 1), TERMINAL_TAPE = new BlockKey(27, 3, 1), TERMINAL_SSD = new BlockKey(29, 3, 1);
+    private static final BlockKey ELEVATOR = new BlockKey(44, 12, 5), DOOR = new BlockKey(23, 5, 5), DOORWAY = new BlockKey(23, 2, 5), BIG_DOOR = new BlockKey(48, 12, 5);
+
+    private HallTests() {}
+
+    @GameTest(template = "empty_hall", timeoutTicks = TOUR)
+    public static void hallFacingNorth(GameTestHelper t) throws IOException { new Hall(t, Rotation.NONE, new BlockPos(1, 0, 1)).tour(); }
+
+    @GameTest(template = "empty_hall", timeoutTicks = TOUR)
+    public static void hallTurnedOnce(GameTestHelper t) throws IOException { new Hall(t, Rotation.CLOCKWISE_90, new BlockPos(13, 0, 1)).tour(); }
+
+    private static final class Hall {
+        private final GameTestHelper t;
+        private final Level level;
+        private final Rotation rotation;
+        private final BlockPos origin;
+        private final List<Entity> pigs = new ArrayList<>();
+
+        Hall(GameTestHelper t, Rotation rotation, BlockPos corner) throws IOException {
+            this.t = t;
+            this.rotation = rotation;
+            level = t.getLevel();
+            origin = t.absolutePos(corner);
+            SitePlacer.place(t.getLevel(), SiteTests.site("test-hall"), origin, rotation);
+        }
+
+        void tour() {
+            GameTestSequence s = t.startSequence().thenIdle(60);
+            check(s, "Ceiling light", new BlockKey(36, 6, 5), r -> r.equals("40 W of 40 W"));
+            check(s, "Battery", new BlockKey(2, 2, 1), r -> r.contains("of 200 kJ"));
+            check(s, "Empty generator", new BlockKey(7, 2, 1), r -> r.equals("off, no fuel"));
+            check(s, "Lamp without power", new BlockKey(7, 4, 1), r -> r.equals("0 W of 60 W"));
+            check(s, "Emergency light", new BlockKey(8, 4, 1), r -> r.startsWith("on"));
+            check(s, "Lamp", new BlockKey(10, 4, 1), r -> r.equals("60 W of 60 W"));
+            check(s, "Breaker", new BlockKey(14, 4, 1), r -> r.startsWith("tripped"));
+            check(s, "Lamp behind the breaker", new BlockKey(12, 4, 1), r -> r.equals("0 W of 60 W"));
+            check(s, "Main breaker", new BlockKey(5, 5, 1), r -> r.startsWith("closed"));
+            check(s, "Browned out motor", new BlockKey(4, 2, 9), r -> r.startsWith("250 W of 400 W, 180 rpm"));
+            check(s, "Fan around the corner", new BlockKey(6, 2, 7), r -> r.startsWith("180 rpm") && r.endsWith("turning"));
+            check(s, "Overloaded fan", new BlockKey(15, 2, 9), r -> r.endsWith("stalled"));
+            check(s, "Terminal", TERMINAL_HDD, r -> r.equals("waiting"));
+            check(s, "Terminal without power", new BlockKey(31, 3, 1), r -> r.equals("no power"));
+            check(s, "Door", DOOR, r -> r.startsWith("closed"));
+            wait(s, "Radio lamp", new BlockKey(37, 4, 10), r -> r.equals("60 W of 60 W"));
+
+            // The thin wire burns through.
+            wait(s, "Lamps on the thin wire", new BlockKey(17, 4, 1), r -> r.equals("0 W of 60 W"));
+
+            // The door slides open for a pig, but not into another one. It waits for the first, and closes behind it.
+            s.thenExecute(() -> pig(new BlockKey(20, 2, 5))).thenExecute(() -> pig(new BlockKey(23, 2, 8)));
+            wait(s, "Door with a pig in its way", DOOR, r -> r.startsWith("moving") && r.contains("in the way"));
+            s.thenExecute(() -> pigs.removeLast().discard());
+            wait(s, "Door for a pig", DOOR, r -> r.startsWith("open"));
+            s.thenExecute(() -> {
+                t.assertTrue(level.getBlockState(world(DOORWAY)).isAir(), "The door is still in the doorway");
+                t.assertTrue(level.getBlockState(world(new BlockKey(23, 2, 8))).is(Content.DOOR_PANEL.get()), "The door did not turn back into blocks");
+                pigs.getFirst().setPos(world(DOORWAY).getBottomCenter());
+            }).thenIdle(80);
+            check(s, "Door with a pig in it", DOOR, r -> r.startsWith("open"));
+            s.thenExecute(this::removePigs);
+            wait(s, "Door after the pig", DOOR, r -> r.startsWith("closed"));
+
+            // A terminal reads its disk and gives orders. The door without power hears them, but cannot move.
+            s.thenExecute(() -> terminal(TERMINAL_TAPE).act(Terminal.Action.TYPE, "grep -c disk /disk/notes; echo 1 > /dev/stuck_door; echo 2 > /dev/elevator"));
+            s.thenWaitUntil(() -> t.assertTrue(terminal(TERMINAL_TAPE).current().lines().contains("2"), "The terminal shows " + terminal(TERMINAL_TAPE).current().lines()));
+            wait(s, "Door without power", new BlockKey(21, 4, 9), r -> r.equals("closed, no power"));
+
+            // The elevator goes up, and comes back with three pigs but not with four.
+            wait(s, "Elevator upstairs", ELEVATOR, r -> r.startsWith("at height " + (origin.getY() + 8)));
+            s.thenExecute(() -> { for (int z = 4; z < 7; z++) pig(new BlockKey(43, 9, z)); }).thenExecute(() -> pig(new BlockKey(44, 9, 5))).thenIdle(5)
+                    .thenExecute(() -> machine(new BlockKey(42, 3, 1)).use()).thenIdle(40);
+            check(s, "Elevator with four pigs", ELEVATOR, r -> r.startsWith("moving") && r.endsWith("stalled"));
+            s.thenExecute(() -> pigs.removeLast().discard());
+            wait(s, "Elevator with three pigs", ELEVATOR, r -> r.startsWith("at height " + (origin.getY() + 1) + ","));
+            s.thenExecute(() -> {
+                for (Entity pig : pigs) t.assertTrue(Math.abs(pig.getY() - origin.getY() - 2) < 0.01, "A pig arrived at " + (pig.getY() - origin.getY()));
+                t.assertTrue(level.getBlockState(world(new BlockKey(45, 1, 6))).is(Content.STEEL_PLATE.get()), "The car did not turn back into blocks");
+                t.assertTrue(level.getBlockState(world(new BlockKey(45, 8, 6))).isAir(), "The car left blocks upstairs");
+                t.assertTrue(machine(new BlockKey(44, 3, 5)).address().equals("car_light"), "The light in the car lost its name");
+                removePigs();
+            });
+
+            check(s, "Light in the car, which came along with its wire", new BlockKey(44, 3, 5), r -> r.equals("40 W of 40 W"));
+
+            // The big door stops above a pig, closes once it is gone, and is made of its own blocks again.
+            s.thenExecute(() -> machine(new BlockKey(52, 3, 10)).use());
+            wait(s, "Big door", BIG_DOOR, r -> r.startsWith("open"));
+            s.thenExecute(() -> {
+                for (int z = 3; z < 8; z++) for (int y = 2; y < 10; y++)
+                    t.assertTrue(level.getBlockState(world(new BlockKey(48, y, z))).isAir() == y < 6, "The open door is wrong at height " + y);
+                pig(new BlockKey(48, 2, 4));
+                machine(new BlockKey(52, 3, 10)).use();
+            });
+            s.thenIdle(80);
+            check(s, "Big door above a pig", BIG_DOOR, r -> r.startsWith("moving") && r.contains("in the way"));
+            s.thenExecute(this::removePigs);
+            wait(s, "Big door after the pig", BIG_DOOR, r -> r.startsWith("closed"));
+            s.thenExecute(() -> t.assertTrue(level.getBlockState(world(new BlockKey(48, 2, 3))).is(Content.STEEL_PLATE.get()), "The big door is not closed"));
+
+            // The jammer cuts the radio link, so the lamp no longer hears its switch.
+            s.thenExecute(() -> machine(new BlockKey(39, 3, 1)).use());
+            wait(s, "Jammed antenna", new BlockKey(35, 4, 1), r -> r.endsWith("jammed"));
+            s.thenExecute(() -> machine(new BlockKey(36, 3, 1)).use()).thenIdle(30);
+            check(s, "Lamp while jammed", new BlockKey(37, 4, 10), r -> r.equals("60 W of 60 W"));
+            s.thenExecute(() -> machine(new BlockKey(39, 3, 1)).use());
+            wait(s, "Lamp after jamming", new BlockKey(37, 4, 10), r -> r.equals("switched off"));
+
+            // A pulse damages the hard disk and the solid state disk, but not the tape.
+            s.thenExecute(() -> terminal(TERMINAL_HDD).act(Terminal.Action.TYPE, "echo 1 > /dev/emp"));
+            s.thenWaitUntil(() -> t.assertTrue(level.getBlockState(world(new BlockKey(32, 3, 1))).isAir(), "The EMP charge is still there")).thenIdle(5);
+            check(s, "Antenna after the pulse", new BlockKey(35, 4, 1), r -> r.endsWith("knocked out"));
+            for (BlockKey at : List.of(TERMINAL_HDD, TERMINAL_TAPE, TERMINAL_SSD)) s.thenExecute(() -> terminal(at).act(Terminal.Action.TYPE, "clear; cat /disk/notes"));
+            s.thenIdle(40).thenExecute(() -> {
+                t.assertTrue(damaged(TERMINAL_HDD), "The hard disk survived");
+                t.assertTrue(damaged(TERMINAL_SSD), "The solid state disk survived");
+                t.assertTrue(!damaged(TERMINAL_TAPE), "The tape was damaged");
+            }).thenSucceed();
+        }
+
+        private boolean damaged(BlockKey at) {
+            String screen = String.join("\n", terminal(at).current().lines());
+            t.assertTrue(screen.length() > 100, "The terminal shows " + screen);
+            return screen.indexOf('\u2592') >= 0;
+        }
+
+        private void check(GameTestSequence s, String what, BlockKey at, Predicate<String> expected) { s.thenExecute(() -> expect(what, at, expected)); }
+
+        private void wait(GameTestSequence s, String what, BlockKey at, Predicate<String> expected) { s.thenWaitUntil(() -> expect(what, at, expected)); }
+
+        private void expect(String what, BlockKey at, Predicate<String> expected) {
+            String reading = machine(at).reading();
+            t.assertTrue(expected.test(reading), what + ": " + reading);
+        }
+
+        private BlockPos world(BlockKey at) { return SiteTests.world(at, rotation.ordinal(), origin); }
+
+        private MachineBlockEntity machine(BlockKey at) { return (MachineBlockEntity) level.getBlockEntity(world(at)); }
+
+        private Terminal terminal(BlockKey at) { return (Terminal) machine(at); }
+
+        private void pig(BlockKey at) {
+            Pig pig = new Pig(EntityType.PIG, level);
+            pig.goalSelector.removeAllGoals(goal -> true);
+            pig.setPos(world(at).getBottomCenter());
+            level.addFreshEntity(pig);
+            pigs.add(pig);
+        }
+
+        private void removePigs() {
+            pigs.forEach(Entity::discard);
+            pigs.clear();
+        }
+    }
+}

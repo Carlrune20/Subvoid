@@ -1,0 +1,308 @@
+package subvoid.dev;
+
+import com.mojang.logging.LogUtils;
+import java.io.File;
+import java.io.IOException;
+import java.util.Arrays;
+import java.util.List;
+import java.util.function.Consumer;
+import java.util.stream.Stream;
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.Screenshot;
+import net.minecraft.client.gui.screens.TitleScreen;
+import net.minecraft.client.gui.screens.inventory.InventoryScreen;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
+import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.core.registries.Registries;
+import net.minecraft.server.TickTask;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.Difficulty;
+import net.minecraft.world.effect.MobEffectInstance;
+import net.minecraft.world.effect.MobEffects;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.level.GameRules;
+import net.minecraft.world.level.GameType;
+import net.minecraft.world.level.LevelSettings;
+import net.minecraft.world.level.WorldDataConfiguration;
+import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.Rotation;
+import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.block.state.properties.AttachFace;
+import net.minecraft.world.level.block.state.properties.BlockStateProperties;
+import net.minecraft.world.level.levelgen.WorldOptions;
+import net.minecraft.world.level.levelgen.presets.WorldPresets;
+import net.neoforged.api.distmarker.Dist;
+import net.neoforged.bus.api.SubscribeEvent;
+import net.neoforged.fml.common.EventBusSubscriber;
+import net.neoforged.neoforge.client.event.ClientTickEvent;
+import org.slf4j.Logger;
+import subvoid.api.PortKey;
+import subvoid.mod.Convert;
+import subvoid.mod.Subvoid;
+import subvoid.mod.content.Content;
+import subvoid.mod.content.MachineBlock;
+import subvoid.mod.content.MachineBlockEntity;
+import subvoid.mod.content.Terminal;
+import subvoid.mod.wiring.SitePlacer;
+import subvoid.mod.wiring.Welds;
+import subvoid.mod.wiring.WireStorage;
+import subvoid.mod.wiring.Wiring;
+
+/** Builds a room with every test machine, takes pictures of it, and quits. The room is kept, so a second run tests loading. */
+@EventBusSubscriber(modid = Subvoid.ID, value = Dist.CLIENT)
+public final class Showcase {
+    private static final Logger LOG = LogUtils.getLogger();
+    private static final String SHOTS = System.getProperty("subvoid.shots"), WORLD = "showcase";
+    /** Minimum corner of the air inside the room, which spans two chunks. */
+    private static final BlockPos ROOM = new BlockPos(8, 100, 2);
+    /** The editor's test room, relative to the showcase room. */
+    private static final BlockPos SITE = new BlockPos(2, 20, 0);
+    /** Free space above the hall, for a player who welds. */
+    private static final BlockPos YARD = new BlockPos(4, 60, 4);
+    private static final int WAIT = 50, FIRST = 160;
+    private static final int LENGTH = 15, HEIGHT = 5, WIDTH = 9;
+
+    /** A camera position relative to the room, at eye height. */
+    private record View(String name, double x, double y, double z, float yaw, float pitch, int delay, Consumer<ServerLevel> action) {
+        View(String name, double x, double y, double z, float yaw, float pitch) { this(name, x, y, z, yaw, pitch, WAIT, level -> {}); }
+
+        /** Does something in the world when the camera arrives, and waits this many ticks before the picture. */
+        View after(int ticks, Consumer<ServerLevel> action) { return new View(name, x, y, z, yaw, pitch, ticks, action); }
+    }
+
+    /** Every picture, or only those with one of these words in their names. */
+    private static final List<View> VIEWS = Stream.of(
+            new View("room", 13.6, 2.6, 8, 122, 4), new View("lamps", 8.5, 2.4, 7, 158, -4), new View("motor", 7.6, 2.4, 4.6, 58, 22),
+            // The same view of the editor's test room as this preview: picture x.png from 9.3 2.7 7.3 to 2.5 2 1.5
+            // The Phase 3 hall, from its way in to the elevator
+            hall("power", 3.5, 2.8, 6.5, 6, 2.6, 1), hall("faults", 15, 2.8, 6.5, 15.5, 2.6, 1), hall("rotation", 9, 3.2, 4.5, 10, 1.6, 9.5),
+            hall("door-closed", 30, 3, 8.5, 23, 2.6, 6.5), hall("door-moving", 26.5, 3, 4, 23, 2.6, 7).after(22, level -> {}),
+            hall("terminals", 28, 3, 4.6, 28, 2.3, 1),
+            hall("terminal", 27.5, 2.8, 4, 27.5, 2.55, 2).after(WAIT, level -> terminal(level).act(Terminal.Action.TYPE, "status; grep EMP /disk/notes")),
+            hall("screen", 27.5, 2.8, 4, 27.5, 2.55, 2), hall("radio", 32.5, 2.8, 6, 38, 2.4, 1),
+            hall("elevator-moving", 41.3, 3.2, 9.6, 44.5, 4, 4).after(35, level -> terminal(level).act(Terminal.Action.TYPE, "echo 2 > /dev/elevator")),
+            // Stands on the platform upstairs, and rides it down and up again like any other player.
+            hall("ride-down", 44.5, 9.65, 5.5, 44.5, 9, 0).after(120, level -> ride(level, 1)), hall("ride-up", 44.5, 2.65, 5.5, 44.5, 2, 0).after(120, level -> ride(level, 2)),
+            hall("gate-closed", 53.5, 3.6, 8.5, 48, 5, 4), hall("gate-moving", 53.5, 3.6, 8.5, 48, 5, 4).after(24, level -> bigDoor(level)),
+            hall("car", 42.3, 10.9, 9.2, 44.6, 9.6, 5),
+            weld("start", 0.5).after(60, Showcase::weldBlocks), weld("preview", 3.5), weld("done", 3.5), weld("selected", 1.5).after(80, level -> {}), weld("removed", 1.5), weld("placed", 0.5).after(60, Showcase::takeBlocks),
+            new View("gallery-off", 14, 74, 13, 180, 8).after(60, level -> gallery(level, false)), new View("gallery-on", 14, 74, 13, 180, 8).after(60, level -> gallery(level, true)),
+            new View("inventory", 14, 72.7, 13, 180, 8).after(60, Showcase::fillInventory),
+            new View("site", SITE.getX() + 9.3, SITE.getY() + 2.7, SITE.getZ() + 7.3, 130.46f, 4.48f)).filter(v -> Arrays.stream(System.getProperty("subvoid.views", "").split(",")).anyMatch(v.name::contains)).toList();
+    private static int ticks, view, due, inventoryAt = -1;
+    /** The test hall, relative to the showcase room. */
+    private static final BlockPos HALL = new BlockPos(0, 39, 0);
+
+    private static final BlockPos TERMINAL = ROOM.offset(HALL).offset(27, 3, 1);
+
+    private static Terminal terminal(ServerLevel level) { return (Terminal) level.getBlockEntity(TERMINAL); }
+
+    /** Every block side by side, with the small devices on a wall. Time stands still, so that nothing switches itself on or off. */
+    private static void gallery(ServerLevel level, boolean active) {
+        level.getServer().tickRateManager().setFrozen(true);
+        BlockPos at = ROOM.offset(4, 71, 6);
+        for (BlockPos floor : BlockPos.betweenClosed(at.offset(-1, -1, -1), at.offset(21, -1, 9))) level.setBlock(floor, Content.CONCRETE.get().defaultBlockState(), Block.UPDATE_CLIENTS);
+        int i = 0;
+        for (var holder : BuiltInRegistries.BLOCK.entrySet()) {
+            if (!holder.getKey().location().getNamespace().equals(Subvoid.ID)) continue;
+            BlockState state = holder.getValue().defaultBlockState();
+            if (state.hasProperty(BlockStateProperties.HORIZONTAL_FACING)) state = state.setValue(BlockStateProperties.HORIZONTAL_FACING, Direction.SOUTH);
+            if (state.hasProperty(BlockStateProperties.ATTACH_FACE)) state = state.setValue(BlockStateProperties.ATTACH_FACE, AttachFace.WALL);
+            if (state.hasProperty(MachineBlock.ACTIVE)) state = state.setValue(MachineBlock.ACTIVE, active);
+            BlockPos place = at.offset(i % 9 * 2 + 2, i / 9 * 2, 0);
+            if (state.hasProperty(BlockStateProperties.ATTACH_FACE)) level.setBlock(place.north(), Content.CONCRETE.get().defaultBlockState(), Block.UPDATE_CLIENTS);
+            level.setBlock(place, state, Block.UPDATE_CLIENTS);
+            i++;
+        }
+    }
+
+    private static void fillInventory(ServerLevel level) {
+        level.getServer().tickRateManager().setFrozen(false);
+        ServerPlayer player = level.players().getFirst();
+        player.setGameMode(GameType.SURVIVAL);
+        int slot = 0;
+        for (var item : BuiltInRegistries.ITEM.entrySet()) if (item.getKey().location().getNamespace().equals(Subvoid.ID) && slot < 36) player.getInventory().setItem(slot++, new ItemStack(item.getValue()));
+    }
+
+    /** Looks at a row of blocks in the yard from the front. */
+    private static View weld(String name, double x) { return new View("weld-" + name, YARD.getX() + 2, YARD.getY() + 1.8, YARD.getZ() + 4, (float) Math.toDegrees(Math.atan2(2 - x, -3)), (float) Math.toDegrees(Math.atan2(1.3, Math.hypot(2 - x, 3)))); }
+
+    /** A row of four blocks, with one more on top. */
+    private static void weldBlocks(ServerLevel level) {
+        BlockPos at = ROOM.offset(YARD);
+        for (int x = 0; x < 4; x++) level.setBlockAndUpdate(at.offset(x, 0, 0), Content.CONCRETE.get().defaultBlockState());
+        level.setBlockAndUpdate(at.offset(1, 1, 0), Content.CONCRETE.get().defaultBlockState());
+        level.players().getFirst().getInventory().setItem(0, Content.WELDER.toStack());
+        level.players().getFirst().getInventory().setItem(1, ItemStack.EMPTY);
+    }
+
+    /** Blocks in one hand and the tool in the other. */
+    private static void takeBlocks(ServerLevel level) {
+        level.players().getFirst().getInventory().setItem(0, Content.CONCRETE.toStack());
+        level.players().getFirst().getInventory().offhand.set(0, Content.WELDER.toStack());
+    }
+
+    /** Clicks the way a player would, some time before the picture. */
+    private static void clickWelds(Minecraft mc, String name) {
+        mc.player.getInventory().selected = name.startsWith("weld-") ? 0 : 1;
+        mc.options.hideGui = !name.startsWith("weld-");
+        var key = switch (name) {
+            case "weld-start", "weld-done", "weld-placed" -> mc.options.keyUse;
+            case "weld-removed" -> mc.options.keyAttack;
+            default -> null;
+        };
+        if (key != null) net.minecraft.client.KeyMapping.click(key.getKey());
+    }
+
+    private static void bigDoor(ServerLevel level) { ((MachineBlockEntity) level.getBlockEntity(ROOM.offset(HALL).offset(52, 3, 10))).use(); }
+
+    private static void ride(ServerLevel level, int floor) {
+        ServerPlayer player = level.players().getFirst();
+        player.setGameMode(GameType.SURVIVAL);
+        terminal(level).act(Terminal.Action.TYPE, "sleep 1; echo " + floor + " > /dev/elevator");
+    }
+
+    /** Looks from one point of the hall to another. */
+    private static View hall(String name, double x, double y, double z, double toX, double toY, double toZ) {
+        double dx = toX - x, dy = toY - y, dz = toZ - z;
+        return new View("hall-" + name, x, 40 + y, z, (float) Math.toDegrees(Math.atan2(-dx, dz)), (float) -Math.toDegrees(Math.atan2(dy, Math.hypot(dx, dz))));
+    }
+
+
+    private Showcase() {}
+
+    @SubscribeEvent
+    static void onTick(ClientTickEvent.Post event) {
+        if (SHOTS == null) return;
+        Minecraft mc = Minecraft.getInstance();
+        if (mc.level == null || mc.player == null || mc.getSingleplayerServer() == null) {
+            if (mc.screen instanceof TitleScreen && ++ticks == 20) open(mc);
+            return;
+        }
+        if (mc.screen != null && !List.of("hall-screen", "inventory").contains(VIEWS.get(Math.max(view - 1, 0)).name)) mc.setScreen(null);
+        ServerPlayer player = mc.getSingleplayerServer().getPlayerList().getPlayer(mc.player.getUUID());
+        if (player == null) return;
+        ticks++;
+        if (ticks == 40) mc.getSingleplayerServer().execute(() -> prepare(player));
+        if (ticks == inventoryAt) mc.setScreen(new InventoryScreen(mc.player));
+        if (view > 0 && ticks == due - 25) clickWelds(mc, VIEWS.get(view - 1).name);
+        // A computer that hangs for a moment must not lose its player off the elevator.
+        if (view > 0 && due - ticks > 30 && (due - ticks) % 12 == 0 && VIEWS.get(view - 1).name.startsWith("hall-ride")) hang();
+        if (ticks < FIRST || ticks < due) return;
+        if (view > 0) {
+            new File(SHOTS).mkdirs();
+            Screenshot.grab(new File(SHOTS), VIEWS.get(view - 1).name + ".png", mc.getMainRenderTarget(), message -> {});
+            mc.setScreen(null);
+            LOG.info("SHOWCASE {}: the player stands at {} here and at {} on the server", VIEWS.get(view - 1).name, mc.player.getY() - ROOM.getY() - HALL.getY(), player.getY() - ROOM.getY() - HALL.getY());
+            if (VIEWS.get(view - 1).name.startsWith("weld-")) LOG.info("SHOWCASE {}: {} welded, welds {}, tool used {}", VIEWS.get(view - 1).name, Welds.welded(player.level(), ROOM.offset(YARD)).blocks().size(),
+                    Welds.at(player.level(), Convert.key(ROOM.offset(YARD))), player.getMainHandItem().getDamageValue());
+            if (view == VIEWS.size()) {
+                mc.stop();
+                return;
+            }
+        }
+        View next = VIEWS.get(view++);
+        due = ticks + next.delay;
+        player.setGameMode(GameType.CREATIVE);
+        player.getAbilities().flying = true;
+        player.onUpdateAbilities();
+        player.connection.teleport(ROOM.getX() + next.x, ROOM.getY() + next.y - player.getEyeHeight(), ROOM.getZ() + next.z, next.yaw, next.pitch);
+        mc.getSingleplayerServer().execute(() -> next.action.accept(player.serverLevel()));
+        if (next.name.equals("inventory")) inventoryAt = ticks + 30;
+        if (next.name.equals("hall-screen")) MachineBlock.OPENER.accept((MachineBlockEntity) mc.level.getBlockEntity(TERMINAL));
+    }
+
+    private static void hang() {
+        try {
+            Thread.sleep(1000);
+        } catch (InterruptedException e) {
+            Thread.currentThread().interrupt();
+        }
+    }
+
+    private static void open(Minecraft mc) {
+        ticks = 0;
+        mc.options.pauseOnLostFocus = false;
+        mc.options.hideGui = true;
+        mc.options.renderDistance().set(5);
+        // The placeholder lights are weak, and these pictures are for checking shapes.
+        mc.options.gamma().set(1.0);
+        if (mc.getLevelSource().levelExists(WORLD)) {
+            mc.createWorldOpenFlows().openWorld(WORLD, () -> LOG.error("The showcase world did not open"));
+            return;
+        }
+        var settings = new LevelSettings(WORLD, GameType.CREATIVE, false, Difficulty.PEACEFUL, true, new GameRules(), WorldDataConfiguration.DEFAULT);
+        mc.createWorldOpenFlows().createFreshLevel(WORLD, settings, new WorldOptions(1, false, false),
+                access -> access.registryOrThrow(Registries.WORLD_PRESET).getHolderOrThrow(WorldPresets.FLAT).value().createWorldDimensions(), mc.screen);
+    }
+
+    private static void prepare(ServerPlayer player) {
+        ServerLevel level = player.serverLevel();
+        player.getAbilities().flying = true;
+        player.onUpdateAbilities();
+        player.addEffect(new MobEffectInstance(MobEffects.INVISIBILITY, -1, 0, false, false));
+        level.setDayTime(18000);
+        level.getGameRules().getRule(GameRules.RULE_DAYLIGHT).set(false, level.getServer());
+        if (level.getBlockState(ROOM.below()).is(Content.CONCRETE.get())) LOG.info("SHOWCASE loaded from disk");
+        else {
+            build(level);
+            try {
+                SitePlacer.place(level, SiteTests.room(), ROOM.offset(SITE), Rotation.NONE);
+                SitePlacer.place(level, SiteTests.site("test-hall"), ROOM.offset(HALL), Rotation.NONE);
+            } catch (IOException e) {
+                LOG.error("The site did not load", e);
+            }
+        }
+        level.getServer().tell(new TickTask(level.getServer().getTickCount() + 60, () -> report(level)));
+    }
+
+    private static void report(ServerLevel level) {
+        for (BlockPos pos : BlockPos.betweenClosed(ROOM, ROOM.offset(HALL).offset(56, 15, 12)))
+            if (level.getBlockEntity(pos) instanceof MachineBlockEntity machine)
+                LOG.info("SHOWCASE {}: {}", machine.getBlockState().getBlock().getDescriptionId(), machine.reading());
+        LOG.info("SHOWCASE wires: {} and {}", level.getChunk(0, 0).getData(WireStorage.WIRES).size(), level.getChunk(1, 0).getData(WireStorage.WIRES).size());
+    }
+
+    private static void build(ServerLevel level) {
+        for (int x = -1; x <= LENGTH; x++)
+            for (int y = -1; y <= HEIGHT; y++)
+                for (int z = -1; z <= WIDTH; z++) {
+                    boolean floor = y < 0, wall = x < 0 || z < 0 || x == LENGTH || z == WIDTH || y == HEIGHT;
+                    BlockState state = (floor || wall && y > 0 ? Content.CONCRETE.get() : wall ? Content.STEEL_PLATE.get() : Blocks.AIR).defaultBlockState();
+                    level.setBlock(ROOM.offset(x, y, z), state, Block.UPDATE_CLIENTS);
+                }
+        BlockPos generator = put(level, 1, 0, 0, Content.GENERATOR.get(), Direction.SOUTH), battery = put(level, 3, 0, 0, Content.BATTERY.get(), Direction.SOUTH);
+        BlockPos junction = put(level, 2, 3, 0, Content.JUNCTION.get(), Direction.SOUTH);
+        BlockPos lampA = put(level, 5, 3, 0, Content.LAMP.get(), Direction.SOUTH), lampB = put(level, 11, 3, 0, Content.LAMP.get(), Direction.SOUTH);
+        BlockPos button = put(level, 8, 1, 0, Content.SWITCH.get(), Direction.SOUTH);
+        BlockPos motor = put(level, 1, 0, 7, Content.MOTOR.get(), Direction.EAST);
+        level.setBlockAndUpdate(motor.east(1), Content.SHAFT.get().defaultBlockState().setValue(MachineBlock.Shaft.AXIS, Direction.Axis.X));
+        level.setBlockAndUpdate(motor.east(2), Content.SHAFT.get().defaultBlockState().setValue(MachineBlock.Shaft.AXIS, Direction.Axis.X));
+        put(level, 4, 0, 7, Content.GEARBOX.get(), Direction.EAST);
+        put(level, 5, 0, 7, Content.FAN.get(), Direction.EAST);
+        wire(level, generator, "power", junction, "down");
+        wire(level, battery, "power", junction, "down");
+        wire(level, junction, "left", lampA, "power");
+        wire(level, lampA, "power", lampB, "power");
+        wire(level, junction, "right", motor, "power");
+        wire(level, button, "data", lampA, "data");
+        wire(level, button, "data", lampB, "data");
+        for (BlockPos pos : List.of(generator, button)) ((MachineBlockEntity) level.getBlockEntity(pos)).use();
+    }
+
+    private static BlockPos put(ServerLevel level, int x, int y, int z, Block block, Direction facing) {
+        BlockPos pos = ROOM.offset(x, y, z);
+        level.setBlockAndUpdate(pos, block.defaultBlockState().setValue(MachineBlock.Facing.FACING, facing));
+        return pos;
+    }
+
+    private static void wire(ServerLevel level, BlockPos a, String portA, BlockPos b, String portB) {
+        long start = System.nanoTime();
+        long capacity = portA.equals("data") ? Content.DATA_WIRE.get().capacity : Content.POWER_WIRE.get().capacity;
+        var outcome = Wiring.connect(level, new PortKey(Convert.key(a), portA), new PortKey(Convert.key(b), portB), List.of(), capacity);
+        LOG.info("SHOWCASE wire {} to {}: {} in {} ms", portA, portB, outcome, (System.nanoTime() - start) / 1_000_000);
+    }
+}

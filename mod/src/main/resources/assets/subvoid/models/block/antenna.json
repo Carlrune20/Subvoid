@@ -1,0 +1,54 @@
+{
+  "parent": "minecraft:block/block",
+  "textures": {"particle": "subvoid:block/metal", "casing": "subvoid:block/casing", "lights": "subvoid:block/lights", "machine": "subvoid:block/machine", "metal": "subvoid:block/metal"},
+  "elements": [
+    { "from": [5, 2, 12], "to": [11, 3.5, 16], "faces": {
+      "down": {"texture": "#machine"},
+      "up": {"texture": "#machine"},
+      "north": {"texture": "#machine"},
+      "south": {"texture": "#machine", "cullface": "south"},
+      "west": {"texture": "#machine"},
+      "east": {"texture": "#machine"}
+    } },
+    { "from": [6, 3.5, 12.8], "to": [10, 5, 15.8], "faces": {
+      "down": {"texture": "#metal"},
+      "up": {"texture": "#metal"},
+      "north": {"texture": "#metal"},
+      "south": {"texture": "#metal"},
+      "west": {"texture": "#metal"},
+      "east": {"texture": "#metal"}
+    } },
+    { "from": [6.8, 5, 13.4], "to": [9.2, 6.4, 15.4], "faces": {
+      "down": {"texture": "#casing"},
+      "up": {"texture": "#casing"},
+      "north": {"texture": "#casing"},
+      "south": {"texture": "#casing"},
+      "west": {"texture": "#casing"},
+      "east": {"texture": "#casing"}
+    } },
+    { "from": [7.3, 6.4, 13.8], "to": [8.7, 10, 15.2], "faces": {
+      "down": {"texture": "#metal"},
+      "up": {"texture": "#metal"},
+      "north": {"texture": "#metal"},
+      "south": {"texture": "#metal"},
+      "west": {"texture": "#metal"},
+      "east": {"texture": "#metal"}
+    } },
+    { "from": [7.7, 10, 14.1], "to": [8.3, 13.4, 14.9], "faces": {
+      "down": {"texture": "#metal"},
+      "up": {"texture": "#metal"},
+      "north": {"texture": "#metal"},
+      "south": {"texture": "#metal"},
+      "west": {"texture": "#metal"},
+      "east": {"texture": "#metal"}
+    } },
+    { "from": [7.5, 13.4, 13.9], "to": [8.5, 14.2, 15.1], "faces": {
+      "down": {"texture": "#lights", "uv": [5, 5, 7, 7]},
+      "up": {"texture": "#lights", "uv": [5, 5, 7, 7]},
+      "north": {"texture": "#lights", "uv": [5, 5, 7, 7]},
+      "south": {"texture": "#lights", "uv": [5, 5, 7, 7]},
+      "west": {"texture": "#lights", "uv": [5, 5, 7, 7]},
+      "east": {"texture": "#lights", "uv": [5, 5, 7, 7]}
+    } }
+  ]
+}
