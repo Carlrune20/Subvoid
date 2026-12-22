@@ -185,6 +185,9 @@ final class Console {
     /** The next key that was pressed, or null. */
     String key() { return keys.poll(); }
 
+    /** Whether the shell waits for a command from someone who is logged in. */
+    boolean waiting() { return user != null && app == null && mirror == null && !reading && shell.idle() && typed.isEmpty(); }
+
     /** Whether there is a command to run. */
     boolean pending() { return !typed.isEmpty(); }
 

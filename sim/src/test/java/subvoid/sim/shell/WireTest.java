@@ -34,7 +34,7 @@ class WireTest {
     }
 
     private Computer computer(String name, Disk disk) {
-        Computer computer = new Computer(false, 200, 65_536, air::add, () -> "");
+        Computer computer = new Computer(0, 200, 65_536, air::add, () -> "");
         computer.address(name);
         computer.drives(List.of(Drive.fixed(disk)));
         return computer;
@@ -69,7 +69,7 @@ class WireTest {
 
     @Test
     void pingFindsComputers() {
-        assertTrue(run("ping", 50).contains("far-away-laboratory-0007 Lodestar 2"));
+        assertTrue(run("ping", 50).contains("far-away-laboratory-0007 Lodestar 3"));
         cut = true;
         assertTrue(run("ping far-away-laboratory-0007", 50).endsWith("far-away-laboratory-0007 does not answer"));
         assertTrue(run("ping near", 5).endsWith("that is this computer"));

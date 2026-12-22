@@ -7,7 +7,8 @@ import java.util.TreeSet;
 
 /** Text files and folders with a size limit. */
 class Files implements Volume {
-    private static final int NAME_COST = 16, MAX_PATH = 200;
+    static final int NAME_COST = 16;
+    private static final int MAX_PATH = 200;
     final int capacity;
     /** Text by path. Folders map to null. */
     private final TreeMap<String, String> entries = new TreeMap<>();

@@ -29,10 +29,12 @@ public final class Computer {
     public static final int MAX_EDIT = 10_000;
     /** On a computer that needs no disk, the script that runs when it starts and the text it shows first. */
     public static final String BOOT = "boot", GREETING = "motd";
+    /** The file with the radio channel on a computer that needs no disk. */
+    private static final String CHANNEL = "channel";
     static final String MEDIA = "media", DEV = "dev";
     static final int TICKS = 20;
 
-    private static final int STORAGE = 32_768, MAX_SHELLS = 16, MAX_INBOX = 64;
+    private static final int MAX_SHELLS = 16, MAX_INBOX = 64;
     /** Handling this many letters counts as one step. */
     private static final int LETTERS_PER_STEP = 64;
     /** Ticks and minutes of a day, and the tick at which a day starts, which is in the morning. */
@@ -84,12 +86,12 @@ public final class Computer {
     }
 
     /**
-     * @param simple whether it keeps its files itself, rather than starting from a disk
+     * @param storage most letters it keeps itself, or 0 if it starts from a disk
      * @param network takes the frames it sends
      * @param hardware describes its parts
      */
-    public Computer(boolean simple, int stepsPerTick, int memory, Consumer<Frame> network, Supplier<String> hardware) {
-        own = simple ? new Files(STORAGE) : null;
+    public Computer(int storage, int stepsPerTick, int memory, Consumer<Frame> network, Supplier<String> hardware) {
+        own = storage > 0 ? new Files(storage + Files.NAME_COST) : null;
         root = own;
         this.stepsPerTick = stepsPerTick;
         this.memory = memory;
@@ -193,6 +195,9 @@ public final class Computer {
         mount();
     }
 
+    /** Places where it can reach the firmware of a microcontroller. */
+    public void programmers(List<Programmer> programmers) { devices.programmers(programmers); }
+
     Volume root() { return root; }
 
     Map<String, Disk> mounted() { return mounts; }
@@ -205,10 +210,23 @@ public final class Computer {
 
     /** What it calls itself, or nothing. */
     public String name() {
-        if (system == null || system.volume().kind(Lodestar.NAME) != Volume.Kind.FILE) return "";
+        String name = own != null ? "" : line(Lodestar.NAME);
+        return name.matches(Disk.NAME) ? name : "";
+    }
+
+    /** The radio channel it wants, or 0 if it does not say. */
+    public int channel() {
+        String channel = line(channelFile());
+        return channel.matches("[0-9]{1,3}") ? Integer.parseInt(channel) : 0;
+    }
+
+    String channelFile() { return own != null ? CHANNEL : Lodestar.CHANNEL; }
+
+    /** What stands in one of its own files, or nothing. */
+    private String line(String path) {
+        Volume files = own != null ? own : system == null ? null : system.volume();
         try {
-            String name = system.volume().read(Lodestar.NAME).strip();
-            return name.matches(Disk.NAME) ? name : "";
+            return files == null || files.kind(path) != Volume.Kind.FILE ? "" : files.read(path).strip();
         } catch (ShellError e) {
             return "";
         }
@@ -363,6 +381,9 @@ public final class Computer {
         if (frame.topic().equals(Frame.STATE)) devices.heard(frame);
         else if (Wire.TOPICS.contains(frame.topic()) && !frame.from().equals(address()) && inbox.size() < MAX_INBOX) inbox.add(frame);
     }
+
+    /** Whether someone is logged in and the shell waits for a command. */
+    public boolean ready() { return on && console.waiting(); }
 
     /** Types a line. */
     public void type(String text) { if (on) console.type(text); }

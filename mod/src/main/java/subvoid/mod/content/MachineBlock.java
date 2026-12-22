@@ -30,6 +30,8 @@ import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import net.minecraft.world.level.block.state.properties.BooleanProperty;
 import net.minecraft.world.level.block.state.properties.DirectionProperty;
 import net.minecraft.world.level.block.state.properties.EnumProperty;
+import net.minecraft.world.level.storage.loot.LootParams;
+import net.minecraft.world.level.storage.loot.parameters.LootContextParams;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.shapes.CollisionContext;
@@ -89,6 +91,14 @@ public abstract class MachineBlock extends Block implements EntityBlock {
             if (level.getBlockEntity(pos) instanceof MachineBlockEntity machine) machine.broken();
         }
         super.onRemove(state, level, pos, next, moved);
+    }
+
+    /** It drops itself, with what it remembers. */
+    @Override
+    protected List<ItemStack> getDrops(BlockState state, LootParams.Builder params) {
+        ItemStack stack = new ItemStack(this);
+        if (params.getOptionalParameter(LootContextParams.BLOCK_ENTITY) instanceof MachineBlockEntity machine) stack.applyComponents(machine.collectComponents());
+        return List.of(stack);
     }
 
     /** A machine that faces one of four ways and can be on or off. */

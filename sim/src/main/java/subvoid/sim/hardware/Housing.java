@@ -11,16 +11,28 @@ public enum Housing {
     RUGGED(50, 4, places(1, 2, 4, 1, 2, 1, 1, 1)),
     /** Has its own board, power supply, screen and network card. */
     TERMINAL(60, 1, List.of(Socket.PROCESSOR, Socket.MEMORY, Socket.CARD, Socket.SATA, Socket.BAY, Socket.MEDIA, Socket.USB)),
-    /** Has everything it needs. */
-    MICROCONTROLLER(60, 1, List.of(Socket.CARD, Socket.USB));
+    /** Too small for anything but its chip. */
+    BASIC_MICROCONTROLLER(Chip.BASIC, List.of()),
+    INDUSTRIAL_MICROCONTROLLER(Chip.INDUSTRIAL, List.of(Socket.CARD, Socket.USB)),
+    MILITARY_MICROCONTROLLER(Chip.MILITARY, List.of(Socket.CARD, Socket.USB)),
+    ADVANCED_MICROCONTROLLER(Chip.ADVANCED, List.of(Socket.CARD, Socket.USB)),
+    /** Has its own processor, memory, drive, screen and battery. */
+    TABLET(60, 1, List.of(Socket.CARD, Socket.USB));
 
     /** Watts of heat it loses by itself. */
     final int cooling;
     /** What blasts are divided by. */
     final int armor;
     public final List<Socket> places;
+    /** What it runs on if it is a microcontroller, or null. */
+    public final Chip chip;
 
-    Housing(int cooling, int armor, List<Socket> places) {
+    Housing(int cooling, int armor, List<Socket> places) { this(cooling, armor, places, null); }
+
+    Housing(Chip chip, List<Socket> places) { this(60, 1, places, chip); }
+
+    Housing(int cooling, int armor, List<Socket> places, Chip chip) {
+        this.chip = chip;
         this.cooling = cooling;
         this.armor = armor;
         this.places = places;

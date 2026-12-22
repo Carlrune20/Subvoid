@@ -21,6 +21,7 @@ final class Commands {
             Scripts   sh . test [ sleep exit return local alias history which
             Running   ps top jobs fg wait kill service log
             Machines  devices dash ping ssh scp
+            Chips     flash channel
             Disks     df mount unmount label format eject sync recover fsck
                       install pkg
             System    help clear name user passwd whoami logout date uptime

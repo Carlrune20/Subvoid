@@ -15,8 +15,8 @@ import java.util.TreeSet;
 /** The system that computers run: the files that make a disk start one, and how they get there. */
 public final class Lodestar {
     static final String FILE = "boot/lodestar.sys", SETTINGS = "boot/settings", NAME = "etc/name", GREETING = "etc/motd", STARTUP = "etc/startup",
-            PASSWORD = "etc/password", USERS = "etc/users", TRUSTED = "etc/trusted", PROFILE = "etc/profile", SERVICES = "etc/service", FOUND = "var/log/boot", LOG = "var/log/system", TEMPORARY = "tmp",
-            VERSION_FILE = "boot/version", VERSION = "2";
+            PASSWORD = "etc/password", USERS = "etc/users", TRUSTED = "etc/trusted", PROFILE = "etc/profile", SERVICES = "etc/service", FOUND = "var/log/boot", LOG = "var/log/system", CHANNEL = "etc/channel", TEMPORARY = "tmp",
+            VERSION_FILE = "boot/version", VERSION = "3";
     /** Files that only administrators can read. */
     static final Set<String> SECRET = Set.of(PASSWORD, USERS);
     /** What the name of a service ends in if it does not start with the computer. */
@@ -26,14 +26,17 @@ public final class Lodestar {
     /** A file that starts with this and a name runs that program. */
     private static final String PROGRAM = "#!program ";
     private static final List<String> FOLDERS = List.of("bin", "boot", "etc", "etc/service", "home", "tmp", "usr", "usr/bin", "usr/pkg", "var", "var/log");
-    /** Programs that the first version did not have. */
-    private static final List<String> NEW = List.of("ps", "top", "fsck", "log", "ping", "mount", "unmount", "files", "dash", "ssh", "scp", "pkg", "service", "user", "whoami", "date", "cut", "tr", "uniq",
-            "printf", "less", "tree", "devices");
+    /** Programs that came with the second version, and with the third. */
+    private static final List<String> SECOND = List.of("ps", "top", "fsck", "log", "ping", "mount", "unmount", "files", "dash", "ssh", "scp", "pkg", "service", "user", "whoami", "date", "cut", "tr", "uniq",
+            "printf", "less", "tree", "devices"), THIRD = List.of("flash", "channel");
     /** Programs that come with it. Without its file in /bin, a program cannot be used. */
     static final TreeSet<String> PROGRAMS = new TreeSet<>(List.of("ls", "cat", "nano", "journal", "cp", "mv", "rm", "mkdir", "grep", "head", "tail", "wc", "sort", "seq", "sh", "sleep",
             "clear", "name", "passwd", "uptime", "parts", "df", "label", "format", "eject", "sync", "recover", "install"));
 
-    static { PROGRAMS.addAll(NEW); }
+    static {
+        PROGRAMS.addAll(SECOND);
+        PROGRAMS.addAll(THIRD);
+    }
 
     private Lodestar() {}
 
@@ -92,10 +95,13 @@ public final class Lodestar {
     /** Adds what is new to a system from an older version. Programs that someone deleted stay away. */
     static void update(Disk disk) {
         Volume files = disk.volume();
-        if (files.kind(VERSION_FILE) != null) return;
         try {
+            String version = files.kind(VERSION_FILE) == null ? "" : files.read(VERSION_FILE).strip();
+            if (version.equals(VERSION)) return;
+            List<String> programs = new ArrayList<>(THIRD);
+            if (version.isEmpty()) programs.addAll(SECOND);
             for (String folder : FOLDERS) if (files.kind(folder) == null) files.makeFolder(folder);
-            for (String program : NEW) if (files.kind("bin/" + program) == null) files.write("bin/" + program, PROGRAM + program + "\n");
+            for (String program : programs) if (files.kind("bin/" + program) == null) files.write("bin/" + program, PROGRAM + program + "\n");
             files.write(VERSION_FILE, VERSION + "\n");
         } catch (ShellError e) {
             // A full disk keeps what fits, and it tries again at the next start.

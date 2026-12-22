@@ -25,7 +25,7 @@ import subvoid.sim.hardware.Part.Role;
  */
 public record Build(String problem, int steps, int memory, long constant, long working, long supply, int hold, long cooling, Fitted graphics,
                     boolean network, int radio, int control, boolean shielded) {
-    private static final int MICRO_STEPS = 40, MICRO_MEMORY = 16_384, MICRO_WATTS = 5, SCREEN_WATTS = 22;
+    private static final int TABLET_STEPS = 80, TABLET_MEMORY = 32_768, TABLET_WATTS = 4, SCREEN_WATTS = 22;
     private static final long MILLI = 1000, UNLIMITED = Long.MAX_VALUE / 4;
 
     /**
@@ -41,22 +41,32 @@ public record Build(String problem, int steps, int memory, long constant, long w
         int steps = sum(working, Role.PROCESSOR, f -> f.number(0)), memory = sum(working, Role.MEMORY, f -> f.number(0));
         int constant = disks + working.stream().filter(f -> !f.part().idles()).mapToInt(f -> f.part().watts).sum();
         int busy = working.stream().filter(f -> f.part().idles()).mapToInt(f -> f.part().watts).sum();
-        boolean micro = housing == Housing.MICROCONTROLLER, terminal = housing == Housing.TERMINAL;
-        if (micro) {
-            steps = MICRO_STEPS;
-            memory = MICRO_MEMORY;
-            constant += MICRO_WATTS;
+        Chip chip = housing.chip;
+        if (chip != null) {
+            steps = chip.steps;
+            memory = chip.memory;
+            constant += chip.watts;
         }
-        if (terminal) constant += SCREEN_WATTS;
+        if (housing == Housing.TABLET) {
+            steps = TABLET_STEPS;
+            memory = TABLET_MEMORY;
+            constant += TABLET_WATTS;
+        }
+        if (housing == Housing.TERMINAL) constant += SCREEN_WATTS;
         Fitted supply = best(working, Role.SUPPLY), radio = best(working, Role.RADIO);
         String problem = housing.open() && sockets == null ? "no mainboard" : housing.open() && supply == null ? "no power supply" : steps == 0 ? "no processor" : memory == 0 ? "no memory" : null;
         int control = working.stream().filter(f -> f.part().role == Role.CONTROL).mapToInt(f -> f.part().number(0)).min().orElse(0);
+        int range = radio == null ? 0 : radio.number(0);
+        if (chip != null) {
+            if (chip.control > 0) control = control == 0 ? chip.control : Math.min(control, chip.control);
+            range = Math.max(range, chip.radio);
+        }
         // A processor still uses some power while it waits.
         return new Build(problem, steps, memory, constant * MILLI + busy * MILLI * 2 / 5, busy * MILLI * 3 / 5,
                 supply == null ? UNLIMITED : supply.number(0) * MILLI, supply == null ? 0 : supply.number(1),
                 (housing.cooling + sum(working, Role.COOLER, f -> f.number(0))) * MILLI, best(working, Role.GRAPHICS),
-                !housing.open() || best(working, Role.NETWORK) != null, radio == null ? 0 : radio.number(0), control,
-                working.stream().filter(f -> f.part().role == Role.BOARD || f.part().role == Role.MEMORY).allMatch(f -> f.part().tier.shielded()) && !micro);
+                !housing.open() || best(working, Role.NETWORK) != null, range, control,
+                working.stream().filter(f -> f.part().role == Role.BOARD || f.part().role == Role.MEMORY).allMatch(f -> f.part().tier.shielded()) && housing != Housing.TABLET && (chip == null || chip == Chip.MILITARY));
     }
 
     private static int sum(List<Fitted> parts, Role role, ToIntFunction<Fitted> number) { return parts.stream().filter(f -> f.part().role == role).mapToInt(number).sum(); }

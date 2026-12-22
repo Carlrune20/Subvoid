@@ -36,7 +36,7 @@ public final class HallTests {
     private static final int TOUR = 1600;
     private static final BlockKey TERMINAL_HDD = new BlockKey(25, 3, 1), TERMINAL_TAPE = new BlockKey(27, 3, 1), TERMINAL_SSD = new BlockKey(29, 3, 1);
     private static final BlockKey ELEVATOR = new BlockKey(44, 12, 5), DOOR = new BlockKey(23, 5, 5), DOORWAY = new BlockKey(23, 2, 5), BIG_DOOR = new BlockKey(48, 12, 5);
-    private static final BlockKey DESKTOP = new BlockKey(25, 3, 10), DESKTOP_SCREEN = new BlockKey(25, 4, 10), RACK = new BlockKey(31, 2, 10), RUGGED = new BlockKey(33, 3, 10);
+    private static final BlockKey DESKTOP = new BlockKey(25, 3, 10), DESKTOP_SCREEN = new BlockKey(25, 4, 10), RACK = new BlockKey(31, 2, 10), RUGGED = new BlockKey(33, 3, 10), PROGRAMMER = new BlockKey(26, 3, 10), LISTENER = new BlockKey(28, 4, 1);
 
     private HallTests() {}
 
@@ -60,7 +60,7 @@ public final class HallTests {
             origin = t.absolutePos(corner);
             SitePlacer.place(t.getLevel(), SiteTests.site("test-hall"), origin, rotation);
             // The halls can end up side by side, and must not hear each other's radios.
-            for (BlockKey radio : List.of(new BlockKey(35, 4, 1), new BlockKey(35, 4, 10), RACK, RUGGED)) machine(radio).configure("channel", String.valueOf(2 + rotation.ordinal()));
+            for (BlockKey radio : List.of(new BlockKey(35, 4, 1), new BlockKey(35, 4, 10), RACK, RUGGED, LISTENER)) machine(radio).configure("channel", String.valueOf(2 + rotation.ordinal()));
         }
 
         void tour() {
@@ -110,6 +110,14 @@ public final class HallTests {
             s.thenWaitUntil(() -> t.assertTrue(shown(DESKTOP_SCREEN).contains("terminal_b"), "The desktop shows " + shown(DESKTOP_SCREEN)));
             s.thenExecute(() -> computer(DESKTOP).act(ComputerMachine.Action.TYPE, "exit"));
             s.thenWaitUntil(() -> t.assertTrue(shown(DESKTOP_SCREEN).contains("Left terminal_b"), "The desktop shows " + shown(DESKTOP_SCREEN)));
+
+            // Microcontrollers: a blank one, one that says nothing about itself, one with a radio, and one that the desktop flashes.
+            check(s, "Blank microcontroller", new BlockKey(24, 4, 1), r -> r.equals("waiting, blank"));
+            check(s, "Locked microcontroller", new BlockKey(26, 4, 1), r -> r.equals("running"));
+            wait(s, "Microcontroller with a radio", LISTENER, r -> r.equals("running: lamp 1"));
+            check(s, "Programmer", PROGRAMMER, r -> r.equals("military chip, blank"));
+            s.thenExecute(() -> computer(DESKTOP).act(ComputerMachine.Action.TYPE, "flash -l patrol.sh /dev/prog0"));
+            wait(s, "Programmer after the desktop used it", PROGRAMMER, r -> r.matches("military chip, [0-9]+ letters, locked"));
 
             // Software from a CD.
             s.thenExecute(() -> computer(TERMINAL_SSD).act(ComputerMachine.Action.TYPE, "pkg install radar; radar"));

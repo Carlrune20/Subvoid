@@ -1,108 +1,108 @@
 {
   "variants": {
     "active=false,face=wall,facing=north": {
-      "model": "subvoid:block/microcontroller"
+      "model": "subvoid:block/military_microcontroller"
     },
     "active=true,face=wall,facing=north": {
-      "model": "subvoid:block/microcontroller_active"
+      "model": "subvoid:block/military_microcontroller_active"
     },
     "active=false,face=wall,facing=east": {
-      "model": "subvoid:block/microcontroller",
+      "model": "subvoid:block/military_microcontroller",
       "y": 90
     },
     "active=true,face=wall,facing=east": {
-      "model": "subvoid:block/microcontroller_active",
+      "model": "subvoid:block/military_microcontroller_active",
       "y": 90
     },
     "active=false,face=wall,facing=south": {
-      "model": "subvoid:block/microcontroller",
+      "model": "subvoid:block/military_microcontroller",
       "y": 180
     },
     "active=true,face=wall,facing=south": {
-      "model": "subvoid:block/microcontroller_active",
+      "model": "subvoid:block/military_microcontroller_active",
       "y": 180
     },
     "active=false,face=wall,facing=west": {
-      "model": "subvoid:block/microcontroller",
+      "model": "subvoid:block/military_microcontroller",
       "y": 270
     },
     "active=true,face=wall,facing=west": {
-      "model": "subvoid:block/microcontroller_active",
+      "model": "subvoid:block/military_microcontroller_active",
       "y": 270
     },
     "active=false,face=ceiling,facing=north": {
-      "model": "subvoid:block/microcontroller",
+      "model": "subvoid:block/military_microcontroller",
       "x": 90
     },
     "active=true,face=ceiling,facing=north": {
-      "model": "subvoid:block/microcontroller_active",
+      "model": "subvoid:block/military_microcontroller_active",
       "x": 90
     },
     "active=false,face=ceiling,facing=east": {
-      "model": "subvoid:block/microcontroller",
+      "model": "subvoid:block/military_microcontroller",
       "x": 90,
       "y": 90
     },
     "active=true,face=ceiling,facing=east": {
-      "model": "subvoid:block/microcontroller_active",
+      "model": "subvoid:block/military_microcontroller_active",
       "x": 90,
       "y": 90
     },
     "active=false,face=ceiling,facing=south": {
-      "model": "subvoid:block/microcontroller",
+      "model": "subvoid:block/military_microcontroller",
       "x": 90,
       "y": 180
     },
     "active=true,face=ceiling,facing=south": {
-      "model": "subvoid:block/microcontroller_active",
+      "model": "subvoid:block/military_microcontroller_active",
       "x": 90,
       "y": 180
     },
     "active=false,face=ceiling,facing=west": {
-      "model": "subvoid:block/microcontroller",
+      "model": "subvoid:block/military_microcontroller",
       "x": 90,
       "y": 270
     },
     "active=true,face=ceiling,facing=west": {
-      "model": "subvoid:block/microcontroller_active",
+      "model": "subvoid:block/military_microcontroller_active",
       "x": 90,
       "y": 270
     },
     "active=false,face=floor,facing=north": {
-      "model": "subvoid:block/microcontroller",
+      "model": "subvoid:block/military_microcontroller",
       "x": 270
     },
     "active=true,face=floor,facing=north": {
-      "model": "subvoid:block/microcontroller_active",
+      "model": "subvoid:block/military_microcontroller_active",
       "x": 270
     },
     "active=false,face=floor,facing=east": {
-      "model": "subvoid:block/microcontroller",
+      "model": "subvoid:block/military_microcontroller",
       "x": 270,
       "y": 90
     },
     "active=true,face=floor,facing=east": {
-      "model": "subvoid:block/microcontroller_active",
+      "model": "subvoid:block/military_microcontroller_active",
       "x": 270,
       "y": 90
     },
     "active=false,face=floor,facing=south": {
-      "model": "subvoid:block/microcontroller",
+      "model": "subvoid:block/military_microcontroller",
       "x": 270,
       "y": 180
     },
     "active=true,face=floor,facing=south": {
-      "model": "subvoid:block/microcontroller_active",
+      "model": "subvoid:block/military_microcontroller_active",
       "x": 270,
       "y": 180
     },
     "active=false,face=floor,facing=west": {
-      "model": "subvoid:block/microcontroller",
+      "model": "subvoid:block/military_microcontroller",
       "x": 270,
       "y": 270
     },
     "active=true,face=floor,facing=west": {
-      "model": "subvoid:block/microcontroller_active",
+      "model": "subvoid:block/military_microcontroller_active",
       "x": 270,
       "y": 270
     }

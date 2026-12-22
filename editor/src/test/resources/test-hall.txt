@@ -91,7 +91,7 @@ set 25 6 5 sensor[face=ceiling,facing=east]
 setting 25 6 5 name sensor_b
 wire 23 5 5 power 20 6 5 power
 wire 23 5 5 power 25 6 5 power
-set 21 4 7 microcontroller[facing=west]
+set 21 4 7 industrial_microcontroller[facing=west]
 setting 21 4 7 name door_control
 load 21 4 7 /boot src/test/resources/test-hall/door.sh
 wire 20 6 5 power 21 4 7 power
@@ -144,6 +144,20 @@ wire 27 3 1 data 29 3 1 data
 wire 25 6 5 data 25 3 1 data
 wire 29 3 1 data 32 3 1 data
 
+# Microcontrollers above the terminals: a blank one, one with locked firmware, and one that listens to a lamp by radio
+set 24 4 1 basic_microcontroller[facing=south]
+set 26 4 1 military_microcontroller[facing=south]
+setting 26 4 1 name guard
+setting 26 4 1 locked true
+load 26 4 1 /boot src/test/resources/test-hall/guard.sh
+set 28 4 1 advanced_microcontroller[facing=south]
+setting 28 4 1 name listener
+setting 28 4 1 channel 7
+load 28 4 1 /boot src/test/resources/test-hall/listen.sh
+wire 25 3 1 power 24 4 1 power
+wire 27 3 1 power 26 4 1 power
+wire 29 3 1 power 28 4 1 power
+
 # Computers made of parts, across from the terminals. A desktop on a desk, a rack with nine joined screens, and a rugged one
 fill 24 2 9 26 2 10 steel_plate
 set 25 3 10 desktop_case[facing=north]
@@ -151,7 +165,11 @@ setting 25 3 10 name desktop
 setting 25 3 10 parts basic_board basic_supply basic_processor basic_memory basic_graphics basic_network floppy_drive
 setting 25 3 10 disk hdd floppy:safe
 load 25 3 10 /etc/motd src/test/resources/test-hall/welcome.txt
+load 25 3 10 /home/patrol.sh src/test/resources/test-hall/guard.sh
 set 25 4 10 screen[facing=north]
+# A programmer beside it, with a microcontroller to flash
+set 26 3 10 programmer[facing=north]
+setting 26 3 10 chip military
 set 25 3 9 keyboard[facing=north]
 set 31 2 10 rack_case[facing=north]
 setting 31 2 10 name rack

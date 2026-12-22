@@ -1,5 +1,5 @@
 {
-  "parent": "subvoid:block/microcontroller_active",
+  "parent": "subvoid:block/programmer",
   "display": {
     "gui": {
       "rotation": [
@@ -8,14 +8,14 @@
         0
       ],
       "translation": [
-        5.67,
-        -4.11,
+        0,
+        3.2,
         0
       ],
       "scale": [
-        1.6,
-        1.6,
-        1.6
+        1.0,
+        1.0,
+        1.0
       ]
     },
     "fixed": {

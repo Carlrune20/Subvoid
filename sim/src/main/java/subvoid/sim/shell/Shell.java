@@ -191,6 +191,9 @@ final class Shell {
     /** Whether the keyboard belongs to it now. */
     boolean front() { return console != null && console.front() == this; }
 
+    /** Whether what it writes there goes straight to the screen in front of someone. */
+    boolean screen(Io io) { return front() && sink == null && io.out == null; }
+
     void print(String text) {
         if (sink != null) sink.accept(text);
         else if (console != null) console.print(text);

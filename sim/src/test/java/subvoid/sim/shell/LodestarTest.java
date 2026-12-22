@@ -18,7 +18,7 @@ import subvoid.sim.hardware.Part;
 
 /** Computers that start from a disk. */
 class LodestarTest {
-    private final Computer computer = new Computer(false, 200, 65_536, frame -> {}, () -> "");
+    private final Computer computer = new Computer(0, 200, 65_536, frame -> {}, () -> "");
     private final List<Drive> drives = new ArrayList<>();
 
     private static Disk disk(Disk.Kind kind) { return new Disk(kind, Map.of()); }

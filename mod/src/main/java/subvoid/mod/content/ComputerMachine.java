@@ -46,6 +46,7 @@ import subvoid.sim.shell.Computer;
 import subvoid.sim.shell.Disk;
 import subvoid.sim.shell.Drive;
 import subvoid.sim.shell.Lodestar;
+import subvoid.sim.shell.Programmer;
 import subvoid.sim.shell.Software;
 
 /** A machine with a computer, built from the parts inside it. */
@@ -59,8 +60,8 @@ public abstract class ComputerMachine extends MachineBlockEntity {
     /** After the kind of a disk in a site: one that installs the system. */
     private static final String INSTALL = "install";
 
-    /** What a player does at the keyboard. */
-    public enum Action { TYPE, INTERRUPT, SAVE, CLOSE_EDITOR, KEY, COMPLETE, RECALL }
+    /** What a player does at the keyboard. The last one only happens on a tablet, when they put it away. */
+    public enum Action { TYPE, INTERRUPT, SAVE, CLOSE_EDITOR, KEY, COMPLETE, RECALL, CLOSE }
 
     /** What stands at each place of the housing. */
     private final class Parts extends SimpleContainer {
@@ -104,7 +105,7 @@ public abstract class ComputerMachine extends MachineBlockEntity {
         parts = new Parts();
         fill(Arrays.stream(usual).map(Content::part).toList());
         rig = new Rig(build());
-        computer = new Computer(housing == Housing.MICROCONTROLLER, rig.steps(), rig.build().memory(), this::send, this::describe);
+        computer = new Computer(housing.chip == null ? 0 : housing.chip.firmware, rig.steps(), rig.build().memory(), this::send, this::describe);
     }
 
     // Parts
@@ -213,13 +214,20 @@ public abstract class ComputerMachine extends MachineBlockEntity {
         Block.popResourceFromFace(level, worldPosition, getBlockState().hasProperty(MachineBlock.Facing.FACING) ? getBlockState().getValue(MachineBlock.Facing.FACING) : Direction.UP, out);
     }
 
-    /** Looks for drives that touch it or are on its USB cables, and writes new labels on the disks inside. */
+    /** Looks for drives and programmers that touch it or are on its USB cables, and writes new labels on the disks inside. */
     private void look() {
         if (getBlockState().getBlock() instanceof MachineBlock block && block.ports(getBlockState()).stream().noneMatch(p -> p.bus() == Bus.USB)) return;
         var bus = LevelNetwork.of((ServerLevel) level).bus;
         Set<ExternalDrive> boxes = new LinkedHashSet<>();
-        for (Direction side : Direction.values()) if (level.isLoaded(worldPosition.relative(side)) && level.getBlockEntity(worldPosition.relative(side)) instanceof ExternalDrive box) boxes.add(box);
-        for (var at : bus.connected(new PortKey(Convert.key(worldPosition), "usb"))) if (bus.machine(at) instanceof ExternalDrive box) boxes.add(box);
+        List<Programmer> programmers = new ArrayList<>();
+        Set<Object> around = new LinkedHashSet<>();
+        for (Direction side : Direction.values()) if (level.isLoaded(worldPosition.relative(side))) around.add(level.getBlockEntity(worldPosition.relative(side)));
+        for (var at : bus.connected(new PortKey(Convert.key(worldPosition), "usb"))) around.add(bus.machine(at));
+        for (Object machine : around) {
+            if (machine instanceof ExternalDrive box) boxes.add(box);
+            if (machine instanceof ChipSocket socket) programmers.add(socket);
+        }
+        computer.programmers(programmers);
         List<Linked> found = boxes.stream().map(box -> new Linked(box, box.disk())).toList();
         if (!found.equals(linked)) {
             linked = found;
@@ -328,9 +336,13 @@ public abstract class ComputerMachine extends MachineBlockEntity {
             else installSystem(disks, files);
             before = null;
             for (String done : List.of("parts", "disk", "system", "scratches")) if (!setting(done).isEmpty()) configure(done, "");
+            ready();
         }
         refit();
     }
+
+    /** Everything that the site asks for is in it now. */
+    void ready() {}
 
     /** Gives it the disk with a system that it needs, and puts its files there. */
     private void installSystem(List<Disk> disks, Map<String, String> files) {
@@ -418,7 +430,7 @@ public abstract class ComputerMachine extends MachineBlockEntity {
             if (level.getBlockEntity(worldPosition.relative(side)) instanceof MachineBlockEntity machine && machine.state() != null)
                 computer.heard(new Frame(machine.address(), Frame.EVERYONE, Frame.STATE, machine.kind() + " " + machine.state()));
         if (level.getGameTime() % LOOK_TICKS == 0) clear = !Devices.jammed((ServerLevel) level, worldPosition);
-        Radio wanted = on && clear && rig.build().radio() > 0 ? new Radio(Devices.channel(this), rig.build().radio()) : null;
+        Radio wanted = on && clear && rig.build().radio() > 0 ? new Radio(computer.channel() > 0 ? Devices.channel(computer.channel()) : Devices.channel(this), rig.build().radio()) : null;
         if (Objects.equals(wanted, radio)) return;
         radio = wanted;
         rejoin();
@@ -426,7 +438,9 @@ public abstract class ComputerMachine extends MachineBlockEntity {
 
     @Override public Radio radio() { return radio; }
 
-    public final void act(Action action, String text) {
+    public final void act(Action action, String text) { act(computer, action, text); }
+
+    static void act(Computer computer, Action action, String text) {
         switch (action) {
             case TYPE -> computer.type(text);
             case INTERRUPT -> computer.interrupt();
@@ -435,6 +449,7 @@ public abstract class ComputerMachine extends MachineBlockEntity {
             case KEY -> computer.key(text);
             case COMPLETE -> computer.complete(text);
             case RECALL -> computer.recall(text.equals("older") ? 1 : -1);
+            case CLOSE -> {}
         }
     }
 

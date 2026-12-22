@@ -13,6 +13,7 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.saveddata.SavedData;
 import net.minecraft.world.phys.Vec3;
+import org.jetbrains.annotations.Nullable;
 import subvoid.mod.Subvoid;
 import subvoid.sim.shell.Disk;
 import subvoid.sim.shell.Lodestar;
@@ -71,7 +72,7 @@ public final class Disks {
 
     /** The disk that an item stands for. A new item gets an empty disk, or one with the system or the software that the item names. */
     public static Disk of(ServerLevel level, ItemStack stack) {
-        Disk.Kind kind = ((DiskItem) stack.getItem()).kind;
+        Disk.Kind kind = kind(stack);
         var storage = level.getServer().overworld().getDataStorage();
         Integer id = stack.get(Content.DISK_ID);
         if (id == null) {
@@ -101,6 +102,9 @@ public final class Disks {
         return disk;
     }
 
+    /** The kind of disk that an item is or has inside, or null. */
+    private static Disk.@Nullable Kind kind(ItemStack stack) { return stack.getItem() instanceof DiskItem item ? item.kind : stack.getItem() instanceof TabletItem ? TabletItem.DRIVE : null; }
+
     /** Writes the label of a disk on its item. */
     static void mark(ItemStack stack, Disk disk) {
         if (disk.label().equals(stack.getOrDefault(Content.DISK_LABEL, ""))) return;
@@ -115,7 +119,7 @@ public final class Disks {
             if (strength <= 0) continue;
             for (int i = 0; i < player.getInventory().getContainerSize(); i++) {
                 ItemStack stack = player.getInventory().getItem(i);
-                if (stack.getItem() instanceof DiskItem && stack.has(Content.DISK_ID)) action.accept(of(level, stack), strength);
+                if (kind(stack) != null && stack.has(Content.DISK_ID)) action.accept(of(level, stack), strength);
             }
         }
     }

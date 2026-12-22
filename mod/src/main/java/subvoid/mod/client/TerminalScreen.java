@@ -4,17 +4,23 @@ import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Optional;
+import java.util.function.Predicate;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.screens.Screen;
+import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.Style;
+import net.minecraft.world.entity.player.Player;
 import net.neoforged.neoforge.network.PacketDistributor;
 import org.lwjgl.glfw.GLFW;
 import subvoid.mod.content.ComputerMachine;
+import subvoid.mod.content.Content;
 import subvoid.mod.content.MachineBlockEntity;
 import subvoid.mod.content.ScreenView;
+import subvoid.mod.content.TabletView;
 import subvoid.mod.content.TerminalInput;
 import subvoid.sim.shell.Computer;
 
@@ -33,8 +39,11 @@ final class TerminalScreen extends Screen {
 
     private record Letter(Component text, float gap) {}
 
-    private final MachineBlockEntity machine;
     private final ScreenView.Source source;
+    /** Where the computer is, or nothing for the tablet in the player's hand. */
+    private final Optional<BlockPos> pos;
+    /** Whether the player can still see it. */
+    private final Predicate<Player> near;
     private TextBuffer typing = new TextBuffer("", MAX_LINE);
     /** How often the computer had put text on the line being typed when this last looked, and whether it was asked to. */
     private int fills;
@@ -44,10 +53,27 @@ final class TerminalScreen extends Screen {
     private Editor editor;
 
     <T extends MachineBlockEntity & ScreenView.Source> TerminalScreen(T machine) {
-        super(machine.getBlockState().getBlock().getName());
-        this.machine = machine;
-        source = machine;
+        this(machine.getBlockState().getBlock().getName(), machine, Optional.of(machine.getBlockPos()), player -> !machine.isRemoved() && player.canInteractWithBlock(machine.getBlockPos(), 2));
+    }
+
+    private TerminalScreen(Component title, ScreenView.Source source, Optional<BlockPos> pos, Predicate<Player> near) {
+        super(title);
+        this.source = source;
+        this.pos = pos;
+        this.near = near;
         fills = view().fills();
+    }
+
+    /** The screen of the tablet that the player holds. */
+    static TerminalScreen tablet() {
+        TabletView.latest = ScreenView.OFF;
+        return new TerminalScreen(Content.TABLET.get().getDescription(), () -> TabletView.latest, Optional.empty(), player -> player.isHolding(Content.TABLET.get()));
+    }
+
+    @Override
+    public void removed() {
+        super.removed();
+        if (pos.isEmpty()) send(ComputerMachine.Action.CLOSE, "");
     }
 
     private ScreenView view() { return source.view(); }
@@ -87,7 +113,7 @@ final class TerminalScreen extends Screen {
 
     @Override
     public void tick() {
-        if (machine.isRemoved() || minecraft.player == null || !minecraft.player.canInteractWithBlock(machine.getBlockPos(), 2)) {
+        if (minecraft.player == null || !near.test(minecraft.player)) {
             onClose();
             return;
         }
@@ -107,7 +133,7 @@ final class TerminalScreen extends Screen {
         typing.end();
     }
 
-    void send(ComputerMachine.Action action, String text) { PacketDistributor.sendToServer(new TerminalInput(machine.getBlockPos(), action, text)); }
+    void send(ComputerMachine.Action action, String text) { PacketDistributor.sendToServer(new TerminalInput(pos, action, text)); }
 
     private void ask(ComputerMachine.Action action, String text) {
         asked = true;

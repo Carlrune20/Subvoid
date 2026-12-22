@@ -50,7 +50,7 @@ class HardwareTest {
         assertEquals("no power supply", build(Housing.DESKTOP, 0, Part.BASIC_BOARD).problem());
         assertEquals("no processor", build(Housing.TERMINAL, 0).problem());
         assertEquals("no memory", build(Housing.TERMINAL, 0, Part.BASIC_PROCESSOR).problem());
-        assertNull(build(Housing.MICROCONTROLLER, 0).problem());
+        assertNull(build(Housing.INDUSTRIAL_MICROCONTROLLER, 0).problem());
         assertNull(basic().problem());
         assertNull(basic().resolution(1, 1));
         assertFalse(basic().network());

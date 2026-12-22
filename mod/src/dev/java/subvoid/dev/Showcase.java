@@ -90,6 +90,8 @@ public final class Showcase {
             hall("screen", 27.5, 2.8, 4, 27.5, 2.55, 2), system("shell", "clear; ls /; hello() { echo Hello $1.; }; hello Gordon; sleep 90 &"), system("files", "files /media/tape"), system("editor", "nano /usr/bin/patrol"),
             system("top", "sleep 90 & sleep 99 & top"), system("ssh", "ssh desktop"), hall("computers", 29, 3.3, 5, 29, 3, 10), hall("desktop", 26.2, 4, 8, 25.4, 3.6, 10.5), hall("rack", 31.4, 3.6, 7.2, 30.3, 3.3, 10.5), hall("rugged", 34.4, 4.2, 8, 33.5, 3.7, 10.5),
             hall("parts", 31.5, 3.2, 8.5, 31.5, 2.6, 10), hall("typing", 25.5, 3.8, 8, 25.5, 3.6, 10), hall("wall", 29.5, 4.2, 7.9, 29.5, 4.4, 10.5),
+            hall("chips", 27, 3.6, 4.2, 26.7, 3.4, 1), hall("programmer", 27.2, 4.2, 8.2, 26.4, 2.4, 10.4), hall("hand-tablet", 33, 3.6, 5.5, 28, 2.6, 1),
+            tablet("flash", 24.5, 3.5), tablet("ssh", 27.5, 2.5),
             hall("hand-welder", 33, 3.6, 5.5, 28, 2.6, 1), hall("hand-meter", 33, 3.6, 5.5, 28, 2.6, 1), hall("hand-advanced_board", 33, 3.6, 5.5, 28, 2.6, 1), hall("hand-green_wire", 33, 3.6, 5.5, 28, 2.6, 1), hall("hand-fuel_can", 33, 3.6, 5.5, 28, 2.6, 1), hall("wire-start", 9, 3.6, 4, 7.5, 2.95, 1.5).after(60, level -> {}), hall("wire-preview", 9, 3.6, 4, 10.5, 4.3, 1.5), hall("wire-bend", 9, 3.6, 4, 9.2, 2, 2.5),
             hall("wire-unbent", 9, 3.6, 4, 9.2, 2, 2.5), hall("wire-cancelled", 9, 3.6, 4, 9.2, 2, 2.5), hall("wire-select", 9, 3.6, 4, 7.93, 2.45, 1.06), hall("wire-removed", 9, 3.6, 4, 7.93, 2.45, 1.06), hall("radio", 32.5, 2.8, 6, 38, 2.4, 1),
             hall("elevator-moving", 41.3, 3.2, 9.6, 44.5, 4, 4).after(35, level -> terminal(level).act(Terminal.Action.TYPE, "echo 2 > /dev/elevator")),
@@ -180,6 +182,15 @@ public final class Showcase {
         });
     }
 
+    /** Clicks a machine at the wall with a tablet, and looks at what the tablet does then. */
+    private static View tablet(String name, double x, double y) {
+        return hall("tablet-" + name, x, y, 3.6, x, y, 1).after(120, level -> {
+            ItemStack stack = Content.TABLET.toStack();
+            stack.set(Content.CHARGE, 60_000_000);
+            level.players().getFirst().getInventory().setItem(1, stack);
+        });
+    }
+
     /** Presses keys on the open screen, the way a player would. */
     private static void press(Minecraft mc, String name) {
         if (mc.screen == null) return;
@@ -193,6 +204,7 @@ public final class Showcase {
                 List.of(GLFW.GLFW_KEY_DOWN, GLFW.GLFW_KEY_END, GLFW.GLFW_KEY_ENTER).forEach(key -> mc.screen.keyPressed(key, 0, 0));
                 "# new".chars().forEach(c -> mc.screen.charTyped((char) c, 0));
             }
+            case "hall-tablet-flash" -> mc.screen.keyPressed(GLFW.GLFW_KEY_ENTER, 0, 0);
             case "hall-system-top" -> mc.screen.keyPressed(GLFW.GLFW_KEY_DOWN, 0, 0);
             default -> {}
         }
@@ -223,7 +235,7 @@ public final class Showcase {
             if (mc.screen instanceof TitleScreen && ++ticks == 20) open(mc);
             return;
         }
-        if (mc.screen != null && !VIEWS.get(Math.max(view - 1, 0)).name.startsWith("hall-system-") && !List.of("hall-screen", "hall-install", "hall-installing", "hall-password", "hall-parts", "hall-typing", "inventory", "inventory-more").contains(VIEWS.get(Math.max(view - 1, 0)).name)) mc.setScreen(null);
+        if (mc.screen != null && !VIEWS.get(Math.max(view - 1, 0)).name.startsWith("hall-system-") && !VIEWS.get(Math.max(view - 1, 0)).name.startsWith("hall-tablet-") && !List.of("hall-screen", "hall-install", "hall-installing", "hall-password", "hall-parts", "hall-typing", "inventory", "inventory-more").contains(VIEWS.get(Math.max(view - 1, 0)).name)) mc.setScreen(null);
         ServerPlayer player = mc.getSingleplayerServer().getPlayerList().getPlayer(mc.player.getUUID());
         if (player == null) return;
         ticks++;
@@ -231,6 +243,10 @@ public final class Showcase {
         if (ticks == inventoryAt) mc.setScreen(new InventoryScreen(mc.player));
         if (view > 0) mc.options.keyShift.setDown(VIEWS.get(view - 1).name.equals("hall-wire-unbent") && due - ticks < 35);
         if (view > 0 && ticks == due - 25) clickWelds(mc, VIEWS.get(view - 1).name);
+        if (view > 0 && ticks == due - 80 && VIEWS.get(view - 1).name.startsWith("hall-tablet-")) {
+            mc.player.getInventory().selected = 1;
+            net.minecraft.client.KeyMapping.click(mc.options.keyUse.getKey());
+        }
         if (view > 0 && ticks == due - 20) press(mc, VIEWS.get(view - 1).name);
         // A computer that hangs for a moment must not lose its player off the elevator.
         if (view > 0 && due - ticks > 30 && (due - ticks) % 12 == 0 && VIEWS.get(view - 1).name.startsWith("hall-ride")) hang();

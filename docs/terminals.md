@@ -1,6 +1,6 @@
 # Computers
 
-Terminals, microcontrollers and [computers made of parts](hardware.md) run the same small shell. It can reach the files on its disks, and machines on its data wires or radio. It
+Terminals, [tablets, microcontrollers](microcontrollers.md) and [computers made of parts](hardware.md) run the same small shell. It can reach the files on its disks, and machines on its data wires or radio. It
 cannot reach the computer that Minecraft runs on.
 
 Click a terminal to use it. Click it with a disk or a part to put that in, and sneak and click to open
@@ -20,7 +20,8 @@ only takes you away from the screen, so a program such as the dashboard keeps ru
 | Write a script and run it | `nano patrol`, then `sh patrol` |
 | Run a script by name | Save it in `/usr/bin` |
 | Run a script when the computer starts | Save it as `/etc/startup`, or `/boot` on a microcontroller |
-| Put a script on a microcontroller | `cat patrol > /dev/micro0` |
+| Put a script on a [microcontroller](microcontrollers.md) | `flash patrol.sh /dev/prog0` |
+| Choose the radio channel | `channel 7` |
 | Show a greeting at start | Save it as `/etc/motd`, or `/motd` on a microcontroller |
 | See which disks there are, and how full | `df` |
 | Read a disk | `ls /media`, then `ls /media/tape` |
@@ -150,8 +151,8 @@ past a forgotten password.
 
 | | |
 | --- | --- |
-| Speed | 100 steps a tick for a new terminal, 40 for a microcontroller. Other computers depend on their parts |
-| Files of a microcontroller | 32,768 letters |
+| Speed | 100 steps a tick for a new terminal, 80 for a tablet, 20 to 100 for a microcontroller. Other computers depend on their parts |
+| Files of a microcontroller | 2,048 to 16,384 letters |
 | Editor | 10,000 letters in a file |
 
 ## Disks

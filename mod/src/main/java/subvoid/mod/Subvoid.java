@@ -7,6 +7,8 @@ import net.neoforged.neoforge.common.NeoForge;
 import subvoid.mod.content.Content;
 import subvoid.mod.content.Materials;
 import subvoid.mod.content.Moving;
+import subvoid.mod.content.Tablet;
+import subvoid.mod.content.TabletView;
 import subvoid.mod.content.TerminalInput;
 import subvoid.mod.content.WeldInput;
 import subvoid.mod.content.WireInput;
@@ -23,12 +25,14 @@ public final class Subvoid {
         WireStorage.ATTACHMENTS.register(bus);
         bus.addListener(Materials::register);
         bus.addListener(TerminalInput::register);
+        bus.addListener(TabletView::register);
         bus.addListener(WeldInput::register);
         bus.addListener(WireInput::register);
         NeoForge.EVENT_BUS.register(LevelNetwork.class);
         NeoForge.EVENT_BUS.addListener(SiteCommand::register);
         NeoForge.EVENT_BUS.addListener(WelderItem::onPlace);
         NeoForge.EVENT_BUS.addListener(Moving::onPlayerTick);
+        NeoForge.EVENT_BUS.addListener(Tablet::onServerStopped);
     }
 
     public static ResourceLocation id(String path) { return ResourceLocation.fromNamespaceAndPath(ID, path); }

@@ -36,9 +36,11 @@ import subvoid.api.Gear;
 import subvoid.api.Port;
 import subvoid.api.Side;
 import subvoid.mod.Subvoid;
+import subvoid.sim.hardware.Chip;
 import subvoid.sim.hardware.Housing;
 import subvoid.sim.hardware.Part;
 import subvoid.sim.shell.Disk;
+import subvoid.sim.shell.Firmware;
 import subvoid.sim.shell.Software;
 
 /** Every block and item. */
@@ -82,8 +84,14 @@ public final class Content {
             power("power", Flow.IN, Side.DOWN, 2, 7), data(Flow.BOTH, Side.DOWN, 5, 7));
     public static final DeferredBlock<MachineBlock> JAMMER = facing("jammer", machinery(), Devices.Jammer::new, power("power", Flow.IN, Side.UP), data(Flow.IN, Side.UP, 6, 6));
     public static final DeferredBlock<MachineBlock> EMP_CHARGE = facing("emp_charge", machinery(), Devices.EmpCharge::new, data(Flow.IN, Side.UP, 6, 6));
-    public static final DeferredBlock<MachineBlock> MICROCONTROLLER = mounted("microcontroller", machinery(), Devices.Microcontroller::new, plate(4, 5, 12, 11, 3),
-            power("power", Flow.IN, Side.DOWN, 2, 7), data(Flow.BOTH, Side.DOWN, 5, 7));
+    private static final Map<Chip, DeferredBlock<MachineBlock>> MICROCONTROLLERS = new EnumMap<>(Chip.class);
+    static {
+        for (Housing housing : Housing.values()) if (housing.chip != null) MICROCONTROLLERS.put(housing.chip, microcontroller(housing));
+        // There was only one kind before.
+        for (DeferredRegister<?> register : List.of(BLOCKS, ITEMS)) register.addAlias(Subvoid.id("microcontroller"), Subvoid.id("industrial_microcontroller"));
+    }
+    /** Holds a microcontroller while a computer flashes it. */
+    public static final DeferredBlock<MachineBlock> PROGRAMMER = machine("programmer", () -> new MachineBlock.Facing(machinery(), ChipSocket::new, new AABB(3, 0, 3, 13, 5, 13), usb(Side.SOUTH)));
     public static final DeferredBlock<MachineBlock> TERMINAL = machine("terminal", () -> new Terminal.TerminalBlock(light(machinery(), 5), Terminal::new, FULL,
             power("power", Flow.IN, Side.WEST, 6, 0), data(Flow.BOTH, Side.EAST, 6, 0), usb(Side.EAST)));
 
@@ -134,6 +142,8 @@ public final class Content {
     public static final DeferredItem<WelderItem> WELDER = ITEMS.registerItem("welder", WelderItem::new, new Item.Properties().stacksTo(1).durability(99));
     public static final DeferredItem<MeterItem> METER = ITEMS.registerItem("meter", MeterItem::new, new Item.Properties().stacksTo(1));
 
+    public static final DeferredItem<TabletItem> TABLET = ITEMS.registerItem("tablet", TabletItem::new);
+
     private static final Map<Gear, DeferredItem<GearItem>> GEARS = new LinkedHashMap<>();
     static {
         for (Gear.Grade grade : Gear.Grade.values()) for (Gear.Size size : Gear.Size.values()) {
@@ -167,6 +177,14 @@ public final class Content {
 
     /** A new disk with the software of this name. */
     public static final Supplier<DataComponentType<String>> SOFTWARE = COMPONENTS.registerComponentType("software", b -> b.persistent(Codec.STRING).networkSynchronized(ByteBufCodecs.STRING_UTF8));
+
+    /** What a microcontroller was flashed with. */
+    public static final Supplier<DataComponentType<Firmware>> FIRMWARE = COMPONENTS.registerComponentType("firmware", b -> b.persistent(MicrocontrollerItem.CODEC).networkSynchronized(MicrocontrollerItem.STREAM_CODEC));
+
+    /** What is left in the battery of a tablet. A new one is full. */
+    public static final Supplier<DataComponentType<Integer>> CHARGE = COMPONENTS.registerComponentType("charge", b -> b.persistent(Codec.INT).networkSynchronized(ByteBufCodecs.VAR_INT));
+    /** Whether a tablet is on. */
+    public static final Supplier<DataComponentType<Boolean>> SWITCHED_ON = COMPONENTS.registerComponentType("switched_on", b -> b.persistent(Codec.BOOL).networkSynchronized(ByteBufCodecs.BOOL));
 
     public static final Supplier<EntityType<Moving>> MOVING = ENTITY_TYPES.register("moving_blocks",
             () -> EntityType.Builder.<Moving>of(Moving::new, MobCategory.MISC).sized(1, 1).clientTrackingRange(10).updateInterval(2).fireImmune().build("moving_blocks"));
@@ -265,6 +283,16 @@ public final class Content {
         return machine(name, () -> new MachineBlock.Facing(machinery(), (pos, state) -> new Peripherals.Case(pos, state, housing), shape,
                 power("power", Flow.IN, Side.WEST, 6, 0), data(Flow.BOTH, Side.EAST, 6, 0), usb(Side.EAST)));
     }
+
+    private static DeferredBlock<MachineBlock> microcontroller(Housing housing) {
+        DeferredBlock<MachineBlock> block = BLOCKS.register(housing.chip.id() + "_microcontroller", () -> new MachineBlock.Mounted(machinery(), (pos, state) -> new Microcontroller(pos, state, housing), plate(4, 5, 12, 11, 3),
+                power("power", Flow.IN, Side.DOWN, 2, 7), data(Flow.BOTH, Side.DOWN, 5, 7)));
+        ITEMS.registerItem(block.getId().getPath(), p -> new MicrocontrollerItem(block.get(), p, housing.chip));
+        return block;
+    }
+
+    /** A blank microcontroller. */
+    public static ItemStack microcontroller(Chip chip) { return MICROCONTROLLERS.get(chip).toStack(); }
 
     private static DeferredBlock<MachineBlock> drive(Part part) {
         return machine("external_" + part.id(), () -> new MachineBlock.Facing(machinery(), (pos, state) -> new ExternalDrive(pos, state, part), new AABB(1, 0, 3, 15, 5, 16), usb(Side.WEST)));

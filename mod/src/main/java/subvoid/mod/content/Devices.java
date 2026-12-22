@@ -19,43 +19,17 @@ import subvoid.api.PowerResult;
 import subvoid.api.PowerSpec;
 import subvoid.api.Radio;
 import subvoid.mod.wiring.LevelNetwork;
-import subvoid.sim.hardware.Housing;
-import subvoid.sim.shell.Computer;
 
 /** Small machines on the data network. */
 final class Devices {
     private Devices() {}
 
-    /** Runs its {@code /boot} script without a screen. Writing to it over the network replaces that script. */
-    static final class Microcontroller extends ComputerMachine {
-        Microcontroller(BlockPos pos, BlockState state) { super(pos, state, Housing.MICROCONTROLLER); }
-
-        @Override protected String kind() { return "micro"; }
-        @Override protected String state() { return computer.busy() ? "1" : "0"; }
-
-        @Override
-        public void receive(String port, Frame frame) {
-            super.receive(port, frame);
-            // Switches talk to every machine at once, and a script is always for one machine.
-            if (!frame.topic().equals(Frame.SET) || !frame.to().equals(address())) return;
-            var files = computer.files();
-            files.put(Computer.BOOT, frame.body());
-            computer.files(files);
-            changed();
-            if (computer.on()) computer.start();
-        }
-
-        @Override
-        public String reading() {
-            var screen = computer.screen();
-            return super.reading() + (screen.isEmpty() ? "" : ": " + screen.getLast());
-        }
-    }
-
     private static final int CHANNELS = 16;
 
     /** The radio channel that a machine is set to. */
-    static int channel(MachineBlockEntity machine) { return Math.clamp(machine.setting("channel", 1), 1, CHANNELS); }
+    static int channel(MachineBlockEntity machine) { return channel(machine.setting("channel", 1)); }
+
+    static int channel(int wanted) { return Math.clamp(wanted, 1, CHANNELS); }
 
     /** Whether a jammer drowns out radios here. */
     static boolean jammed(ServerLevel level, BlockPos at) {
@@ -163,6 +137,7 @@ final class Devices {
             server.sendParticles(ParticleTypes.ELECTRIC_SPARK, center.x, center.y, center.z, 120, 1.5, 1.5, 1.5, 0.4);
             server.playSound(null, worldPosition, SoundEvents.BEACON_DEACTIVATE, SoundSource.BLOCKS, 1.5f, 1.8f);
             Disks.near(server, center, RANGE, (disk, strength) -> disk.pulse(strength, ThreadLocalRandom.current()));
+            Tablet.near(server, center, RANGE);
             LevelNetwork.of(server).near(center, RANGE, MachineBlockEntity::pulse);
         }
 

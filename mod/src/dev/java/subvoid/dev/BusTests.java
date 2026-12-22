@@ -392,13 +392,13 @@ public final class BusTests {
     }
 
     /** Hangs a block one above the floor on a small wall, because its ports are underneath. */
-    private static void onWall(GameTestHelper t, BlockPos at, Block block) {
+    static void onWall(GameTestHelper t, BlockPos at, Block block) {
         t.setBlock(at.south(), Content.CONCRETE.get());
         t.setBlock(at.south().below(), Content.CONCRETE.get());
         t.setBlock(at, block);
     }
 
-    private static void floor(GameTestHelper t) {
+    static void floor(GameTestHelper t) {
         for (int x = 0; x < 16; x++) for (int z = 0; z < 16; z++) t.setBlock(x, 1, z, Content.CONCRETE.get());
     }
 
@@ -410,7 +410,7 @@ public final class BusTests {
         machine(t, SOURCE).use();
     }
 
-    private static void connect(GameTestHelper t, BlockPos a, String portA, BlockPos b, String portB, long capacity) {
+    static void connect(GameTestHelper t, BlockPos a, String portA, BlockPos b, String portB, long capacity) {
         Wiring.Outcome outcome = Wiring.connect(t.getLevel(), new PortKey(Convert.key(t.absolutePos(a)), portA),
                 new PortKey(Convert.key(t.absolutePos(b)), portB), List.of(), "subvoid:red_wire", capacity);
         t.assertTrue(outcome == Wiring.Outcome.CONNECTED, "Wire: " + outcome);

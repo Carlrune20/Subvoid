@@ -15,7 +15,7 @@ A sci-fi total conversion for Minecraft 1.21.1 on NeoForge.
 Build with `./gradlew build`. Run the in-game tests with `./gradlew :mod:runGameTest`. See [CREDITS.md](CREDITS.md) for reused
 code and [docs/assets.md](docs/assets.md) for the models and textures.
 
-[docs/hardware.md](docs/hardware.md) explains computers made of parts, and [docs/terminals.md](docs/terminals.md) the shell they run.
+[docs/hardware.md](docs/hardware.md) explains computers made of parts, [docs/terminals.md](docs/terminals.md) the shell they run, and [docs/microcontrollers.md](docs/microcontrollers.md) microcontrollers and tablets.
 [docs/wires.md](docs/wires.md) explains wires, and [docs/moving-blocks.md](docs/moving-blocks.md) elevators and doors, which are welded from ordinary blocks.
 [docs/gears.md](docs/gears.md) explains gears, clutches, gearshifts and brakes.
 

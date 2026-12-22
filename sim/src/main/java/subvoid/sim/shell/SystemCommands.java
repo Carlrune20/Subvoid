@@ -108,6 +108,15 @@ final class SystemCommands {
                 computer.mount(disk, "");
                 disk.settle();
             }
+            case "flash" -> Flasher.run(shell, args, io);
+            case "channel" -> {
+                if (args.isEmpty()) shell.out(io, (computer.channel() == 0 ? "not set" : computer.channel()) + "\n");
+                else if (!args.getFirst().matches("[1-9]|1[0-6]")) throw new ShellError("use a number from 1 to 16");
+                else {
+                    shell.administrator();
+                    shell.write(computer.channelFile(), args.getFirst() + "\n");
+                }
+            }
             case "sync" -> computer.disks().forEach(Disk::settle);
             case "df" -> df(io);
             case "label" -> {

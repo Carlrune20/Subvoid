@@ -18,7 +18,7 @@ import subvoid.api.Frame;
 
 class ComputerTest {
     private final List<Frame> sent = new ArrayList<>();
-    private final Computer computer = new Computer(true, 200, 65_536, sent::add, () -> "a processor\n");
+    private final Computer computer = new Computer(32_768, 200, 65_536, sent::add, () -> "a processor\n");
 
     ComputerTest() {
         computer.address("me");

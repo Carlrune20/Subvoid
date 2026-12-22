@@ -20,7 +20,7 @@ import subvoid.api.Frame;
 class ShellTest {
     private final Disk disk = new Disk(Disk.Kind.NVME, Map.of());
     private final List<Frame> sent = new ArrayList<>();
-    private final Computer computer = new Computer(false, 200, 65_536, sent::add, () -> "");
+    private final Computer computer = new Computer(0, 200, 65_536, sent::add, () -> "");
 
     @BeforeEach
     void start() {
