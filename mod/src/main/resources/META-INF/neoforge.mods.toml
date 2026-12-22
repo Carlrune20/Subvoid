@@ -3,16 +3,16 @@ loaderVersion = "[4,)"
 license = "GPL-3.0-only"
 
 [[mods]]
-modId = "scifi"
+modId = "subvoid"
 version = "0.0.1"
-displayName = "Untitled sci-fi mod"
+displayName = "Subvoid"
 
-[[dependencies.scifi]]
+[[dependencies.subvoid]]
 modId = "neoforge"
 type = "required"
 versionRange = "[21.1.268,)"
 
-[[dependencies.scifi]]
+[[dependencies.subvoid]]
 modId = "minecraft"
 type = "required"
 versionRange = "[1.21.1]"

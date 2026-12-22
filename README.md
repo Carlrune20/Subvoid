@@ -1,6 +1,6 @@
-# Untitled sci-fi mod
+# Subvoid
 
-A sci-fi total conversion for Minecraft 1.21.1 on NeoForge. Working id: `scifi`.
+A sci-fi total conversion for Minecraft 1.21.1 on NeoForge.
 
 | Module | Contents | May use Minecraft |
 | --- | --- | --- |

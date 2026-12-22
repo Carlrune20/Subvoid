@@ -99,7 +99,7 @@ public final class SpikeClient {
     static void onTick(ClientTickEvent.Post event) {
         Minecraft mc = Minecraft.getInstance();
         if (mc.level == null || mc.player == null) {
-            if (!SHOTS.isEmpty() && mc.screen instanceof TitleScreen && ++ticks == 20) openWorld(mc);
+            if (mc.screen instanceof TitleScreen && ++ticks == 20) openWorld(mc);
             return;
         }
         for (int chunk = 0; chunk < 2; chunk++) {
@@ -110,32 +110,42 @@ public final class SpikeClient {
                 SpikeMod.LOG.info("SPIKE client received {} segments in chunk {}", now.segments().size(), chunk);
             }
         }
-        if (SHOTS.isEmpty()) return;
+        if (!(mc.hasSingleplayerServer() && mc.getSingleplayerServer().getWorldData().getLevelName().equals(SpikeMod.WORLD))) return;
+        if (SHOTS.isEmpty()) {
+            Benchmark.tick(mc);
+            return;
+        }
         if (mc.screen instanceof PauseScreen) mc.setScreen(null);
         if (stage < 0 && ++ticks > 160) next(mc);
     }
 
     private static void openWorld(Minecraft mc) {
-        mc.options.pauseOnLostFocus = false;
-        mc.options.renderDistance().set(4);
-        mc.options.hideGui = true;
-        if (mc.getLevelSource().levelExists("spike")) {
-            mc.createWorldOpenFlows().openWorld("spike", () -> SpikeMod.LOG.error("SPIKE world did not open"));
+        if (!SHOTS.isEmpty()) {
+            mc.options.pauseOnLostFocus = false;
+            mc.options.renderDistance().set(4);
+            mc.options.hideGui = true;
+        }
+        if (mc.getLevelSource().levelExists(SpikeMod.WORLD)) {
+            mc.createWorldOpenFlows().openWorld(SpikeMod.WORLD, () -> SpikeMod.LOG.error("SPIKE world did not open"));
             return;
         }
-        var settings = new LevelSettings("spike", GameType.CREATIVE, false, Difficulty.PEACEFUL, true, new GameRules(), WorldDataConfiguration.DEFAULT);
-        mc.createWorldOpenFlows().createFreshLevel("spike", settings, new WorldOptions(1, false, false),
+        var settings = new LevelSettings(SpikeMod.WORLD, GameType.CREATIVE, false, Difficulty.PEACEFUL, true, new GameRules(), WorldDataConfiguration.DEFAULT);
+        mc.createWorldOpenFlows().createFreshLevel(SpikeMod.WORLD, settings, new WorldOptions(1, false, false),
                 access -> access.registryOrThrow(Registries.WORLD_PRESET).getHolderOrThrow(WorldPresets.FLAT).value().createWorldDimensions(),
                 mc.screen);
+    }
+
+    static void flashlightOn() {
+        flashlight = VeilRenderSystem.renderer().getLightRenderer().addLight(new SpotLightData()
+                .setSize((float) Math.toRadians(27)).setAngle((float) Math.toRadians(14)).setDistance(26).setColor(1f, 0.95f, 0.82f)
+                .setBrightness(2.2f).setOcclusionEnabled(true).setInscatteringStrength(6f));
     }
 
     private static void next(Minecraft mc) {
         stage++;
         frames = 0;
         stageStart = System.nanoTime();
-        if (stage == 1) flashlight = VeilRenderSystem.renderer().getLightRenderer().addLight(new SpotLightData()
-                .setSize((float) Math.toRadians(27)).setAngle((float) Math.toRadians(14)).setDistance(26).setColor(1f, 0.95f, 0.82f)
-                .setBrightness(2.2f).setOcclusionEnabled(true).setInscatteringStrength(6f));
+        if (stage == 1) flashlightOn();
         if (stage == 2) {
             int[][] spots = {{1, 0xFF2A1A}, {9, 0x35C8FF}, {18, 0xFFB060}};
             lamps = java.util.Arrays.stream(spots).map(s -> VeilRenderSystem.renderer().getLightRenderer().addLight(new PointLightData()
@@ -170,6 +180,7 @@ public final class SpikeClient {
 
     @SubscribeEvent
     static void afterFrame(RenderFrameEvent.Post event) {
+        Benchmark.frame();
         if (stage < 0 || stage >= NAMES.length) return;
         // The shadow grid fills in over many frames, so let it settle before the picture.
         if (++frames < 50) return;

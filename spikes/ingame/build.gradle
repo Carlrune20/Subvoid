@@ -1,8 +1,10 @@
 plugins { id 'net.neoforged.moddev' }
 
-base.archivesName = 'scifi-phase0-test'
+base.archivesName = 'subvoid-phase0-test'
 
-repositories { maven { url = 'https://maven.blamejared.com' } }
+repositories {
+    maven { url = 'https://maven.blamejared.com' }
+}
 
 neoForge {
     version = neoforge_version
@@ -13,7 +15,10 @@ neoForge {
             programArguments.addAll '--width', '1280', '--height', '720'
         }
     }
-    mods { scifi_spike { sourceSet sourceSets.main } }
+    mods { subvoid_spike { sourceSet sourceSets.main } }
 }
 
-dependencies { implementation "foundry.veil:veil-neoforge-1.21.1:${veil_version}" }
+// To test with Sodium, put its jar in run/mods. On the classpath it is listed but never activated.
+dependencies {
+    implementation "foundry.veil:veil-neoforge-1.21.1:${veil_version}"
+}

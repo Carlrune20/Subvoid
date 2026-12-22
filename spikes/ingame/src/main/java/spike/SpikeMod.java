@@ -22,7 +22,8 @@ import org.slf4j.LoggerFactory;
 /** Phase 0 test: chunk-stored wires and Veil lighting in a small dark room. */
 @Mod(SpikeMod.ID)
 public final class SpikeMod {
-    static final String ID = "scifi_spike";
+    static final String ID = "subvoid_spike";
+    static final String WORLD = "subvoid-phase0";
     static final Logger LOG = LoggerFactory.getLogger("spike");
     /** Minimum corner of the room's air space. The room crosses the border between chunks (0,0) and (1,0). */
     static final BlockPos ROOM = new BlockPos(4, 100, 4);
@@ -41,6 +42,8 @@ public final class SpikeMod {
     private static void onLogin(PlayerEvent.PlayerLoggedInEvent event) {
         ServerPlayer player = (ServerPlayer) event.getEntity();
         ServerLevel level = player.serverLevel();
+        // Never touch a world this test did not create.
+        if (!level.getServer().getWorldData().getLevelName().equals(WORLD)) return;
         int saved = level.getChunk(0, 0).getData(WIRES).segments().size() + level.getChunk(1, 0).getData(WIRES).segments().size();
         LOG.info("SPIKE wire segments loaded from disk: {}", saved);
         if (saved == 0) {

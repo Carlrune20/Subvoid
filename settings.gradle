@@ -1,4 +1,4 @@
-rootProject.name = 'scifi'
+rootProject.name = 'subvoid'
 
 // Plain Java modules. None of these may depend on Minecraft.
 include 'api', 'sim', 'blueprint', 'editor'
