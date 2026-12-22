@@ -1,0 +1,85 @@
+package subvoid.dev;
+
+import com.google.gson.Gson;
+import com.google.gson.GsonBuilder;
+import com.google.gson.JsonArray;
+import com.google.gson.JsonObject;
+import java.io.IOException;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.util.List;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.world.level.EmptyBlockGetter;
+import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.block.state.properties.Property;
+import net.minecraft.world.phys.AABB;
+import net.neoforged.bus.api.SubscribeEvent;
+import net.neoforged.fml.common.EventBusSubscriber;
+import net.neoforged.neoforge.event.server.ServerStartedEvent;
+import subvoid.api.MaterialProfile;
+import subvoid.api.Port;
+import subvoid.mod.Subvoid;
+import subvoid.mod.content.MachineBlock;
+import subvoid.mod.content.Materials;
+
+/**
+ * Writes every block, state, port, shape and material to one file for the block editor. Models and textures are not copied.
+ * The editor finds them in the mod's assets through each block's id.
+ */
+@EventBusSubscriber(modid = Subvoid.ID)
+public final class CatalogExporter {
+    private static final Gson GSON = new GsonBuilder().setPrettyPrinting().create();
+
+    private CatalogExporter() {}
+
+    @SubscribeEvent
+    static void onStart(ServerStartedEvent event) throws IOException {
+        String target = System.getProperty("subvoid.catalog");
+        if (target == null) return;
+        JsonArray blocks = new JsonArray();
+        BuiltInRegistries.BLOCK.entrySet().stream().filter(e -> e.getKey().location().getNamespace().equals(Subvoid.ID))
+                .sorted((a, b) -> a.getKey().location().compareTo(b.getKey().location())).forEach(e -> blocks.add(block(e.getValue())));
+        JsonObject catalog = new JsonObject();
+        catalog.addProperty("format", 1);
+        catalog.add("blocks", blocks);
+        Path file = Path.of(target);
+        Files.createDirectories(file.getParent());
+        Files.writeString(file, GSON.toJson(catalog) + "\n");
+    }
+
+    private static JsonObject block(Block block) {
+        String id = BuiltInRegistries.BLOCK.getKey(block).toString();
+        MaterialProfile material = Materials.of(block);
+        if (material == null) throw new IllegalStateException(id + " has no material profile. Add it to data_maps/block/material.json.");
+        JsonObject out = new JsonObject();
+        out.addProperty("id", id);
+        out.add("material", GSON.toJsonTree(material));
+        JsonArray states = new JsonArray();
+        for (BlockState state : block.getStateDefinition().getPossibleStates()) states.add(state(block, state));
+        out.add("states", states);
+        return out;
+    }
+
+    private static JsonObject state(Block block, BlockState state) {
+        JsonObject out = new JsonObject();
+        JsonObject properties = new JsonObject();
+        for (Property<?> property : state.getProperties()) properties.addProperty(property.getName(), value(state, property));
+        out.add("properties", properties);
+        if (state == block.defaultBlockState()) out.addProperty("default", true);
+        out.addProperty("light", state.getLightEmission(EmptyBlockGetter.INSTANCE, BlockPos.ZERO));
+        JsonArray boxes = new JsonArray();
+        for (AABB b : state.getCollisionShape(EmptyBlockGetter.INSTANCE, BlockPos.ZERO).toAabbs())
+            boxes.add(GSON.toJsonTree(List.of(b.minX, b.minY, b.minZ, b.maxX, b.maxY, b.maxZ)));
+        out.add("shape", boxes);
+        if (block instanceof MachineBlock machine) {
+            JsonArray ports = new JsonArray();
+            for (Port port : machine.ports(state)) ports.add(GSON.toJsonTree(port));
+            out.add("ports", ports);
+        }
+        return out;
+    }
+
+    private static <T extends Comparable<T>> String value(BlockState state, Property<T> property) { return property.getName(state.getValue(property)); }
+}

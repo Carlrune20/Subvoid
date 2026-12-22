@@ -1,0 +1,19 @@
+package subvoid.api;
+
+/** A block face. The order matches Minecraft's own directions, so the two convert by ordinal. */
+public enum Side {
+    DOWN(0, -1, 0), UP(0, 1, 0), NORTH(0, 0, -1), SOUTH(0, 0, 1), WEST(-1, 0, 0), EAST(1, 0, 0);
+
+    private static final Side[] ALL = values();
+    public final int dx, dy, dz;
+
+    Side(int dx, int dy, int dz) {
+        this.dx = dx;
+        this.dy = dy;
+        this.dz = dz;
+    }
+
+    public Side opposite() { return ALL[ordinal() ^ 1]; }
+
+    public static Side of(int ordinal) { return ALL[ordinal]; }
+}

@@ -1,0 +1,155 @@
+package subvoid.sim;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+
+import java.util.ArrayList;
+import java.util.List;
+import java.util.UUID;
+import org.junit.jupiter.api.Test;
+import subvoid.api.BlockKey;
+import subvoid.api.Bus;
+import subvoid.api.Cell;
+import subvoid.api.Flow;
+import subvoid.api.Frame;
+import subvoid.api.Machine;
+import subvoid.api.Port;
+import subvoid.api.PortKey;
+import subvoid.api.PowerResult;
+import subvoid.api.PowerSpec;
+import subvoid.api.RotationResult;
+import subvoid.api.RotationSpec;
+import subvoid.api.Side;
+import subvoid.api.Wire;
+
+class BusNetworkTest {
+    private final BusNetwork network = new BusNetwork();
+
+    private static class Box implements Machine {
+        final List<Port> ports;
+        final List<Frame> outbox = new ArrayList<>(), inbox = new ArrayList<>();
+        String address = "";
+        PowerSpec power = PowerSpec.NONE;
+        PowerResult powered = PowerResult.NONE;
+        RotationSpec rotation = RotationSpec.NONE;
+        double rpm;
+
+        Box(Port... ports) { this.ports = List.of(ports); }
+
+        @Override public List<Port> ports() { return ports; }
+        @Override public String address() { return address; }
+        @Override public void receive(String port, Frame frame) { inbox.add(frame); }
+        @Override public PowerSpec power(String port) { return power; }
+        @Override public void powered(String port, PowerResult result) { powered = result; }
+        @Override public RotationSpec rotation(String port) { return rotation; }
+        @Override public void rotated(String port, RotationResult result) { rpm = result.rpm(); }
+
+        @Override public void control(Outbox out) {
+            outbox.forEach(f -> out.send("p", f));
+            outbox.clear();
+        }
+    }
+
+    @Test
+    void wiresCarryPowerUntilRemovedOrAnEndUnloads() {
+        Box source = power(0, 1), load = power(5, 1);
+        source.power = PowerSpec.source(100);
+        load.power = PowerSpec.load(80, 0);
+        Wire wire = wire(Bus.POWER, 0, 5, 1000);
+        network.add(wire);
+        network.tick();
+        assertEquals(80, load.powered.received());
+
+        network.remove(new BlockKey(0, 0, 0), source);
+        network.tick();
+        assertEquals(0, load.powered.received());
+        network.add(new BlockKey(0, 0, 0), source);
+        network.tick();
+        assertEquals(80, load.powered.received());
+
+        network.remove(wire.id());
+        network.tick();
+        assertEquals(0, load.powered.received());
+    }
+
+    @Test
+    void wireInTwoChunksStaysUntilBothUnload() {
+        Box source = power(0, 1), load = power(5, 1);
+        source.power = PowerSpec.source(100);
+        load.power = PowerSpec.load(80, 0);
+        Wire wire = wire(Bus.POWER, 0, 5, 1000);
+        network.add(wire);
+        network.add(wire);
+        network.remove(wire.id());
+        network.tick();
+        assertEquals(80, load.powered.received());
+    }
+
+    @Test
+    void differentVoltagesDoNotConnect() {
+        Box source = power(0, 1), load = power(5, 2);
+        source.power = PowerSpec.source(100);
+        load.power = PowerSpec.load(80, 0);
+        network.add(wire(Bus.POWER, 0, 5, 1000));
+        network.tick();
+        assertEquals(0, load.powered.received());
+    }
+
+    @Test
+    void touchingShaftsTurnTogether() {
+        Box motor = new Box(new Port("p", Bus.ROTATION, Flow.OUT, Side.EAST, 3, 3, 0));
+        Box fan = new Box(new Port("p", Bus.ROTATION, Flow.IN, Side.WEST, 3, 3, 0));
+        Box apart = new Box(new Port("p", Bus.ROTATION, Flow.IN, Side.WEST, 3, 3, 0));
+        motor.rotation = new RotationSpec(120, 5, 0);
+        network.add(new BlockKey(1, 0, 0), fan);
+        network.add(new BlockKey(0, 0, 0), motor);
+        network.add(new BlockKey(2, 0, 0), apart);
+        network.tick();
+        assertEquals(120, fan.rpm);
+        assertEquals(0, apart.rpm);
+    }
+
+    @Test
+    void framesReachTheirAddressOneTickLater() {
+        Box a = data(0, "a"), b = data(5, "b"), c = data(9, "c");
+        network.add(wire(Bus.DATA, 0, 5, 1000));
+        network.add(wire(Bus.DATA, 5, 9, 1000));
+        a.outbox.add(new Frame("a", "c", "hello", ""));
+        a.outbox.add(new Frame("a", Frame.EVERYONE, "all", ""));
+        network.tick();
+        assertTrue(c.inbox.isEmpty());
+        network.tick();
+        assertEquals(List.of("hello", "all"), c.inbox.stream().map(Frame::topic).toList());
+        assertEquals(List.of("all"), b.inbox.stream().map(Frame::topic).toList());
+    }
+
+    @Test
+    void slowLinksMakeFramesWait() {
+        Box a = data(0, "a"), b = data(5, "b");
+        network.add(wire(Bus.DATA, 0, 5, 12));
+        for (int i = 0; i < 3; i++) a.outbox.add(new Frame("a", "b", "0123456", ""));
+        network.tick();
+        for (int i = 1; i <= 3; i++) {
+            network.tick();
+            assertEquals(i, b.inbox.size());
+        }
+    }
+
+    private Box power(int x, int grade) {
+        Box box = new Box(new Port("p", Bus.POWER, Flow.BOTH, Side.UP, 3, 3, grade));
+        network.add(new BlockKey(x, 0, 0), box);
+        return box;
+    }
+
+    private Box data(int x, String address) {
+        Box box = new Box(new Port("p", Bus.DATA, Flow.BOTH, Side.UP, 3, 3, 0));
+        box.address = address;
+        network.add(new BlockKey(x, 0, 0), box);
+        return box;
+    }
+
+    private static Wire wire(Bus bus, int fromX, int toX, long capacity) {
+        return new Wire(UUID.randomUUID(), bus, new PortKey(new BlockKey(fromX, 0, 0), "p"), new PortKey(new BlockKey(toX, 0, 0), "p"),
+                capacity, List.of(new Cell(fromX * 8 + 3, 8, 3), new Cell(toX * 8 + 3, 8, 3)));
+    }
+}

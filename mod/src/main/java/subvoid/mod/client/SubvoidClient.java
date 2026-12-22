@@ -1,0 +1,135 @@
+package subvoid.mod.client;
+
+import com.mojang.blaze3d.vertex.PoseStack;
+import com.mojang.blaze3d.vertex.VertexConsumer;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.function.ToIntFunction;
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.renderer.LevelRenderer;
+import net.minecraft.client.renderer.RenderType;
+import net.minecraft.client.renderer.texture.OverlayTexture;
+import net.minecraft.client.renderer.texture.TextureAtlasSprite;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
+import net.minecraft.core.SectionPos;
+import net.minecraft.world.inventory.InventoryMenu;
+import net.minecraft.world.level.Level;
+import net.minecraft.world.level.chunk.LevelChunk;
+import net.minecraft.world.phys.Vec3;
+import net.neoforged.api.distmarker.Dist;
+import net.neoforged.bus.api.SubscribeEvent;
+import net.neoforged.fml.common.EventBusSubscriber;
+import net.neoforged.fml.event.lifecycle.FMLClientSetupEvent;
+import net.neoforged.neoforge.attachment.IAttachmentHolder;
+import net.neoforged.neoforge.client.event.AddSectionGeometryEvent;
+import net.neoforged.neoforge.client.event.RenderHighlightEvent;
+import subvoid.api.Bus;
+import subvoid.api.Cell;
+import subvoid.api.CellBox;
+import subvoid.api.Port;
+import subvoid.api.Wire;
+import subvoid.mod.Convert;
+import subvoid.mod.Subvoid;
+import subvoid.mod.content.MachineBlock;
+import subvoid.mod.content.WireSpoolItem;
+import subvoid.mod.wiring.WireStorage;
+
+/** Draws wires as part of the chunk, and shows ports while the player holds a wire spool. */
+public final class SubvoidClient {
+    private static final int SECTION = 16 * Cell.PER_BLOCK;
+
+    private SubvoidClient() {}
+
+    private static void redraw(IAttachmentHolder holder, List<Wire> wires) {
+        if (!(holder instanceof LevelChunk chunk)) return;
+        Minecraft.getInstance().execute(() -> {
+            for (Wire wire : wires)
+                for (CellBox box : wire.boxes())
+                    for (int y = Math.floorDiv(box.y0(), SECTION); y <= Math.floorDiv(box.y1() - 1, SECTION); y++)
+                        Minecraft.getInstance().levelRenderer.setSectionDirty(chunk.getPos().x, y, chunk.getPos().z);
+        });
+    }
+
+    @EventBusSubscriber(modid = Subvoid.ID, value = Dist.CLIENT)
+    static final class Events {
+        private record Piece(Bus bus, CellBox box) {}
+
+        @SubscribeEvent
+        static void onSetup(FMLClientSetupEvent event) { WireStorage.clientListener = SubvoidClient::redraw; }
+
+        @SubscribeEvent
+        static void onSection(AddSectionGeometryEvent event) {
+            BlockPos origin = event.getSectionOrigin();
+            Level level = event.getLevel();
+            int chunkX = SectionPos.blockToSectionCoord(origin.getX()), chunkZ = SectionPos.blockToSectionCoord(origin.getZ());
+            if (!level.hasChunk(chunkX, chunkZ)) return;
+            int x = origin.getX() * Cell.PER_BLOCK, y = origin.getY() * Cell.PER_BLOCK, z = origin.getZ() * Cell.PER_BLOCK;
+            CellBox section = new CellBox(x, y, z, x + SECTION, y + SECTION, z + SECTION);
+            List<Piece> pieces = new ArrayList<>();
+            for (Wire wire : level.getChunk(chunkX, chunkZ).getExistingData(WireStorage.WIRES).orElse(List.of()))
+                for (CellBox box : wire.boxes()) {
+                    CellBox part = box.clip(section);
+                    if (!part.isEmpty()) pieces.add(new Piece(wire.bus(),
+                            new CellBox(part.x0() - x, part.y0() - y, part.z0() - z, part.x1() - x, part.y1() - y, part.z1() - z)));
+                }
+            if (pieces.isEmpty()) return;
+            var atlas = Minecraft.getInstance().getTextureAtlas(InventoryMenu.BLOCK_ATLAS);
+            TextureAtlasSprite power = atlas.apply(Subvoid.id("block/power_wire")), data = atlas.apply(Subvoid.id("block/data_wire"));
+            event.addRenderer(context -> {
+                VertexConsumer buffer = context.getOrCreateChunkBuffer(RenderType.solid());
+                for (Piece piece : pieces)
+                    draw(buffer, context.getPoseStack().last(), piece.box, piece.bus == Bus.POWER ? power : data,
+                            at -> LevelRenderer.getLightColor(context.getRegion(), origin.offset(at)));
+            });
+        }
+
+        /** Draws a run of wire in one piece per block, so each piece takes the light of its own block. */
+        private static void draw(VertexConsumer buffer, PoseStack.Pose pose, CellBox box, TextureAtlasSprite sprite, ToIntFunction<BlockPos> light) {
+            for (int x = box.x0(); x < box.x1(); x = after(x))
+                for (int y = box.y0(); y < box.y1(); y = after(y))
+                    for (int z = box.z0(); z < box.z1(); z = after(z)) {
+                        int[] lo = {x, y, z}, hi = {Math.min(after(x), box.x1()), Math.min(after(y), box.y1()), Math.min(after(z), box.z1())};
+                        int packed = light.applyAsInt(new BlockPos(x / Cell.PER_BLOCK, y / Cell.PER_BLOCK, z / Cell.PER_BLOCK));
+                        for (Direction side : Direction.values()) face(buffer, pose, lo, hi, side, sprite, packed);
+                    }
+        }
+
+        private static int after(int cell) { return (cell / Cell.PER_BLOCK + 1) * Cell.PER_BLOCK; }
+
+        private static void face(VertexConsumer buffer, PoseStack.Pose pose, int[] lo, int[] hi, Direction side, TextureAtlasSprite sprite, int light) {
+            int axis = side.getAxis().ordinal(), u = (axis + 1) % 3, v = (axis + 2) % 3;
+            boolean positive = side.getAxisDirection() == Direction.AxisDirection.POSITIVE;
+            float shade = side == Direction.UP ? 1 : side == Direction.DOWN ? 0.5f : side.getAxis() == Direction.Axis.Z ? 0.8f : 0.6f;
+            for (int i = 0; i < 4; i++) {
+                int corner = positive ? i : 3 - i;
+                boolean farU = corner == 1 || corner == 2, farV = corner >= 2;
+                float[] at = new float[3];
+                at[axis] = (float) (positive ? hi : lo)[axis] / Cell.PER_BLOCK;
+                at[u] = (float) (farU ? hi : lo)[u] / Cell.PER_BLOCK;
+                at[v] = (float) (farV ? hi : lo)[v] / Cell.PER_BLOCK;
+                buffer.addVertex(pose, at[0], at[1], at[2]).setColor(shade, shade, shade, 1)
+                        .setUv(sprite.getU(farU ? (float) (hi[u] - lo[u]) / Cell.PER_BLOCK : 0), sprite.getV(farV ? (float) (hi[v] - lo[v]) / Cell.PER_BLOCK : 0))
+                        .setOverlay(OverlayTexture.NO_OVERLAY).setLight(light).setNormal(pose, side.getStepX(), side.getStepY(), side.getStepZ());
+            }
+        }
+
+        @SubscribeEvent
+        static void onHighlight(RenderHighlightEvent.Block event) {
+            Minecraft minecraft = Minecraft.getInstance();
+            if (minecraft.player == null || !(minecraft.player.getMainHandItem().getItem() instanceof WireSpoolItem spool)) return;
+            BlockPos pos = event.getTarget().getBlockPos();
+            var state = minecraft.player.level().getBlockState(pos);
+            if (!(state.getBlock() instanceof MachineBlock block)) return;
+            Vec3 camera = event.getCamera().getPosition();
+            VertexConsumer lines = event.getMultiBufferSource().getBuffer(RenderType.lines());
+            for (Port port : block.ports(state)) {
+                if (port.bus() != spool.bus) continue;
+                Cell cell = port.cell(Convert.key(pos));
+                double x = (double) cell.x() / Cell.PER_BLOCK - camera.x, y = (double) cell.y() / Cell.PER_BLOCK - camera.y, z = (double) cell.z() / Cell.PER_BLOCK - camera.z;
+                double size = 1.0 / Cell.PER_BLOCK;
+                LevelRenderer.renderLineBox(event.getPoseStack(), lines, x, y, z, x + size, y + size, z + size, 1, 0.8f, 0.2f, 1);
+            }
+        }
+    }
+}

@@ -1,0 +1,8 @@
+{
+  "parent": "minecraft:block/orientable",
+  "textures": {
+    "front": "subvoid:block/front_active",
+    "side": "subvoid:block/machine",
+    "top": "subvoid:block/machine"
+  }
+}

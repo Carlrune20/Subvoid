@@ -7,4 +7,4 @@ include 'api', 'sim', 'blueprint', 'editor'
 include 'mod'
 
 // Throwaway Phase 0 tests. Deleted once their results are recorded.
-include 'spikes:preview', 'spikes:ingame'
+include 'spikes:preview'

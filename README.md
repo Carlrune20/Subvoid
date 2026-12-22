@@ -9,6 +9,8 @@ A sci-fi total conversion for Minecraft 1.21.1 on NeoForge.
 | `blueprint` | Site project format, `.nbt` writer, validator | No |
 | `editor` | 3D block editor, desktop and command line | No |
 | `mod` | The NeoForge mod | Yes |
+| `catalog` | The block list the editor reads, written by the in-game test run | |
 | `spikes` | Throwaway Phase 0 tests | |
 
-Build with `./gradlew build`. See [CREDITS.md](CREDITS.md) for reused code.
+Build with `./gradlew build`. Run the in-game tests with `./gradlew :mod:runGameTest`. See [CREDITS.md](CREDITS.md) for reused
+code and [docs/assets.md](docs/assets.md) for the textures and models still to come.
