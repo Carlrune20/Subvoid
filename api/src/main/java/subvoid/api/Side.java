@@ -16,29 +16,16 @@ public enum Side {
     public Side opposite() { return ALL[ordinal() ^ 1]; }
 
     /** This side after a turn about the vertical axis, in quarters clockwise seen from above. */
-    public Side turned(int quarters) {
-        Side side = this;
-        for (int i = Math.floorMod(quarters, 4); i > 0; i--) side = switch (side) {
-            case NORTH -> EAST;
-            case EAST -> SOUTH;
-            case SOUTH -> WEST;
-            case WEST -> NORTH;
-            default -> side;
-        };
-        return side;
-    }
+    public Side turned(int quarters) { return about(UP, quarters); }
 
     /** This side after its block tips the way a block state file's x does: the front goes down, in quarters. */
-    public Side tipped(int quarters) {
-        Side side = this;
-        for (int i = Math.floorMod(quarters, 4); i > 0; i--) side = switch (side) {
-            case NORTH -> DOWN;
-            case DOWN -> SOUTH;
-            case SOUTH -> UP;
-            case UP -> NORTH;
-            default -> side;
-        };
-        return side;
+    public Side tipped(int quarters) { return about(EAST, quarters); }
+
+    /** This side after its block turns about any axis, in quarters clockwise for someone who looks at the front of the axis. */
+    public Side about(Side axis, int quarters) {
+        BlockKey at = new BlockKey(dx, dy, dz).about(axis, quarters);
+        for (Side side : ALL) if (side.dx == at.x() && side.dy == at.y() && side.dz == at.z()) return side;
+        throw new AssertionError();
     }
 
     public static Side of(int ordinal) { return ALL[ordinal]; }

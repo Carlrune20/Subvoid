@@ -336,4 +336,51 @@ set 31 12 5 ceiling_light[face=ceiling,facing=south]
 set 37 12 5 ceiling_light[face=ceiling,facing=south]
 wire 32 9 1 power 31 12 5 power
 wire 40 9 1 power 37 12 5 power
+# The bearing room, behind the gear room. Its door hangs on a bearing in the frame, with the motor on the roof
+room 0 8 0 22 13 11 concrete
+fill 1 8 1 21 8 10 steel_plate
+fill 22 9 4 22 11 6 steel_plate
+weld 22 9 4 22 11 6
+set 22 12 4 bearing[face=ceiling,facing=west]
+setting 22 12 4 name swing_door
+setting 22 12 4 open -90
+set 22 13 4 corner_gearbox[facing=north]
+set 21 13 4 motor[facing=east]
+set 18 9 1 generator[facing=south,active=true]
+# A gap in the roof for the cable
+set 19 13 1 air
+fill 19 14 1 21 14 4 air
+wire 18 9 1 power 21 13 4 power
+set 21 10 8 switch[facing=west]
+wire 21 10 8 data 22 12 4 data
+
+# A dish on a bearing in the floor, which a microcontroller turns from side to side
+set 10 9 5 bearing[face=floor,facing=south]
+setting 10 9 5 name dish
+set 10 8 5 corner_gearbox[facing=north]
+set 11 8 5 motor[facing=west]
+set 10 10 5 concrete
+fill 9 10 4 11 11 4 steel_plate
+set 8 11 5 steel_plate
+set 12 11 5 steel_plate
+set 9 11 5 steel_plate
+set 11 11 5 steel_plate
+weld 8 10 4 12 11 5
+set 13 9 1 generator[facing=south,active=true]
+wire 13 9 1 power 11 8 5 power
+set 11 10 1 industrial_microcontroller[facing=south]
+setting 11 10 1 name sweeper
+load 11 10 1 /boot src/test/resources/test-hall/sweep.sh
+wire 13 9 1 power 11 10 1 power
+wire 11 10 1 data 10 9 5 data
+set 16 12 5 ceiling_light[face=ceiling,facing=south]
+set 5 12 5 ceiling_light[face=ceiling,facing=south]
+wire 13 9 1 power 16 12 5 power
+wire 13 9 1 power 5 12 5 power
+
+# A barrier that people push up by hand. It has no shaft
+set 4 10 10 bearing[facing=north]
+setting 4 10 10 name barrier
+fill 4 10 9 6 10 9 steel_plate
+weld 4 10 9 6 10 9
 check

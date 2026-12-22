@@ -16,7 +16,7 @@ Build with `./gradlew build`. Run the in-game tests with `./gradlew :mod:runGame
 code and [docs/assets.md](docs/assets.md) for the models and textures.
 
 [docs/hardware.md](docs/hardware.md) explains computers made of parts, [docs/terminals.md](docs/terminals.md) the shell they run, and [docs/microcontrollers.md](docs/microcontrollers.md) microcontrollers and tablets.
-[docs/wires.md](docs/wires.md) explains wires, and [docs/moving-blocks.md](docs/moving-blocks.md) elevators and doors, which are welded from ordinary blocks.
+[docs/wires.md](docs/wires.md) explains wires, and [docs/moving-blocks.md](docs/moving-blocks.md) elevators, doors and things that turn, which are welded from ordinary blocks.
 [docs/gears.md](docs/gears.md) explains gears, clutches, gearshifts and brakes.
 
 Open the block editor with `./gradlew :editor:run`. [docs/editor.md](docs/editor.md) explains how to use it.

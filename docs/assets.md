@@ -21,6 +21,7 @@ The first, rusty set is in `art/worn/`. It is for run-down places later, and is 
 | Screen | `screen.json`, `screen_active.json` | The glass and the back. `screen_left.json`, `_right`, `_up` and `_down` are the edges, which are left out where another screen of the same display is |
 | Ceiling light, emergency light, sensor, antenna, the four microcontrollers, elevator call panel | `<name>.json`, `<name>_active.json` | Drawn hanging on a wall behind them, facing north. The game tips them onto floors and ceilings |
 | Fan rotor | `fan_rotor.json` | Drawn separately inside the fan's housing, because it turns about the middle of the block. `fan_item.json` is the fan with its rotor, for the hand |
+| Bearing | `bearing.json`, `bearing_plate.json` | A plain test model. The plate is drawn separately, because it turns with the load about the middle of the block. Both are drawn on a wall behind them, with the plate facing north. `bearing_item.json` is both, for the hand |
 | Platform | `platform.json` | A grate on a braced frame, for elevator floors and catwalks |
 | Gearshift | `gearshift_r.json`, `gearshift_n.json`, `gearshift_1.json` to `gearshift_3.json` | One for each position of its lever |
 | Loose gears | `models/obj/gear_small.obj`, `gear_medium.obj`, `gear_large.obj`, and `textures/item/basic_gear.png` to `advanced_gear.png` | One block wide between two shafts, turning about z through the middle of the block, with a tooth pointing at each of the four sides. The gear case draws the same models smaller |

@@ -220,5 +220,8 @@
   "subvoid.tablet.unplugged": "The cable came out",
   "subvoid.tablet.on": "Tablet on",
   "subvoid.tablet.off": "Tablet off",
-  "subvoid.tablet.empty": "The battery is empty. Plug the tablet into something with power"
+  "subvoid.tablet.empty": "The battery is empty. Plug the tablet into something with power",
+  "block.subvoid.bearing": "Bearing",
+  "subvoid.bearing.open": "Opens to %s degrees",
+  "subvoid.bearing.heavy": "Too heavy to push. It needs a shaft"
 }

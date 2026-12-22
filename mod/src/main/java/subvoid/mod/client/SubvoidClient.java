@@ -16,6 +16,7 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.SectionPos;
 import net.minecraft.resources.ResourceLocation;
+import net.minecraft.world.entity.Entity;
 import net.minecraft.world.inventory.InventoryMenu;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.chunk.LevelChunk;
@@ -42,6 +43,7 @@ import subvoid.mod.content.Content;
 import subvoid.mod.content.MachineBlock;
 import subvoid.mod.content.Moving;
 import subvoid.mod.content.Peripherals;
+import subvoid.mod.content.Swinging;
 import subvoid.mod.content.TabletItem;
 import subvoid.mod.content.Terminal;
 import subvoid.mod.content.WireSpoolItem;
@@ -75,7 +77,8 @@ public final class SubvoidClient {
         @SubscribeEvent
         static void onSetup(FMLClientSetupEvent event) {
             WireStorage.clientListener = SubvoidClient::redraw;
-            Moving.partsListener = moving -> { for (PartEntity<?> part : moving.getParts()) ((ClientLevel) moving.level()).partEntities.put(part.getId(), part); };
+            Moving.partsListener = Events::addParts;
+            Swinging.partsListener = Events::addParts;
             TabletItem.OPENER = () -> Minecraft.getInstance().setScreen(TerminalScreen.tablet());
             event.enqueueWork(() -> ItemProperties.register(Content.TABLET.get(), Subvoid.id("on"), (stack, level, holder, seed) -> stack.has(Content.SWITCHED_ON) ? 1 : 0));
             MachineBlock.OPENER = machine -> {
@@ -94,13 +97,19 @@ public final class SubvoidClient {
         static void onRenderers(EntityRenderersEvent.RegisterRenderers event) {
             event.registerBlockEntityRenderer(Content.MACHINE.get(), MachineRenderer::new);
             event.registerEntityRenderer(Content.MOVING.get(), MovingRenderer::new);
+            event.registerEntityRenderer(Content.SWINGING.get(), SwingingRenderer::new);
         }
 
         @SubscribeEvent
         static void onMenus(RegisterMenuScreensEvent event) { event.register(Content.PARTS_MENU.get(), PartsScreen::new); }
 
+        private static void addParts(Entity entity) { for (PartEntity<?> part : entity.getParts()) ((ClientLevel) entity.level()).partEntities.put(part.getId(), part); }
+
         @SubscribeEvent
-        static void onModels(ModelEvent.RegisterAdditional event) { event.register(MachineRenderer.FAN_ROTOR); }
+        static void onModels(ModelEvent.RegisterAdditional event) {
+            event.register(MachineRenderer.FAN_ROTOR);
+            event.register(MachineRenderer.BEARING_PLATE);
+        }
 
         @SubscribeEvent
         static void onSection(AddSectionGeometryEvent event) {

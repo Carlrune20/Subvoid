@@ -405,7 +405,7 @@ public final class BusTests {
     /** Fills the space under the lamp, where its wire ends, so that there is no way around. */
     private static void bury(GameTestHelper t, Block block) { t.setBlock(LAMP.below(), block); }
 
-    private static void generator(GameTestHelper t) {
+    static void generator(GameTestHelper t) {
         t.setBlock(SOURCE, Content.GENERATOR.get().defaultBlockState());
         machine(t, SOURCE).use();
     }
@@ -419,9 +419,9 @@ public final class BusTests {
     private static List<Wire> wires(GameTestHelper t) { return t.getLevel().getChunkAt(t.absolutePos(SOURCE)).getData(WireStorage.WIRES).stream()
             .filter(w -> w.a().block().equals(Convert.key(t.absolutePos(SOURCE)))).toList(); }
 
-    private static MachineBlockEntity machine(GameTestHelper t, BlockPos at) { return t.getBlockEntity(at); }
+    static MachineBlockEntity machine(GameTestHelper t, BlockPos at) { return t.getBlockEntity(at); }
 
-    private static void active(GameTestHelper t, BlockPos at, boolean active) {
+    static void active(GameTestHelper t, BlockPos at, boolean active) {
         Block block = t.getBlockState(at).getBlock();
         t.assertBlockState(at, s -> s.getValue(MachineBlock.Facing.ACTIVE) == active, () -> block.getDescriptionId() + " should be " + (active ? "on" : "off"));
     }

@@ -22,6 +22,7 @@ import net.minecraft.world.phys.BlockHitResult;
 import net.neoforged.neoforge.client.model.data.ModelData;
 import subvoid.api.GearTrain;
 import subvoid.mod.Subvoid;
+import subvoid.mod.content.Bearing;
 import subvoid.mod.content.Content;
 import subvoid.mod.content.GearCase;
 import subvoid.mod.content.GearItem;
@@ -38,7 +39,8 @@ import subvoid.sim.hardware.Panels;
 
 /** Draws the parts of machines that move or change: shafts, fan rotors, ropes and terminal screens. */
 final class MachineRenderer implements BlockEntityRenderer<MachineBlockEntity> {
-    static final ModelResourceLocation FAN_ROTOR = ModelResourceLocation.standalone(Subvoid.id("block/fan_rotor"));
+    static final ModelResourceLocation FAN_ROTOR = ModelResourceLocation.standalone(Subvoid.id("block/fan_rotor")),
+            BEARING_PLATE = ModelResourceLocation.standalone(Subvoid.id("block/bearing_plate"));
     /** The top left corner and the width of a terminal's text, in pixels, before its screen is tilted. */
     private static final float SCREEN_X = 13.6f, SCREEN_Y = 14.8f, SCREEN_Z = 5.9f, SCREEN_WIDTH = 11.4f;
     /** What the screen of a terminal is tilted around, in pixels, and how far. */
@@ -74,6 +76,21 @@ final class MachineRenderer implements BlockEntityRenderer<MachineBlockEntity> {
                     if (axis != Direction.Axis.Z) pose.mulPose((axis == Direction.Axis.X ? Axis.YP : Axis.XP).rotationDegrees(90));
                     gear(shaft.gear(), 1, 1, state, pose, buffers, light, overlay);
                 }
+                pose.popPose();
+            }
+            case Bearing bearing -> {
+                BlockPos ahead = machine.getBlockPos().relative(bearing.front());
+                pose.pushPose();
+                face(pose, state.getValue(MachineBlock.Facing.FACING));
+                pose.translate(0.5, 0.5, 0.5);
+                pose.mulPose(Axis.XP.rotationDegrees(switch (state.getValue(MachineBlock.Mounted.FACE)) {
+                    case WALL -> 0;
+                    case FLOOR -> 90;
+                    case CEILING -> -90;
+                }));
+                pose.mulPose(Axis.ZP.rotationDegrees((float) bearing.shown(partialTick)));
+                pose.translate(-0.5, -0.5, -0.5);
+                model(Minecraft.getInstance().getModelManager().getModel(BEARING_PLATE), state, pose, buffers, LevelRenderer.getLightColor(machine.getLevel(), ahead), overlay);
                 pose.popPose();
             }
             case GearCase gears -> gears(gears, partialTick, pose, buffers, overlay);

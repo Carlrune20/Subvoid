@@ -132,6 +132,8 @@ public final class Content {
             power("power", Flow.IN, Side.NORTH, 1, 6), data(Flow.IN, Side.NORTH, 6, 6));
     public static final DeferredBlock<MachineBlock> ROPE_PULLEY = facing("rope_pulley", machinery(), Pulleys.Pulley::new,
             shaft("shaft", Flow.IN, Side.SOUTH), data(Flow.IN, Side.NORTH, 6, 6));
+    public static final DeferredBlock<MachineBlock> BEARING = mounted("bearing", machinery(), Bearing::new, FULL,
+            shaft("shaft", Flow.IN, Side.SOUTH), data(Flow.BOTH, Side.UP, 6, 6));
     public static final DeferredBlock<MachineBlock> CALL_PANEL = mounted("call_panel", machinery(), Devices.CallPanel::new, plate(5, 4, 11, 12, 2), data(Flow.BOTH, Side.DOWN, 3, 7));
 
     /** Power wires differ only in color. The first is the one the block editor uses unless told otherwise. */
@@ -188,6 +190,9 @@ public final class Content {
 
     public static final Supplier<EntityType<Moving>> MOVING = ENTITY_TYPES.register("moving_blocks",
             () -> EntityType.Builder.<Moving>of(Moving::new, MobCategory.MISC).sized(1, 1).clientTrackingRange(10).updateInterval(2).fireImmune().build("moving_blocks"));
+
+    public static final Supplier<EntityType<Swinging>> SWINGING = ENTITY_TYPES.register("turning_blocks",
+            () -> EntityType.Builder.<Swinging>of(Swinging::new, MobCategory.MISC).sized(1, 1).clientTrackingRange(10).updateInterval(2).fireImmune().build("turning_blocks"));
 
     public static final Supplier<BlockEntityType<MachineBlockEntity>> MACHINE = ENTITIES.register("machine", () -> {
         Block[] machines = BLOCKS.getEntries().stream().map(Supplier::get).filter(MachineBlock.class::isInstance).toArray(Block[]::new);

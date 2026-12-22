@@ -14,6 +14,7 @@ import net.minecraft.world.entity.animal.Pig;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Rotation;
+import net.neoforged.neoforge.common.util.FakePlayerFactory;
 import net.neoforged.neoforge.gametest.GameTestHolder;
 import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
 import subvoid.api.BlockKey;
@@ -35,7 +36,7 @@ public final class HallTests {
     /** Ticks that a whole tour of the hall may take. */
     private static final int TOUR = 1600;
     private static final BlockKey TERMINAL_HDD = new BlockKey(25, 3, 1), TERMINAL_TAPE = new BlockKey(27, 3, 1), TERMINAL_SSD = new BlockKey(29, 3, 1);
-    private static final BlockKey ELEVATOR = new BlockKey(44, 12, 5), DOOR = new BlockKey(23, 5, 5), DOORWAY = new BlockKey(23, 2, 5), BIG_DOOR = new BlockKey(48, 12, 5);
+    private static final BlockKey ELEVATOR = new BlockKey(44, 12, 5), DOOR = new BlockKey(23, 5, 5), DOORWAY = new BlockKey(23, 2, 5), BIG_DOOR = new BlockKey(48, 12, 5), SWING_DOOR = new BlockKey(22, 12, 4);
     private static final BlockKey DESKTOP = new BlockKey(25, 3, 10), DESKTOP_SCREEN = new BlockKey(25, 4, 10), RACK = new BlockKey(31, 2, 10), RUGGED = new BlockKey(33, 3, 10), PROGRAMMER = new BlockKey(26, 3, 10), LISTENER = new BlockKey(28, 4, 1);
 
     private HallTests() {}
@@ -208,6 +209,18 @@ public final class HallTests {
             s.thenExecute(this::removePigs);
             wait(s, "Big door after the pig", BIG_DOOR, r -> r.startsWith("closed"));
             s.thenExecute(() -> t.assertTrue(level.getBlockState(world(new BlockKey(48, 2, 3))).is(Content.STEEL_PLATE.get()), "The big door is not closed"));
+
+            // The door on its bearing opens into the room, the microcontroller turns the dish, and someone pushes the barrier up.
+            s.thenExecute(() -> machine(new BlockKey(21, 10, 8)).use()).thenExecute(() -> machine(new BlockKey(4, 10, 10)).use(FakePlayerFactory.getMinecraft(t.getLevel())));
+            wait(s, "Swinging door", SWING_DOOR, r -> r.startsWith("at -90 degrees"));
+            wait(s, "Barrier", new BlockKey(4, 10, 10), r -> r.startsWith("at 90 degrees"));
+            s.thenExecute(() -> {
+                for (BlockKey steel : List.of(new BlockKey(21, 10, 4), new BlockKey(20, 9, 4), new BlockKey(4, 12, 9)))
+                    t.assertTrue(level.getBlockState(world(steel)).is(Content.STEEL_PLATE.get()), "Nothing turned to " + steel);
+                t.assertTrue(level.getBlockState(world(new BlockKey(22, 10, 5))).isAir(), "The doorway is not free");
+            });
+            wait(s, "Dish to one side", new BlockKey(10, 9, 5), r -> r.startsWith("at 120 degrees"));
+            wait(s, "Dish to the other side", new BlockKey(10, 9, 5), r -> r.startsWith("at -120 degrees"));
 
             // The jammer cuts the radio link, so the lamp no longer hears its switch.
             s.thenExecute(() -> machine(new BlockKey(39, 3, 1)).use());

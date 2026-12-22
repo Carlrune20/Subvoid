@@ -41,6 +41,7 @@ import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.client.event.ClientTickEvent;
 import org.slf4j.Logger;
 import org.lwjgl.glfw.GLFW;
+import subvoid.api.Frame;
 import subvoid.api.PortKey;
 import subvoid.mod.Convert;
 import subvoid.mod.Subvoid;
@@ -100,6 +101,9 @@ public final class Showcase {
             hall("gate-closed", 53.5, 3.6, 8.5, 48, 5, 4), hall("gate-moving", 53.5, 3.6, 8.5, 48, 5, 4).after(24, level -> bigDoor(level)),
             hall("gears", 32, 10.3, 8, 31.5, 9.2, 2), hall("gears-loose", 24.4, 10.2, 5.2, 25.6, 9.4, 2), hall("gears-case", 31.5, 9.9, 4.3, 31.5, 9.4, 2.5), hall("gears-shifting", 37.6, 11.1, 6.6, 39.6, 9.7, 3.3),
             hall("gears-pin", 31.3, 9.7, 4, 31.76, 9.24, 2.4), hall("hand-basic_large_gear", 33, 3.6, 5.5, 28, 2.6, 1),
+            hall("bearing-dish", 13.4, 9.7, 8.4, 10.4, 9, 5).after(110, level -> {}), hall("bearing-door", 16.6, 10.2, 7.4, 21.6, 9.4, 4.6).after(45, level -> use(level, new BlockPos(21, 10, 8))),
+            hall("bearing-ajar", 16.6, 10.2, 7.4, 21.6, 9.4, 4.6).after(140, level -> ajar(level)),
+            hall("bearing-barrier", 3, 9.6, 5.9, 4.8, 9.6, 10).after(35, level -> use(level, new BlockPos(4, 10, 10))),
             hall("car", 42.3, 10.9, 9.2, 44.6, 9.6, 5),
             weld("start", 0.5).after(60, Showcase::weldBlocks), weld("preview", 3.5), weld("done", 3.5), weld("selected", 1.5).after(80, level -> {}), weld("removed", 1.5), weld("placed", 0.5).after(60, Showcase::takeBlocks),
             new View("gallery-off", 13, 75.2, 12.5, 180, 4).after(60, level -> gallery(level, false)), new View("gallery-on", 13, 75.2, 12.5, 180, 4).after(60, level -> gallery(level, true)),
@@ -210,7 +214,7 @@ public final class Showcase {
         }
     }
 
-    private static void bigDoor(ServerLevel level) { ((MachineBlockEntity) level.getBlockEntity(ROOM.offset(HALL).offset(52, 3, 10))).use(); }
+    private static void bigDoor(ServerLevel level) { use(level, new BlockPos(52, 3, 10)); }
 
     private static void ride(ServerLevel level, int floor) {
         ServerPlayer player = level.players().getFirst();
@@ -219,6 +223,11 @@ public final class Showcase {
     }
 
     /** Looks from one point of the hall to another. */
+    private static void use(ServerLevel level, BlockPos at) { ((MachineBlockEntity) level.getBlockEntity(ROOM.offset(HALL).offset(at))).use(level.players().getFirst()); }
+
+    /** Leaves the swinging door open by a third. */
+    private static void ajar(ServerLevel level) { ((MachineBlockEntity) level.getBlockEntity(ROOM.offset(HALL).offset(22, 12, 4))).receive("data", new Frame("test", "swing_door", Frame.SET, "-30")); }
+
     private static View hall(String name, double x, double y, double z, double toX, double toY, double toZ) {
         double dx = toX - x, dy = toY - y, dz = toZ - z;
         return new View("hall-" + name, x, 40 + y, z, (float) Math.toDegrees(Math.atan2(-dx, dz)), (float) -Math.toDegrees(Math.atan2(dy, Math.hypot(dx, dz))));
