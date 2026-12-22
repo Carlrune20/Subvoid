@@ -33,7 +33,7 @@ public final class PartItem extends Item {
             default -> new Object[] {part.number(0)};
         };
         lines.add(Component.translatable("subvoid.part." + part.role.name().toLowerCase(Locale.ROOT), numbers).withStyle(ChatFormatting.GRAY));
-        lines.add(Component.translatable("subvoid.origin." + part.origin.name().toLowerCase(Locale.ROOT)).withStyle(ChatFormatting.GRAY));
+        lines.add(Component.translatable("subvoid.part.tier", part.tier.number()).withStyle(ChatFormatting.GRAY));
         if (part.watts > 0) lines.add(Component.translatable("subvoid.part.watts", part.watts).withStyle(ChatFormatting.DARK_GRAY));
         int damage = stack.getDamageValue();
         if (damage >= Fitted.WORN) lines.add(Component.translatable(damage >= Fitted.BROKEN ? "subvoid.part.broken" : "subvoid.part.worn").withStyle(ChatFormatting.RED));

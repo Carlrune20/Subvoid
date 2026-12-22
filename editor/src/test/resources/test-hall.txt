@@ -141,7 +141,7 @@ wire 29 3 1 data 32 3 1 data
 fill 24 2 9 26 2 10 steel_plate
 set 25 3 10 desktop_case[facing=north]
 setting 25 3 10 name desktop
-setting 25 3 10 parts office_board office_supply office_processor office_memory office_graphics office_network
+setting 25 3 10 parts basic_board basic_supply basic_processor basic_memory basic_graphics basic_network
 setting 25 3 10 disk hdd
 load 25 3 10 /motd src/test/resources/test-hall/welcome.txt
 set 25 4 10 screen[facing=north]
@@ -149,7 +149,7 @@ set 25 3 9 keyboard[facing=north]
 set 31 2 10 rack_case[facing=north]
 setting 31 2 10 name rack
 setting 31 2 10 phosphor cyan
-setting 31 2 10 parts laboratory_board laboratory_supply laboratory_processor laboratory_processor laboratory_memory laboratory_memory laboratory_graphics office_network office_control military_radio laboratory_cooler laboratory_cooler
+setting 31 2 10 parts advanced_board advanced_supply advanced_processor advanced_processor advanced_memory advanced_memory advanced_graphics basic_network basic_control military_radio advanced_cooler advanced_cooler
 setting 31 2 10 disk ssd flash
 load 31 2 10 /motd src/test/resources/test-hall/welcome.txt
 load 31 2 10 /bin/watch src/test/resources/test-hall/watch.sh

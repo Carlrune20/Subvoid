@@ -53,7 +53,7 @@ public record Build(String problem, int steps, int memory, long constant, long w
                 supply == null ? UNLIMITED : supply.number(0) * MILLI, supply == null ? 0 : supply.number(1),
                 (housing.cooling + sum(working, Role.COOLER, f -> f.number(0))) * MILLI, best(working, Role.GRAPHICS),
                 !housing.open() || best(working, Role.NETWORK) != null, radio == null ? 0 : radio.number(0), control,
-                working.stream().filter(f -> f.part().role == Role.BOARD || f.part().role == Role.MEMORY).allMatch(f -> f.part().origin.shielded()) && !micro);
+                working.stream().filter(f -> f.part().role == Role.BOARD || f.part().role == Role.MEMORY).allMatch(f -> f.part().tier.shielded()) && !micro);
     }
 
     private static int sum(List<Fitted> parts, Role role, ToIntFunction<Fitted> number) { return parts.stream().filter(f -> f.part().role == role).mapToInt(number).sum(); }

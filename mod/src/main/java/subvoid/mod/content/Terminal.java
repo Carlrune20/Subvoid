@@ -53,7 +53,7 @@ public final class Terminal extends ComputerMachine implements ScreenView.Source
     /** On a client, what the screen shows. */
     private ScreenView view = ScreenView.OFF;
 
-    Terminal(BlockPos pos, BlockState state) { super(pos, state, Housing.TERMINAL, Part.OFFICE_PROCESSOR, Part.OFFICE_MEMORY); }
+    Terminal(BlockPos pos, BlockState state) { super(pos, state, Housing.TERMINAL, Part.BASIC_PROCESSOR, Part.BASIC_MEMORY); }
 
     /** A click opens the screen, on the client. */
     @Override public void use(Player player) { if (player.isSecondaryUseActive()) super.use(player); }

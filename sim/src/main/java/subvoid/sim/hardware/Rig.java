@@ -65,12 +65,12 @@ public final class Rig {
         return shutDown;
     }
 
-    /** Damage to each part of this origin from a pulse, measured like {@link #shock}. */
-    public static int pulse(Origin origin, double strength) { return (int) Math.round(origin.pulse * strength); }
+    /** Damage to each part of this tier from a pulse, measured like {@link #shock}. */
+    public static int pulse(Tier tier, double strength) { return (int) Math.round(tier.pulse * strength); }
 
-    /** Damage to each part of this origin from a blast. 1 is right next to it. */
-    public static int shock(Housing housing, Origin origin, double strength) { return (int) Math.round(origin.shock * strength / housing.armor); }
+    /** Damage to each part of this tier from a blast. 1 is right next to it. */
+    public static int shock(Housing housing, Tier tier, double strength) { return (int) Math.round(tier.shock * strength / housing.armor); }
 
     /** Damage to a processor that shut down from heat. */
-    public static int burn(Origin origin) { return origin == Origin.INDUSTRIAL ? 0 : 10; }
+    public static int burn(Tier tier) { return tier == Tier.INDUSTRIAL ? 0 : 10; }
 }

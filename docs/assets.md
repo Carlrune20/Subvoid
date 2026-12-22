@@ -25,8 +25,8 @@ The first, rusty set is in `art/worn/`. It is for run-down places later, and is 
 | Covered shaft, shaft | `covered_shaft.json`, `shaft.json` | Drawn upright |
 | Door panel | `door_panel.json` | A thin wall that runs from west to east, for sliding doors. Doors can be made of any other block too |
 
-Items carried in hand are models too, in `models/item/`. Computer parts are `<origin>_<part>.json`. Office parts are light grey and
-green, industrial ones dark with orange, military ones olive, and laboratory ones white and blue. Wires in the world are plain colors
+Items carried in hand are models too, in `models/item/`. Computer parts are `<tier>_<part>.json`. Basic parts are light grey and
+green, industrial ones dark with orange, military ones olive, and advanced ones white and blue. Wires in the world are plain colors
 in `textures/block/`.
 
 ## Where wires attach

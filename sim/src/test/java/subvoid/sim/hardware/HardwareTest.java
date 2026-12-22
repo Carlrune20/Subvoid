@@ -29,8 +29,8 @@ class HardwareTest {
         return Build.of(housing, fitted);
     }
 
-    private static Build office(Part... more) {
-        List<Part> parts = new ArrayList<>(List.of(Part.OFFICE_BOARD, Part.OFFICE_SUPPLY, Part.OFFICE_PROCESSOR, Part.OFFICE_MEMORY));
+    private static Build basic(Part... more) {
+        List<Part> parts = new ArrayList<>(List.of(Part.BASIC_BOARD, Part.BASIC_SUPPLY, Part.BASIC_PROCESSOR, Part.BASIC_MEMORY));
         parts.addAll(Arrays.asList(more));
         return build(Housing.DESKTOP, 0, parts.toArray(Part[]::new));
     }
@@ -47,21 +47,21 @@ class HardwareTest {
     @Test
     void aComputerNeedsItsBasicParts() {
         assertEquals("no mainboard", build(Housing.DESKTOP, 0).problem());
-        assertEquals("no power supply", build(Housing.DESKTOP, 0, Part.OFFICE_BOARD).problem());
+        assertEquals("no power supply", build(Housing.DESKTOP, 0, Part.BASIC_BOARD).problem());
         assertEquals("no processor", build(Housing.TERMINAL, 0).problem());
-        assertEquals("no memory", build(Housing.TERMINAL, 0, Part.OFFICE_PROCESSOR).problem());
+        assertEquals("no memory", build(Housing.TERMINAL, 0, Part.BASIC_PROCESSOR).problem());
         assertNull(build(Housing.MICROCONTROLLER, 0).problem());
-        assertNull(office().problem());
-        assertNull(office().resolution(1, 1));
-        assertFalse(office().network());
-        assertArrayEquals(new int[] {96, 16}, office(Part.OFFICE_GRAPHICS).resolution(3, 1));
+        assertNull(basic().problem());
+        assertNull(basic().resolution(1, 1));
+        assertFalse(basic().network());
+        assertArrayEquals(new int[] {96, 16}, basic(Part.BASIC_GRAPHICS).resolution(3, 1));
     }
 
     @Test
     void theBoardLimitsWhatTheCaseHasRoomFor() {
-        Part[] two = {Part.OFFICE_PROCESSOR, Part.OFFICE_PROCESSOR, Part.OFFICE_MEMORY, Part.OFFICE_SUPPLY};
-        assertEquals(100, build(Housing.RACK, 0, with(two, Part.OFFICE_BOARD)).steps());
-        assertEquals(200, build(Housing.RACK, 0, with(two, Part.LABORATORY_BOARD)).steps());
+        Part[] two = {Part.BASIC_PROCESSOR, Part.BASIC_PROCESSOR, Part.BASIC_MEMORY, Part.BASIC_SUPPLY};
+        assertEquals(100, build(Housing.RACK, 0, with(two, Part.BASIC_BOARD)).steps());
+        assertEquals(200, build(Housing.RACK, 0, with(two, Part.ADVANCED_BOARD)).steps());
     }
 
     private static Part[] with(Part[] parts, Part more) {
@@ -72,14 +72,14 @@ class HardwareTest {
 
     @Test
     void wornPartsDoLessAndBrokenPartsNothing() {
-        Part[] parts = {Part.OFFICE_PROCESSOR, Part.OFFICE_MEMORY};
+        Part[] parts = {Part.BASIC_PROCESSOR, Part.BASIC_MEMORY};
         assertEquals(50, build(Housing.TERMINAL, Fitted.WORN, parts).steps());
         assertEquals("no processor", build(Housing.TERMINAL, Fitted.BROKEN, parts).problem());
     }
 
     @Test
-    void anOfficeComputerRunsForever() {
-        Rig rig = new Rig(office(Part.OFFICE_GRAPHICS, Part.OFFICE_NETWORK));
+    void aBasicComputerRunsForever() {
+        Rig rig = new Rig(basic(Part.BASIC_GRAPHICS, Part.BASIC_NETWORK));
         assertEquals(State.RUNNING, run(rig, 5000));
         assertTrue(rig.temperature() < 80, "It is " + rig.temperature());
         assertEquals(35_000, rig.draw(), 10);
@@ -87,7 +87,7 @@ class HardwareTest {
 
     @Test
     void aHotComputerSlowsDownAndThenShutsOff() {
-        Part[] parts = {Part.LABORATORY_BOARD, Part.LABORATORY_PROCESSOR, Part.LABORATORY_MEMORY, Part.LABORATORY_SUPPLY};
+        Part[] parts = {Part.ADVANCED_BOARD, Part.ADVANCED_PROCESSOR, Part.ADVANCED_MEMORY, Part.ADVANCED_SUPPLY};
         Rig rig = new Rig(build(Housing.RACK, 0, parts));
         boolean slow = false, off = false;
         for (int i = 0; i < 5000 && !off; i++) {
@@ -101,15 +101,15 @@ class HardwareTest {
         while (rig.state() == State.OVERHEATED) run(rig, 1);
         assertTrue(rig.temperature() < 50);
 
-        Rig cooled = new Rig(build(Housing.RACK, 0, with(parts, Part.LABORATORY_COOLER)));
+        Rig cooled = new Rig(build(Housing.RACK, 0, with(parts, Part.ADVANCED_COOLER)));
         assertEquals(State.RUNNING, run(cooled, 5000));
         assertEquals(300, cooled.steps());
     }
 
     @Test
     void aWeakSupplyGivesUpOnlyUnderLoad() {
-        Rig rig = new Rig(build(Housing.RACK, 0, Part.LABORATORY_BOARD, Part.INDUSTRIAL_SUPPLY, Part.LABORATORY_PROCESSOR, Part.LABORATORY_MEMORY,
-                Part.LABORATORY_GRAPHICS, Part.LABORATORY_COOLER, Part.LABORATORY_COOLER));
+        Rig rig = new Rig(build(Housing.RACK, 0, Part.ADVANCED_BOARD, Part.BASIC_SUPPLY, Part.ADVANCED_PROCESSOR, Part.ADVANCED_MEMORY,
+                Part.ADVANCED_GRAPHICS, Part.ADVANCED_COOLER, Part.ADVANCED_COOLER));
         for (int i = 0; i < 1000; i++) {
             rig.powered(rig.demand());
             rig.tick(0);
@@ -123,18 +123,25 @@ class HardwareTest {
 
     @Test
     void someSuppliesRideOutShortCuts() {
-        for (Part supply : List.of(Part.OFFICE_SUPPLY, Part.INDUSTRIAL_SUPPLY)) {
-            Rig rig = new Rig(build(Housing.DESKTOP, 0, Part.OFFICE_BOARD, supply, Part.OFFICE_PROCESSOR, Part.OFFICE_MEMORY));
+        for (Part supply : List.of(Part.BASIC_SUPPLY, Part.ADVANCED_SUPPLY)) {
+            Rig rig = new Rig(build(Housing.DESKTOP, 0, Part.BASIC_BOARD, supply, Part.BASIC_PROCESSOR, Part.BASIC_MEMORY));
             run(rig, 10);
             for (int i = 0; i < 60; i++) {
                 rig.powered(0);
                 rig.tick(0);
             }
-            assertEquals(supply == Part.INDUSTRIAL_SUPPLY ? State.RUNNING : State.NO_POWER, rig.state());
+            assertEquals(supply == Part.ADVANCED_SUPPLY ? State.RUNNING : State.NO_POWER, rig.state());
             rig.powered(0);
             rig.tick(0);
             assertEquals(State.NO_POWER, rig.state());
         }
+    }
+
+    @Test
+    void eachTierDoesMoreThanTheOneBefore() {
+        for (Part part : Part.values()) for (Part better : Part.values())
+            if (part.role == better.role && part.tier.number() < better.tier.number() && part.role != Part.Role.CONTROL)
+                assertTrue(better.number(0) >= part.number(0) && (part.role == Part.Role.BOARD || better.number(0) > part.number(0)), better + " and " + part);
     }
 
     @Test

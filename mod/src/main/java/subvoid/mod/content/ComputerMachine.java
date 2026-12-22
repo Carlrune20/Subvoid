@@ -30,7 +30,7 @@ import subvoid.api.Radio;
 import subvoid.sim.hardware.Build;
 import subvoid.sim.hardware.Fitted;
 import subvoid.sim.hardware.Housing;
-import subvoid.sim.hardware.Origin;
+import subvoid.sim.hardware.Tier;
 import subvoid.sim.hardware.Part;
 import subvoid.sim.hardware.Rig;
 import subvoid.sim.hardware.Socket;
@@ -146,13 +146,13 @@ public abstract class ComputerMachine extends MachineBlockEntity {
         computer.stop();
     }
 
-    /** Damages each part by what its origin takes. */
-    private void damage(ToIntFunction<Origin> amount, boolean processorsOnly) {
+    /** Damages each part by what its tier takes. */
+    private void damage(ToIntFunction<Tier> amount, boolean processorsOnly) {
         boolean hurt = false;
         for (int i = 0; i < parts.getContainerSize(); i++) {
             ItemStack stack = parts.getItem(i);
             if (!(stack.getItem() instanceof PartItem item) || processorsOnly && item.part.role != Part.Role.PROCESSOR) continue;
-            int damage = amount.applyAsInt(item.part.origin);
+            int damage = amount.applyAsInt(item.part.tier);
             hurt |= damage > 0;
             stack.setDamageValue(stack.getDamageValue() + damage);
         }
@@ -303,13 +303,13 @@ public abstract class ComputerMachine extends MachineBlockEntity {
     @Override
     public void shock(double strength) {
         for (Disk disk : computer.disks()) if (disk != null) disk.shock(strength, ThreadLocalRandom.current());
-        damage(origin -> Rig.shock(housing, origin, strength), false);
+        damage(tier -> Rig.shock(housing, tier, strength), false);
     }
 
     @Override
     public void pulse(double strength) {
         for (Disk disk : computer.disks()) if (disk != null) disk.pulse(strength, ThreadLocalRandom.current());
-        damage(origin -> Rig.pulse(origin, strength), false);
+        damage(tier -> Rig.pulse(tier, strength), false);
         if (computer.on() && !rig.build().shielded()) computer.start();
     }
 

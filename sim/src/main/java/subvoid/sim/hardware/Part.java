@@ -2,41 +2,45 @@ package subvoid.sim.hardware;
 
 import java.util.Locale;
 
-/** Every computer part except disks. No part is better than another in every way. */
+/** Every computer part except disks. Better ones use more power and make more heat. */
 public enum Part {
-    OFFICE_BOARD(Role.BOARD, Origin.OFFICE, 5, new int[] {1, 2, 3, 2}),
-    INDUSTRIAL_BOARD(Role.BOARD, Origin.INDUSTRIAL, 5, new int[] {1, 2, 4, 1}),
-    MILITARY_BOARD(Role.BOARD, Origin.MILITARY, 10, new int[] {1, 2, 3, 2}),
-    LABORATORY_BOARD(Role.BOARD, Origin.LABORATORY, 15, new int[] {2, 4, 4, 4}),
+    BASIC_BOARD(Role.BOARD, Tier.BASIC, 5, new int[] {1, 2, 2, 1}),
+    INDUSTRIAL_BOARD(Role.BOARD, Tier.INDUSTRIAL, 6, new int[] {1, 2, 3, 2}),
+    MILITARY_BOARD(Role.BOARD, Tier.MILITARY, 10, new int[] {1, 4, 4, 3}),
+    ADVANCED_BOARD(Role.BOARD, Tier.ADVANCED, 15, new int[] {2, 4, 4, 4}),
 
-    OFFICE_PROCESSOR(Role.PROCESSOR, Origin.OFFICE, 15, 100),
-    INDUSTRIAL_PROCESSOR(Role.PROCESSOR, Origin.INDUSTRIAL, 8, 60),
-    MILITARY_PROCESSOR(Role.PROCESSOR, Origin.MILITARY, 45, 180),
-    LABORATORY_PROCESSOR(Role.PROCESSOR, Origin.LABORATORY, 70, 300),
+    BASIC_PROCESSOR(Role.PROCESSOR, Tier.BASIC, 15, 100),
+    INDUSTRIAL_PROCESSOR(Role.PROCESSOR, Tier.INDUSTRIAL, 25, 140),
+    MILITARY_PROCESSOR(Role.PROCESSOR, Tier.MILITARY, 45, 200),
+    ADVANCED_PROCESSOR(Role.PROCESSOR, Tier.ADVANCED, 70, 300),
 
-    OFFICE_MEMORY(Role.MEMORY, Origin.OFFICE, 3, 32_768),
-    INDUSTRIAL_MEMORY(Role.MEMORY, Origin.INDUSTRIAL, 2, 16_384),
-    MILITARY_MEMORY(Role.MEMORY, Origin.MILITARY, 6, 32_768),
-    LABORATORY_MEMORY(Role.MEMORY, Origin.LABORATORY, 8, 98_304),
+    BASIC_MEMORY(Role.MEMORY, Tier.BASIC, 3, 32_768),
+    INDUSTRIAL_MEMORY(Role.MEMORY, Tier.INDUSTRIAL, 4, 49_152),
+    MILITARY_MEMORY(Role.MEMORY, Tier.MILITARY, 6, 65_536),
+    ADVANCED_MEMORY(Role.MEMORY, Tier.ADVANCED, 8, 98_304),
 
-    OFFICE_GRAPHICS(Role.GRAPHICS, Origin.OFFICE, 10, new int[] {48, 96, 30}),
-    INDUSTRIAL_GRAPHICS(Role.GRAPHICS, Origin.INDUSTRIAL, 4, new int[] {48, 56, 20}),
-    LABORATORY_GRAPHICS(Role.GRAPHICS, Origin.LABORATORY, 40, new int[] {72, 120, 40}),
+    BASIC_GRAPHICS(Role.GRAPHICS, Tier.BASIC, 10, new int[] {48, 96, 30}),
+    INDUSTRIAL_GRAPHICS(Role.GRAPHICS, Tier.INDUSTRIAL, 15, new int[] {56, 104, 34}),
+    MILITARY_GRAPHICS(Role.GRAPHICS, Tier.MILITARY, 25, new int[] {64, 112, 36}),
+    ADVANCED_GRAPHICS(Role.GRAPHICS, Tier.ADVANCED, 40, new int[] {72, 120, 40}),
 
-    OFFICE_NETWORK(Role.NETWORK, Origin.OFFICE, 2, 0),
-    OFFICE_RADIO(Role.RADIO, Origin.OFFICE, 5, 24),
-    MILITARY_RADIO(Role.RADIO, Origin.MILITARY, 25, 96),
-    OFFICE_CONTROL(Role.CONTROL, Origin.OFFICE, 3, 20),
-    INDUSTRIAL_CONTROL(Role.CONTROL, Origin.INDUSTRIAL, 4, 2),
+    BASIC_NETWORK(Role.NETWORK, Tier.BASIC, 2, 0),
 
-    OFFICE_SUPPLY(Role.SUPPLY, Origin.OFFICE, 0, new int[] {120, 0}),
-    INDUSTRIAL_SUPPLY(Role.SUPPLY, Origin.INDUSTRIAL, 0, new int[] {100, 60}),
-    MILITARY_SUPPLY(Role.SUPPLY, Origin.MILITARY, 0, new int[] {250, 20}),
-    LABORATORY_SUPPLY(Role.SUPPLY, Origin.LABORATORY, 0, new int[] {400, 0}),
+    BASIC_RADIO(Role.RADIO, Tier.BASIC, 5, 24),
+    MILITARY_RADIO(Role.RADIO, Tier.MILITARY, 25, 96),
 
-    OFFICE_COOLER(Role.COOLER, Origin.OFFICE, 2, 40),
-    INDUSTRIAL_COOLER(Role.COOLER, Origin.INDUSTRIAL, 6, 70),
-    LABORATORY_COOLER(Role.COOLER, Origin.LABORATORY, 5, 95);
+    BASIC_CONTROL(Role.CONTROL, Tier.BASIC, 3, 20),
+    INDUSTRIAL_CONTROL(Role.CONTROL, Tier.INDUSTRIAL, 4, 2),
+
+    BASIC_SUPPLY(Role.SUPPLY, Tier.BASIC, 0, new int[] {120, 0}),
+    INDUSTRIAL_SUPPLY(Role.SUPPLY, Tier.INDUSTRIAL, 0, new int[] {180, 20}),
+    MILITARY_SUPPLY(Role.SUPPLY, Tier.MILITARY, 0, new int[] {280, 40}),
+    ADVANCED_SUPPLY(Role.SUPPLY, Tier.ADVANCED, 0, new int[] {400, 60}),
+
+    BASIC_COOLER(Role.COOLER, Tier.BASIC, 2, 40),
+    INDUSTRIAL_COOLER(Role.COOLER, Tier.INDUSTRIAL, 3, 60),
+    MILITARY_COOLER(Role.COOLER, Tier.MILITARY, 4, 75),
+    ADVANCED_COOLER(Role.COOLER, Tier.ADVANCED, 5, 95);
 
     /** What a part does, and what its numbers mean. */
     public enum Role {
@@ -65,14 +69,14 @@ public enum Part {
     }
 
     public final Role role;
-    public final Origin origin;
+    public final Tier tier;
     /** Most it uses. All of it turns into heat. */
     public final int watts;
     private final int[] numbers;
 
-    Part(Role role, Origin origin, int watts, int... numbers) {
+    Part(Role role, Tier tier, int watts, int... numbers) {
         this.role = role;
-        this.origin = origin;
+        this.tier = tier;
         this.watts = watts;
         this.numbers = numbers;
     }
