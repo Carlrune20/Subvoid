@@ -1,7 +1,7 @@
 # Assets to replace
 
-Textures are in `mod/src/main/resources/assets/subvoid/textures/`. To replace one, save the new 16x16 file under the same name. No
-code changes are needed. The game and the block editor use the same files.
+Textures are in `mod/src/main/resources/assets/subvoid/textures/`. To replace one, save the new file under the same name. It must be
+square, and 16, 32, 64, 128 or 256 pixels wide. No code changes are needed. The game and the block editor use the same files.
 
 - Each machine's front is `block/<name>.png`, drawn switched on. `block/<name>_off.png` shows while it is off. The current off
   versions are the same pictures with their lights dimmed.

@@ -103,7 +103,7 @@ final class Renderer {
         if (textures != 0) glDeleteTextures(textures);
         textures = glGenTextures();
         glBindTexture(GL_TEXTURE_2D_ARRAY, textures);
-        int size = BlockModels.TEXTURE_SIZE;
+        int size = images.getFirst().getWidth();
         ByteBuffer data = BufferUtils.createByteBuffer(size * size * images.size() * 4);
         for (BufferedImage image : images)
             for (int i = 0; i < size * size; i++) {

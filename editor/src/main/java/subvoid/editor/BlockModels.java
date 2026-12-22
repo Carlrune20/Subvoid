@@ -6,6 +6,7 @@ import com.google.gson.JsonObject;
 import com.google.gson.JsonParseException;
 import com.google.gson.JsonParser;
 import java.awt.Graphics2D;
+import java.awt.Image;
 import java.awt.image.BufferedImage;
 import java.io.IOException;
 import java.io.InputStream;
@@ -28,7 +29,8 @@ import subvoid.blueprint.Catalog;
 
 /** Reads Minecraft's block state and model files. A block without a usable model is drawn as its shape, in a warning pattern. */
 final class BlockModels {
-    static final int TEXTURE_SIZE = 16;
+    /** Pixels along each edge of the smallest and the largest texture. */
+    private static final int MIN_TEXTURE = 16, MAX_TEXTURE = 256;
 
     /**
      * @param corners four points, from 0 to 1 within the block
@@ -48,17 +50,30 @@ final class BlockModels {
 
     BlockModels(Assets assets, Catalog catalog) {
         this.assets = assets;
-        BufferedImage warning = new BufferedImage(TEXTURE_SIZE, TEXTURE_SIZE, BufferedImage.TYPE_INT_ARGB);
-        for (int i = 0; i < TEXTURE_SIZE * TEXTURE_SIZE; i++)
-            warning.setRGB(i % TEXTURE_SIZE, i / TEXTURE_SIZE, i % TEXTURE_SIZE / 8 == i / TEXTURE_SIZE / 8 ? 0xFFFF00FF : 0xFF000000);
+        BufferedImage warning = new BufferedImage(MIN_TEXTURE, MIN_TEXTURE, BufferedImage.TYPE_INT_ARGB);
+        for (int i = 0; i < MIN_TEXTURE * MIN_TEXTURE; i++)
+            warning.setRGB(i % MIN_TEXTURE, i / MIN_TEXTURE, i % MIN_TEXTURE / 8 == i / MIN_TEXTURE / 8 ? 0xFFFF00FF : 0xFF000000);
         images.add(warning);
         seeThrough.add(false);
         for (Catalog.BlockType type : catalog.blocks()) for (Catalog.State state : type.states().values()) models.put(state.ref(), load(state));
         for (Catalog.WireType wire : catalog.wires()) layer(wireTexture(wire.id()));
     }
 
-    /** One 16x16 picture per texture layer. */
-    List<BufferedImage> images() { return images; }
+    /** One picture per texture layer. All have the size of the largest, because the graphics card wants them equal. */
+    List<BufferedImage> images() {
+        int size = images.stream().mapToInt(BufferedImage::getWidth).max().orElse(MIN_TEXTURE);
+        return images.stream().map(image -> scaled(image, size)).toList();
+    }
+
+    /** Pixels stay sharp when they grow, and are averaged when they shrink. */
+    private static BufferedImage scaled(BufferedImage source, int size) {
+        BufferedImage image = new BufferedImage(size, size, BufferedImage.TYPE_INT_ARGB);
+        Graphics2D g = image.createGraphics();
+        if (size < source.getWidth()) g.drawImage(source.getScaledInstance(size, size, Image.SCALE_AREA_AVERAGING), 0, 0, null);
+        else g.drawImage(source, 0, 0, size, size, null);
+        g.dispose();
+        return image;
+    }
 
     List<Quad> quads(BlockRef block) { return models.getOrDefault(block, List.of()); }
 
@@ -180,15 +195,12 @@ final class BlockModels {
             else {
                 // Animated textures stack their frames. The first one is enough for a preview.
                 int frame = Math.min(source.getWidth(), source.getHeight());
-                if (frame != TEXTURE_SIZE) problems.add(texture + " is " + frame + " pixels wide, not " + TEXTURE_SIZE);
-                BufferedImage image = new BufferedImage(TEXTURE_SIZE, TEXTURE_SIZE, BufferedImage.TYPE_INT_ARGB);
-                Graphics2D g = image.createGraphics();
-                g.drawImage(source, 0, 0, TEXTURE_SIZE, TEXTURE_SIZE, 0, 0, frame, frame, null);
-                g.dispose();
+                if (Integer.bitCount(frame) != 1 || frame > MAX_TEXTURE) problems.add(texture + " is " + frame + " pixels wide. Use 16, 32, 64, 128 or " + MAX_TEXTURE);
+                BufferedImage image = scaled(source.getSubimage(0, 0, frame, frame), Math.min(frame, MAX_TEXTURE));
                 layer = images.size();
                 images.add(image);
                 boolean clear = false;
-                for (int i = 0; i < TEXTURE_SIZE * TEXTURE_SIZE; i++) clear |= image.getRGB(i % TEXTURE_SIZE, i / TEXTURE_SIZE) >>> 24 < 255;
+                for (int color : image.getRGB(0, 0, image.getWidth(), image.getHeight(), null, 0, image.getWidth())) clear |= color >>> 24 < 255;
                 seeThrough.add(clear);
             }
         } catch (IOException e) {
