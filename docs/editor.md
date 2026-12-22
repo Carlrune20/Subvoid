@@ -19,6 +19,9 @@ run `bin/subvoid-editor`. Both need Java 21. On a Mac, set `JAVA_OPTS=-XstartOnF
 | Undo and redo | Ctrl+Z and Ctrl+Y |
 | See changed textures or models | F5 |
 
+Names, radio channels, disks and files are chosen for one machine at a time. Select it and fill in the fields on the right.
+[terminals.md](terminals.md) explains names and files.
+
 Wires follow their blocks. If something gets in the way, a wire finds another path. If there is none, it turns red and the
 problem list says why. A site with errors cannot be exported. Yellow warnings are only advice.
 
@@ -43,7 +46,8 @@ The same commands work in the window's command line and in scripts. `help` lists
     subvoid-editor sites/shack.site.json -c "new 9 6 9" -c "room 0 0 0 8 5 8 concrete" -c "picture shack.png"
     subvoid-editor sites/shack.site.json -f changes.txt
 
-A run saves only if every command works. `editor/src/test/resources/test-room.txt` is a full example.
+A run saves only if every command works. `editor/src/test/resources/test-room.txt` and `test-hall.txt` are full
+examples. `setting` names a machine, and `load` puts a text file on a terminal.
 
 ## Site files
 

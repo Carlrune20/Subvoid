@@ -52,6 +52,19 @@ class SiteTest {
     private void reachable() { editor.fill(Area.between(new BlockKey(8, 1, 4), new BlockKey(8, 2, 4)), BlockRef.AIR); }
 
     @Test
+    void settingsFollowTheirMachine() throws IOException {
+        editor.configure(LAMP, "name", "hall_lamp");
+        assertEquals("hall_lamp", SiteFile.parse(SiteFile.print(site)).settings(LAMP).get("name"));
+        editor.copy(new Area(LAMP, LAMP), new BlockKey(3, 3, 3), 1, false);
+        assertEquals("hall_lamp", site.settings(new BlockKey(3, 3, 3)).get("name"));
+        editor.set(LAMP, BlockRef.AIR);
+        assertTrue(site.settings(LAMP).isEmpty());
+        editor.undo();
+        assertEquals("hall_lamp", site.settings(LAMP).get("name"));
+        assertThrows(IllegalArgumentException.class, () -> editor.configure(LAMP, "channel", "3"));
+    }
+
+    @Test
     void savesAndLoadsWithoutLoss() throws IOException {
         editor.mark(new Marker(Marker.Kind.LOOT, "crate", new BlockKey(3, 1, 3)));
         String text = SiteFile.print(site);
@@ -83,10 +96,10 @@ class SiteTest {
     @Test
     void manyBlockStatesStillFitTheFile() throws IOException {
         List<BlockRef> all = catalog.blocks().stream().flatMap(b -> b.states().keySet().stream()).toList();
-        Site wide = new Site(new BlockKey(all.size() + 40, 1, 1));
-        for (int i = 0; i < all.size(); i++) wide.put(new BlockKey(i, 0, 0), all.get(i));
+        Site wide = new Site(new BlockKey(100, 1, (all.size() + 40) / 100 + 1));
+        for (int i = 0; i < all.size(); i++) wide.put(new BlockKey(i % 100, 0, i / 100), all.get(i));
         // Blocks the mod no longer has are kept too.
-        for (int i = 0; i < 40; i++) wide.put(new BlockKey(all.size() + i, 0, 0), BlockRef.parse("gone_" + i));
+        for (int i = 0; i < 40; i++) wide.put(new BlockKey((all.size() + i) % 100, 0, (all.size() + i) / 100), BlockRef.parse("gone_" + i));
         Site loaded = SiteFile.parse(SiteFile.print(wide));
         Area.of(wide.size()).each(at -> assertEquals(wide.get(at), loaded.get(at)));
     }

@@ -57,7 +57,7 @@ public final class SubvoidClient {
 
     @EventBusSubscriber(modid = Subvoid.ID, value = Dist.CLIENT)
     static final class Events {
-        private record Piece(Bus bus, CellBox box) {}
+        private record Piece(String texture, CellBox box) {}
 
         @SubscribeEvent
         static void onSetup(FMLClientSetupEvent event) {
@@ -89,18 +89,22 @@ public final class SubvoidClient {
             for (Wire wire : level.getChunk(chunkX, chunkZ).getExistingData(WireStorage.WIRES).orElse(List.of()))
                 for (CellBox box : wire.boxes()) {
                     CellBox part = box.clip(section);
-                    if (!part.isEmpty()) pieces.add(new Piece(wire.bus(),
+                    if (!part.isEmpty()) pieces.add(new Piece(texture(wire),
                             new CellBox(part.x0() - x, part.y0() - y, part.z0() - z, part.x1() - x, part.y1() - y, part.z1() - z)));
                 }
             if (pieces.isEmpty()) return;
             var atlas = Minecraft.getInstance().getTextureAtlas(InventoryMenu.BLOCK_ATLAS);
-            TextureAtlasSprite power = atlas.apply(Subvoid.id("block/power_wire")), data = atlas.apply(Subvoid.id("block/data_wire"));
             event.addRenderer(context -> {
                 VertexConsumer buffer = context.getOrCreateChunkBuffer(RenderType.solid());
                 for (Piece piece : pieces)
-                    draw(buffer, context.getPoseStack().last(), piece.box, piece.bus == Bus.POWER ? power : data,
+                    draw(buffer, context.getPoseStack().last(), piece.box, atlas.apply(Subvoid.id("block/" + piece.texture)),
                             at -> LevelRenderer.getLightColor(context.getRegion(), origin.offset(at)));
             });
+        }
+
+        private static String texture(Wire wire) {
+            if (wire.bus() == Bus.DATA) return "data_wire";
+            return wire.capacity() > Content.THIN_POWER_WIRE.get().capacity ? "power_wire" : "thin_power_wire";
         }
 
         /** Draws a run of wire in one piece per block, so each piece takes the light of its own block. */

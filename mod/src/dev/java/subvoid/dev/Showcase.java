@@ -4,6 +4,7 @@ import com.mojang.logging.LogUtils;
 import java.io.File;
 import java.io.IOException;
 import java.util.List;
+import java.util.function.Consumer;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.Screenshot;
 import net.minecraft.client.gui.screens.TitleScreen;
@@ -37,6 +38,7 @@ import subvoid.mod.Subvoid;
 import subvoid.mod.content.Content;
 import subvoid.mod.content.MachineBlock;
 import subvoid.mod.content.MachineBlockEntity;
+import subvoid.mod.content.Terminal;
 import subvoid.mod.wiring.SitePlacer;
 import subvoid.mod.wiring.WireStorage;
 import subvoid.mod.wiring.Wiring;
@@ -50,16 +52,50 @@ public final class Showcase {
     private static final BlockPos ROOM = new BlockPos(8, 100, 2);
     /** The editor's test room, relative to the showcase room. */
     private static final BlockPos SITE = new BlockPos(2, 20, 0);
+    private static final int WAIT = 50, FIRST = 160;
     private static final int LENGTH = 15, HEIGHT = 5, WIDTH = 9;
 
     /** A camera position relative to the room, at eye height. */
-    private record View(String name, double x, double y, double z, float yaw, float pitch) {}
+    private record View(String name, double x, double y, double z, float yaw, float pitch, int delay, Consumer<ServerLevel> action) {
+        View(String name, double x, double y, double z, float yaw, float pitch) { this(name, x, y, z, yaw, pitch, WAIT, level -> {}); }
+
+        /** Does something in the world when the camera arrives, and waits this many ticks before the picture. */
+        View after(int ticks, Consumer<ServerLevel> action) { return new View(name, x, y, z, yaw, pitch, ticks, action); }
+    }
 
     private static final List<View> VIEWS = List.of(
             new View("room", 13.6, 2.6, 8, 122, 4), new View("lamps", 8.5, 2.4, 7, 158, -4), new View("motor", 7.6, 2.4, 4.6, 58, 22),
             // The same view of the editor's test room as this preview: picture x.png from 9.3 2.7 7.3 to 2.5 2 1.5
+            // The Phase 3 hall, from its way in to the elevator
+            hall("power", 3.5, 2.8, 6.5, 6, 2.6, 1), hall("faults", 15, 2.8, 6.5, 15.5, 2.6, 1), hall("rotation", 9, 3.2, 4.5, 10, 1.6, 9.5),
+            hall("door-closed", 14, 2.8, 5.5, 22, 2.3, 5.5), hall("door-moving", 17.9, 2.8, 5.5, 22, 2.6, 5.5).after(30, level -> {}),
+            hall("terminals", 28, 3, 4.6, 28, 2.3, 1),
+            hall("terminal", 27.5, 2.8, 4, 27.5, 2.55, 2).after(WAIT, level -> terminal(level).act(Terminal.Action.TYPE, "status; grep EMP /disk/notes")),
+            hall("screen", 27.5, 2.8, 4, 27.5, 2.55, 2), hall("radio", 32.5, 2.8, 6, 38, 2.4, 1),
+            hall("elevator-moving", 41.3, 3.2, 9.6, 44.5, 4, 4).after(35, level -> terminal(level).act(Terminal.Action.TYPE, "echo 2 > /dev/elevator")),
+            // Stands on the platform upstairs, and rides it down and up again like any other player.
+            hall("ride-down", 44.5, 9.65, 5.5, 44.5, 9, 0).after(120, level -> ride(level, 1)), hall("ride-up", 44.5, 2.65, 5.5, 44.5, 2, 0).after(120, level -> ride(level, 2)),
             new View("site", SITE.getX() + 9.3, SITE.getY() + 2.7, SITE.getZ() + 7.3, 130.46f, 4.48f));
-    private static int ticks, view;
+    private static int ticks, view, due;
+    /** The test hall, relative to the showcase room. */
+    private static final BlockPos HALL = new BlockPos(0, 39, 0);
+
+    private static final BlockPos TERMINAL = ROOM.offset(HALL).offset(27, 3, 1);
+
+    private static Terminal terminal(ServerLevel level) { return (Terminal) level.getBlockEntity(TERMINAL); }
+
+    private static void ride(ServerLevel level, int floor) {
+        ServerPlayer player = level.players().getFirst();
+        player.setGameMode(GameType.SURVIVAL);
+        terminal(level).act(Terminal.Action.TYPE, "sleep 1; echo " + floor + " > /dev/elevator");
+    }
+
+    /** Looks from one point of the hall to another. */
+    private static View hall(String name, double x, double y, double z, double toX, double toY, double toZ) {
+        double dx = toX - x, dy = toY - y, dz = toZ - z;
+        return new View("hall-" + name, x, 40 + y, z, (float) Math.toDegrees(Math.atan2(-dx, dz)), (float) -Math.toDegrees(Math.atan2(dy, Math.hypot(dx, dz))));
+    }
+
 
     private Showcase() {}
 
@@ -71,29 +107,39 @@ public final class Showcase {
             if (mc.screen instanceof TitleScreen && ++ticks == 20) open(mc);
             return;
         }
-        if (mc.screen != null) mc.setScreen(null);
+        if (mc.screen != null && !VIEWS.get(Math.max(view - 1, 0)).name.equals("hall-screen")) mc.setScreen(null);
         ServerPlayer player = mc.getSingleplayerServer().getPlayerList().getPlayer(mc.player.getUUID());
         if (player == null) return;
         ticks++;
         if (ticks == 40) mc.getSingleplayerServer().execute(() -> prepare(player));
-        if (ticks < 160 || (ticks - 160) % 30 != 0) return;
-        if (ticks > 160) {
+        if (ticks < FIRST || ticks < due) return;
+        if (view > 0) {
             new File(SHOTS).mkdirs();
             Screenshot.grab(new File(SHOTS), VIEWS.get(view - 1).name + ".png", mc.getMainRenderTarget(), message -> {});
+            mc.setScreen(null);
+            LOG.info("SHOWCASE {}: the player stands at {} here and at {} on the server", VIEWS.get(view - 1).name, mc.player.getY() - ROOM.getY() - HALL.getY(), player.getY() - ROOM.getY() - HALL.getY());
             if (view == VIEWS.size()) {
                 mc.stop();
                 return;
             }
         }
         View next = VIEWS.get(view++);
+        due = ticks + next.delay;
+        player.setGameMode(GameType.CREATIVE);
+        player.getAbilities().flying = true;
+        player.onUpdateAbilities();
         player.connection.teleport(ROOM.getX() + next.x, ROOM.getY() + next.y - player.getEyeHeight(), ROOM.getZ() + next.z, next.yaw, next.pitch);
+        mc.getSingleplayerServer().execute(() -> next.action.accept(player.serverLevel()));
+        if (next.name.equals("hall-screen")) MachineBlock.OPENER.accept((MachineBlockEntity) mc.level.getBlockEntity(TERMINAL));
     }
 
     private static void open(Minecraft mc) {
         ticks = 0;
         mc.options.pauseOnLostFocus = false;
         mc.options.hideGui = true;
-        mc.options.renderDistance().set(4);
+        mc.options.renderDistance().set(5);
+        // The placeholder lights are weak, and these pictures are for checking shapes.
+        mc.options.gamma().set(1.0);
         if (mc.getLevelSource().levelExists(WORLD)) {
             mc.createWorldOpenFlows().openWorld(WORLD, () -> LOG.error("The showcase world did not open"));
             return;
@@ -115,6 +161,7 @@ public final class Showcase {
             build(level);
             try {
                 SitePlacer.place(level, SiteTests.room(), ROOM.offset(SITE), Rotation.NONE);
+                SitePlacer.place(level, SiteTests.site("test-hall"), ROOM.offset(HALL), Rotation.NONE);
             } catch (IOException e) {
                 LOG.error("The site did not load", e);
             }
@@ -123,7 +170,7 @@ public final class Showcase {
     }
 
     private static void report(ServerLevel level) {
-        for (BlockPos pos : BlockPos.betweenClosed(ROOM, ROOM.offset(LENGTH, HEIGHT, WIDTH)))
+        for (BlockPos pos : BlockPos.betweenClosed(ROOM, ROOM.offset(HALL).offset(48, 15, 12)))
             if (level.getBlockEntity(pos) instanceof MachineBlockEntity machine)
                 LOG.info("SHOWCASE {}: {}", machine.getBlockState().getBlock().getDescriptionId(), machine.reading());
         LOG.info("SHOWCASE wires: {} and {}", level.getChunk(0, 0).getData(WireStorage.WIRES).size(), level.getChunk(1, 0).getData(WireStorage.WIRES).size());

@@ -11,6 +11,11 @@
       "id": "subvoid:power_wire",
       "bus": "POWER",
       "capacity": 2000000
+    },
+    {
+      "id": "subvoid:thin_power_wire",
+      "bus": "POWER",
+      "capacity": 200000
     }
   ],
   "blocks": [
@@ -1650,7 +1655,7 @@
             {
               "name": "data",
               "bus": "DATA",
-              "flow": "OUT",
+              "flow": "BOTH",
               "side": "NORTH",
               "u": 3,
               "v": 0,
@@ -1679,7 +1684,7 @@
             {
               "name": "data",
               "bus": "DATA",
-              "flow": "OUT",
+              "flow": "BOTH",
               "side": "SOUTH",
               "u": 4,
               "v": 0,
@@ -1708,7 +1713,7 @@
             {
               "name": "data",
               "bus": "DATA",
-              "flow": "OUT",
+              "flow": "BOTH",
               "side": "WEST",
               "u": 4,
               "v": 0,
@@ -1737,7 +1742,7 @@
             {
               "name": "data",
               "bus": "DATA",
-              "flow": "OUT",
+              "flow": "BOTH",
               "side": "EAST",
               "u": 3,
               "v": 0,
@@ -1766,7 +1771,7 @@
             {
               "name": "data",
               "bus": "DATA",
-              "flow": "OUT",
+              "flow": "BOTH",
               "side": "DOWN",
               "u": 3,
               "v": 7,
@@ -1795,7 +1800,7 @@
             {
               "name": "data",
               "bus": "DATA",
-              "flow": "OUT",
+              "flow": "BOTH",
               "side": "DOWN",
               "u": 4,
               "v": 0,
@@ -1824,7 +1829,7 @@
             {
               "name": "data",
               "bus": "DATA",
-              "flow": "OUT",
+              "flow": "BOTH",
               "side": "DOWN",
               "u": 7,
               "v": 4,
@@ -1853,7 +1858,7 @@
             {
               "name": "data",
               "bus": "DATA",
-              "flow": "OUT",
+              "flow": "BOTH",
               "side": "DOWN",
               "u": 0,
               "v": 3,
@@ -1882,7 +1887,7 @@
             {
               "name": "data",
               "bus": "DATA",
-              "flow": "OUT",
+              "flow": "BOTH",
               "side": "SOUTH",
               "u": 3,
               "v": 7,
@@ -1911,7 +1916,7 @@
             {
               "name": "data",
               "bus": "DATA",
-              "flow": "OUT",
+              "flow": "BOTH",
               "side": "NORTH",
               "u": 4,
               "v": 7,
@@ -1940,7 +1945,7 @@
             {
               "name": "data",
               "bus": "DATA",
-              "flow": "OUT",
+              "flow": "BOTH",
               "side": "EAST",
               "u": 4,
               "v": 7,
@@ -1969,7 +1974,7 @@
             {
               "name": "data",
               "bus": "DATA",
-              "flow": "OUT",
+              "flow": "BOTH",
               "side": "WEST",
               "u": 3,
               "v": 7,
@@ -1998,7 +2003,7 @@
             {
               "name": "data",
               "bus": "DATA",
-              "flow": "OUT",
+              "flow": "BOTH",
               "side": "NORTH",
               "u": 3,
               "v": 0,
@@ -2027,7 +2032,7 @@
             {
               "name": "data",
               "bus": "DATA",
-              "flow": "OUT",
+              "flow": "BOTH",
               "side": "SOUTH",
               "u": 4,
               "v": 0,
@@ -2056,7 +2061,7 @@
             {
               "name": "data",
               "bus": "DATA",
-              "flow": "OUT",
+              "flow": "BOTH",
               "side": "WEST",
               "u": 4,
               "v": 0,
@@ -2085,7 +2090,7 @@
             {
               "name": "data",
               "bus": "DATA",
-              "flow": "OUT",
+              "flow": "BOTH",
               "side": "EAST",
               "u": 3,
               "v": 0,
@@ -2115,7 +2120,7 @@
             {
               "name": "data",
               "bus": "DATA",
-              "flow": "OUT",
+              "flow": "BOTH",
               "side": "DOWN",
               "u": 3,
               "v": 7,
@@ -2144,7 +2149,7 @@
             {
               "name": "data",
               "bus": "DATA",
-              "flow": "OUT",
+              "flow": "BOTH",
               "side": "DOWN",
               "u": 4,
               "v": 0,
@@ -2173,7 +2178,7 @@
             {
               "name": "data",
               "bus": "DATA",
-              "flow": "OUT",
+              "flow": "BOTH",
               "side": "DOWN",
               "u": 7,
               "v": 4,
@@ -2202,7 +2207,7 @@
             {
               "name": "data",
               "bus": "DATA",
-              "flow": "OUT",
+              "flow": "BOTH",
               "side": "DOWN",
               "u": 0,
               "v": 3,
@@ -2231,7 +2236,7 @@
             {
               "name": "data",
               "bus": "DATA",
-              "flow": "OUT",
+              "flow": "BOTH",
               "side": "SOUTH",
               "u": 3,
               "v": 7,
@@ -2260,7 +2265,7 @@
             {
               "name": "data",
               "bus": "DATA",
-              "flow": "OUT",
+              "flow": "BOTH",
               "side": "NORTH",
               "u": 4,
               "v": 7,
@@ -2289,7 +2294,7 @@
             {
               "name": "data",
               "bus": "DATA",
-              "flow": "OUT",
+              "flow": "BOTH",
               "side": "EAST",
               "u": 4,
               "v": 7,
@@ -2318,7 +2323,7 @@
             {
               "name": "data",
               "bus": "DATA",
-              "flow": "OUT",
+              "flow": "BOTH",
               "side": "WEST",
               "u": 3,
               "v": 7,

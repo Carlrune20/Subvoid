@@ -27,6 +27,7 @@
   "block.subvoid.elevator_drive": "Elevator Drive",
   "block.subvoid.call_panel": "Elevator Call Panel",
   "item.subvoid.power_wire": "Power Wire Spool",
+  "item.subvoid.thin_power_wire": "Thin Power Wire Spool",
   "item.subvoid.data_wire": "Data Wire Spool",
   "item.subvoid.meter": "Meter",
   "item.subvoid.fuel_can": "Fuel Can",

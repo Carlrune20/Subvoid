@@ -33,7 +33,7 @@ final class MachineRenderer implements BlockEntityRenderer<MachineBlockEntity> {
     static final ModelResourceLocation FAN_ROTOR = ModelResourceLocation.standalone(Subvoid.id("block/fan_rotor"));
     /** The glass on a terminal's front, in pixels from its left and top edges. */
     private static final float SCREEN_LEFT = 1, SCREEN_TOP = 2, SCREEN_WIDTH = 14;
-    private static final int TEXT_RANGE = 24;
+    private static final int TEXT_RANGE = 12;
 
     private final Font font;
 
@@ -145,9 +145,11 @@ final class MachineRenderer implements BlockEntityRenderer<MachineBlockEntity> {
         pose.translate(1 - SCREEN_LEFT / 16, 1 - SCREEN_TOP / 16, -0.002);
         float scale = SCREEN_WIDTH / 16 / TerminalScreen.WIDTH;
         pose.scale(-scale, -scale, scale);
-        for (int i = 0; i < lines.size(); i++)
-            font.drawInBatch(TerminalScreen.mono(lines.get(i)), 0, i * TerminalScreen.LINE, 0xFF000000 | terminal.phosphor().color, false, pose.last().pose(), buffers,
-                    Font.DisplayMode.POLYGON_OFFSET, 0, LightTexture.FULL_BRIGHT);
+        for (int i = 0; i < lines.size(); i++) {
+            float y = i * TerminalScreen.LINE;
+            TerminalScreen.write(font, lines.get(i), (letter, x) -> font.drawInBatch(letter, x, y, 0xFF000000 | terminal.phosphor().color, false, pose.last().pose(), buffers,
+                    Font.DisplayMode.POLYGON_OFFSET, 0, LightTexture.FULL_BRIGHT));
+        }
         pose.popPose();
     }
 

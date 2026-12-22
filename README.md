@@ -15,4 +15,6 @@ A sci-fi total conversion for Minecraft 1.21.1 on NeoForge.
 Build with `./gradlew build`. Run the in-game tests with `./gradlew :mod:runGameTest`. See [CREDITS.md](CREDITS.md) for reused
 code and [docs/assets.md](docs/assets.md) for the textures and models still to come.
 
+[docs/terminals.md](docs/terminals.md) explains the shell that terminals and microcontrollers run.
+
 Open the block editor with `./gradlew :editor:run`. [docs/editor.md](docs/editor.md) explains how to use it.

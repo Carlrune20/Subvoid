@@ -3,6 +3,7 @@ package subvoid.mod.client;
 import java.util.ArrayList;
 import java.util.List;
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.network.chat.Component;
@@ -17,7 +18,7 @@ import subvoid.sim.shell.Computer;
 final class TerminalScreen extends Screen {
     static final int CELL = 5, LINE = 10, WIDTH = Computer.COLUMNS * CELL, HEIGHT = Computer.ROWS * LINE;
     private static final int MARGIN = 8, GLASS = 0xFF0A0D0B, MAX_LINE = 400, HISTORY = 50;
-    /** Every letter of this font is equally wide. */
+    /** Its letters all fit in one cell. */
     private static final Style FONT = Style.EMPTY.withFont(Minecraft.UNIFORM_FONT);
     /** Lines typed at any terminal, oldest first. */
     private static final List<String> TYPED = new ArrayList<>();
@@ -36,7 +37,23 @@ final class TerminalScreen extends Screen {
         this.terminal = terminal;
     }
 
-    static Component mono(String text) { return Component.literal(text).setStyle(FONT); }
+    interface Pen {
+        void draw(Component letter, float x);
+    }
+
+    /** Draws letters in the middle of equally wide cells, so that columns line up. */
+    static void write(Font font, String text, Pen pen) {
+        for (int i = 0; i < text.length(); i++) {
+            if (text.charAt(i) == ' ') continue;
+            Component letter = Component.literal(text.substring(i, i + 1)).setStyle(FONT);
+            // A letter's width counts the gap after it.
+            pen.draw(letter, i * CELL + (CELL - font.width(letter)) / 2f);
+        }
+    }
+
+    private void write(GuiGraphics g, String text, int x, int y, int color) {
+        write(font, text, (letter, at) -> g.drawString(font, letter.getVisualOrderText(), x + at, y, color, false));
+    }
 
     /** The last lines on screen, with the prompt and what is typed after it. */
     static List<String> lines(Terminal.View view, String typed) {
@@ -159,7 +176,7 @@ final class TerminalScreen extends Screen {
             return;
         }
         List<String> lines = lines(terminal.view(), typing.text());
-        for (int i = 0; i < lines.size(); i++) g.drawString(font, mono(lines.get(i)), x, y + i * LINE, color, false);
+        for (int i = 0; i < lines.size(); i++) write(g, lines.get(i), x, y + i * LINE, color);
         if (terminal.view().prompt() == null) return;
         int behind = typing.text().length() - typing.column;
         cursor(g, x, y, Math.max(0, lines.getLast().length() - behind), lines.size() - 1, color);
@@ -171,7 +188,7 @@ final class TerminalScreen extends Screen {
         bar(g, x, y, "/" + opened.path() + (editing.text().equals(saved) ? "" : " *"), color);
         for (int i = 0; i < rows && top + i < editing.lines().size(); i++) {
             StringBuilder line = editing.lines().get(top + i);
-            if (line.length() > left) g.drawString(font, mono(line.substring(left, Math.min(line.length(), left + Computer.COLUMNS))), x, y + (i + 1) * LINE, color, false);
+            if (line.length() > left) write(g, line.substring(left, Math.min(line.length(), left + Computer.COLUMNS)), x, y + (i + 1) * LINE, color);
         }
         cursor(g, x, y, editing.column - left, editing.row - top + 1, color);
         bar(g, x, y + (Computer.ROWS - 1) * LINE, "^S Save   ^X Exit", color);
@@ -179,7 +196,7 @@ final class TerminalScreen extends Screen {
 
     private void bar(GuiGraphics g, int x, int y, String text, int color) {
         g.fill(x, y, x + WIDTH, y + LINE, color);
-        g.drawString(font, mono(text), x + CELL, y, GLASS, false);
+        write(g, text, x + CELL, y, GLASS);
     }
 
     private static void cursor(GuiGraphics g, int x, int y, int column, int row, int color) {

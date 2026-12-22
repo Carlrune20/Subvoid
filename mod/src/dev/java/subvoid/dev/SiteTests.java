@@ -68,8 +68,10 @@ public final class SiteTests {
         t.startSequence().thenIdle(25).thenExecute(() -> t.assertTrue(active(t.getLevel(), world(LAMP, 0, at)), "The lamp is off")).thenSucceed();
     }
 
-    static CompoundTag room() throws IOException {
-        try (InputStream in = SiteTests.class.getResourceAsStream("/subvoid_sites/" + ROOM + ".nbt")) {
+    static CompoundTag room() throws IOException { return site(ROOM); }
+
+    static CompoundTag site(String name) throws IOException {
+        try (InputStream in = SiteTests.class.getResourceAsStream("/subvoid_sites/" + name + ".nbt")) {
             return NbtIo.readCompressed(in, NbtAccounter.unlimitedHeap());
         }
     }
@@ -114,7 +116,7 @@ public final class SiteTests {
                 }).thenSucceed();
     }
 
-    private static BlockPos world(BlockKey at, int quarters, BlockPos origin) { return Convert.pos(at.turned(quarters).plus(Convert.key(origin))); }
+    static BlockPos world(BlockKey at, int quarters, BlockPos origin) { return Convert.pos(at.turned(quarters).plus(Convert.key(origin))); }
 
     private static boolean active(ServerLevel level, BlockPos at) { return level.getBlockState(at).getValue(MachineBlock.Facing.ACTIVE); }
 }

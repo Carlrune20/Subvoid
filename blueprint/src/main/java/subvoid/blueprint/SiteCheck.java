@@ -21,6 +21,7 @@ import subvoid.api.Wire;
 /** Looks for mistakes in a site. Errors stop an export. Warnings may be intended. */
 public final class SiteCheck {
     /** How far a person can climb up and drop down in one step. */
+    private static final String ELEVATOR = "subvoid:elevator_platform";
     private static final int CLIMB = 1, DROP = 3;
 
     public record Issue(boolean error, String message, BlockKey at) {}
@@ -49,14 +50,24 @@ public final class SiteCheck {
             String fault = space.fault(wire);
             if (fault != null) issues.add(new Issue(true, "The wire from " + SiteEditor.text(wire.a()) + " to " + SiteEditor.text(wire.b()) + " " + fault, wire.a().block()));
             for (Cell cell : Wire.cells(wire.path())) {
+                BlockRef below = site.get(new Cell(cell.x(), cell.y() - 1, cell.z()).block());
+                if (below == null || !below.id().equals(ELEVATOR)) continue;
+                issues.add(new Issue(false, "The wire from " + SiteEditor.text(wire.a()) + " to " + SiteEditor.text(wire.b()) + " lies on an elevator, which cuts it by moving", cell.block()));
+                break;
+            }
+            for (Cell cell : Wire.cells(wire.path())) {
                 SiteWire other = used.putIfAbsent(cell, wire);
                 // Wires on the same port always meet there.
                 if (other == null || other == wire || cell.equals(wire.path().getFirst()) || cell.equals(wire.path().getLast())) continue;
                 if (cell.equals(other.path().getFirst()) || cell.equals(other.path().getLast())) continue;
+                // Wires from one port may run side by side for a while. They carry the same thing.
+                if (other.type().equals(wire.type()) && (shares(other, wire.a()) || shares(other, wire.b()))) continue;
                 if (crossed.add(Set.of(other, wire))) issues.add(new Issue(false, "Two wires pass through each other at " + SiteEditor.text(cell.block()), cell.block()));
             }
         }
     }
+
+    private static boolean shares(SiteWire wire, PortKey port) { return wire.a().equals(port) || wire.b().equals(port); }
 
     private static void checkMachines(Site site, Catalog catalog, List<Issue> issues) {
         Circuit circuit = new Circuit(site, catalog);
@@ -92,6 +103,7 @@ public final class SiteCheck {
         java.util.function.Predicate<BlockKey> open = at -> {
             BlockRef ref = site.get(at);
             if (ref == null || ref.air()) return true;
+            if (ref.id().equals(ELEVATOR)) return false;
             return passable.computeIfAbsent(ref, r -> catalog.type(r.id()) != null && catalog.type(r.id()).passable());
         };
         Set<BlockKey> spots = new LinkedHashSet<>();
@@ -112,6 +124,19 @@ public final class SiteCheck {
                     steps.computeIfAbsent(to, k -> new ArrayList<>()).add(at);
                 }
             }
+
+        // An elevator goes to every place beside its shaft.
+        for (BlockKey at : spots) {
+            BlockRef floor = site.get(at.next(Side.DOWN));
+            if (floor == null || !floor.id().equals(ELEVATOR)) continue;
+            for (BlockKey up = at.next(Side.UP); site.contains(up) && open.test(up); up = up.next(Side.UP))
+                for (Side side : Side.values()) {
+                    BlockKey to = up.next(side);
+                    if (side.dy != 0 || !spots.contains(to)) continue;
+                    steps.computeIfAbsent(at, k -> new ArrayList<>()).add(to);
+                    steps.computeIfAbsent(to, k -> new ArrayList<>()).add(at);
+                }
+        }
 
         Set<BlockKey> seen = new HashSet<>();
         for (BlockKey first : spots) {

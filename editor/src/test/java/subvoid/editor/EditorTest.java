@@ -16,6 +16,7 @@ import subvoid.api.Side;
 import subvoid.blueprint.BlockRef;
 import subvoid.blueprint.Catalog;
 import subvoid.blueprint.Site;
+import subvoid.blueprint.SiteCheck;
 import subvoid.blueprint.SiteEditor;
 import subvoid.blueprint.SiteFile;
 
@@ -50,6 +51,16 @@ class EditorTest {
         Site site = SiteFile.read(file);
         assertEquals(BlockRef.parse("concrete"), site.get(new BlockKey(0, 0, 0)));
         assertNull(site.get(new BlockKey(1, 1, 1)));
+    }
+
+    @Test
+    void testHallMatchesItsScript() throws IOException {
+        Path file = folder.resolve("hall.site.json");
+        assertTrue(Main.script(assets, assets.catalog(), file, Files.readAllLines(Path.of("src/test/resources/test-hall.txt"))));
+        assertEquals(Files.readString(ROOT.resolve("sites/test-hall.site.json")), Files.readString(file), "The saved hall no longer matches its script");
+        Site site = SiteFile.read(file);
+        assertEquals("jammer", site.settings(new BlockKey(39, 3, 1)).get("target"));
+        assertTrue(SiteCheck.check(site, assets.catalog()).stream().noneMatch(SiteCheck.Issue::error));
     }
 
     @Test

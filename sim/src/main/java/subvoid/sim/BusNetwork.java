@@ -31,7 +31,7 @@ import subvoid.api.Wire;
  * Every loaded machine and wire in one world. A wire whose machine is missing or unloaded does nothing until it returns.
  *
  * <p>Machines may change the network while it ticks. The change takes effect on the next tick, and frames still waiting on
- * a data network are lost.
+ * a data network that changed are lost.
  */
 public final class BusNetwork {
     /** How long a wire can be overloaded before it burns through. */
@@ -40,7 +40,7 @@ public final class BusNetwork {
     /** How many missed ticks a group makes up for in one tick. */
     private static final int CATCH_UP = 40;
 
-    private record Terminal(Machine machine, Port port) {}
+    private record Terminal(Machine machine, Port port, String address) {}
 
     /** @param wire the wire it stands for, or null if it is a join or a radio link */
     private record Edge(int a, int b, long capacity, double ratio, Wire wire, Join join) {}
@@ -58,6 +58,8 @@ public final class BusNetwork {
         DataRouter data;
 
         Group(Bus bus) { this.bus = bus; }
+
+        boolean same(Group other) { return terminals.equals(other.terminals) && edges.equals(other.edges); }
     }
 
     private final Map<BlockKey, Machine> machines = new LinkedHashMap<>();
@@ -179,7 +181,7 @@ public final class BusNetwork {
                 PortKey key = new PortKey(at, port.name());
                 index.put(key, keys.size());
                 keys.add(key);
-                terminals.add(new Terminal(machine, port));
+                terminals.add(new Terminal(machine, port, machine.address()));
             }
         });
         ticking = List.copyOf(machines.values());
@@ -201,6 +203,7 @@ public final class BusNetwork {
         for (Edge edge : edges) parent[root(parent, edge.a)] = root(parent, edge.b);
         Map<Integer, Integer> numbers = new HashMap<>();
         List<Group> built = new ArrayList<>();
+        List<PortKey> firstKeys = new ArrayList<>();
         Map<PortKey, int[]> placed = new HashMap<>();
         for (int i = 0; i < parent.length; i++) {
             Bus bus = terminals.get(i).port.bus();
@@ -209,6 +212,7 @@ public final class BusNetwork {
                 return built.size() - 1;
             });
             Group group = built.get(number);
+            if (group.terminals.isEmpty()) firstKeys.add(keys.get(i));
             placed.put(keys.get(i), new int[] {number, group.terminals.size()});
             group.terminals.add(terminals.get(i));
         }
@@ -216,8 +220,13 @@ public final class BusNetwork {
             int[] a = placed.get(keys.get(edge.a)), b = placed.get(keys.get(edge.b));
             built.get(a[0]).edges.add(new Edge(a[1], b[1], edge.capacity, edge.ratio, edge.wire, edge.join));
         }
-        for (Group group : built) if (group.bus == Bus.DATA) group.data = new DataRouter(
-                group.terminals.stream().map(t -> t.machine.address()).toArray(String[]::new),
+        // A group that did not change goes on as it was, so one breaker does not lose messages all over the world.
+        for (int i = 0; i < built.size(); i++) {
+            int[] before = places.get(firstKeys.get(i));
+            if (before != null && groups.get(before[0]).same(built.get(i))) built.set(i, groups.get(before[0]));
+        }
+        for (Group group : built) if (group.bus == Bus.DATA && group.data == null) group.data = new DataRouter(
+                group.terminals.stream().map(Terminal::address).toArray(String[]::new),
                 group.edges.stream().map(e -> new DataRouter.Link(e.a, e.b, e.capacity)).toList());
         groups = built;
         places = placed;

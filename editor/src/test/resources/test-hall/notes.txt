@@ -1,0 +1,5 @@
+This text is on a disk. Each kind of disk fails in its
+own way:
+  hard disk    blasts and EMP damage parts of it
+  solid state  EMP, and power cuts while it writes
+  tape, flash  survive all of that

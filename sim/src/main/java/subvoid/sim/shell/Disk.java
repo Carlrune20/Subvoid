@@ -104,16 +104,17 @@ public final class Disk {
     /** An electromagnetic pulse. Strength works as for {@link #shock}. */
     public void pulse(double strength, RandomGenerator random) { if (kind == Kind.HDD || kind == Kind.SSD) scatter(strength, random); }
 
-    /** Loses up to half of all sectors, picked at random. */
+    /** Loses up to half of all sectors, picked at random, and always at least one. */
     private void scatter(double strength, RandomGenerator random) {
-        List<Runnable> hits = new ArrayList<>();
+        List<Runnable> hits = new ArrayList<>(), missed = new ArrayList<>();
         files.entries().forEach((path, text) -> {
             if (text == null) return;
             for (int at = 0; at < text.length(); at += SECTOR) {
                 int from = at;
-                if (random.nextDouble() < strength / 2) hits.add(() -> damage(path, from, SECTOR));
+                (random.nextDouble() < strength / 2 ? hits : missed).add(() -> damage(path, from, SECTOR));
             }
         });
+        if (hits.isEmpty() && !missed.isEmpty() && strength > 0) hits.add(missed.get(random.nextInt(missed.size())));
         hits.forEach(Runnable::run);
     }
 

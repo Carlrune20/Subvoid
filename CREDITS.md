@@ -14,7 +14,7 @@ This mod is GPL-3.0. It adapts open source code from the projects below.
 
 | Project | Authors | Licence | Used for |
 | --- | --- | --- | --- |
-| [Create](https://github.com/Creators-of-Create/Create) | The Create Team / The Creators of Create | MIT (code only, assets are all rights reserved) | Planned: rotation, elevators, moving doors |
+| [Create](https://github.com/Creators-of-Create/Create) | The Create Team / The Creators of Create | MIT (code only, assets are all rights reserved) | Approved, but nothing is copied so far. Shafts, doors and elevators are our own code |
 
 ## Libraries
 

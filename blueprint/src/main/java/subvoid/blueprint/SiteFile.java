@@ -87,7 +87,6 @@ public final class SiteFile {
             json.markers.forEach((name, m) -> markers.put(name, new Marker(Marker.Kind.valueOf(m.kind.toUpperCase(Locale.ROOT)), name, block(m.at))));
             site.putMarkers(markers);
             Map<BlockKey, Map<String, String>> settings = new HashMap<>();
-            // Older files have none.
             if (json.settings != null) json.settings.forEach((at, chosen) -> settings.put(at(at), Collections.unmodifiableMap(new TreeMap<>(chosen))));
             site.settings = Map.copyOf(settings);
             return site;
@@ -125,13 +124,13 @@ public final class SiteFile {
         out.append(String.join(",", lines)).append(lines.isEmpty() ? "" : "\n  ").append("],\n  \"markers\": {");
         lines.clear();
         site.markers().forEach((name, m) -> lines.add("\n    " + GSON.toJson(name) + ": " + GSON.toJson(new JsonMarker(m.kind().name().toLowerCase(Locale.ROOT), ints(m.at())))));
-        return out.append(String.join(",", lines)).append(lines.isEmpty() ? "" : "\n  ").append("},\n  \"settings\": {").append(settings(site)).append("}\n}\n").toString();
+        return out.append(String.join(",", lines)).append(lines.isEmpty() ? "" : "\n  ").append("}").append(settings(site)).append("\n}\n").toString();
     }
 
     private static String settings(Site site) {
         List<String> lines = new ArrayList<>();
         Area.of(site.size()).each(at -> { if (!site.settings(at).isEmpty()) lines.add("\n    " + GSON.toJson(SiteEditor.text(at)) + ": " + GSON.toJson(site.settings(at))); });
-        return String.join(",", lines) + (lines.isEmpty() ? "" : "\n  ");
+        return lines.isEmpty() ? "" : ",\n  \"settings\": {" + String.join(",", lines) + "\n  }";
     }
 
     /** Gives every block a letter, or two each if there are too many. Blocks keep the letters they have. */

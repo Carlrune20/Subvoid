@@ -34,7 +34,7 @@ final class Machines {
         /** Longest absence that counts: one Minecraft day. */
         private static final int MAX_ABSENCE = 24_000;
         private int owed;
-        private long lastSeen = -1;
+        private Long lastSeen;
 
         Lasting(BlockPos pos, BlockState state) { super(pos, state); }
 
@@ -49,8 +49,8 @@ final class Machines {
         @Override
         public void onLoad() {
             super.onLoad();
-            if (lastSeen >= 0 && level != null) owed = Math.clamp(owed + level.getGameTime() - lastSeen, 0, MAX_ABSENCE);
-            lastSeen = -1;
+            if (lastSeen != null && level != null) owed = Math.clamp(owed + level.getGameTime() - lastSeen, 0, MAX_ABSENCE);
+            lastSeen = null;
         }
 
         @Override
@@ -64,7 +64,7 @@ final class Machines {
         protected void loadAdditional(CompoundTag tag, HolderLookup.Provider registries) {
             super.loadAdditional(tag, registries);
             owed = Math.clamp(tag.getInt("owed"), 0, MAX_ABSENCE);
-            lastSeen = tag.contains("seen") ? tag.getLong("seen") : -1;
+            lastSeen = tag.contains("seen") ? tag.getLong("seen") : null;
         }
     }
 
@@ -193,6 +193,18 @@ final class Machines {
         }
 
         @Override protected void run(Outbox outbox) { if (strain > 0) strain--; }
+        @Override
+        protected void saveAdditional(CompoundTag tag, HolderLookup.Provider registries) {
+            super.saveAdditional(tag, registries);
+            tag.putBoolean("tripped", tripped);
+        }
+
+        @Override
+        protected void loadAdditional(CompoundTag tag, HolderLookup.Provider registries) {
+            super.loadAdditional(tag, registries);
+            tripped = tag.getBoolean("tripped");
+        }
+
         @Override public String reading() { return (active() ? "closed" : tripped ? "tripped" : "open") + ", limit " + setting("limit", 1000) + " W"; }
     }
 

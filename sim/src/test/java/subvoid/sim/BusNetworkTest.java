@@ -138,6 +138,17 @@ class BusNetworkTest {
     }
 
     @Test
+    void changesElsewhereLoseNoFrames() {
+        Box a = data(0, "a"), b = data(5, "b");
+        network.add(wire(Bus.DATA, 0, 5, 1000));
+        a.outbox.add(new Frame("a", "b", "hello", ""));
+        network.tick();
+        data(9, "c");
+        network.tick();
+        assertEquals(1, b.inbox.size());
+    }
+
+    @Test
     void slowLinksMakeFramesWait() {
         Box a = data(0, "a"), b = data(5, "b");
         network.add(wire(Bus.DATA, 0, 5, 12));

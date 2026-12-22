@@ -1,0 +1,176 @@
+# The Phase 3 test hall. Each station shows a part working, and next to it the same part failing.
+new 48 15 12
+# The ground, so that nobody falls through the shaft
+fill 0 0 0 47 0 11 concrete
+room 0 1 0 22 7 11 concrete
+room 22 1 0 41 7 11 concrete
+room 41 1 0 47 14 11 concrete
+fill 1 1 1 40 1 10 steel_plate
+fill 42 1 1 46 1 10 steel_plate
+# The way in, the way to the elevator, and a gap for cables between the rooms
+fill 0 2 5 0 3 5 air
+fill 41 2 3 41 5 8 air
+set 22 6 1 air
+
+# Main power: a generator and a battery behind a breaker feed the lights
+set 1 2 1 generator[facing=south,active=true]
+set 2 2 1 battery[facing=south,active=true]
+setting 2 2 1 charge 50
+set 3 5 1 junction[facing=south]
+set 5 5 1 breaker[facing=south,active=true]
+wire 1 2 1 power 3 5 1 down
+wire 2 2 1 power 3 5 1 down
+wire 3 5 1 left 5 5 1 in
+set 6 6 5 ceiling_light[face=ceiling,facing=south]
+set 15 6 5 ceiling_light[face=ceiling,facing=south]
+set 28 6 5 ceiling_light[face=ceiling,facing=south]
+set 36 6 5 ceiling_light[face=ceiling,facing=south]
+wire 5 5 1 out 6 6 5 power
+wire 6 6 5 power 15 6 5 power
+wire 15 6 5 power 28 6 5 power
+wire 28 6 5 power 36 6 5 power
+
+# No fuel: the lamp stays dark and the emergency light comes on
+set 7 2 1 generator[facing=south]
+setting 7 2 1 fuel 0
+set 7 4 1 lamp[facing=south]
+set 8 4 1 emergency_light[facing=south]
+wire 7 2 1 power 7 4 1 power
+wire 7 4 1 power 8 4 1 power
+
+# One lamp works. The breaker for the next two trips, because they want 120 W and it allows 100 W
+set 11 2 1 generator[facing=south,active=true]
+set 10 4 1 lamp[facing=south]
+set 14 4 1 breaker[facing=south,active=true]
+setting 14 4 1 limit 100
+set 12 4 1 lamp[facing=south]
+set 11 4 1 lamp[facing=south]
+wire 11 2 1 power 10 4 1 power
+wire 11 2 1 power 14 4 1 in
+wire 14 4 1 out 12 4 1 power
+wire 12 4 1 power 11 4 1 power
+
+# Four lamps on a wire that is too thin for them: it burns through
+set 17 4 1 lamp[facing=south]
+set 18 4 1 lamp[facing=south]
+set 19 4 1 lamp[facing=south]
+set 20 4 1 lamp[facing=south]
+wire 11 2 1 power 17 4 1 power type thin_power_wire
+wire 17 4 1 power 18 4 1 power
+wire 18 4 1 power 19 4 1 power
+wire 19 4 1 power 20 4 1 power
+
+# A motor turns a fan around a corner. The next one has three fans to turn and stalls. Together they brown out the generator
+set 2 2 10 generator[facing=north,active=true]
+set 4 2 9 motor[facing=east]
+set 5 2 9 shaft[axis=x]
+set 6 2 9 corner_gearbox
+set 6 2 8 covered_shaft[axis=z]
+set 6 2 7 fan[facing=north]
+wire 2 2 10 power 4 2 9 power
+set 12 2 9 motor[facing=east]
+set 13 2 9 shaft[axis=x]
+set 14 2 9 corner_gearbox
+set 14 2 8 fan[facing=north]
+set 15 2 9 fan[facing=east]
+set 14 2 10 fan[facing=south]
+wire 4 2 9 power 12 2 9 power
+
+# A door that opens for people, and one without power
+fill 22 2 4 22 4 6 door_panel[axis=z]
+set 22 5 5 door_drive[facing=west]
+setting 22 5 5 name door
+wire 15 6 5 power 22 5 5 power
+set 20 6 5 sensor[face=ceiling,facing=west]
+setting 20 6 5 name sensor_a
+set 24 6 5 sensor[face=ceiling,facing=east]
+setting 24 6 5 name sensor_b
+wire 22 5 5 power 20 6 5 power
+wire 20 6 5 power 24 6 5 power
+set 21 4 8 microcontroller[facing=west]
+setting 21 4 8 name door_control
+load 21 4 8 /boot src/test/resources/test-hall/door.sh
+wire 22 5 5 power 21 4 8 power
+wire 21 4 8 data 22 5 5 data
+wire 21 4 8 data 20 6 5 data
+wire 20 6 5 data 24 6 5 data
+fill 22 2 9 22 3 10 door_panel[axis=z]
+set 22 4 9 door_drive[facing=west]
+setting 22 4 9 name stuck_door
+wire 7 4 1 power 22 4 9 power
+wire 21 4 8 data 22 4 9 data
+
+# Terminals: abandoned, military, Usurpation, and one without power
+fill 24 2 1 32 2 1 steel_plate
+set 25 3 1 terminal[facing=south]
+set 27 3 1 terminal[facing=south,phosphor=green]
+set 29 3 1 terminal[facing=south,phosphor=cyan]
+set 31 3 1 terminal[facing=south]
+setting 25 3 1 name terminal_a
+setting 25 3 1 disk hdd
+setting 27 3 1 name terminal_b
+setting 27 3 1 disk tape
+setting 29 3 1 name terminal_c
+setting 29 3 1 disk ssd
+load 25 3 1 /motd src/test/resources/test-hall/welcome.txt
+load 27 3 1 /motd src/test/resources/test-hall/welcome.txt
+load 29 3 1 /motd src/test/resources/test-hall/welcome.txt
+load 25 3 1 /disk/notes src/test/resources/test-hall/notes.txt
+load 27 3 1 /disk/notes src/test/resources/test-hall/notes.txt
+load 29 3 1 /disk/notes src/test/resources/test-hall/notes.txt
+set 32 3 1 emp_charge[facing=south]
+setting 32 3 1 name emp
+load 25 3 1 /bin/status src/test/resources/test-hall/status.sh
+load 27 3 1 /bin/status src/test/resources/test-hall/status.sh
+load 29 3 1 /bin/status src/test/resources/test-hall/status.sh
+set 33 2 1 generator[facing=south,active=true]
+wire 33 2 1 power 29 3 1 power
+wire 29 3 1 power 27 3 1 power
+wire 27 3 1 power 25 3 1 power
+wire 25 3 1 data 27 3 1 data
+wire 27 3 1 data 29 3 1 data
+wire 24 6 5 data 25 3 1 data
+wire 29 3 1 data 32 3 1 data
+
+# A switch that reaches its lamp by radio, and a jammer that stops it
+set 36 3 1 switch[facing=south,active=true]
+setting 36 3 1 target radio_lamp
+set 35 4 1 antenna[facing=south]
+setting 35 4 1 channel 7
+wire 33 2 1 power 35 4 1 power
+wire 36 3 1 data 35 4 1 data
+set 35 4 10 antenna[facing=north]
+setting 35 4 10 channel 7
+set 37 4 10 lamp[facing=north]
+setting 37 4 10 name radio_lamp
+wire 33 2 1 power 35 4 10 power
+wire 35 4 10 power 37 4 10 power
+wire 35 4 10 data 37 4 10 data
+set 38 2 1 jammer[facing=south]
+setting 38 2 1 name jammer
+set 39 3 1 switch[facing=south]
+setting 39 3 1 target jammer
+wire 33 2 1 power 38 2 1 power
+wire 39 3 1 data 38 2 1 data
+
+# The elevator. The gap in its upper floor is for the cable
+fill 42 8 1 46 8 10 steel_plate
+fill 43 8 4 45 8 6 air
+set 42 8 1 air
+fill 43 1 4 45 1 6 elevator_platform
+fill 42 12 5 43 12 5 steel_plate
+fill 44 12 8 44 12 10 steel_plate
+set 44 12 5 elevator_drive[facing=north]
+setting 44 12 5 name elevator
+set 44 12 6 shaft[axis=z]
+set 44 12 7 motor[facing=north]
+set 46 9 10 generator[facing=north,active=true]
+wire 46 9 10 power 44 12 7 power
+set 42 3 1 call_panel[facing=south]
+set 43 10 1 call_panel[facing=south]
+wire 43 10 1 data 44 12 5 data
+wire 42 3 1 data 29 3 1 data
+wire 42 3 1 data 43 10 1 data
+set 44 11 1 lamp[facing=south]
+wire 46 9 10 power 44 11 1 power
+check

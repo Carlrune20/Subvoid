@@ -90,9 +90,11 @@ public final class Content {
     public static final DeferredBlock<Elevators.PlatformBlock> ELEVATOR_PLATFORM = block("elevator_platform", () -> new Elevators.PlatformBlock(metal().noOcclusion()));
     public static final DeferredBlock<MachineBlock> ELEVATOR_DRIVE = facing("elevator_drive", metal(), Elevators.Drive::new,
             shaft("shaft", Flow.IN, Side.SOUTH), data(Flow.IN, Side.NORTH, 6, 6));
-    public static final DeferredBlock<MachineBlock> CALL_PANEL = mounted("call_panel", metal(), Devices.CallPanel::new, plate(5, 4, 11, 12, 2), data(Flow.OUT, Side.DOWN, 3, 7));
+    public static final DeferredBlock<MachineBlock> CALL_PANEL = mounted("call_panel", metal(), Devices.CallPanel::new, plate(5, 4, 11, 12, 2), data(Flow.BOTH, Side.DOWN, 3, 7));
 
     public static final DeferredItem<WireSpoolItem> POWER_WIRE = ITEMS.registerItem("power_wire", p -> new WireSpoolItem(p, Bus.POWER, 2_000_000));
+    /** Cheap, and burns through if more than three lamps hang on it. */
+    public static final DeferredItem<WireSpoolItem> THIN_POWER_WIRE = ITEMS.registerItem("thin_power_wire", p -> new WireSpoolItem(p, Bus.POWER, 200_000));
     public static final DeferredItem<WireSpoolItem> DATA_WIRE = ITEMS.registerItem("data_wire", p -> new WireSpoolItem(p, Bus.DATA, 256));
     public static final DeferredItem<MeterItem> METER = ITEMS.registerItem("meter", MeterItem::new, new Item.Properties().stacksTo(1));
 
