@@ -199,7 +199,7 @@ public final class SiteEditor {
         edit("Weld", () -> site.welds = Stream.concat(site.welds.stream(), Stream.of(within(area))).distinct().toList());
     }
 
-    /** Removes the welds that covers a position. Returns how many boxes there were. */
+    /** Removes the welds that cover a position. Returns how many boxes there were. */
     public int unweld(BlockKey at) {
         List<Area> kept = site.welds.stream().filter(g -> !g.contains(at)).toList();
         int removed = site.welds.size() - kept.size();

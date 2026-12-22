@@ -7,6 +7,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.TreeMap;
 import subvoid.api.BlockKey;
+import subvoid.api.Side;
 
 /** One building or place, as edited. Change it through {@link SiteEditor}, which can undo. */
 public final class Site {
@@ -54,7 +55,13 @@ public final class Site {
     public List<Area> welds() { return welds; }
 
     /** What moves together with the block here. */
-    public Welded welded(BlockKey at) { return Welded.to(at, a -> welds.stream().filter(g -> g.contains(a)).toList(), a -> get(a) != null && !get(a).air()); }
+    public Welded welded(BlockKey at) {
+        return Welded.to(at, new Welded.Blocks() {
+            @Override public boolean movable(BlockKey at) { return get(at) != null && !get(at).air(); }
+            @Override public Side hangsOn(BlockKey at) { return get(at) == null ? null : get(at).hangsOn(); }
+            @Override public List<Area> welds(BlockKey at) { return welds.stream().filter(weld -> weld.contains(at)).toList(); }
+        });
+    }
 
     public Map<String, Marker> markers() { return markers; }
 

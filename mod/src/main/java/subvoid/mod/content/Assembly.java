@@ -55,7 +55,7 @@ record Assembly(List<Piece> pieces, List<Area> welds, List<Wire> wires) {
     Assembly lift(ServerLevel level, BlockPos origin) {
         BlockKey back = new BlockKey(0, 0, 0).minus(Convert.key(origin));
         List<BlockPos> places = pieces.stream().map(p -> origin.offset(p.at)).toList();
-        List<Area> welds = Welds.welded(level, places.getFirst()).welds().stream().toList();
+        Welded welded = Welds.welded(level, places.getFirst());
         List<Wire> wires = Wiring.take(level, places);
         List<Piece> taken = new ArrayList<>();
         for (Piece piece : pieces) {
@@ -65,10 +65,10 @@ record Assembly(List<Piece> pieces, List<Area> welds, List<Wire> wires) {
             // Without its contents a block has nothing to drop.
             if (entity != null) level.removeBlockEntity(at);
         }
-        welds.forEach(area -> Welds.remove(level, area));
+        welded.welds().forEach(area -> Welds.remove(level, area));
         for (BlockPos at : places) level.setBlock(at, Blocks.AIR.defaultBlockState(), QUIET);
         Wiring.cutUnsupported(level, places);
-        return new Assembly(List.copyOf(taken), welds.stream().map(area -> moved(area, back)).toList(), wires.stream().map(wire -> moved(wire, back)).toList());
+        return new Assembly(List.copyOf(taken), welded.trimmed().stream().map(area -> moved(area, back)).toList(), wires.stream().map(wire -> moved(wire, back)).toList());
     }
 
     /** Puts the blocks into the world. */

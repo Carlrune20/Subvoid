@@ -15,10 +15,8 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.SectionPos;
 import net.minecraft.world.inventory.InventoryMenu;
-import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.chunk.LevelChunk;
-import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.bus.api.SubscribeEvent;
@@ -42,7 +40,6 @@ import subvoid.mod.content.MachineBlock;
 import subvoid.mod.content.Moving;
 import subvoid.mod.content.Terminal;
 import subvoid.mod.content.WireSpoolItem;
-import subvoid.mod.wiring.Welds;
 import subvoid.mod.wiring.WireStorage;
 
 /** Draws wires as part of the chunk, shows ports while the player holds a wire spool, and sets up everything else that is drawn. */
@@ -149,19 +146,9 @@ public final class SubvoidClient {
             }
         }
 
-        private static void showWelds(RenderHighlightEvent.Block event, Level level) {
-            Vec3 camera = event.getCamera().getPosition();
-            ChunkPos here = new ChunkPos(event.getTarget().getBlockPos());
-            ChunkPos.rangeClosed(here, 1).filter(at -> level.hasChunk(at.x, at.z)).flatMap(at -> Welds.in(level.getChunk(at.x, at.z)).stream()).distinct().forEach(weld -> {
-                AABB box = AABB.encapsulatingFullBlocks(Convert.pos(weld.min()), Convert.pos(weld.max())).inflate(0.02).move(camera.reverse());
-                LevelRenderer.renderLineBox(event.getPoseStack(), event.getMultiBufferSource().getBuffer(RenderType.lines()), box, 0.45f, 0.9f, 0.75f, 1);
-            });
-        }
-
         @SubscribeEvent
         static void onHighlight(RenderHighlightEvent.Block event) {
             Minecraft minecraft = Minecraft.getInstance();
-            if (minecraft.player != null && minecraft.player.getMainHandItem().is(Content.WELDER)) showWelds(event, minecraft.player.level());
             if (minecraft.player == null || !(minecraft.player.getMainHandItem().getItem() instanceof WireSpoolItem spool)) return;
             BlockPos pos = event.getTarget().getBlockPos();
             var state = minecraft.player.level().getBlockState(pos);

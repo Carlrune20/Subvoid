@@ -64,4 +64,15 @@ public record BlockRef(String id, Map<String, String> properties) {
     public String toString() {
         return properties.isEmpty() ? id : id + properties.entrySet().stream().map(e -> e.getKey() + "=" + e.getValue()).collect(Collectors.joining(",", "[", "]"));
     }
+
+    /** The side that something mounted on another block hangs on, or null for a block that stands by itself. */
+    public Side hangsOn() {
+        String face = get("face");
+        if (face == null || get("facing") == null) return null;
+        return switch (face) {
+            case "floor" -> Side.DOWN;
+            case "ceiling" -> Side.UP;
+            default -> Side.valueOf(get("facing").toUpperCase(java.util.Locale.ROOT)).opposite();
+        };
+    }
 }

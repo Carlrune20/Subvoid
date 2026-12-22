@@ -95,7 +95,7 @@ public final class Content {
     /** Cheap, and burns through if more than three lamps hang on it. */
     public static final DeferredItem<WireSpoolItem> THIN_POWER_WIRE = ITEMS.registerItem("thin_power_wire", p -> new WireSpoolItem(p, Bus.POWER, 200_000));
     public static final DeferredItem<WireSpoolItem> DATA_WIRE = ITEMS.registerItem("data_wire", p -> new WireSpoolItem(p, Bus.DATA, 256));
-    public static final DeferredItem<WelderItem> WELDER = ITEMS.registerItem("welds", WelderItem::new, new Item.Properties().stacksTo(1));
+    public static final DeferredItem<WelderItem> WELDER = ITEMS.registerItem("welder", WelderItem::new, new Item.Properties().stacksTo(1).durability(99));
     public static final DeferredItem<MeterItem> METER = ITEMS.registerItem("meter", MeterItem::new, new Item.Properties().stacksTo(1));
 
     public static final DeferredItem<Item> FUEL_CAN = ITEMS.registerSimpleItem("fuel_can", new Item.Properties().stacksTo(8));

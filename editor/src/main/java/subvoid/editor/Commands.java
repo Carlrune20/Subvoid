@@ -149,11 +149,11 @@ final class Commands {
             return "Loaded";
         });
         add("cut", "x y z [port]", "Remove the wires on a block or on one port", w -> "Wires removed: " + editor.cut(w.position(), w.more() ? w.word() : null));
-        add("weld", "x y z x y z", "Hold the blocks in a box together, so that a rope pulley moves them as one. Boxes that share a block hold on to each other", w -> {
+        add("weld", "x y z x y z", "Join the blocks in a box that touch each other, so that a rope pulley or door drive moves them as one. Boxes that share a block hold on to each other", w -> {
             editor.weld(w.area());
             return "Welded";
         });
-        add("unweld", "x y z", "Remove the welds that covers a position", w -> "Welds removed: " + editor.unweld(w.position()));
+        add("unweld", "x y z", "Remove the welds that cover a position", w -> "Welds removed: " + editor.unweld(w.position()));
         add("mark", "loot|spawn|node name x y z", "Add or move a marker", w -> {
             Marker.Kind kind;
             try {
@@ -238,7 +238,7 @@ final class Commands {
             }
         }
         int welded = editor.site().welded(at).blocks().size();
-        if (welded > 0) out.append("\n  welded together with ").append(welded - 1).append(" other blocks");
+        if (welded > 1) out.append("\n  welded together with ").append(welded - 1).append(" other blocks");
         editor.site().settings(at).forEach((name, value) -> out.append("\n  ").append(name).append(" = ").append(value.strip().replace("\n", "\n    ")));
         return out.toString();
     }

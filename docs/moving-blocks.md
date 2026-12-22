@@ -5,9 +5,17 @@ Machines, batteries and wires that belong to the welded blocks move along and ke
 
 ## Welding
 
-With the welding tool in hand, click two opposite corners of a box. Every block in the box now moves as one. Boxes that share a
-block hold on to each other, so odd shapes take several boxes. Sneak and click a block to remove its welds. Holding the tool shows
-the welds near the block you look at.
+The welding tool works like super glue in Create.
+
+- **Weld a box**: click one corner, look at the opposite corner, and click again. The box is shown before you confirm. Its blocks
+  must be connected, and its corners less than 24 blocks apart.
+- **Cancel**: sneak and click, or put the tool away.
+- **Remove a weld**: hit it. The weld you look at lights up.
+- **Weld while building**: hold the tool in your other hand. Each block you place is welded to the block you place it on.
+
+Blocks in a weld that touch each other move as one. Boxes that share a block hold on to each other, so odd shapes take several
+boxes. Lamps, panels, sensors and buttons come along with the block they hang on, welded or not. Each weld wears the tool a little,
+and it lasts for 99 welds.
 
 ## Elevators and big doors
 
@@ -38,7 +46,7 @@ It takes the same orders as a big door. For a double door, use two drives that o
 
 A meter on the pulley or drive says why:
 
-- **nothing welded below**: the block under it has no weld.
+- **nothing below to move**: there is no block under it. A block without a weld moves alone.
 - **held back by a wire**: a wire runs from a welded block to something outside.
 - **something is in the way**: a block or a person.
 - **welded to something that cannot move**, **welded to its own load**, or **more than 512 blocks**.

@@ -50,14 +50,16 @@ public final class SiteCheck {
             BlockRef ref = site.get(at);
             boolean pulley = ref != null && ref.id().equals(PULLEY);
             if (!pulley && (ref == null || !ref.id().equals(DOOR_DRIVE))) return;
-            BlockKey first = at.next(Side.DOWN);
-            while (pulley && site.contains(first) && (site.get(first) == null || site.get(first).air())) first = first.next(Side.DOWN);
+            BlockKey below = at.next(Side.DOWN);
+            while (pulley && site.contains(below) && (site.get(below) == null || site.get(below).air())) below = below.next(Side.DOWN);
+            BlockKey first = below;
             Set<BlockKey> load = site.welded(first).blocks();
             String name = "The " + SiteEditor.name(ref) + " at " + SiteEditor.text(at);
-            if (load.isEmpty()) issues.add(new Issue(false, name + " has nothing welded below it to move", at));
+            if (load.isEmpty()) issues.add(new Issue(false, name + " has nothing below it to move", at));
             else if (load.contains(at)) issues.add(new Issue(false, name + " is welded to its own load", at));
             else if (load.size() > Welded.MAX_BLOCKS) issues.add(new Issue(false, name + " can move at most " + Welded.MAX_BLOCKS + " blocks", at));
             else {
+                if (site.welds().stream().noneMatch(weld -> weld.contains(first))) issues.add(new Issue(false, name + " has nothing welded below it, so it moves a single block", at));
                 moving.addAll(load);
                 boolean door = !pulley || "door".equals(site.settings(at).get("mode"));
                 if (!door) return;

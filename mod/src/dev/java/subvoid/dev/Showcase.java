@@ -40,6 +40,7 @@ import subvoid.mod.content.MachineBlock;
 import subvoid.mod.content.MachineBlockEntity;
 import subvoid.mod.content.Terminal;
 import subvoid.mod.wiring.SitePlacer;
+import subvoid.mod.wiring.Welds;
 import subvoid.mod.wiring.WireStorage;
 import subvoid.mod.wiring.Wiring;
 
@@ -52,6 +53,8 @@ public final class Showcase {
     private static final BlockPos ROOM = new BlockPos(8, 100, 2);
     /** The editor's test room, relative to the showcase room. */
     private static final BlockPos SITE = new BlockPos(2, 20, 0);
+    /** Free space above the hall, for a player who welds. */
+    private static final BlockPos YARD = new BlockPos(4, 60, 4);
     private static final int WAIT = 50, FIRST = 160;
     private static final int LENGTH = 15, HEIGHT = 5, WIDTH = 9;
 
@@ -77,6 +80,7 @@ public final class Showcase {
             hall("ride-down", 44.5, 9.65, 5.5, 44.5, 9, 0).after(120, level -> ride(level, 1)), hall("ride-up", 44.5, 2.65, 5.5, 44.5, 2, 0).after(120, level -> ride(level, 2)),
             hall("gate-closed", 53.5, 3.6, 8.5, 48, 5, 4), hall("gate-moving", 53.5, 3.6, 8.5, 48, 5, 4).after(24, level -> bigDoor(level)),
             hall("car", 42.3, 10.9, 9.2, 44.6, 9.6, 5),
+            weld("start", 0.5).after(60, Showcase::weldBlocks), weld("preview", 3.5), weld("done", 3.5), weld("selected", 1.5).after(80, level -> {}), weld("removed", 1.5), weld("placed", 0.5).after(60, Showcase::takeBlocks),
             new View("site", SITE.getX() + 9.3, SITE.getY() + 2.7, SITE.getZ() + 7.3, 130.46f, 4.48f));
     private static int ticks, view, due;
     /** The test hall, relative to the showcase room. */
@@ -85,6 +89,36 @@ public final class Showcase {
     private static final BlockPos TERMINAL = ROOM.offset(HALL).offset(27, 3, 1);
 
     private static Terminal terminal(ServerLevel level) { return (Terminal) level.getBlockEntity(TERMINAL); }
+
+    /** Looks at a row of blocks in the yard from the front. */
+    private static View weld(String name, double x) { return new View("weld-" + name, YARD.getX() + 2, YARD.getY() + 1.8, YARD.getZ() + 4, (float) Math.toDegrees(Math.atan2(2 - x, -3)), (float) Math.toDegrees(Math.atan2(1.3, Math.hypot(2 - x, 3)))); }
+
+    /** A row of four blocks, with one more on top. */
+    private static void weldBlocks(ServerLevel level) {
+        BlockPos at = ROOM.offset(YARD);
+        for (int x = 0; x < 4; x++) level.setBlockAndUpdate(at.offset(x, 0, 0), Content.CONCRETE.get().defaultBlockState());
+        level.setBlockAndUpdate(at.offset(1, 1, 0), Content.CONCRETE.get().defaultBlockState());
+        level.players().getFirst().getInventory().setItem(0, Content.WELDER.toStack());
+        level.players().getFirst().getInventory().setItem(1, net.minecraft.world.item.ItemStack.EMPTY);
+    }
+
+    /** Blocks in one hand and the tool in the other. */
+    private static void takeBlocks(ServerLevel level) {
+        level.players().getFirst().getInventory().setItem(0, Content.CONCRETE.toStack());
+        level.players().getFirst().getInventory().offhand.set(0, Content.WELDER.toStack());
+    }
+
+    /** Clicks the way a player would, some time before the picture. */
+    private static void clickWelds(Minecraft mc, String name) {
+        mc.player.getInventory().selected = name.startsWith("weld-") ? 0 : 1;
+        mc.options.hideGui = !name.startsWith("weld-");
+        var key = switch (name) {
+            case "weld-start", "weld-done", "weld-placed" -> mc.options.keyUse;
+            case "weld-removed" -> mc.options.keyAttack;
+            default -> null;
+        };
+        if (key != null) net.minecraft.client.KeyMapping.click(key.getKey());
+    }
 
     private static void bigDoor(ServerLevel level) { ((MachineBlockEntity) level.getBlockEntity(ROOM.offset(HALL).offset(52, 3, 10))).use(); }
 
@@ -116,12 +150,17 @@ public final class Showcase {
         if (player == null) return;
         ticks++;
         if (ticks == 40) mc.getSingleplayerServer().execute(() -> prepare(player));
+        if (view > 0 && ticks == due - 25) clickWelds(mc, VIEWS.get(view - 1).name);
+        // A computer that hangs for a moment must not lose its player off the elevator.
+        if (view > 0 && due - ticks > 30 && (due - ticks) % 12 == 0 && VIEWS.get(view - 1).name.startsWith("hall-ride")) hang();
         if (ticks < FIRST || ticks < due) return;
         if (view > 0) {
             new File(SHOTS).mkdirs();
             Screenshot.grab(new File(SHOTS), VIEWS.get(view - 1).name + ".png", mc.getMainRenderTarget(), message -> {});
             mc.setScreen(null);
             LOG.info("SHOWCASE {}: the player stands at {} here and at {} on the server", VIEWS.get(view - 1).name, mc.player.getY() - ROOM.getY() - HALL.getY(), player.getY() - ROOM.getY() - HALL.getY());
+            if (VIEWS.get(view - 1).name.startsWith("weld-")) LOG.info("SHOWCASE {}: {} welded, welds {}, tool used {}", VIEWS.get(view - 1).name, Welds.welded(player.level(), ROOM.offset(YARD)).blocks().size(),
+                    Welds.at(player.level(), Convert.key(ROOM.offset(YARD))), player.getMainHandItem().getDamageValue());
             if (view == VIEWS.size()) {
                 mc.stop();
                 return;
@@ -135,6 +174,14 @@ public final class Showcase {
         player.connection.teleport(ROOM.getX() + next.x, ROOM.getY() + next.y - player.getEyeHeight(), ROOM.getZ() + next.z, next.yaw, next.pitch);
         mc.getSingleplayerServer().execute(() -> next.action.accept(player.serverLevel()));
         if (next.name.equals("hall-screen")) MachineBlock.OPENER.accept((MachineBlockEntity) mc.level.getBlockEntity(TERMINAL));
+    }
+
+    private static void hang() {
+        try {
+            Thread.sleep(1000);
+        } catch (InterruptedException e) {
+            Thread.currentThread().interrupt();
+        }
     }
 
     private static void open(Minecraft mc) {

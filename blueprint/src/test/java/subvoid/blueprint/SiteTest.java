@@ -68,7 +68,7 @@ class SiteTest {
     void weldsJoinBoxesThatShareABlock() throws IOException {
         BlockKey a = new BlockKey(10, 0, 10), b = new BlockKey(11, 0, 10), c = new BlockKey(12, 0, 10), other = new BlockKey(12, 0, 12);
         for (BlockKey at : List.of(a, b, c, other)) editor.set(at, BlockRef.parse("concrete"));
-        assertTrue(site.welded(a).blocks().isEmpty());
+        assertEquals(java.util.Set.of(a), site.welded(a).blocks());
         editor.weld(new Area(a, b));
         editor.weld(new Area(b, new BlockKey(12, 1, 10)));
         assertEquals(java.util.Set.of(a, b, c), site.welded(a).blocks());
@@ -76,10 +76,24 @@ class SiteTest {
         editor.copy(Area.between(a, new BlockKey(12, 1, 10)), new BlockKey(14, 0, 10), 1, false);
         assertEquals(3, site.welded(new BlockKey(14, 0, 10)).blocks().size());
         assertEquals(2, editor.unweld(b));
-        assertTrue(site.welded(a).blocks().isEmpty());
+        assertEquals(java.util.Set.of(a), site.welded(a).blocks());
         editor.undo();
         assertEquals(3, site.welded(a).blocks().size());
-        assertThrows(IllegalArgumentException.class, () -> editor.weld(new Area(new BlockKey(0, 0, 0), new BlockKey(17, 0, 0))));
+        assertThrows(IllegalArgumentException.class, () -> editor.weld(new Area(new BlockKey(0, 0, 0), new BlockKey(24, 0, 0))));
+    }
+
+    @Test
+    void weldsJoinOnlyBlocksThatTouch() {
+        BlockKey a = new BlockKey(10, 0, 10), b = new BlockKey(11, 0, 10), apart = new BlockKey(13, 0, 10), lamp = new BlockKey(10, 1, 10), under = new BlockKey(10, 2, 10);
+        for (BlockKey at : List.of(a, b, apart, under)) editor.set(at, BlockRef.parse("concrete"));
+        editor.weld(new Area(a, apart));
+        assertEquals(java.util.Set.of(a, b), site.welded(a).blocks());
+        // The weld shrinks to what it holds.
+        assertEquals(List.of(new Area(a, b)), site.welded(a).trimmed());
+        // A light comes along with the block it hangs on, but does not drag the block on its other side.
+        editor.set(lamp, BlockRef.parse("ceiling_light[face=floor,facing=north]"));
+        assertEquals(java.util.Set.of(a, b, lamp), site.welded(a).blocks());
+        assertEquals(java.util.Set.of(under), site.welded(under).blocks());
     }
 
     @Test
