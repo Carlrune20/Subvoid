@@ -64,6 +64,9 @@ public final class Content {
     /** A grating on a frame, for elevators and walkways. */
     public static final DeferredBlock<Block> PLATFORM = block("platform", machinery());
 
+    /** People can climb it when it is upright. */
+    public static final DeferredBlock<Pipe> PIPE = block("pipe", () -> new Pipe(metal().noOcclusion()));
+
     public static final DeferredBlock<MachineBlock> GENERATOR = facing("generator", machinery(), Machines.Generator::new, power("power", Flow.OUT, Side.UP), data(Flow.IN, Side.UP, 6, 6));
     public static final DeferredBlock<MachineBlock> BATTERY = facing("battery", machinery(), Machines.Battery::new, power("power", Flow.BOTH, Side.UP));
     public static final DeferredBlock<MachineBlock> JUNCTION = facing("junction", machinery(), Machines.Junction::new,

@@ -20,6 +20,7 @@ import net.neoforged.neoforge.client.event.RenderGuiLayerEvent;
 import net.neoforged.neoforge.client.gui.VanillaGuiLayers;
 import subvoid.mod.Subvoid;
 import subvoid.mod.body.Body;
+import subvoid.mod.body.Movement;
 import subvoid.sim.body.Vitals;
 
 /** What players notice of their own body: the display in the corner, faded colors, and hands that shake. */
@@ -32,8 +33,8 @@ final class BodyDisplay {
     private static final int PANEL = 0xA0101418, EDGE = 0xFF6FCF7C, TEXT = 0xFFC8D0D4, DIM = 0xFF7C868C, GROOVE = 0xFF2A3036, HUNGER = 0xFFE0A84A, BREATH = 0xFF6FB6E0, WARNING = 0xFFE0705A;
     private static final int LOW_HEALTH = 25;
 
-    /** The most that hands shake, in degrees, and how much the mouse moves for one degree. */
-    private static final double SHAKE = 0.45, MOUSE = 1 / 0.15;
+    /** The most that hands shake, in degrees, how much of that is left when lying down, and how much the mouse moves for one degree. */
+    private static final double SHAKE = 0.45, LYING = 0.35, MOUSE = 1 / 0.15;
 
     private static double shakenX, shakenY;
 
@@ -105,6 +106,10 @@ final class BodyDisplay {
             double seconds = (player.tickCount + event.getPartialTick().getGameTimeDeltaPartialTick(true)) / 20;
             x = SHAKE * (Math.sin(seconds * 1.7) + 0.4 * Math.sin(seconds * 4.1));
             y = SHAKE * (Math.sin(seconds * 2.3 + 1) + 0.4 * Math.sin(seconds * 5.3));
+        }
+        if (Movement.flat(player)) {
+            x *= LYING;
+            y *= LYING;
         }
         // Eases in and out, so that nothing jumps.
         double stepX = Math.clamp(x - shakenX, -0.1, 0.1), stepY = Math.clamp(y - shakenY, -0.1, 0.1);

@@ -6,6 +6,7 @@ import net.neoforged.fml.common.Mod;
 import net.neoforged.neoforge.common.NeoForge;
 import subvoid.mod.body.Body;
 import subvoid.mod.body.LootBag;
+import subvoid.mod.body.Movement;
 import subvoid.mod.content.Arms;
 import subvoid.mod.content.Content;
 import subvoid.mod.content.Materials;
@@ -27,6 +28,7 @@ public final class Subvoid {
         Content.register(bus);
         Arms.register(bus);
         Body.register(bus);
+        Movement.register(bus);
         WireStorage.ATTACHMENTS.register(bus);
         bus.addListener(Materials::register);
         bus.addListener(TerminalInput::register);
@@ -35,6 +37,7 @@ public final class Subvoid {
         bus.addListener(WireInput::register);
         NeoForge.EVENT_BUS.register(LevelNetwork.class);
         NeoForge.EVENT_BUS.register(Body.class);
+        NeoForge.EVENT_BUS.register(Movement.class);
         NeoForge.EVENT_BUS.register(LootBag.class);
         NeoForge.EVENT_BUS.addListener(SiteCommand::register);
         NeoForge.EVENT_BUS.addListener(WelderItem::onPlace);

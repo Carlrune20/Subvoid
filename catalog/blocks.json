@@ -18558,6 +18558,71 @@
       ]
     },
     {
+      "id": "subvoid:pipe",
+      "material": {
+        "breachTier": 4,
+        "toughness": 90.0,
+        "reflectivity": 0.5,
+        "roughness": 0.35,
+        "wetness": 0.3,
+        "absorbLow": 0.05,
+        "absorbMid": 0.05,
+        "absorbHigh": 0.04,
+        "soundLoss": 38.0
+      },
+      "states": [
+        {
+          "properties": {
+            "axis": "x"
+          },
+          "light": 0,
+          "shape": [
+            [
+              0.0,
+              0.375,
+              0.375,
+              1.0,
+              0.625,
+              0.625
+            ]
+          ]
+        },
+        {
+          "properties": {
+            "axis": "y"
+          },
+          "default": true,
+          "light": 0,
+          "shape": [
+            [
+              0.375,
+              0.0,
+              0.375,
+              0.625,
+              1.0,
+              0.625
+            ]
+          ]
+        },
+        {
+          "properties": {
+            "axis": "z"
+          },
+          "light": 0,
+          "shape": [
+            [
+              0.375,
+              0.375,
+              0.0,
+              0.625,
+              0.625,
+              1.0
+            ]
+          ]
+        }
+      ]
+    },
+    {
       "id": "subvoid:platform",
       "material": {
         "breachTier": 4,

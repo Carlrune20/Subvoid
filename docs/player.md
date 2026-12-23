@@ -49,3 +49,28 @@ The game rule `keepInventory` turns bags off.
 commands. In creative mode the body does not matter.
 
 The medicine, food and bag are very plain test models, until there is concept art.
+
+# Movement
+
+| Key | What it does |
+| --- | --- |
+| Z | Lie down, and get up again. Jump gets up too |
+| Forward and jump, held at a wall | Pull yourself up a ledge |
+| Forward or jump, at an upright pipe or a ladder | Climb it |
+| Sneak | Let go of a ledge, or hold still on a ladder |
+
+**Lying down.** People who lie are 0.6 blocks high, so they fit through gaps of one block. They crawl slowly, make quiet steps, are
+harder for creatures to see, and their hands shake less. Where the ceiling is too low they stay down, and get up once there is room.
+
+**Ledges.** Hands reach 1.3 blocks above the feet, and a jump adds 1.25, so ledges up to two and a half blocks high are in reach. If
+there is only room to lie at the top, people end up lying, which is how to get into vents. A climb costs breath and takes longer for
+those who are out of it. Falling fast, hands slip off.
+
+**Hands.** Nobody can attack, dig or use what they hold during a climb, or while they move on a ladder. Doors and buttons still work
+from a ladder.
+
+The player's own computer moves them at once. The server checks each climb with the same rules, and puts players back when it does
+not agree. The code is in `mod/src/main/java/subvoid/mod/body/Movement.java`.
+
+To try it with a slow connection, run `./gradlew :mod:runShowcase -Pshots=/tmp/shots -Pviews=move- -Plag=100`. A real client then runs
+an obstacle course with 200 ms of lag, and the log says `COURSE PASS` or `COURSE FAIL` for each part.

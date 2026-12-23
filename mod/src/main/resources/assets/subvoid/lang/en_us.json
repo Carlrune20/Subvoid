@@ -285,5 +285,7 @@
   "subvoid.body.health": "HEALTH",
   "subvoid.body.hunger": "HUNGER",
   "subvoid.body.bleeding": "BLEEDING",
-  "subvoid.body.painkillers": "PAINKILLERS %s"
+  "subvoid.body.painkillers": "PAINKILLERS %s",
+  "block.subvoid.pipe": "Pipe",
+  "key.subvoid.prone": "Lie Down / Get Up"
 }

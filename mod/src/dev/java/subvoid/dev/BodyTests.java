@@ -37,11 +37,11 @@ import subvoid.sim.body.Vitals;
 @GameTestHolder(Subvoid.ID)
 @PrefixGameTestTemplate(false)
 public final class BodyTests {
-    private static final BlockPos PLACE = new BlockPos(5, 2, 5);
+    static final BlockPos PLACE = new BlockPos(5, 2, 5);
 
     private BodyTests() {}
 
-    private static ServerPlayer player(GameTestHelper t) { return player(t, 100); }
+    static ServerPlayer player(GameTestHelper t) { return player(t, 100); }
 
     private static ServerPlayer player(GameTestHelper t, int maxHealth) {
         BusTests.floor(t);
@@ -62,7 +62,7 @@ public final class BodyTests {
         return player;
     }
 
-    private static void leave(ServerPlayer player) { player.server.getPlayerList().remove(player); }
+    static void leave(ServerPlayer player) { player.server.getPlayerList().remove(player); }
 
     private static void health(GameTestHelper t, ServerPlayer player, double expected) { t.assertTrue(Math.abs(player.getHealth() - expected) < 0.01, "Health is " + player.getHealth() + ", not " + expected); }
 

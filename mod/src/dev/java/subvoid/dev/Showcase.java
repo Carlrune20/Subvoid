@@ -27,6 +27,7 @@ import net.minecraft.world.InteractionHand;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.EquipmentSlot;
+import net.minecraft.world.entity.Pose;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.GameRules;
@@ -75,6 +76,7 @@ public final class Showcase {
     private static final String SHOTS = System.getProperty("subvoid.shots"), WORLD = "showcase";
     /** Minimum corner of the air inside the room, which spans two chunks. */
     private static final BlockPos ROOM = new BlockPos(8, 100, 2);
+    private static final BlockPos COURSE = ROOM.offset(30, 110, 0);
     /** The editor's test room, relative to the showcase room. */
     private static final BlockPos SITE = new BlockPos(2, 20, 0);
     /** Free space above the hall, for a player who welds. */
@@ -126,6 +128,8 @@ public final class Showcase {
             new View("gallery-off", 13, 75.2, 12.5, 180, 4).after(60, level -> gallery(level, false)), new View("gallery-on", 13, 75.2, 12.5, 180, 4).after(60, level -> gallery(level, true)),
             new View("inventory", 14, 72.7, 13, 180, 8).after(60, level -> fillInventory(level, 0)), new View("inventory-more", 14, 72.7, 13, 180, 8).after(60, level -> fillInventory(level, 36)),
             new View("inventory-arms", 14, 72.7, 13, 180, 8).after(60, level -> fillInventory(level, BuiltInRegistries.ITEM.stream().filter(item -> BuiltInRegistries.ITEM.getKey(item).getNamespace().equals(Subvoid.ID)).toList().indexOf(Arms.GUNS.getFirst().get()))),
+            lane("one"), lane("two"), lane("two-and-a-half"), lane("three"), lane("vent"), lane("low-vent"), lane("pipe"),
+            new View("lying", COURSE.getX() - ROOM.getX() + 18.2, COURSE.getY() - ROOM.getY() + 2.1, 9.2, 138, 22).after(60, level -> Course.build(level, COURSE)),
             body("fine", player -> Body.set(player, new Vitals(82, 55, 0, 0)), 100), body("bad", player -> Body.set(player, new Vitals(15, 6, 2, 3000)), 19),
             body("supplies", player -> {
                 for (int i = 0; i < SupplyItem.Supply.values().length; i++) player.getInventory().setItem(i, new ItemStack(Content.supply(SupplyItem.Supply.values()[i]), 3));
@@ -163,6 +167,12 @@ public final class Showcase {
             level.setBlock(place, state, Block.UPDATE_CLIENTS);
             i++;
         }
+    }
+
+    /** Someone who tries to get over or through something. See {@link Course}. */
+    private static View lane(String name) {
+        BlockPos at = COURSE.subtract(ROOM);
+        return new View("move-" + name, at.getX() + Course.x(name), at.getY() + 1.62, at.getZ() + Course.startZ(), 180, 0).after(Course.TICKS, level -> Course.build(level, COURSE));
     }
 
     /** A player who is hurt or hungry. */
@@ -317,6 +327,10 @@ public final class Showcase {
         ticks++;
         if (view > 0 && VIEWS.get(view - 1).name.equals("body-bag") && ticks == due - 100) mc.player.respawn();
         if (view > 0 && VIEWS.get(view - 1).name.equals("body-bag") && ticks == due - 70) player.connection.teleport(ROOM.getX() + 14, ROOM.getY() + 91, ROOM.getZ() + 14.6, 160, 22);
+        if (view > 0 && VIEWS.get(view - 1).name.startsWith("move-")) {
+            Course.slowDown(mc);
+            Course.run(mc, player, VIEWS.get(view - 1).name.substring(5), due - ticks, COURSE);
+        }
         if (ticks == 40) mc.getSingleplayerServer().execute(() -> prepare(player));
         if (ticks == inventoryAt) mc.setScreen(new InventoryScreen(mc.player));
         if (view > 0) mc.options.keyShift.setDown(VIEWS.get(view - 1).name.equals("hall-wire-unbent") && due - ticks < 35);
@@ -354,6 +368,14 @@ public final class Showcase {
         if (next.name.equals("hall-typing")) MachineBlock.OPENER.accept((MachineBlockEntity) mc.level.getBlockEntity(ROOM.offset(HALL).offset(25, 3, 9)));
         if (next.name.equals("hall-parts")) mc.getSingleplayerServer().execute(() -> ((MachineBlockEntity) player.level().getBlockEntity(ROOM.offset(HALL).offset(31, 2, 10))).use(player));
         if (next.name.startsWith("arms-")) people(mc);
+        if (next.name.equals("lying")) for (int i = 0; i < 3; i++) {
+            RemotePlayer person = person(mc, 40 + i, COURSE.getX() - ROOM.getX() + (i == 1 ? 13.5 : 17.5), 0, 180);
+            person.moveTo(person.getX(), COURSE.getY() + (i == 1 ? 1.5 : 0), COURSE.getZ() + (i == 0 ? 6.5 : 4.4), 180, 0);
+            if (i == 2) person.moveTo(person.getX() - 2.3, COURSE.getY(), COURSE.getZ() + 7.2, 200, 0);
+            person.setPose(Pose.SWIMMING);
+            for (Arms.Armor piece : Arms.ARMOR.subList(4 * i, 4 * i + 4).stream().map(DeferredItem::get).toList()) person.setItemSlot(piece.getEquipmentSlot(), new ItemStack(piece));
+            person.setItemSlot(EquipmentSlot.MAINHAND, Arms.GUNS.get(8 + i).toStack());
+        }
         String hand = "hall-hand-";
         if (next.name.equals("hall-wire-start")) mc.getSingleplayerServer().execute(() -> player.getInventory().setItem(1, Content.POWER_WIRES.get(3).toStack()));
         if (next.name.startsWith(hand)) mc.getSingleplayerServer().execute(() -> {

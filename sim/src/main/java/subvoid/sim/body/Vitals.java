@@ -70,9 +70,12 @@ public final class Vitals {
 
     private boolean heals() { return hunger >= HEALS && bleeding == 0 && sinceHurt >= CALM; }
 
-    public void jump() {
-        hunger = clamp(hunger - JUMP_HUNGER);
-        stamina = clamp(stamina - JUMP_STAMINA);
+    public void jump() { effort(JUMP_STAMINA, JUMP_HUNGER); }
+
+    /** Does something that costs breath and hunger at once. */
+    public void effort(double breath, double food) {
+        hunger = clamp(hunger - food);
+        stamina = clamp(stamina - breath);
         sinceEffort = 0;
     }
 
