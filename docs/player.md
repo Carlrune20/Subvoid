@@ -1,0 +1,51 @@
+# Health, hunger and medicine
+
+Health and hunger run from 0 to 100, on a display in the lower left corner. The thin blue bar below them is breath. The numbers are in
+`sim/src/main/java/subvoid/sim/body/Vitals.java`.
+
+Minecraft's own damage, healing and food count five times for players, to match. Animals and monsters keep their usual health.
+
+## Hunger
+
+Full hunger lasts two hours, or about half an hour of sprinting without a break.
+
+| Hunger | Effect |
+| --- | --- |
+| 60 and up | Wounds heal slowly, starting ten seconds after the last hit |
+| Below 60 | Wounds do not heal by themselves |
+| 40 and below | Breath for half as long a sprint |
+| 20 and below | Breath for a quarter, slower steps, faded colors and shaking hands |
+| 0 | Health drops slowly |
+
+Sprinting takes breath, and so does jumping. Those who run out have to rest for a moment.
+
+## Wounds and medicine
+
+Bites, blows, arrows and explosions that cost 10 health or more cause bleeding, which gets worse with more hits, up to three times.
+Wounds close by themselves, one step every 45 seconds. Hands shake at 25 health and below.
+
+| Item | Takes | What it does |
+| --- | --- | --- |
+| Bandage | 3 s | Stops all bleeding |
+| Medkit | 5 s | Heals 50. Does not stop bleeding |
+| Painkillers | 2 s | Steady hands for three minutes |
+| Canned food | 2.5 s | 40 hunger |
+| Ration | 3 s | 60 hunger |
+| Water bottle | 1.6 s | 10 hunger, and full breath |
+
+A hit interrupts medicine, but not eating and drinking. Which damage can bleed is in the damage type tag `subvoid:causes_bleeding`.
+
+## Death
+
+Everything that someone carries goes into one bag where they died, and a message tells them where that is. The bag cannot be destroyed,
+and stays until it is empty. Anyone can open it with a right click, or crouch and right click to take all that fits. Those who fall out
+of the world leave it where they last stood. Players come back with full health and 60 hunger.
+
+The game rule `keepInventory` turns bags off.
+
+## Trying things out
+
+`/subvoid body health 20`, `/subvoid body hunger 15` and `/subvoid body bleeding 2` change your own body, for people who may use
+commands. In creative mode the body does not matter.
+
+The medicine, food and bag are very plain test models, until there is concept art.

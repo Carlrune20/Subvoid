@@ -4,6 +4,8 @@ import net.minecraft.resources.ResourceLocation;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.fml.common.Mod;
 import net.neoforged.neoforge.common.NeoForge;
+import subvoid.mod.body.Body;
+import subvoid.mod.body.LootBag;
 import subvoid.mod.content.Arms;
 import subvoid.mod.content.Content;
 import subvoid.mod.content.Materials;
@@ -24,6 +26,7 @@ public final class Subvoid {
     public Subvoid(IEventBus bus) {
         Content.register(bus);
         Arms.register(bus);
+        Body.register(bus);
         WireStorage.ATTACHMENTS.register(bus);
         bus.addListener(Materials::register);
         bus.addListener(TerminalInput::register);
@@ -31,6 +34,8 @@ public final class Subvoid {
         bus.addListener(WeldInput::register);
         bus.addListener(WireInput::register);
         NeoForge.EVENT_BUS.register(LevelNetwork.class);
+        NeoForge.EVENT_BUS.register(Body.class);
+        NeoForge.EVENT_BUS.register(LootBag.class);
         NeoForge.EVENT_BUS.addListener(SiteCommand::register);
         NeoForge.EVENT_BUS.addListener(WelderItem::onPlace);
         NeoForge.EVENT_BUS.addListener(Moving::onPlayerTick);

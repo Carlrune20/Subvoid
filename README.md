@@ -19,6 +19,8 @@ code and [docs/assets.md](docs/assets.md) for the models and textures.
 [docs/wires.md](docs/wires.md) explains wires, and [docs/moving-blocks.md](docs/moving-blocks.md) elevators, doors and things that turn, which are welded from ordinary blocks.
 [docs/gears.md](docs/gears.md) explains gears, clutches, gearshifts and brakes.
 
+[docs/player.md](docs/player.md) explains health, hunger, medicine and loot bags.
+
 Open the block editor with `./gradlew :editor:run`. [docs/editor.md](docs/editor.md) explains how to use it.
 
 Vehicles are not part of version 1.

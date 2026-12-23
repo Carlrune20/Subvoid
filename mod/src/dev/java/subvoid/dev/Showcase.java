@@ -23,6 +23,7 @@ import net.minecraft.server.TickTask;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.Difficulty;
+import net.minecraft.world.InteractionHand;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.EquipmentSlot;
@@ -40,6 +41,7 @@ import net.minecraft.world.level.block.state.properties.AttachFace;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import net.minecraft.world.level.levelgen.WorldOptions;
 import net.minecraft.world.level.levelgen.presets.WorldPresets;
+import net.minecraft.world.phys.AABB;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
@@ -51,6 +53,9 @@ import subvoid.api.Frame;
 import subvoid.api.PortKey;
 import subvoid.mod.Convert;
 import subvoid.mod.Subvoid;
+import subvoid.mod.body.Body;
+import subvoid.mod.body.LootBag;
+import subvoid.mod.body.SupplyItem;
 import subvoid.mod.content.Arms;
 import subvoid.mod.content.Content;
 import subvoid.mod.content.MachineBlock;
@@ -61,6 +66,7 @@ import subvoid.mod.wiring.SitePlacer;
 import subvoid.mod.wiring.Welds;
 import subvoid.mod.wiring.WireStorage;
 import subvoid.mod.wiring.Wiring;
+import subvoid.sim.body.Vitals;
 
 /** Builds a room with every test machine, takes pictures of it, and quits. The room is kept, so a second run tests loading. */
 @EventBusSubscriber(modid = Subvoid.ID, value = Dist.CLIENT)
@@ -120,6 +126,12 @@ public final class Showcase {
             new View("gallery-off", 13, 75.2, 12.5, 180, 4).after(60, level -> gallery(level, false)), new View("gallery-on", 13, 75.2, 12.5, 180, 4).after(60, level -> gallery(level, true)),
             new View("inventory", 14, 72.7, 13, 180, 8).after(60, level -> fillInventory(level, 0)), new View("inventory-more", 14, 72.7, 13, 180, 8).after(60, level -> fillInventory(level, 36)),
             new View("inventory-arms", 14, 72.7, 13, 180, 8).after(60, level -> fillInventory(level, BuiltInRegistries.ITEM.stream().filter(item -> BuiltInRegistries.ITEM.getKey(item).getNamespace().equals(Subvoid.ID)).toList().indexOf(Arms.GUNS.getFirst().get()))),
+            body("fine", player -> Body.set(player, new Vitals(82, 55, 0, 0)), 100), body("bad", player -> Body.set(player, new Vitals(15, 6, 2, 3000)), 19),
+            body("supplies", player -> {
+                for (int i = 0; i < SupplyItem.Supply.values().length; i++) player.getInventory().setItem(i, new ItemStack(Content.supply(SupplyItem.Supply.values()[i]), 3));
+            }, 64),
+            new View("body-dead", 13, 92.7, 12.6, 180, 10).after(60, level -> level.players().getFirst().kill()),
+            new View("body-bag", 14, 92.4, 14.6, 160, 22).after(110, level -> {}), new View("body-bag-open", 14, 92.4, 14.6, 160, 22).after(60, level -> bag(level).interact(level.players().getFirst(), InteractionHand.MAIN_HAND)),
             new View("arms-front", 13, 92.7, 12.6, 180, 10).after(60, level -> stage(level)), new View("arms-back", 13, 92.7, 5.4, 0, 10), new View("arms-side", 9, 92.7, 12, 215, 10),
             new View("arms-row0", 13, 92.7, 24, 180, 10), new View("arms-row1", 13, 92.7, 34, 180, 10), new View("arms-row2", 13, 92.7, 44, 180, 10), new View("arms-row3", 13, 92.7, 54, 180, 10),
             new View("site", SITE.getX() + 9.3, SITE.getY() + 2.7, SITE.getZ() + 7.3, 130.46f, 4.48f)).filter(v -> Arrays.stream(System.getProperty("subvoid.views", "").split(",")).anyMatch(v.name::contains)).toList();
@@ -152,6 +164,20 @@ public final class Showcase {
             i++;
         }
     }
+
+    /** A player who is hurt or hungry. */
+    private static View body(String name, Consumer<ServerPlayer> change, float health) {
+        return new View("body-" + name, 13, 92.7, 12.6, 180, 10).after(60, level -> {
+            stage(level);
+            ServerPlayer player = level.players().getFirst();
+            level.getServer().tickRateManager().setFrozen(false);
+            player.setGameMode(GameType.SURVIVAL);
+            player.setHealth(health);
+            change.accept(player);
+        });
+    }
+
+    private static LootBag bag(ServerLevel level) { return level.getEntitiesOfClass(LootBag.class, AABB.ofSize(level.players().getFirst().position(), 40, 40, 40)).getFirst(); }
 
     /** A floor in daylight for people who carry and wear everything in {@link Arms}. */
     private static void stage(ServerLevel level) {
@@ -210,7 +236,7 @@ public final class Showcase {
     /** Clicks the way a player would, some time before the picture. */
     private static void clickWelds(Minecraft mc, String name) {
         mc.player.getInventory().selected = name.startsWith("weld-") ? 0 : 1;
-        mc.options.hideGui = !name.startsWith("weld-") && !name.startsWith("hall-hand-") && !name.equals("hall-gears-pin") && !name.startsWith("hall-wire-");
+        mc.options.hideGui = !name.startsWith("body-") && !name.startsWith("weld-") && !name.startsWith("hall-hand-") && !name.equals("hall-gears-pin") && !name.startsWith("hall-wire-");
         var key = switch (name) {
             case "weld-start", "weld-done", "weld-placed", "hall-wire-start", "hall-wire-bend", "hall-wire-unbent" -> mc.options.keyUse;
             case "weld-removed", "hall-wire-cancelled", "hall-wire-removed" -> mc.options.keyAttack;
@@ -285,10 +311,12 @@ public final class Showcase {
             if (mc.screen instanceof TitleScreen && ++ticks == 20) open(mc);
             return;
         }
-        if (mc.screen != null && !VIEWS.get(Math.max(view - 1, 0)).name.startsWith("hall-system-") && !VIEWS.get(Math.max(view - 1, 0)).name.startsWith("hall-tablet-") && !List.of("hall-screen", "hall-install", "hall-installing", "hall-password", "hall-parts", "hall-typing", "inventory", "inventory-more", "inventory-arms").contains(VIEWS.get(Math.max(view - 1, 0)).name)) mc.setScreen(null);
+        if (mc.screen != null && !VIEWS.get(Math.max(view - 1, 0)).name.startsWith("hall-system-") && !VIEWS.get(Math.max(view - 1, 0)).name.startsWith("hall-tablet-") && !List.of("hall-screen", "hall-install", "hall-installing", "hall-password", "hall-parts", "hall-typing", "inventory", "inventory-more", "inventory-arms", "body-dead", "body-bag", "body-bag-open").contains(VIEWS.get(Math.max(view - 1, 0)).name)) mc.setScreen(null);
         ServerPlayer player = mc.getSingleplayerServer().getPlayerList().getPlayer(mc.player.getUUID());
         if (player == null) return;
         ticks++;
+        if (view > 0 && VIEWS.get(view - 1).name.equals("body-bag") && ticks == due - 100) mc.player.respawn();
+        if (view > 0 && VIEWS.get(view - 1).name.equals("body-bag") && ticks == due - 70) player.connection.teleport(ROOM.getX() + 14, ROOM.getY() + 91, ROOM.getZ() + 14.6, 160, 22);
         if (ticks == 40) mc.getSingleplayerServer().execute(() -> prepare(player));
         if (ticks == inventoryAt) mc.setScreen(new InventoryScreen(mc.player));
         if (view > 0) mc.options.keyShift.setDown(VIEWS.get(view - 1).name.equals("hall-wire-unbent") && due - ticks < 35);

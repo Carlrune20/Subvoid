@@ -108,6 +108,7 @@ public final class SubvoidClient {
             event.registerBlockEntityRenderer(Content.MACHINE.get(), MachineRenderer::new);
             event.registerEntityRenderer(Content.MOVING.get(), MovingRenderer::new);
             event.registerEntityRenderer(Content.SWINGING.get(), SwingingRenderer::new);
+            event.registerEntityRenderer(Content.LOOT_BAG.get(), LootBagRenderer::new);
         }
 
         @SubscribeEvent
@@ -133,6 +134,7 @@ public final class SubvoidClient {
         static void onModels(ModelEvent.RegisterAdditional event) {
             event.register(MachineRenderer.FAN_ROTOR);
             event.register(MachineRenderer.BEARING_PLATE);
+            event.register(LootBagRenderer.MODEL);
         }
 
         @SubscribeEvent

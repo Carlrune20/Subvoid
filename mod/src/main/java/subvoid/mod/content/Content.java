@@ -36,6 +36,8 @@ import subvoid.api.Gear;
 import subvoid.api.Port;
 import subvoid.api.Side;
 import subvoid.mod.Subvoid;
+import subvoid.mod.body.LootBag;
+import subvoid.mod.body.SupplyItem;
 import subvoid.sim.hardware.Chip;
 import subvoid.sim.hardware.Housing;
 import subvoid.sim.hardware.Part;
@@ -165,6 +167,11 @@ public final class Content {
         for (Part part : Part.values()) PARTS.put(part, ITEMS.registerItem(part.id(), p -> new PartItem(p, part)));
     }
 
+    private static final Map<SupplyItem.Supply, DeferredItem<SupplyItem>> SUPPLIES = new EnumMap<>(SupplyItem.Supply.class);
+    static {
+        for (SupplyItem.Supply supply : SupplyItem.Supply.values()) SUPPLIES.put(supply, ITEMS.registerItem(supply.id(), p -> new SupplyItem(p, supply)));
+    }
+
     public static final Supplier<MenuType<PartsMenu>> PARTS_MENU = MENUS.register("parts", () -> IMenuTypeExtension.create(PartsMenu::new));
 
     /** Which stored disk an item stands for. */
@@ -194,6 +201,9 @@ public final class Content {
     public static final Supplier<EntityType<Swinging>> SWINGING = ENTITY_TYPES.register("turning_blocks",
             () -> EntityType.Builder.<Swinging>of(Swinging::new, MobCategory.MISC).sized(1, 1).clientTrackingRange(10).updateInterval(2).fireImmune().build("turning_blocks"));
 
+    public static final Supplier<EntityType<LootBag>> LOOT_BAG = ENTITY_TYPES.register("loot_bag",
+            () -> EntityType.Builder.<LootBag>of(LootBag::new, MobCategory.MISC).sized(0.8f, 0.45f).clientTrackingRange(8).updateInterval(5).fireImmune().build("loot_bag"));
+
     public static final Supplier<BlockEntityType<MachineBlockEntity>> MACHINE = ENTITIES.register("machine", () -> {
         Block[] machines = BLOCKS.getEntries().stream().map(Supplier::get).filter(MachineBlock.class::isInstance).toArray(Block[]::new);
         return BlockEntityType.Builder.<MachineBlockEntity>of(
@@ -211,6 +221,8 @@ public final class Content {
     }
 
     private Content() {}
+
+    public static SupplyItem supply(SupplyItem.Supply supply) { return SUPPLIES.get(supply).get(); }
 
     public static void register(IEventBus bus) {
         BLOCKS.register(bus);
