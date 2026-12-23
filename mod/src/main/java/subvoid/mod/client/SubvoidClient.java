@@ -6,6 +6,7 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.function.ToIntFunction;
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.model.HumanoidModel;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.client.renderer.LevelRenderer;
 import net.minecraft.client.renderer.RenderType;
@@ -16,8 +17,11 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.SectionPos;
 import net.minecraft.resources.ResourceLocation;
+import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.inventory.InventoryMenu;
+import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.chunk.LevelChunk;
 import net.minecraft.world.phys.Vec3;
@@ -29,8 +33,11 @@ import net.neoforged.neoforge.attachment.IAttachmentHolder;
 import net.neoforged.neoforge.client.event.AddSectionGeometryEvent;
 import net.neoforged.neoforge.client.event.EntityRenderersEvent;
 import net.neoforged.neoforge.client.event.ModelEvent;
+import net.neoforged.neoforge.client.event.RegisterClientReloadListenersEvent;
 import net.neoforged.neoforge.client.event.RegisterMenuScreensEvent;
 import net.neoforged.neoforge.client.event.RenderHighlightEvent;
+import net.neoforged.neoforge.client.extensions.common.IClientItemExtensions;
+import net.neoforged.neoforge.client.extensions.common.RegisterClientExtensionsEvent;
 import net.neoforged.neoforge.entity.PartEntity;
 import subvoid.api.Bus;
 import subvoid.api.Cell;
@@ -39,6 +46,7 @@ import subvoid.api.Port;
 import subvoid.api.Wire;
 import subvoid.mod.Convert;
 import subvoid.mod.Subvoid;
+import subvoid.mod.content.Arms;
 import subvoid.mod.content.Content;
 import subvoid.mod.content.MachineBlock;
 import subvoid.mod.content.Moving;
@@ -72,6 +80,8 @@ public final class SubvoidClient {
 
     @EventBusSubscriber(modid = Subvoid.ID, value = Dist.CLIENT)
     static final class Events {
+        private static final ArmorModels ARMOR = new ArmorModels();
+
         private record Piece(String texture, CellBox box) {}
 
         @SubscribeEvent
@@ -102,6 +112,20 @@ public final class SubvoidClient {
 
         @SubscribeEvent
         static void onMenus(RegisterMenuScreensEvent event) { event.register(Content.PARTS_MENU.get(), PartsScreen::new); }
+
+        @SubscribeEvent
+        static void onReloadListeners(RegisterClientReloadListenersEvent event) { event.registerReloadListener(ARMOR); }
+
+        @SubscribeEvent
+        static void onItemExtensions(RegisterClientExtensionsEvent event) {
+            for (var piece : Arms.ARMOR) event.registerItem(ARMOR, piece.get());
+            // People hold guns up in front of them, with both hands.
+            IClientItemExtensions gun = new IClientItemExtensions() {
+                @Override
+                public HumanoidModel.ArmPose getArmPose(LivingEntity holder, InteractionHand hand, ItemStack stack) { return hand == InteractionHand.MAIN_HAND ? HumanoidModel.ArmPose.CROSSBOW_HOLD : null; }
+            };
+            for (var item : Arms.GUNS) event.registerItem(gun, item.get());
+        }
 
         private static void addParts(Entity entity) { for (PartEntity<?> part : entity.getParts()) ((ClientLevel) entity.level()).partEntities.put(part.getId(), part); }
 

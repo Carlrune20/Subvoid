@@ -1,0 +1,48 @@
+{
+  "parent": "minecraft:block/block",
+  "render_type": "minecraft:cutout",
+  "gui_light": "side",
+  "textures": {"particle": "subvoid:item/scrap_armor", "t": "subvoid:item/scrap_armor"},
+  "display": {"gui": {"rotation": [14, 200, 0], "translation": [0, 0, 0], "scale": [1.15, 1.15, 1.15]}, "ground": {"rotation": [0, 0, 0], "translation": [0, 3, 0], "scale": [0.5, 0.5, 0.5]}, "fixed": {"rotation": [0, 0, 0], "translation": [0, 0, 0], "scale": [1.15, 1.15, 1.15]}, "thirdperson_righthand": {"rotation": [0, 190, 0], "translation": [0, 2.5, 1], "scale": [0.45, 0.45, 0.45]}, "thirdperson_lefthand": {"rotation": [0, 190, 0], "translation": [0, 2.5, 1], "scale": [0.45, 0.45, 0.45]}, "firstperson_righthand": {"rotation": [0, 190, 0], "translation": [0, 2.5, 1], "scale": [0.45, 0.45, 0.45]}, "firstperson_lefthand": {"rotation": [0, 190, 0], "translation": [0, 2.5, 1], "scale": [0.45, 0.45, 0.45]}},
+  "elements": [
+    { "from": [3.2, 3.2, 3.2], "to": [12.8, 12.8, 12.8], "faces": {
+      "up": {"texture": "#t", "uv": [2.0, 2.0, 1.0, 0.0]},
+      "east": {"texture": "#t", "uv": [0.0, 2.0, 1.0, 4.0]},
+      "north": {"texture": "#t", "uv": [1.0, 2.0, 2.0, 4.0]},
+      "west": {"texture": "#t", "uv": [2.0, 2.0, 3.0, 4.0]},
+      "south": {"texture": "#t", "uv": [3.0, 2.0, 4.0, 4.0]}
+    } },
+    { "from": [5.5, 3.8, 2.3], "to": [10.5, 7, 3.5], "faces": {
+      "up": {"texture": "#t", "uv": [5.775, 6.8, 5.15, 6.5]},
+      "down": {"texture": "#t", "uv": [5.775, 6.5, 6.4, 6.8]},
+      "east": {"texture": "#t", "uv": [5.0, 6.8, 5.15, 7.6]},
+      "north": {"texture": "#t", "uv": [5.15, 6.8, 5.775, 7.6]},
+      "west": {"texture": "#t", "uv": [5.775, 6.8, 5.925, 7.6]},
+      "south": {"texture": "#t", "uv": [5.925, 6.8, 6.55, 7.6]}
+    } },
+    { "from": [2.3, 7.0, 6.4], "to": [3.3, 10.4, 9.4], "faces": {
+      "up": {"texture": "#t", "uv": [0.5, 7.25, 0.375, 6.5]},
+      "down": {"texture": "#t", "uv": [0.5, 6.5, 0.625, 7.25]},
+      "east": {"texture": "#t", "uv": [0.0, 7.25, 0.375, 8.1]},
+      "north": {"texture": "#t", "uv": [0.375, 7.25, 0.5, 8.1]},
+      "west": {"texture": "#t", "uv": [0.5, 7.25, 0.875, 8.1]},
+      "south": {"texture": "#t", "uv": [0.875, 7.25, 1.0, 8.1]}
+    } },
+    { "from": [2.9, 6.5, 3.4], "to": [3.6, 7.2, 7.4], "faces": {
+      "up": {"texture": "#t", "uv": [3.2125, 7.5, 3.125, 6.5]},
+      "down": {"texture": "#t", "uv": [3.2125, 6.5, 3.3, 7.5]},
+      "east": {"texture": "#t", "uv": [2.625, 7.5, 3.125, 7.675]},
+      "north": {"texture": "#t", "uv": [3.125, 7.5, 3.2125, 7.675]},
+      "west": {"texture": "#t", "uv": [3.2125, 7.5, 3.7125, 7.675]},
+      "south": {"texture": "#t", "uv": [3.7125, 7.5, 3.8, 7.675]}
+    } },
+    { "from": [3, 4.5, 2.8], "to": [5, 5.2, 3.7], "faces": {
+      "up": {"texture": "#t", "uv": [10.6125, 6.725, 10.3625, 6.5]},
+      "down": {"texture": "#t", "uv": [10.6125, 6.5, 10.8625, 6.725]},
+      "east": {"texture": "#t", "uv": [10.25, 6.725, 10.3625, 6.9]},
+      "north": {"texture": "#t", "uv": [10.3625, 6.725, 10.6125, 6.9]},
+      "west": {"texture": "#t", "uv": [10.6125, 6.725, 10.725, 6.9]},
+      "south": {"texture": "#t", "uv": [10.725, 6.725, 10.975, 6.9]}
+    } }
+  ]
+}

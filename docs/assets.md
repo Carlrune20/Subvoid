@@ -34,6 +34,18 @@ in `textures/block/`, one for data and eight for power.
 
 The tablet is `tablet.json` with a dark screen and `tablet_on.json` with a lit one.
 
+## Weapons and armor
+
+They follow CJizzy's concept art too. They can be carried and worn, but do nothing yet.
+
+Guns point north and share one style: hulls with cut corners, slanted vents, dark grips. Parts that will glow later are boxes of their
+own, named `glow` in the model. Melee weapons stand upright with the edge to the north.
+
+Each set of armor has one texture, `textures/item/<set>_armor.png`, for the items and for the people who wear it. The items are
+`models/item/<set>_helmet.json`, `_chest`, `_legs` and `_boots`. The worn shapes are in `armor/<set>.json`, as boxes on the parts of
+Minecraft's player model: `at` is the corner of a box, `size` its size, `grow` how much it is widened on each side without changing its
+place on the texture, and `uv` that place. The texture has two pixels for each of these units.
+
 ## Where wires attach
 
 Models should show a socket where each wire ends. Sockets are 2x2 pixels. Positions below are for a block facing north, counted
