@@ -58,7 +58,7 @@ nearest one within 32 blocks on their data wires. The `computer` setting names a
 | `parts` | `basic_board basic_supply basic_processor basic_memory basic_graphics basic_network` |
 | `disk` | `hdd`, or several, such as `nvme floppy cd`. `floppy:install` is an install disk, and `cd:radar` has [software](terminals.md#software) on it. The first hard disk, SSD or NVMe gets the system |
 | `system` | `none` leaves the disks as they are |
-| `scratches` | How many of 100 places on its floppies, CDs and Blu-ray disks are scratched |
+| `scratches` | How many of 100 places on its floppies, CDs and Blu-ray discs are scratched |
 | `label` | The label of the disk in an external drive |
 | `phosphor` | `white`, `green` or `cyan` |
 | `channel` | The radio channel, 1 to 16 |

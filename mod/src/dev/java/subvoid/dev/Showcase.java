@@ -13,6 +13,7 @@ import net.minecraft.client.CloudStatus;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.Screenshot;
 import net.minecraft.client.gui.screens.TitleScreen;
+import net.minecraft.client.gui.screens.inventory.CreativeModeInventoryScreen;
 import net.minecraft.client.gui.screens.inventory.InventoryScreen;
 import net.minecraft.client.player.RemotePlayer;
 import net.minecraft.core.BlockPos;
@@ -29,7 +30,7 @@ import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.Pose;
 import net.minecraft.world.item.Item;
-import net.minecraft.world.item.CreativeModeTabs;
+import net.minecraft.world.item.CreativeModeTab;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.GameRules;
 import net.minecraft.world.level.GameType;
@@ -128,7 +129,7 @@ public final class Showcase {
             hall("car", 42.3, 10.9, 9.2, 44.6, 9.6, 5),
             weld("start", 0.5).after(60, Showcase::weldBlocks), weld("preview", 3.5), weld("done", 3.5), weld("selected", 1.5).after(80, level -> {}), weld("removed", 1.5), weld("placed", 0.5).after(60, Showcase::takeBlocks),
             new View("gallery-off", 13, 75.2, 12.5, 180, 4).after(60, level -> gallery(level, false)), new View("gallery-on", 13, 75.2, 12.5, 180, 4).after(60, level -> gallery(level, true)),
-            new View("inventory", 14, 72.7, 13, 180, 8).after(60, level -> fillInventory(level, 0)), new View("inventory-disks", 14, 72.7, 13, 180, 8).after(60, Showcase::fillWithDisks), new View("inventory-more", 14, 72.7, 13, 180, 8).after(60, level -> fillInventory(level, 36)),
+            new View("inventory", 14, 72.7, 13, 180, 8).after(60, level -> fillInventory(level, 0)), new View("inventory-disks", 14, 72.7, 13, 180, 8).after(60, Showcase::openCreative), new View("inventory-more", 14, 72.7, 13, 180, 8).after(60, level -> fillInventory(level, 36)),
             new View("inventory-arms", 14, 72.7, 13, 180, 8).after(60, level -> fillInventory(level, BuiltInRegistries.ITEM.stream().filter(item -> BuiltInRegistries.ITEM.getKey(item).getNamespace().equals(Subvoid.ID)).toList().indexOf(Arms.GUNS.getFirst().get()))),
             lane("one"), lane("two"), lane("two-and-a-half"), lane("three"), lane("vent"), lane("low-vent"), lane("pipe"),
             range("walking").after(Range.TICKS, level -> Range.build(level, RANGE, "walking")), range("spray").after(Range.TICKS, level -> Range.build(level, RANGE, "spray")),
@@ -229,16 +230,10 @@ public final class Showcase {
         return person;
     }
 
-    /** Shows the end of the creative tab, where the disks are. */
-    private static void fillWithDisks(ServerLevel level) {
-        ServerPlayer player = level.players().getFirst();
+    /** The creative menu needs a player in creative mode. */
+    private static void openCreative(ServerLevel level) {
         level.getServer().tickRateManager().setFrozen(false);
-        player.setGameMode(GameType.SURVIVAL);
-        CreativeModeTabs.tryRebuildTabContents(level.enabledFeatures(), false, level.registryAccess());
-        List<ItemStack> all = List.copyOf(BuiltInRegistries.CREATIVE_MODE_TAB.get(Subvoid.id("main")).getDisplayItems()), last = all.subList(all.size() - 36, all.size());
-        player.getInventory().clearContent();
-        for (int i = 0; i < last.size(); i++) player.getInventory().setItem(i, last.get(i).copy());
-        LogUtils.getLogger().info("DISKS {}", last.stream().map(stack -> stack.getHoverName().getString()).toList());
+        level.players().getFirst().setGameMode(GameType.CREATIVE);
     }
 
     private static void fillInventory(ServerLevel level, int from) {
@@ -361,7 +356,22 @@ public final class Showcase {
             Range.run(mc, player, VIEWS.get(view - 1).name.substring(6), due - ticks);
         }
         if (ticks == 40) mc.getSingleplayerServer().execute(() -> prepare(player));
-        if (ticks == inventoryAt) mc.setScreen(new InventoryScreen(mc.player));
+        if (ticks == inventoryAt && VIEWS.get(Math.max(view - 1, 0)).name.equals("inventory-disks")) {
+            // Opening the creative menu fills its search.
+            var menu = new CreativeModeInventoryScreen(mc.player, mc.player.connection.enabledFeatures(), true);
+            mc.setScreen(menu);
+            for (String words : List.of("disk", "disc", "bluray"))
+                LogUtils.getLogger().info("SEARCH {}: {}", words, mc.player.connection.searchTrees().creativeNameSearch().search(words).stream().map(stack -> stack.getHoverName().getString()).toList());
+            try {
+                var select = CreativeModeInventoryScreen.class.getDeclaredMethod("selectTab", CreativeModeTab.class);
+                select.setAccessible(true);
+                select.invoke(menu, BuiltInRegistries.CREATIVE_MODE_TAB.get(Subvoid.id("main")));
+            } catch (ReflectiveOperationException e) {
+                throw new IllegalStateException(e);
+            }
+            // To the end, where the disks are.
+            for (int i = 0; i < 200; i++) menu.mouseScrolled(0, 0, 0, -1);
+        } else if (ticks == inventoryAt) mc.setScreen(new InventoryScreen(mc.player));
         if (view > 0) mc.options.keyShift.setDown(VIEWS.get(view - 1).name.equals("hall-wire-unbent") && due - ticks < 35);
         if (view > 0 && ticks == due - 25) clickWelds(mc, VIEWS.get(view - 1).name);
         if (view > 0 && ticks == due - 80 && VIEWS.get(view - 1).name.startsWith("hall-tablet-")) {

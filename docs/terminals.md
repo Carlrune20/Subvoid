@@ -167,7 +167,7 @@ Every letter in a file takes one byte. In the creative menu all disks are togeth
 | Floppy disk | 4,096 | 64 | Floppy drive | To install | EMP. Right-click with it to write-protect it |
 | Flash drive | 32,768 | 1,024 | USB | To install | Nothing |
 | CD | 49,152 | 256 | CD or Blu-ray drive | To install | Blasts scratch it. Each file is written once |
-| Blu-ray disk | 196,608 | 1,024 | Blu-ray drive | To install | Blasts scratch it. Each file is written once |
+| Blu-ray disc | 196,608 | 1,024 | Blu-ray drive | To install | Blasts scratch it. Each file is written once |
 | Magnetic tape | 262,144 | 32 | Tape drive | No | Nothing |
 
 Drives go in a bay of the case. An external drive works when it touches the computer or is connected with USB cable. Click it with
