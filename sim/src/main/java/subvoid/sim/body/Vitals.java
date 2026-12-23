@@ -35,11 +35,14 @@ public final class Vitals {
     }
 
     /** Lets a tick pass. Returns by how many whole points the health changes now. */
-    public int tick(boolean hurt, boolean sprinting) {
+    public int tick(boolean hurt, boolean sprinting) { return tick(hurt, sprinting, 1); }
+
+    /** @param effort how many times as much breath sprinting takes, which is more in heavy armor */
+    public int tick(boolean hurt, boolean sprinting, double effort) {
         hunger = clamp(hunger - HUNGER_PER_TICK - (sprinting ? SPRINTING_HUNGER : 0));
         if (painkillers > 0) painkillers--;
         if (sinceHurt < CALM) sinceHurt++;
-        breathe(sprinting);
+        breathe(sprinting, effort);
         if (bleeding > 0) {
             health -= bleeding * BLEEDING;
             if (++clotting >= CLOTTING) {
@@ -58,10 +61,10 @@ public final class Vitals {
         return whole;
     }
 
-    private void breathe(boolean sprinting) {
+    private void breathe(boolean sprinting, double effort) {
         if (sprinting) {
             sinceEffort = 0;
-            stamina -= SPRINT_STAMINA;
+            stamina -= SPRINT_STAMINA * effort;
         } else if (++sinceEffort > BREATH) stamina += REST_STAMINA;
         stamina = Math.clamp(stamina, 0, staminaLimit());
         if (stamina <= 0) winded = true;

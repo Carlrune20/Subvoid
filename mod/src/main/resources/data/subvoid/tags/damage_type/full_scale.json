@@ -1,5 +1,7 @@
 {
   "values": [
-    "subvoid:bullet"
+    "subvoid:bullet",
+    "subvoid:blade",
+    "subvoid:blunt"
   ]
 }

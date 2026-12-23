@@ -1,6 +1,8 @@
 {
   "values": [
     "subvoid:bleeding",
-    "subvoid:bullet"
+    "subvoid:bullet",
+    "subvoid:blade",
+    "subvoid:blunt"
   ]
 }

@@ -19,6 +19,7 @@ class FigureTest {
         assertEquals(Zone.BODY, front(0, 1.1, 0, 1.8, false));
         assertEquals(Zone.ARM, front(0.35, 1.1, 0, 1.8, false));
         assertEquals(Zone.LEG, front(0.1, 0.3, 0, 1.8, false));
+        assertEquals(Zone.FOOT, front(0.1, 0.1, 0, 1.8, false));
         assertNull(front(0.35, 1.6, 0, 1.8, false), "Past the head");
         assertNull(front(0, 1.95, 0, 1.8, false), "Over it");
     }

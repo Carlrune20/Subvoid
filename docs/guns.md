@@ -12,7 +12,7 @@ Fifteen guns shoot. Lasers, rockets and the heavy sniper can only be carried for
 ## Hits
 
 Damage counts out of 100, like the health of players. Minecraft's own creatures have a fifth of that health and take a fifth of the damage.
-The head takes double, arms and legs take 70%. All pellets of one shell count as one hit. Bullets cause bleeding.
+The head takes double, arms, legs and feet take 70%. [Armor](armor-and-melee.md) stops the bullets of its class. All pellets of one shell count as one hit. Bullets cause bleeding.
 
 Bullets drop, and past their full range they lose damage, down to 35%. Power decides which walls they get through, on the same scale as the
 `breach_tier` in `data/subvoid/data_maps/block/material.json`. Minecraft's blocks are judged by the tools they need.
@@ -52,5 +52,6 @@ The server also checks the rate of fire, the rounds, and where the shooter stand
 
 ## Test target
 
-The test target in the Weapons tab walks to and fro, has 100 health, and shows what hit it. Click it to make it stop or go.
+The test target in the Weapons tab walks to and fro, has 100 health, and shows what hit it. Click it to make it stop or go,
+or click it with a piece of armor to dress it in a copy.
 Sneak and click to take it away.

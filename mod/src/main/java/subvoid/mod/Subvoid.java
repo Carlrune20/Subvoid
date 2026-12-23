@@ -5,6 +5,7 @@ import net.neoforged.bus.api.IEventBus;
 import net.neoforged.fml.common.Mod;
 import net.neoforged.neoforge.common.NeoForge;
 import subvoid.mod.arms.Guns;
+import subvoid.mod.arms.Protection;
 import subvoid.mod.arms.Shooting;
 import subvoid.mod.body.Body;
 import subvoid.mod.body.LootBag;
@@ -43,6 +44,7 @@ public final class Subvoid {
         NeoForge.EVENT_BUS.register(Movement.class);
         NeoForge.EVENT_BUS.register(LootBag.class);
         NeoForge.EVENT_BUS.register(Shooting.class);
+        NeoForge.EVENT_BUS.register(Protection.class);
         NeoForge.EVENT_BUS.addListener(SiteCommand::register);
         NeoForge.EVENT_BUS.addListener(WelderItem::onPlace);
         NeoForge.EVENT_BUS.addListener(Moving::onPlayerTick);

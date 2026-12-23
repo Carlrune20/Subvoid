@@ -12,6 +12,8 @@ import net.minecraft.world.entity.PathfinderMob;
 import net.minecraft.world.entity.ai.attributes.AttributeSupplier;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.ArmorItem;
+import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.Vec3;
 import subvoid.sim.arms.Figure;
@@ -39,9 +41,11 @@ public final class Target extends PathfinderMob {
         this.walks = walks;
     }
 
-    void shot(Figure.Zone zone, double damage) {
+    /** @param stopped the damage that its armor took */
+    void struck(Figure.Zone zone, double damage, double stopped) {
         sinceShot = 0;
-        setCustomName(Component.translatable("subvoid.target.hit", Component.translatable("subvoid.zone." + zone.name().toLowerCase(Locale.ROOT)), Math.round(damage), Math.max(0, Math.round(getHealth() - damage)), HEALTH));
+        String key = "subvoid.target.hit" + (stopped > 0 ? ".armor" : "");
+        setCustomName(Component.translatable(key, Component.translatable("subvoid.zone." + zone.name().toLowerCase(Locale.ROOT)), Math.round(damage), Math.max(0, Math.round(getHealth() - damage)), HEALTH, Math.round(stopped)));
     }
 
     @Override
@@ -58,7 +62,12 @@ public final class Target extends PathfinderMob {
     @Override
     protected InteractionResult mobInteract(Player player, InteractionHand hand) {
         if (level().isClientSide || hand != InteractionHand.MAIN_HAND) return InteractionResult.sidedSuccess(level().isClientSide);
-        if (player.isShiftKeyDown()) discard();
+        ItemStack held = player.getItemInHand(hand);
+        if (held.getItem() instanceof ArmorItem armor) {
+            // It wears a copy, so that the player keeps their own.
+            setItemSlot(armor.getEquipmentSlot(), held.copy());
+            setDropChance(armor.getEquipmentSlot(), 0);
+        } else if (player.isShiftKeyDown()) discard();
         else {
             walks = !walks;
             home = position();

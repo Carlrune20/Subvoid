@@ -218,5 +218,126 @@
       }
     ],
     "subtitle": "subvoid.subtitle.bullet"
+  },
+  "armor.hit": {
+    "sounds": [
+      {
+        "type": "event",
+        "name": "minecraft:item.shield.block",
+        "volume": 0.7,
+        "pitch": 1.3
+      }
+    ],
+    "subtitle": "subvoid.subtitle.armor"
+  },
+  "armor.break": {
+    "sounds": [
+      {
+        "type": "event",
+        "name": "minecraft:item.shield.break",
+        "volume": 0.8,
+        "pitch": 0.9
+      }
+    ],
+    "subtitle": "subvoid.subtitle.armor"
+  },
+  "armor.repair": {
+    "sounds": [
+      {
+        "type": "event",
+        "name": "minecraft:block.smithing_table.use",
+        "volume": 0.5,
+        "pitch": 1.2
+      }
+    ],
+    "subtitle": "subvoid.subtitle.armor"
+  },
+  "armor.rattle": {
+    "sounds": [
+      {
+        "type": "event",
+        "name": "minecraft:block.chain.step",
+        "volume": 0.6,
+        "pitch": 0.8
+      }
+    ],
+    "subtitle": "subvoid.subtitle.armor"
+  },
+  "melee.swing": {
+    "sounds": [
+      {
+        "type": "event",
+        "name": "minecraft:entity.player.attack.sweep",
+        "volume": 0.6,
+        "pitch": 1.1
+      }
+    ],
+    "subtitle": "subvoid.subtitle.blow"
+  },
+  "melee.cut": {
+    "sounds": [
+      {
+        "type": "event",
+        "name": "minecraft:entity.player.attack.crit",
+        "volume": 0.7,
+        "pitch": 1.1
+      }
+    ],
+    "subtitle": "subvoid.subtitle.blow"
+  },
+  "melee.thud": {
+    "sounds": [
+      {
+        "type": "event",
+        "name": "minecraft:entity.player.attack.strong",
+        "volume": 0.9,
+        "pitch": 0.7
+      }
+    ],
+    "subtitle": "subvoid.subtitle.blow"
+  },
+  "melee.wall": {
+    "sounds": [
+      {
+        "type": "event",
+        "name": "minecraft:block.stone.hit",
+        "volume": 1,
+        "pitch": 0.8
+      }
+    ],
+    "subtitle": "subvoid.subtitle.blow"
+  },
+  "melee.pry": {
+    "sounds": [
+      {
+        "type": "event",
+        "name": "minecraft:block.iron_trapdoor.open",
+        "volume": 0.5,
+        "pitch": 0.6
+      }
+    ],
+    "subtitle": "subvoid.subtitle.blow"
+  },
+  "melee.wrench": {
+    "sounds": [
+      {
+        "type": "event",
+        "name": "minecraft:block.iron_trapdoor.close",
+        "volume": 0.4,
+        "pitch": 1.4
+      }
+    ],
+    "subtitle": "subvoid.subtitle.blow"
+  },
+  "melee.forced": {
+    "sounds": [
+      {
+        "type": "event",
+        "name": "minecraft:entity.zombie.attack_iron_door",
+        "volume": 0.6,
+        "pitch": 1.2
+      }
+    ],
+    "subtitle": "subvoid.subtitle.blow"
   }
 }

@@ -65,7 +65,8 @@ public final class Guns {
 
     static {
         for (String name : List.of("gun.pistol", "gun.revolver", "gun.smg", "gun.shotgun", "gun.rifle", "gun.marksman", "gun.sniper", "gun.machine_gun", "gun.coil", "gun.empty", "gun.jam", "gun.reload_start", "gun.reload_end", "gun.shell", "gun.clean",
-                "impact.concrete", "impact.metal", "impact.soft", "impact.flesh", "bullet.flyby")) SOUNDS.put(name, SOUND_EVENTS.register(name, () -> SoundEvent.createVariableRangeEvent(Subvoid.id(name))));
+                "impact.concrete", "impact.metal", "impact.soft", "impact.flesh", "bullet.flyby",
+                "armor.hit", "armor.break", "armor.repair", "armor.rattle", "melee.swing", "melee.cut", "melee.thud", "melee.wall", "melee.pry", "melee.wrench", "melee.forced")) SOUNDS.put(name, SOUND_EVENTS.register(name, () -> SoundEvent.createVariableRangeEvent(Subvoid.id(name))));
     }
 
     private Guns() {}
@@ -75,6 +76,7 @@ public final class Guns {
         ENTITIES.register(bus);
         SOUND_EVENTS.register(bus);
         Shooting.ATTACHMENTS.register(bus);
+        Protection.register(bus);
         bus.addListener(Guns::registerMaps);
         bus.addListener(GunInput::register);
         bus.addListener((EntityAttributeCreationEvent event) -> event.put(TARGET.get(), Target.attributes().build()));
@@ -83,6 +85,7 @@ public final class Guns {
     private static void registerMaps(RegisterDataMapTypesEvent event) {
         event.register(GUNS);
         event.register(ROUNDS);
+        event.register(MeleeItem.TYPE);
     }
 
     /** The numbers of a gun, or null for anything that does not shoot. */

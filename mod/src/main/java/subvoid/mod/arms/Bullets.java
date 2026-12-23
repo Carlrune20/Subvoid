@@ -1,6 +1,7 @@
 package subvoid.mod.arms;
 
 import java.util.ArrayList;
+import java.util.Comparator;
 import java.util.List;
 import java.util.function.BiConsumer;
 import java.util.function.Function;
@@ -98,6 +99,15 @@ public final class Bullets {
             struck.add(new Struck(along(gun, from, direction, at), direction, thing.block, thing.face, thing.body, thing.zone, strike.left() * gun.damageLeft(at)));
         }
         return new Path(points, struck);
+    }
+
+    /** The first thing in reach of an arm, or null. */
+    static @Nullable Struck touch(Level level, Entity attacker, Vec3 from, Vec3 direction, double reach, Function<LivingEntity, Past.Moment> where) {
+        List<Obstacle<Thing>> obstacles = new ArrayList<>();
+        Vec3 end = from.add(direction.scale(reach));
+        blocks(level, attacker, from, end, 0, obstacles);
+        entities(level, attacker, from, end, 0, where, obstacles);
+        return obstacles.stream().min(Comparator.comparingDouble(Obstacle::enter)).map(o -> new Struck(from.add(direction.scale(o.enter())), direction, o.what().block, o.what().face, o.what().body, o.what().zone, 1)).orElse(null);
     }
 
     private static Vec3 along(Gun gun, Vec3 from, Vec3 direction, double distance) { return from.add(direction.scale(distance)).subtract(0, gun.drop(distance), 0); }

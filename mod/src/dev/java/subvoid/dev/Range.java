@@ -15,6 +15,8 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.EquipmentSlot;
+import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.GameType;
 import net.minecraft.world.level.block.Block;
@@ -31,8 +33,10 @@ import org.slf4j.Logger;
 import subvoid.mod.Subvoid;
 import subvoid.mod.arms.Guns;
 import subvoid.mod.arms.Loaded;
+import subvoid.mod.arms.Protection;
 import subvoid.mod.arms.Shooting;
 import subvoid.mod.arms.Target;
+import subvoid.mod.content.Arms;
 import subvoid.mod.content.Content;
 
 /** A shooting range for a real player on a real client, who holds the mouse buttons and follows the target. */
@@ -54,11 +58,14 @@ final class Range {
     /** Real buttons are pressed between ticks. */
     private static Boolean press;
     private static int measured;
+    /** Blows that were swung here, those with the target well in reach, and those that hit. */
+    private static int blows, near, hits, swung;
+    private static float before;
     private static final double[] OFF = new double[13];
 
     private Range() {}
 
-    private static String gun(String name) { return name.startsWith("aim-") ? name.substring(4) : name.equals("walking") ? "kd_dm11" : name.equals("empty") ? "cs_p04" : name.equals("side") ? "br_mg6" : name.equals("loading") ? "vx_sm2" : "kd_ar14"; }
+    private static String gun(String name) { return name.startsWith("aim-") ? name.substring(4) : name.equals("walking") ? "kd_dm11" : name.equals("empty") ? "cs_p04" : name.equals("melee") ? "scrap_machete" : name.equals("scrap") ? "steel_pipe" : name.equals("side") ? "br_mg6" : name.equals("loading") ? "vx_sm2" : "kd_ar14"; }
 
     static void build(ServerLevel level, BlockPos at, String name) {
         level.getServer().tickRateManager().setFrozen(false);
@@ -75,17 +82,30 @@ final class Range {
         target.setYBodyRot(180);
         target.home(home, name.equals("walking") || name.equals("spray"));
         level.addFreshEntity(target);
+        if (name.equals("melee")) target.moveTo(at.getX() + 4.5, home.y, at.getZ() + 3.6, 180, 0);
+        if (name.equals("melee")) target.home(target.position(), true);
         ServerPlayer player = level.players().getFirst();
+        if (name.equals("armored") || name.equals("scrap")) dress(target, name.equals("scrap") ? "scrap" : "composite");
+        if (name.equals("scrap")) target.moveTo(at.getX() + 4.5, home.y, at.getZ() + 3.9, 180, 0);
+        if (name.equals("scrap")) target.home(target.position(), false);
         player.removeEffect(MobEffects.INVISIBILITY);
         player.getInventory().clearContent();
+        if (name.equals("armored") || name.equals("scrap")) {
+            dress(player, name.equals("scrap") ? "scrap" : "kevlar");
+            Protection.wear(player.getItemBySlot(EquipmentSlot.CHEST), 60);
+        }
         ItemStack stack = new ItemStack(BuiltInRegistries.ITEM.get(Subvoid.id(gun(name))));
         var numbers = Guns.gun(stack);
+        player.getInventory().setItem(0, stack);
+        if (numbers == null) return;
         var ammo = BuiltInRegistries.ITEM.stream().filter(item -> Guns.ammo(item) != null && Guns.ammo(item).caliber().equals(numbers.caliber())).findFirst().orElseThrow();
         Guns.load(stack, new Loaded(name.equals("empty") ? 2 : name.equals("loading") ? 4 : numbers.magazine(), ammo, 0, 0, false));
         player.getInventory().setItem(0, stack);
         player.getInventory().setItem(3, new ItemStack(ammo, 64));
         player.getInventory().setItem(4, new ItemStack(ammo, 30));
     }
+
+    private static void dress(LivingEntity wearer, String set) { for (var piece : Arms.ARMOR) if (piece.get().set.equals(set)) wearer.setItemSlot(piece.get().getEquipmentSlot(), piece.toStack()); }
 
     /** Keeps the mouse on the target, wherever it is on the screen, and notes where that was. */
     @SubscribeEvent(priority = EventPriority.HIGHEST)
@@ -110,7 +130,7 @@ final class Range {
     static void run(Minecraft mc, ServerPlayer player, String name, int left) {
         mc.player.getInventory().selected = 0;
         mc.options.hideGui = false;
-        boolean test = name.equals("walking") || name.equals("spray") || name.equals("empty") || name.equals("lever");
+        boolean test = name.equals("walking") || name.equals("spray") || name.equals("empty") || name.equals("lever") || name.equals("melee");
         if (left == (test ? TICKS : 50) - 5) mc.getSingleplayerServer().execute(() -> {
             player.setGameMode(GameType.SURVIVAL);
             player.setHealth(player.getMaxHealth());
@@ -119,7 +139,7 @@ final class Range {
             mc.options.keyUse.setDown(name.startsWith("aim-") && left < 30);
             if (name.equals("steel")) mc.player.setYRot(12);
             if (name.equals("loading") && left == 12) KeyMapping.click(InputConstants.getKey("key.keyboard.r"));
-            mc.options.keyAttack.setDown((name.equals("hip") || name.equals("steel") || name.equals("side")) && left < 6);
+            mc.options.keyAttack.setDown((name.equals("hip") || name.equals("armored") || name.equals("scrap") || name.equals("steel") || name.equals("side")) && left < 6);
             return;
         }
         if (name.equals("lever")) {
@@ -135,12 +155,21 @@ final class Range {
         boolean go = left < TICKS - 40 && left > 40;
         following = left < TICKS - 30 && left > 20 && !name.equals("empty");
         // Clicks again and again, except with a gun that goes on by itself.
-        mc.options.keyAttack.setDown(go && (name.equals("spray") || left % 4 < 2));
-        mc.options.keyUse.setDown(left < TICKS - 30 && left > 40 && !name.equals("empty"));
+        mc.options.keyAttack.setDown(go && (name.equals("spray") || name.equals("melee") || left % 4 < 2));
+        mc.options.keyUse.setDown(left < TICKS - 30 && left > 40 && !name.equals("empty") && !name.equals("melee"));
         Target target = player.serverLevel().getEntitiesOfClass(Target.class, player.getBoundingBox().inflate(40)).stream().findFirst().orElse(null);
         if (left == TICKS - 41) {
-            sum = measured = 0;
+            sum = measured = blows = near = hits = 0;
             Arrays.fill(OFF, 0);
+        }
+        if (target != null && go) {
+            if (mc.player.swinging && mc.player.swingTime <= swung) {
+                blows++;
+                for (Entity shown : mc.level.entitiesForRendering()) if (shown instanceof Target && shown.getBoundingBox().distanceToSqr(mc.player.getEyePosition()) < 2.6 * 2.6) near++;
+            }
+            swung = mc.player.swinging ? mc.player.swingTime : 99;
+            if (target.getHealth() < before) hits++;
+            before = target.getHealth();
         }
         if (target != null && go && target.getHealth() < 60 && !name.equals("empty")) {
             sum += target.getMaxHealth() - target.getHealth();
@@ -150,6 +179,7 @@ final class Range {
         if (left == 2) {
             Loaded here = Guns.loaded(mc.player.getMainHandItem()), there = Guns.loaded(player.getMainHandItem());
             double lost = sum + (target == null ? 0 : target.getMaxHealth() - target.getHealth());
+            if (name.equals("melee")) LOG.info("RANGE melee: {} blows, {} well in reach, {} hit", blows, near, hits);
             StringBuilder off = new StringBuilder();
             for (int i = 0; i < OFF.length; i++) off.append(String.format(Locale.ROOT, " %.1f:%.3f", i * 0.5, OFF[i] / Math.max(1, measured)));
             LOG.info("RANGE {}: {} shots, took {} health in all, rounds {} here and {} on the server, spare {}; distance by delay{}", name, there.shots(), lost, here.rounds(), there.rounds(), player.getInventory().countItem(there.ammo()), off);

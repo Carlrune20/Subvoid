@@ -24,6 +24,9 @@ import net.neoforged.neoforge.event.tick.PlayerTickEvent;
 import net.neoforged.neoforge.registries.DeferredRegister;
 import net.neoforged.neoforge.registries.NeoForgeRegistries;
 import subvoid.mod.Subvoid;
+import subvoid.mod.arms.Guns;
+import subvoid.mod.arms.Protection;
+import subvoid.sim.arms.Armor;
 
 /** Lying down and climbing. Server and client follow the same rules, so that they agree on where everyone is. */
 public final class Movement {
@@ -39,6 +42,8 @@ public final class Movement {
     private static final double SLACK = 0.75;
     private static final double ARRIVED = 0.15, DEEP = 0.4, HARD_TO_SEE = 0.4;
     private static final float QUIET = 0.35f;
+    /** Armor that makes less noise than this does not rattle. */
+    private static final double RATTLES = 0.3, RATTLE = 2.5, NOTICED = 0.5;
 
     /** What someone is doing. Each side keeps its own. */
     private static final class State {
@@ -125,7 +130,7 @@ public final class Movement {
     }
 
     public static int climbTicks(Player player, Vec3 from, Ledge ledge) {
-        double speed = Body.mortal(player) && !Body.vitals(player).canSprint() ? TIRED_SPEED : 1;
+        double speed = !Body.mortal(player) ? 1 : Armor.climb(Protection.weight(player)) * (Body.vitals(player).canSprint() ? 1 : TIRED_SPEED);
         return upTicks(from, ledge, speed) + (int) Math.ceil(OVER / (OVER_SPEED * speed));
     }
 
@@ -162,7 +167,7 @@ public final class Movement {
             return;
         }
         climb(player, claimed, climbTicks(player, player.position(), claimed));
-        if (Body.mortal(player)) Body.vitals(player).effort(CLIMB_STAMINA, CLIMB_HUNGER);
+        if (Body.mortal(player)) Body.vitals(player).effort(CLIMB_STAMINA * Body.effort(player), CLIMB_HUNGER);
     }
 
     /** Whether there is something to stand on where a climb ends. */
@@ -202,12 +207,20 @@ public final class Movement {
     // Being harder to notice
 
     @SubscribeEvent
-    static void onSeen(LivingEvent.LivingVisibilityEvent event) { if (event.getEntity() instanceof Player player && flat(player)) event.modifyVisibility(HARD_TO_SEE); }
+    static void onSeen(LivingEvent.LivingVisibilityEvent event) {
+        if (!(event.getEntity() instanceof Player player)) return;
+        if (flat(player)) event.modifyVisibility(HARD_TO_SEE);
+        else event.modifyVisibility(1 + NOTICED * Protection.noise(player));
+    }
 
     @SubscribeEvent
     static void onSound(PlayLevelSoundEvent.AtPosition event) {
         if (event.getSound() == null || !event.getSound().value().getLocation().getPath().endsWith(".step")) return;
-        for (Player player : event.getLevel().players())
-            if (flat(player) && player.distanceToSqr(event.getPosition()) < 0.01) event.setNewVolume(event.getNewVolume() * QUIET);
+        for (Player player : event.getLevel().players()) {
+            if (player.distanceToSqr(event.getPosition()) >= 0.01) continue;
+            double noise = Protection.noise(player);
+            if (flat(player)) event.setNewVolume(event.getNewVolume() * QUIET);
+            else if (noise > RATTLES) player.playSound(Guns.sound("armor.rattle"), (float) (event.getNewVolume() * noise * RATTLE), 1);
+        }
     }
 }

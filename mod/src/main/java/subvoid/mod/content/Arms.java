@@ -29,8 +29,11 @@ import subvoid.mod.arms.AmmoItem;
 import subvoid.mod.arms.CleaningKitItem;
 import subvoid.mod.arms.GunItem;
 import subvoid.mod.arms.Guns;
+import subvoid.mod.arms.MeleeItem;
+import subvoid.mod.arms.Protection;
+import subvoid.mod.arms.RepairKitItem;
 
-/** Weapons and armor. Guns with numbers in the data files shoot. For now, the rest can only be carried and worn. */
+/** Weapons and armor. Their numbers are in the data files. Guns without any cannot shoot yet. */
 public final class Arms {
     private static final DeferredRegister.Items ITEMS = DeferredRegister.createItems(Subvoid.ID);
     private static final DeferredRegister<ArmorMaterial> MATERIALS = DeferredRegister.create(Registries.ARMOR_MATERIAL, Subvoid.ID);
@@ -45,7 +48,8 @@ public final class Arms {
         @Override
         public void appendHoverText(ItemStack stack, TooltipContext context, List<Component> lines, TooltipFlag flag) { lines.add(Component.translatable("subvoid.target").withStyle(ChatFormatting.GRAY)); }
     });
-    public static final List<DeferredItem<Item>> MELEE = weapons("steel_pipe", "wrench", "crowbar", "combat_knife", "scrap_machete");
+    public static final DeferredItem<RepairKitItem> REPAIR_KIT = ITEMS.registerItem("armor_repair_kit", RepairKitItem::new);
+    public static final List<DeferredItem<MeleeItem>> MELEE = List.of(melee("steel_pipe", MeleeItem.Tool.NONE), melee("wrench", MeleeItem.Tool.WRENCH), melee("crowbar", MeleeItem.Tool.CROWBAR), melee("combat_knife", MeleeItem.Tool.NONE), melee("scrap_machete", MeleeItem.Tool.NONE));
 
     private static final Holder<ArmorMaterial> MATERIAL = MATERIALS.register("armor", () -> new ArmorMaterial(Map.of(), 0, SoundEvents.ARMOR_EQUIP_LEATHER,
             () -> Ingredient.EMPTY, List.of(new ArmorMaterial.Layer(Subvoid.id("armor"))), 0, 0));
@@ -68,9 +72,7 @@ public final class Arms {
 
     private static List<DeferredItem<GunItem>> guns(String... names) { return Stream.of(names).map(name -> ITEMS.registerItem(name, GunItem::new)).toList(); }
 
-    private static List<DeferredItem<Item>> weapons(String... names) {
-        return Stream.of(names).map(name -> ITEMS.registerSimpleItem(name, new Item.Properties().stacksTo(1))).toList();
-    }
+    private static DeferredItem<MeleeItem> melee(String name, MeleeItem.Tool tool) { return ITEMS.registerItem(name, p -> new MeleeItem(p, tool)); }
 
     private static List<DeferredItem<Armor>> armor(String... sets) {
         List<DeferredItem<Armor>> pieces = new ArrayList<>();
@@ -93,6 +95,8 @@ public final class Arms {
 
     /** A piece of armor. Its shape when worn is in {@code assets/subvoid/armor}, on the same texture as the item. */
     public static final class Armor extends ArmorItem {
+        private static final int BAR = 13, GOOD = 0x6FCF7C, POOR = 0xE0705A;
+
         public final String set;
         public final Piece piece;
 
@@ -100,6 +104,20 @@ public final class Arms {
             super(MATERIAL, piece.type, properties);
             this.set = set;
             this.piece = piece;
+        }
+
+        @Override public boolean isBarVisible(ItemStack stack) { return Protection.worn(stack) > 0; }
+        @Override public int getBarWidth(ItemStack stack) { return (int) Math.round(BAR * Protection.condition(stack)); }
+        @Override public int getBarColor(ItemStack stack) { return Protection.condition(stack) > 0.5 ? GOOD : POOR; }
+
+        @Override
+        public void appendHoverText(ItemStack stack, TooltipContext context, List<Component> lines, TooltipFlag flag) {
+            subvoid.sim.arms.Armor armor = Protection.armor(stack);
+            if (armor == null) return;
+            lines.add(Component.translatable("subvoid.armor.class", armor.tier(), Math.round(100 * armor.bullets())).withStyle(ChatFormatting.GRAY));
+            lines.add(Component.translatable("subvoid.armor.blows", Math.round(100 * armor.blades()), Math.round(100 * armor.blunt())).withStyle(ChatFormatting.GRAY));
+            lines.add(Component.translatable("subvoid.armor.condition", Math.round(100 * Protection.condition(stack))).withStyle(ChatFormatting.GRAY));
+            if (armor.weight() > 0) lines.add(Component.translatable("subvoid.armor.weight", Math.round(10 * armor.weight()) / 10.0).withStyle(ChatFormatting.GRAY));
         }
 
         @Override

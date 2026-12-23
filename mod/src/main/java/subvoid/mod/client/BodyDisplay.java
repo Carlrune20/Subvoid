@@ -1,5 +1,6 @@
 package subvoid.mod.client;
 
+import java.util.List;
 import java.util.Set;
 import net.minecraft.client.DeltaTracker;
 import net.minecraft.client.Minecraft;
@@ -10,6 +11,7 @@ import net.minecraft.client.renderer.PostChain;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.Mth;
+import net.minecraft.world.item.ItemStack;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
@@ -19,6 +21,7 @@ import net.neoforged.neoforge.client.event.RenderFrameEvent;
 import net.neoforged.neoforge.client.event.RenderGuiLayerEvent;
 import net.neoforged.neoforge.client.gui.VanillaGuiLayers;
 import subvoid.mod.Subvoid;
+import subvoid.mod.arms.Protection;
 import subvoid.mod.body.Body;
 import subvoid.mod.body.Movement;
 import subvoid.sim.body.Vitals;
@@ -30,8 +33,8 @@ final class BodyDisplay {
     private static final ResourceLocation FADED = Subvoid.id("shaders/post/faded.json");
 
     private static final int WIDTH = 84, HEIGHT = 36, MARGIN = 4, ROW = 15, HOTBAR = 91 + 29, ABOVE_HOTBAR = 42;
-    private static final int PANEL = 0xA0101418, EDGE = 0xFF6FCF7C, TEXT = 0xFFC8D0D4, DIM = 0xFF7C868C, GROOVE = 0xFF2A3036, HUNGER = 0xFFE0A84A, BREATH = 0xFF6FB6E0, WARNING = 0xFFE0705A;
-    private static final int LOW_HEALTH = 25;
+    private static final int PANEL = 0xA0101418, EDGE = 0xFF6FCF7C, TEXT = 0xFFC8D0D4, DIM = 0xFF7C868C, GROOVE = 0xFF2A3036, HUNGER = 0xFFE0A84A, BREATH = 0xFF6FB6E0, WARNING = 0xFFE0705A, STEEL = 0xFF9AA7B4;
+    private static final int LOW_HEALTH = 25, WORN = 25;
 
     /** The most that hands shake, in degrees, how much of that is left when lying down, and how much the mouse moves for one degree. */
     private static final double SHAKE = 0.45, LYING = 0.35, MOUSE = 1 / 0.15;
@@ -52,15 +55,22 @@ final class BodyDisplay {
         if (player == null || minecraft.gameMode == null || !minecraft.gameMode.canHurtPlayer() || minecraft.getCameraEntity() != player) return;
         Vitals vitals = Body.vitals(player);
         Font font = minecraft.font;
+        List<ItemStack> armor = Protection.pieces(player);
+        int height = HEIGHT + (armor.isEmpty() ? 0 : ROW);
         boolean narrow = MARGIN + WIDTH > g.guiWidth() / 2 - HOTBAR;
-        int x = MARGIN, y = g.guiHeight() - MARGIN - HEIGHT - (narrow ? ABOVE_HOTBAR : 0);
+        int x = MARGIN, y = g.guiHeight() - MARGIN - height - (narrow ? ABOVE_HOTBAR : 0);
         boolean low = player.getHealth() <= LOW_HEALTH;
-        g.fill(x, y, x + WIDTH, y + HEIGHT, PANEL);
-        g.fill(x, y, x + 1, y + HEIGHT, low ? WARNING : EDGE);
+        g.fill(x, y, x + WIDTH, y + height, PANEL);
+        g.fill(x, y, x + 1, y + height, low ? WARNING : EDGE);
         row(g, font, "subvoid.body.health", player.getHealth(), player.getMaxHealth(), x + 5, y + 3, low ? WARNING : EDGE, low);
         boolean hungry = vitals.fatigue() == Vitals.Fatigue.HEAVY;
         row(g, font, "subvoid.body.hunger", vitals.hunger(), Vitals.MAX, x + 5, y + 3 + ROW, hungry ? WARNING : HUNGER, hungry);
-        bar(g, x + 5, y + HEIGHT - 3, vitals.stamina() / Vitals.MAX, vitals.stamina() < Vitals.MAX / 10 ? WARNING : BREATH);
+        if (!armor.isEmpty()) {
+            double whole = 100 * armor.stream().mapToDouble(Protection::condition).average().orElse(0);
+            boolean worn = armor.stream().anyMatch(piece -> 100 * Protection.condition(piece) <= WORN);
+            row(g, font, "subvoid.body.armor", whole, 100, x + 5, y + 3 + 2 * ROW, worn ? WARNING : STEEL, worn);
+        }
+        bar(g, x + 5, y + height - 3, vitals.stamina() / Vitals.MAX, vitals.stamina() < Vitals.MAX / 10 ? WARNING : BREATH);
         int line = y - font.lineHeight - 2;
         if (vitals.painkillers() > 0) {
             int seconds = vitals.painkillers() / 20;

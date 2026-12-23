@@ -54,7 +54,7 @@ public final class Shooting {
     /** What only the server needs to know about someone's gun. */
     private static final class Hands {
         private Trigger trigger = new Trigger();
-        private Item gun;
+        private Item weapon;
         /** The gun that is being loaded or cleared, with what, and how long that still takes. */
         private ItemStack open = ItemStack.EMPTY;
         private @Nullable Item ammo;
@@ -95,33 +95,46 @@ public final class Shooting {
         Loaded loaded = Guns.loaded(stack);
         Ammo ammo = Guns.ammo(loaded.ammo());
         if (loaded.jammed() || loaded.rounds() <= 0 || ammo == null || hands.left > 0 && !gun.oneByOne()) return false;
-        if (hands.gun != stack.getItem()) hands.trigger = new Trigger();
-        hands.gun = stack.getItem();
-        if (!hands.trigger.pull(now, gun.millisBetweenShots())) return false;
+        if (!ready(player, stack, now, gun.millisBetweenShots())) return false;
         stopReloading(player);
         Guns.load(stack, loaded.fire(Luck.jams(loaded.shots(), gun.jamChance(loaded.dirt()))));
 
         ServerLevel level = player.serverLevel();
         Vec3 from = believable(player, aimed.from());
-        double time = Math.clamp(seen, level.getGameTime() - Past.TICKS, (double) level.getGameTime());
+        double time = fair(level, seen);
         GunInput.Aimed fair = new GunInput.Aimed(from, aimed.yaw(), aimed.pitch(), (float) Math.clamp(aimed.spread(), 0, 2 * gun.aim().spread()));
-        record Wound(double damage, Figure.Zone worst) {}
+        record Wound(double damage, double stopped, Figure.Zone worst) {}
         Map<LivingEntity, Wound> wounds = new LinkedHashMap<>();
         for (Vec3 direction : Bullets.directions(fair.yaw(), fair.pitch(), loaded.shots(), fair.spread(), ammo.pellets(), ammo.scatter()))
             for (Bullets.Struck struck : Bullets.fly(level, player, gun, ammo.power(gun), from, direction, body -> then(body, time)).struck()) {
                 if (struck.body() == null) continue;
-                bleed(level, struck);
+                boolean stopped = Protection.stops(struck.body(), struck.zone(), ammo.power(gun));
+                double bare = ammo.damage(gun) * struck.left() * struck.zone().damage, left = Protection.bullet(struck.body(), struck.zone(), ammo.power(gun), bare);
+                if (!stopped) bleed(level, struck);
+                else level.playSound(null, struck.at().x, struck.at().y, struck.at().z, Guns.sound("armor.hit"), SoundSource.PLAYERS, 1, 1);
                 // All pellets that hit someone are one wound.
-                wounds.merge(struck.body(), new Wound(ammo.damage(gun) * struck.left() * struck.zone().damage, struck.zone()), (a, b) -> new Wound(a.damage + b.damage, a.worst.damage > b.worst.damage ? a.worst : b.worst));
+                wounds.merge(struck.body(), new Wound(left, bare - left, struck.zone()), (a, b) -> new Wound(a.damage + b.damage, a.stopped + b.stopped, a.worst.damage > b.worst.damage ? a.worst : b.worst));
+                if (stopped) break;
             }
         DamageSource source = new DamageSource(level.registryAccess().registryOrThrow(Registries.DAMAGE_TYPE).getHolderOrThrow(Guns.BULLET), player);
         wounds.forEach((body, wound) -> {
-            if (body instanceof Target target) target.shot(wound.worst, wound.damage);
+            if (body instanceof Target target) target.struck(wound.worst, wound.damage, wound.stopped);
             body.hurt(source, (float) wound.damage);
         });
         PacketDistributor.sendToPlayersTrackingEntity(player, new GunInput.Shot(player.getId(), fair, loaded.shots(), stack.getItem(), loaded.ammo()));
         return true;
     }
+
+    /** Whether the weapon in someone's hand can be used again. If so, it is used now. */
+    static boolean ready(ServerPlayer player, ItemStack stack, double now, double between) {
+        Hands hands = player.getData(HANDS);
+        if (hands.weapon != stack.getItem()) hands.trigger = new Trigger();
+        hands.weapon = stack.getItem();
+        return hands.trigger.pull(now, between);
+    }
+
+    /** The time that an attacker says they saw, within reason. */
+    static double fair(ServerLevel level, double seen) { return Math.clamp(seen, level.getGameTime() - Past.TICKS, (double) level.getGameTime()); }
 
     /** Where someone was at a time. */
     public static Past.Moment then(LivingEntity body, double time) {
@@ -130,13 +143,13 @@ public final class Shooting {
     }
 
     /** Shots start at the eyes that the client had, unless those are too far away or behind a wall. */
-    private static Vec3 believable(ServerPlayer player, Vec3 claimed) {
+    static Vec3 believable(ServerPlayer player, Vec3 claimed) {
         Vec3 eyes = player.getEyePosition();
         if (claimed.distanceTo(eyes) > SLACK) return eyes;
         return player.level().clip(new ClipContext(eyes, claimed, ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, player)).getType() == HitResult.Type.MISS ? claimed : eyes;
     }
 
-    private static void bleed(ServerLevel level, Bullets.Struck struck) {
+    static void bleed(ServerLevel level, Bullets.Struck struck) {
         Vec3 at = struck.at();
         level.sendParticles(new BlockParticleOption(ParticleTypes.BLOCK, Blocks.REDSTONE_BLOCK.defaultBlockState()), at.x, at.y, at.z, BLOOD, 0.05, 0.05, 0.05, 0.05);
         level.playSound(null, at.x, at.y, at.z, Guns.sound("impact.flesh"), SoundSource.PLAYERS, 1, 1);

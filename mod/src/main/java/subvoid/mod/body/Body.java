@@ -17,6 +17,7 @@ import net.minecraft.world.Difficulty;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.damagesource.DamageType;
 import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.ai.attributes.AttributeInstance;
 import net.minecraft.world.entity.ai.attributes.AttributeModifier;
 import net.minecraft.world.entity.ai.attributes.Attributes;
@@ -38,6 +39,8 @@ import net.neoforged.neoforge.event.tick.PlayerTickEvent;
 import net.neoforged.neoforge.registries.DeferredRegister;
 import net.neoforged.neoforge.registries.NeoForgeRegistries;
 import subvoid.mod.Subvoid;
+import subvoid.mod.arms.Protection;
+import subvoid.sim.arms.Armor;
 import subvoid.sim.body.Vitals;
 
 /** Health and hunger of players, both from 0 to 100, in place of Minecraft's own. */
@@ -55,7 +58,7 @@ public final class Body {
     /** Damage that counts out of 100, and those who have that much health. */
     private static final TagKey<DamageType> FULL_SCALE = TagKey.create(Registries.DAMAGE_TYPE, Subvoid.id("full_scale"));
     private static final TagKey<EntityType<?>> FULL_SCALE_HEALTH = TagKey.create(Registries.ENTITY_TYPE, Subvoid.id("full_scale_health"));
-    private static final ResourceLocation TIRED = Subvoid.id("tired");
+    private static final ResourceLocation TIRED = Subvoid.id("tired"), LADEN = Subvoid.id("laden");
     private static final AttributeModifier SLOWER = new AttributeModifier(TIRED, -0.15, AttributeModifier.Operation.ADD_MULTIPLIED_TOTAL);
 
     private static final Codec<Vitals> CODEC = RecordCodecBuilder.create(i -> i.group(Codec.DOUBLE.fieldOf("hunger").forGetter(Vitals::hunger), Codec.DOUBLE.fieldOf("stamina").forGetter(Vitals::stamina),
@@ -80,6 +83,12 @@ public final class Body {
 
     /** Whether hunger and wounds matter to them. */
     public static boolean mortal(Player player) { return player.isAlive() && !player.getAbilities().invulnerable; }
+
+    /** What damage has to be multiplied by to count out of 100, for someone with this kind of health. */
+    public static double scale(LivingEntity entity) { return entity.getType().is(FULL_SCALE_HEALTH) ? 1 : SCALE; }
+
+    /** How many times as much breath everything takes someone, because of what they wear. */
+    public static double effort(Player player) { return Armor.breath(Protection.weight(player)); }
 
     static Vec3 lastGround(Player player) { return player.getData(LAST_GROUND); }
 
@@ -108,7 +117,7 @@ public final class Body {
         if (player.onGround()) player.setData(LAST_GROUND, player.position());
         boolean mortal = mortal(player);
         if (mortal) {
-            health(player, vitals, vitals.tick(player.getHealth() < player.getMaxHealth(), player.isSprinting()));
+            health(player, vitals, vitals.tick(player.getHealth() < player.getMaxHealth(), player.isSprinting(), effort(player)));
             if (!vitals.canSprint() && player.isSprinting()) player.setSprinting(false);
         }
         feed(player, vitals);
@@ -116,6 +125,11 @@ public final class Body {
         if (speed != null && speed.hasModifier(TIRED) != (mortal && vitals.fatigue() == Vitals.Fatigue.HEAVY)) {
             if (speed.hasModifier(TIRED)) speed.removeModifier(TIRED);
             else speed.addTransientModifier(SLOWER);
+        }
+        double slower = mortal ? Armor.slower(Protection.weight(player)) : 0;
+        if (speed != null && slower != (speed.getModifier(LADEN) == null ? 0 : -speed.getModifier(LADEN).amount())) {
+            speed.removeModifier(LADEN);
+            if (slower > 0) speed.addTransientModifier(new AttributeModifier(LADEN, -slower, AttributeModifier.Operation.ADD_MULTIPLIED_TOTAL));
         }
         if (player.tickCount % SYNC_EVERY == 0 && mortal) player.syncData(VITALS);
     }

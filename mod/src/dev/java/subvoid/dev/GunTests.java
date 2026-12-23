@@ -38,25 +38,28 @@ public final class GunTests {
 
     private GunTests() {}
 
-    private static Item item(String name) { return net.minecraft.core.registries.BuiltInRegistries.ITEM.get(Subvoid.id(name)); }
+    static Item item(String name) { return net.minecraft.core.registries.BuiltInRegistries.ITEM.get(Subvoid.id(name)); }
 
     /** Puts a gun with rounds in someone's hand. */
-    private static ItemStack arm(ServerPlayer player, String gun, String ammo, int rounds) {
+    static ItemStack arm(ServerPlayer player, String gun, String ammo, int rounds) {
         ItemStack stack = new ItemStack(item(gun));
         Guns.load(stack, new Loaded(rounds, item(ammo), 0, 0, false));
         player.setItemInHand(InteractionHand.MAIN_HAND, stack);
         return stack;
     }
 
-    private static Target target(GameTestHelper t, BlockPos at) {
+    static Target target(GameTestHelper t, BlockPos at) {
         Target target = t.spawn(Guns.TARGET.get(), at);
         target.home(target.position(), false);
         target.setNoAi(true);
         return target;
     }
 
+    /** A time when any weapon is ready again. */
+    static double later() { return now += LATER; }
+
     /** Shoots from the eyes at a point, long after the shot before. */
-    private static boolean shoot(ServerPlayer player, Vec3 at) { return shoot(player, at, now += LATER, player.level().getGameTime()); }
+    static boolean shoot(ServerPlayer player, Vec3 at) { return shoot(player, at, now += LATER, player.level().getGameTime()); }
 
     private static boolean shoot(ServerPlayer player, Vec3 at, double when, double seen) {
         Vec3 eyes = player.getEyePosition(), way = at.subtract(eyes);
@@ -64,9 +67,9 @@ public final class GunTests {
         return Shooting.shoot(player, new Aimed(eyes, yaw, pitch, NO_SPREAD), seen, when);
     }
 
-    private static Vec3 part(LivingEntity target, double height) { return target.position().add(0, height, 0); }
+    static Vec3 part(LivingEntity target, double height) { return target.position().add(0, height, 0); }
 
-    private static void lost(GameTestHelper t, LivingEntity target, double before, double expected) {
+    static void lost(GameTestHelper t, LivingEntity target, double before, double expected) {
         double lost = before - target.getHealth();
         t.assertTrue(Math.abs(lost - expected) < 0.05, "Lost " + lost + " health, not " + expected);
     }
@@ -192,7 +195,7 @@ public final class GunTests {
     }
 
     /** Lets time pass for someone's hands. */
-    private static void pass(ServerPlayer player, int ticks) { for (int i = 0; i < ticks; i++) player.doTick(); }
+    static void pass(ServerPlayer player, int ticks) { for (int i = 0; i < ticks; i++) player.doTick(); }
 
     private static int count(ServerPlayer player, String item) { return player.getInventory().countItem(item(item)); }
 

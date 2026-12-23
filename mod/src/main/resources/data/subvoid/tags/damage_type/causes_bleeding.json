@@ -9,6 +9,7 @@
     "minecraft:explosion",
     "minecraft:player_explosion",
     "minecraft:fireworks",
-    "subvoid:bullet"
+    "subvoid:bullet",
+    "subvoid:blade"
   ]
 }

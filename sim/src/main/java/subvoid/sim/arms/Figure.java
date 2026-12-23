@@ -7,7 +7,7 @@ import java.util.List;
  */
 public final class Figure {
     public enum Zone {
-        HEAD(2), BODY(1), ARM(0.7), LEG(0.7);
+        HEAD(2), BODY(1), ARM(0.7), LEG(0.7), FOOT(0.7);
 
         public final double damage;
 
@@ -23,7 +23,7 @@ public final class Figure {
     /** Lying people have their feet this far behind them, and their middle this far up. */
     private static final double FEET_BEHIND = 1, LYING_HEIGHT = 0.3;
     private static final List<Part> PERSON = List.of(new Part(Zone.HEAD, -0.25, 1.38, -0.25, 0.25, 1.88, 0.25), new Part(Zone.BODY, -0.25, 0.7, -0.15, 0.25, 1.4, 0.15),
-            new Part(Zone.ARM, -0.49, 0.7, -0.15, -0.25, 1.4, 0.15), new Part(Zone.ARM, 0.25, 0.7, -0.15, 0.49, 1.4, 0.15), new Part(Zone.LEG, -0.25, 0, -0.15, 0.25, 0.7, 0.15));
+            new Part(Zone.ARM, -0.49, 0.7, -0.15, -0.25, 1.4, 0.15), new Part(Zone.ARM, 0.25, 0.7, -0.15, 0.49, 1.4, 0.15), new Part(Zone.LEG, -0.25, 0.22, -0.15, 0.25, 0.7, 0.15), new Part(Zone.FOOT, -0.25, 0, -0.15, 0.25, 0.22, 0.15));
 
     private Figure() {}
 

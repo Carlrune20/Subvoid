@@ -1,0 +1,10 @@
+{
+  "values": [
+    "minecraft:player_attack",
+    "minecraft:explosion",
+    "minecraft:player_explosion",
+    "minecraft:fireworks",
+    "minecraft:falling_anvil",
+    "minecraft:falling_block"
+  ]
+}
