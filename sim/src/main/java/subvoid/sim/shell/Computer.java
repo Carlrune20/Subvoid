@@ -321,7 +321,7 @@ public final class Computer {
 
     /** What the firmware finds. */
     private String inventory() {
-        StringBuilder out = new StringBuilder(String.format(Locale.ROOT, "%-9s %d steps a tick\n%-9s %d letters\n", "cpu", stepsPerTick, "memory", memory));
+        StringBuilder out = new StringBuilder(String.format(Locale.ROOT, "%-9s %d steps a tick\n%-9s %d bytes\n", "cpu", stepsPerTick, "memory", memory));
         named().forEach((name, drive) -> out.append(String.format(Locale.ROOT, "%-9s %-17s %s\n", name, drive.title(), drive.state())));
         return out.toString();
     }

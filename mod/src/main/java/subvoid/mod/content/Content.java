@@ -217,7 +217,9 @@ public final class Content {
         TABS.register("main", () -> CreativeModeTab.builder().title(Component.translatable("itemGroup.subvoid"))
                 .icon(() -> GENERATOR.toStack())
                 .displayItems((parameters, output) -> {
-                    ITEMS.getEntries().forEach(item -> output.accept(item.get()));
+                    // All disks are together at the end.
+                    ITEMS.getEntries().stream().filter(item -> !(item.get() instanceof DiskItem)).forEach(item -> output.accept(item.get()));
+                    DISKS.values().forEach(output::accept);
                     for (Disk.Kind kind : List.of(Disk.Kind.FLOPPY, Disk.Kind.CD, Disk.Kind.FLASH)) output.accept(installDisk(kind));
                     for (Software software : Software.values()) output.accept(softwareDisk(software.kind, software));
                 }).build());

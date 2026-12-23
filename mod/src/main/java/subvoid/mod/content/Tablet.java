@@ -318,6 +318,6 @@ public final class Tablet implements Machine {
     private String describe() {
         StringBuilder out = new StringBuilder("battery " + TabletItem.percent(charge) + "%\n");
         for (ItemStack part : parts) if (!part.isEmpty()) out.append(part.getItem() instanceof PartItem item ? item.part.id() : ((DiskItem) part.getItem()).kind.title).append('\n');
-        return out.append(build.steps()).append(" steps a tick, ").append(build.memory()).append(" letters of memory\n").toString();
+        return out.append(build.steps()).append(" steps a tick, ").append(build.memory()).append(" bytes of memory\n").toString();
     }
 }

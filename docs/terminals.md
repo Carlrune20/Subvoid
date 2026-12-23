@@ -152,12 +152,14 @@ past a forgotten password.
 | | |
 | --- | --- |
 | Speed | 100 steps a tick for a new terminal, 80 for a tablet, 20 to 100 for a microcontroller. Other computers depend on their parts |
-| Files of a microcontroller | 2,048 to 16,384 letters |
-| Editor | 10,000 letters in a file |
+| Files of a microcontroller | 2,048 to 16,384 bytes |
+| Editor | 10,000 bytes in a file |
 
 ## Disks
 
-| Disk | Letters | Letters a tick | Goes in | Starts a computer | Damaged by |
+Every letter in a file takes one byte. In the creative menu all disks are together at the end of the Subvoid tab.
+
+| Disk | Bytes | Bytes a tick | Goes in | Starts a computer | Damaged by |
 | --- | --- | --- | --- | --- | --- |
 | Hard disk | 131,072 | 1,024 | SATA | Yes | Blasts and EMP |
 | Solid state disk | 65,536 | 8,192 | SATA | Yes | EMP, and power cuts within 3 seconds of writing. `sync` stores everything at once |
@@ -165,7 +167,7 @@ past a forgotten password.
 | Floppy disk | 4,096 | 64 | Floppy drive | To install | EMP. Right-click with it to write-protect it |
 | Flash drive | 32,768 | 1,024 | USB | To install | Nothing |
 | CD | 49,152 | 256 | CD or Blu-ray drive | To install | Blasts scratch it. Each file is written once |
-| Blu-ray disc | 196,608 | 1,024 | Blu-ray drive | To install | Blasts scratch it. Each file is written once |
+| Blu-ray disk | 196,608 | 1,024 | Blu-ray drive | To install | Blasts scratch it. Each file is written once |
 | Magnetic tape | 262,144 | 32 | Tape drive | No | Nothing |
 
 Drives go in a bay of the case. An external drive works when it touches the computer or is connected with USB cable. Click it with

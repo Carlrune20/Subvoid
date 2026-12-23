@@ -48,7 +48,7 @@ final class Flasher extends App {
         String text = shell.read(shell.resolve(names.getFirst()));
         write(programmer, text, lock);
         shell.pause(text.length() / SPEED);
-        shell.out(io, text.length() + " letters on the " + programmer.chip().title() + " in " + prog + (lock ? ", locked" : "") + "\n");
+        shell.out(io, text.length() + " bytes on the " + programmer.chip().title() + " in " + prog + (lock ? ", locked" : "") + "\n");
     }
 
     /** The first with a chip in it. */
@@ -65,7 +65,7 @@ final class Flasher extends App {
         Chip chip = programmer.chip();
         if (chip == null) return "empty";
         Firmware firmware = programmer.firmware();
-        return chip.title() + ", " + (firmware.blank() ? "blank" : firmware.letters() + " of " + chip.firmware + " letters" + (firmware.locked() ? ", locked" : ""));
+        return chip.title() + ", " + (firmware.blank() ? "blank" : firmware.letters() + " of " + chip.firmware + " bytes" + (firmware.locked() ? ", locked" : ""));
     }
 
     static String read(Programmer programmer) throws ShellError {
@@ -77,7 +77,7 @@ final class Flasher extends App {
     /** Replaces everything on the chip. A script that cannot run stays off it. */
     static void write(Programmer programmer, String script, boolean lock) throws ShellError {
         Chip chip = chip(programmer);
-        if (script.length() > chip.firmware) throw new ShellError(script.length() + " letters, but the " + chip.title() + " holds " + chip.firmware);
+        if (script.length() > chip.firmware) throw new ShellError(script.length() + " bytes, but the " + chip.title() + " holds " + chip.firmware);
         if (lock && !chip.locks()) throw new ShellError("only a military chip can be locked");
         String mistake = Computer.mistake(script);
         if (mistake != null) throw new ShellError(mistake);
@@ -155,7 +155,7 @@ final class Flasher extends App {
                     String text = shell.read(scripts.get(selected));
                     write(programmer(), text, key.equals("l"));
                     shell.pause(text.length() / SPEED);
-                    note = text.length() + " letters written" + (key.equals("l") ? " and locked" : "");
+                    note = text.length() + " bytes written" + (key.equals("l") ? " and locked" : "");
                 }
                 case "c" -> {
                     String text = read(programmer()), home = shell.home().isEmpty() ? "" : shell.home() + "/";

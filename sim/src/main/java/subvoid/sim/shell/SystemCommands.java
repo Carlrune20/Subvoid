@@ -380,7 +380,7 @@ final class SystemCommands {
     }
 
     private void df(Io io) throws ShellError {
-        String row = "%-22s %6d of %6d   %s\n";
+        String row = "%-22s %6d of %6d B %s\n";
         if (computer.simple()) shell.out(io, String.format(Locale.ROOT, row, "/", computer.ownUsed(), computer.ownSize(), ""));
         for (var entry : computer.named().entrySet()) {
             Disk disk = entry.getValue().disk();

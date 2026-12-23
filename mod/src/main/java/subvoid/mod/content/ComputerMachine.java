@@ -266,7 +266,7 @@ public abstract class ComputerMachine extends MachineBlockEntity {
             out.append(String.format(Locale.ROOT, "%-22s %3d W  %s\n", part.part().id(), part.part().watts, state));
         }
         String limit = housing.open() ? " of " + build.supply() / 1000 : "";
-        return out + String.format(Locale.ROOT, "%d steps a tick, %d letters of memory\nusing %d%s W, %.0f degrees\n", rig.steps(), build.memory(), rig.draw() / 1000, limit, rig.temperature());
+        return out + String.format(Locale.ROOT, "%d steps a tick, %d bytes of memory\nusing %d%s W, %.0f degrees\n", rig.steps(), build.memory(), rig.draw() / 1000, limit, rig.temperature());
     }
 
     public final Rig rig() { return rig; }
@@ -465,7 +465,7 @@ public abstract class ComputerMachine extends MachineBlockEntity {
     @Override
     public void insert(Player player, ItemStack stack) {
         int place = place(stack);
-        // A floppy or disc takes the place of the one in the drive.
+        // A disk takes the place of the one in the drive.
         if (place < 0) place = IntStream.range(0, housing.places.size()).filter(i -> housing.places.get(i) == Socket.MEDIA && fits(parts, housing, i, stack)).findFirst().orElse(-1);
         if (place < 0) {
             use(player);

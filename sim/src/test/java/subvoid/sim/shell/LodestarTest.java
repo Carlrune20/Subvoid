@@ -158,7 +158,7 @@ class LodestarTest {
         assertEquals("empty|system|blank", show("cat /dev/cd0 /dev/disk0 /dev/floppy0"));
         run("label floppy0 notes", "echo hi > /media/notes/a");
         assertEquals(Map.of("a", "hi\n"), floppy.contents());
-        assertTrue(show("df").contains("/media/notes               19 of   4096   floppy0"));
+        assertTrue(show("df").contains("/media/notes               19 of   4096 B floppy0"));
         floppy.locked(true);
         assertEquals("rm: the disk is write-protected", show("rm /media/notes/a"));
         floppy.locked(false);

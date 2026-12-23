@@ -27,7 +27,7 @@ public final class Disk {
         /** Each file on it is written once. Pulses do nothing, but a blast scratches it. */
         CD("CD", "cd", Socket.MEDIA, 49_152, 256, 1, 0, Part.CD_DRIVE, Part.BLURAY_DRIVE),
         /** Like a CD, with room for a whole archive. */
-        BLURAY("Blu-ray disc", "bluray", Socket.MEDIA, 196_608, 1024, 1, 0, Part.BLURAY_DRIVE);
+        BLURAY("Blu-ray disk", "bluray", Socket.MEDIA, 196_608, 1024, 1, 0, Part.BLURAY_DRIVE);
 
         public final String title;
         /** Where it is mounted if it has no label. */

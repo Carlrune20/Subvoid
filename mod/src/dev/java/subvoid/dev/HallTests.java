@@ -118,7 +118,7 @@ public final class HallTests {
             wait(s, "Microcontroller with a radio", LISTENER, r -> r.equals("running: lamp 1"));
             check(s, "Programmer", PROGRAMMER, r -> r.equals("military chip, blank"));
             s.thenExecute(() -> computer(DESKTOP).act(ComputerMachine.Action.TYPE, "flash -l patrol.sh /dev/prog0"));
-            wait(s, "Programmer after the desktop used it", PROGRAMMER, r -> r.matches("military chip, [0-9]+ letters, locked"));
+            wait(s, "Programmer after the desktop used it", PROGRAMMER, r -> r.matches("military chip, [0-9]+ bytes, locked"));
 
             // Software from a CD.
             s.thenExecute(() -> computer(TERMINAL_SSD).act(ComputerMachine.Action.TYPE, "pkg install radar; radar"));

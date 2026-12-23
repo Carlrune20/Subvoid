@@ -4,7 +4,7 @@ A microcontroller hangs on a wall and runs one script, its firmware. It needs no
 nothing. What you flash onto it stays on it, also when you break it and carry it away, so you can flash a stack at your desk or take
 one from a wall and read what it does. The first remark in the script shows up on the item.
 
-| Tier | Name | Steps a tick | Firmware, letters | Also |
+| Tier | Name | Steps a tick | Firmware, bytes | Also |
 | --- | --- | --- | --- | --- |
 | 1 | Basic | 20 | 2,048 | Only its data wires |
 | 2 | Industrial | 40 | 4,096 | Works the machines that touch it, without wires |
@@ -33,7 +33,7 @@ put that in, and with an empty hand to take it out.
 Without a name, `flash` takes the first programmer with something in it. A script with a mistake in it, or one that is too long, stays
 off the chip. Flashing replaces everything, and a lock goes with what it protected.
 
-A script of up to about 200 letters also fits through the data wires: `cat patrol.sh > /dev/micro0`. A locked one ignores that.
+A script of up to about 200 bytes also fits through the data wires: `cat patrol.sh > /dev/micro0`. A locked one ignores that.
 
 ## The tablet
 

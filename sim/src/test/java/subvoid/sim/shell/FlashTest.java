@@ -49,11 +49,11 @@ class FlashTest {
 
     @Test
     void aScriptGoesOnTheFirstChipOrTheOneThatWasNamed() {
-        assertEquals("20 letters on the basic chip in prog1", run("flash patrol.sh"));
+        assertEquals("20 bytes on the basic chip in prog1", run("flash patrol.sh"));
         assertEquals("echo 1 > /dev/lamp0", basic.firmware.script().strip());
-        assertEquals("20 letters on the military chip in prog2", run("flash patrol.sh /dev/prog2"));
+        assertEquals("20 bytes on the military chip in prog2", run("flash patrol.sh /dev/prog2"));
         assertEquals("flash: there is no microcontroller in it", run("flash patrol.sh prog0"));
-        assertEquals("prog0    empty|prog1    basic chip, 20 of 2048 letters|prog2    military chip, 20 of 8192 letters", run("flash | cat"));
+        assertEquals("prog0    empty|prog1    basic chip, 20 of 2048 bytes|prog2    military chip, 20 of 8192 bytes", run("flash | cat"));
         run("flash -e prog2");
         assertTrue(military.firmware.blank());
     }
@@ -68,7 +68,7 @@ class FlashTest {
     @Test
     void onlyAMilitaryChipKeepsItsFirmwareSecret() {
         assertEquals("flash: only a military chip can be locked", run("flash -l patrol.sh prog1"));
-        assertEquals("20 letters on the military chip in prog2, locked", run("flash -l patrol.sh prog2"));
+        assertEquals("20 bytes on the military chip in prog2, locked", run("flash -l patrol.sh prog2"));
         assertEquals("cat: the firmware is locked", run("cat /dev/prog2"));
         run("flash patrol.sh prog2");
         assertFalse(military.firmware.locked());
@@ -76,7 +76,7 @@ class FlashTest {
 
     @Test
     void whatCannotRunStaysOff() {
-        assertEquals("flash: 3000 letters, but the basic chip holds 2048", run("flash long.sh"));
+        assertEquals("flash: 3000 bytes, but the basic chip holds 2048", run("flash long.sh"));
         assertTrue(run("flash bad.sh").startsWith("flash: "));
         assertTrue(basic.firmware.blank());
     }
@@ -90,7 +90,7 @@ class FlashTest {
         for (String key : List.of("down", "down", "tab", "l")) computer.key(key);
         tick(20);
         assertTrue(military.firmware.locked(), computer.screen()::toString);
-        assertTrue(computer.screen().get(1).contains("20 of 8192 letters, locked"), computer.screen()::toString);
+        assertTrue(computer.screen().get(1).contains("20 of 8192 bytes, locked"), computer.screen()::toString);
         computer.key("c");
         tick(3);
         assertTrue(computer.screen().contains("the firmware is locked"), computer.screen()::toString);

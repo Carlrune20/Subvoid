@@ -56,7 +56,7 @@ final class ChipSocket extends MachineBlockEntity implements Programmer {
     public String reading() {
         if (chip() == null) return "empty";
         Firmware firmware = firmware();
-        return chip().title() + ", " + (firmware.blank() ? "blank" : firmware.letters() + " letters" + (firmware.locked() ? ", locked" : ""));
+        return chip().title() + ", " + (firmware.blank() ? "blank" : firmware.letters() + " bytes" + (firmware.locked() ? ", locked" : ""));
     }
 
     // Settings and saving
