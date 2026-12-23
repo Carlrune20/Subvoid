@@ -1,0 +1,215 @@
+package subvoid.mod.arms;
+
+import io.netty.buffer.ByteBuf;
+import java.util.LinkedHashMap;
+import java.util.Map;
+import java.util.function.Supplier;
+import net.minecraft.core.particles.BlockParticleOption;
+import net.minecraft.core.particles.ParticleTypes;
+import net.minecraft.core.registries.Registries;
+import net.minecraft.network.codec.ByteBufCodecs;
+import net.minecraft.network.codec.StreamCodec;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.sounds.SoundSource;
+import net.minecraft.world.damagesource.DamageSource;
+import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.Item;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.level.ClipContext;
+import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.phys.HitResult;
+import net.minecraft.world.phys.Vec3;
+import net.neoforged.bus.api.SubscribeEvent;
+import net.neoforged.neoforge.attachment.AttachmentType;
+import net.neoforged.neoforge.event.tick.EntityTickEvent;
+import net.neoforged.neoforge.event.tick.PlayerTickEvent;
+import net.neoforged.neoforge.network.PacketDistributor;
+import net.neoforged.neoforge.registries.DeferredRegister;
+import net.neoforged.neoforge.registries.NeoForgeRegistries;
+import org.jetbrains.annotations.Nullable;
+import subvoid.mod.Subvoid;
+import subvoid.mod.body.Movement;
+import subvoid.sim.arms.Ammo;
+import subvoid.sim.arms.Figure;
+import subvoid.sim.arms.Gun;
+import subvoid.sim.arms.Luck;
+import subvoid.sim.arms.Trigger;
+
+/** The server's side of shooting. It decides who is hit, and what is left in the gun. */
+public final class Shooting {
+    /** How far from their place on the server a shooter may claim to be. */
+    private static final double SLACK = 1.5;
+    /** How long it takes to clear a jam. */
+    public static final int CLEAR_TICKS = 24;
+    private static final int BLOOD = 6;
+
+    /** What someone does with their gun, for everyone who sees them. */
+    public record Stance(boolean aiming, boolean reloading) {
+        static final Stance EASY = new Stance(false, false);
+        private static final StreamCodec<ByteBuf, Stance> STREAM = StreamCodec.composite(ByteBufCodecs.BOOL, Stance::aiming, ByteBufCodecs.BOOL, Stance::reloading, Stance::new);
+    }
+
+    /** What only the server needs to know about someone's gun. */
+    private static final class Hands {
+        private Trigger trigger = new Trigger();
+        private Item gun;
+        /** The gun that is being loaded or cleared, with what, and how long that still takes. */
+        private ItemStack open = ItemStack.EMPTY;
+        private @Nullable Item ammo;
+        private int left;
+    }
+
+    static final DeferredRegister<AttachmentType<?>> ATTACHMENTS = DeferredRegister.create(NeoForgeRegistries.ATTACHMENT_TYPES, Subvoid.ID);
+    private static final Supplier<AttachmentType<Stance>> STANCE = ATTACHMENTS.register("stance", () -> AttachmentType.builder(() -> Stance.EASY).sync(Stance.STREAM).build());
+    private static final Supplier<AttachmentType<Hands>> HANDS = ATTACHMENTS.register("gun_hands", () -> AttachmentType.builder(() -> new Hands()).build());
+    private static final Supplier<AttachmentType<Past>> PAST = ATTACHMENTS.register("past", () -> AttachmentType.builder(() -> new Past()).build());
+
+    private Shooting() {}
+
+    public static Stance stance(LivingEntity entity) { return entity.getExistingData(STANCE).orElse(Stance.EASY); }
+
+    private static void stance(ServerPlayer player, Stance stance) {
+        if (stance.equals(stance(player))) return;
+        player.setData(STANCE, stance);
+        player.syncData(STANCE);
+    }
+
+    /** Whether someone could hold and work a gun now. */
+    public static boolean free(Player player) { return player.isAlive() && !player.isSpectator() && !player.isSleeping() && !player.isUsingItem() && !Movement.handsBusy(player); }
+
+    static void aim(ServerPlayer player, boolean up) { stance(player, new Stance(up && Guns.gun(player.getMainHandItem()) != null, stance(player).reloading)); }
+
+    /**
+     * One shot, if there can be one.
+     *
+     * @param seen the time that the shooter saw around them
+     * @param now in milliseconds
+     */
+    public static boolean shoot(ServerPlayer player, GunInput.Aimed aimed, double seen, double now) {
+        ItemStack stack = player.getMainHandItem();
+        Gun gun = Guns.gun(stack);
+        Hands hands = player.getData(HANDS);
+        if (gun == null || !free(player)) return false;
+        Loaded loaded = Guns.loaded(stack);
+        Ammo ammo = Guns.ammo(loaded.ammo());
+        if (loaded.jammed() || loaded.rounds() <= 0 || ammo == null || hands.left > 0 && !gun.oneByOne()) return false;
+        if (hands.gun != stack.getItem()) hands.trigger = new Trigger();
+        hands.gun = stack.getItem();
+        if (!hands.trigger.pull(now, gun.millisBetweenShots())) return false;
+        stopReloading(player);
+        Guns.load(stack, loaded.fire(Luck.jams(loaded.shots(), gun.jamChance(loaded.dirt()))));
+
+        ServerLevel level = player.serverLevel();
+        Vec3 from = believable(player, aimed.from());
+        double time = Math.clamp(seen, level.getGameTime() - Past.TICKS, (double) level.getGameTime());
+        GunInput.Aimed fair = new GunInput.Aimed(from, aimed.yaw(), aimed.pitch(), (float) Math.clamp(aimed.spread(), 0, 2 * gun.aim().spread()));
+        record Wound(double damage, Figure.Zone worst) {}
+        Map<LivingEntity, Wound> wounds = new LinkedHashMap<>();
+        for (Vec3 direction : Bullets.directions(fair.yaw(), fair.pitch(), loaded.shots(), fair.spread(), ammo.pellets(), ammo.scatter()))
+            for (Bullets.Struck struck : Bullets.fly(level, player, gun, ammo.power(gun), from, direction, body -> then(body, time)).struck()) {
+                if (struck.body() == null) continue;
+                bleed(level, struck);
+                // All pellets that hit someone are one wound.
+                wounds.merge(struck.body(), new Wound(ammo.damage(gun) * struck.left() * struck.zone().damage, struck.zone()), (a, b) -> new Wound(a.damage + b.damage, a.worst.damage > b.worst.damage ? a.worst : b.worst));
+            }
+        DamageSource source = new DamageSource(level.registryAccess().registryOrThrow(Registries.DAMAGE_TYPE).getHolderOrThrow(Guns.BULLET), player);
+        wounds.forEach((body, wound) -> {
+            if (body instanceof Target target) target.shot(wound.worst, wound.damage);
+            body.hurt(source, (float) wound.damage);
+        });
+        PacketDistributor.sendToPlayersTrackingEntity(player, new GunInput.Shot(player.getId(), fair, loaded.shots(), stack.getItem(), loaded.ammo()));
+        return true;
+    }
+
+    /** Where someone was at a time. */
+    public static Past.Moment then(LivingEntity body, double time) {
+        Past.Moment moment = body.getExistingData(PAST).map(past -> past.at(time)).orElse(null);
+        return moment == null ? Past.Moment.of(body) : moment;
+    }
+
+    /** Shots start at the eyes that the client had, unless those are too far away or behind a wall. */
+    private static Vec3 believable(ServerPlayer player, Vec3 claimed) {
+        Vec3 eyes = player.getEyePosition();
+        if (claimed.distanceTo(eyes) > SLACK) return eyes;
+        return player.level().clip(new ClipContext(eyes, claimed, ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, player)).getType() == HitResult.Type.MISS ? claimed : eyes;
+    }
+
+    private static void bleed(ServerLevel level, Bullets.Struck struck) {
+        Vec3 at = struck.at();
+        level.sendParticles(new BlockParticleOption(ParticleTypes.BLOCK, Blocks.REDSTONE_BLOCK.defaultBlockState()), at.x, at.y, at.z, BLOOD, 0.05, 0.05, 0.05, 0.05);
+        level.playSound(null, at.x, at.y, at.z, Guns.sound("impact.flesh"), SoundSource.PLAYERS, 1, 1);
+    }
+
+    // Loading
+
+    /** Begins to load, or to clear a jam, if that makes sense. */
+    public static void reload(ServerPlayer player, boolean other) {
+        ItemStack stack = player.getMainHandItem();
+        Gun gun = Guns.gun(stack);
+        Hands hands = player.getData(HANDS);
+        if (gun == null || hands.left > 0 || !free(player)) return;
+        Loaded loaded = Guns.loaded(stack);
+        hands.ammo = loaded.jammed() ? null : Guns.next(player, gun, loaded, other);
+        if (!loaded.jammed() && hands.ammo == null) return;
+        hands.open = stack;
+        hands.left = loaded.jammed() ? CLEAR_TICKS : gun.reloadTicks();
+        stance(player, new Stance(stance(player).aiming, true));
+        hear(player, "gun.reload_start");
+    }
+
+    private static void stopReloading(ServerPlayer player) {
+        Hands hands = player.getData(HANDS);
+        hands.left = 0;
+        hands.open = ItemStack.EMPTY;
+        stance(player, new Stance(stance(player).aiming, false));
+    }
+
+    @SubscribeEvent
+    static void onTick(PlayerTickEvent.Post event) { if (event.getEntity() instanceof ServerPlayer player) tick(player); }
+
+    private static void tick(ServerPlayer player) {
+        Hands hands = player.getData(HANDS);
+        if (stance(player).aiming && Guns.gun(player.getMainHandItem()) == null) aim(player, false);
+        if (hands.left == 0) return;
+        Gun gun = Guns.gun(hands.open);
+        if (gun == null || player.getMainHandItem() != hands.open || !free(player)) stopReloading(player);
+        else if (--hands.left == 0) finish(player, gun, hands);
+    }
+
+    private static void finish(ServerPlayer player, Gun gun, Hands hands) {
+        ItemStack stack = hands.open;
+        Loaded loaded = Guns.loaded(stack);
+        if (hands.ammo == null) {
+            Guns.load(stack, loaded.cleared());
+            hear(player, "gun.reload_end");
+            stopReloading(player);
+            return;
+        }
+        int rounds = loaded.rounds();
+        if (loaded.ammo() != hands.ammo && rounds > 0) {
+            if (!player.hasInfiniteMaterials()) player.getInventory().placeItemBackInInventory(new ItemStack(loaded.ammo(), rounds));
+            rounds = 0;
+        }
+        rounds += take(player, hands.ammo, gun.oneByOne() ? 1 : gun.magazine() - rounds);
+        Guns.load(stack, loaded.with(rounds, hands.ammo));
+        hear(player, gun.oneByOne() ? "gun.shell" : "gun.reload_end");
+        if (gun.oneByOne() && rounds < gun.magazine() && Guns.supply(player, gun).containsKey(hands.ammo)) hands.left = gun.reloadTicks();
+        else stopReloading(player);
+    }
+
+    /** Plays a sound for everyone else. Players hear their own guns without the server. */
+    private static void hear(ServerPlayer player, String sound) { player.level().playSound(player, player.blockPosition(), Guns.sound(sound), SoundSource.PLAYERS, 1, 1); }
+
+    /** Takes loose rounds from someone, and returns how many there were. */
+    private static int take(Player player, Item ammo, int wanted) {
+        if (player.hasInfiniteMaterials()) return wanted;
+        return player.getInventory().clearOrCountMatchingItems(stack -> stack.is(ammo), wanted, player.inventoryMenu.getCraftSlots());
+    }
+
+    // Looking back
+
+    @SubscribeEvent
+    static void onEntityTick(EntityTickEvent.Post event) { if (!event.getEntity().level().isClientSide && event.getEntity() instanceof LivingEntity body) body.getData(PAST).remember(body); }
+}

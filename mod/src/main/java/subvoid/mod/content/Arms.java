@@ -4,6 +4,7 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 import java.util.stream.Stream;
+import net.minecraft.ChatFormatting;
 import net.minecraft.core.Holder;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.network.chat.Component;
@@ -16,21 +17,34 @@ import net.minecraft.world.item.ArmorMaterial;
 import net.minecraft.world.item.CreativeModeTab;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.TooltipFlag;
 import net.minecraft.world.item.component.ItemAttributeModifiers;
 import net.minecraft.world.item.crafting.Ingredient;
 import net.neoforged.bus.api.IEventBus;
+import net.neoforged.neoforge.common.DeferredSpawnEggItem;
 import net.neoforged.neoforge.registries.DeferredItem;
 import net.neoforged.neoforge.registries.DeferredRegister;
 import subvoid.mod.Subvoid;
+import subvoid.mod.arms.AmmoItem;
+import subvoid.mod.arms.CleaningKitItem;
+import subvoid.mod.arms.GunItem;
+import subvoid.mod.arms.Guns;
 
-/** Weapons and armor. For now they can only be carried and worn: nothing here shoots, hurts or protects. */
+/** Weapons and armor. Guns with numbers in the data files shoot. For now, the rest can only be carried and worn. */
 public final class Arms {
     private static final DeferredRegister.Items ITEMS = DeferredRegister.createItems(Subvoid.ID);
     private static final DeferredRegister<ArmorMaterial> MATERIALS = DeferredRegister.create(Registries.ARMOR_MATERIAL, Subvoid.ID);
     private static final DeferredRegister<CreativeModeTab> TABS = DeferredRegister.create(Registries.CREATIVE_MODE_TAB, Subvoid.ID);
 
-    public static final List<DeferredItem<Item>> GUNS = weapons("cs_p04", "br_r50", "vx_k19", "vx_sm2", "cs_pd9", "br_sg12", "cs_sg8", "cs_cr3", "kd_ar14", "cs_ar20",
+    public static final List<DeferredItem<GunItem>> GUNS = guns("cs_p04", "br_r50", "vx_k19", "vx_sm2", "cs_pd9", "br_sg12", "cs_sg8", "cs_cr3", "kd_ar14", "cs_ar20",
             "kd_br7", "kd_dm11", "kd_sr40", "cs_hs50", "br_mg6", "br_rl2", "ux_lp1", "ux_pr3", "ux_rg9");
+    public static final List<DeferredItem<AmmoItem>> AMMO = Stream.of("ammo_9mm", "ammo_9mm_ap", "ammo_9mm_hp", "ammo_buckshot", "ammo_slug", "ammo_5_56mm", "ammo_5_56mm_ap", "ammo_5_56mm_hp", "ammo_7_62mm", "ammo_7_62mm_ap", "ammo_7_62mm_hp", "battery_cell")
+            .map(name -> ITEMS.registerItem(name, AmmoItem::new)).toList();
+    public static final DeferredItem<CleaningKitItem> CLEANING_KIT = ITEMS.registerItem("cleaning_kit", CleaningKitItem::new);
+    public static final DeferredItem<DeferredSpawnEggItem> TARGET = ITEMS.registerItem("target_spawner", p -> new DeferredSpawnEggItem(Guns.TARGET, 0xFFFFFF, 0xFFFFFF, p) {
+        @Override
+        public void appendHoverText(ItemStack stack, TooltipContext context, List<Component> lines, TooltipFlag flag) { lines.add(Component.translatable("subvoid.target").withStyle(ChatFormatting.GRAY)); }
+    });
     public static final List<DeferredItem<Item>> MELEE = weapons("steel_pipe", "wrench", "crowbar", "combat_knife", "scrap_machete");
 
     private static final Holder<ArmorMaterial> MATERIAL = MATERIALS.register("armor", () -> new ArmorMaterial(Map.of(), 0, SoundEvents.ARMOR_EQUIP_LEATHER,
@@ -51,6 +65,8 @@ public final class Arms {
         MATERIALS.register(bus);
         TABS.register(bus);
     }
+
+    private static List<DeferredItem<GunItem>> guns(String... names) { return Stream.of(names).map(name -> ITEMS.registerItem(name, GunItem::new)).toList(); }
 
     private static List<DeferredItem<Item>> weapons(String... names) {
         return Stream.of(names).map(name -> ITEMS.registerSimpleItem(name, new Item.Properties().stacksTo(1))).toList();

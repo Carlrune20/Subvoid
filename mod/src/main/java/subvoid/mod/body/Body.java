@@ -52,6 +52,9 @@ public final class Body {
 
     public static final ResourceKey<DamageType> BLED_TO_DEATH = ResourceKey.create(Registries.DAMAGE_TYPE, Subvoid.id("bleeding"));
     private static final TagKey<DamageType> CAUSES_BLEEDING = TagKey.create(Registries.DAMAGE_TYPE, Subvoid.id("causes_bleeding"));
+    /** Damage that counts out of 100, and those who have that much health. */
+    private static final TagKey<DamageType> FULL_SCALE = TagKey.create(Registries.DAMAGE_TYPE, Subvoid.id("full_scale"));
+    private static final TagKey<EntityType<?>> FULL_SCALE_HEALTH = TagKey.create(Registries.ENTITY_TYPE, Subvoid.id("full_scale_health"));
     private static final ResourceLocation TIRED = Subvoid.id("tired");
     private static final AttributeModifier SLOWER = new AttributeModifier(TIRED, -0.15, AttributeModifier.Operation.ADD_MULTIPLIED_TOTAL);
 
@@ -124,9 +127,13 @@ public final class Body {
         else player.hurt(vitals.bleeding() > 0 ? new DamageSource(player.registryAccess().registryOrThrow(Registries.DAMAGE_TYPE).getHolderOrThrow(BLED_TO_DEATH)) : player.damageSources().starve(), MAX_HEALTH);
     }
 
-    /** Runs after armor, which is made for Minecraft's numbers. */
+    /** Runs after armor, which is made for Minecraft's numbers. Our own damage counts out of 100, and has to be less for Minecraft's creatures. */
     @SubscribeEvent
-    static void onDamage(LivingDamageEvent.Pre event) { if (event.getEntity() instanceof Player) event.setNewDamage(event.getNewDamage() * SCALE); }
+    static void onDamage(LivingDamageEvent.Pre event) {
+        boolean ours = event.getSource().is(FULL_SCALE), full = event.getEntity().getType().is(FULL_SCALE_HEALTH);
+        if (full && !ours) event.setNewDamage(event.getNewDamage() * SCALE);
+        else if (ours && !full) event.setNewDamage(event.getNewDamage() / SCALE);
+    }
 
     @SubscribeEvent
     static void onHit(LivingDamageEvent.Post event) {

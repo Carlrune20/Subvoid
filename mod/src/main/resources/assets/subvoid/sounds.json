@@ -1,0 +1,222 @@
+{
+  "gun.pistol": {
+    "sounds": [
+      {
+        "type": "event",
+        "name": "minecraft:entity.firework_rocket.blast",
+        "volume": 1,
+        "pitch": 1.3
+      }
+    ],
+    "subtitle": "subvoid.subtitle.gunshot"
+  },
+  "gun.revolver": {
+    "sounds": [
+      {
+        "type": "event",
+        "name": "minecraft:entity.generic.explode",
+        "volume": 0.8,
+        "pitch": 1.9
+      }
+    ],
+    "subtitle": "subvoid.subtitle.gunshot"
+  },
+  "gun.smg": {
+    "sounds": [
+      {
+        "type": "event",
+        "name": "minecraft:entity.firework_rocket.blast",
+        "volume": 0.9,
+        "pitch": 1.6
+      }
+    ],
+    "subtitle": "subvoid.subtitle.gunshot"
+  },
+  "gun.shotgun": {
+    "sounds": [
+      {
+        "type": "event",
+        "name": "minecraft:entity.generic.explode",
+        "volume": 1,
+        "pitch": 1.5
+      }
+    ],
+    "subtitle": "subvoid.subtitle.gunshot"
+  },
+  "gun.rifle": {
+    "sounds": [
+      {
+        "type": "event",
+        "name": "minecraft:entity.firework_rocket.blast",
+        "volume": 1,
+        "pitch": 1
+      }
+    ],
+    "subtitle": "subvoid.subtitle.gunshot"
+  },
+  "gun.marksman": {
+    "sounds": [
+      {
+        "type": "event",
+        "name": "minecraft:entity.generic.explode",
+        "volume": 0.8,
+        "pitch": 1.7
+      }
+    ],
+    "subtitle": "subvoid.subtitle.gunshot"
+  },
+  "gun.sniper": {
+    "sounds": [
+      {
+        "type": "event",
+        "name": "minecraft:entity.generic.explode",
+        "volume": 1,
+        "pitch": 1.3
+      }
+    ],
+    "subtitle": "subvoid.subtitle.gunshot"
+  },
+  "gun.machine_gun": {
+    "sounds": [
+      {
+        "type": "event",
+        "name": "minecraft:entity.firework_rocket.blast",
+        "volume": 1,
+        "pitch": 0.85
+      }
+    ],
+    "subtitle": "subvoid.subtitle.gunshot"
+  },
+  "gun.coil": {
+    "sounds": [
+      {
+        "type": "event",
+        "name": "minecraft:entity.warden.sonic_boom",
+        "volume": 0.5,
+        "pitch": 1.8
+      }
+    ],
+    "subtitle": "subvoid.subtitle.gunshot"
+  },
+  "gun.empty": {
+    "sounds": [
+      {
+        "type": "event",
+        "name": "minecraft:block.dispenser.fail",
+        "volume": 0.5,
+        "pitch": 1.6
+      }
+    ],
+    "subtitle": "subvoid.subtitle.gun_handling"
+  },
+  "gun.jam": {
+    "sounds": [
+      {
+        "type": "event",
+        "name": "minecraft:block.iron_trapdoor.close",
+        "volume": 0.5,
+        "pitch": 1.8
+      }
+    ],
+    "subtitle": "subvoid.subtitle.gun_handling"
+  },
+  "gun.reload_start": {
+    "sounds": [
+      {
+        "type": "event",
+        "name": "minecraft:block.iron_trapdoor.open",
+        "volume": 0.5,
+        "pitch": 1.6
+      }
+    ],
+    "subtitle": "subvoid.subtitle.gun_handling"
+  },
+  "gun.reload_end": {
+    "sounds": [
+      {
+        "type": "event",
+        "name": "minecraft:block.iron_trapdoor.close",
+        "volume": 0.6,
+        "pitch": 1.5
+      }
+    ],
+    "subtitle": "subvoid.subtitle.gun_handling"
+  },
+  "gun.shell": {
+    "sounds": [
+      {
+        "type": "event",
+        "name": "minecraft:item.crossbow.loading_end",
+        "volume": 0.6,
+        "pitch": 1.4
+      }
+    ],
+    "subtitle": "subvoid.subtitle.gun_handling"
+  },
+  "gun.clean": {
+    "sounds": [
+      {
+        "type": "event",
+        "name": "minecraft:item.brush.brushing.generic",
+        "volume": 0.8,
+        "pitch": 1
+      }
+    ],
+    "subtitle": "subvoid.subtitle.gun_handling"
+  },
+  "impact.concrete": {
+    "sounds": [
+      {
+        "type": "event",
+        "name": "minecraft:block.stone.break",
+        "volume": 0.7,
+        "pitch": 1.4
+      }
+    ],
+    "subtitle": "subvoid.subtitle.bullet"
+  },
+  "impact.metal": {
+    "sounds": [
+      {
+        "type": "event",
+        "name": "minecraft:block.copper.break",
+        "volume": 0.8,
+        "pitch": 1.7
+      }
+    ],
+    "subtitle": "subvoid.subtitle.bullet"
+  },
+  "impact.soft": {
+    "sounds": [
+      {
+        "type": "event",
+        "name": "minecraft:block.wood.break",
+        "volume": 0.6,
+        "pitch": 1.3
+      }
+    ],
+    "subtitle": "subvoid.subtitle.bullet"
+  },
+  "impact.flesh": {
+    "sounds": [
+      {
+        "type": "event",
+        "name": "minecraft:entity.player.attack.strong",
+        "volume": 0.7,
+        "pitch": 1.2
+      }
+    ],
+    "subtitle": "subvoid.subtitle.bullet"
+  },
+  "bullet.flyby": {
+    "sounds": [
+      {
+        "type": "event",
+        "name": "minecraft:entity.arrow.shoot",
+        "volume": 0.4,
+        "pitch": 2
+      }
+    ],
+    "subtitle": "subvoid.subtitle.bullet"
+  }
+}

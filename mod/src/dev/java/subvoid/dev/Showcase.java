@@ -77,6 +77,7 @@ public final class Showcase {
     /** Minimum corner of the air inside the room, which spans two chunks. */
     private static final BlockPos ROOM = new BlockPos(8, 100, 2);
     private static final BlockPos COURSE = ROOM.offset(30, 110, 0);
+    private static final BlockPos RANGE = ROOM.offset(-40, 110, 0);
     /** The editor's test room, relative to the showcase room. */
     private static final BlockPos SITE = new BlockPos(2, 20, 0);
     /** Free space above the hall, for a player who welds. */
@@ -129,6 +130,11 @@ public final class Showcase {
             new View("inventory", 14, 72.7, 13, 180, 8).after(60, level -> fillInventory(level, 0)), new View("inventory-more", 14, 72.7, 13, 180, 8).after(60, level -> fillInventory(level, 36)),
             new View("inventory-arms", 14, 72.7, 13, 180, 8).after(60, level -> fillInventory(level, BuiltInRegistries.ITEM.stream().filter(item -> BuiltInRegistries.ITEM.getKey(item).getNamespace().equals(Subvoid.ID)).toList().indexOf(Arms.GUNS.getFirst().get()))),
             lane("one"), lane("two"), lane("two-and-a-half"), lane("three"), lane("vent"), lane("low-vent"), lane("pipe"),
+            range("walking").after(Range.TICKS, level -> Range.build(level, RANGE, "walking")), range("spray").after(Range.TICKS, level -> Range.build(level, RANGE, "spray")),
+            range("empty").after(Range.TICKS, level -> Range.build(level, RANGE, "empty")),
+            range("lever").after(Range.TICKS, level -> Range.build(level, RANGE, "lever")), range("hip"), range("steel"), range("loading"), range("aim-cs_p04"), range("aim-br_r50"), range("aim-vx_k19"), range("aim-vx_sm2"), range("aim-cs_pd9"), range("aim-br_sg12"), range("aim-cs_sg8"), range("aim-cs_cr3"), range("aim-kd_ar14"), range("aim-cs_ar20"),
+            range("aim-kd_br7"), range("aim-kd_dm11"), range("aim-kd_sr40"), range("aim-br_mg6"), range("aim-ux_rg9"),
+            new View("shoot-side", RANGE.getX() - ROOM.getX() + 9, RANGE.getY() - ROOM.getY() + 3, 10, 120, 10).after(60, level -> Range.build(level, RANGE, "side")),
             new View("lying", COURSE.getX() - ROOM.getX() + 18.2, COURSE.getY() - ROOM.getY() + 2.1, 9.2, 138, 22).after(60, level -> Course.build(level, COURSE)),
             body("fine", player -> Body.set(player, new Vitals(82, 55, 0, 0)), 100), body("bad", player -> Body.set(player, new Vitals(15, 6, 2, 3000)), 19),
             body("supplies", player -> {
@@ -187,6 +193,12 @@ public final class Showcase {
         });
     }
 
+    /** The place of a shooter who looks at a target. */
+    private static View range(String name) {
+        BlockPos at = RANGE.subtract(ROOM);
+        return new View("shoot-" + name, at.getX() + 4.5, at.getY() + 1.62, at.getZ() + 1.5, 0, 0).after(50, level -> Range.build(level, RANGE, name));
+    }
+
     private static LootBag bag(ServerLevel level) { return level.getEntitiesOfClass(LootBag.class, AABB.ofSize(level.players().getFirst().position(), 40, 40, 40)).getFirst(); }
 
     /** A floor in daylight for people who carry and wear everything in {@link Arms}. */
@@ -203,8 +215,8 @@ public final class Showcase {
             RemotePlayer person = person(mc, set, 10.4 + 1.7 * set, 9, 20);
             for (Arms.Armor piece : Arms.ARMOR.subList(4 * set, 4 * set + 4).stream().map(DeferredItem::get).toList()) person.setItemSlot(piece.getEquipmentSlot(), new ItemStack(piece));
         }
-        List<DeferredItem<Item>> weapons = Stream.concat(Arms.GUNS.stream(), Arms.MELEE.stream()).toList();
-        for (int i = 0; i < weapons.size(); i++) person(mc, 4 + i, 9 + i % 6 * 1.6, 20 + i / 6 * 10, 50).setItemSlot(EquipmentSlot.MAINHAND, weapons.get(i).toStack());
+        List<ItemStack> weapons = Stream.concat(Arms.GUNS.stream(), Arms.MELEE.stream()).map(DeferredItem::toStack).toList();
+        for (int i = 0; i < weapons.size(); i++) person(mc, 4 + i, 9 + i % 6 * 1.6, 20 + i / 6 * 10, 50).setItemSlot(EquipmentSlot.MAINHAND, weapons.get(i));
     }
 
     private static RemotePlayer person(Minecraft mc, int number, double x, double z, float turn) {
@@ -245,8 +257,8 @@ public final class Showcase {
 
     /** Clicks the way a player would, some time before the picture. */
     private static void clickWelds(Minecraft mc, String name) {
-        mc.player.getInventory().selected = name.startsWith("weld-") ? 0 : 1;
-        mc.options.hideGui = !name.startsWith("body-") && !name.startsWith("weld-") && !name.startsWith("hall-hand-") && !name.equals("hall-gears-pin") && !name.startsWith("hall-wire-");
+        mc.player.getInventory().selected = name.startsWith("weld-") || name.startsWith("shoot-") ? 0 : 1;
+        mc.options.hideGui = !name.startsWith("body-") && !name.startsWith("shoot-") && !name.startsWith("weld-") && !name.startsWith("hall-hand-") && !name.equals("hall-gears-pin") && !name.startsWith("hall-wire-");
         var key = switch (name) {
             case "weld-start", "weld-done", "weld-placed", "hall-wire-start", "hall-wire-bend", "hall-wire-unbent" -> mc.options.keyUse;
             case "weld-removed", "hall-wire-cancelled", "hall-wire-removed" -> mc.options.keyAttack;
@@ -330,6 +342,10 @@ public final class Showcase {
         if (view > 0 && VIEWS.get(view - 1).name.startsWith("move-")) {
             Course.slowDown(mc);
             Course.run(mc, player, VIEWS.get(view - 1).name.substring(5), due - ticks, COURSE);
+        }
+        if (view > 0 && VIEWS.get(view - 1).name.startsWith("shoot-")) {
+            Course.slowDown(mc);
+            Range.run(mc, player, VIEWS.get(view - 1).name.substring(6), due - ticks);
         }
         if (ticks == 40) mc.getSingleplayerServer().execute(() -> prepare(player));
         if (ticks == inventoryAt) mc.setScreen(new InventoryScreen(mc.player));

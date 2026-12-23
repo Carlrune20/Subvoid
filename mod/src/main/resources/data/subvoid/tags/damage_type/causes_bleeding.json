@@ -8,6 +8,7 @@
     "minecraft:trident",
     "minecraft:explosion",
     "minecraft:player_explosion",
-    "minecraft:fireworks"
+    "minecraft:fireworks",
+    "subvoid:bullet"
   ]
 }
