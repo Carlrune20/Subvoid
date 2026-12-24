@@ -18,7 +18,8 @@ blows cost more breath. Rattling can be heard by others, and makes you easier to
 Each piece covers its own part: the helmet the head, the chest piece the body and arms, the rest the legs and feet. Bites and claws of
 Minecraft's creatures hit everything at once. Armor does not help against falls, fire, hunger or drowning.
 
-The display shows how whole the armor is on average. The bar turns red when one piece is nearly broken. An armor repair kit mends the most worn
+The display in the corner shows how whole the armor is on average, and turns red when one piece is nearly broken. The inventory shows for
+each piece, and for the whole body, how much of bullets, blades and blunt hits it stops as worn as it is now, and its condition. An armor repair kit mends the most worn
 piece you wear by half of its durability, four times.
 
 ## Melee

@@ -11,8 +11,10 @@ import java.util.function.Consumer;
 import java.util.stream.Stream;
 import net.minecraft.client.CloudStatus;
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.MouseHandler;
 import net.minecraft.client.Screenshot;
 import net.minecraft.client.gui.screens.TitleScreen;
+import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
 import net.minecraft.client.gui.screens.inventory.CreativeModeInventoryScreen;
 import net.minecraft.client.gui.screens.inventory.InventoryScreen;
 import net.minecraft.client.player.RemotePlayer;
@@ -29,9 +31,10 @@ import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.Pose;
-import net.minecraft.world.item.Item;
 import net.minecraft.world.item.CreativeModeTab;
+import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
 import net.minecraft.world.level.GameRules;
 import net.minecraft.world.level.GameType;
 import net.minecraft.world.level.LevelSettings;
@@ -50,12 +53,15 @@ import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.client.event.ClientTickEvent;
 import net.neoforged.neoforge.registries.DeferredItem;
-import org.slf4j.Logger;
 import org.lwjgl.glfw.GLFW;
+import org.slf4j.Logger;
 import subvoid.api.Frame;
 import subvoid.api.PortKey;
 import subvoid.mod.Convert;
 import subvoid.mod.Subvoid;
+import subvoid.mod.arms.Guns;
+import subvoid.mod.arms.Loaded;
+import subvoid.mod.arms.Protection;
 import subvoid.mod.body.Body;
 import subvoid.mod.body.LootBag;
 import subvoid.mod.body.SupplyItem;
@@ -129,7 +135,7 @@ public final class Showcase {
             hall("car", 42.3, 10.9, 9.2, 44.6, 9.6, 5),
             weld("start", 0.5).after(60, Showcase::weldBlocks), weld("preview", 3.5), weld("done", 3.5), weld("selected", 1.5).after(80, level -> {}), weld("removed", 1.5), weld("placed", 0.5).after(60, Showcase::takeBlocks),
             new View("gallery-off", 13, 75.2, 12.5, 180, 4).after(60, level -> gallery(level, false)), new View("gallery-on", 13, 75.2, 12.5, 180, 4).after(60, level -> gallery(level, true)),
-            new View("inventory", 14, 72.7, 13, 180, 8).after(60, level -> fillInventory(level, 0)), new View("inventory-disks", 14, 72.7, 13, 180, 8).after(60, Showcase::openCreative), new View("inventory-more", 14, 72.7, 13, 180, 8).after(60, level -> fillInventory(level, 36)),
+            new View("inventory", 14, 72.7, 13, 180, 8).after(60, level -> fillInventory(level, 0)), new View("inventory-disks", 14, 72.7, 13, 180, 8).after(60, Showcase::openCreative), new View("inventory-field", 14, 72.7, 13, 180, 8).after(70, Showcase::equip), new View("inventory-crafting", 14, 72.7, 13, 180, 8).after(80, Showcase::equip), new View("inventory-small", 14, 72.7, 13, 180, 8).after(80, Showcase::equip), new View("inventory-large", 14, 72.7, 13, 180, 8).after(80, Showcase::equip), new View("hotbar", 14, 72.7, 13, 180, 8).after(40, Showcase::equip), new View("inventory-more", 14, 72.7, 13, 180, 8).after(60, level -> fillInventory(level, 36)),
             new View("inventory-arms", 14, 72.7, 13, 180, 8).after(60, level -> fillInventory(level, BuiltInRegistries.ITEM.stream().filter(item -> BuiltInRegistries.ITEM.getKey(item).getNamespace().equals(Subvoid.ID)).toList().indexOf(Arms.GUNS.getFirst().get()))),
             lane("one"), lane("two"), lane("two-and-a-half"), lane("three"), lane("vent"), lane("low-vent"), lane("pipe"),
             range("walking").after(Range.TICKS, level -> Range.build(level, RANGE, "walking")), range("spray").after(Range.TICKS, level -> Range.build(level, RANGE, "spray")),
@@ -228,6 +234,83 @@ public final class Showcase {
         person.yBodyRot = person.yBodyRotO = person.yHeadRot = person.yHeadRotO = turn;
         mc.level.addEntity(person);
         return person;
+    }
+
+    /** Someone on their way somewhere, with a bit of everything. */
+    private static void equip(ServerLevel level) {
+        level.getServer().tickRateManager().setFrozen(false);
+        ServerPlayer player = level.players().getFirst();
+        player.setGameMode(GameType.SURVIVAL);
+        player.removeAllEffects();
+        player.getInventory().clearContent();
+        for (var piece : Arms.ARMOR) if (piece.get().set.equals("composite")) player.setItemSlot(piece.get().getEquipmentSlot(), piece.toStack());
+        Protection.wear(player.getItemBySlot(EquipmentSlot.CHEST), 120);
+        Protection.wear(player.getItemBySlot(EquipmentSlot.LEGS), 170);
+        Body.set(player, new Vitals(84, 70, 1, 2000));
+        player.setHealth(96);
+        ItemStack gun = item("kd_ar14", 1);
+        Guns.load(gun, new Loaded(30, BuiltInRegistries.ITEM.get(Subvoid.id("ammo_5_56mm")), 0, 0, false));
+        List<ItemStack> hotbar = List.of(item("combat_knife", 1), gun, item("welder", 1), item("data_wire", 1), item("meter", 1), item("tablet", 1), new ItemStack(Items.OAK_LOG, 3));
+        List<ItemStack> rest = List.of(item("ammo_5_56mm", 64), item("ammo_5_56mm", 56), item("ammo_9mm", 30), item("bandage", 12), item("medkit", 2), item("painkillers", 5), item("canned_food", 12), item("water", 3), item("cleaning_kit", 1),
+                item("armor_repair_kit", 1), item("fuel_can", 4), item("hdd_disk", 1), item("bluray_disk", 1), item("crowbar", 1), item("cs_p04", 1), item("usb_cable", 1));
+        for (int i = 0; i < hotbar.size(); i++) player.getInventory().setItem(i, hotbar.get(i));
+        for (int i = 0; i < rest.size(); i++) player.getInventory().setItem(9 + i, rest.get(i));
+        player.getInventory().selected = 1;
+        player.setItemInHand(InteractionHand.OFF_HAND, new ItemStack(Items.TORCH, 7));
+    }
+
+    private static ItemStack item(String name, int count) {
+        if (!BuiltInRegistries.ITEM.containsKey(Subvoid.id(name))) LogUtils.getLogger().error("FIELD no item {}", name);
+        return new ItemStack(BuiltInRegistries.ITEM.get(Subvoid.id(name)), count);
+    }
+
+    /** Clicks on a slot with the real mouse handling of the open screen. */
+    private static void clickSlot(AbstractContainerScreen<?> screen, int slot, int button) {
+        var at = screen.getMenu().slots.get(slot);
+        click(screen, at.x + 8, at.y + 8, button);
+    }
+
+    private static void click(AbstractContainerScreen<?> screen, int x, int y, int button) {
+        screen.mouseClicked(screen.getGuiLeft() + x, screen.getGuiTop() + y, button);
+        screen.mouseReleased(screen.getGuiLeft() + x, screen.getGuiTop() + y, button);
+    }
+
+    /** Opens the tab for crafting, makes planks from a log, and lays them on an empty slot. */
+    private static void craft(Minecraft mc, ServerPlayer player, int since) {
+        if (!(mc.screen instanceof AbstractContainerScreen<?> screen)) return;
+        switch (since) {
+            case 2 -> click(screen, 346, 45, 0);
+            // Over the numbers for the whole body, to see what they say
+            case 22 -> point(mc, screen.getGuiLeft() + 100, screen.getGuiTop() + 120);
+            case 5 -> clickSlot(screen, 42, 0);
+            case 8 -> clickSlot(screen, 1, 1);
+            case 11 -> clickSlot(screen, 42, 0);
+            case 20 -> LogUtils.getLogger().info("FIELD {} offers {}, server holds {} logs", screen.getClass().getSimpleName(), screen.getMenu().slots.getFirst().getItem(), player.getInventory().getItem(6).getCount());
+            default -> {}
+        }
+    }
+
+    /** Moves the mouse. */
+    private static void point(Minecraft mc, int x, int y) {
+        try {
+            var move = MouseHandler.class.getDeclaredMethod("onMove", long.class, double.class, double.class);
+            move.setAccessible(true);
+            move.invoke(mc.mouseHandler, mc.getWindow().getWindow(), x * mc.getWindow().getGuiScale(), y * mc.getWindow().getGuiScale());
+        } catch (ReflectiveOperationException e) {
+            throw new IllegalStateException(e);
+        }
+    }
+
+    /** Changes the size of everything while the inventory is open. It does not fit on a very small screen. */
+    private static void resize(Minecraft mc, String name, int since) {
+        if (name.equals("inventory-small") && since == 25 && mc.screen instanceof AbstractContainerScreen<?> screen) LogUtils.getLogger().info("FIELD later at {} wide it is {}, the first slot is at {}", screen.width, screen.getClass().getSimpleName(), screen.getMenu().slots.get(9).x);
+        if (!name.equals("inventory-small") && !name.equals("inventory-large") || since != 5 && since != 60) return;
+        if (name.equals("inventory-small")) mc.getWindow().setWindowed(since == 5 ? 960 : 1280, 720);
+        else {
+            mc.options.guiScale().set(since == 5 ? 2 : 0);
+            mc.resizeDisplay();
+        }
+        if (mc.screen instanceof AbstractContainerScreen<?> screen) LogUtils.getLogger().info("FIELD {} at {} wide is {}, the first slot is at {}", name, screen.width, screen.getClass().getSimpleName(), screen.getMenu().slots.get(9).x);
     }
 
     /** The creative menu needs a player in creative mode. */
@@ -341,7 +424,7 @@ public final class Showcase {
             if (mc.screen instanceof TitleScreen && ++ticks == 20) open(mc);
             return;
         }
-        if (mc.screen != null && !VIEWS.get(Math.max(view - 1, 0)).name.startsWith("hall-system-") && !VIEWS.get(Math.max(view - 1, 0)).name.startsWith("hall-tablet-") && !List.of("hall-screen", "hall-install", "hall-installing", "hall-password", "hall-parts", "hall-typing", "inventory", "inventory-more", "inventory-disks", "inventory-arms", "body-dead", "body-bag", "body-bag-open").contains(VIEWS.get(Math.max(view - 1, 0)).name)) mc.setScreen(null);
+        if (mc.screen != null && !VIEWS.get(Math.max(view - 1, 0)).name.startsWith("hall-system-") && !VIEWS.get(Math.max(view - 1, 0)).name.startsWith("hall-tablet-") && !List.of("hall-screen", "hall-install", "hall-installing", "hall-password", "hall-parts", "hall-typing", "inventory", "inventory-more", "inventory-field", "inventory-crafting", "inventory-small", "inventory-large", "inventory-disks", "inventory-arms", "body-dead", "body-bag", "body-bag-open").contains(VIEWS.get(Math.max(view - 1, 0)).name)) mc.setScreen(null);
         ServerPlayer player = mc.getSingleplayerServer().getPlayerList().getPlayer(mc.player.getUUID());
         if (player == null) return;
         ticks++;
@@ -356,6 +439,8 @@ public final class Showcase {
             Range.run(mc, player, VIEWS.get(view - 1).name.substring(6), due - ticks);
         }
         if (ticks == 40) mc.getSingleplayerServer().execute(() -> prepare(player));
+        if (inventoryAt > 0 && view > 0 && VIEWS.get(view - 1).name.equals("inventory-crafting")) craft(mc, player, ticks - inventoryAt);
+        if (inventoryAt > 0 && view > 0) resize(mc, VIEWS.get(view - 1).name, ticks - inventoryAt);
         if (ticks == inventoryAt && VIEWS.get(Math.max(view - 1, 0)).name.equals("inventory-disks")) {
             // Opening the creative menu fills its search.
             var menu = new CreativeModeInventoryScreen(mc.player, mc.player.connection.enabledFeatures(), true);

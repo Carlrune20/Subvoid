@@ -93,6 +93,23 @@ public final class Protection {
         return pieces;
     }
 
+    /** What everything that someone wears does together. The shares count for as much of the body as each piece covers. */
+    public record Overall(double bullets, double blades, double blunt, double condition) {}
+
+    public static Overall overall(LivingEntity wearer) {
+        double bullets = 0, blades = 0, blunt = 0;
+        for (Cover cover : Cover.values()) {
+            ItemStack stack = wearer.getItemBySlot(cover.slot);
+            Armor armor = armor(stack);
+            if (armor == null) continue;
+            double worn = worn(stack);
+            bullets += cover.share * armor.stopped(armor.bullets(), worn);
+            blades += cover.share * armor.stopped(armor.blades(), worn);
+            blunt += cover.share * armor.stopped(armor.blunt(), worn);
+        }
+        return new Overall(bullets, blades, blunt, pieces(wearer).stream().mapToDouble(Protection::condition).average().orElse(0));
+    }
+
     public static double weight(LivingEntity wearer) { return pieces(wearer).stream().mapToDouble(piece -> armor(piece).weight()).sum(); }
 
     public static double noise(LivingEntity wearer) { return pieces(wearer).stream().mapToDouble(piece -> armor(piece).noise()).sum(); }

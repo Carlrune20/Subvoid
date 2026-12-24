@@ -1,13 +1,14 @@
 package subvoid.mod.client;
 
+import com.mojang.blaze3d.systems.RenderSystem;
 import net.minecraft.client.DeltaTracker;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.client.resources.language.I18n;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.chat.Component;
+import net.minecraft.world.entity.HumanoidArm;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.neoforged.api.distmarker.Dist;
@@ -22,15 +23,15 @@ import subvoid.mod.Subvoid;
 import subvoid.mod.arms.GunInput;
 import subvoid.mod.arms.Guns;
 import subvoid.mod.arms.Loaded;
+import subvoid.mod.client.Tactical.Icon;
 import subvoid.sim.arms.Ammo;
 import subvoid.sim.arms.Gun;
 
 /** The ammo in the lower right corner, the marks around the middle of the screen, and scopes. */
 @EventBusSubscriber(modid = Subvoid.ID, value = Dist.CLIENT)
 final class GunDisplay {
-    private static final int WIDTH = 84, HEIGHT = 36, MARGIN = 4, HOTBAR = 91 + 29, ABOVE_HOTBAR = 42, MARK = 4;
-    private static final int PANEL = 0xA0101418, EDGE = 0xFFE0A84A, TEXT = 0xFFC8D0D4, DIM = 0xFF7C868C, WARNING = 0xFFE0705A, MARKS = 0xC0E8ECEE, BLACK = 0xFF000000, CROSS = 0xE0101010;
-    private static final float BIG = 2;
+    private static final int WIDTH = 80, MARGIN = 5, ABOVE_HOTBAR = 26, MARK = 4;
+    private static final int MARKS = 0xC0E8ECEE, BLACK = 0xFF000000, CROSS = 0xE0101010;
 
     private GunDisplay() {}
 
@@ -87,25 +88,27 @@ final class GunDisplay {
         if (player == null || gun == null || player.isSpectator()) return;
         ItemStack held = player.getMainHandItem();
         Loaded loaded = Guns.loaded(held);
-        Font font = minecraft.font;
-        boolean narrow = MARGIN + WIDTH > g.guiWidth() / 2 - HOTBAR;
-        int x = g.guiWidth() - MARGIN - WIDTH, y = g.guiHeight() - MARGIN - HEIGHT - (narrow ? ABOVE_HOTBAR : 0), rounds = GunControls.rounds();
+        boolean narrow = MARGIN + WIDTH > g.guiWidth() / 2 - Hotbar.reach(player, HumanoidArm.RIGHT);
+        int right = g.guiWidth() - MARGIN, y = g.guiHeight() - MARGIN - Tactical.BIG - (narrow ? ABOVE_HOTBAR : 0), rounds = GunControls.rounds();
         var supply = Guns.supply(player, gun);
         Item ammo = supply.containsKey(loaded.ammo()) || rounds > 0 || supply.isEmpty() ? loaded.ammo() : supply.keySet().iterator().next();
         int spare = supply.getOrDefault(ammo, 0);
         boolean low = rounds * 4 <= gun.magazine();
-        g.fill(x, y, x + WIDTH, y + HEIGHT, PANEL);
-        g.fill(x + WIDTH - 1, y, x + WIDTH, y + HEIGHT, low ? WARNING : EDGE);
-        String number = String.valueOf(rounds), rest = "/ " + (player.hasInfiniteMaterials() ? "\u221E" : String.valueOf(spare));
-        g.pose().pushPose();
-        g.pose().translate(x + 6, y + 4, 0);
-        g.pose().scale(BIG, BIG, 1);
-        g.drawString(font, number, 0, 0, low ? WARNING : TEXT, false);
-        g.pose().popPose();
-        g.drawString(font, rest, x + 10 + (int) (font.width(number) * BIG), y + 11, DIM, false);
-        g.drawString(font, kind(gun, ammo), x + 6, y + HEIGHT - font.lineHeight - 2, DIM, false);
+        int color = low ? Tactical.WARNING : Tactical.GREEN;
+        // From right to left: the magazine, the spare rounds, and those in the gun.
+        RenderSystem.enableBlend();
+        Tactical.icon(g, Icon.MAGAZINE, right - Tactical.ICON, y + 2, color);
+        Component number = Tactical.big(String.valueOf(rounds)), rest = Tactical.small("/ " + (player.hasInfiniteMaterials() ? "\u221E" : String.valueOf(spare)));
+        int restX = right - Tactical.ICON - 4 - Tactical.width(rest);
+        Tactical.write(g, rest, restX, y + Tactical.BIG - Tactical.SMALL, Tactical.GREEN, true);
+        Tactical.write(g, number, restX - 3 - Tactical.width(number), y, color, true);
+        // The first word is the model, such as KD-AR14.
+        Component name = Tactical.small(held.getHoverName().getString().split(" ")[0] + " // " + kind(gun, ammo).getString());
+        Tactical.write(g, name, right - Tactical.width(name), y - Tactical.SMALL - 3, Tactical.GREEN, true);
         Component warning = warning(player, gun, loaded, rounds, supply.isEmpty());
-        if (warning != null) g.drawString(font, warning, x + WIDTH - 2 - font.width(warning), y - font.lineHeight - 2, WARNING);
+        if (warning == null) return;
+        Component text = Tactical.small(warning.getString());
+        Tactical.write(g, text, right - Tactical.width(text), y - 2 * (Tactical.SMALL + 3), Tactical.WARNING, true);
     }
 
     private static Component kind(Gun gun, Item item) {

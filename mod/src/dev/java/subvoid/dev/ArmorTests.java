@@ -61,6 +61,7 @@ public final class ArmorTests {
         GunTests.lost(t, target, 96.4, 26);
         near(t, Protection.worn(vest), 27.4, "The wear of the vest");
         wear(target, "composite");
+        near(t, Protection.overall(target).bullets(), 0.8, "What the whole set stops");
         GunTests.shoot(player, GunTests.part(target, 1.1));
         GunTests.lost(t, target, 70.4, 5.2);
         Protection.wear(target.getItemBySlot(EquipmentSlot.CHEST), 9999);

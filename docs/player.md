@@ -1,6 +1,6 @@
 # Health, hunger and medicine
 
-Health and hunger run from 0 to 100, on a display in the lower left corner. The thin blue bar below them is breath. The numbers are in
+Health and hunger run from 0 to 100, on a display in the lower left corner. The lungs next to them show breath, in percent. The numbers are in
 `sim/src/main/java/subvoid/sim/body/Vitals.java`.
 
 Minecraft's own damage, healing and food count five times for players, to match. Animals and monsters keep their usual health.
@@ -49,6 +49,12 @@ The game rule `keepInventory` turns bags off.
 commands. In creative mode the body does not matter.
 
 The medicine, food and bag are very plain test models, until there is concept art.
+
+# Inventory
+
+The inventory of survival mode shows what you wear on the left, and what you carry on the right. The two buttons on the right side switch
+between the numbers of your armor and crafting. Below them are bleeding, the time that painkillers still work, and the weight of what you
+wear. Point at an icon to read what it means. Creative mode, and windows too small for it, have Minecraft's own inventory.
 
 # Movement
 

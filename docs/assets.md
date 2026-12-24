@@ -68,3 +68,10 @@ in pixels from the west, bottom and north edges of the block.
 | Junction box | Power | All six faces | 6-7 on both axes |
 
 `catalog/blocks.json` lists every port exactly.
+
+## Interface
+
+The inventory, the hotbar and the corners of the screen are on one sheet, `textures/gui/tactical.png`, after CJizzy's concept art. The
+places on it are in `Tactical.java`, `FieldInventory.java` and `Hotbar.java`. Icons are white and get their color in the game. The numbers
+have fonts of their own, `textures/font/tactical.png` and `tactical_big.png`, with cut corners and chipped edges. Letters that they do not
+have come from Minecraft's font.

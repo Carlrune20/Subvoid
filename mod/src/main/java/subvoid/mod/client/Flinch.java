@@ -5,6 +5,7 @@ import net.minecraft.world.entity.LivingEntity;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
+import net.neoforged.neoforge.client.event.RenderLivingEvent;
 import net.neoforged.neoforge.event.tick.EntityTickEvent;
 import subvoid.mod.Subvoid;
 import subvoid.mod.body.Body;
@@ -18,8 +19,14 @@ final class Flinch {
     private Flinch() {}
 
     @SubscribeEvent
-    static void onTick(EntityTickEvent.Pre event) {
-        if (!(event.getEntity() instanceof LivingEntity body) || !body.level().isClientSide || body.walkAnimation.speed() <= 1 || Body.scale(body) != 1) return;
+    static void onTick(EntityTickEvent.Pre event) { if (event.getEntity() instanceof LivingEntity body && body.level().isClientSide) calm(body); }
+
+    /** A hit can come between two ticks, and would show until the next one. */
+    @SubscribeEvent
+    static void onRender(RenderLivingEvent.Pre<?, ?> event) { calm(event.getEntity()); }
+
+    private static void calm(LivingEntity body) {
+        if (body.walkAnimation.speed() <= 1 || Body.scale(body) != 1) return;
         body.walkAnimation.setSpeed(Math.min(1, STRIDE * (float) Mth.length(body.getX() - body.xo, body.getZ() - body.zo)));
     }
 }

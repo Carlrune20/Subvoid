@@ -1,16 +1,17 @@
 package subvoid.mod.client;
 
+import com.mojang.blaze3d.systems.RenderSystem;
 import java.util.List;
 import java.util.Set;
 import net.minecraft.client.DeltaTracker;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.client.renderer.PostChain;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.Mth;
+import net.minecraft.world.entity.HumanoidArm;
 import net.minecraft.world.item.ItemStack;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.bus.api.SubscribeEvent;
@@ -24,6 +25,7 @@ import subvoid.mod.Subvoid;
 import subvoid.mod.arms.Protection;
 import subvoid.mod.body.Body;
 import subvoid.mod.body.Movement;
+import subvoid.mod.client.Tactical.Icon;
 import subvoid.sim.body.Vitals;
 
 /** What players notice of their own body: the display in the corner, faded colors, and hands that shake. */
@@ -32,8 +34,7 @@ final class BodyDisplay {
     private static final Set<ResourceLocation> REPLACED = Set.of(VanillaGuiLayers.PLAYER_HEALTH, VanillaGuiLayers.ARMOR_LEVEL, VanillaGuiLayers.FOOD_LEVEL);
     private static final ResourceLocation FADED = Subvoid.id("shaders/post/faded.json");
 
-    private static final int WIDTH = 84, HEIGHT = 36, MARGIN = 4, ROW = 15, HOTBAR = 91 + 29, ABOVE_HOTBAR = 42;
-    private static final int PANEL = 0xA0101418, EDGE = 0xFF6FCF7C, TEXT = 0xFFC8D0D4, DIM = 0xFF7C868C, GROOVE = 0xFF2A3036, HUNGER = 0xFFE0A84A, BREATH = 0xFF6FB6E0, WARNING = 0xFFE0705A, STEEL = 0xFF9AA7B4;
+    private static final int WIDTH = 112, HEIGHT = Tactical.BIG, MARGIN = 5, BIG_STEP = 38, LINE = 11, ABOVE_HOTBAR = 26;
     private static final int LOW_HEALTH = 25, WORN = 25;
 
     /** The most that hands shake, in degrees, how much of that is left when lying down, and how much the mouse moves for one degree. */
@@ -54,44 +55,36 @@ final class BodyDisplay {
         LocalPlayer player = minecraft.player;
         if (player == null || minecraft.gameMode == null || !minecraft.gameMode.canHurtPlayer() || minecraft.getCameraEntity() != player) return;
         Vitals vitals = Body.vitals(player);
-        Font font = minecraft.font;
+        boolean narrow = MARGIN + WIDTH > g.guiWidth() / 2 - Hotbar.reach(player, HumanoidArm.LEFT);
+        int x = MARGIN, y = g.guiHeight() - MARGIN - HEIGHT - (narrow ? ABOVE_HOTBAR : 0);
+        RenderSystem.enableBlend();
+        big(g, Icon.HEALTH, player.getHealth(), x, y, player.getHealth() <= LOW_HEALTH);
+        big(g, Icon.FOOD, vitals.hunger(), x + BIG_STEP, y, vitals.fatigue() == Vitals.Fatigue.HEAVY);
         List<ItemStack> armor = Protection.pieces(player);
-        int height = HEIGHT + (armor.isEmpty() ? 0 : ROW);
-        boolean narrow = MARGIN + WIDTH > g.guiWidth() / 2 - HOTBAR;
-        int x = MARGIN, y = g.guiHeight() - MARGIN - height - (narrow ? ABOVE_HOTBAR : 0);
-        boolean low = player.getHealth() <= LOW_HEALTH;
-        g.fill(x, y, x + WIDTH, y + height, PANEL);
-        g.fill(x, y, x + 1, y + height, low ? WARNING : EDGE);
-        row(g, font, "subvoid.body.health", player.getHealth(), player.getMaxHealth(), x + 5, y + 3, low ? WARNING : EDGE, low);
-        boolean hungry = vitals.fatigue() == Vitals.Fatigue.HEAVY;
-        row(g, font, "subvoid.body.hunger", vitals.hunger(), Vitals.MAX, x + 5, y + 3 + ROW, hungry ? WARNING : HUNGER, hungry);
-        if (!armor.isEmpty()) {
-            double whole = 100 * armor.stream().mapToDouble(Protection::condition).average().orElse(0);
-            boolean worn = armor.stream().anyMatch(piece -> 100 * Protection.condition(piece) <= WORN);
-            row(g, font, "subvoid.body.armor", whole, 100, x + 5, y + 3 + 2 * ROW, worn ? WARNING : STEEL, worn);
-        }
-        bar(g, x + 5, y + height - 3, vitals.stamina() / Vitals.MAX, vitals.stamina() < Vitals.MAX / 10 ? WARNING : BREATH);
-        int line = y - font.lineHeight - 2;
+        int column = x + 2 * BIG_STEP;
+        small(g, Icon.BREATH, 100 * vitals.stamina() / Vitals.MAX, column, armor.isEmpty() ? y + 4 : y - 2, !vitals.canSprint() || vitals.stamina() < Vitals.MAX / 10);
+        if (!armor.isEmpty()) small(g, Icon.SHIELD, 100 * Protection.overall(player).condition(), column, y + 8, armor.stream().anyMatch(piece -> 100 * Protection.condition(piece) <= WORN));
+        int line = y - LINE - 2;
         if (vitals.painkillers() > 0) {
             int seconds = vitals.painkillers() / 20;
-            g.drawString(font, Component.translatable("subvoid.body.painkillers", "%d:%02d".formatted(seconds / 60, seconds % 60)), x + 5, line, TEXT);
-            line -= font.lineHeight + 1;
+            line(g, Icon.PILL, Component.translatable("subvoid.body.painkillers", "%d:%02d".formatted(seconds / 60, seconds % 60)), x, line, Tactical.GREEN);
+            line -= LINE;
         }
         // Blinks faster the worse it is.
-        if (vitals.bleeding() > 0) g.drawString(font, Component.translatable("subvoid.body.bleeding"), x + 5, line, player.tickCount * vitals.bleeding() / 10 % 2 == 0 ? WARNING : DIM);
+        if (vitals.bleeding() > 0) line(g, Icon.BLOOD, Component.translatable("subvoid.body.bleeding"), x, line, player.tickCount * vitals.bleeding() / 10 % 2 == 0 ? Tactical.WARNING : Tactical.DIM);
     }
 
-    private static void row(GuiGraphics g, Font font, String name, double value, double max, int x, int y, int color, boolean warn) {
-        String number = String.valueOf(Mth.ceil(value));
-        g.drawString(font, Component.translatable(name), x, y, DIM, false);
-        g.drawString(font, number, x + WIDTH - 10 - font.width(number), y, warn ? WARNING : TEXT, false);
-        bar(g, x, y + font.lineHeight, value / max, color);
+    private static void big(GuiGraphics g, Icon icon, double value, int x, int y, boolean warn) {
+        int color = warn ? Tactical.WARNING : Tactical.GREEN;
+        Tactical.icon(g, icon, x, y + 2, color);
+        Tactical.write(g, Tactical.big(String.valueOf(Mth.ceil(value))), x + Tactical.ICON + 2, y, color, true);
     }
 
-    private static void bar(GuiGraphics g, int x, int y, double part, int color) {
-        int width = WIDTH - 10;
-        g.fill(x, y, x + width, y + 2, GROOVE);
-        g.fill(x, y, x + Mth.ceil(width * Math.clamp(part, 0, 1)), y + 2, color);
+    private static void small(GuiGraphics g, Icon icon, double percent, int x, int y, boolean warn) { line(g, icon, Component.literal(Mth.ceil(percent) + "%"), x, y, warn ? Tactical.WARNING : Tactical.GREEN); }
+
+    private static void line(GuiGraphics g, Icon icon, Component text, int x, int y, int color) {
+        Tactical.icon(g, icon, x, y - 1, color);
+        Tactical.write(g, Tactical.small(text.getString()), x + Tactical.ICON + 2, y, color, true);
     }
 
     @SubscribeEvent

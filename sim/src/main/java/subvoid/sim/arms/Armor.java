@@ -44,8 +44,14 @@ public record Armor(int tier, double bullets, double blades, double blunt, int d
 
     public Result blow(Threat threat, double damage, double worn) { return hit(damage, threat == Threat.BLADE ? blades : blunt, worn); }
 
+    /** What is left of one of its shares when it is worn. */
+    public double stopped(double share, double worn) {
+        double condition = condition(worn);
+        return condition == 0 ? 0 : share * (WORN + (1 - WORN) * condition);
+    }
+
     private Result hit(double damage, double share, double worn) {
-        double condition = condition(worn), stopped = condition == 0 ? 0 : damage * share * (WORN + (1 - WORN) * condition);
+        double stopped = damage * stopped(share, worn);
         return new Result(damage - stopped, stopped);
     }
 
