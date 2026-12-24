@@ -48,7 +48,7 @@ The game rule `keepInventory` turns bags off.
 `/subvoid body health 20`, `/subvoid body hunger 15` and `/subvoid body bleeding 2` change your own body, for people who may use
 commands. In creative mode the body does not matter.
 
-The medicine, food and bag are very plain test models, until there is concept art.
+The bag is a very plain test model, until there is concept art.
 
 # Inventory
 

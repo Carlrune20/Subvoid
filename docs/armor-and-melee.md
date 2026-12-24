@@ -19,7 +19,8 @@ Each piece covers its own part: the helmet the head, the chest piece the body an
 Minecraft's creatures hit everything at once. Armor does not help against falls, fire, hunger or drowning.
 
 The display in the corner shows how whole the armor is on average, and turns red when one piece is nearly broken. The inventory shows for
-each piece, and for the whole body, how much of bullets, blades and blunt hits it stops as worn as it is now, and its condition. An armor repair kit mends the most worn
+each piece, and for the whole body, how much of bullets, blasts and blades it stops as worn as it is now. Blasts count as blunt hits for now. The lightning is for insulation, which
+no armor has yet. Numbers of a piece that is nearly broken are red. An armor repair kit mends the most worn
 piece you wear by half of its durability, four times.
 
 ## Melee

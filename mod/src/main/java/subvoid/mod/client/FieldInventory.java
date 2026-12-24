@@ -1,12 +1,14 @@
 package subvoid.mod.client;
 
 import com.mojang.blaze3d.systems.RenderSystem;
+import java.util.List;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.gui.screens.inventory.CreativeModeInventoryScreen;
 import net.minecraft.client.gui.screens.inventory.EffectRenderingInventoryScreen;
 import net.minecraft.client.gui.screens.inventory.InventoryScreen;
+import net.minecraft.client.resources.language.I18n;
 import net.minecraft.client.resources.sounds.SimpleSoundInstance;
 import net.minecraft.network.chat.CommonComponents;
 import net.minecraft.network.chat.Component;
@@ -41,9 +43,9 @@ final class FieldInventory extends EffectRenderingInventoryScreen<InventoryMenu>
     private static final int RAIL = 336, TAB = 20, FIRST_TAB = 18, READOUTS = 61, READOUT_STEP = 26;
     private static final EquipmentSlot[] ARMOR = {EquipmentSlot.HEAD, EquipmentSlot.CHEST, EquipmentSlot.LEGS, EquipmentSlot.FEET};
     /** What each column of numbers is about. */
-    private static final Icon[] COLUMNS = {Icon.PISTOL, Icon.BLADE, Icon.BLUNT, Icon.SHIELD};
-    private static final String[] COLUMN_NAMES = {"bullets", "blades", "blunt", "condition"};
-    private static final int WORN_OUT = 25, HOVER = 0x406CE896;
+    private static final Icon[] COLUMNS = {Icon.PISTOL, Icon.SHOCK, Icon.BLAST, Icon.BLADE};
+    private static final String[] COLUMN_NAMES = {"bullets", "insulation", "blasts", "blades"};
+    private static final int WORN_OUT = 25, LINE = 0xFF1A1D20;
 
     /** The tab that was open last. */
     private static boolean crafting;
@@ -106,7 +108,16 @@ final class FieldInventory extends EffectRenderingInventoryScreen<InventoryMenu>
         super.render(g, mouseX, mouseY, partialTick);
         renderTooltip(g, mouseX, mouseY);
         Component about = about(mouseX - leftPos, mouseY - topPos);
-        if (about != null && menu.getCarried().isEmpty()) g.renderTooltip(font, about, mouseX, mouseY);
+        if (about != null && menu.getCarried().isEmpty()) Tactical.tooltip(g, List.of(about), mouseX, mouseY);
+    }
+
+    /** Some items, such as bundles, show pictures there. Those stay the game's own. */
+    @Override
+    protected void renderTooltip(GuiGraphics g, int mouseX, int mouseY) {
+        if (hoveredSlot == null || !hoveredSlot.hasItem() || !menu.getCarried().isEmpty()) return;
+        ItemStack stack = hoveredSlot.getItem();
+        if (stack.getTooltipImage().isPresent()) super.renderTooltip(g, mouseX, mouseY);
+        else Tactical.tooltip(g, getTooltipFromContainerItem(stack), mouseX, mouseY);
     }
 
     @Override
@@ -115,63 +126,65 @@ final class FieldInventory extends EffectRenderingInventoryScreen<InventoryMenu>
         int x = leftPos, y = topPos;
         RenderSystem.enableBlend();
         Tactical.sheet(g, x, y, 0, 0, WIDTH, HEIGHT);
-        Tactical.write(g, Tactical.small(title.getString() + " - V" + ModList.get().getModContainerById(Subvoid.ID).orElseThrow().getModInfo().getVersion()), x + LEFT + 1, y + 4, Tactical.GREEN, false);
-        Tactical.write(g, Tactical.small(player.getScoreboardName()), x + LEFT + 5, y + HEADER, Tactical.DIM, false);
+        Lettering.NORMAL.write(g, title.getString() + " - V" + ModList.get().getModContainerById(Subvoid.ID).orElseThrow().getModInfo().getVersion(), x + LEFT + 1, y + 4.5, Tactical.PALE, false);
+        Lettering.NORMAL.write(g, player.getScoreboardName(), x + LEFT + 6, y + HEADER, Tactical.PALE, false);
         long used = player.getInventory().items.stream().filter(stack -> !stack.isEmpty()).count();
-        Component room = Tactical.small(used + "/" + player.getInventory().items.size());
-        Tactical.write(g, Tactical.small(Component.translatable("subvoid.inventory.storage").getString()), x + RIGHT + 5, y + HEADER, Tactical.DIM, false);
-        Tactical.write(g, room, x + RIGHT + 163 - Tactical.width(room), y + HEADER, Tactical.DIM, false);
-        for (int i = 0; i < WORN_Y.length; i++) if (menu.slots.get(i < ARMOR.length ? InventoryMenu.ARMOR_SLOT_START + i : InventoryMenu.SHIELD_SLOT).getItem().isEmpty()) Tactical.sheet(g, x + WORN_X, y + WORN_Y[i], 17 * i, 182, 16, 16);
+        String room = used + " / " + player.getInventory().items.size();
+        Lettering.NORMAL.write(g, I18n.get("subvoid.inventory.storage"), x + RIGHT + 6, y + HEADER, Tactical.PALE, false);
+        Lettering.SMALL.write(g, room, x + RIGHT + 155 - Lettering.SMALL.width(room), y + HEADER + 0.5, Tactical.DIM, false);
+        for (int i = 0; i < WORN_Y.length; i++) if (menu.slots.get(i < ARMOR.length ? InventoryMenu.ARMOR_SLOT_START + i : InventoryMenu.SHIELD_SLOT).getItem().isEmpty()) Tactical.sheet(g, x + WORN_X, y + WORN_Y[i], STEP * i, 198, 16, 16);
         if (crafting) grid(g, x, y);
-        else for (int i = 0; i < ARMOR.length; i++) stats(g, player.getItemBySlot(ARMOR[i]), x + STATS, y + WORN_Y[i] + 4);
+        else for (int i = 0; i < ARMOR.length; i++) {
+            stats(g, player.getItemBySlot(ARMOR[i]), x + STATS, y + WORN_Y[i] + 4);
+            if (i > 0) g.fill(x + STATS, y + WORN_Y[i] - 2, x + STATS + 4 * STATS_STEP, y + WORN_Y[i] - 1, LINE);
+        }
         total(g, player, x + STATS, y + TOTAL);
         rail(g, player, x + RAIL, y);
-        InventoryScreen.renderEntityInInventoryFollowsMouse(g, x + FIGURE, y + 32, x + FIGURE + 32, y + 110, 34, 0.0625f, mouseX, mouseY, player);
+        InventoryScreen.renderEntityInInventoryFollowsMouse(g, x + FIGURE, y + 32, x + FIGURE + 33, y + 110, 31, 0.0625f, mouseX, mouseY, player);
     }
 
     private static void grid(GuiGraphics g, int x, int y) {
-        for (int i = 0; i < 4; i++) Tactical.sheet(g, x + GRID_X - 1 + i % 2 * STEP, y + GRID_Y - 1 + i / 2 * STEP, 362, 0, STEP, STEP);
-        Tactical.sheet(g, x + ARROW_X, y + GRID_Y + 9, 424, 0, 14, 14);
-        Tactical.sheet(g, x + RESULT_X - 1, y + GRID_Y + STEP / 2 - 1, 362, 0, STEP, STEP);
+        for (int i = 0; i < 4; i++) Tactical.sheet(g, x + GRID_X - 1 + i % 2 * STEP, y + GRID_Y - 1 + i / 2 * STEP, 384, 0, STEP, STEP);
+        Tactical.sheet(g, x + ARROW_X, y + GRID_Y + 9, 404, 0, 14, 14);
+        Tactical.sheet(g, x + RESULT_X - 1, y + GRID_Y + STEP / 2 - 1, 384, 0, STEP, STEP);
     }
 
-    /** How much of each kind of hit one piece stops as it is now, in percent, and how whole it is. */
+    /** How much of each kind of hit one piece stops as it is now. */
     private static void stats(GuiGraphics g, ItemStack stack, int x, int y) {
         Armor armor = Protection.armor(stack);
         double worn = Protection.worn(stack);
-        double[] values = armor == null ? null : new double[] {armor.stopped(armor.bullets(), worn), armor.stopped(armor.blades(), worn), armor.stopped(armor.blunt(), worn), armor.condition(worn)};
-        for (int i = 0; i < COLUMNS.length; i++) number(g, COLUMNS[i], values == null ? null : values[i], x + STATS_STEP * i, y);
+        boolean low = armor != null && 100 * armor.condition(worn) <= WORN_OUT;
+        numbers(g, armor == null ? null : new Protection.Overall(armor.stopped(armor.bullets(), worn), armor.stopped(armor.blades(), worn), armor.stopped(armor.blunt(), worn), armor.condition(worn)), low, x, y);
     }
 
     /** The same for the whole body. */
-    private static void total(GuiGraphics g, Player player, int x, int y) {
-        Protection.Overall all = Protection.overall(player);
-        double[] values = {all.bullets(), all.blades(), all.blunt(), all.condition()};
-        for (int i = 0; i < COLUMNS.length; i++) number(g, COLUMNS[i], Protection.pieces(player).isEmpty() ? null : values[i], x + STATS_STEP * i, y);
-    }
+    private static void total(GuiGraphics g, Player player, int x, int y) { numbers(g, Protection.pieces(player).isEmpty() ? null : Protection.overall(player), false, x, y); }
 
-    private static void number(GuiGraphics g, Icon icon, @Nullable Double share, int x, int y) {
-        int percent = share == null ? 0 : (int) Math.round(100 * share), color = share == null ? Tactical.FAINT : icon == Icon.SHIELD && percent <= WORN_OUT ? Tactical.WARNING : Tactical.GREEN;
-        Tactical.icon(g, icon, x, y - 1, color);
-        Tactical.write(g, Tactical.small(share == null ? "--" : String.valueOf(percent)), x + Tactical.ICON + 1, y, color, false);
+    private static void numbers(GuiGraphics g, @Nullable Protection.Overall stops, boolean low, int x, int y) {
+        // Explosions count as blunt hits. Nothing insulates yet.
+        Double[] shares = stops == null ? new Double[COLUMNS.length] : new Double[] {stops.bullets(), null, stops.blunt(), stops.blades()};
+        for (int i = 0; i < COLUMNS.length; i++) {
+            int color = shares[i] == null ? Tactical.FAINT : low ? Tactical.WARNING : Tactical.GREEN, at = x + STATS_STEP * i;
+            Tactical.icon(g, COLUMNS[i], at, y - 1, color);
+            Lettering.SMALL.write(g, shares[i] == null ? "\u2014" : String.valueOf(Math.round(100 * shares[i])), at + Tactical.ICON + 1.5, y + 1, color, false);
+        }
     }
 
     private static void rail(GuiGraphics g, Player player, int x, int y) {
         Vitals vitals = Body.vitals(player);
         boolean hurt = vitals.bleeding() > 0 || player.getHealth() * 4 <= player.getMaxHealth();
-        for (int i = 0; i < 2; i++) Tactical.sheet(g, x, y + FIRST_TAB + TAB * i, crafting == (i == 1) ? 402 : 382, 0, 20, STEP);
+        for (int i = 0; i < 2; i++) Tactical.sheet(g, x, y + FIRST_TAB + TAB * i, 362, crafting == (i == 1) ? 20 : 0, 20, STEP);
         Tactical.icon(g, Icon.PULSE, x + 6, y + FIRST_TAB + 5, hurt ? Tactical.WARNING : crafting ? Tactical.DIM : Tactical.GREEN);
         Tactical.icon(g, Icon.GRID, x + 6, y + FIRST_TAB + TAB + 5, crafting ? Tactical.GREEN : Tactical.DIM);
         int pills = vitals.painkillers() / 20;
         readout(g, Icon.BLOOD, String.valueOf(vitals.bleeding()), vitals.bleeding() > 0 ? Tactical.WARNING : Tactical.GREEN, x, y + READOUTS);
-        readout(g, Icon.PILL, pills == 0 ? "--" : "%d:%02d".formatted(pills / 60, pills % 60), pills == 0 ? Tactical.DIM : Tactical.GREEN, x, y + READOUTS + READOUT_STEP);
+        readout(g, Icon.PILL, pills == 0 ? "\u2014" : "%d:%02d".formatted(pills / 60, pills % 60), pills == 0 ? Tactical.DIM : Tactical.GREEN, x, y + READOUTS + READOUT_STEP);
         readout(g, Icon.WEIGHT, Math.round(Protection.weight(player)) + "KG", Tactical.GREEN, x, y + READOUTS + 2 * READOUT_STEP);
     }
 
     private static void readout(GuiGraphics g, Icon icon, String value, int color, int x, int y) {
-        Component text = Tactical.small(value);
         Tactical.icon(g, icon, x + 6, y, color);
-        Tactical.write(g, text, x + (TAB + 1 - Tactical.width(text)) / 2, y + 12, color, false);
+        Lettering.SMALL.write(g, value, x + (TAB - Lettering.SMALL.width(value)) / 2, y + 12, color, false);
     }
 
     /** Explains the icons. */
@@ -202,7 +215,11 @@ final class FieldInventory extends EffectRenderingInventoryScreen<InventoryMenu>
     }
 
     @Override
-    protected void renderSlotHighlight(GuiGraphics g, Slot slot, int mouseX, int mouseY, float partialTick) { if (slot.isHighlightable()) renderSlotHighlight(g, slot.x, slot.y, 0, HOVER); }
+    protected void renderSlotHighlight(GuiGraphics g, Slot slot, int mouseX, int mouseY, float partialTick) {
+        if (!slot.isHighlightable()) return;
+        RenderSystem.enableBlend();
+        Tactical.sheet(g, slot.x - 1, slot.y - 1, 424, 0, STEP, STEP);
+    }
 
     @Override
     protected void renderSlotContents(GuiGraphics g, ItemStack stack, Slot slot, @Nullable String count) {

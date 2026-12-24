@@ -8,7 +8,7 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.client.renderer.PostChain;
-import net.minecraft.network.chat.Component;
+import net.minecraft.client.resources.language.I18n;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.HumanoidArm;
@@ -34,7 +34,7 @@ final class BodyDisplay {
     private static final Set<ResourceLocation> REPLACED = Set.of(VanillaGuiLayers.PLAYER_HEALTH, VanillaGuiLayers.ARMOR_LEVEL, VanillaGuiLayers.FOOD_LEVEL);
     private static final ResourceLocation FADED = Subvoid.id("shaders/post/faded.json");
 
-    private static final int WIDTH = 112, HEIGHT = Tactical.BIG, MARGIN = 5, BIG_STEP = 38, LINE = 11, ABOVE_HOTBAR = 26;
+    private static final int WIDTH = 118, HEIGHT = Lettering.BIG.height, MARGIN = 5, BIG_STEP = 41, LINE = 11, ABOVE_HOTBAR = 26;
     private static final int LOW_HEALTH = 25, WORN = 25;
 
     /** The most that hands shake, in degrees, how much of that is left when lying down, and how much the mouse moves for one degree. */
@@ -67,24 +67,24 @@ final class BodyDisplay {
         int line = y - LINE - 2;
         if (vitals.painkillers() > 0) {
             int seconds = vitals.painkillers() / 20;
-            line(g, Icon.PILL, Component.translatable("subvoid.body.painkillers", "%d:%02d".formatted(seconds / 60, seconds % 60)), x, line, Tactical.GREEN);
+            line(g, Icon.PILL, I18n.get("subvoid.body.painkillers", "%d:%02d".formatted(seconds / 60, seconds % 60)), x, line, Tactical.GREEN);
             line -= LINE;
         }
         // Blinks faster the worse it is.
-        if (vitals.bleeding() > 0) line(g, Icon.BLOOD, Component.translatable("subvoid.body.bleeding"), x, line, player.tickCount * vitals.bleeding() / 10 % 2 == 0 ? Tactical.WARNING : Tactical.DIM);
+        if (vitals.bleeding() > 0) line(g, Icon.BLOOD, I18n.get("subvoid.body.bleeding"), x, line, player.tickCount * vitals.bleeding() / 10 % 2 == 0 ? Tactical.WARNING : Tactical.DIM);
     }
 
     private static void big(GuiGraphics g, Icon icon, double value, int x, int y, boolean warn) {
         int color = warn ? Tactical.WARNING : Tactical.GREEN;
-        Tactical.icon(g, icon, x, y + 2, color);
-        Tactical.write(g, Tactical.big(String.valueOf(Mth.ceil(value))), x + Tactical.ICON + 2, y, color, true);
+        Tactical.largeIcon(g, icon, x, y, color);
+        Lettering.BIG.write(g, String.valueOf(Mth.ceil(value)), x + Tactical.LARGE_ICON + 2, y, color, true);
     }
 
-    private static void small(GuiGraphics g, Icon icon, double percent, int x, int y, boolean warn) { line(g, icon, Component.literal(Mth.ceil(percent) + "%"), x, y, warn ? Tactical.WARNING : Tactical.GREEN); }
+    private static void small(GuiGraphics g, Icon icon, double percent, int x, int y, boolean warn) { line(g, icon, Mth.ceil(percent) + "%", x, y, warn ? Tactical.WARNING : Tactical.GREEN); }
 
-    private static void line(GuiGraphics g, Icon icon, Component text, int x, int y, int color) {
+    private static void line(GuiGraphics g, Icon icon, String text, int x, int y, int color) {
         Tactical.icon(g, icon, x, y - 1, color);
-        Tactical.write(g, Tactical.small(text.getString()), x + Tactical.ICON + 2, y, color, true);
+        Lettering.NORMAL.write(g, text, x + Tactical.ICON + 2, y + 0.5, color, true);
     }
 
     @SubscribeEvent

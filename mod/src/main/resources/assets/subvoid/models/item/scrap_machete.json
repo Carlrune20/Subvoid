@@ -2,7 +2,7 @@
   "parent": "minecraft:block/block",
   "gui_light": "side",
   "textures": {"particle": "subvoid:item/scrap_machete", "t": "subvoid:item/scrap_machete"},
-  "display": {"gui": {"rotation": [0, -90, 45], "translation": [0, 0, 0], "scale": [0.6, 0.6, 0.6]}, "ground": {"rotation": [90, 0, 0], "translation": [0, 2, 0], "scale": [0.45, 0.45, 0.45]}, "fixed": {"rotation": [0, 90, -45], "translation": [0, 0, 0], "scale": [0.6, 0.6, 0.6]}, "thirdperson_righthand": {"rotation": [0, 0, 0], "translation": [0, 4.5, 0.5], "scale": [0.62, 0.62, 0.62]}, "thirdperson_lefthand": {"rotation": [0, 0, 0], "translation": [0, 4.5, 0.5], "scale": [0.62, 0.62, 0.62]}, "firstperson_righthand": {"rotation": [-12, 0, 0], "translation": [1.2, 5, 0], "scale": [0.62, 0.62, 0.62]}, "firstperson_lefthand": {"rotation": [-12, 0, 0], "translation": [1.2, 5, 0], "scale": [0.62, 0.62, 0.62]}},
+  "display": {"gui": {"rotation": [-90, -45, -90], "translation": [0, 0, 0], "scale": [0.6, 0.6, 0.6]}, "ground": {"rotation": [90, 0, 0], "translation": [0, 2, 0], "scale": [0.45, 0.45, 0.45]}, "fixed": {"rotation": [0, 90, -45], "translation": [0, 0, 0], "scale": [0.6, 0.6, 0.6]}, "thirdperson_righthand": {"rotation": [0, 0, 0], "translation": [0, 4.5, 0.5], "scale": [0.62, 0.62, 0.62]}, "thirdperson_lefthand": {"rotation": [0, 0, 0], "translation": [0, 4.5, 0.5], "scale": [0.62, 0.62, 0.62]}, "firstperson_righthand": {"rotation": [-12, 0, 0], "translation": [1.2, 5, 0], "scale": [0.62, 0.62, 0.62]}, "firstperson_lefthand": {"rotation": [-12, 0, 0], "translation": [1.2, 5, 0], "scale": [0.62, 0.62, 0.62]}},
   "elements": [
     { "from": [7.45, 6, 10.15], "to": [8.55, 23.6, 11.2], "faces": {
       "down": {"texture": "#t", "uv": [12.25, 13.5, 12.75, 14.0]},

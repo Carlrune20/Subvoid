@@ -2,7 +2,7 @@
   "parent": "minecraft:block/block",
   "gui_light": "side",
   "textures": {"particle": "subvoid:item/combat_knife", "t": "subvoid:item/combat_knife"},
-  "display": {"gui": {"rotation": [0, -90, 45], "translation": [0, 0, 0], "scale": [0.8, 0.8, 0.8]}, "ground": {"rotation": [90, 0, 0], "translation": [0, 2, 0], "scale": [0.45, 0.45, 0.45]}, "fixed": {"rotation": [0, 90, -45], "translation": [0, 0, 0], "scale": [0.8, 0.8, 0.8]}, "thirdperson_righthand": {"rotation": [0, 0, 0], "translation": [0, 4.0, 0.5], "scale": [0.6, 0.6, 0.6]}, "thirdperson_lefthand": {"rotation": [0, 0, 0], "translation": [0, 4.0, 0.5], "scale": [0.6, 0.6, 0.6]}, "firstperson_righthand": {"rotation": [-12, 0, 0], "translation": [1.2, 4, 0], "scale": [0.6, 0.6, 0.6]}, "firstperson_lefthand": {"rotation": [-12, 0, 0], "translation": [1.2, 4, 0], "scale": [0.6, 0.6, 0.6]}},
+  "display": {"gui": {"rotation": [-90, -45, -90], "translation": [0, 0, 0], "scale": [0.8, 0.8, 0.8]}, "ground": {"rotation": [90, 0, 0], "translation": [0, 2, 0], "scale": [0.45, 0.45, 0.45]}, "fixed": {"rotation": [0, 90, -45], "translation": [0, 0, 0], "scale": [0.8, 0.8, 0.8]}, "thirdperson_righthand": {"rotation": [0, 0, 0], "translation": [0, 4.0, 0.5], "scale": [0.6, 0.6, 0.6]}, "thirdperson_lefthand": {"rotation": [0, 0, 0], "translation": [0, 4.0, 0.5], "scale": [0.6, 0.6, 0.6]}, "firstperson_righthand": {"rotation": [-12, 0, 0], "translation": [1.2, 4, 0], "scale": [0.6, 0.6, 0.6]}, "firstperson_lefthand": {"rotation": [-12, 0, 0], "translation": [1.2, 4, 0], "scale": [0.6, 0.6, 0.6]}},
   "elements": [
     { "from": [7.5, 6, 9.4], "to": [8.5, 14.2, 10.4], "faces": {
       "down": {"texture": "#t", "uv": [11.75, 14.0, 12.25, 15.0]},

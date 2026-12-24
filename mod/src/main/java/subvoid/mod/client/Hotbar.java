@@ -23,7 +23,7 @@ final class Hotbar {
     static final int HALF = 91;
     /** The room that the slot of the other hand takes next to them. */
     static final int OTHER_HAND = 27;
-    private static final int STEP = 20, HEIGHT = 22, SLOTS = 9, V = 142, SINGLE = 184, CHOSEN = 208;
+    private static final int STEP = 20, HEIGHT = 22, LIGHTS = 2, SLOTS = 9, V = 142, SINGLE = 184, CHOSEN = 210;
 
     private Hotbar() {}
 
@@ -47,17 +47,17 @@ final class Hotbar {
         int other = otherLeft ? left - OTHER_HAND + 1 : left + 2 * HALF + OTHER_HAND - HEIGHT - 1;
         ItemStack offhand = player.getOffhandItem();
         RenderSystem.enableBlend();
-        Tactical.sheet(g, left, top, 0, V, 2 * HALF, HEIGHT);
-        if (!offhand.isEmpty()) Tactical.sheet(g, other, top, SINGLE, V, HEIGHT, HEIGHT);
+        Tactical.sheet(g, left, top - LIGHTS, 0, V, 2 * HALF, HEIGHT + LIGHTS);
+        if (!offhand.isEmpty()) Tactical.sheet(g, other, top - LIGHTS, SINGLE, V, HEIGHT, HEIGHT + LIGHTS);
         for (int i = 0; i < SLOTS; i++) item(g, delta, player, player.getInventory().items.get(i), left + 3 + STEP * i, top + 3, i + 1);
         if (!offhand.isEmpty()) item(g, delta, player, offhand, other + 3, top + 3, SLOTS + 1);
         g.pose().pushPose();
         g.pose().translate(0, 0, 200);
         RenderSystem.enableBlend();
-        Tactical.sheet(g, left - 1 + STEP * player.getInventory().selected, top - 2, CHOSEN, V, 24, 24);
+        Tactical.sheet(g, left + STEP * player.getInventory().selected, top - LIGHTS, CHOSEN, V, HEIGHT, HEIGHT + LIGHTS);
         g.pose().popPose();
         float ready = player.getAttackStrengthScale(0);
-        if (Minecraft.getInstance().options.attackIndicator().get() == AttackIndicatorStatus.HOTBAR && ready < 1) g.fill(left, top - 4, left + (int) (2 * HALF * ready), top - 3, Tactical.GREEN);
+        if (Minecraft.getInstance().options.attackIndicator().get() == AttackIndicatorStatus.HOTBAR && ready < 1) g.fill(left, top - LIGHTS - 2, left + (int) (2 * HALF * ready), top - LIGHTS - 1, Tactical.GREEN);
     }
 
     /** New items jump a little, as the game does it. */

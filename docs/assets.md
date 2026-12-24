@@ -71,7 +71,10 @@ in pixels from the west, bottom and north edges of the block.
 
 ## Interface
 
-The inventory, the hotbar and the corners of the screen are on one sheet, `textures/gui/tactical.png`, after CJizzy's concept art. The
-places on it are in `Tactical.java`, `FieldInventory.java` and `Hotbar.java`. Icons are white and get their color in the game. The numbers
-have fonts of their own, `textures/font/tactical.png` and `tactical_big.png`, with cut corners and chipped edges. Letters that they do not
-have come from Minecraft's font.
+The inventory, the hotbar and the corners of the screen are on one sheet, after CJizzy's concept art. It exists four times,
+`textures/gui/tactical_2.png` to `tactical_6.png`: the number says how many pixels of the screen one pixel of the interface has. The game
+takes the one that fits the interface size of the player, so that everything is sharp. The places on it are in `Tactical.java`,
+`FieldInventory.java` and `Hotbar.java`. Icons are white and get their color in the game.
+
+Letters and numbers are our own too, in `textures/gui/tactical_text_2.png` to `tactical_text_6.png`, with corners that are cut a little.
+`Lettering.java` writes them. Text with letters that they lack comes from Minecraft's font.

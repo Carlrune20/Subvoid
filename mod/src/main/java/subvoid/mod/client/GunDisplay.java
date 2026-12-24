@@ -30,7 +30,7 @@ import subvoid.sim.arms.Gun;
 /** The ammo in the lower right corner, the marks around the middle of the screen, and scopes. */
 @EventBusSubscriber(modid = Subvoid.ID, value = Dist.CLIENT)
 final class GunDisplay {
-    private static final int WIDTH = 80, MARGIN = 5, ABOVE_HOTBAR = 26, MARK = 4;
+    private static final int WIDTH = 80, MARGIN = 5, ABOVE_HOTBAR = 26, LINE = 10, MARK = 4;
     private static final int MARKS = 0xC0E8ECEE, BLACK = 0xFF000000, CROSS = 0xE0101010;
 
     private GunDisplay() {}
@@ -89,7 +89,7 @@ final class GunDisplay {
         ItemStack held = player.getMainHandItem();
         Loaded loaded = Guns.loaded(held);
         boolean narrow = MARGIN + WIDTH > g.guiWidth() / 2 - Hotbar.reach(player, HumanoidArm.RIGHT);
-        int right = g.guiWidth() - MARGIN, y = g.guiHeight() - MARGIN - Tactical.BIG - (narrow ? ABOVE_HOTBAR : 0), rounds = GunControls.rounds();
+        int right = g.guiWidth() - MARGIN, y = g.guiHeight() - MARGIN - Lettering.BIG.height - (narrow ? ABOVE_HOTBAR : 0), rounds = GunControls.rounds();
         var supply = Guns.supply(player, gun);
         Item ammo = supply.containsKey(loaded.ammo()) || rounds > 0 || supply.isEmpty() ? loaded.ammo() : supply.keySet().iterator().next();
         int spare = supply.getOrDefault(ammo, 0);
@@ -97,18 +97,20 @@ final class GunDisplay {
         int color = low ? Tactical.WARNING : Tactical.GREEN;
         // From right to left: the magazine, the spare rounds, and those in the gun.
         RenderSystem.enableBlend();
-        Tactical.icon(g, Icon.MAGAZINE, right - Tactical.ICON, y + 2, color);
-        Component number = Tactical.big(String.valueOf(rounds)), rest = Tactical.small("/ " + (player.hasInfiniteMaterials() ? "\u221E" : String.valueOf(spare)));
-        int restX = right - Tactical.ICON - 4 - Tactical.width(rest);
-        Tactical.write(g, rest, restX, y + Tactical.BIG - Tactical.SMALL, Tactical.GREEN, true);
-        Tactical.write(g, number, restX - 3 - Tactical.width(number), y, color, true);
+        Tactical.largeIcon(g, Icon.MAGAZINE, right - Tactical.LARGE_ICON, y, color);
+        double x = writeLeft(g, Lettering.NORMAL, "/ " + (player.hasInfiniteMaterials() ? "\u221E" : String.valueOf(spare)), right - Tactical.LARGE_ICON - 2, y + Lettering.BIG.height - Lettering.NORMAL.height, Tactical.PALE);
+        writeLeft(g, Lettering.BIG, String.valueOf(rounds), x - 3, y, color);
         // The first word is the model, such as KD-AR14.
-        Component name = Tactical.small(held.getHoverName().getString().split(" ")[0] + " // " + kind(gun, ammo).getString());
-        Tactical.write(g, name, right - Tactical.width(name), y - Tactical.SMALL - 3, Tactical.GREEN, true);
+        writeLeft(g, Lettering.NORMAL, held.getHoverName().getString().split(" ")[0] + " // " + kind(gun, ammo).getString(), right, y - LINE, Tactical.PALE);
         Component warning = warning(player, gun, loaded, rounds, supply.isEmpty());
-        if (warning == null) return;
-        Component text = Tactical.small(warning.getString());
-        Tactical.write(g, text, right - Tactical.width(text), y - 2 * (Tactical.SMALL + 3), Tactical.WARNING, true);
+        if (warning != null) writeLeft(g, Lettering.NORMAL, warning.getString(), right, y - 2 * LINE, Tactical.WARNING);
+    }
+
+    /** Writes something that ends at a place, and returns where it begins. */
+    private static double writeLeft(GuiGraphics g, Lettering letters, String text, double end, double y, int color) {
+        double x = end - letters.width(text);
+        letters.write(g, text, x, y, color, true);
+        return x;
     }
 
     private static Component kind(Gun gun, Item item) {
