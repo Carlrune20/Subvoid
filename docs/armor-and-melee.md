@@ -7,8 +7,8 @@ stopped. A stronger bullet goes through with full damage and wears the armor by 
 
 | Set | Class | Bullets | Blades and claws | Pipes and fists | Speed | Climbing |
 | --- | --- | --- | --- | --- | --- | --- |
-| Scavenger | 0 | 40%, but only of rounds with power 0, such as hollow points in a pistol | 50% | 30% | normal | normal |
-| Scrap | 1 | 75% | 70% | 50% | 16% slower, and it rattles | 32% slower |
+| Leather Jacket, with Gas Mask, Sturdy Leggings and Padded Boots | 0 | 40%, but only of rounds with power 0, such as hollow points in a pistol | 50% | 30% | normal | normal |
+| Plated Armor, with Welding Visor, Plated Leggings and Plated Boots | 1 | 75% | 70% | 50% | 16% slower, and it rattles | 32% slower |
 | Kevlar | 1 | 80% | 50% | 25% | 5% slower | 10% slower |
 | Composite | 2 | 80% | 65% | 45% | 12% slower | 24% slower |
 
@@ -32,7 +32,7 @@ walls stop them, and the same zones count as for bullets.
 | Wrench | 22 | 2.5 | 1.3 | Sneak and hold the right mouse button to take a machine off, with its item |
 | Crowbar | 24 | 2.8 | 1.3 | Hold the right mouse button to force a door |
 | Combat knife | 18 | 2.4 | 2.5 | Quiet. Causes bleeding |
-| Scrap machete | 30 | 3 | 1.3 | Causes bleeding |
+| Machete | 30 | 3 | 1.3 | Causes bleeding |
 
 The crowbar opens the doors in the tag `subvoid:weak_doors`, which are Minecraft's doors and trapdoors, with iron ones.
 
