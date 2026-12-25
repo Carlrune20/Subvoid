@@ -291,6 +291,7 @@ public final class Tablet implements Machine {
         contents = stack.get(DataComponents.CONTAINER);
         build = Build.of(Housing.TABLET, Arrays.asList(PartItem.fitted(now.get(TabletItem.CARD)), null), 0);
         computer.limits(build.steps(), build.memory());
+        computer.ttys(build.ttys());
         computer.drives(drives);
     }
 

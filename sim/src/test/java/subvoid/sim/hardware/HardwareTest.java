@@ -58,6 +58,15 @@ class HardwareTest {
     }
 
     @Test
+    void eachGraphicsCardRunsTwoSessions() {
+        assertEquals(0, basic().ttys());
+        assertEquals(2, basic(Part.BASIC_GRAPHICS).ttys());
+        assertEquals(6, build(Housing.RACK, 0, Part.ADVANCED_BOARD, Part.BASIC_GRAPHICS, Part.BASIC_GRAPHICS, Part.ADVANCED_GRAPHICS, Part.BASIC_NETWORK).ttys());
+        assertEquals(2, build(Housing.TERMINAL, 0).ttys());
+        assertEquals(1, build(Housing.BASIC_MICROCONTROLLER, 0).ttys());
+    }
+
+    @Test
     void theBoardLimitsWhatTheCaseHasRoomFor() {
         Part[] two = {Part.BASIC_PROCESSOR, Part.BASIC_PROCESSOR, Part.BASIC_MEMORY, Part.BASIC_SUPPLY};
         assertEquals(100, build(Housing.RACK, 0, with(two, Part.BASIC_BOARD)).steps());

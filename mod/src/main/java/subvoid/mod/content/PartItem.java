@@ -7,6 +7,7 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.TooltipFlag;
+import subvoid.sim.hardware.Build;
 import subvoid.sim.hardware.Fitted;
 import subvoid.sim.hardware.Part;
 
@@ -26,7 +27,7 @@ public final class PartItem extends Item {
     public void appendHoverText(ItemStack stack, TooltipContext context, List<Component> lines, TooltipFlag flag) {
         Object[] numbers = switch (part.role) {
             case BOARD -> new Object[] {part.number(0), part.number(1), part.number(2), part.number(3), part.number(4)};
-            case GRAPHICS -> new Object[] {part.number(1), part.number(2)};
+            case GRAPHICS -> new Object[] {part.number(1), part.number(2), Build.CARD_TTYS};
             case SUPPLY -> new Object[] {part.number(0), part.number(1) / 20f};
             case NETWORK, DRIVE -> new Object[0];
             case CONTROL -> new Object[] {part.number(0) / 20f};

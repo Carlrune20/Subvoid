@@ -106,8 +106,8 @@ public final class HallTests {
             check(s, "Desktop", DESKTOP, r -> r.equals("waiting"));
             check(s, "Rugged computer", RUGGED, r -> r.equals("waiting"));
             check(s, "Rack", RACK, r -> r.equals("running") || r.equals("waiting"));
-            check(s, "Display wall", new BlockKey(29, 4, 10), r -> r.equals("3 by 3, 80 by 40 letters"));
-            check(s, "Screen", DESKTOP_SCREEN, r -> r.equals("1 by 1, 48 by 24 letters"));
+            check(s, "Display wall", new BlockKey(29, 4, 10), r -> r.equals("3 by 3, 80 by 40 letters, tty1"));
+            check(s, "Screen", DESKTOP_SCREEN, r -> r.equals("1 by 1, 48 by 24 letters, tty1"));
             check(s, "Keyboard", new BlockKey(25, 3, 9), r -> r.equals("belongs to desktop"));
             check(s, "Keyboard of the rack", new BlockKey(29, 3, 9), r -> r.equals("belongs to rack"));
             s.thenExecute(() -> computer(DESKTOP).act(ComputerMachine.Action.TYPE, "clear; echo $((6 * 7)); ls /dev | grep rack"));

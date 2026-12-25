@@ -23,6 +23,7 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
+import net.minecraft.nbt.CompoundTag;
 import net.minecraft.server.TickTask;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
@@ -73,6 +74,7 @@ import subvoid.mod.content.CellCaseItem;
 import subvoid.mod.content.Content;
 import subvoid.mod.content.MachineBlock;
 import subvoid.mod.content.MachineBlockEntity;
+import subvoid.mod.content.Peripherals;
 import subvoid.mod.content.PowerCell;
 import subvoid.mod.content.PowerCellItem;
 import subvoid.mod.content.Terminal;
@@ -83,6 +85,7 @@ import subvoid.mod.wiring.Welds;
 import subvoid.mod.wiring.WireStorage;
 import subvoid.mod.wiring.Wiring;
 import subvoid.sim.body.Vitals;
+import subvoid.sim.shell.Seat;
 
 /** Builds a room with every test machine, takes pictures of it, and quits. The room is kept, so a second run tests loading. */
 @EventBusSubscriber(modid = Subvoid.ID, value = Dist.CLIENT)
@@ -157,6 +160,9 @@ public final class Showcase {
             new View("cell-blocks", 28.5, 113, 10.6, 180, 14).after(60, Showcase::cells), new View("cell-close", 26.6, 112.3, 8.4, 200, 8), new View("cell-lapotron", 30.4, 112.3, 8.4, 160, 8), new View("cell-inventory", 28.5, 113, 10.6, 180, 14).after(60, Showcase::carryCells),
             new View("cell-case", 28.5, 113, 10.6, 180, 14).after(60, level -> { carryCells(level); ServerPlayer player = level.players().getFirst(); player.getInventory().setItem(1, cellCase(PowerCell.ENERGY, 3)); player.getInventory().selected = 1; player.getMainHandItem().use(level, player, InteractionHand.MAIN_HAND); }),
             new View("cell-rig", 25.8, 112.4, 7.6, 145, 14), new View("cell-menu", 28.5, 113, 10.6, 180, 14).after(60, level -> ((MachineBlockEntity) level.getBlockEntity(ROOM.offset(32, 111, 5))).use(level.players().getFirst())),
+            new View("monitors", 28.5, 113.1, 8.3, 180, 3).after(120, Showcase::monitors),
+            new View("monitors-own", 28.5, 113.1, 8.3, 180, 3).after(60, level -> { panel(level, 27).type("clear; help; tty"); panel(level, 30).type("sleep 90 & sleep 99 & top"); }),
+            new View("monitors-same", 28.5, 113.1, 8.3, 180, 3).after(60, level -> { panel(level, 30).interrupt(); panel(level, 30).type("tty1"); }),
             hall("hand-lithium_cell_case", 33, 3.6, 5.5, 28, 2.6, 1), hall("hand-lithium_cell", 33, 3.6, 5.5, 28, 2.6, 1), hall("hand-energy_crystal_case", 33, 3.6, 5.5, 28, 2.6, 1), hall("hand-lapotron_crystal", 33, 3.6, 5.5, 28, 2.6, 1),
             new View("inventory-arms", 14, 72.7, 13, 180, 8).after(60, level -> fillInventory(level, BuiltInRegistries.ITEM.stream().filter(item -> BuiltInRegistries.ITEM.getKey(item).getNamespace().equals(Subvoid.ID)).toList().indexOf(Arms.GUNS.getFirst().get()))),
             lane("one"), lane("two"), lane("two-and-a-half"), lane("three"), lane("vent"), lane("low-vent"), lane("pipe"),
@@ -382,6 +388,26 @@ public final class Showcase {
             for (int j = 0; fill < 2 && j < cells.getContainerSize() - 2 * fill; j++) cells.setItem(j, fill == 1 && j == 1 ? Content.cell(kind) : PowerCellItem.full(Content.cell(kind).getItem()));
         }
     }
+
+    /** A rack between two monitors, each with something else on it. */
+    private static void monitors(ServerLevel level) {
+        level.getServer().tickRateManager().setFrozen(false);
+        level.setDayTime(6000);
+        for (BlockPos at : BlockPos.betweenClosed(ROOM.offset(20, 110, 2), ROOM.offset(37, 114, 14))) level.setBlock(at, (at.getY() == ROOM.getY() + 110 ? Content.CONCRETE.get() : Blocks.AIR).defaultBlockState(), Block.UPDATE_CLIENTS);
+        BlockPos generator = put(level, 28, 111, 3, Content.GENERATOR.get(), Direction.SOUTH), rack = put(level, 28, 111, 5, Content.RACK_CASE.get(), Direction.SOUTH);
+        level.setBlockAndUpdate(generator, level.getBlockState(generator).setValue(MachineBlock.ACTIVE, true));
+        CompoundTag settings = new CompoundTag(), tag = new CompoundTag();
+        settings.putString("parts", "advanced_board advanced_supply advanced_processor advanced_memory basic_graphics basic_graphics advanced_cooler");
+        settings.putString("name", "rack");
+        tag.put("settings", settings);
+        ((MachineBlockEntity) level.getBlockEntity(rack)).loadWithComponents(tag, level.registryAccess());
+        for (int x : new int[] {26, 27, 29, 30}) for (int y = 112; y < 114; y++) put(level, x, y, 5, Content.SCREEN.get(), Direction.SOUTH);
+        put(level, 28, 112, 5, Content.KEYBOARD.get(), Direction.SOUTH);
+        wire(level, generator, "power", rack, "power");
+    }
+
+    /** What someone at this screen types into. */
+    private static Seat panel(ServerLevel level, int x) { return ((Peripherals.Panel) level.getBlockEntity(ROOM.offset(x, 112, 5))).typist(); }
 
     private static void carryCells(ServerLevel level) {
         ServerPlayer player = level.players().getFirst();

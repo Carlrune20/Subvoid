@@ -12,6 +12,7 @@ import net.neoforged.neoforge.network.event.RegisterPayloadHandlersEvent;
 import net.neoforged.neoforge.network.handling.IPayloadContext;
 import subvoid.mod.Subvoid;
 import subvoid.sim.shell.Computer;
+import subvoid.sim.shell.Seat;
 
 /**
  * What a player types into a computer, sent to the server.
@@ -38,13 +39,13 @@ public record TerminalInput(Optional<BlockPos> pos, ComputerMachine.Action actio
         }
         BlockPos pos = input.pos.get();
         if (!player.canInteractWithBlock(pos, SLACK)) return;
-        ComputerMachine computer = switch (player.level().getBlockEntity(pos)) {
-            case Terminal terminal -> terminal;
-            case Peripherals.Keyboard keyboard -> keyboard.computer();
+        Seat seat = switch (player.level().getBlockEntity(pos)) {
+            case Terminal terminal -> terminal.computer;
+            case Peripherals.Keyboard keyboard -> keyboard.seat();
             case Peripherals.Panel panel -> panel.typist();
             case null, default -> null;
         };
-        if (computer != null) computer.act(input.action, input.text);
+        if (seat != null) ComputerMachine.act(seat, input.action, input.text);
         else player.displayClientMessage(Component.translatable("subvoid.computer.no_keyboard"), true);
     }
 

@@ -15,14 +15,16 @@ import java.util.TreeMap;
 import java.util.TreeSet;
 import java.util.function.Consumer;
 import java.util.function.Supplier;
+import java.util.stream.Stream;
 import subvoid.api.Frame;
 
 /**
  * A small computer that runs shell scripts, a fixed number of steps each tick. Everything it can reach is in memory: the files
  * of the disk it started from, other disks in {@code /media}, and machines on its data network in {@code /dev}. A simple one
  * keeps its files itself and needs no disk. Several shells share its steps, so a busy computer gets slower.
+ * It counts as a monitor itself, for computers with a screen of their own.
  */
-public final class Computer {
+public final class Computer extends Seat {
     /** The size of a terminal's screen, in letters. */
     public static final int COLUMNS = 56, ROWS = 18;
     /** Longest text the editor opens. A client can send this much in one packet, whatever the letters. */
@@ -35,6 +37,8 @@ public final class Computer {
     private static final String COLOR = "color";
     static final String MEDIA = "media", DEV = "dev";
     static final int TICKS = 20;
+    /** What the screen says when there is nothing to start from. */
+    private static final String NOTHING = "No bootable device\nPut in a disk with a system, or an install disk.\nPress Enter to look again.\n";
 
     private static final int MAX_SHELLS = 16, MAX_INBOX = 64;
     /** Handling this many letters counts as one step. */
@@ -58,8 +62,15 @@ public final class Computer {
     private final Volume media = new Media();
     private final Devices devices;
     final Supplier<String> hardware;
-    private final Console console = new Console(this, null, COLUMNS, ROWS);
-    /** Everything that runs. The one at its own keyboard comes first. */
+    /** Goes up each time a screen changes. */
+    private long versions;
+    /** Its first session, where the startup script runs. */
+    private final Console console = new Console(this, null, 1, COLUMNS, ROWS);
+    /** Other sessions, by their number. */
+    private final TreeMap<Integer, Console> more = new TreeMap<>();
+    private final List<Seat> monitors = new ArrayList<>();
+    private int ttys = 1;
+    /** Everything that runs. The one of its first session comes first. */
     private final List<Shell> shells = new ArrayList<>();
     /** Services that were started, also those that stopped by themselves. */
     final TreeMap<String, Shell> services = new TreeMap<>();
@@ -147,13 +158,6 @@ public final class Computer {
         this.memory = memory;
     }
 
-    public int columns() { return console.columns(); }
-
-    public int rows() { return console.rows(); }
-
-    /** Changes the size of the screen. Lines already on it stay as they are. */
-    public void resize(int columns, int rows) { console.resize(columns, rows); }
-
     public List<Drive> drives() { return drives; }
 
     /** Disks in its drives. */
@@ -185,7 +189,7 @@ public final class Computer {
     void mount() {
         mounts = Lodestar.folders(disks().stream().filter(disk -> disk != system && !moved.containsKey(disk)).distinct().toList());
         moved.forEach((disk, name) -> { if (!name.isEmpty() && disk != system) mounts.put(name, disk); });
-        console.changed();
+        redraw();
     }
 
     /** Changes where a disk is. @param name its folder in /media, nothing for none, or null for the usual one */
@@ -227,8 +231,8 @@ public final class Computer {
 
     String colorFile() { return own != null ? COLOR : Lodestar.COLOR; }
 
-    /** Shows its screen in another color. */
-    void recolor() { console.changed(); }
+    /** Shows its screens in another color. */
+    void recolor() { redraw(); }
 
     String channelFile() { return own != null ? CHANNEL : Lodestar.CHANNEL; }
 
@@ -245,8 +249,99 @@ public final class Computer {
     /** Its name for people. One without a name is only known by its place, which says nothing. */
     String host() { return address().isEmpty() || address().contains(",") ? "localhost" : address(); }
 
-    /** Goes up each time the screen, the prompt or the editor changes. */
-    public long version() { return console.version(); }
+    // Sessions. Each has a screen of its own, and all of them share everything else.
+
+    @Override Computer computer() { return this; }
+
+    Console first() { return console; }
+
+    /** A new monitor for it. */
+    public Seat monitor() {
+        Seat seat = new Seat() {
+            @Override Computer computer() { return Computer.this; }
+        };
+        monitors.add(seat);
+        return seat;
+    }
+
+    /** Takes a monitor away. What its session does goes on. */
+    public void remove(Seat monitor) { monitors.remove(monitor); }
+
+    /** How many sessions it can have. */
+    public int ttys() { return ttys; }
+
+    /** Changes how many sessions it can have. Monitors with one that is gone show the first. */
+    public void ttys(int count) {
+        if (count == ttys) return;
+        ttys = count;
+        seats().filter(seat -> seat.tty() > count).forEach(seat -> seat.show(1));
+        for (Console gone : List.copyOf(more.tailMap(count + 1).values())) {
+            close(gone);
+            more.remove(gone.number);
+        }
+    }
+
+    private Stream<Seat> seats() { return Stream.concat(Stream.of(this), monitors.stream()); }
+
+    /** Whether a session was used since the computer started. */
+    boolean used(int tty) { return tty == 1 || more.containsKey(tty); }
+
+    /** A session, which starts if it was not used yet. */
+    Console tty(int number) {
+        if (number == 1) return console;
+        Console found = more.get(number);
+        if (found == null) {
+            found = new Console(this, null, number, console.columns(), console.rows());
+            more.put(number, found);
+            if (on) open(found);
+        }
+        return found;
+    }
+
+    /** Shows another session on the monitor where someone types, or on all that show this one if nobody does. */
+    void show(Console from, int number) {
+        if (from.typist() != null) from.typist().show(number);
+        else seats().filter(seat -> seat.tty() == from.number).toList().forEach(seat -> seat.show(number));
+    }
+
+    private void open(Console session) {
+        session.reset(null);
+        try {
+            welcome(session, "tty" + session.number);
+            session.print("tty" + session.number + "\n");
+            if (own == null && system == null) session.print(NOTHING);
+            else {
+                greet(session, own != null ? GREETING : Lodestar.GREETING);
+                session.open(null);
+            }
+        } catch (ShellError e) {
+            session.print(e.getMessage() + "\n");
+        }
+    }
+
+    /** Gives a new console its shell. */
+    void welcome(Console console, String title) throws ShellError {
+        Shell shell = add(console, null, title, User.OWNER);
+        console.reset(shell);
+        shell.folder = startFolder();
+    }
+
+    void greet(Console console, String greeting) throws ShellError { if (kind(greeting) == Volume.Kind.FILE) console.print(read(greeting).stripTrailing() + "\n"); }
+
+    /** Ends a session and all it runs. */
+    private void close(Console session) {
+        if (!on) return;
+        stopJobs(session, null);
+        drop(session.shell());
+    }
+
+    /** A number that no screen had before. */
+    long nextVersion() { return ++versions; }
+
+    private void redraw() {
+        console.changed();
+        more.values().forEach(Console::changed);
+    }
 
     public void start() {
         String from = wanted;
@@ -263,11 +358,14 @@ public final class Computer {
         } catch (ShellError e) {
             console.print(e.getMessage() + "\n");
         }
+        // Only sessions that someone sees start again.
+        more.values().removeIf(session -> seats().noneMatch(seat -> seat.tty() == session.number));
+        more.values().forEach(this::open);
     }
 
     /** Shows the greeting and runs the script, where they exist. */
     private void begin(String script, String greeting) throws ShellError {
-        if (kind(greeting) == Volume.Kind.FILE) console.print(read(greeting).stripTrailing() + "\n");
+        greet(console, greeting);
         if (kind(script) == Volume.Kind.FILE) console.shell().script(console.shell().read(script), List.of("/" + script), Shell.Io.SCREEN);
     }
 
@@ -338,13 +436,14 @@ public final class Computer {
 
     /** Says what is there, when there is nothing to start from. */
     private void firmware() {
-        console.print("FIRMWARE\n\n" + inventory() + "\nNo bootable device\nPut in a disk with a system, or an install disk.\nPress Enter to look again.\n");
+        console.print("FIRMWARE\n\n" + inventory() + "\n" + NOTHING);
     }
 
     /** Stops at once, as in a power cut. */
     public void stop() {
         reset();
         console.reset(null);
+        more.values().forEach(session -> session.reset(null));
         on = false;
     }
 
@@ -391,50 +490,6 @@ public final class Computer {
         if (frame.topic().equals(Frame.STATE)) devices.heard(frame);
         else if (Wire.TOPICS.contains(frame.topic()) && !frame.from().equals(address()) && inbox.size() < MAX_INBOX) inbox.add(frame);
     }
-
-    /** Whether someone is logged in and the shell waits for a command. */
-    public boolean ready() { return on && console.waiting(); }
-
-    /** Types a line. */
-    public void type(String text) { if (on) console.type(text); }
-
-    /** Presses a key while {@link #keys}: a letter, or a name such as "up" or "enter". */
-    public void key(String key) { if (on) console.key(key); }
-
-    /** Stops whatever is running. */
-    public void interrupt() { if (on) console.interrupt(); }
-
-    /** Finishes the last word of a line that is being typed. The result comes as {@link #fill}. */
-    public void complete(String text) { if (on) console.complete(text); }
-
-    /** Goes back to earlier commands, or forward again if negative. The result comes as {@link #fill}. */
-    public void recall(int by) { if (on) console.recall(by); }
-
-    public Edit edit() { return console.edit(); }
-
-    /** Saves the open file. */
-    public void save(String text) { if (on) console.save(text); }
-
-    public void closeEditor() { if (on) console.closeEditor(); }
-
-    /** What the screen shows, from the top. */
-    public List<String> screen() { return console.screen(); }
-
-    /** What stands in front of the line being typed, or null while a script runs without reading. */
-    public String prompt() { return on ? console.prompt() : null; }
-
-    /** Whether what is typed now should not be shown. */
-    public boolean secret() { return on && console.secret(); }
-
-    /** Whether something takes the whole screen, so that each key counts by itself. */
-    public boolean keys() { return on && console.keys(); }
-
-    /** What should stand on the line being typed. It counts anew each time {@link #fills} changes. */
-    public String fill() { return console.fill(); }
-
-    public int fills() { return console.fills(); }
-
-    void clear() { console.clear(); }
 
     // Work.
 
@@ -501,7 +556,7 @@ public final class Computer {
     }
 
     private Shell add(Console console, Consumer<String> sink, String title, User user) throws ShellError {
-        if (shells.size() >= MAX_SHELLS) throw new ShellError("too much is running already");
+        if (shells.size() >= MAX_SHELLS + more.size()) throw new ShellError("too much is running already");
         Shell shell = new Shell(this, console, sink, free(), title, user);
         shells.add(shell);
         return shell;

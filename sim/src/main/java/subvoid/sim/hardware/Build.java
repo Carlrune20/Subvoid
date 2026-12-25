@@ -18,13 +18,16 @@ import subvoid.sim.hardware.Part.Role;
  * @param hold ticks it keeps running without power
  * @param cooling milliwatts of heat it can lose
  * @param graphics the best graphics card, or null
+ * @param ttys how many sessions its graphics cards can run, or 0 without one
  * @param network whether it can use its data wires
  * @param radio range in blocks, or 0
  * @param control ticks between looking at the machines that touch it, or 0 if it cannot
  * @param shielded whether a pulse leaves it running
  */
-public record Build(String problem, int steps, int memory, long constant, long working, long supply, int hold, long cooling, Fitted graphics,
+public record Build(String problem, int steps, int memory, long constant, long working, long supply, int hold, long cooling, Fitted graphics, int ttys,
                     boolean network, int radio, int control, boolean shielded) {
+    /** Sessions for each graphics card, and for a computer with a screen of its own. */
+    public static final int CARD_TTYS = 2;
     private static final int TABLET_STEPS = 80, TABLET_MEMORY = 32_768, TABLET_WATTS = 4, SCREEN_WATTS = 22;
     private static final long MILLI = 1000, UNLIMITED = Long.MAX_VALUE / 4;
 
@@ -64,9 +67,14 @@ public record Build(String problem, int steps, int memory, long constant, long w
         // A processor still uses some power while it waits.
         return new Build(problem, steps, memory, constant * MILLI + busy * MILLI * 2 / 5, busy * MILLI * 3 / 5,
                 supply == null ? UNLIMITED : supply.number(0) * MILLI, supply == null ? 0 : supply.number(1),
-                (housing.cooling + sum(working, Role.COOLER, f -> f.number(0))) * MILLI, best(working, Role.GRAPHICS),
+                (housing.cooling + sum(working, Role.COOLER, f -> f.number(0))) * MILLI, best(working, Role.GRAPHICS), ttys(housing, working),
                 !housing.open() || best(working, Role.NETWORK) != null, range, control,
                 working.stream().filter(f -> f.part().role == Role.BOARD || f.part().role == Role.MEMORY).allMatch(f -> f.part().tier.shielded()) && housing != Housing.TABLET && (chip == null || chip == Chip.MILITARY));
+    }
+
+    private static int ttys(Housing housing, List<Fitted> working) {
+        if (housing == Housing.TERMINAL || housing == Housing.TABLET) return CARD_TTYS;
+        return housing.chip != null ? 1 : CARD_TTYS * (int) working.stream().filter(f -> f.part().role == Role.GRAPHICS).count();
     }
 
     private static int sum(List<Fitted> parts, Role role, ToIntFunction<Fitted> number) { return parts.stream().filter(f -> f.part().role == role).mapToInt(number).sum(); }

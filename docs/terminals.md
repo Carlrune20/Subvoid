@@ -24,6 +24,7 @@ only takes you away from the screen, so a program such as the dashboard keeps ru
 | Run a script when the computer starts | Save it as `/etc/startup`, or `/boot` on a microcontroller |
 | Put a script on a [microcontroller](microcontrollers.md) | `flash patrol.sh /dev/prog0` |
 | Choose the color of the screen | `color green`. `color` lists them, and `color off` goes back |
+| Show another session on this monitor | `tty 2`, or `tty2`. `tty` lists them. Computers with a screen of their own have 2, others 2 for each [graphics card](hardware.md#more-than-one-monitor) |
 | Write in a color | `color red "Reactor is hot"` |
 | Choose the radio channel | `channel 7` |
 | Show a greeting at start | Save it as `/etc/motd`, or `/motd` on a microcontroller |
