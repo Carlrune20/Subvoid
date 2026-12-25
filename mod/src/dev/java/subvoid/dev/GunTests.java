@@ -43,7 +43,7 @@ public final class GunTests {
     /** Puts a gun with rounds in someone's hand. */
     static ItemStack arm(ServerPlayer player, String gun, String ammo, int rounds) {
         ItemStack stack = new ItemStack(item(gun));
-        Guns.load(stack, new Loaded(rounds, item(ammo), 0, 0, false));
+        Guns.load(stack, new Loaded(rounds, item(ammo), 0));
         player.setItemInHand(InteractionHand.MAIN_HAND, stack);
         return stack;
     }
@@ -85,7 +85,7 @@ public final class GunTests {
         lost(t, target, 82, 36);
         shoot(player, part(target, 0.3));
         lost(t, target, 46, 12.6);
-        t.assertTrue(Guns.loaded(gun).rounds() == 9 && Guns.loaded(gun).shots() == 3 && Guns.loaded(gun).dirt() == 3, "Three rounds are gone");
+        t.assertTrue(Guns.loaded(gun).rounds() == 9 && Guns.loaded(gun).shots() == 3, "Three rounds are gone");
         shoot(player, part(target, 2.3));
         lost(t, target, 33.4, 0);
         BodyTests.leave(player);
@@ -232,29 +232,6 @@ public final class GunTests {
         t.assertTrue(target.getHealth() < 60, "Most pellets hit, and each counts: " + target.getHealth());
         pass(player, 30);
         t.assertTrue(Guns.loaded(gun).rounds() == 2 && count(player, "ammo_buckshot") == 2, "Loading stopped");
-        BodyTests.leave(player);
-        t.succeed();
-    }
-
-    @GameTest(template = "empty")
-    public static void dirtyGunsJamAndKitsCleanThem(GameTestHelper t) {
-        ServerPlayer player = BodyTests.player(t);
-        ItemStack gun = new ItemStack(item("br_mg6"));
-        player.setItemInHand(InteractionHand.MAIN_HAND, gun);
-        Guns.load(gun, new Loaded(100, item("ammo_7_62mm"), 0, 9000, false));
-        while (!Guns.loaded(gun).jammed() && Guns.loaded(gun).rounds() > 0) shoot(player, player.getEyePosition().add(0, 5, 1));
-        t.assertTrue(Guns.loaded(gun).jammed(), "It jams at some point");
-        t.assertFalse(shoot(player, player.getEyePosition().add(0, 5, 1)), "It does not shoot now");
-        int rounds = Guns.loaded(gun).rounds();
-        Shooting.reload(player, false);
-        pass(player, Shooting.CLEAR_TICKS);
-        t.assertTrue(!Guns.loaded(gun).jammed() && Guns.loaded(gun).rounds() == rounds, "It is clear again");
-        player.getInventory().setItem(5, gun);
-        ItemStack kit = Arms.CLEANING_KIT.toStack();
-        player.setItemInHand(InteractionHand.MAIN_HAND, kit);
-        kit.use(player.level(), player, InteractionHand.MAIN_HAND);
-        pass(player, 101);
-        t.assertTrue(Guns.loaded(gun).dirt() == 0 && kit.getDamageValue() == 1, "It is clean, and the kit is used");
         BodyTests.leave(player);
         t.succeed();
     }

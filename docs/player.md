@@ -56,6 +56,8 @@ The inventory of survival mode shows what you wear on the left, and what you car
 between the numbers of your armor and crafting. Below them are bleeding, the time that painkillers still work, and the weight of what you
 wear. Point at an icon to read what it means. Creative mode, and windows too small for it, have Minecraft's own inventory.
 
+There is no off hand. Its key does nothing, and an item that gets there some other way moves to the inventory.
+
 # Movement
 
 | Key | What it does |

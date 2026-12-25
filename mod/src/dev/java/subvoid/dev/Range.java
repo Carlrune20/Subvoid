@@ -15,7 +15,6 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.Entity;
-import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.GameType;
@@ -33,7 +32,6 @@ import org.slf4j.Logger;
 import subvoid.mod.Subvoid;
 import subvoid.mod.arms.Guns;
 import subvoid.mod.arms.Loaded;
-import subvoid.mod.arms.Protection;
 import subvoid.mod.arms.Shooting;
 import subvoid.mod.arms.Target;
 import subvoid.mod.content.Arms;
@@ -65,7 +63,7 @@ final class Range {
 
     private Range() {}
 
-    private static String gun(String name) { return name.startsWith("aim-") ? name.substring(4) : name.equals("walking") ? "kd_dm11" : name.equals("empty") ? "cs_p04" : name.equals("melee") ? "scrap_machete" : name.equals("scrap") ? "steel_pipe" : name.equals("side") ? "br_mg6" : name.equals("loading") ? "vx_sm2" : "kd_ar14"; }
+    private static String gun(String name) { return name.startsWith("aim-") || name.startsWith("hip-") ? name.substring(4) : name.equals("walking") ? "kd_dm11" : name.equals("empty") ? "cs_p04" : name.equals("melee") ? "scrap_machete" : name.equals("scrap") ? "steel_pipe" : name.equals("side") ? "br_mg6" : name.equals("loading") ? "vx_sm2" : "kd_ar14"; }
 
     static void build(ServerLevel level, BlockPos at, String name) {
         level.getServer().tickRateManager().setFrozen(false);
@@ -92,14 +90,13 @@ final class Range {
         player.getInventory().clearContent();
         if (name.equals("armored") || name.equals("scrap")) {
             dress(player, name.equals("scrap") ? "scrap" : "kevlar");
-            Protection.wear(player.getItemBySlot(EquipmentSlot.CHEST), 60);
         }
         ItemStack stack = new ItemStack(BuiltInRegistries.ITEM.get(Subvoid.id(gun(name))));
         var numbers = Guns.gun(stack);
         player.getInventory().setItem(0, stack);
         if (numbers == null) return;
         var ammo = BuiltInRegistries.ITEM.stream().filter(item -> Guns.ammo(item) != null && Guns.ammo(item).caliber().equals(numbers.caliber())).findFirst().orElseThrow();
-        Guns.load(stack, new Loaded(name.equals("empty") ? 2 : name.equals("loading") ? 4 : numbers.magazine(), ammo, 0, 0, false));
+        Guns.load(stack, new Loaded(name.equals("empty") ? 2 : name.equals("loading") ? 4 : numbers.magazine(), ammo, 0));
         player.getInventory().setItem(0, stack);
         player.getInventory().setItem(3, new ItemStack(ammo, 64));
         player.getInventory().setItem(4, new ItemStack(ammo, 30));
@@ -139,7 +136,7 @@ final class Range {
             mc.options.keyUse.setDown(name.startsWith("aim-") && left < 30);
             if (name.equals("steel")) mc.player.setYRot(12);
             if (name.equals("loading") && left == 12) KeyMapping.click(InputConstants.getKey("key.keyboard.r"));
-            mc.options.keyAttack.setDown((name.equals("hip") || name.equals("armored") || name.equals("scrap") || name.equals("steel") || name.equals("side")) && left < 6);
+            mc.options.keyAttack.setDown((name.equals("hip") || name.equals("armored") || name.equals("scrap") || name.equals("steel") || name.equals("side")) && left < 6 || name.startsWith("hip-") && left < 2);
             return;
         }
         if (name.equals("lever")) {

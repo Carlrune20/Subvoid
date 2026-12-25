@@ -7,32 +7,25 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 import org.junit.jupiter.api.Test;
 
 class ArmorTest {
-    private static final Armor VEST = new Armor(1, 0.8, 0.6, 0.3, 200, 5, 0);
+    private static final Armor VEST = new Armor(1, 0.8, 0.6, 0.3, 5, 0);
 
     @Test
     void weakBulletsAreMostlyStopped() {
-        assertEquals(new Armor.Result(4, 16), rounded(VEST.bullet(1, 20, 0)));
-        assertEquals(new Armor.Result(4, 16), rounded(VEST.bullet(0, 20, 0)));
+        assertEquals(4, VEST.bullet(1, 20), 1e-9);
+        assertEquals(4, VEST.bullet(0, 20), 1e-9);
     }
 
     @Test
     void strongBulletsGoThroughAtFullDamage() {
-        assertEquals(new Armor.Result(20, 10), VEST.bullet(2, 20, 0));
-        assertFalse(VEST.stops(2, 0));
-    }
-
-    @Test
-    void wornArmorStopsLessAndThenNothing() {
-        assertEquals(new Armor.Result(8.8, 11.2), rounded(VEST.bullet(1, 20, 100)));
-        assertTrue(VEST.stops(1, 199));
-        assertEquals(new Armor.Result(20, 0), VEST.bullet(1, 20, 200));
-        assertEquals(new Armor.Result(20, 0), VEST.bullet(2, 20, 500));
+        assertEquals(20, VEST.bullet(2, 20));
+        assertTrue(VEST.stops(1));
+        assertFalse(VEST.stops(2));
     }
 
     @Test
     void bladesAndPipesAreDifferent() {
-        assertEquals(new Armor.Result(8, 12), rounded(VEST.blow(Armor.Threat.BLADE, 20, 0)));
-        assertEquals(new Armor.Result(14, 6), rounded(VEST.blow(Armor.Threat.BLUNT, 20, 0)));
+        assertEquals(8, VEST.blow(Armor.Threat.BLADE, 20), 1e-9);
+        assertEquals(14, VEST.blow(Armor.Threat.BLUNT, 20), 1e-9);
     }
 
     @Test
@@ -51,6 +44,4 @@ class ArmorTest {
         assertEquals(1000, pipe.millisBetweenBlows(false), 1e-9);
         assertEquals(1400, pipe.millisBetweenBlows(true), 1e-9);
     }
-
-    private static Armor.Result rounded(Armor.Result r) { return new Armor.Result(Math.round(r.through() * 1000) / 1000.0, Math.round(r.wear() * 1000) / 1000.0); }
 }

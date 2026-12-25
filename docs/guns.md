@@ -6,7 +6,7 @@ Fifteen guns shoot. Lasers, rockets and the heavy sniper can only be carried for
 | --- | --- |
 | Left mouse button | Shoot. The gun loads by itself when you click with an empty one |
 | Right mouse button, held | Aim. One click still opens doors and presses buttons in reach |
-| R | Reload, or clear a jam |
+| R | Reload |
 | V | Load another kind of ammo. The old rounds come back |
 
 ## Hits
@@ -27,17 +27,22 @@ Bullets drop, and past their full range they lose damage, down to 35%. Power dec
 A wall of the same tier as the bullet only lets it through when it is thinner than about 70 cm. One tier more is enough for a whole block, with
 part of the damage. Bullets do not break blocks yet.
 
-## Loading, wear and jams
+## Loading
 
 Loose rounds go straight from the inventory into the gun. The pump shotgun takes them one by one, and shooting interrupts that.
 Armor-piercing rounds have 1 more power and 25% less damage. Hollow-point rounds have 1 less power and 30% more damage.
 
-Guns get dirty. After some hundred shots they begin to jam, up to 8% of the time. A cleaning kit cleans the dirtiest gun you carry, five times.
+Guns do not wear out or jam.
 
 ## Numbers
 
 All numbers of guns are in `data/subvoid/data_maps/item/gun.json`, and those of ammo in `ammo.json` next to it. Data packs can change them.
 A gun without an entry does not shoot. The rules are in `sim/src/main/java/subvoid/sim/arms`.
+
+## Muzzle flash
+
+The flashes are in `textures/entity/muzzle_flash.png`: four rows for small guns, rifles, heavy guns and coil guns, with four pictures each.
+Every shot takes another picture, turned at random. The picture can have any size, as long as it keeps four rows and four columns.
 
 ## Sounds
 

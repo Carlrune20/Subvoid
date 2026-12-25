@@ -121,8 +121,7 @@ final class GunDisplay {
 
     private static Component warning(LocalPlayer player, Gun gun, Loaded loaded, int rounds, boolean none) {
         if (GunControls.busy(player)) return null;
-        if (GunControls.jammed()) return Component.translatable("subvoid.gun.clear", GunControls.RELOAD.getTranslatedKeyMessage());
         if (rounds == 0) return none ? Component.translatable("subvoid.gun.no_ammo") : Component.translatable("subvoid.gun.reload", GunControls.RELOAD.getTranslatedKeyMessage());
-        return gun.condition(loaded.dirt()) < 0.5 ? Component.translatable("subvoid.gun.dirty") : null;
+        return null;
     }
 }

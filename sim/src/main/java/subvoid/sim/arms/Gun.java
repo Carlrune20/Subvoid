@@ -14,11 +14,9 @@ package subvoid.sim.arms;
  * @param aim how well it can be aimed
  * @param reloadTicks how long it takes to fill the magazine, or to put in one round
  * @param oneByOne whether rounds go in one by one
- * @param cleanFor shots until dirt starts to matter. It is as bad as it gets after three times as many
  * @param sound what it sounds like
  */
-public record Gun(String caliber, double damage, int power, int rate, int magazine, boolean automatic, double speed, double range, Aim aim, int reloadTicks, boolean oneByOne,
-        int cleanFor, String sound) {
+public record Gun(String caliber, double damage, int power, int rate, int magazine, boolean automatic, double speed, double range, Aim aim, int reloadTicks, boolean oneByOne, String sound) {
     /**
      * How well a gun can be aimed.
      *
@@ -35,10 +33,10 @@ public record Gun(String caliber, double damage, int power, int rate, int magazi
         }
     }
 
-    private static final double WORST_JAMS = 0.08, GRAVITY = 9.8, FAR = 3, LEFT_FAR_AWAY = 0.35;
+    private static final double GRAVITY = 9.8, FAR = 3, LEFT_FAR_AWAY = 0.35;
 
     public Gun {
-        if (!(damage > 0) || power < 0 || rate <= 0 || magazine <= 0 || !(speed > 0) || !(range > 0) || reloadTicks <= 0 || cleanFor <= 0) throw new IllegalArgumentException("A gun cannot work like this");
+        if (!(damage > 0) || power < 0 || rate <= 0 || magazine <= 0 || !(speed > 0) || !(range > 0) || reloadTicks <= 0) throw new IllegalArgumentException("A gun cannot work like this");
     }
 
     public double millisBetweenShots() { return 60_000.0 / rate; }
@@ -54,10 +52,4 @@ public record Gun(String caliber, double damage, int power, int rate, int magazi
         double lost = Math.clamp((distance - range) / (range * (FAR - 1)), 0, 1);
         return 1 - lost * (1 - LEFT_FAR_AWAY);
     }
-
-    /** How clean a gun is after this many shots, from 1 to 0. It counts as clean for some time. */
-    public double condition(int dirt) { return 1 - Math.clamp((double) (dirt - cleanFor) / (2 * cleanFor), 0, 1); }
-
-    /** How likely it is that the next shot jams. */
-    public double jamChance(int dirt) { return WORST_JAMS * (1 - condition(dirt)); }
 }

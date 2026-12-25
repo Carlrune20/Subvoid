@@ -50,23 +50,19 @@ public final class ArmorTests {
         ServerPlayer player = BodyTests.player(t);
         Target target = GunTests.target(t, FAR);
         wear(target, "kevlar");
-        ItemStack vest = target.getItemBySlot(EquipmentSlot.CHEST);
         GunTests.arm(player, "cs_p04", "ammo_9mm", 12);
         GunTests.shoot(player, GunTests.part(target, 1.1));
         GunTests.lost(t, target, 100, 3.6);
-        near(t, Protection.worn(vest), 14.4, "The wear of the vest");
-        near(t, Protection.worn(target.getItemBySlot(EquipmentSlot.HEAD)), 0, "The wear of the helmet");
         GunTests.arm(player, "kd_ar14", "ammo_5_56mm", 30);
         GunTests.shoot(player, GunTests.part(target, 1.1));
         GunTests.lost(t, target, 96.4, 26);
-        near(t, Protection.worn(vest), 27.4, "The wear of the vest");
         wear(target, "composite");
         near(t, Protection.overall(target).bullets(), 0.8, "What the whole set stops");
         GunTests.shoot(player, GunTests.part(target, 1.1));
         GunTests.lost(t, target, 70.4, 5.2);
-        Protection.wear(target.getItemBySlot(EquipmentSlot.CHEST), 9999);
+        // It stops the next one just as well.
         GunTests.shoot(player, GunTests.part(target, 1.1));
-        GunTests.lost(t, target, 65.2, 26);
+        GunTests.lost(t, target, 65.2, 5.2);
         BodyTests.leave(player);
         t.succeed();
     }
@@ -80,7 +76,6 @@ public final class ArmorTests {
         player.invulnerableTime = 0;
         player.hurt(player.damageSources().mobAttack(GunTests.target(t, FAR)), 4);
         near(t, player.getHealth(), 70, "Health");
-        near(t, Protection.worn(player.getItemBySlot(EquipmentSlot.CHEST)), 4.5, "The wear of the jacket");
         BodyTests.leave(player);
         t.succeed();
     }
@@ -100,22 +95,6 @@ public final class ArmorTests {
         for (EquipmentSlot slot : EquipmentSlot.values()) if (slot.isArmor()) player.setItemSlot(slot, ItemStack.EMPTY);
         Body.tick(player);
         near(t, player.getAttributeValue(Attributes.MOVEMENT_SPEED) / speed, 1, "Speed");
-        BodyTests.leave(player);
-        t.succeed();
-    }
-
-    @GameTest(template = "empty")
-    public static void kitsMendArmor(GameTestHelper t) {
-        ServerPlayer player = BodyTests.player(t);
-        wear(player, "kevlar");
-        ItemStack vest = player.getItemBySlot(EquipmentSlot.CHEST), kit = Arms.REPAIR_KIT.toStack();
-        Protection.wear(vest, 200);
-        Protection.wear(player.getItemBySlot(EquipmentSlot.HEAD), 10);
-        player.setItemInHand(InteractionHand.MAIN_HAND, kit);
-        kit.use(player.level(), player, InteractionHand.MAIN_HAND);
-        GunTests.pass(player, 121);
-        near(t, Protection.worn(vest), 90, "The wear of the vest");
-        t.assertTrue(kit.getDamageValue() == 1, "The kit is used");
         BodyTests.leave(player);
         t.succeed();
     }

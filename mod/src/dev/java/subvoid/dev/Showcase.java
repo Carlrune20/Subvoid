@@ -32,6 +32,7 @@ import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.Pose;
 import net.minecraft.world.item.CreativeModeTab;
+import net.minecraft.world.item.CreativeModeTabs;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
@@ -61,7 +62,6 @@ import subvoid.mod.Convert;
 import subvoid.mod.Subvoid;
 import subvoid.mod.arms.Guns;
 import subvoid.mod.arms.Loaded;
-import subvoid.mod.arms.Protection;
 import subvoid.mod.body.Body;
 import subvoid.mod.body.LootBag;
 import subvoid.mod.body.SupplyItem;
@@ -135,13 +135,14 @@ public final class Showcase {
             hall("car", 42.3, 10.9, 9.2, 44.6, 9.6, 5),
             weld("start", 0.5).after(60, Showcase::weldBlocks), weld("preview", 3.5), weld("done", 3.5), weld("selected", 1.5).after(80, level -> {}), weld("removed", 1.5),
             new View("gallery-off", 13, 75.2, 12.5, 180, 4).after(60, level -> gallery(level, false)), new View("gallery-on", 13, 75.2, 12.5, 180, 4).after(60, level -> gallery(level, true)),
-            new View("inventory", 14, 72.7, 13, 180, 8).after(60, level -> fillInventory(level, 0)), new View("inventory-disks", 14, 72.7, 13, 180, 8).after(60, Showcase::openCreative), new View("inventory-field", 28, 41.2, 6.5, 170, 4).after(70, Showcase::equip), new View("inventory-crafting", 14, 72.7, 13, 180, 8).after(80, Showcase::equip), new View("inventory-small", 14, 72.7, 13, 180, 8).after(80, Showcase::equip), new View("inventory-large", 14, 72.7, 13, 180, 8).after(80, Showcase::equip), new View("inventory-hd", 14, 72.7, 13, 180, 8).after(80, Showcase::equip), new View("hotbar", 28, 41.2, 6.5, 170, 4).after(40, Showcase::equip), new View("inventory-more", 14, 72.7, 13, 180, 8).after(60, level -> fillInventory(level, 36)),
+            new View("inventory", 14, 72.7, 13, 180, 8).after(60, level -> fillInventory(level, 0)), new View("inventory-disks", 14, 72.7, 13, 180, 8).after(60, Showcase::openCreative), new View("inventory-field", 28, 41.2, 6.5, 170, 4).after(70, Showcase::equip), new View("inventory-crafting", 14, 72.7, 13, 180, 8).after(80, Showcase::equip), new View("inventory-small", 14, 72.7, 13, 180, 8).after(80, Showcase::equip), new View("inventory-large", 14, 72.7, 13, 180, 8).after(80, Showcase::equip), new View("inventory-creative", 14, 72.7, 13, 180, 8).after(60, Showcase::openCreative), new View("inventory-hd", 14, 72.7, 13, 180, 8).after(80, Showcase::equip), new View("hotbar", 28, 41.2, 6.5, 170, 4).after(40, Showcase::equip), new View("inventory-more", 14, 72.7, 13, 180, 8).after(60, level -> fillInventory(level, 36)),
             new View("inventory-arms", 14, 72.7, 13, 180, 8).after(60, level -> fillInventory(level, BuiltInRegistries.ITEM.stream().filter(item -> BuiltInRegistries.ITEM.getKey(item).getNamespace().equals(Subvoid.ID)).toList().indexOf(Arms.GUNS.getFirst().get()))),
             lane("one"), lane("two"), lane("two-and-a-half"), lane("three"), lane("vent"), lane("low-vent"), lane("pipe"),
             range("walking").after(Range.TICKS, level -> Range.build(level, RANGE, "walking")), range("spray").after(Range.TICKS, level -> Range.build(level, RANGE, "spray")),
             range("empty").after(Range.TICKS, level -> Range.build(level, RANGE, "empty")),
             range("melee").after(Range.TICKS, level -> Range.build(level, RANGE, "melee")), range("armored"), range("scrap"), range("lever").after(Range.TICKS, level -> Range.build(level, RANGE, "lever")), range("hip"), range("steel"), range("loading"), range("aim-cs_p04"), range("aim-br_r50"), range("aim-vx_k19"), range("aim-vx_sm2"), range("aim-cs_pd9"), range("aim-br_sg12"), range("aim-cs_sg8"), range("aim-cs_cr3"), range("aim-kd_ar14"), range("aim-cs_ar20"),
             range("aim-kd_br7"), range("aim-kd_dm11"), range("aim-kd_sr40"), range("aim-br_mg6"), range("aim-ux_rg9"),
+            range("hip-cs_p04"), range("hip-br_sg12"), range("hip-ux_rg9"),
             new View("shoot-side", RANGE.getX() - ROOM.getX() + 9, RANGE.getY() - ROOM.getY() + 3, 10, 120, 10).after(60, level -> Range.build(level, RANGE, "side")),
             new View("lying", COURSE.getX() - ROOM.getX() + 18.2, COURSE.getY() - ROOM.getY() + 2.1, 9.2, 138, 22).after(60, level -> Course.build(level, COURSE)),
             body("fine", player -> Body.set(player, new Vitals(82, 55, 0, 0)), 100), body("bad", player -> Body.set(player, new Vitals(15, 6, 2, 3000)), 19),
@@ -244,15 +245,13 @@ public final class Showcase {
         player.removeAllEffects();
         player.getInventory().clearContent();
         for (var piece : Arms.ARMOR) if (piece.get().set.equals("composite")) player.setItemSlot(piece.get().getEquipmentSlot(), piece.toStack());
-        Protection.wear(player.getItemBySlot(EquipmentSlot.CHEST), 120);
-        Protection.wear(player.getItemBySlot(EquipmentSlot.LEGS), 170);
         Body.set(player, new Vitals(84, 70, 1, 2000));
         player.setHealth(96);
         ItemStack gun = item("kd_ar14", 1);
-        Guns.load(gun, new Loaded(30, BuiltInRegistries.ITEM.get(Subvoid.id("ammo_5_56mm")), 0, 0, false));
+        Guns.load(gun, new Loaded(30, BuiltInRegistries.ITEM.get(Subvoid.id("ammo_5_56mm")), 0));
         List<ItemStack> hotbar = List.of(item("combat_knife", 1), gun, item("welder", 1), item("data_wire", 1), item("meter", 1), item("tablet", 1), new ItemStack(Items.OAK_LOG, 3));
         List<ItemStack> rest = List.of(item("ammo_5_56mm", 64), item("ammo_7_62mm", 30), item("ammo_9mm", 48), item("ammo_buckshot", 16), item("ammo_slug", 8), item("battery_cell", 2), item("canned_food", 12), item("water", 3), item("ration", 4),
-                item("bandage", 16), item("medkit", 2), item("painkillers", 5), item("cleaning_kit", 1), item("armor_repair_kit", 1), item("fuel_can", 4), item("hdd_disk", 1), item("bluray_disk", 1), item("red_wire", 24),
+                item("bandage", 16), item("medkit", 2), item("painkillers", 5), item("fuel_can", 4), item("hdd_disk", 1), item("cd_disk", 1), item("bluray_disk", 1), item("red_wire", 24),
                 item("ammo_5_56mm_ap", 12), item("ammo_7_62mm_hp", 12), item("ammo_9mm_ap", 36), item("crowbar", 1), item("cs_p04", 1));
         for (int i = 0; i < hotbar.size(); i++) player.getInventory().setItem(i, hotbar.get(i));
         for (int i = 0; i < rest.size(); i++) player.getInventory().setItem(9 + i, rest.get(i));
@@ -409,7 +408,6 @@ public final class Showcase {
         return new View("hall-" + name, x, 40 + y, z, (float) Math.toDegrees(Math.atan2(-dx, dz)), (float) -Math.toDegrees(Math.atan2(dy, Math.hypot(dx, dz))));
     }
 
-
     private Showcase() {}
 
     @SubscribeEvent
@@ -420,7 +418,7 @@ public final class Showcase {
             if (mc.screen instanceof TitleScreen && ++ticks == 20) open(mc);
             return;
         }
-        if (mc.screen != null && !VIEWS.get(Math.max(view - 1, 0)).name.startsWith("hall-system-") && !VIEWS.get(Math.max(view - 1, 0)).name.startsWith("hall-tablet-") && !List.of("hall-screen", "hall-install", "hall-installing", "hall-password", "hall-parts", "hall-typing", "inventory", "inventory-more", "inventory-field", "inventory-crafting", "inventory-small", "inventory-large", "inventory-hd", "inventory-disks", "inventory-arms", "body-dead", "body-bag", "body-bag-open").contains(VIEWS.get(Math.max(view - 1, 0)).name)) mc.setScreen(null);
+        if (mc.screen != null && !VIEWS.get(Math.max(view - 1, 0)).name.startsWith("hall-system-") && !VIEWS.get(Math.max(view - 1, 0)).name.startsWith("hall-tablet-") && !List.of("hall-screen", "hall-install", "hall-installing", "hall-password", "hall-parts", "hall-typing", "inventory", "inventory-more", "inventory-field", "inventory-crafting", "inventory-small", "inventory-large", "inventory-hd", "inventory-creative", "inventory-disks", "inventory-arms", "body-dead", "body-bag", "body-bag-open").contains(VIEWS.get(Math.max(view - 1, 0)).name)) mc.setScreen(null);
         ServerPlayer player = mc.getSingleplayerServer().getPlayerList().getPlayer(mc.player.getUUID());
         if (player == null) return;
         ticks++;
@@ -438,7 +436,7 @@ public final class Showcase {
         if (inventoryAt > 0 && view > 0 && VIEWS.get(view - 1).name.equals("inventory-field")) point(mc, 1, 1);
         if (inventoryAt > 0 && view > 0 && VIEWS.get(view - 1).name.equals("inventory-crafting")) craft(mc, player, ticks - inventoryAt);
         if (inventoryAt > 0 && view > 0) resize(mc, VIEWS.get(view - 1).name, ticks - inventoryAt);
-        if (ticks == inventoryAt && VIEWS.get(Math.max(view - 1, 0)).name.equals("inventory-disks")) {
+        if (ticks == inventoryAt && List.of("inventory-disks", "inventory-creative").contains(VIEWS.get(Math.max(view - 1, 0)).name)) {
             // Opening the creative menu fills its search.
             var menu = new CreativeModeInventoryScreen(mc.player, mc.player.connection.enabledFeatures(), true);
             mc.setScreen(menu);
@@ -447,7 +445,7 @@ public final class Showcase {
             try {
                 var select = CreativeModeInventoryScreen.class.getDeclaredMethod("selectTab", CreativeModeTab.class);
                 select.setAccessible(true);
-                select.invoke(menu, BuiltInRegistries.CREATIVE_MODE_TAB.get(Subvoid.id("main")));
+                select.invoke(menu, BuiltInRegistries.CREATIVE_MODE_TAB.get(VIEWS.get(Math.max(view - 1, 0)).name.equals("inventory-creative") ? CreativeModeTabs.INVENTORY.location() : Subvoid.id("main")));
             } catch (ReflectiveOperationException e) {
                 throw new IllegalStateException(e);
             }

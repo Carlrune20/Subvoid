@@ -29,7 +29,6 @@ import subvoid.mod.arms.Loaded;
 import subvoid.mod.arms.Shooting;
 import subvoid.mod.body.Movement;
 import subvoid.sim.arms.Gun;
-import subvoid.sim.arms.Luck;
 
 /** Aiming, shooting and loading with mouse and keyboard. Shots happen here at once, and the server checks them. */
 @EventBusSubscriber(modid = Subvoid.ID, value = Dist.CLIENT)
@@ -54,7 +53,7 @@ final class GunControls {
     private static Loaded known = Loaded.NEW;
     /** Shots so far, with those that the server does not know yet. */
     private static int shots;
-    private static boolean jamsNow, pulled, toldAim, usedBefore;
+    private static boolean pulled, toldAim, usedBefore;
     private static double lastFrame, next, clicked = -EARLY, lastShot;
     /** How far the sights are up, from 0 to 1, now and in the tick before. */
     private static double aim;
@@ -86,8 +85,6 @@ final class GunControls {
 
     static int rounds() { return Math.max(0, Guns.loaded(held).rounds() - unknown()); }
 
-    static boolean jammed() { return Guns.loaded(held).jammed() || jamsNow && unknown() > 0; }
-
     /** How far bullets stray now. */
     static double spread(LocalPlayer player) {
         if (gun == null) return 0;
@@ -117,7 +114,7 @@ final class GunControls {
         if (down && (gun.automatic() || now - clicked <= EARLY)) {
             boolean first = !pulled;
             if (now >= next && (!busy(player) || gun.oneByOne() && rounds() > 0)) {
-                if (jammed() || rounds() == 0) {
+                if (rounds() == 0) {
                     if (first || clicked > 0 && now - clicked <= EARLY) empty(player);
                 } else shoot(player, now, event.getPartialTick().getGameTimeDeltaPartialTick(true));
                 clicked = -EARLY;
@@ -134,7 +131,6 @@ final class GunControls {
             aim = 0;
             loading = 0;
             pulled = true;
-            jamsNow = false;
             known = Guns.loaded(stack);
         }
         slot = player.getInventory().selected;
@@ -162,9 +158,7 @@ final class GunControls {
         loading = 0;
         next = now - next < gun.millisBetweenShots() ? next + gun.millisBetweenShots() : now + gun.millisBetweenShots();
         lastShot = now;
-        jamsNow = Luck.jams(number, gun.jamChance(loaded.dirt() + unknown()));
         shots++;
-        if (jammed()) player.playNotifySound(Guns.sound("gun.jam"), SoundSource.PLAYERS, 1, 1);
         double steady = Movement.flat(player) ? LYING_KICK : player.isCrouching() ? CROUCHING_KICK : 1;
         kickUp += gun.aim().kick() * steady;
         kickSide += gun.aim().sway() * steady * (2 * player.getRandom().nextDouble() - 1);
@@ -174,7 +168,7 @@ final class GunControls {
 
     private static void empty(LocalPlayer player) {
         player.playNotifySound(Guns.sound("gun.empty"), SoundSource.PLAYERS, 1, 1);
-        if (!jammed()) load(player, false);
+        load(player, false);
     }
 
     /** Throws the aim up after a shot, and lets most of that sink back. */
@@ -200,7 +194,7 @@ final class GunControls {
         usedBefore = minecraft.options.keyUse.isDown();
         if (player == null) return;
         Loaded loaded = Guns.loaded(held);
-        if (gun != null && loaded.shots() == known.shots() && (loaded.rounds() > known.rounds() || known.jammed() && !loaded.jammed())) player.playNotifySound(Guns.sound(gun.oneByOne() && !known.jammed() ? "gun.shell" : "gun.reload_end"), SoundSource.PLAYERS, 1, 1);
+        if (gun != null && loaded.shots() == known.shots() && loaded.rounds() > known.rounds()) player.playNotifySound(Guns.sound(gun.oneByOne() ? "gun.shell" : "gun.reload_end"), SoundSource.PLAYERS, 1, 1);
         known = loaded;
         if (loading > 0 && (--loading == 0 || !Shooting.free(player))) loading = 0;
         while (RELOAD.consumeClick()) load(player, false);
@@ -210,8 +204,8 @@ final class GunControls {
     private static void load(LocalPlayer player, boolean other) {
         if (gun == null || busy(player) || !Shooting.free(player)) return;
         Loaded loaded = Guns.loaded(held);
-        if (!jammed() && Guns.next(player, gun, new Loaded(rounds(), loaded.ammo(), 0, 0, false), other) == null) return;
-        loading = jammed() ? Shooting.CLEAR_TICKS : gun.reloadTicks();
+        if (Guns.next(player, gun, new Loaded(rounds(), loaded.ammo(), 0), other) == null) return;
+        loading = gun.reloadTicks();
         PacketDistributor.sendToServer(new GunInput.Reload(other));
         player.playNotifySound(Guns.sound("gun.reload_start"), SoundSource.PLAYERS, 1, 1);
     }

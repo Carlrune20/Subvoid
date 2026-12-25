@@ -4,7 +4,7 @@ import java.util.SplittableRandom;
 
 /** Chance that comes out the same for everyone who knows the number of the shot. That way the shooter sees at once what the server will decide. */
 public final class Luck {
-    private static final long STRAY = 0x5D1E, JAM = 0x7A33;
+    private static final long STRAY = 0x5D1E;
 
     private Luck() {}
 
@@ -16,6 +16,4 @@ public final class Luck {
         double far = spread * Math.sqrt(random.nextDouble()) * (0.5 + random.nextDouble() / 2), angle = random.nextDouble() * 2 * Math.PI;
         return new double[] {far * Math.sin(angle), far * Math.cos(angle)};
     }
-
-    public static boolean jams(int shot, double chance) { return of(shot, JAM).nextDouble() < chance; }
 }

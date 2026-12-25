@@ -8,7 +8,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 import org.junit.jupiter.api.Test;
 
 class GunTest {
-    private static final Gun RIFLE = new Gun("5.56mm", 26, 2, 600, 30, true, 500, 60, new Gun.Aim(3, 0.2, 1, 0.5, 1.5, 5), 50, false, 500, "rifle");
+    private static final Gun RIFLE = new Gun("5.56mm", 26, 2, 600, 30, true, 500, 60, new Gun.Aim(3, 0.2, 1, 0.5, 1.5, 5), 50, false, "rifle");
 
     @Test
     void bulletsDropAndWeakenOnTheirWay() {
@@ -17,13 +17,6 @@ class GunTest {
         assertEquals(1, RIFLE.damageLeft(60));
         assertEquals(0.675, RIFLE.damageLeft(120), 1e-9);
         assertEquals(0.35, RIFLE.damageLeft(1000), 1e-9);
-    }
-
-    @Test
-    void dirtyGunsJam() {
-        assertEquals(0, RIFLE.jamChance(500));
-        assertEquals(0.04, RIFLE.jamChance(1000), 1e-9);
-        assertEquals(0.08, RIFLE.jamChance(9000), 1e-9);
     }
 
     @Test
@@ -36,14 +29,11 @@ class GunTest {
     @Test
     void chanceIsTheSameForEveryone() {
         assertArrayEquals(Luck.stray(7, 2, 3), Luck.stray(7, 2, 3));
-        int jams = 0;
         double furthest = 0;
         for (int shot = 0; shot < 10_000; shot++) {
-            if (Luck.jams(shot, 0.08)) jams++;
             double[] stray = Luck.stray(shot, 0, 3);
             furthest = Math.max(furthest, Math.hypot(stray[0], stray[1]));
         }
-        assertTrue(jams > 700 && jams < 900, "Jammed " + jams + " times");
         assertTrue(furthest > 2.8 && furthest <= 3, "Strayed by " + furthest);
     }
 

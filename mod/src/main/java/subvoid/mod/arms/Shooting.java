@@ -34,15 +34,12 @@ import subvoid.mod.body.Movement;
 import subvoid.sim.arms.Ammo;
 import subvoid.sim.arms.Figure;
 import subvoid.sim.arms.Gun;
-import subvoid.sim.arms.Luck;
 import subvoid.sim.arms.Trigger;
 
 /** The server's side of shooting. It decides who is hit, and what is left in the gun. */
 public final class Shooting {
     /** How far from their place on the server a shooter may claim to be. */
     private static final double SLACK = 1.5;
-    /** How long it takes to clear a jam. */
-    public static final int CLEAR_TICKS = 24;
     private static final int BLOOD = 6;
 
     /** What someone does with their gun, for everyone who sees them. */
@@ -94,10 +91,10 @@ public final class Shooting {
         if (gun == null || !free(player)) return false;
         Loaded loaded = Guns.loaded(stack);
         Ammo ammo = Guns.ammo(loaded.ammo());
-        if (loaded.jammed() || loaded.rounds() <= 0 || ammo == null || hands.left > 0 && !gun.oneByOne()) return false;
+        if (loaded.rounds() <= 0 || ammo == null || hands.left > 0 && !gun.oneByOne()) return false;
         if (!ready(player, stack, now, gun.millisBetweenShots())) return false;
         stopReloading(player);
-        Guns.load(stack, loaded.fire(Luck.jams(loaded.shots(), gun.jamChance(loaded.dirt()))));
+        Guns.load(stack, loaded.fire());
 
         ServerLevel level = player.serverLevel();
         Vec3 from = believable(player, aimed.from());
@@ -157,17 +154,17 @@ public final class Shooting {
 
     // Loading
 
-    /** Begins to load, or to clear a jam, if that makes sense. */
+    /** Begins to load, if that makes sense. */
     public static void reload(ServerPlayer player, boolean other) {
         ItemStack stack = player.getMainHandItem();
         Gun gun = Guns.gun(stack);
         Hands hands = player.getData(HANDS);
         if (gun == null || hands.left > 0 || !free(player)) return;
         Loaded loaded = Guns.loaded(stack);
-        hands.ammo = loaded.jammed() ? null : Guns.next(player, gun, loaded, other);
-        if (!loaded.jammed() && hands.ammo == null) return;
+        hands.ammo = Guns.next(player, gun, loaded, other);
+        if (hands.ammo == null) return;
         hands.open = stack;
-        hands.left = loaded.jammed() ? CLEAR_TICKS : gun.reloadTicks();
+        hands.left = gun.reloadTicks();
         stance(player, new Stance(stance(player).aiming, true));
         hear(player, "gun.reload_start");
     }
@@ -194,12 +191,6 @@ public final class Shooting {
     private static void finish(ServerPlayer player, Gun gun, Hands hands) {
         ItemStack stack = hands.open;
         Loaded loaded = Guns.loaded(stack);
-        if (hands.ammo == null) {
-            Guns.load(stack, loaded.cleared());
-            hear(player, "gun.reload_end");
-            stopReloading(player);
-            return;
-        }
         int rounds = loaded.rounds();
         if (loaded.ammo() != hands.ammo && rounds > 0) {
             if (!player.hasInfiniteMaterials()) player.getInventory().placeItemBackInInventory(new ItemStack(loaded.ammo(), rounds));

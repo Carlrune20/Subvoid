@@ -43,7 +43,6 @@ public final class Guns {
             AIM.fieldOf("aim").forGetter(Gun::aim),
             Codec.INT.fieldOf("reload_ticks").forGetter(Gun::reloadTicks),
             Codec.BOOL.optionalFieldOf("one_by_one", false).forGetter(Gun::oneByOne),
-            Codec.INT.fieldOf("clean_for").forGetter(Gun::cleanFor),
             Codec.STRING.fieldOf("sound").forGetter(Gun::sound)).apply(i, Gun::new));
     private static final Codec<Ammo> AMMO = RecordCodecBuilder.create(i -> i.group(Codec.STRING.fieldOf("caliber").forGetter(Ammo::caliber), Codec.DOUBLE.fieldOf("damage").forGetter(Ammo::damage), Codec.INT.fieldOf("power").forGetter(Ammo::power),
             Codec.INT.optionalFieldOf("pellets", 1).forGetter(Ammo::pellets), Codec.DOUBLE.optionalFieldOf("scatter", 0.0).forGetter(Ammo::scatter)).apply(i, Ammo::new));
@@ -63,9 +62,9 @@ public final class Guns {
     static final ResourceKey<DamageType> BULLET = ResourceKey.create(Registries.DAMAGE_TYPE, Subvoid.id("bullet"));
 
     static {
-        for (String name : List.of("gun.pistol", "gun.revolver", "gun.smg", "gun.shotgun", "gun.rifle", "gun.marksman", "gun.sniper", "gun.machine_gun", "gun.coil", "gun.empty", "gun.jam", "gun.reload_start", "gun.reload_end", "gun.shell", "gun.clean",
+        for (String name : List.of("gun.pistol", "gun.revolver", "gun.smg", "gun.shotgun", "gun.rifle", "gun.marksman", "gun.sniper", "gun.machine_gun", "gun.coil", "gun.empty", "gun.reload_start", "gun.reload_end", "gun.shell",
                 "impact.concrete", "impact.metal", "impact.soft", "impact.flesh", "bullet.flyby",
-                "armor.hit", "armor.break", "armor.repair", "armor.rattle", "melee.swing", "melee.cut", "melee.thud", "melee.wall", "melee.pry", "melee.wrench", "melee.forced")) SOUNDS.put(name, SOUND_EVENTS.register(name, () -> SoundEvent.createVariableRangeEvent(Subvoid.id(name))));
+                "armor.hit", "armor.rattle", "melee.swing", "melee.cut", "melee.thud", "melee.wall", "melee.pry", "melee.wrench", "melee.forced")) SOUNDS.put(name, SOUND_EVENTS.register(name, () -> SoundEvent.createVariableRangeEvent(Subvoid.id(name))));
     }
 
     private Guns() {}

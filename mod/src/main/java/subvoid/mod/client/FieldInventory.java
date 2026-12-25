@@ -45,7 +45,7 @@ final class FieldInventory extends EffectRenderingInventoryScreen<InventoryMenu>
     /** What each column of numbers is about. */
     private static final Icon[] COLUMNS = {Icon.PISTOL, Icon.SHOCK, Icon.BLAST, Icon.BLADE};
     private static final String[] COLUMN_NAMES = {"bullets", "insulation", "blasts", "blades"};
-    private static final int WORN_OUT = 25, LINE = 0xFF1A1D20;
+    private static final int LINE = 0xFF1A1D20;
 
     /** The tab that was open last. */
     private static boolean crafting;
@@ -150,22 +150,20 @@ final class FieldInventory extends EffectRenderingInventoryScreen<InventoryMenu>
         Tactical.sheet(g, x + RESULT_X - 1, y + GRID_Y + STEP / 2 - 1, 384, 0, STEP, STEP);
     }
 
-    /** How much of each kind of hit one piece stops as it is now. */
+    /** How much of each kind of hit one piece stops. */
     private static void stats(GuiGraphics g, ItemStack stack, int x, int y) {
         Armor armor = Protection.armor(stack);
-        double worn = Protection.worn(stack);
-        boolean low = armor != null && 100 * armor.condition(worn) <= WORN_OUT;
-        numbers(g, armor == null ? null : new Protection.Overall(armor.stopped(armor.bullets(), worn), armor.stopped(armor.blades(), worn), armor.stopped(armor.blunt(), worn), armor.condition(worn)), low, x, y);
+        numbers(g, armor == null ? null : new Protection.Overall(armor.bullets(), armor.blades(), armor.blunt()), x, y);
     }
 
     /** The same for the whole body. */
-    private static void total(GuiGraphics g, Player player, int x, int y) { numbers(g, Protection.pieces(player).isEmpty() ? null : Protection.overall(player), false, x, y); }
+    private static void total(GuiGraphics g, Player player, int x, int y) { numbers(g, Protection.pieces(player).isEmpty() ? null : Protection.overall(player), x, y); }
 
-    private static void numbers(GuiGraphics g, @Nullable Protection.Overall stops, boolean low, int x, int y) {
+    private static void numbers(GuiGraphics g, @Nullable Protection.Overall stops, int x, int y) {
         // Explosions count as blunt hits. Nothing insulates yet.
         Double[] shares = stops == null ? new Double[COLUMNS.length] : new Double[] {stops.bullets(), null, stops.blunt(), stops.blades()};
         for (int i = 0; i < COLUMNS.length; i++) {
-            int color = shares[i] == null ? Tactical.FAINT : low ? Tactical.WARNING : Tactical.GREEN, at = x + STATS_STEP * i;
+            int color = shares[i] == null ? Tactical.FAINT : Tactical.GREEN, at = x + STATS_STEP * i;
             Tactical.icon(g, COLUMNS[i], at, y - 1, color);
             Lettering.SMALL.write(g, shares[i] == null ? "\u2014" : String.valueOf(Math.round(100 * shares[i])), at + Tactical.ICON + 1.5, y + 1, color, false);
         }

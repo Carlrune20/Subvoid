@@ -1,20 +1,20 @@
 {
   "values": {
-    "subvoid:scavenger_helmet": {"class": 0, "bullets": 0.4, "blades": 0.5, "blunt": 0.3, "durability": 60},
-    "subvoid:scavenger_chest": {"class": 0, "bullets": 0.4, "blades": 0.5, "blunt": 0.3, "durability": 120},
-    "subvoid:scavenger_legs": {"class": 0, "bullets": 0.4, "blades": 0.5, "blunt": 0.3, "durability": 84},
-    "subvoid:scavenger_boots": {"class": 0, "bullets": 0.4, "blades": 0.5, "blunt": 0.3, "durability": 48},
-    "subvoid:scrap_helmet": {"class": 1, "bullets": 0.75, "blades": 0.7, "blunt": 0.5, "durability": 130, "weight": 2.4, "noise": 0.12},
-    "subvoid:scrap_chest": {"class": 1, "bullets": 0.75, "blades": 0.7, "blunt": 0.5, "durability": 260, "weight": 8.0, "noise": 0.4},
-    "subvoid:scrap_legs": {"class": 1, "bullets": 0.75, "blades": 0.7, "blunt": 0.5, "durability": 182, "weight": 4.0, "noise": 0.2},
-    "subvoid:scrap_boots": {"class": 1, "bullets": 0.75, "blades": 0.7, "blunt": 0.5, "durability": 104, "weight": 1.6, "noise": 0.08},
-    "subvoid:kevlar_helmet": {"class": 1, "bullets": 0.8, "blades": 0.5, "blunt": 0.25, "durability": 110, "weight": 0.75},
-    "subvoid:kevlar_chest": {"class": 1, "bullets": 0.8, "blades": 0.5, "blunt": 0.25, "durability": 220, "weight": 2.5},
-    "subvoid:kevlar_legs": {"class": 1, "bullets": 0.8, "blades": 0.5, "blunt": 0.25, "durability": 154, "weight": 1.25},
-    "subvoid:kevlar_boots": {"class": 1, "bullets": 0.8, "blades": 0.5, "blunt": 0.25, "durability": 88, "weight": 0.5},
-    "subvoid:composite_helmet": {"class": 2, "bullets": 0.8, "blades": 0.65, "blunt": 0.45, "durability": 140, "weight": 1.8, "noise": 0.015},
-    "subvoid:composite_chest": {"class": 2, "bullets": 0.8, "blades": 0.65, "blunt": 0.45, "durability": 280, "weight": 6.0, "noise": 0.05},
-    "subvoid:composite_legs": {"class": 2, "bullets": 0.8, "blades": 0.65, "blunt": 0.45, "durability": 196, "weight": 3.0, "noise": 0.025},
-    "subvoid:composite_boots": {"class": 2, "bullets": 0.8, "blades": 0.65, "blunt": 0.45, "durability": 112, "weight": 1.2, "noise": 0.01}
+    "subvoid:scavenger_helmet": {"class": 0, "bullets": 0.4, "blades": 0.5, "blunt": 0.3},
+    "subvoid:scavenger_chest": {"class": 0, "bullets": 0.4, "blades": 0.5, "blunt": 0.3},
+    "subvoid:scavenger_legs": {"class": 0, "bullets": 0.4, "blades": 0.5, "blunt": 0.3},
+    "subvoid:scavenger_boots": {"class": 0, "bullets": 0.4, "blades": 0.5, "blunt": 0.3},
+    "subvoid:scrap_helmet": {"class": 1, "bullets": 0.75, "blades": 0.7, "blunt": 0.5, "weight": 2.4, "noise": 0.12},
+    "subvoid:scrap_chest": {"class": 1, "bullets": 0.75, "blades": 0.7, "blunt": 0.5, "weight": 8.0, "noise": 0.4},
+    "subvoid:scrap_legs": {"class": 1, "bullets": 0.75, "blades": 0.7, "blunt": 0.5, "weight": 4.0, "noise": 0.2},
+    "subvoid:scrap_boots": {"class": 1, "bullets": 0.75, "blades": 0.7, "blunt": 0.5, "weight": 1.6, "noise": 0.08},
+    "subvoid:kevlar_helmet": {"class": 1, "bullets": 0.8, "blades": 0.5, "blunt": 0.25, "weight": 0.75},
+    "subvoid:kevlar_chest": {"class": 1, "bullets": 0.8, "blades": 0.5, "blunt": 0.25, "weight": 2.5},
+    "subvoid:kevlar_legs": {"class": 1, "bullets": 0.8, "blades": 0.5, "blunt": 0.25, "weight": 1.25},
+    "subvoid:kevlar_boots": {"class": 1, "bullets": 0.8, "blades": 0.5, "blunt": 0.25, "weight": 0.5},
+    "subvoid:composite_helmet": {"class": 2, "bullets": 0.8, "blades": 0.65, "blunt": 0.45, "weight": 1.8, "noise": 0.015},
+    "subvoid:composite_chest": {"class": 2, "bullets": 0.8, "blades": 0.65, "blunt": 0.45, "weight": 6.0, "noise": 0.05},
+    "subvoid:composite_legs": {"class": 2, "bullets": 0.8, "blades": 0.65, "blunt": 0.45, "weight": 3.0, "noise": 0.025},
+    "subvoid:composite_boots": {"class": 2, "bullets": 0.8, "blades": 0.65, "blunt": 0.45, "weight": 1.2, "noise": 0.01}
   }
 }
