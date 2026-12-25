@@ -5,6 +5,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.function.Consumer;
+import java.util.stream.IntStream;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.server.level.ServerLevel;
@@ -48,6 +49,7 @@ import subvoid.api.Gear;
 import subvoid.api.Port;
 import subvoid.api.Side;
 import subvoid.mod.Convert;
+import subvoid.mod.arms.MeleeItem;
 import subvoid.mod.wiring.Wiring;
 
 /** A block with ports. Its block entity does the work. */
@@ -61,6 +63,8 @@ public abstract class MachineBlock extends Block implements EntityBlock {
 
     private final Factory factory;
     private int most;
+    private @Nullable Outlets outlets;
+    private List<String> led = List.of();
 
     protected MachineBlock(Properties properties, Factory factory) {
         super(properties);
@@ -74,6 +78,21 @@ public abstract class MachineBlock extends Block implements EntityBlock {
 
     /** Where a port is in this state, if it is given for a machine that faces north. */
     Port stand(Port port, BlockState state) { return port; }
+
+    /** Lets people choose where wires end. Its ports are where they always were until someone puts it down or uses a wrench. @param names the ports that this moves, side by side */
+    final MachineBlock leads(Outlets outlets, String... names) {
+        this.outlets = outlets;
+        led = List.of(names);
+        return this;
+    }
+
+    final @Nullable Outlets outlets() { return outlets; }
+
+    /** The ports that people move, on this side as if it faced north. */
+    final List<Port> led(BlockState state, Side side) {
+        List<Port> all = ports(state);
+        return IntStream.range(0, led.size()).mapToObj(i -> stand(outlets.at(all.stream().filter(port -> port.name().equals(led.get(i))).findFirst().orElseThrow(), side, i), state)).toList();
+    }
 
     /** For a machine that says itself how much light it gives. @param most how much that is at most */
     final MachineBlock dimmed(int most) {
@@ -110,6 +129,10 @@ public abstract class MachineBlock extends Block implements EntityBlock {
 
     @Override
     protected ItemInteractionResult useItemOn(ItemStack stack, BlockState state, Level level, BlockPos pos, Player player, InteractionHand hand, BlockHitResult hit) {
+        if (outlets != null && MeleeItem.wrench(stack) && level.getBlockEntity(pos) instanceof MachineBlockEntity led) {
+            if (!level.isClientSide) led.lead(player, hit.getLocation());
+            return ItemInteractionResult.sidedSuccess(level.isClientSide);
+        }
         if (!(level.getBlockEntity(pos) instanceof MachineBlockEntity machine) || !machine.accepts(stack, player, hit.getLocation())) return ItemInteractionResult.PASS_TO_DEFAULT_BLOCK_INTERACTION;
         if (!level.isClientSide) machine.insert(player, stack, hit.getLocation());
         return ItemInteractionResult.sidedSuccess(level.isClientSide);

@@ -1,11 +1,13 @@
 package subvoid.dev;
 
 import java.util.EnumSet;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
 import net.minecraft.commands.arguments.EntityAnchorArgument;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
+import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.gametest.framework.GameTest;
 import net.minecraft.gametest.framework.GameTestAssertException;
 import net.minecraft.gametest.framework.GameTestHelper;
@@ -24,6 +26,7 @@ import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.neoforge.gametest.GameTestHolder;
 import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
+import net.neoforged.neoforge.registries.DeferredBlock;
 import net.neoforged.neoforge.registries.DeferredItem;
 import subvoid.api.BlockKey;
 import subvoid.api.Frame;
@@ -36,9 +39,11 @@ import subvoid.mod.content.Arms;
 import subvoid.mod.content.Content;
 import subvoid.mod.content.Lights;
 import subvoid.mod.content.MachineBlock;
+import subvoid.mod.content.MachineBlockEntity;
 import subvoid.mod.content.Terminal;
 import subvoid.mod.wiring.Wiring;
 import subvoid.sim.light.Glow;
+import subvoid.sim.hardware.Chip;
 
 /** Lights and the orders that change them. */
 @GameTestHolder(Subvoid.ID)
@@ -130,18 +135,19 @@ public final class LightTests {
 
     private static ItemStack wrench() { return Arms.MELEE.stream().map(DeferredItem::toStack).filter(MeleeItem::wrench).findFirst().orElseThrow(); }
 
-    /** The side of both ports in the world, which have to be next to each other. */
-    private static Direction side(Lights.Light light, List<Port> ports) {
-        BlockKey at = Convert.key(light.getBlockPos());
+    /** The side of the ports in the world. If there are two they have to be next to each other. */
+    private static Direction side(MachineBlockEntity machine, List<Port> ports) {
+        BlockKey at = Convert.key(machine.getBlockPos());
         Port power = ports.getFirst(), data = ports.getLast();
-        if (!power.name().equals("power") || !data.name().equals("data") || power.side() != data.side() || power.cell(at).distance(data.cell(at)) != 1) throw new GameTestAssertException("The ports of " + light.getBlockState() + " are " + ports);
+        if (!data.name().equals("data") || ports.size() > 2 || ports.size() == 2 && (!power.name().equals("power") || power.side() != data.side() || power.cell(at).distance(data.cell(at)) != 1))
+            throw new GameTestAssertException("The ports of " + machine.getBlockState() + " are " + ports);
         return Convert.direction(power.side());
     }
 
     private static void ends(GameTestHelper t, BlockPos at, Direction side) {
-        Lights.Light light = (Lights.Light) BusTests.machine(t, at);
-        Direction found = side(light, light.ports());
-        t.assertTrue(found == side, "The wires of " + light.getBlockState() + " end " + found + ", not " + side);
+        MachineBlockEntity machine = BusTests.machine(t, at);
+        Direction found = side(machine, machine.ports());
+        t.assertTrue(found == side, "The wires of " + machine.getBlockState() + " end " + found + ", not " + side);
     }
 
     /** Someone stands there and puts a light on this side of a block. */
@@ -233,24 +239,61 @@ public final class LightTests {
         }
     }
 
-    /** In every way that any light can stand, each side that a wrench offers has room for both wires. */
+    /** A switch on the floor works a lamp, and a breaker keeps its power ports when its data port moves. */
     @GameTest(template = "empty")
-    public static void everySideOfEveryLightHasRoomForWires(GameTestHelper t) {
+    public static void aSwitchOnTheFloorCanBeWired(GameTestHelper t) {
+        put(t, Content.LAMP.get());
+        BusTests.generator(t);
+        BusTests.connect(t, GENERATOR, "power", LIGHT, "power", WIRE);
+        Player player = t.makeMockPlayer(GameType.SURVIVAL);
+        BlockPos button = new BlockPos(6, 2, 7), breaker = new BlockPos(10, 2, 7);
+        place(t, player, new Vec3(6.5, 3.6, 11), button.below(), Direction.UP, Content.SWITCH.get());
+        ends(t, button, Direction.SOUTH);
+        BusTests.connect(t, button, "data", LIGHT, "data", 256);
+        place(t, player, new Vec3(10.5, 3.6, 11), breaker.below(), Direction.UP, Content.BREAKER.get());
+        t.startSequence().thenIdle(5).thenExecute(() -> {
+            t.assertTrue(!lit(t), "The switch does nothing");
+            BusTests.machine(t, button).use();
+            List<Port> before = BusTests.machine(t, breaker).ports();
+            BusTests.click(t, player, breaker, t.absolutePos(breaker).getCenter().add(0.5, 0, 0), Direction.EAST, wrench());
+            List<Port> after = BusTests.machine(t, breaker).ports();
+            t.assertTrue(after.subList(0, 2).equals(before.subList(0, 2)) && Convert.direction(before.getLast().side()) == Direction.SOUTH && Convert.direction(after.getLast().side()) == Direction.EAST, "The ports went from " + before + " to " + after);
+        }).thenIdle(8).thenExecute(() -> {
+            t.assertTrue(lit(t), "The lamp is off");
+            BusTests.click(t, player, button, t.absolutePos(button).getCenter().add(-0.5, 0, 0), Direction.WEST, wrench());
+            ends(t, button, Direction.WEST);
+            BusTests.machine(t, button).use();
+        }).thenIdle(8).thenExecute(() -> t.assertTrue(!lit(t), "The wire did not follow the switch")).thenSucceed();
+    }
+
+    /** In every way that a machine with movable ports can stand, each side that a wrench offers has room for its wires. */
+    @GameTest(template = "empty")
+    public static void everySideThatAWrenchOffersHasRoomForWires(GameTestHelper t) {
         BlockPos at = new BlockPos(8, 5, 8);
-        for (var block : Content.LIGHTS) for (BlockState state : block.get().getStateDefinition().getPossibleStates()) {
-            if (state.getValue(MachineBlock.ACTIVE)) continue;
+        Set<Block> movable = new HashSet<>();
+        for (Block block : BuiltInRegistries.BLOCK) for (BlockState state : block.getStateDefinition().getPossibleStates()) {
+            if (!(block instanceof MachineBlock) || !state.hasProperty(MachineBlock.ACTIVE) || state.getValue(MachineBlock.ACTIVE)) continue;
             t.setBlock(at, Blocks.AIR);
             t.setBlock(at, state);
-            Lights.Light light = (Lights.Light) BusTests.machine(t, at);
+            MachineBlockEntity machine = BusTests.machine(t, at);
             Set<Direction> sides = EnumSet.noneOf(Direction.class);
+            BlockKey here = Convert.key(machine.getBlockPos());
             for (Direction look : Direction.values()) {
-                List<Port> ports = light.preview(light.getBlockPos().getCenter().add(Vec3.atLowerCornerOf(look.getNormal()).scale(0.4)));
-                sides.add(side(light, ports));
-                for (Port port : ports) t.assertTrue(Wiring.free(t.getLevel(), port.cell(Convert.key(light.getBlockPos()))), "A port of " + state + " is inside: " + port);
+                List<Port> ports = machine.preview(machine.getBlockPos().getCenter().add(Vec3.atLowerCornerOf(look.getNormal()).scale(0.4)));
+                if (ports.isEmpty()) continue;
+                movable.add(block);
+                sides.add(side(machine, ports));
+                for (Port port : ports) {
+                    t.assertTrue(Wiring.free(t.getLevel(), port.cell(here)), "A port of " + state + " is inside: " + port);
+                    t.assertTrue(machine.ports().stream().allMatch(other -> ports.stream().anyMatch(moved -> moved.name().equals(other.name())) || !other.cell(here).equals(port.cell(here))), "Two ports of " + state + " are in one place: " + port);
+                }
             }
             boolean full = state.getShape(t.getLevel(), t.absolutePos(at)).bounds().getSize() == 1;
-            t.assertTrue(sides.size() == (full ? 6 : 4), state + " has room at " + sides);
+            t.assertTrue(sides.isEmpty() || sides.size() == (full ? 6 : 4), state + " has room at " + sides);
         }
+        t.assertTrue(movable.containsAll(Content.LIGHTS.stream().map(DeferredBlock::get).toList())
+                && movable.containsAll(List.of(Content.SWITCH.get(), Content.BREAKER.get(), Content.SENSOR.get(), Content.ANTENNA.get(), Content.CALL_PANEL.get()))
+                && movable.size() == Content.LIGHTS.size() + 5 + Chip.values().length, "A wrench moves the ports of " + movable);
         t.succeed();
     }
 }

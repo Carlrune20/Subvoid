@@ -35,6 +35,7 @@ import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.Pose;
 import net.minecraft.world.item.CreativeModeTab;
 import net.minecraft.world.item.CreativeModeTabs;
+import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
@@ -739,7 +740,8 @@ public final class Showcase {
         BlockPos at = ROOM.offset(LIT).offset(40, 0, 0);
         for (BlockPos pos : BlockPos.betweenClosed(at.offset(-1, -1, 0), at.offset(8, 5, 6)))
             level.setBlockAndUpdate(pos, (pos.getY() < at.getY() || pos.getZ() == at.getZ() ? Content.CONCRETE.get() : Blocks.AIR).defaultBlockState());
-        BlockPos generator = put(level, at.offset(0, 0, 1), Content.GENERATOR.get(), Direction.SOUTH), button = put(level, at.offset(7, 1, 1), Content.SWITCH.get(), Direction.SOUTH);
+        BlockPos generator = put(level, at.offset(0, 0, 1), Content.GENERATOR.get(), Direction.SOUTH), button = put(level, at.offset(5, 0, 1), Content.SWITCH.get(), Direction.SOUTH);
+        level.getBlockState(button).getBlock().setPlacedBy(level, button, level.getBlockState(button), level.players().getFirst(), ItemStack.EMPTY);
         for (BlockPos source : List.of(generator, button)) ((MachineBlockEntity) level.getBlockEntity(source)).use();
         List<Block> blocks = List.of(Content.CAGE_LIGHT.get(), Content.STANDARD_ROD.get(), Content.BULKHEAD_LAMP.get(), Content.LAMP.get());
         for (int i = 0; i < blocks.size(); i++) {
@@ -749,6 +751,13 @@ public final class Showcase {
             blocks.get(i).setPlacedBy(level, light, level.getBlockState(light), level.players().getFirst(), ItemStack.EMPTY);
             wire(level, generator, "power", light, "power");
             wire(level, button, "data", light, "data");
+        }
+        // Small devices, each with a wire
+        List<Block> devices = List.of(Content.SENSOR.get(), Content.ANTENNA.get(), Content.CALL_PANEL.get(), ((BlockItem) item("industrial_microcontroller", 1).getItem()).getBlock());
+        for (int i = 0; i < devices.size(); i++) {
+            BlockPos device = put(level, at.offset(2 * i, 3, 1), devices.get(i), Direction.SOUTH);
+            devices.get(i).setPlacedBy(level, device, level.getBlockState(device), level.players().getFirst(), ItemStack.EMPTY);
+            wire(level, button, "data", device, "data");
         }
         give(level, "data_wire");
     }

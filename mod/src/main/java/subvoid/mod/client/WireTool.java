@@ -37,13 +37,13 @@ import subvoid.blueprint.WireRouter;
 import subvoid.mod.Convert;
 import subvoid.mod.Subvoid;
 import subvoid.mod.arms.MeleeItem;
-import subvoid.mod.content.Lights;
+import subvoid.mod.content.MachineBlockEntity;
 import subvoid.mod.content.WireInput;
 import subvoid.mod.content.WireSpoolItem;
 import subvoid.mod.wiring.WireStorage;
 import subvoid.mod.wiring.Wiring;
 
-/** Shows the way that a wire will take before it is placed, the wire that a hit would remove, and where a wrench would lead the wires of a light. */
+/** Shows the way that a wire will take before it is placed, the wire that a hit would remove, and where a wrench would lead the wires of a machine. */
 @EventBusSubscriber(modid = Subvoid.ID, value = Dist.CLIENT)
 final class WireTool {
     private static final float[] GOOD = {0.35f, 1, 0.45f}, REMOVE = {1, 0.3f, 0.2f}, POWER = {1, 0.75f, 0.2f}, DATA = {0.3f, 0.8f, 1};
@@ -57,7 +57,7 @@ final class WireTool {
     private static @Nullable Wire selected;
     /** A block that the selected wire passes, where the player looks at it. */
     private static BlockPos selectedAt = BlockPos.ZERO;
-    /** Where a click with the wrench would lead the wires of the light that the player looks at. */
+    /** Where a click with the wrench would lead the wires of the machine that the player looks at. */
     private static List<Port> ends = List.of();
     private static BlockPos endsAt = BlockPos.ZERO;
 
@@ -94,9 +94,9 @@ final class WireTool {
     }
 
     private static void findEnds(ItemStack tool, ClientLevel level, @Nullable HitResult hit) {
-        if (!MeleeItem.wrench(tool) || !(hit instanceof BlockHitResult block) || hit.getType() != HitResult.Type.BLOCK || !(level.getBlockEntity(block.getBlockPos()) instanceof Lights.Light light)) return;
+        if (!MeleeItem.wrench(tool) || !(hit instanceof BlockHitResult block) || hit.getType() != HitResult.Type.BLOCK || !(level.getBlockEntity(block.getBlockPos()) instanceof MachineBlockEntity machine)) return;
         endsAt = block.getBlockPos();
-        ends = light.preview(hit.getLocation());
+        ends = machine.preview(hit.getLocation());
     }
 
     /** Finds the wire that the player looks at. */

@@ -40,7 +40,7 @@ public final class Wiring {
     /** Where a cut wire ends. No machine has a port without a name. */
     private static final PortKey LOOSE = new PortKey(new BlockKey(0, 0, 0), "");
     /** Places to look at for each part of a new wire, and for a look ahead, which happens many times a second. */
-    private static final int EFFORT = 120_000, LOOK_EFFORT = 12_000;
+    private static final int EFFORT = 120_000, LOOK_EFFORT = 20_000;
     private static final int CHUNK = 16 * Cell.PER_BLOCK;
 
     public enum Outcome {

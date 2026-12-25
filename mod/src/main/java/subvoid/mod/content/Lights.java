@@ -1,34 +1,18 @@
 package subvoid.mod.content;
 
-import java.util.Arrays;
-import java.util.List;
-import java.util.Locale;
-import java.util.Objects;
 import java.util.Set;
 import java.util.function.Consumer;
 import net.minecraft.core.BlockPos;
-import net.minecraft.core.Direction;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.core.component.DataComponentMap;
 import net.minecraft.nbt.CompoundTag;
-import net.minecraft.network.chat.Component;
-import net.minecraft.server.level.ServerLevel;
-import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
-import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
-import net.minecraft.world.phys.Vec3;
-import org.jetbrains.annotations.Nullable;
 import subvoid.api.Frame;
-import subvoid.api.Port;
 import subvoid.api.PowerResult;
 import subvoid.api.PowerSpec;
-import subvoid.api.Side;
-import subvoid.mod.Convert;
-import subvoid.mod.arms.MeleeItem;
-import subvoid.mod.wiring.Wiring;
 import subvoid.sim.light.Glow;
 
 /** Electric lights. Each can shine in any color and at any brightness, and does what it is told over a data wire. See {@link Glow#told}. */
@@ -44,9 +28,8 @@ public final class Lights {
      * @param demand milliwatts at full brightness
      * @param reach light level at full brightness. It stays below 15, which is for surfaces that glow by themselves
      * @param color what it shines like until someone tells it otherwise
-     * @param outlets where its wires can end
      */
-    record Kind(long demand, int reach, String color, Outlets outlets) {
+    record Kind(long demand, int reach, String color) {
         Glow fresh() { return new Glow(true, Glow.COLORS.get(color), Glow.FULL); }
     }
 
@@ -54,7 +37,6 @@ public final class Lights {
     public static class Light extends MachineBlockEntity {
         /** Site files can choose these. Whatever comes over the data wire later counts more. */
         private static final String COLOR = "color", BRIGHTNESS = "brightness";
-        private static final String WIRES = "wires";
         /** The least ticks between two changes, so that many lights in a script do not slow the game down. The last order wins. */
         private static final int PAUSE = 4;
 
@@ -62,8 +44,6 @@ public final class Lights {
         private Glow glow, wanted;
         private int wait;
         private long received;
-        /** The side of its wires as if it faced north, or null for the places that its block gives them. */
-        private @Nullable Side side;
 
         Light(BlockPos pos, BlockState state, Kind kind) {
             super(pos, state);
@@ -91,44 +71,6 @@ public final class Lights {
                 shine();
                 sync();
             }
-        }
-
-        // Where its wires end
-
-        /** The side that its placer sees best, if a wire can get there. */
-        @Override
-        protected void placed(LivingEntity placer) {
-            List<Side> seen = Arrays.stream(Direction.orderedByNearest(placer)).map(look -> kind.outlets.side(this, look.getOpposite())).filter(Objects::nonNull).toList();
-            wire(seen.stream().filter(side -> kind.outlets.at(this, side).stream().allMatch(port -> Wiring.free(level, port.cell(Convert.key(worldPosition))))).findFirst().orElse(seen.getFirst()));
-            changed();
-            if (!level.isClientSide) sync();
-        }
-
-        private void wire(@Nullable Side to) {
-            side = to;
-            ports(to == null ? ((MachineBlock) getBlockState().getBlock()).ports(getBlockState()) : kind.outlets.at(this, to));
-        }
-
-        /** Where a wrench at this point would lead the wires: to that side, or to the one across if they are there. */
-        private Side chosen(Vec3 point) {
-            Side near = kind.outlets.nearest(this, point.subtract(worldPosition.getCenter()));
-            return near == side ? near.opposite() : near;
-        }
-
-        /** The ports that a click with a wrench would give it. */
-        public final List<Port> preview(Vec3 point) { return kind.outlets.at(this, chosen(point)); }
-
-        @Override public boolean accepts(ItemStack stack) { return MeleeItem.wrench(stack); }
-
-        /** A wrench moves the ports, and their wires follow. */
-        @Override
-        public void insert(Player player, ItemStack stack, Vec3 point) {
-            Side before = side, after = chosen(point);
-            boolean moved = Wiring.follow((ServerLevel) level, worldPosition, () -> wire(after), () -> wire(before));
-            player.displayClientMessage(Component.translatable(moved ? "subvoid.light.moved" : "subvoid.light.stuck"), true);
-            if (!moved) return;
-            changed();
-            sync();
         }
 
         // Power
@@ -168,7 +110,6 @@ public final class Lights {
             if (wanted.on()) tag.remove("disabled");
             else tag.putBoolean("disabled", true);
             if (!wanted.equals(chosen())) write(tag, wanted);
-            writeSide(tag);
         }
 
         /** What it starts with, by its kind and the settings of the site. */
@@ -183,14 +124,6 @@ public final class Lights {
             super.loadAdditional(tag, registries);
             wanted = new Glow(!tag.getBoolean("disabled"), 0, Glow.FULL);
             glow = wanted = tag.contains(COLOR) ? read(tag, wanted.on()) : chosen();
-            readSide(tag);
-        }
-
-        private void writeSide(CompoundTag tag) { if (side != null) tag.putString(WIRES, side.name().toLowerCase(Locale.ROOT)); }
-
-        private void readSide(CompoundTag tag) {
-            String name = tag.getString(WIRES);
-            wire(kind.outlets.sides.stream().filter(side -> side.name().equalsIgnoreCase(name)).findFirst().orElse(null));
         }
 
         private static void write(CompoundTag tag, Glow glow) {
@@ -204,14 +137,12 @@ public final class Lights {
         protected void writeClient(CompoundTag tag) {
             write(tag, glow);
             tag.putBoolean("on", glow.on());
-            writeSide(tag);
         }
 
         @Override
         protected void readClient(CompoundTag tag) {
             if (!tag.contains(COLOR)) return;
             glow = read(tag, tag.getBoolean("on"));
-            readSide(tag);
             if (level == null) return;
             shine();
             clientListener.accept(worldPosition);
