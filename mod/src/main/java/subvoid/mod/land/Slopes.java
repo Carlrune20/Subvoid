@@ -36,7 +36,7 @@ final class Slopes {
 
     private double height(int i, int j) {
         int at = (i + 1) * SIDE + j + 1;
-        if (Double.isNaN(heights[at])) heights[at] = land.at(chunkX + i * STEP, chunkZ + j * STEP).height();
+        if (Double.isNaN(heights[at])) heights[at] = Seen.at(land, chunkX + i * STEP, chunkZ + j * STEP).height();
         return heights[at];
     }
 }

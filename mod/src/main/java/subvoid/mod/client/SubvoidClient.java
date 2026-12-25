@@ -7,6 +7,7 @@ import java.util.List;
 import java.util.function.ToIntFunction;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.ClientLevel;
+import net.minecraft.client.renderer.BiomeColors;
 import net.minecraft.client.renderer.LevelRenderer;
 import net.minecraft.client.renderer.RenderType;
 import net.minecraft.client.renderer.item.ItemProperties;
@@ -19,6 +20,8 @@ import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.inventory.InventoryMenu;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.level.FoliageColor;
+import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.chunk.LevelChunk;
 import net.minecraft.world.level.dimension.BuiltinDimensionTypes;
 import net.minecraft.world.phys.Vec3;
@@ -31,6 +34,7 @@ import net.neoforged.neoforge.client.event.AddSectionGeometryEvent;
 import net.neoforged.neoforge.client.event.EntityRenderersEvent;
 import net.neoforged.neoforge.client.event.ModelEvent;
 import net.neoforged.neoforge.client.event.RegisterClientReloadListenersEvent;
+import net.neoforged.neoforge.client.event.RegisterColorHandlersEvent;
 import net.neoforged.neoforge.client.event.RegisterDimensionSpecialEffectsEvent;
 import net.neoforged.neoforge.client.event.RegisterMenuScreensEvent;
 import net.neoforged.neoforge.client.event.RegisterShadersEvent;
@@ -117,7 +121,14 @@ public final class SubvoidClient {
         static void onSky(RegisterDimensionSpecialEffectsEvent event) {
             event.register(BuiltinDimensionTypes.OVERWORLD_EFFECTS, SkyView.OVERWORLD);
             NeoForge.EVENT_BUS.register(SkyView.class);
+            NeoForge.EVENT_BUS.register(Mist.class);
             NeoForge.EVENT_BUS.register(WorldLight.class);
+        }
+
+        @SubscribeEvent
+        static void onBlockColors(RegisterColorHandlersEvent.Block event) {
+            // Spruce has one green for every biome otherwise, and our forests are blue
+            event.register((state, level, pos, layer) -> level == null || pos == null ? FoliageColor.getEvergreenColor() : BiomeColors.getAverageFoliageColor(level, pos), Blocks.SPRUCE_LEAVES);
         }
 
         @SubscribeEvent

@@ -53,6 +53,8 @@ public final class SkyView extends DimensionSpecialEffects.OverworldEffects {
         values = Skies.values(level, partialTick);
         SkyWeather.breakThrough(values, SkyWeather.sunOut(now));
         rain(values, level.getRainLevel(partialTick), level.getThunderLevel(partialTick));
+        int fog = SkyPart.AIR.firstNumber();
+        values[fog] = Math.min(values[fog] + Mist.amount(partialTick), 1);
         valuesOf = level;
         valuesAt = now;
         return values;

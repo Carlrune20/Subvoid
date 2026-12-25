@@ -48,6 +48,26 @@ class LandTest {
         }
     }
 
+    /** Dunes are only where it is dry, and no kind of land takes over the whole world. */
+    @Test
+    void wetAndDryLandTakeTurns() {
+        for (long seed = 1; seed <= 6; seed++) {
+            Land land = new Land(seed);
+            int dry = 0, wet = 0, terraced = 0, shore = 0, all = 0;
+            for (int x = -6000; x < 6000; x += 60) for (int z = -6000; z < 6000; z += 60) {
+                Land.Ground ground = land.at(x, z);
+                all++;
+                if (ground.damp() < -0.3) dry++;
+                if (ground.damp() > 0.3) wet++;
+                if (ground.terraced() > 0.5) terraced++;
+                if (ground.shore() > 0.5) shore++;
+                if (ground.height() < Land.WATER) assertTrue(ground.shore() > 0.5, "water without a shore at " + x + ", " + z + " in " + seed);
+            }
+            for (int part : new int[] {dry, wet, terraced}) assertTrue(part > all * 0.05 && part < all * 0.4, part + " of " + all + " in " + seed);
+            assertTrue(shore > all * 0.01 && shore < all * 0.12, "shores " + shore + " in " + seed);
+        }
+    }
+
     @Test
     void theSamePlaceIsAlwaysTheSameAndAnotherSeedIsAnotherWorld() {
         assertEquals(new Land(5).at(1234, -987), new Land(5).at(1234, -987));

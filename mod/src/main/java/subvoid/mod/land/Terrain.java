@@ -70,7 +70,7 @@ public final class Terrain {
     }
 
     enum Part implements StringRepresentable {
-        HEIGHT, ROUGH;
+        HEIGHT, ROUGH, DAMP, TERRACED, SHORE;
 
         static final Codec<Part> CODEC = StringRepresentable.fromEnum(Part::values);
 
@@ -78,7 +78,7 @@ public final class Terrain {
         public String getSerializedName() { return name().toLowerCase(Locale.ROOT); }
     }
 
-    /** The height of the ground, or how broken it is, the same at every height. */
+    /** One of the numbers of {@link Land.Ground}, the same at every height. */
     record LandFunction(Part part, DensityFunction.NoiseHolder noise, Land land) implements DensityFunction.SimpleFunction {
         private static final double HIGHEST = 320;
         static final KeyDispatchDataCodec<LandFunction> CODEC = KeyDispatchDataCodec.of(RecordCodecBuilder.mapCodec(fields -> fields.group(
@@ -91,8 +91,14 @@ public final class Terrain {
         @Override
         public double compute(DensityFunction.FunctionContext place) {
             if (land == null) return 0;
-            Land.Ground ground = land.at(place.blockX(), place.blockZ());
-            return part == Part.HEIGHT ? ground.height() : ground.rough();
+            Land.Ground ground = Seen.at(land, place.blockX(), place.blockZ());
+            return switch (part) {
+                case HEIGHT -> ground.height();
+                case ROUGH -> ground.rough();
+                case DAMP -> ground.damp();
+                case TERRACED -> ground.terraced();
+                case SHORE -> ground.shore();
+            };
         }
 
         @Override
@@ -103,10 +109,10 @@ public final class Terrain {
         }
 
         @Override
-        public double minValue() { return part == Part.HEIGHT ? -HIGHEST : 0; }
+        public double minValue() { return part == Part.HEIGHT ? -HIGHEST : part == Part.DAMP ? -2 : 0; }
 
         @Override
-        public double maxValue() { return part == Part.HEIGHT ? HIGHEST : 1; }
+        public double maxValue() { return part == Part.HEIGHT ? HIGHEST : part == Part.DAMP ? 2 : 1; }
 
         @Override
         public KeyDispatchDataCodec<? extends DensityFunction> codec() { return CODEC; }

@@ -1,17 +1,28 @@
 # Terrain
 
 A new world with the normal world type is our planet: wide lowlands, long mountain ranges with foothills, terraced highlands, a few rivers and lakes, and no oceans.
-Worlds from before keep their land. Biomes come next. For now there is one, with blueish grass.
+Worlds from before keep their land.
 
 | Height | What is there |
 | --- | --- |
 | 320 | Top of the world |
-| 150 to 304 | Mountain tops, with snow from about 220 |
+| 150 to 304 | Mountain tops, with snow from about 200 |
 | 3 to 60 | Lowlands, hills and valleys |
 | 0 | Water in rivers and lakes. It is 63 in Minecraft |
 | -52 to -60 | Stone turns into deepslate |
 | -118 | Lava fills the caves below this |
 | -128 | Bottom of the world. It is -64 in Minecraft |
+
+| Biome | Where | What is there |
+| --- | --- | --- |
+| `blue_steppe` | Lowlands | Blueish grass, a few trees and bushes, purple flowers |
+| `teal_scrub` | Dry lowlands | Dense teal bushes between patches of sand and stone |
+| `blue_forest` | Wet lowlands | Dark blue conifers and ferns. Mist comes and goes |
+| `dune_desert` | The driest lowlands | Pale sand in long dunes |
+| `rocky_desert` | Terraced land | Cliffs with layers of rock, and pillars |
+| `highlands` | From 75 | Thin grass, gravel, boulders, a few conifers |
+| `high_peaks` | From 175 | Bare rock, snow from about 200 |
+| `lakeshore` | Beside rivers and lakes | Gravel, sand and reeds, dark water |
 
 Caves and ores are Minecraft's. Villages, temples, mineshafts and strongholds do not appear.
 
@@ -26,6 +37,11 @@ The rest are data files in `mod/src/main/resources/data/subvoid/`:
 - `worldgen/noise_settings/planet.json`: caves, height of the water, and what the ground is made of
 - `worldgen/density_function/`: how the height becomes solid ground
 - `worldgen/biome/`: colors, plants, ores and animals
+- `worldgen/configured_feature/` and `worldgen/placed_feature/`: trees, bushes, plants and boulders, and how many there are
+- `tags/worldgen/biome/misty.json`: biomes with mist
+
+Which biome lies where is in `data/minecraft/worldgen/world_preset/normal.json`. There `humidity` is how wet the land is, `continentalness` its height
+divided by 200, `erosion` whether it has terraces, and `weirdness` whether water is near. A new biome gets a part of these ranges.
 
 To change the bottom or the top, change `min_y` and `height` in the first two and the heights in `above_ground.json`. This needs a new world.
 

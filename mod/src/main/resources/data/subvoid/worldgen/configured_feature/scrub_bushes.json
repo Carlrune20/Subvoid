@@ -1,0 +1,18 @@
+{
+  "type": "minecraft:random_selector",
+  "config": {
+    "default": {
+      "feature": "subvoid:low_bush",
+      "placement": []
+    },
+    "features": [
+      {
+        "chance": 0.2,
+        "feature": {
+          "feature": "subvoid:wide_bush",
+          "placement": []
+        }
+      }
+    ]
+  }
+}

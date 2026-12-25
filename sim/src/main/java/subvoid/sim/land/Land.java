@@ -17,19 +17,40 @@ public final class Land {
     private static final double TERRACE = 17;
 
     /** Each kind of hill has a number of its own, so that none repeats another. */
-    private static final int WARP_X = 1, WARP_Z = 2, PLAIN = 3, UPLAND = 7, RANGE = 8, RANGE_ENDS = 9, PEAKS = 10, RIDGES = 11, HILLS = 20, RIVER = 23, RIVER_ENDS = 24, LAKE = 25, LAKE_PLACES = 26, TERRACES = 27, UNEVEN = 30;
+    private static final int WARP_X = 1, WARP_Z = 2, PLAIN = 3, UPLAND = 7, RANGE = 8, RANGE_ENDS = 9, PEAKS = 10, RIDGES = 11, HILLS = 20, RIVER = 23, RIVER_ENDS = 24, LAKE = 25, LAKE_PLACES = 26, TERRACES = 27, UNEVEN = 30, DAMP = 34, DUNES = 38, PILLARS = 42;
 
+    private final long seed;
     private final Noise noise;
 
-    public Land(long seed) { noise = new Noise(seed); }
+    public Land(long seed) {
+        this.seed = seed;
+        noise = new Noise(seed);
+    }
 
-    /** The height of the ground, and how broken it is, from 0 for smooth ground to 1 for cliffs. */
-    public record Ground(double height, double rough) {}
+    @Override
+    public boolean equals(Object other) { return other instanceof Land land && land.seed == seed; }
+
+    @Override
+    public int hashCode() { return Long.hashCode(seed); }
+
+    /**
+     * What the land is like at one place.
+     *
+     * @param height of the ground
+     * @param rough how broken the ground is, from 0 for smooth ground to 1 for cliffs
+     * @param damp from -1 for the driest places to 1 for the wettest
+     * @param terraced 1 in the highlands made of steps and cliffs, 0 elsewhere
+     * @param shore 1 beside rivers and lakes, 0 away from them
+     */
+    public record Ground(double height, double rough, double damp, double terraced, double shore) {}
 
     public Ground at(double blockX, double blockZ) {
         // Everything is bent a little, so that nothing runs straight
         double x = blockX + 260 * noise.value(WARP_X, 1100, blockX, blockZ) + 45 * noise.value(WARP_X, 240, blockX, blockZ);
         double z = blockZ + 260 * noise.value(WARP_Z, 1100, blockX, blockZ) + 45 * noise.value(WARP_Z, 240, blockX, blockZ);
+
+        // The small parts of it mix neighbouring biomes along their border
+        double damp = noise.value(DAMP, 3000, x, z) + 0.10 * noise.value(DAMP + 1, 330, x, z) + 0.05 * noise.value(DAMP + 2, 45, blockX, blockZ);
 
         double height = 15 + 9 * noise.value(PLAIN, 800, x, z) + 5 * noise.value(PLAIN + 1, 270, x, z) + 1.6 * noise.value(PLAIN + 2, 75, blockX, blockZ);
         double upland = smooth(0.0, 0.55, noise.value(UPLAND, 4600, x, z));
@@ -48,30 +69,48 @@ public final class Land {
         if (terraced > 0) {
             double raised = height + terraced * (24 + 34 * noise.value(TERRACES + 1, 620, x, z) + 9 * noise.value(TERRACES + 2, 170, x, z));
             double step = Math.floor(raised / TERRACE), part = raised / TERRACE - step;
-            height = mix(height, (step + 0.15 * part + 0.85 * smooth(0.80, 0.95, part)) * TERRACE + 4, terraced);
+            // Pillars that the wind left standing
+            raised = 17 * smooth(0.60, 0.72, noise.value(PILLARS, 46, blockX, blockZ)) * smooth(0.0, 0.3, noise.value(PILLARS + 1, 500, x, z));
+            height = mix(height, raised + (step + 0.15 * part + 0.85 * smooth(0.80, 0.95, part)) * TERRACE + 4, terraced);
         }
 
+        double sandy = smooth(-0.24, -0.40, damp) * (1 - terraced) * (1 - smooth(0.05, 0.3, mountain));
+        if (sandy > 0) height = mix(height, 12 + 0.45 * (height - 12) + dunes(blockX, blockZ), sandy);
+
         // Hummocks and hollows, more of them on slopes, so that no slope is as even as stairs
-        double uneven = 0.5 + 0.5 * noise.value(UNEVEN, 380, x, z), wild = Math.max(foothills, terraced);
-        height += (0.9 + 1.3 * uneven + 2.5 * wild) * noise.value(UNEVEN + 1, 34, blockX, blockZ) + (0.6 + 1.8 * wild) * noise.value(UNEVEN + 2, 13, blockX, blockZ);
+        double uneven = (0.5 + 0.5 * noise.value(UNEVEN, 380, x, z)) * (1 - 0.8 * sandy), wild = Math.max(foothills, terraced);
+        height += (0.9 * (1 - sandy) + 1.3 * uneven + 2.5 * wild) * noise.value(UNEVEN + 1, 34, blockX, blockZ) + (0.6 * (1 - sandy) + 1.8 * wild) * noise.value(UNEVEN + 2, 13, blockX, blockZ);
 
         height = above(height, LOWEST_LAND, 12);
         double low = 1 - smooth(0.12, 0.4, mountain);
 
-        double flows = low * smooth(-0.12, 0.12, noise.value(RIVER_ENDS, 4400, x, z));
+        double shore = 0;
+        double flows = low * smooth(-0.12, 0.12, noise.value(RIVER_ENDS, 4400, x, z)) * (1 - sandy);
         if (flows > 0) {
             double off = distance(noise.at(RIVER, RIVER_EVERY, x, z)), wide = RIVER_WIDTH * flows * (1 + 0.35 * noise.value(RIVER_ENDS + 10, 300, x, z));
             double floor = LOWEST_LAND - 0.5 + 0.035 * off;
             height = mix(height, Math.min(height, floor), flows * smooth(wide + VALLEY_WIDTH * (0.75 + 0.4 * noise.value(RIVER_ENDS + 11, 500, x, z)), wide, off));
+            shore = smooth(0.3, 0.6, flows) * smooth(wide + 40, wide + 12, off);
             if (flows > 0.5) height = mix(height, WATER - RIVER_DEPTH * flows, smooth(wide + 7, wide * 0.45, off));
         }
 
         double lake = low * smooth(0.0, 0.3, noise.value(LAKE_PLACES, 2300, x, z)) * smooth(0.30, 0.62, noise.value(LAKE, LAKE_SIZE, x, z) + 0.06 * noise.value(HILLS + 2, 130, x, z));
-        if (lake > 0) height = mix(height, WATER - LAKE_DEPTH, lake * (1 - smooth(45, 80, height)));
+        lake *= (1 - 0.7 * sandy) * (1 - smooth(45, 80, height));
+        if (lake > 0) {
+            height = mix(height, WATER - LAKE_DEPTH, lake);
+            shore = Math.max(shore, smooth(0.08, 0.2, lake) * smooth(9, 5, height));
+        }
 
         height = HIGHEST - above(HIGHEST - height, 0, 45);
         double rough = Math.max(smooth(0.08, 0.6, mountain), 0.7 * terraced) * smooth(6, 20, height);
-        return new Ground(height, rough);
+        return new Ground(height, rough, damp, terraced, shore);
+    }
+
+    /** Long crests across the wind, gentle on one side and steep on the other. */
+    private double dunes(double x, double z) {
+        double along = x * 0.88 + z * 0.47 + 34 * noise.value(DUNES, 210, x, z) + 9 * noise.value(DUNES + 1, 70, x, z), part = along / 74 - Math.floor(along / 74);
+        double shape = part < 0.7 ? smooth(0, 0.7, part) : smooth(1, 0.7, part);
+        return shape * (9 + 6 * noise.value(DUNES + 2, 420, x, z));
     }
 
     /** Ridges and gullies from 0 to 1. Small ones fade on steep sides of large ones, the way water smooths a slope. */
