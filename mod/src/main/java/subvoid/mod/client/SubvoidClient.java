@@ -21,6 +21,7 @@ import net.minecraft.core.SectionPos;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.inventory.InventoryMenu;
+import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.FoliageColor;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
@@ -61,6 +62,7 @@ import subvoid.mod.content.Content;
 import subvoid.mod.content.Lights;
 import subvoid.mod.content.MachineBlock;
 import subvoid.mod.content.MachineBlockEntity;
+import subvoid.mod.content.MeterItem;
 import subvoid.mod.content.Moving;
 import subvoid.mod.content.Peripherals;
 import subvoid.mod.content.PowerCellItem;
@@ -281,17 +283,20 @@ public final class SubvoidClient {
         @SubscribeEvent
         static void onHighlight(RenderHighlightEvent.Block event) {
             Minecraft minecraft = Minecraft.getInstance();
-            if (minecraft.player == null || !(minecraft.player.getMainHandItem().getItem() instanceof WireSpoolItem spool)) return;
+            if (minecraft.player == null || !MeterItem.tells(minecraft.player.getMainHandItem())) return;
+            ItemStack tool = minecraft.player.getMainHandItem();
             BlockPos pos = event.getTarget().getBlockPos();
             if (!(minecraft.player.level().getBlockEntity(pos) instanceof MachineBlockEntity machine)) return;
             Vec3 camera = event.getCamera().getPosition();
             VertexConsumer lines = event.getMultiBufferSource().getBuffer(RenderType.lines());
+            Port aim = MeterItem.aim(tool, machine, camera, event.getTarget().getLocation());
             for (Port port : machine.ports()) {
-                if (port.bus() != spool.bus) continue;
+                if (port.bus() == Bus.ROTATION || tool.getItem() instanceof WireSpoolItem spool && port.bus() != spool.bus) continue;
+                boolean aimed = port.equals(aim);
                 Cell cell = port.cell(Convert.key(pos));
                 double x = (double) cell.x() / Cell.PER_BLOCK - camera.x, y = (double) cell.y() / Cell.PER_BLOCK - camera.y, z = (double) cell.z() / Cell.PER_BLOCK - camera.z;
                 double size = 1.0 / Cell.PER_BLOCK;
-                LevelRenderer.renderLineBox(event.getPoseStack(), lines, x, y, z, x + size, y + size, z + size, 1, 0.8f, 0.2f, 1);
+                LevelRenderer.renderLineBox(event.getPoseStack(), lines, x, y, z, x + size, y + size, z + size, aimed ? 0.35f : 1, aimed ? 1 : 0.8f, aimed ? 0.45f : 0.2f, 1);
             }
         }
     }

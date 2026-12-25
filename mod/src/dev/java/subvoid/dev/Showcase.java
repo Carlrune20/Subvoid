@@ -103,6 +103,8 @@ public final class Showcase {
     private static final BlockPos YARD = new BlockPos(4, 60, 4);
     /** Rooms for lights, in the dark. */
     private static final BlockPos LIT = new BlockPos(60, 60, 0);
+    /** A data switch in the open. */
+    private static final BlockPos PINS = new BlockPos(80, 110, 0);
     private static final String TAB = "inventory-tab-";
     private static final int WAIT = 50, FIRST = 160;
     private static final int LENGTH = 15, HEIGHT = 5, WIDTH = 9;
@@ -155,6 +157,7 @@ public final class Showcase {
             new View("ports-spool", LIT.getX() + 43.5, LIT.getY() + 1.8, LIT.getZ() + 4.2, 180, -13).after(110, Showcase::ports), new View("ports-wrench", LIT.getX() + 43.5, LIT.getY() + 1.8, LIT.getZ() + 4.2, 180, -12).after(60, level -> give(level, "wrench")), new View("ports-moved", LIT.getX() + 43.5, LIT.getY() + 1.8, LIT.getZ() + 4.2, 180, -12),
             new View("lights-white", LIT.getX() + 23.5, LIT.getY() + 1.8, LIT.getZ() + 6.6, 180, 6), new View("lights-all", LIT.getX() + 11.5, LIT.getY() + 4, LIT.getZ() + 26, 180, 2).after(110, Showcase::everyLight), new View("lights-left", LIT.getX() + 5.5, LIT.getY() + 3.4, LIT.getZ() + 20.5, 180, 2),
             new View("lights-right", LIT.getX() + 17.5, LIT.getY() + 3.4, LIT.getZ() + 20.5, 180, 2), new View("lights-floor", LIT.getX() + 11.5, LIT.getY() + 2.4, LIT.getZ() + 20.5, 180, 24), new View("lights-hand", LIT.getX() + 3.5, LIT.getY() + 1.8, LIT.getZ() + 6.6, 180, 6).after(60, level -> give(level, "lapotron_crystal_charged")),
+            pins("pin", 3 / 16.0, 7 / 16.0), pins("box", 15 / 16.0, 8 / 16.0), pins("spool", 11 / 16.0, 3 / 16.0), pins("wire", -0.6, 15.6 / 16),
             hall("car", 42.3, 10.9, 9.2, 44.6, 9.6, 5),
             weld("start", 0.5).after(60, Showcase::weldBlocks), weld("preview", 3.5), weld("done", 3.5), weld("selected", 1.5).after(80, level -> {}), weld("removed", 1.5),
             new View("gallery-off", 13, 75.2, 12.5, 180, 4).after(60, level -> gallery(level, false)), new View("gallery-on", 13, 75.2, 12.5, 180, 4).after(60, level -> gallery(level, true)),
@@ -454,7 +457,7 @@ public final class Showcase {
     /** Clicks the way a player would, some time before the picture. */
     private static void clickWelds(Minecraft mc, String name) {
         mc.player.getInventory().selected = name.startsWith("weld-") || name.startsWith("shoot-") ? 0 : 1;
-        mc.options.hideGui = !name.equals("lights-hand") && !name.startsWith("ports-") && !name.startsWith("body-") && !name.startsWith("shoot-") && !name.equals("sky-hand") && !name.startsWith("weld-") && !name.startsWith("hall-hand-") && !name.equals("hall-gears-pin") && !name.startsWith("hall-wire-");
+        mc.options.hideGui = !name.equals("lights-hand") && !name.startsWith("ports-") && !name.startsWith("pins-") && !name.startsWith("body-") && !name.startsWith("shoot-") && !name.equals("sky-hand") && !name.startsWith("weld-") && !name.startsWith("hall-hand-") && !name.equals("hall-gears-pin") && !name.startsWith("hall-wire-");
         var key = switch (name) {
             case "ports-moved", "weld-start", "weld-done", "hall-wire-start", "hall-wire-bend", "hall-wire-unbent" -> mc.options.keyUse;
             case "weld-removed", "hall-wire-cancelled", "hall-wire-removed" -> mc.options.keyAttack;
@@ -737,6 +740,35 @@ public final class Showcase {
         hang(level, posts[2], "front", posts[0], "back", 3);
         hang(level, posts[1], "back", generator, "power", 0);
         hang(level, generator, "power", motor, "power", 0);
+    }
+
+    /** Someone with a meter in front of a data switch, who looks at a place on its front. */
+    private static View pins(String name, double x, double y) {
+        double way = Math.toDegrees(Math.atan2(-(x - 0.5), -2.2)), down = Math.toDegrees(Math.atan2(1.62 - (1 - y), 2.2));
+        return new View("pins-" + name, PINS.getX() + 0.5, PINS.getY() + 1.62, PINS.getZ() + 3.2, (float) way, (float) down).after(80, level -> dataSwitch(level, name.equals("spool") ? Content.DATA_WIRE.toStack() : Content.METER.toStack()));
+    }
+
+    /** Lamps on a data switch, one of which is switched off by its pin. */
+    private static void dataSwitch(ServerLevel level, ItemStack tool) {
+        level.setDayTime(6000);
+        level.players().getFirst().getInventory().setItem(1, tool);
+        BlockPos at = ROOM.offset(PINS);
+        if (level.getBlockEntity(at) instanceof MachineBlockEntity) return;
+        for (BlockPos floor : BlockPos.betweenClosed(at.offset(-6, -1, -4), at.offset(6, -1, 6))) level.setBlockAndUpdate(floor, Content.CONCRETE.get().defaultBlockState());
+        put(level, at, Content.DATA_SWITCH.get(), Direction.SOUTH);
+        BlockPos generator = put(level, at.offset(0, 0, -3), Content.GENERATOR.get(), Direction.SOUTH);
+        ((MachineBlockEntity) level.getBlockEntity(generator)).use();
+        String[] pins = {"1.4", "1.6", "1.9", "2.5", "4.5", "5.5"};
+        for (int i = 0; i < pins.length; i++) {
+            // The ports of a lamp are underneath, so it hangs on a wall
+            BlockPos lamp = at.offset(i < 3 ? -4 + i : i - 1, 1, -2);
+            for (int y = 0; y < 2; y++) level.setBlockAndUpdate(lamp.offset(0, -y, -1), Content.CONCRETE.get().defaultBlockState());
+            put(level, lamp, Content.LAMP.get(), Direction.SOUTH);
+            wire(level, generator, "power", lamp, "power");
+            Wiring.connect(level, new PortKey(Convert.key(at), pins[i]), new PortKey(Convert.key(lamp), "data"), List.of(), "subvoid:data_wire", 256);
+        }
+        MachineBlockEntity box = (MachineBlockEntity) level.getBlockEntity(at);
+        box.receive("1.1", new Frame("test", box.address(), Frame.SET, "1.4 0"));
     }
 
     /** White rooms with lights of one or more colors. */

@@ -123,6 +123,19 @@ public final class BusNetwork {
         return taken;
     }
 
+    /** The machines at the other ends of the wires on this block, by the port that each wire comes from. */
+    public Map<String, List<BlockKey>> plugged(BlockKey at) {
+        Map<String, List<BlockKey>> found = new HashMap<>();
+        for (Wire wire : wires.values()) {
+            if (wire.a().block().equals(at)) plug(found, wire.a(), wire.b());
+            if (wire.b().block().equals(at)) plug(found, wire.b(), wire.a());
+        }
+        return found;
+    }
+
+    /** A cut wire has an end without a port. */
+    private void plug(Map<String, List<BlockKey>> found, PortKey here, PortKey there) { if (!here.port().isEmpty() && !there.port().isEmpty() && machines.containsKey(there.block())) found.computeIfAbsent(here.port(), port -> new ArrayList<>()).add(there.block()); }
+
     /** Every machine on the same wires as this port, by the last tick. */
     public Set<BlockKey> connected(PortKey port) {
         int[] place = places.get(port);
