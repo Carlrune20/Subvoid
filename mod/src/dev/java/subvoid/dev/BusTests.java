@@ -15,6 +15,8 @@ import net.minecraft.nbt.NbtOps;
 import net.minecraft.nbt.StringTag;
 import net.minecraft.world.ContainerHelper;
 import net.minecraft.world.InteractionHand;
+import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.MoverType;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.context.UseOnContext;
@@ -525,6 +527,52 @@ public final class BusTests {
         t.setBlock(at.south(), Content.CONCRETE.get());
         t.setBlock(at.south().below(), Content.CONCRETE.get());
         t.setBlock(at, block);
+    }
+
+    private static final BlockPos LEFT = new BlockPos(3, 3, 8), RIGHT = new BlockPos(11, 3, 8);
+
+    /** Hangs a wire between two junctions that nothing else connects. */
+    private static void hang(GameTestHelper t) {
+        floor(t);
+        for (BlockPos at : List.of(LEFT, RIGHT)) t.setBlock(at, Content.JUNCTION.get());
+        Wiring.Outcome outcome = Wiring.connect(t.getLevel(), new PortKey(Convert.key(t.absolutePos(LEFT)), "right"), new PortKey(Convert.key(t.absolutePos(RIGHT)), "left"), List.of(), true, "subvoid:red_wire", 1_000_000);
+        t.assertTrue(outcome == Wiring.Outcome.CONNECTED && hung(t).spans().size() == 1, "The wire does not hang: " + outcome);
+    }
+
+    private static Wire hung(GameTestHelper t) { return t.getLevel().getChunkAt(t.absolutePos(LEFT.east())).getData(WireStorage.WIRES).stream().filter(w -> w.a().block().equals(Convert.key(t.absolutePos(LEFT)))).findFirst().orElseThrow(); }
+
+    @GameTest(template = "empty")
+    public static void aHangingWireStopsSomeoneWhoWalksIntoIt(GameTestHelper t) {
+        hang(t);
+        Player player = t.makeMockPlayer(GameType.SURVIVAL);
+        Vec3 start = t.absoluteVec(new Vec3(7.5, 2, 6.5));
+        player.setPos(start);
+        for (int i = 0; i < 20; i++) player.move(MoverType.SELF, new Vec3(0, 0, 0.15));
+        double way = player.getZ() - start.z;
+        t.assertTrue(player.horizontalCollision && way > 1.4 && way < 1.8, "They got " + way + " blocks far");
+        t.assertTrue(hung(t).spans().size() == 1, "The wire broke");
+        t.succeed();
+    }
+
+    @GameTest(template = "empty")
+    public static void aHangingWireBreaksUnderSomeoneWhoFalls(GameTestHelper t) {
+        hang(t);
+        var pig = t.spawnWithNoFreeWill(EntityType.PIG, new Vec3(7.5, 5.8, 8.5));
+        t.startSequence().thenWaitUntil(() -> t.assertTrue(hung(t).spans().isEmpty() && hung(t).b().port().isEmpty(), "The wire still hangs")).thenIdle(10)
+                .thenExecute(() -> t.assertTrue(pig.getY() < t.absoluteVec(new Vec3(0, 2.1, 0)).y, "The pig did not fall on")).thenSucceed();
+    }
+
+    /** It gives way to a block as long as it can, and is cut when it cannot. */
+    @GameTest(template = "empty")
+    public static void aHangingWireMakesRoom(GameTestHelper t) {
+        hang(t);
+        int sag = hung(t).spans().getFirst().sag();
+        t.setBlock(new BlockPos(7, 2, 8), Content.CONCRETE.get());
+        t.startSequence().thenIdle(3).thenExecute(() -> {
+            Wire wire = hung(t);
+            t.assertTrue(wire.spans().size() == 1 && wire.spans().getFirst().sag() < sag, "It did not get tighter: " + wire.spans());
+            for (int y = 3; y < 7; y++) for (int z = 0; z < 16; z++) t.setBlock(new BlockPos(7, y, z), Content.CONCRETE.get());
+        }).thenIdle(3).thenExecute(() -> t.assertTrue(hung(t).spans().isEmpty(), "It still hangs: " + hung(t).spans())).thenSucceed();
     }
 
     static void floor(GameTestHelper t) {
