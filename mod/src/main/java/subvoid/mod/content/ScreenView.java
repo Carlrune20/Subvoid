@@ -22,8 +22,9 @@ public record ScreenView(List<String> lines, @Nullable String prompt, boolean se
         ScreenView view();
     }
 
+    /** @param color what it is unless someone chose another at the keyboard */
     static ScreenView of(Computer computer, int color) {
-        return new ScreenView(computer.screen(), computer.prompt(), computer.secret(), computer.edit(), computer.columns(), computer.rows(), color, computer.keys(), computer.fill(), computer.fills());
+        return new ScreenView(computer.screen(), computer.prompt(), computer.secret(), computer.edit(), computer.columns(), computer.rows(), computer.color() == null ? color : computer.color().rgb, computer.keys(), computer.fill(), computer.fills());
     }
 
     public boolean on() { return columns > 0; }

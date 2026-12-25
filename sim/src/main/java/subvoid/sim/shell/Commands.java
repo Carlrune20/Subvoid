@@ -24,8 +24,8 @@ final class Commands {
             Chips     flash channel
             Disks     df mount unmount label format eject sync recover fsck
                       install pkg
-            System    help clear name user passwd whoami logout date uptime
-                      parts reboot
+            System    help clear color name user passwd whoami logout date
+                      uptime parts reboot
             cat /dev/door0        see how a device is doing
             echo 1 > /dev/door0   tell a device what to do
             Tab finishes names, and the up arrow brings back old commands.
@@ -380,7 +380,7 @@ final class Commands {
                     boolean number = matcher.group(3).equals("d");
                     if (number) value = String.valueOf(value.isEmpty() ? 0 : number(value));
                     if (matcher.group(3).equals("c") && value.length() > 1) value = value.substring(0, 1);
-                    String gap = (number && matcher.group(1).contains("0") ? "0" : " ").repeat(Math.max(0, wide - value.length()));
+                    String gap = (number && matcher.group(1).contains("0") ? "0" : " ").repeat(Math.max(0, wide - Ink.length(value)));
                     text = matcher.group(1).contains("-") ? value + " ".repeat(gap.length()) : gap.startsWith("0") && value.startsWith("-") ? "-" + gap + value.substring(1) : gap + value;
                 }
                 matcher.appendReplacement(out, Matcher.quoteReplacement(text));

@@ -60,5 +60,5 @@ nearest one within 32 blocks on their data wires. The `computer` setting names a
 | `system` | `none` leaves the disks as they are |
 | `scratches` | How many of 100 places on its floppies, CDs and Blu-ray discs are scratched |
 | `label` | The label of the disk in an external drive |
-| `phosphor` | `white`, `green` or `cyan` |
+| `phosphor` | `white`, `green` or `cyan`, unless someone picks another with the `color` command |
 | `channel` | The radio channel, 1 to 16 |

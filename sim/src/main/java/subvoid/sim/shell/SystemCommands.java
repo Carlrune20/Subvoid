@@ -24,6 +24,29 @@ final class SystemCommands {
         computer = shell.computer;
     }
 
+    /** Colors the whole screen, or some words. */
+    private void color(List<String> args, Io io) throws ShellError {
+        if (args.isEmpty()) {
+            Ink now = computer.color();
+            shell.out(io, (now == null ? "not set" : now) + "\n");
+            for (String name : Ink.names()) shell.out(io, Ink.named(name).paint(name) + " ");
+            shell.out(io, "off\n");
+            return;
+        }
+        String name = args.getFirst(), file = computer.colorFile();
+        Ink ink = Ink.named(name);
+        if (ink == null && !name.equals("off")) throw new ShellError(name + ": no such color. Type color for a list");
+        if (args.size() > 1) {
+            String text = String.join(" ", args.subList(1, args.size()));
+            shell.out(io, (ink == null ? Ink.plain(text) : ink.paint(text)) + "\n");
+            return;
+        }
+        shell.administrator();
+        if (ink != null) shell.write(file, ink + "\n");
+        else if (shell.kind(file) != null) shell.remove(file);
+        computer.recolor();
+    }
+
     void run(String name, List<String> args, Io io) throws ShellError {
         switch (name) {
             case "ps" -> {
@@ -117,6 +140,7 @@ final class SystemCommands {
                     shell.write(computer.channelFile(), args.getFirst() + "\n");
                 }
             }
+            case "color" -> color(args, io);
             case "sync" -> computer.disks().forEach(Disk::settle);
             case "df" -> df(io);
             case "label" -> {

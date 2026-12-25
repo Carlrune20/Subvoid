@@ -169,7 +169,7 @@ final class Console {
 
     // The keyboard.
 
-    private static String clean(String text) { return text.replaceAll("[\\p{Cntrl}\u00A7\uE000\uE001]", ""); }
+    private static String clean(String text) { return text.replaceAll("[\\p{Cntrl}\u00A7\uE000\uE001\uE010-\uE01F]", ""); }
 
     void type(String text) {
         if (mirror != null) mirror.tell("type " + clean(text));
@@ -336,7 +336,7 @@ final class Console {
 
     /** Shows something that takes the whole screen. */
     void draw(List<String> picture) {
-        List<String> fitting = picture.stream().limit(rows).map(row -> row.length() > columns ? row.substring(0, columns) : row.stripTrailing()).toList();
+        List<String> fitting = picture.stream().limit(rows).map(Ink::plain).map(row -> row.length() > columns ? row.substring(0, columns) : row.stripTrailing()).toList();
         if (fitting.equals(this.picture)) return;
         this.picture = fitting;
         changed();
@@ -348,7 +348,7 @@ final class Console {
         if (app != null) return picture;
         List<String> all = new ArrayList<>(lines);
         // The line that someone is typing on is part of the prompt.
-        if (!line.isEmpty() && !reading) all.add(line.toString());
+        if (Ink.length(line) > 0 && !reading) all.add(line.toString());
         return all.subList(Math.max(0, all.size() - rows), all.size());
     }
 
@@ -379,13 +379,32 @@ final class Console {
 
     void print(String text) {
         changed();
+        int wide = Ink.length(line);
+        char ink = Ink.last(line);
         for (int i = 0; i < text.length(); i++) {
             char c = text.charAt(i);
+            if (Ink.marks(c)) {
+                ink = c;
+                // Only the last of several marks counts, so a line cannot grow without end.
+                if (!line.isEmpty() && Ink.marks(line.charAt(line.length() - 1))) line.setLength(line.length() - 1);
+                if (c != Ink.END || !line.isEmpty()) line.append(c);
+                continue;
+            }
             if (c != '\n') line.append(c == '\t' ? ' ' : c < ' ' || c == '\u00A7' ? '?' : c);
-            if (c != '\n' && line.length() < columns) continue;
-            if (c != '\n' && i + 1 < text.length() && text.charAt(i + 1) == '\n') i++;
+            if (c != '\n' && ++wide < columns) continue;
+            int next = i + 1;
+            while (next < text.length() && Ink.marks(text.charAt(next))) next++;
+            boolean ends = c == '\n';
+            if (!ends && next < text.length() && text.charAt(next) == '\n') {
+                i = next;
+                ends = true;
+            }
             lines.add(line.toString());
             line.setLength(0);
+            wide = 0;
+            // A color goes on where a long line does, but not on the next line.
+            if (ends) ink = Ink.END;
+            else if (ink != Ink.END) line.append(ink);
             if (lines.size() > SCROLLBACK) lines.remove();
         }
     }
