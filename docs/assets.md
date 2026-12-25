@@ -87,6 +87,7 @@ in pixels from the west, bottom and north edges of the block.
 | Screen | Data | Bottom | 6-7 from west, 14-15 from north |
 | Door drive | Data | Front | 12-13 from west, 12-13 from bottom |
 | Junction box | Power | All six faces | 6-7 on both axes |
+| Data switch | Data | All six faces | A grid of nine, at 2-3, 6-7 and 10-11 from the left and the top of the face as you look at it |
 
 `catalog/blocks.json` lists every port exactly.
 

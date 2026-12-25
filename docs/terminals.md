@@ -16,6 +16,7 @@ only takes you away from the screen, so a program such as the dashboard keeps ru
 | Use another computer from here | `ssh gate` |
 | See how one machine is doing | `cat /dev/door0` |
 | Switch a machine on or off | `echo 1 > /dev/fan0`, `echo 0 > /dev/fan0` |
+| Send to one pin of a [data switch](data-switch.md) | `echo 1 > /dev/data_switch0.1.9` |
 | Change the color and brightness of a [light](lights.md) | `echo amber 40% > /dev/lamp0` |
 | Open and close a door, by its gearshift | `echo 1 > /dev/gearshift0`, `echo 0 > /dev/gearshift0` |
 | Send an elevator to floor 2 | `echo 2 > /dev/elevator0` |

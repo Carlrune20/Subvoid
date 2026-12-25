@@ -94,7 +94,9 @@ final class SystemCommands {
             }
             case "devices" -> {
                 StringBuilder out = new StringBuilder();
-                for (String device : computer.devices().machines()) out.append(String.format(Locale.ROOT, "%-20s %-17s %s\n", device, computer.describeDevice(device), computer.devices().read(device).strip()));
+                List<String> names = new ArrayList<>(computer.devices().machines());
+                names.addAll(computer.devices().pins());
+                for (String device : names) out.append(String.format(Locale.ROOT, "%-20s %-17s %s\n", device, computer.describeDevice(device), computer.devices().read(device).strip()));
                 shell.out(io, out.isEmpty() ? "No machine is on the network\n" : out.toString());
             }
             case "dash" -> shell.push(new Dashboard(shell, !args.isEmpty() ? shell.read(shell.resolve(args.getFirst())) : shell.kind(Dashboard.FILE) == Volume.Kind.FILE ? shell.read(Dashboard.FILE) : ""));

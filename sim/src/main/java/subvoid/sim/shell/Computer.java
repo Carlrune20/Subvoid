@@ -389,6 +389,7 @@ public final class Computer {
     public void heard(Frame frame) {
         if (!on) return;
         if (frame.topic().equals(Frame.STATE)) devices.heard(frame);
+        else if (frame.topic().equals(Frame.PIN)) devices.plugged(frame);
         else if (Wire.TOPICS.contains(frame.topic()) && !frame.from().equals(address()) && inbox.size() < MAX_INBOX) inbox.add(frame);
     }
 

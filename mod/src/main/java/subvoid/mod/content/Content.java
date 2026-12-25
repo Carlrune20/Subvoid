@@ -83,6 +83,8 @@ public final class Content {
     public static final DeferredBlock<MachineBlock> JUNCTION = facing("junction", machinery(), Machines.Junction::new,
             power("up", Flow.BOTH, Side.UP), power("down", Flow.BOTH, Side.DOWN), power("front", Flow.BOTH, Side.NORTH),
             power("back", Flow.BOTH, Side.SOUTH), power("left", Flow.BOTH, Side.WEST), power("right", Flow.BOTH, Side.EAST));
+    /** Connects data wires, and can send to one of them alone. */
+    public static final DeferredBlock<MachineBlock> DATA_SWITCH = facing("data_switch", machinery(), DataSwitch::new, DataSwitch.pins());
     public static final DeferredBlock<MachineBlock> BREAKER = machine("breaker", () -> new MachineBlock.Facing(machinery(), Machines.Breaker::new, FULL,
             power("in", Flow.BOTH, Side.WEST), power("out", Flow.BOTH, Side.EAST), data(Flow.IN, Side.DOWN, 3, 6)).leads(Outlets.CUBE, "data"));
 

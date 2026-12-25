@@ -20,6 +20,7 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.chunk.LevelChunk;
 import net.minecraft.world.phys.AABB;
+import net.minecraft.world.phys.Vec3;
 import net.minecraft.world.phys.shapes.VoxelShape;
 import org.jetbrains.annotations.Nullable;
 import subvoid.api.BlockKey;
@@ -41,6 +42,8 @@ public final class Wiring {
     private static final PortKey LOOSE = new PortKey(new BlockKey(0, 0, 0), "");
     /** Places to look at for each part of a new wire, and for a look ahead, which happens many times a second. */
     private static final int EFFORT = 120_000, LOOK_EFFORT = 20_000;
+    /** How far outside a wire a look still counts as looking at it, in blocks. */
+    public static final double MARGIN = 0.06;
     private static final int CHUNK = 16 * Cell.PER_BLOCK;
 
     public enum Outcome {
@@ -151,6 +154,28 @@ public final class Wiring {
                 add(level, new Wire(UUID.randomUUID(), wire.type(), wire.bus(), wire.a(), wire.b(), wire.capacity(), way.get().corners(), way.get().spans()));
             }
         }
+    }
+
+    /** A wire that someone looks at, and a block that it passes there. */
+    public record Seen(Wire wire, BlockPos block, double distance) {}
+
+    /** The first wire on a line of sight, or null. */
+    public static @Nullable Seen seen(Level level, Vec3 eye, Vec3 end) {
+        Seen first = null;
+        for (Wire wire : wiresNear(level, cells(new AABB(eye, end).inflate(1))))
+            for (CellBox box : wire.boxes()) {
+                AABB at = blocks(box);
+                Vec3 point = at.inflate(MARGIN).clip(eye, end).orElse(null);
+                if (point == null || first != null && point.distanceTo(eye) >= first.distance) continue;
+                first = new Seen(wire, BlockPos.containing(Math.clamp(point.x, at.minX, at.maxX - 0.01), Math.clamp(point.y, at.minY, at.maxY - 0.01), Math.clamp(point.z, at.minZ, at.maxZ - 0.01)), point.distanceTo(eye));
+            }
+        return first;
+    }
+
+    /** A box of cells, in blocks. */
+    public static AABB blocks(CellBox box) {
+        double size = Cell.PER_BLOCK;
+        return new AABB(box.x0() / size, box.y0() / size, box.z0() / size, box.x1() / size, box.y1() / size, box.z1() / size);
     }
 
     /** Whether a wire runs from these blocks to something else. */
