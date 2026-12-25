@@ -1,0 +1,11 @@
+{
+  "variants": {
+    "axis=z": {
+      "model": "subvoid:block/bunker_embrasure"
+    },
+    "axis=x": {
+      "model": "subvoid:block/bunker_embrasure",
+      "y": 90
+    }
+  }
+}

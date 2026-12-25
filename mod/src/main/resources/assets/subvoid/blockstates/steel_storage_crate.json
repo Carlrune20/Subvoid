@@ -1,0 +1,19 @@
+{
+  "variants": {
+    "facing=north": {
+      "model": "subvoid:block/steel_storage_crate"
+    },
+    "facing=east": {
+      "model": "subvoid:block/steel_storage_crate",
+      "y": 90
+    },
+    "facing=south": {
+      "model": "subvoid:block/steel_storage_crate",
+      "y": 180
+    },
+    "facing=west": {
+      "model": "subvoid:block/steel_storage_crate",
+      "y": 270
+    }
+  }
+}

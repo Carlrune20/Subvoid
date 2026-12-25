@@ -1,0 +1,40 @@
+{
+  "multipart": [
+    {
+      "when": {
+        "axis": "x"
+      },
+      "apply": {
+        "model": "subvoid:block/retaining_wall"
+      }
+    },
+    {
+      "when": {
+        "axis": "z"
+      },
+      "apply": {
+        "model": "subvoid:block/retaining_wall",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "axis": "x",
+        "down": "false"
+      },
+      "apply": {
+        "model": "subvoid:block/retaining_wall_foot"
+      }
+    },
+    {
+      "when": {
+        "axis": "z",
+        "down": "false"
+      },
+      "apply": {
+        "model": "subvoid:block/retaining_wall_foot",
+        "y": 90
+      }
+    }
+  ]
+}

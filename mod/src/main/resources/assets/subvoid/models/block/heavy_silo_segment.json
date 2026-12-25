@@ -1,0 +1,38 @@
+{
+  "parent": "minecraft:block/block",
+  "textures": {"particle": "subvoid:block/heavy_silo_segment", "t": "subvoid:block/heavy_silo_segment"},
+  "elements": [
+    { "from": [1, 0, 13.016], "to": [2.6, 16, 16], "faces": {
+      "down": {"texture": "#t", "uv": [13.75, 0.25, 14.5, 1.75], "cullface": "down"},
+      "up": {"texture": "#t", "uv": [13.75, 0.25, 14.5, 1.75], "cullface": "up"},
+      "north": {"texture": "#t", "uv": [11.25, 0.25, 12.0, 8.25]},
+      "west": {"texture": "#t", "uv": [7.25, 0.25, 8.75, 8.25]},
+      "east": {"texture": "#t", "uv": [9.25, 0.25, 10.75, 8.25]}
+    } },
+    { "from": [13.016, 0, 1], "to": [16, 16, 2.6], "faces": {
+      "down": {"texture": "#t", "uv": [3.75, 8.75, 5.25, 9.5], "cullface": "down"},
+      "up": {"texture": "#t", "uv": [3.75, 8.75, 5.25, 9.5], "cullface": "up"},
+      "north": {"texture": "#t", "uv": [7.25, 0.25, 8.75, 8.25]},
+      "south": {"texture": "#t", "uv": [9.25, 0.25, 10.75, 8.25]},
+      "west": {"texture": "#t", "uv": [11.25, 0.25, 12.0, 8.25]}
+    } },
+    { "from": [1, 0.0, 13.016], "to": [2.6, 16, 18.984], "rotation": {"axis": "y", "angle": -22.5, "origin": [16, 8, 16]}, "faces": {
+      "down": {"texture": "#t", "uv": [12.5, 0.25, 13.25, 3.25]},
+      "up": {"texture": "#t", "uv": [12.5, 0.25, 13.25, 3.25]},
+      "west": {"texture": "#t", "uv": [0.25, 0.25, 3.25, 8.25]},
+      "east": {"texture": "#t", "uv": [3.75, 0.25, 6.75, 8.25]}
+    } },
+    { "from": [1, 0.0, 13.016], "to": [2.6, 16, 18.984], "rotation": {"axis": "y", "angle": -45, "origin": [16, 8, 16]}, "faces": {
+      "down": {"texture": "#t", "uv": [12.5, 0.25, 13.25, 3.25]},
+      "up": {"texture": "#t", "uv": [12.5, 0.25, 13.25, 3.25]},
+      "west": {"texture": "#t", "uv": [0.25, 0.25, 3.25, 8.25]},
+      "east": {"texture": "#t", "uv": [3.75, 0.25, 6.75, 8.25]}
+    } },
+    { "from": [13.016, 0, 1], "to": [18.984, 16, 2.6], "rotation": {"axis": "y", "angle": 22.5, "origin": [16, 8, 16]}, "faces": {
+      "down": {"texture": "#t", "uv": [0.25, 8.75, 3.25, 9.5]},
+      "up": {"texture": "#t", "uv": [0.25, 8.75, 3.25, 9.5]},
+      "north": {"texture": "#t", "uv": [0.25, 0.25, 3.25, 8.25]},
+      "south": {"texture": "#t", "uv": [3.75, 0.25, 6.75, 8.25]}
+    } }
+  ]
+}

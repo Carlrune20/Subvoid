@@ -1,0 +1,20 @@
+{
+  "parent": "minecraft:block/block",
+  "textures": {"particle": "subvoid:block/lab_ceiling_panel", "t": "subvoid:block/lab_ceiling_panel"},
+  "elements": [
+    { "from": [0, 0, 0], "to": [16, 16, 16], "faces": {
+      "down": {"texture": "#t", "uv": [0.125, 0.25, 4.125, 8.25], "cullface": "down"},
+      "up": {"texture": "#t", "uv": [4.375, 0.25, 8.375, 8.25], "cullface": "up"},
+      "north": {"texture": "#t", "uv": [4.375, 0.25, 8.375, 8.25], "cullface": "north"},
+      "south": {"texture": "#t", "uv": [4.375, 0.25, 8.375, 8.25], "cullface": "south"},
+      "west": {"texture": "#t", "uv": [4.375, 0.25, 8.375, 8.25], "cullface": "west"},
+      "east": {"texture": "#t", "uv": [4.375, 0.25, 8.375, 8.25], "cullface": "east"}
+    } },
+    { "from": [1.5, -0.06, 1.5], "to": [7.0, 0.2, 7.0], "shade": false, "ambient_occlusion": false, "faces": {
+      "down": {"texture": "#t", "uv": [12.875, 0.25, 14.25, 3.0], "tintindex": 0}
+    } },
+    { "from": [9, -0.06, 9], "to": [14.5, 0.2, 14.5], "shade": false, "ambient_occlusion": false, "faces": {
+      "down": {"texture": "#t", "uv": [12.875, 0.25, 14.25, 3.0], "tintindex": 0}
+    } }
+  ]
+}

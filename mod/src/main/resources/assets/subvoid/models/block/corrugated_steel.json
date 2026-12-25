@@ -1,0 +1,7 @@
+{
+  "parent": "minecraft:block/cube_column",
+  "textures": {
+    "side": "subvoid:block/corrugated_steel",
+    "end": "subvoid:block/corrugated_steel_end"
+  }
+}

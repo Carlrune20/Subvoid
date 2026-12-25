@@ -1,0 +1,16 @@
+{
+  "variants": {
+    "axis=y": {
+      "model": "subvoid:block/ochre_siding"
+    },
+    "axis=z": {
+      "model": "subvoid:block/ochre_siding",
+      "x": 90
+    },
+    "axis=x": {
+      "model": "subvoid:block/ochre_siding",
+      "x": 90,
+      "y": 90
+    }
+  }
+}

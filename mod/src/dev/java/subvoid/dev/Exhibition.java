@@ -90,7 +90,7 @@ final class Exhibition {
             new View("power", 18.5, 4.6, 11.8, 9, 3.8, 1), new View("power-grid", 13, 4.2, 7, 5, 4.4, 6.5), new View("lights", 28, 4, 11.8, 28, 4, 1), new View("lights-mixing", 27, 4, 5, 34, 3.6, 12),
             new View("gears", 47.5, 5, 9.5, 42, 4, 2), new View("gears-shifting", 45, 5, 8, 50, 3.8, 3.5), new View("moving", 60, 4.4, 12.3, 61, 4, 3), new View("hoist", 62, 4, 9, 54, 4, 4),
             new View("computers", 76, 4.2, 12.2, 76, 4.2, 1), new View("computers-terminals", 76, 4.2, 7.2, 69, 3.6, 7), new View("computers-desk", 77, 4.2, 6.5, 84, 3.4, 6.5), new View("computers-wall", 76, 4.6, 5.6, 76, 5.2, 1),
-            new View("chips", 92, 4.2, 12, 90, 4.4, 1), new View("vault", 91, 4.2, 11, 98, 4, 6), new View("radio", 112, 4.6, 12, 104, 4, 1, 160), new View("pulse", 108, 4.2, 4, 114.5, 3.4, 9),
+            new View("computers-patch", 78, 4.4, 7, 80.5, 4.4, 13), new View("computers-monitors", 80.5, 4.1, 4, 81.2, 4.9, 1), new View("chips", 92, 4.2, 12, 90, 4.4, 1), new View("vault", 91, 4.2, 11, 98, 4, 6), new View("radio", 112, 4.6, 12, 104, 4, 1, 160), new View("pulse", 108, 4.2, 4, 114.5, 3.4, 9),
             new View("archive", 17.5, 5, 20.8, 9, 4.2, 30), new View("theater", 28, 4.6, 20.8, 28, 4.8, 31), new View("theater-later", 28, 4.6, 20.8, 28, 4.8, 31, 90), new View("armory", 47, 4.4, 21.5, 43, 4.2, 31),
             new View("range", 58, 4.4, 25.5, 80, 3.6, 25.5), new View("course", 98, 5, 20.8, 91, 3.4, 27), new View("care", 114, 4.8, 20.8, 107, 3.8, 30, 160), new View("elevator", 113, 4, 16.5, 121, 4, 16),
             new View("deck", 112, 15.4, 27, 60, 11.5, 6), new View("skies", 40.5, 13.4, 13, 40.5, 13.6, 2));
@@ -291,6 +291,8 @@ final class Exhibition {
         label(level, 76, 7.2, 1.05, n, 9, "This rack hears the whole building. Click a screen to use it");
         label(level, 69.05, 5.4, 7.5, w, 7, "Files, radar, drawings, and one to install yourself");
         label(level, 81.95, 2.35, 7, e, 7, "Flash your own chips on the left computer");
+        label(level, 81.5, 5.5, 1.05, n, 3, "Two more monitors, each with its own session");
+        label(level, 75.4, 5.6, 12.95, s, 4, "A data switch has 54 pins, and each is a file. Hold a meter to see which is which");
         // Microcontrollers
         label(level, 89.5, 7.2, 1.05, n, 8, "Counts the seconds in binary");
         label(level, 90, 5.2, 1.05, n, 7, "Click the switch to throw the die");

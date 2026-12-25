@@ -1,0 +1,14 @@
+{
+  "parent": "minecraft:block/block",
+  "textures": {"particle": "subvoid:block/vent_duct", "t": "subvoid:block/vent_duct"},
+  "elements": [
+    { "from": [4.4, 4.4, 2.2], "to": [11.6, 11.6, 3.4], "faces": {
+      "down": {"texture": "#t", "uv": [6.75, 14.75, 10.25, 15.25]},
+      "up": {"texture": "#t", "uv": [6.75, 14.75, 10.25, 15.25]},
+      "north": {"texture": "#t", "uv": [10.0, 0.25, 13.5, 3.75]},
+      "south": {"texture": "#t", "uv": [10.0, 0.25, 13.5, 3.75]},
+      "west": {"texture": "#t", "uv": [0.25, 5.5, 0.75, 9.0]},
+      "east": {"texture": "#t", "uv": [0.25, 5.5, 0.75, 9.0]}
+    } }
+  ]
+}

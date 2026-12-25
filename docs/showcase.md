@@ -20,4 +20,6 @@ Things to know when you change it:
 - Batteries and wires for the lamps are in the space above the ceilings. A slot in the ceiling lets a wire down.
 - The antennas on channel 3 join the rooms to the big screen. Every advanced microcontroller has a radio of its own and gets its own channel. On the
   usual one they would all join, and a network drops messages when more than 64 are waiting.
+- The lamps around the data switch have no names. The chip beside it reaches each by its pin, such as `/dev/patch.4.7`, and is on no other network.
+- The rack has two graphics cards for its three monitors: the big screen shows tty1, the one on the lower right tty2 with `top`, and the one above it tty3.
 - Invisible `minecraft:light` blocks keep the corners of the rooms from going black.

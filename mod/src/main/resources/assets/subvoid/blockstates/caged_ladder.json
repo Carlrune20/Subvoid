@@ -1,0 +1,19 @@
+{
+  "variants": {
+    "facing=north": {
+      "model": "subvoid:block/caged_ladder"
+    },
+    "facing=east": {
+      "model": "subvoid:block/caged_ladder",
+      "y": 90
+    },
+    "facing=south": {
+      "model": "subvoid:block/caged_ladder",
+      "y": 180
+    },
+    "facing=west": {
+      "model": "subvoid:block/caged_ladder",
+      "y": 270
+    }
+  }
+}

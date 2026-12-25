@@ -1,0 +1,41 @@
+{
+  "parent": "minecraft:block/block",
+  "textures": {"particle": "subvoid:block/concrete_step_light", "t": "subvoid:block/concrete_step_light"},
+  "elements": [
+    { "from": [0, 0, 0], "to": [16, 16, 16], "faces": {
+      "down": {"texture": "#t", "uv": [0.125, 0.25, 4.125, 8.25], "cullface": "down"},
+      "up": {"texture": "#t", "uv": [0.125, 0.25, 4.125, 8.25], "cullface": "up"},
+      "north": {"texture": "#t", "uv": [8.625, 0.25, 12.625, 8.25], "cullface": "north"},
+      "south": {"texture": "#t", "uv": [0.125, 0.25, 4.125, 8.25], "cullface": "south"},
+      "west": {"texture": "#t", "uv": [0.125, 0.25, 4.125, 8.25], "cullface": "west"},
+      "east": {"texture": "#t", "uv": [0.125, 0.25, 4.125, 8.25], "cullface": "east"}
+    } },
+    { "from": [4.5, 3.5, -0.06], "to": [11.5, 6.5, 0.2], "neoforge_data": {"block_light": 15, "sky_light": 15}, "shade": false, "ambient_occlusion": false, "faces": {
+      "north": {"texture": "#t", "uv": [12.875, 0.25, 14.625, 1.75], "tintindex": 0}
+    } },
+    { "from": [4, 4.2, -0.5], "to": [12, 4.7, 0.1], "faces": {
+      "down": {"texture": "#t", "uv": [6.875, 8.75, 8.875, 9.0]},
+      "up": {"texture": "#t", "uv": [6.875, 8.75, 8.875, 9.0]},
+      "north": {"texture": "#t", "uv": [6.875, 8.75, 8.875, 9.0]},
+      "south": {"texture": "#t", "uv": [6.875, 8.75, 8.875, 9.0]},
+      "west": {"texture": "#t", "uv": [14.75, 8.75, 14.875, 9.0]},
+      "east": {"texture": "#t", "uv": [14.75, 8.75, 14.875, 9.0]}
+    } },
+    { "from": [4, 5.4, -0.5], "to": [12, 5.9, 0.1], "faces": {
+      "down": {"texture": "#t", "uv": [9.125, 8.75, 11.125, 9.0]},
+      "up": {"texture": "#t", "uv": [9.125, 8.75, 11.125, 9.0]},
+      "north": {"texture": "#t", "uv": [9.125, 8.75, 11.125, 9.0]},
+      "south": {"texture": "#t", "uv": [9.125, 8.75, 11.125, 9.0]},
+      "west": {"texture": "#t", "uv": [15.125, 8.75, 15.25, 9.0]},
+      "east": {"texture": "#t", "uv": [15.125, 8.75, 15.25, 9.0]}
+    } },
+    { "from": [4, 6.6, -0.5], "to": [12, 7.1, 0.1], "faces": {
+      "down": {"texture": "#t", "uv": [11.375, 8.75, 13.375, 9.0]},
+      "up": {"texture": "#t", "uv": [11.375, 8.75, 13.375, 9.0]},
+      "north": {"texture": "#t", "uv": [11.375, 8.75, 13.375, 9.0]},
+      "south": {"texture": "#t", "uv": [11.375, 8.75, 13.375, 9.0]},
+      "west": {"texture": "#t", "uv": [15.5, 8.75, 15.625, 9.0]},
+      "east": {"texture": "#t", "uv": [15.5, 8.75, 15.625, 9.0]}
+    } }
+  ]
+}

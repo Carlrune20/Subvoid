@@ -1,0 +1,8 @@
+{
+  "parent": "minecraft:block/cube_bottom_top",
+  "textures": {
+    "side": "subvoid:block/cable_channel_floor_side",
+    "top": "subvoid:block/cable_channel_floor",
+    "bottom": "subvoid:block/cable_channel_floor_side"
+  }
+}

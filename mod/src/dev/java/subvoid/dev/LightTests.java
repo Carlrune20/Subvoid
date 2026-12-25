@@ -88,6 +88,25 @@ public final class LightTests {
                 .thenExecute(() -> terminal.act(Terminal.Action.TYPE, "echo 1 > /dev/lamp0")).thenWaitUntil(() -> shines(t, "amber", 40)).thenSucceed();
     }
 
+    /** Walls and floors with lights in them shine and change like any other light. */
+    @GameTest(template = "empty")
+    public static void blocksWithLightsInThemShine(GameTestHelper t) {
+        put(t, Content.LAMP.get());
+        BusTests.generator(t);
+        var sequence = t.startSequence();
+        for (DeferredBlock<MachineBlock> block : Content.LIT_BLOCKS) {
+            sequence.thenExecute(() -> {
+                t.setBlock(LIGHT, Blocks.AIR);
+                t.setBlock(LIGHT, block.get());
+                BusTests.connect(t, GENERATOR, "power", LIGHT, "power", WIRE);
+            }).thenWaitUntil(() -> shines(t, "white", 100)).thenExecute(() -> {
+                t.assertTrue(level(t) >= 5, block.getId() + " has the level " + level(t));
+                tell(t, "red 50%");
+            }).thenWaitUntil(() -> shines(t, "red", 50));
+        }
+        sequence.thenSucceed();
+    }
+
     /** However fast a script is, a light changes only every few ticks, and ends with the last order. */
     @GameTest(template = "empty")
     public static void aLightDoesNotFlickerFasterThanItMay(GameTestHelper t) {
@@ -291,9 +310,9 @@ public final class LightTests {
             boolean full = state.getShape(t.getLevel(), t.absolutePos(at)).bounds().getSize() == 1;
             t.assertTrue(sides.isEmpty() || sides.size() == (full ? 6 : 4), state + " has room at " + sides);
         }
-        t.assertTrue(movable.containsAll(Content.LIGHTS.stream().map(DeferredBlock::get).toList())
+        t.assertTrue(movable.containsAll(Content.everyLight().map(DeferredBlock::get).toList())
                 && movable.containsAll(List.of(Content.SWITCH.get(), Content.BREAKER.get(), Content.SENSOR.get(), Content.ANTENNA.get(), Content.CALL_PANEL.get()))
-                && movable.size() == Content.LIGHTS.size() + 5 + Chip.values().length, "A wrench moves the ports of " + movable);
+                && movable.size() == Content.everyLight().count() + 5 + Chip.values().length, "A wrench moves the ports of " + movable);
         t.succeed();
     }
 }

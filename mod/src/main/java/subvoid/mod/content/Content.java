@@ -107,6 +107,9 @@ public final class Content {
     /** All of them. */
     public static final List<DeferredBlock<MachineBlock>> LIGHTS = List.of(LAMP, CEILING_LIGHT, STRIP_FIXTURE, THIN_ROD, STANDARD_ROD, FROSTED_CUBE, CAGE_LIGHT, FLOODLIGHT, BULKHEAD_LAMP, PENDANT, GROUND_MARKER, SIGNAL_BAR,
             HAZARD_BEACON, EMERGENCY_LIGHT, WORK_LANTERN);
+    /** Walls, floors and a ceiling with small lights in them. They stand like any wall, with the lights toward whoever puts them down, or on top, or below. */
+    public static final List<DeferredBlock<MachineBlock>> LIT_BLOCKS = List.of(litBlock("lab_pinlight_wall", 6_000, 7), litBlock("blue_steel_slot_light", 10_000, 9), litBlock("lab_skirting_light", 12_000, 9), litBlock("concrete_step_light", 10_000, 9),
+            litBlock("status_light_wall", 3_000, 5), litBlock("alloy_stud_floor", 6_000, 7), litBlock("edge_light_floor", 6_000, 7), litBlock("lab_ceiling_panel", 40_000, 13));
 
     public static final DeferredBlock<MachineBlock> SWITCH = machine("switch", () -> new MachineBlock.Facing(machinery(), Machines.Switch::new, FULL, data(Flow.OUT, Side.DOWN, 3, 6)).leads(Outlets.CUBE, "data"));
     public static final DeferredBlock<MachineBlock> SENSOR = machine("sensor", () -> new MachineBlock.Mounted(machinery(), Devices.Sensor::new, plate(5, 5, 11, 11, 4),
@@ -255,6 +258,8 @@ public final class Content {
                 (pos, state) -> (MachineBlockEntity) ((MachineBlock) state.getBlock()).newBlockEntity(pos, state), machines).build(null);
     });
 
+    public static final Supplier<BlockEntityType<StorageCrate>> CRATE = ENTITIES.register("storage_crate", () -> BlockEntityType.Builder.of(StorageCrate::new, Building.STORAGE_CRATE.get()).build(null));
+
     static { Tabs.register(TABS); }
 
     private Content() {}
@@ -265,6 +270,7 @@ public final class Content {
     public static SupplyItem supply(SupplyItem.Supply supply) { return SUPPLIES.get(supply).get(); }
 
     public static void register(IEventBus bus) {
+        Building.register();
         BLOCKS.register(bus);
         ITEMS.register(bus);
         ENTITIES.register(bus);
@@ -382,6 +388,14 @@ public final class Content {
         return machine(name, () -> new MachineBlock.Mounted(machinery(), (pos, state) -> maker.create(pos, state, kind), shape, ports).dimmed(kind.reach()).leads(shape == FULL ? Outlets.WALL_CUBE : Outlets.WALL, "power", "data"));
     }
 
+    /** A full block with lights in it. */
+    private static DeferredBlock<MachineBlock> litBlock(String name, long demand, int reach) {
+        return standing(name, Lights.Light::new, new Lights.Kind(demand, reach, "white"), FULL, power("power", Flow.IN, Side.DOWN, 1, 6), data(Flow.IN, Side.DOWN, 6, 6));
+    }
+
+    /** All lights and all blocks with lights in them. */
+    public static Stream<DeferredBlock<MachineBlock>> everyLight() { return Stream.concat(LIGHTS.stream(), LIT_BLOCKS.stream()); }
+
     /** A light that stands on the floor. */
     private static DeferredBlock<MachineBlock> standing(String name, LightMaker maker, Lights.Kind kind, AABB shape, Port... ports) {
         return machine(name, () -> new MachineBlock.Facing(machinery(), (pos, state) -> maker.create(pos, state, kind), shape, ports).dimmed(kind.reach()).leads(shape == FULL ? Outlets.CUBE : Outlets.STANDING, "power", "data"));
@@ -397,7 +411,7 @@ public final class Content {
 
     private static DeferredBlock<MachineBlock> machine(String name, Supplier<MachineBlock> maker) { return block(name, maker); }
 
-    private static <T extends Block> DeferredBlock<T> block(String name, Supplier<T> maker) {
+    static <T extends Block> DeferredBlock<T> block(String name, Supplier<T> maker) {
         DeferredBlock<T> block = BLOCKS.register(name, maker);
         ITEMS.registerSimpleBlockItem(block);
         return block;

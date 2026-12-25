@@ -1,0 +1,727 @@
+{
+  "multipart": [
+    {
+      "when": {
+        "OR": [
+          {
+            "north": "true",
+            "east": "true"
+          },
+          {
+            "north": "true",
+            "west": "true"
+          },
+          {
+            "north": "true",
+            "up": "true"
+          },
+          {
+            "north": "true",
+            "down": "true"
+          },
+          {
+            "east": "true",
+            "south": "true"
+          },
+          {
+            "east": "true",
+            "up": "true"
+          },
+          {
+            "east": "true",
+            "down": "true"
+          },
+          {
+            "south": "true",
+            "west": "true"
+          },
+          {
+            "south": "true",
+            "up": "true"
+          },
+          {
+            "south": "true",
+            "down": "true"
+          },
+          {
+            "west": "true",
+            "up": "true"
+          },
+          {
+            "west": "true",
+            "down": "true"
+          },
+          {
+            "north": "true",
+            "south": "false"
+          },
+          {
+            "east": "true",
+            "west": "false"
+          },
+          {
+            "south": "true",
+            "north": "false"
+          },
+          {
+            "west": "true",
+            "east": "false"
+          },
+          {
+            "up": "true",
+            "down": "false"
+          },
+          {
+            "down": "true",
+            "up": "false"
+          },
+          {
+            "north": "false",
+            "east": "false",
+            "south": "false",
+            "west": "false",
+            "up": "false",
+            "down": "false"
+          }
+        ]
+      },
+      "apply": {
+        "model": "subvoid:block/heavy_pipe"
+      }
+    },
+    {
+      "when": {
+        "north": "true"
+      },
+      "apply": {
+        "model": "subvoid:block/heavy_pipe_open"
+      }
+    },
+    {
+      "when": {
+        "east": "true"
+      },
+      "apply": {
+        "model": "subvoid:block/heavy_pipe_open",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "south": "true"
+      },
+      "apply": {
+        "model": "subvoid:block/heavy_pipe_open",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "west": "true"
+      },
+      "apply": {
+        "model": "subvoid:block/heavy_pipe_open",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "up": "true"
+      },
+      "apply": {
+        "model": "subvoid:block/heavy_pipe_open",
+        "x": 270
+      }
+    },
+    {
+      "when": {
+        "down": "true"
+      },
+      "apply": {
+        "model": "subvoid:block/heavy_pipe_open",
+        "x": 90
+      }
+    },
+    {
+      "when": {
+        "AND": [
+          {
+            "north": "false"
+          },
+          {
+            "OR": [
+              {
+                "north": "true",
+                "east": "true"
+              },
+              {
+                "north": "true",
+                "west": "true"
+              },
+              {
+                "north": "true",
+                "up": "true"
+              },
+              {
+                "north": "true",
+                "down": "true"
+              },
+              {
+                "east": "true",
+                "south": "true"
+              },
+              {
+                "east": "true",
+                "up": "true"
+              },
+              {
+                "east": "true",
+                "down": "true"
+              },
+              {
+                "south": "true",
+                "west": "true"
+              },
+              {
+                "south": "true",
+                "up": "true"
+              },
+              {
+                "south": "true",
+                "down": "true"
+              },
+              {
+                "west": "true",
+                "up": "true"
+              },
+              {
+                "west": "true",
+                "down": "true"
+              },
+              {
+                "north": "true",
+                "south": "false"
+              },
+              {
+                "east": "true",
+                "west": "false"
+              },
+              {
+                "south": "true",
+                "north": "false"
+              },
+              {
+                "west": "true",
+                "east": "false"
+              },
+              {
+                "up": "true",
+                "down": "false"
+              },
+              {
+                "down": "true",
+                "up": "false"
+              },
+              {
+                "north": "false",
+                "east": "false",
+                "south": "false",
+                "west": "false",
+                "up": "false",
+                "down": "false"
+              }
+            ]
+          }
+        ]
+      },
+      "apply": {
+        "model": "subvoid:block/heavy_pipe_closed"
+      }
+    },
+    {
+      "when": {
+        "AND": [
+          {
+            "east": "false"
+          },
+          {
+            "OR": [
+              {
+                "north": "true",
+                "east": "true"
+              },
+              {
+                "north": "true",
+                "west": "true"
+              },
+              {
+                "north": "true",
+                "up": "true"
+              },
+              {
+                "north": "true",
+                "down": "true"
+              },
+              {
+                "east": "true",
+                "south": "true"
+              },
+              {
+                "east": "true",
+                "up": "true"
+              },
+              {
+                "east": "true",
+                "down": "true"
+              },
+              {
+                "south": "true",
+                "west": "true"
+              },
+              {
+                "south": "true",
+                "up": "true"
+              },
+              {
+                "south": "true",
+                "down": "true"
+              },
+              {
+                "west": "true",
+                "up": "true"
+              },
+              {
+                "west": "true",
+                "down": "true"
+              },
+              {
+                "north": "true",
+                "south": "false"
+              },
+              {
+                "east": "true",
+                "west": "false"
+              },
+              {
+                "south": "true",
+                "north": "false"
+              },
+              {
+                "west": "true",
+                "east": "false"
+              },
+              {
+                "up": "true",
+                "down": "false"
+              },
+              {
+                "down": "true",
+                "up": "false"
+              },
+              {
+                "north": "false",
+                "east": "false",
+                "south": "false",
+                "west": "false",
+                "up": "false",
+                "down": "false"
+              }
+            ]
+          }
+        ]
+      },
+      "apply": {
+        "model": "subvoid:block/heavy_pipe_closed",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "AND": [
+          {
+            "south": "false"
+          },
+          {
+            "OR": [
+              {
+                "north": "true",
+                "east": "true"
+              },
+              {
+                "north": "true",
+                "west": "true"
+              },
+              {
+                "north": "true",
+                "up": "true"
+              },
+              {
+                "north": "true",
+                "down": "true"
+              },
+              {
+                "east": "true",
+                "south": "true"
+              },
+              {
+                "east": "true",
+                "up": "true"
+              },
+              {
+                "east": "true",
+                "down": "true"
+              },
+              {
+                "south": "true",
+                "west": "true"
+              },
+              {
+                "south": "true",
+                "up": "true"
+              },
+              {
+                "south": "true",
+                "down": "true"
+              },
+              {
+                "west": "true",
+                "up": "true"
+              },
+              {
+                "west": "true",
+                "down": "true"
+              },
+              {
+                "north": "true",
+                "south": "false"
+              },
+              {
+                "east": "true",
+                "west": "false"
+              },
+              {
+                "south": "true",
+                "north": "false"
+              },
+              {
+                "west": "true",
+                "east": "false"
+              },
+              {
+                "up": "true",
+                "down": "false"
+              },
+              {
+                "down": "true",
+                "up": "false"
+              },
+              {
+                "north": "false",
+                "east": "false",
+                "south": "false",
+                "west": "false",
+                "up": "false",
+                "down": "false"
+              }
+            ]
+          }
+        ]
+      },
+      "apply": {
+        "model": "subvoid:block/heavy_pipe_closed",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "AND": [
+          {
+            "west": "false"
+          },
+          {
+            "OR": [
+              {
+                "north": "true",
+                "east": "true"
+              },
+              {
+                "north": "true",
+                "west": "true"
+              },
+              {
+                "north": "true",
+                "up": "true"
+              },
+              {
+                "north": "true",
+                "down": "true"
+              },
+              {
+                "east": "true",
+                "south": "true"
+              },
+              {
+                "east": "true",
+                "up": "true"
+              },
+              {
+                "east": "true",
+                "down": "true"
+              },
+              {
+                "south": "true",
+                "west": "true"
+              },
+              {
+                "south": "true",
+                "up": "true"
+              },
+              {
+                "south": "true",
+                "down": "true"
+              },
+              {
+                "west": "true",
+                "up": "true"
+              },
+              {
+                "west": "true",
+                "down": "true"
+              },
+              {
+                "north": "true",
+                "south": "false"
+              },
+              {
+                "east": "true",
+                "west": "false"
+              },
+              {
+                "south": "true",
+                "north": "false"
+              },
+              {
+                "west": "true",
+                "east": "false"
+              },
+              {
+                "up": "true",
+                "down": "false"
+              },
+              {
+                "down": "true",
+                "up": "false"
+              },
+              {
+                "north": "false",
+                "east": "false",
+                "south": "false",
+                "west": "false",
+                "up": "false",
+                "down": "false"
+              }
+            ]
+          }
+        ]
+      },
+      "apply": {
+        "model": "subvoid:block/heavy_pipe_closed",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "AND": [
+          {
+            "up": "false"
+          },
+          {
+            "OR": [
+              {
+                "north": "true",
+                "east": "true"
+              },
+              {
+                "north": "true",
+                "west": "true"
+              },
+              {
+                "north": "true",
+                "up": "true"
+              },
+              {
+                "north": "true",
+                "down": "true"
+              },
+              {
+                "east": "true",
+                "south": "true"
+              },
+              {
+                "east": "true",
+                "up": "true"
+              },
+              {
+                "east": "true",
+                "down": "true"
+              },
+              {
+                "south": "true",
+                "west": "true"
+              },
+              {
+                "south": "true",
+                "up": "true"
+              },
+              {
+                "south": "true",
+                "down": "true"
+              },
+              {
+                "west": "true",
+                "up": "true"
+              },
+              {
+                "west": "true",
+                "down": "true"
+              },
+              {
+                "north": "true",
+                "south": "false"
+              },
+              {
+                "east": "true",
+                "west": "false"
+              },
+              {
+                "south": "true",
+                "north": "false"
+              },
+              {
+                "west": "true",
+                "east": "false"
+              },
+              {
+                "up": "true",
+                "down": "false"
+              },
+              {
+                "down": "true",
+                "up": "false"
+              },
+              {
+                "north": "false",
+                "east": "false",
+                "south": "false",
+                "west": "false",
+                "up": "false",
+                "down": "false"
+              }
+            ]
+          }
+        ]
+      },
+      "apply": {
+        "model": "subvoid:block/heavy_pipe_closed",
+        "x": 270
+      }
+    },
+    {
+      "when": {
+        "AND": [
+          {
+            "down": "false"
+          },
+          {
+            "OR": [
+              {
+                "north": "true",
+                "east": "true"
+              },
+              {
+                "north": "true",
+                "west": "true"
+              },
+              {
+                "north": "true",
+                "up": "true"
+              },
+              {
+                "north": "true",
+                "down": "true"
+              },
+              {
+                "east": "true",
+                "south": "true"
+              },
+              {
+                "east": "true",
+                "up": "true"
+              },
+              {
+                "east": "true",
+                "down": "true"
+              },
+              {
+                "south": "true",
+                "west": "true"
+              },
+              {
+                "south": "true",
+                "up": "true"
+              },
+              {
+                "south": "true",
+                "down": "true"
+              },
+              {
+                "west": "true",
+                "up": "true"
+              },
+              {
+                "west": "true",
+                "down": "true"
+              },
+              {
+                "north": "true",
+                "south": "false"
+              },
+              {
+                "east": "true",
+                "west": "false"
+              },
+              {
+                "south": "true",
+                "north": "false"
+              },
+              {
+                "west": "true",
+                "east": "false"
+              },
+              {
+                "up": "true",
+                "down": "false"
+              },
+              {
+                "down": "true",
+                "up": "false"
+              },
+              {
+                "north": "false",
+                "east": "false",
+                "south": "false",
+                "west": "false",
+                "up": "false",
+                "down": "false"
+              }
+            ]
+          }
+        ]
+      },
+      "apply": {
+        "model": "subvoid:block/heavy_pipe_closed",
+        "x": 90
+      }
+    }
+  ]
+}

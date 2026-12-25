@@ -1,0 +1,11 @@
+{
+  "variants": {
+    "axis=z": {
+      "model": "subvoid:block/foundation_footing"
+    },
+    "axis=x": {
+      "model": "subvoid:block/foundation_footing",
+      "y": 90
+    }
+  }
+}

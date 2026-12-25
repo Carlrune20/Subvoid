@@ -1,0 +1,19 @@
+{
+  "variants": {
+    "facing=north": {
+      "model": "subvoid:block/industrial_exhaust_fan"
+    },
+    "facing=east": {
+      "model": "subvoid:block/industrial_exhaust_fan",
+      "y": 90
+    },
+    "facing=south": {
+      "model": "subvoid:block/industrial_exhaust_fan",
+      "y": 180
+    },
+    "facing=west": {
+      "model": "subvoid:block/industrial_exhaust_fan",
+      "y": 270
+    }
+  }
+}

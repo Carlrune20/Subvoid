@@ -1,0 +1,7 @@
+{
+  "parent": "minecraft:block/cube_column",
+  "textures": {
+    "side": "subvoid:block/orange_blast_panel",
+    "end": "subvoid:block/orange_blast_panel_end"
+  }
+}

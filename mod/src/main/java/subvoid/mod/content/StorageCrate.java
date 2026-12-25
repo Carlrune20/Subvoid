@@ -1,0 +1,84 @@
+package subvoid.mod.content;
+
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.HolderLookup;
+import net.minecraft.core.NonNullList;
+import net.minecraft.nbt.CompoundTag;
+import net.minecraft.network.chat.Component;
+import net.minecraft.sounds.SoundEvents;
+import net.minecraft.sounds.SoundSource;
+import net.minecraft.world.ContainerHelper;
+import net.minecraft.world.Containers;
+import net.minecraft.world.InteractionResult;
+import net.minecraft.world.entity.player.Inventory;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.inventory.AbstractContainerMenu;
+import net.minecraft.world.inventory.ChestMenu;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.level.Level;
+import net.minecraft.world.level.block.EntityBlock;
+import net.minecraft.world.level.block.entity.BlockEntity;
+import net.minecraft.world.level.block.entity.RandomizableContainerBlockEntity;
+import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.phys.BlockHitResult;
+import net.minecraft.world.phys.shapes.Shapes;
+
+/** Holds 27 stacks of items, and may start with random loot. */
+public final class StorageCrate extends RandomizableContainerBlockEntity {
+    private NonNullList<ItemStack> items = NonNullList.withSize(27, ItemStack.EMPTY);
+
+    public StorageCrate(BlockPos pos, BlockState state) { super(Content.CRATE.get(), pos, state); }
+
+    @Override public int getContainerSize() { return items.size(); }
+
+    @Override protected NonNullList<ItemStack> getItems() { return items; }
+
+    @Override protected void setItems(NonNullList<ItemStack> items) { this.items = items; }
+
+    @Override protected Component getDefaultName() { return getBlockState().getBlock().getName(); }
+
+    @Override protected AbstractContainerMenu createMenu(int id, Inventory inventory) { return ChestMenu.threeRows(id, inventory, this); }
+
+    @Override
+    protected void saveAdditional(CompoundTag tag, HolderLookup.Provider registries) {
+        super.saveAdditional(tag, registries);
+        if (!trySaveLootTable(tag)) ContainerHelper.saveAllItems(tag, items, registries);
+    }
+
+    @Override
+    protected void loadAdditional(CompoundTag tag, HolderLookup.Provider registries) {
+        super.loadAdditional(tag, registries);
+        items = NonNullList.withSize(getContainerSize(), ItemStack.EMPTY);
+        if (!tryLoadLootTable(tag)) ContainerHelper.loadAllItems(tag, items, registries);
+    }
+
+    @Override public void startOpen(Player player) { sound(player, 0.8f); }
+
+    @Override public void stopOpen(Player player) { sound(player, 0.7f); }
+
+    private void sound(Player player, float pitch) {
+        if (level != null && !player.isSpectator()) level.playSound(null, worldPosition, SoundEvents.IRON_TRAPDOOR_OPEN, SoundSource.BLOCKS, 0.4f, pitch);
+    }
+
+    public static final class CrateBlock extends Structures.Turned implements EntityBlock {
+        public CrateBlock(Properties properties) { super(properties, true, Shapes.block()); }
+
+        @Override public BlockEntity newBlockEntity(BlockPos pos, BlockState state) { return new StorageCrate(pos, state); }
+
+        @Override
+        protected InteractionResult useWithoutItem(BlockState state, Level level, BlockPos pos, Player player, BlockHitResult hit) {
+            if (!level.isClientSide && level.getBlockEntity(pos) instanceof StorageCrate crate) player.openMenu(crate);
+            return InteractionResult.sidedSuccess(level.isClientSide);
+        }
+
+        @Override
+        protected void onRemove(BlockState state, Level level, BlockPos pos, BlockState next, boolean moved) {
+            Containers.dropContentsOnDestroy(state, next, level, pos);
+            super.onRemove(state, level, pos, next, moved);
+        }
+
+        @Override protected boolean hasAnalogOutputSignal(BlockState state) { return true; }
+
+        @Override protected int getAnalogOutputSignal(BlockState state, Level level, BlockPos pos) { return AbstractContainerMenu.getRedstoneSignalFromBlockEntity(level.getBlockEntity(pos)); }
+    }
+}

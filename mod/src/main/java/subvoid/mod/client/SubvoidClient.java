@@ -160,7 +160,7 @@ public final class SubvoidClient {
             for (Block lamp : lamps()) event.register((stack, layer) -> 0xFF000000 | (lamp == Content.EMERGENCY_LIGHT.get() ? Glow.COLORS.get("red") : ICON), lamp);
         }
 
-        private static List<Block> lamps() { return Content.LIGHTS.stream().<Block>map(DeferredBlock::get).toList(); }
+        private static List<Block> lamps() { return Content.everyLight().<Block>map(DeferredBlock::get).toList(); }
 
         /** The color of a lamp that nobody has told anything. */
         private static int lamp(BlockState state) { return !state.getValue(MachineBlock.ACTIVE) ? Glow.DARK : state.is(Content.EMERGENCY_LIGHT) ? Glow.COLORS.get("red") : Glow.COLORS.get("white"); }

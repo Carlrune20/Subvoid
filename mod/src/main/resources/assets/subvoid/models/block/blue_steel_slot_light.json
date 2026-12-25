@@ -1,0 +1,25 @@
+{
+  "parent": "minecraft:block/block",
+  "textures": {"particle": "subvoid:block/blue_steel_slot_light", "t": "subvoid:block/blue_steel_slot_light"},
+  "elements": [
+    { "from": [0, 0, 0], "to": [16, 16, 16], "faces": {
+      "down": {"texture": "#t", "uv": [0.125, 0.25, 4.125, 8.25], "cullface": "down"},
+      "up": {"texture": "#t", "uv": [0.125, 0.25, 4.125, 8.25], "cullface": "up"},
+      "north": {"texture": "#t", "uv": [4.375, 0.25, 8.375, 8.25], "cullface": "north"},
+      "south": {"texture": "#t", "uv": [0.125, 0.25, 4.125, 8.25], "cullface": "south"},
+      "west": {"texture": "#t", "uv": [0.125, 0.25, 4.125, 8.25], "cullface": "west"},
+      "east": {"texture": "#t", "uv": [0.125, 0.25, 4.125, 8.25], "cullface": "east"}
+    } },
+    { "from": [4.5, 11, -0.06], "to": [11.5, 12.5, 0.2], "shade": false, "ambient_occlusion": false, "faces": {
+      "north": {"texture": "#t", "uv": [12.875, 0.25, 14.625, 1.0], "tintindex": 0}
+    } },
+    { "from": [4, 12.6, -0.7], "to": [12, 13.2, 0.1], "faces": {
+      "down": {"texture": "#t", "uv": [0.125, 8.75, 2.125, 9.25]},
+      "up": {"texture": "#t", "uv": [0.125, 8.75, 2.125, 9.25]},
+      "north": {"texture": "#t", "uv": [4.625, 8.75, 6.625, 9.0]},
+      "south": {"texture": "#t", "uv": [4.625, 8.75, 6.625, 9.0]},
+      "west": {"texture": "#t", "uv": [9.125, 8.75, 9.375, 9.0]},
+      "east": {"texture": "#t", "uv": [9.125, 8.75, 9.375, 9.0]}
+    } }
+  ]
+}

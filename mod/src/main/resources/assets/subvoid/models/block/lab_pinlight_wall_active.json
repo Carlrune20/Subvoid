@@ -1,0 +1,26 @@
+{
+  "parent": "minecraft:block/block",
+  "textures": {"particle": "subvoid:block/lab_pinlight_wall", "t": "subvoid:block/lab_pinlight_wall"},
+  "elements": [
+    { "from": [0, 0, 0], "to": [16, 16, 16], "faces": {
+      "down": {"texture": "#t", "uv": [0.125, 0.25, 4.125, 8.25], "cullface": "down"},
+      "up": {"texture": "#t", "uv": [0.125, 0.25, 4.125, 8.25], "cullface": "up"},
+      "north": {"texture": "#t", "uv": [8.625, 0.25, 12.625, 8.25], "cullface": "north"},
+      "south": {"texture": "#t", "uv": [0.125, 0.25, 4.125, 8.25], "cullface": "south"},
+      "west": {"texture": "#t", "uv": [0.125, 0.25, 4.125, 8.25], "cullface": "west"},
+      "east": {"texture": "#t", "uv": [0.125, 0.25, 4.125, 8.25], "cullface": "east"}
+    } },
+    { "from": [13.0, 13.0, -0.06], "to": [14.5, 14.5, 0.2], "neoforge_data": {"block_light": 15, "sky_light": 15}, "shade": false, "ambient_occlusion": false, "faces": {
+      "north": {"texture": "#t", "uv": [12.875, 0.25, 13.25, 1.0], "tintindex": 0}
+    } },
+    { "from": [13.0, 1.5, -0.06], "to": [14.5, 3, 0.2], "neoforge_data": {"block_light": 15, "sky_light": 15}, "shade": false, "ambient_occlusion": false, "faces": {
+      "north": {"texture": "#t", "uv": [12.875, 0.25, 13.25, 1.0], "tintindex": 0}
+    } },
+    { "from": [1.5, 13.0, -0.06], "to": [3, 14.5, 0.2], "neoforge_data": {"block_light": 15, "sky_light": 15}, "shade": false, "ambient_occlusion": false, "faces": {
+      "north": {"texture": "#t", "uv": [12.875, 0.25, 13.25, 1.0], "tintindex": 0}
+    } },
+    { "from": [1.5, 1.5, -0.06], "to": [3, 3, 0.2], "neoforge_data": {"block_light": 15, "sky_light": 15}, "shade": false, "ambient_occlusion": false, "faces": {
+      "north": {"texture": "#t", "uv": [12.875, 0.25, 13.25, 1.0], "tintindex": 0}
+    } }
+  ]
+}

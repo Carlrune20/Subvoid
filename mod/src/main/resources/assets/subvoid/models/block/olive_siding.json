@@ -1,0 +1,7 @@
+{
+  "parent": "minecraft:block/cube_column",
+  "textures": {
+    "side": "subvoid:block/olive_siding",
+    "end": "subvoid:block/olive_siding_end"
+  }
+}

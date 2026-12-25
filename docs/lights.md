@@ -66,6 +66,10 @@ work lantern, and on the left and right of all others. A wrench moves those too.
 | Rotating Hazard Beacon | 40 W | 11 | Warnings. Its mirror turns while it is on |
 | Emergency Light | 10 W | 9 | Shines from its own battery for three minutes when the power fails. It is red until told otherwise |
 | Portable Work Lantern | 60 W | 13 | Shines for two hours at full brightness without a wire. Click it to switch it. A wire charges it |
+| Lab Ceiling with Lights | 40 W | 13 | A part of a ceiling |
+| Lab Wall with Skirting Light, Blue Steel with Slot Light, Concrete with Step Light | 10 to 12 W | 9 | The lowest part of a wall |
+| Lab Wall with Pin Lights, Dark Alloy Floor with Stud Lights, Diamond Plate with Edge Lights | 6 W | 7 | Small lights in walls and floors |
+| Bunker Wall with Status Lights | 3 W | 5 | Showing what a machine does |
 
 All but the lamp and the lantern can stand on a floor or hang on a wall or a ceiling.
 
