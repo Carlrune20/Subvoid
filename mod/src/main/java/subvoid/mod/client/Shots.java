@@ -7,16 +7,22 @@ import net.minecraft.Util;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.client.particle.Particle;
+import net.minecraft.client.renderer.LightTexture;
+import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.RenderType;
+import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.core.particles.BlockParticleOption;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundSource;
+import net.minecraft.util.Mth;
+import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
+import net.neoforged.neoforge.client.event.RenderHandEvent;
 import net.neoforged.neoforge.client.event.RenderLevelStageEvent;
 import net.neoforged.neoforge.client.event.ViewportEvent;
 import org.joml.Quaternionf;
@@ -34,18 +40,47 @@ import subvoid.sim.arms.Gun;
 final class Shots {
     /** Lines move slower than bullets, or nobody would see them. In blocks a second. */
     private static final double SPEED = 320, LENGTH = 7, WIDTH = 0.018, CLOSE = 3;
-    private static final double FLASH = 0.045, FLASH_SIZE = 0.13, FLASH_LENGTH = 0.4;
+    /** How long a flash stays, how much of that it stays whole, and how much smaller it looks with the sights up. */
+    private static final double FLASH = 0.05, WHOLE = 0.6, AIMED = 0.55;
+    /** Moving the player's own flash closer and making it smaller by the same amount looks the same, but puts it in front of the gun. */
+    private static final double NEARER = 0.6;
     private static final int BRASS = 0xFFC46A, COIL = 0x6FE8FF, SPARKS = 7, DUST = 8;
     private static final float LOUD = 5;
     private static final double HAND_FOV = 70, LAST_STEP = 0.02;
 
+    /** The rows of the picture with the flashes, and how far each reaches from its middle, in blocks. */
+    private enum Fire {
+        SMALL(0.24), STAR(0.32), BIG(0.4), COIL(0.3);
+
+        private final double size;
+
+        Fire(double size) { this.size = size; }
+
+        static Fire of(Gun gun) {
+            return switch (gun.sound()) {
+                case "pistol", "smg" -> SMALL;
+                case "shotgun", "sniper", "machine_gun" -> BIG;
+                case "coil" -> COIL;
+                default -> STAR;
+            };
+        }
+    }
+
+    private static final RenderType FLASH_LAYER = RenderType.entityTranslucentEmissive(Subvoid.id("textures/entity/muzzle_flash.png"));
+    /** Each kind has this many pictures. */
+    private static final int PICTURES = 4;
+
     private record Line(List<Vec3> points, double start, int color) {}
 
-    /** @param shooter null if it is the player's own, which stays at the end of the barrel */
-    private record Flash(Vec3 at, Vec3 way, double start, int color, boolean own, float turn) {}
+    /**
+     * @param own whether it is the player's own, which stays at the end of the barrel
+     * @param turn in degrees
+     */
+    private record Flash(Vec3 at, double start, boolean own, Fire fire, int picture, double turn, double size) {}
 
     private static final List<Line> LINES = new ArrayList<>();
     private static final List<Flash> FLASHES = new ArrayList<>();
+    private static int lastPicture;
     /** How much of the world the player sees now, in degrees. */
     private static double fov = HAND_FOV;
 
@@ -67,7 +102,9 @@ final class Shots {
         Vec3 muzzle = own && minecraft.options.getCameraType().isFirstPerson() ? muzzle(minecraft) : aimed.from().add(ahead.scale(1.1)).add(Vec3.directionFromRotation(0, aimed.yaw() + 90).scale(0.3)).subtract(0, 0.2, 0);
         int color = gun.sound().equals("coil") ? COIL : BRASS;
         play(level, muzzle, Guns.sound("gun." + gun.sound()), LOUD, own);
-        FLASHES.add(new Flash(muzzle, ahead, now(), color, own, level.random.nextFloat() * 90));
+        // Never the same picture twice in a row.
+        lastPicture = (lastPicture + 1 + level.random.nextInt(PICTURES - 1)) % PICTURES;
+        FLASHES.add(new Flash(muzzle, now(), own, Fire.of(gun), lastPicture, level.random.nextDouble() * 360, 0.85 + level.random.nextDouble() * 0.3));
         for (Vec3 direction : Bullets.directions(aimed.yaw(), aimed.pitch(), shot.number(), aimed.spread(), ammo.pellets(), ammo.scatter())) {
             Bullets.Path path = Bullets.fly(level, shooter == null ? minecraft.player : shooter, gun, ammo.power(gun), aimed.from(), direction, Past.Moment::of);
             List<Vec3> points = new ArrayList<>(path.points());
@@ -133,9 +170,24 @@ final class Shots {
         var source = minecraft.renderBuffers().bufferSource();
         VertexConsumer buffer = source.getBuffer(RenderType.lightning());
         LINES.removeIf(line -> !draw(buffer, line, (now - line.start) * SPEED, eye));
-        FLASHES.removeIf(flash -> now - flash.start > FLASH);
-        for (Flash flash : FLASHES) draw(buffer, flash, (flash.own && minecraft.options.getCameraType().isFirstPerson() ? muzzle(minecraft) : flash.at).subtract(eye), new Vec3(event.getCamera().getLeftVector()), new Vec3(event.getCamera().getUpVector()));
         source.endBatch(RenderType.lightning());
+        FLASHES.removeIf(flash -> now - flash.start > FLASH);
+        VertexConsumer pictures = source.getBuffer(FLASH_LAYER);
+        boolean firstPerson = minecraft.options.getCameraType().isFirstPerson();
+        for (Flash flash : FLASHES) if (!flash.own || !firstPerson) draw(pictures, flash, (now - flash.start) / FLASH, flash.at.subtract(eye), 1, new Vec3(event.getCamera().getLeftVector()), new Vec3(event.getCamera().getUpVector()));
+        source.endBatch(FLASH_LAYER);
+    }
+
+    /** The player's own flash is in front of the gun, which would hide most of it. The gun is drawn when the turn of the empty hand comes. */
+    @SubscribeEvent
+    static void onHand(RenderHandEvent event) {
+        if (event.getHand() != InteractionHand.OFF_HAND || GunControls.scoped() || FLASHES.stream().noneMatch(Flash::own) || !(event.getMultiBufferSource() instanceof MultiBufferSource.BufferSource source)) return;
+        source.endBatch();
+        VertexConsumer pictures = source.getBuffer(FLASH_LAYER);
+        var camera = Minecraft.getInstance().gameRenderer.getMainCamera();
+        double now = now();
+        for (Flash flash : FLASHES) if (flash.own && now - flash.start < FLASH) draw(pictures, flash, (now - flash.start) / FLASH, GunView.muzzle().scale(NEARER), NEARER, new Vec3(camera.getLeftVector()), new Vec3(camera.getUpVector()));
+        source.endBatch(FLASH_LAYER);
     }
 
     /** Draws the part of a line that has been reached. Returns whether there is more to come. */
@@ -159,15 +211,21 @@ final class Shots {
         quad(buffer, a.subtract(atA), a.add(atA), b.add(atB), b.subtract(atB), color, start, end);
     }
 
-    /** A star that faces the eye, and a tongue ahead of the barrel. */
-    private static void draw(VertexConsumer buffer, Flash flash, Vec3 at, Vec3 left, Vec3 up) {
-        for (int i = 0; i < 3; i++) {
-            double angle = Math.toRadians(flash.turn + 60 * i), size = FLASH_SIZE * (i == 0 ? 1.5 : 1);
-            Vec3 out = left.scale(Math.cos(angle)).add(up.scale(Math.sin(angle))), across = left.scale(-Math.sin(angle)).add(up.scale(Math.cos(angle))).scale(size * 0.22);
-            quad(buffer, at.subtract(across), at.add(across), at.add(out.scale(size)), at.add(out.scale(size)), flash.color, 230, 0);
-            quad(buffer, at.subtract(across), at.add(across), at.subtract(out.scale(size)), at.subtract(out.scale(size)), flash.color, 230, 0);
-        }
-        ribbon(buffer, at, at.add(flash.way.scale(FLASH_LENGTH)), flash.color, 255, 0);
+    /** A picture that faces the eye. It shrinks and fades at the end. @param age from 0 to 1 @param part how much of its size it has */
+    private static void draw(VertexConsumer buffer, Flash flash, double age, Vec3 at, double part, Vec3 left, Vec3 up) {
+        double end = Math.clamp((age - WHOLE) / (1 - WHOLE), 0, 1), aimed = flash.own ? Mth.lerp(GunControls.aim(), 1, AIMED) : 1;
+        double size = flash.fire.size * flash.size * part * aimed * (1 - 0.35 * end), angle = Math.toRadians(flash.turn);
+        Vec3 out = left.scale(Math.cos(angle)).add(up.scale(Math.sin(angle))).scale(size), across = left.scale(-Math.sin(angle)).add(up.scale(Math.cos(angle))).scale(size);
+        float u = (float) flash.picture / PICTURES, v = (float) flash.fire.ordinal() / Fire.values().length, wide = 1f / PICTURES, high = 1f / Fire.values().length;
+        int bright = (int) (255 * (1 - 0.5 * end));
+        corner(buffer, at.add(out).add(across), u, v, bright);
+        corner(buffer, at.add(out).subtract(across), u, v + high, bright);
+        corner(buffer, at.subtract(out).subtract(across), u + wide, v + high, bright);
+        corner(buffer, at.subtract(out).add(across), u + wide, v, bright);
+    }
+
+    private static void corner(VertexConsumer buffer, Vec3 at, float u, float v, int bright) {
+        buffer.addVertex((float) at.x, (float) at.y, (float) at.z).setColor(255, 255, 255, bright).setUv(u, v).setOverlay(OverlayTexture.NO_OVERLAY).setLight(LightTexture.FULL_BRIGHT).setNormal(0, 1, 0);
     }
 
     /** Both sides are drawn, because the game leaves out what faces away. */
