@@ -88,7 +88,7 @@ public final class Content {
 
     // Electric lights. Every one can have any color
 
-    public static final DeferredBlock<MachineBlock> LAMP = standing("lamp", Lights.Light::new, new Lights.Kind(60_000, 14, "white"), FULL);
+    public static final DeferredBlock<MachineBlock> LAMP = standing("lamp", Lights.Light::new, new Lights.Kind(60_000, 14, "white"), FULL, power("power", Flow.IN, Side.DOWN, 1, 6), data(Flow.IN, Side.DOWN, 6, 6));
     public static final DeferredBlock<MachineBlock> CEILING_LIGHT = light("ceiling_light", 40_000, 13, plate(1, 6, 15, 10, 2));
     public static final DeferredBlock<MachineBlock> EMERGENCY_LIGHT = light("emergency_light", Lights.Emergency::new, new Lights.Kind(10_000, 9, "red"), plate(3, 5, 13, 11, 4),
             power("power", Flow.IN, Side.DOWN, 3, 7), data(Flow.IN, Side.DOWN, 6, 7));
@@ -100,7 +100,8 @@ public final class Content {
     public static final DeferredBlock<MachineBlock> FLOODLIGHT = light("industrial_floodlight", 150_000, 14, plate(1, 3, 15, 13, 16));
     public static final DeferredBlock<MachineBlock> HAZARD_BEACON = light("rotating_hazard_beacon", Lights.Light::new, new Lights.Kind(40_000, 11, "white"), plate(3, 3, 13, 13, 13), LEFT_POWER, RIGHT_DATA);
     public static final DeferredBlock<MachineBlock> PENDANT = light("caged_hanging_pendant", 50_000, 13, plate(4, 4, 12, 12, 16));
-    public static final DeferredBlock<MachineBlock> WORK_LANTERN = standing("portable_work_lantern", Lights.Lantern::new, new Lights.Kind(60_000, 13, "white"), new AABB(4, 0, 4, 12, 16, 12));
+    public static final DeferredBlock<MachineBlock> WORK_LANTERN = standing("portable_work_lantern", Lights.Lantern::new, new Lights.Kind(60_000, 13, "white"), new AABB(4, 0, 4, 12, 16, 12),
+            power("power", Flow.IN, Side.SOUTH, 2, 0), data(Flow.IN, Side.SOUTH, 5, 0));
     /** All of them. */
     public static final List<DeferredBlock<MachineBlock>> LIGHTS = List.of(LAMP, CEILING_LIGHT, STRIP_FIXTURE, THIN_ROD, STANDARD_ROD, FROSTED_CUBE, CAGE_LIGHT, FLOODLIGHT, BULKHEAD_LAMP, PENDANT, GROUND_MARKER, SIGNAL_BAR,
             HAZARD_BEACON, EMERGENCY_LIGHT, WORK_LANTERN);
@@ -380,8 +381,8 @@ public final class Content {
     }
 
     /** A light that stands on the floor. */
-    private static DeferredBlock<MachineBlock> standing(String name, LightMaker maker, Lights.Kind kind, AABB shape) {
-        return machine(name, () -> new MachineBlock.Facing(machinery(), (pos, state) -> maker.create(pos, state, kind), shape, power("power", Flow.IN, Side.DOWN, 1, 6), data(Flow.IN, Side.DOWN, 6, 6)).dimmed(kind.reach()));
+    private static DeferredBlock<MachineBlock> standing(String name, LightMaker maker, Lights.Kind kind, AABB shape, Port... ports) {
+        return machine(name, () -> new MachineBlock.Facing(machinery(), (pos, state) -> maker.create(pos, state, kind), shape, ports).dimmed(kind.reach()));
     }
 
     private static DeferredBlock<MachineBlock> facing(String name, BlockBehaviour.Properties properties, MachineBlock.Factory factory, Port... ports) {

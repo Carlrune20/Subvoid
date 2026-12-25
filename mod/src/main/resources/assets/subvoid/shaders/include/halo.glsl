@@ -6,5 +6,5 @@ uniform sampler2D Halo2;
 vec3 halo(vec2 at) {
     vec3 sum = texture(Halo0, at).rgb * 0.5 + texture(Halo1, at).rgb * 0.7 + texture(Halo2, at).rgb * 0.9;
     // Small lamps glow visibly, and large ones do not drown everything
-    return 0.6 * (1.0 - exp(-1.6 * sum));
+    return 0.6 * (1.0 - exp(-2.2 * sum));
 }

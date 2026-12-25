@@ -435,7 +435,7 @@ public final class BusTests {
     private static boolean damaged(Disk disk) { return disk.contents().values().stream().anyMatch(text -> text != null && text.indexOf(Disk.LOST) >= 0); }
 
     /** Puts a terminal with power here, set up from saved data. */
-    private static Terminal terminal(GameTestHelper t, BlockPos at, CompoundTag saved) {
+    static Terminal terminal(GameTestHelper t, BlockPos at, CompoundTag saved) {
         t.setBlock(at, Content.TERMINAL.get().defaultBlockState());
         machine(t, at).loadWithComponents(saved, t.getLevel().registryAccess());
         connect(t, SOURCE, "power", at, "power", 2_000_000);

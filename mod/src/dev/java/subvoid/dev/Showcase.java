@@ -735,18 +735,18 @@ public final class Showcase {
             boolean wall = in.getX() < -1 || in.getX() > 24 || in.getY() < 0 || in.getY() > 6 || in.getZ() == 14 || in.getZ() == 28;
             level.setBlockAndUpdate(pos, wall ? Blocks.WHITE_CONCRETE.defaultBlockState() : Blocks.AIR.defaultBlockState());
         }
-        List<String> colors = List.of("white", "red", "green", "blue", "amber", "cyan", "purple", "warm", "magenta", "yellow", "orange", "pink", "white", "red", "cyan");
+        List<String> colors = List.of("white", "red", "green", "blue", "amber", "cyan", "purple", "warm", "magenta", "yellow", "orange", "blue", "amber", "red", "cyan");
         // From one light to the next
-        BlockPos[] before = {put(level, at.offset(-1, 0, 16), Content.GENERATOR.get(), Direction.SOUTH), put(level, at.offset(-1, 0, 18), Content.GENERATOR.get(), Direction.SOUTH)};
+        BlockPos[] before = {put(level, at.offset(4, 0, 18), Content.GENERATOR.get(), Direction.SOUTH), put(level, at.offset(-1, 0, 18), Content.GENERATOR.get(), Direction.SOUTH)};
         for (BlockPos generator : before) ((MachineBlockEntity) level.getBlockEntity(generator)).use();
         for (int i = 0; i < Content.LIGHTS.size(); i++) {
             Block block = Content.LIGHTS.get(i).get();
-            boolean floor = List.of(Content.LAMP.get(), Content.WORK_LANTERN.get(), Content.FLOODLIGHT.get(), Content.GROUND_MARKER.get(), Content.HAZARD_BEACON.get()).contains(block);
+            boolean floor = List.of(Content.WORK_LANTERN.get(), Content.FLOODLIGHT.get(), Content.GROUND_MARKER.get(), Content.HAZARD_BEACON.get()).contains(block);
             BlockPos place = at.offset(i % 8 * 3 + 1, floor ? 0 : i < 8 ? 4 : 2, floor ? 16 : 15);
             lamp(level, place, block, floor ? AttachFace.FLOOR : AttachFace.WALL, colors.get(i), null);
             // The emergency light only shines without power
             if (block == Content.EMERGENCY_LIGHT.get()) continue;
-            wire(level, before[i / 8], "power", place, "power");
+            if (!wire(level, before[i / 8], "power", place, "power")) hang(level, before[i / 8], "power", place, "power", 0);
             before[i / 8] = place;
         }
     }
@@ -777,10 +777,11 @@ public final class Showcase {
         return pos;
     }
 
-    private static void wire(ServerLevel level, BlockPos a, String portA, BlockPos b, String portB) {
+    private static boolean wire(ServerLevel level, BlockPos a, String portA, BlockPos b, String portB) {
         long start = System.nanoTime();
         WireSpoolItem wire = (portA.equals("data") ? Content.DATA_WIRE : Content.POWER_WIRES.getFirst()).get();
         var outcome = Wiring.connect(level, new PortKey(Convert.key(a), portA), new PortKey(Convert.key(b), portB), List.of(), BuiltInRegistries.ITEM.getKey(wire).toString(), wire.capacity);
         LOG.info("SHOWCASE wire {} to {}: {} in {} ms", portA, portB, outcome, (System.nanoTime() - start) / 1_000_000);
+        return outcome == Wiring.Outcome.CONNECTED;
     }
 }
