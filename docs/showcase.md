@@ -1,0 +1,23 @@
+# The showcase world
+
+A building with a room for everything in the mod: power, lights, gears, moving blocks, computers, microcontrollers, radio, every item, a theater,
+an armory, a shooting range, a movement course, and food, medicine and tools. An elevator goes up to the roof, where buttons choose the sky.
+
+The building is `sites/showcase.site.json`, made with the commands of the block editor. The game places it on a flat spot in the hills and adds what a
+site cannot hold: signs, items on the walls, crates, targets, command blocks and the steps to the ground. That part is
+`mod/src/dev/java/subvoid/dev/Exhibition.java`.
+
+| To do this | Run |
+| --- | --- |
+| Make the world, or open it again, and take pictures of every place | `./gradlew :mod:runShowcase -Pviews=map:all -Pshots=/tmp/shots` |
+| The same with only some places | `./gradlew :mod:runShowcase -Pviews=map:theater,vault` |
+
+The world is `mod/run/showcase/saves/Subvoid Showcase`. Delete that folder to make it again after a change. To play it elsewhere, copy the folder into
+`saves` next to the same version of the mod.
+
+Things to know when you change it:
+
+- Batteries and wires for the lamps are in the space above the ceilings. A slot in the ceiling lets a wire down.
+- The antennas on channel 3 join the rooms to the big screen. Every advanced microcontroller has a radio of its own and gets its own channel. On the
+  usual one they would all join, and a network drops messages when more than 64 are waiting.
+- Invisible `minecraft:light` blocks keep the corners of the rooms from going black.

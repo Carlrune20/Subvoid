@@ -20,6 +20,7 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.material.PushReaction;
@@ -104,6 +105,22 @@ public final class Moving extends Entity implements IEntityWithComplexSpawn {
         Set<BlockPos> own = new HashSet<>(blocks);
         if (blocks.stream().anyMatch(b -> Chains.tied(level, b, own))) return "held back by a chain";
         return Wiring.tied(level, blocks) ? "held back by a wire" : "";
+    }
+
+    /**
+     * Gives a machine back the blocks that were on the move when its world was saved. They arrive after the machine, which would take
+     * whatever stands beyond them for its load.
+     *
+     * @return false if they may still arrive
+     */
+    static boolean settled(Mover machine) {
+        ServerLevel level = (ServerLevel) machine.getLevel();
+        BlockPos at = machine.getBlockPos();
+        ChunkPos chunk = new ChunkPos(at);
+        for (int x = chunk.x - 1; x <= chunk.x + 1; x++) for (int z = chunk.z - 1; z <= chunk.z + 1; z++)
+            if ((level.hasChunk(x, z) || x == chunk.x && z == chunk.z) && !level.areEntitiesLoaded(ChunkPos.asLong(x, z))) return false;
+        level.getEntitiesOfClass(Moving.class, new AABB(at).inflate(16, Pulleys.MAX_DEPTH, 16), m -> m.mover.equals(at) && m.leaving == 0).forEach(machine::adopt);
+        return true;
     }
 
     BlockPos mover() { return mover; }

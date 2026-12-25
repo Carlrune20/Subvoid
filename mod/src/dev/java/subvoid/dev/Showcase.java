@@ -498,9 +498,15 @@ public final class Showcase {
         Minecraft mc = Minecraft.getInstance();
         if (mc.level == null || mc.player == null || mc.getSingleplayerServer() == null) {
             if (mc.screen instanceof TitleScreen && ++ticks == 20) {
-                if (Landscape.asked()) Landscape.open(mc);
+                if (Exhibition.asked()) Exhibition.open(mc);
+                else if (Landscape.asked()) Landscape.open(mc);
                 else open(mc);
             }
+            return;
+        }
+        if (Exhibition.asked()) {
+            mc.setScreen(null);
+            mc.getSingleplayerServer().getPlayerList().getPlayers().stream().findFirst().ifPresent(player -> Exhibition.tick(mc, player));
             return;
         }
         if (Landscape.asked()) {

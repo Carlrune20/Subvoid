@@ -8,6 +8,7 @@ import net.minecraft.core.Holder;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.RegistryFixedCodec;
 import net.minecraft.resources.ResourceKey;
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.util.KeyDispatchDataCodec;
 import net.minecraft.util.StringRepresentable;
 import net.minecraft.world.level.block.Blocks;
@@ -61,6 +62,9 @@ public final class Terrain {
                 generator.globalFluidPicker = () -> fluids;
             }
     }
+
+    /** The land of a world. */
+    public static Land of(ServerLevel level) { return landOf(level.getChunkSource().randomState().getOrCreateNoise(SEED)); }
 
     /** The land of the world that this noise belongs to. */
     static Land landOf(NormalNoise noise) {
