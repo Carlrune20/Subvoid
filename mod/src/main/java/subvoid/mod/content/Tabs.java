@@ -85,7 +85,7 @@ final class Tabs {
     }
 
     private static Section section(Block block) {
-        if (block == Content.CONCRETE.get() || block == Content.STEEL_PLATE.get() || block == Content.PLATFORM.get() || block == Content.PIPE.get() || Building.all().stream().anyMatch(each -> each.get() == block)) return Section.BUILDING;
+        if (block == Content.CONCRETE.get() || block == Content.STEEL_PLATE.get() || block == Content.PLATFORM.get() || block == Content.PIPE.get() || Building.all().stream().anyMatch(each -> each.get() == block) || Content.LOCKERS.stream().anyMatch(each -> each.get() == block)) return Section.BUILDING;
         if (Content.everyLight().anyMatch(light -> light.get() == block)) return Section.LIGHTS;
         if (Content.CELL_BANKS.stream().anyMatch(bank -> bank.get() == block)) return Section.ELECTRICITY;
         if (Content.EXTERNAL_DRIVES.stream().anyMatch(drive -> drive.get() == block)) return Section.COMPUTERS;

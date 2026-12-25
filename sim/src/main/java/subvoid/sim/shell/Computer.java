@@ -463,6 +463,7 @@ public final class Computer extends Seat {
         wire.reset();
         log.forget();
         devices.forget();
+        taps.clear();
         wanted = null;
         restart = false;
         uptime = 0;
@@ -489,8 +490,15 @@ public final class Computer extends Seat {
         if (!on) return;
         if (frame.topic().equals(Frame.STATE)) devices.heard(frame);
         else if (frame.topic().equals(Frame.PIN)) devices.plugged(frame);
+        else if (frame.topic().equals(Frame.SET)) overheard(frame);
         else if (Wire.TOPICS.contains(frame.topic()) && !frame.from().equals(address()) && inbox.size() < MAX_INBOX) inbox.add(frame);
     }
+
+    /** Hears an order that is for another machine, if someone listens. */
+    public void overheard(Frame frame) { if (on && frame.topic().equals(Frame.SET)) taps.forEach(tap -> tap.accept(frame)); }
+
+    /** Those who listen to what goes past on the wires. */
+    final List<Consumer<Frame>> taps = new ArrayList<>();
 
     // Work.
 

@@ -177,6 +177,7 @@ public final class SubvoidClient {
         static void onMenus(RegisterMenuScreensEvent event) { 
             event.register(Content.PARTS_MENU.get(), PartsScreen::new);
             event.register(Content.CELL_MENU.get(), CellScreen::new);
+            event.register(Content.LOCK_MENU.get(), LockScreen::new);
         }
 
         @SubscribeEvent

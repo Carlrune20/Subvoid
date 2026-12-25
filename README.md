@@ -24,7 +24,7 @@ code and [docs/assets.md](docs/assets.md) for the models and textures.
 [docs/terrain.md](docs/terrain.md) explains the land and how to change it.
 [docs/guns.md](docs/guns.md) explains the guns, their ammo, and what stops a bullet, and [docs/armor-and-melee.md](docs/armor-and-melee.md) armor, pipes and knives.
 
-[docs/building.md](docs/building.md) lists the building blocks: walls, floors, glass, ladders and containers.
+[docs/building.md](docs/building.md) lists the building blocks: walls, floors, glass, ladders and container walls. [docs/containers.md](docs/containers.md) explains crates, lockers, racks and safes, their locks, and the ways into them.
 
 [docs/showcase.md](docs/showcase.md) explains the world that shows everything in one building.
 

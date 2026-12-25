@@ -14,7 +14,7 @@ import static subvoid.sim.shell.Commands.need;
 /** Commands for the computer itself: what runs, who uses it, its disks and its network. */
 final class SystemCommands {
     /** Ticks to wait for an answer. */
-    private static final int PING_TICKS = 40;
+    private static final int PING_TICKS = 40, MAX_TAPPED = 64;
 
     private final Shell shell;
     private final Computer computer;
@@ -118,6 +118,7 @@ final class SystemCommands {
             case "dash" -> shell.push(new Dashboard(shell, !args.isEmpty() ? shell.read(shell.resolve(args.getFirst())) : shell.kind(Dashboard.FILE) == Volume.Kind.FILE ? shell.read(Dashboard.FILE) : ""));
             case "files" -> shell.push(new FileManager(shell, shell.folder, args.isEmpty() ? computer.simple() ? "" : Computer.MEDIA : shell.resolve(args.getFirst())));
             case "ping" -> ping(args.isEmpty() ? null : args.getFirst(), io);
+            case "tap" -> tap(args, io);
             case "ssh" -> {
                 String[] where = need(args, 1, "a computer").getFirst().split("@", 2);
                 String who = where.length == 1 ? User.OWNER.name() : where[0], host = where[where.length - 1];
@@ -344,6 +345,32 @@ final class SystemCommands {
                 shell.status = answers.isEmpty() ? 1 : 0;
                 return true;
             }
+        });
+    }
+
+    /** Shows orders that pass by on the wires, until someone stops it or there were enough. */
+    private void tap(List<String> args, Io io) throws ShellError {
+        if (!args.isEmpty() && !args.getFirst().matches("[1-9][0-9]{0,3}")) throw new ShellError("use a number of orders to wait for, or nothing");
+        int most = args.isEmpty() ? Integer.MAX_VALUE : Integer.parseInt(args.getFirst());
+        Deque<subvoid.api.Frame> heard = new ArrayDeque<>();
+        java.util.function.Consumer<subvoid.api.Frame> ear = frame -> { if (heard.size() < MAX_TAPPED) heard.add(frame); };
+        computer.taps.add(ear);
+        if (shell.screen(io)) shell.out(io, "Listening. Ctrl+C stops it\n");
+        shell.push(new Task() {
+            private int shown;
+
+            @Override
+            boolean step() throws ShellError {
+                for (; !heard.isEmpty() && shown < most; shown++) {
+                    var frame = heard.poll();
+                    shell.out(io, computer.devices().name(frame.from()) + " to " + computer.devices().name(frame.to()) + ": " + frame.body() + "\n");
+                }
+                if (shown >= most) return true;
+                shell.rest();
+                return false;
+            }
+
+            @Override void end() { computer.taps.remove(ear); }
         });
     }
 

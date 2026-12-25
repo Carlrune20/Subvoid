@@ -27,7 +27,11 @@ import net.minecraft.world.level.block.state.BlockBehaviour;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.AABB;
 import net.neoforged.bus.api.IEventBus;
+import net.neoforged.neoforge.capabilities.Capabilities;
+import net.neoforged.neoforge.capabilities.RegisterCapabilitiesEvent;
 import net.neoforged.neoforge.common.extensions.IMenuTypeExtension;
+import net.neoforged.neoforge.items.wrapper.InvWrapper;
+import net.neoforged.neoforge.items.wrapper.SidedInvWrapper;
 import net.neoforged.neoforge.registries.DeferredBlock;
 import net.neoforged.neoforge.registries.DeferredItem;
 import net.neoforged.neoforge.registries.DeferredRegister;
@@ -176,6 +180,12 @@ public final class Content {
             shaft("shaft", Flow.IN, Side.SOUTH), data(Flow.OUT, Side.UP, 6, 6));
     public static final DeferredBlock<MachineBlock> CALL_PANEL = machine("call_panel", () -> new MachineBlock.Mounted(machinery(), Devices.CallPanel::new, plate(5, 4, 11, 12, 2), data(Flow.BOTH, Side.DOWN, 3, 7)).leads(Outlets.WALL, "data"));
 
+    /** Containers that people can lock. */
+    public static final DeferredBlock<MachineBlock> BOLTED_LOCKER = machine("bolted_locker", () -> new LockedBlock(machinery(), Locker.Kind.BOLTED)), CAGE_LOCKER = locker("cage_locker", Locker.Kind.CAGE), WEAPON_RACK = locker("weapon_rack", Locker.Kind.RACK),
+            LAB_FRIDGE = machine("lab_fridge", () -> new LockedBlock.Fridge(machinery(), power("power", Flow.IN, Side.SOUTH, 3, 0), data(Flow.BOTH, Side.SOUTH, 4, 0)).dimmed(Locker.BRIGHTNESS).leads(Outlets.CUBE, "power", "data")),
+            ARMORY_SAFE = locker("armory_safe", machinery().strength(8, 40), Locker.Kind.SAFE);
+    public static final List<DeferredBlock<MachineBlock>> LOCKERS = List.of(BOLTED_LOCKER, CAGE_LOCKER, WEAPON_RACK, LAB_FRIDGE, ARMORY_SAFE);
+
     /** Power wires differ only in color. The first is the one the block editor uses unless told otherwise. */
     public static final List<DeferredItem<WireSpoolItem>> POWER_WIRES = Stream.of("red", "orange", "yellow", "green", "blue", "purple", "white", "black")
             .map(color -> ITEMS.registerItem(color + "_wire", p -> new WireSpoolItem(p, Bus.POWER, 2_000_000))).toList();
@@ -221,6 +231,7 @@ public final class Content {
 
     public static final Supplier<MenuType<PartsMenu>> PARTS_MENU = MENUS.register("parts", () -> IMenuTypeExtension.create(PartsMenu::new));
     public static final Supplier<MenuType<CellMenu>> CELL_MENU = MENUS.register("cells", () -> IMenuTypeExtension.create(CellMenu::new));
+    public static final Supplier<MenuType<LockMenu>> LOCK_MENU = MENUS.register("lock", () -> IMenuTypeExtension.create(LockMenu::new));
 
     /** Which stored disk an item stands for. */
     public static final Supplier<DataComponentType<Integer>> DISK_ID = COMPONENTS.registerComponentType("disk", b -> b.persistent(Codec.INT).networkSynchronized(ByteBufCodecs.VAR_INT));
@@ -240,6 +251,8 @@ public final class Content {
 
     /** What is left in the battery of a tablet. A new one is full. */
     public static final Supplier<DataComponentType<Integer>> CHARGE = COMPONENTS.registerComponentType("charge", b -> b.persistent(Codec.INT).networkSynchronized(ByteBufCodecs.VAR_INT));
+    /** A safe that lost its lock, or whose lock fell out when it broke. New ones come with one. */
+    public static final Supplier<DataComponentType<Boolean>> NO_LOCK = COMPONENTS.registerComponentType("no_lock", b -> b.persistent(Codec.BOOL).networkSynchronized(ByteBufCodecs.BOOL));
     /** What a cell holds, in millijoules. Empty ones do not have it. */
     public static final Supplier<DataComponentType<Long>> ENERGY = COMPONENTS.registerComponentType("energy", b -> b.persistent(Codec.LONG).networkSynchronized(ByteBufCodecs.VAR_LONG));
     /** Whether a tablet is on. */
@@ -260,7 +273,7 @@ public final class Content {
                 (pos, state) -> (MachineBlockEntity) ((MachineBlock) state.getBlock()).newBlockEntity(pos, state), machines).build(null);
     });
 
-    public static final Supplier<BlockEntityType<StorageCrate>> CRATE = ENTITIES.register("storage_crate", () -> BlockEntityType.Builder.of(StorageCrate::new, Building.STORAGE_CRATE.get()).build(null));
+    public static final Supplier<BlockEntityType<StorageCrate>> CRATE = ENTITIES.register("storage_crate", () -> BlockEntityType.Builder.of(StorageCrate::new, Building.CRATES.stream().map(Supplier::get).toArray(Block[]::new)).build(null));
 
     static { Tabs.register(TABS); }
 
@@ -416,6 +429,18 @@ public final class Content {
 
     private static DeferredBlock<MachineBlock> mounted(String name, BlockBehaviour.Properties properties, MachineBlock.Factory factory, AABB shape, Port... ports) {
         return machine(name, () -> new MachineBlock.Mounted(properties, factory, shape, ports));
+    }
+
+    private static DeferredBlock<MachineBlock> locker(String name, Locker.Kind kind) { return locker(name, machinery(), kind); }
+
+    private static DeferredBlock<MachineBlock> locker(String name, BlockBehaviour.Properties properties, Locker.Kind kind) {
+        return machine(name, () -> new LockedBlock(properties, kind, power("power", Flow.IN, Side.SOUTH, 3, 0), data(Flow.BOTH, Side.SOUTH, 4, 0)).leads(Outlets.CUBE, "power", "data"));
+    }
+
+    /** Lets pipes of other mods reach what is in a container that is not locked. */
+    public static void capabilities(RegisterCapabilitiesEvent event) {
+        event.registerBlockEntity(Capabilities.ItemHandler.BLOCK, CRATE.get(), (crate, side) -> new InvWrapper(crate));
+        event.registerBlockEntity(Capabilities.ItemHandler.BLOCK, MACHINE.get(), (machine, side) -> machine instanceof Locker locker ? new SidedInvWrapper(locker, side == null ? Direction.UP : side) : null);
     }
 
     private static DeferredBlock<MachineBlock> machine(String name, Supplier<MachineBlock> maker) { return block(name, maker); }

@@ -235,6 +235,7 @@ public final class Tablet implements Machine {
     @Override public String address() { return called.isEmpty() ? "tablet" + id : called; }
     @Override public Radio radio() { return radio; }
     @Override public void receive(String port, Frame frame) { computer.heard(frame); }
+    @Override public void overhear(String port, Frame frame) { computer.overheard(frame); }
 
     @Override public PowerSpec power(String port) { return port.equals("power") && charge < FULL ? PowerSpec.load(CHARGE_POWER, 1) : PowerSpec.NONE; }
 

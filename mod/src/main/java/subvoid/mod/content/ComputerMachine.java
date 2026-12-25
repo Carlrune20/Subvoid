@@ -386,6 +386,8 @@ public abstract class ComputerMachine extends MachineBlockEntity {
 
     @Override public void receive(String port, Frame frame) { if (rig.build().network() || radio != null) computer.heard(frame); }
 
+    @Override public void overhear(String port, Frame frame) { if (rig.build().network() || radio != null) computer.overheard(frame); }
+
     /** Sends what the computer has to say, straight to a machine that touches it if there is a control card. */
     private void send(Frame frame) {
         if (rig.build().control() > 0) for (Direction side : Direction.values())

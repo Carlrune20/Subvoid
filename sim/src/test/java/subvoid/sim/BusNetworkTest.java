@@ -32,7 +32,7 @@ class BusNetworkTest {
 
     private static class Box implements Machine {
         final List<Port> ports;
-        final List<Frame> outbox = new ArrayList<>(), inbox = new ArrayList<>();
+        final List<Frame> outbox = new ArrayList<>(), inbox = new ArrayList<>(), overheard = new ArrayList<>();
         String address = "";
         PowerSpec power = PowerSpec.NONE;
         PowerResult powered = PowerResult.NONE;
@@ -54,6 +54,7 @@ class BusNetworkTest {
         @Override public void overloaded(Join join) { overloads++; }
         @Override public String address() { return address; }
         @Override public void receive(String port, Frame frame) { inbox.add(frame); }
+        @Override public void overhear(String port, Frame frame) { overheard.add(frame); }
         @Override public PowerSpec power(String port) { return power; }
         @Override public void powered(String port, PowerResult result) {
             powered = result;
@@ -212,6 +213,39 @@ class BusNetworkTest {
         network.tick();
         assertEquals(List.of("hello", "all"), c.inbox.stream().map(Frame::topic).toList());
         assertEquals(List.of("all"), b.inbox.stream().map(Frame::topic).toList());
+    }
+
+    @Test
+    void neighborsOverhearFramesButNotThroughASwitch() {
+        Box a = data(0, "a"), b = data(5, "b"), tap = data(9, "tap"), far = data(13, "far");
+        network.add(wire(Bus.DATA, 0, 5, 1000));
+        network.add(wire(Bus.DATA, 5, 9, 1000));
+        network.add(wire(Bus.DATA, 9, 13, 1000));
+        a.outbox.add(new Frame("a", "b", "hello", ""));
+        a.outbox.add(new Frame("a", Frame.EVERYONE, "all", ""));
+        network.tick();
+        network.tick();
+        assertEquals(List.of("hello"), tap.overheard.stream().map(Frame::topic).toList());
+        assertTrue(far.overheard.isEmpty() && a.overheard.isEmpty() && b.overheard.isEmpty());
+
+        // One machine with three ports, and the first joins the others.
+        BusNetwork other = new BusNetwork();
+        List<Box> around = new ArrayList<>();
+        Box box = new Box(new Port("0", Bus.DATA, Flow.BOTH, Side.UP, 1, 3, 0), new Port("1", Bus.DATA, Flow.BOTH, Side.UP, 3, 3, 0), new Port("2", Bus.DATA, Flow.BOTH, Side.UP, 5, 3, 0));
+        box.joins = List.of(Join.direct("0", "1"), Join.direct("0", "2"));
+        other.add(new BlockKey(0, 0, 0), box);
+        for (int i = 0; i < 3; i++) {
+            Box end = new Box(new Port("p", Bus.DATA, Flow.BOTH, Side.UP, 3, 3, 0));
+            end.address = "end" + i;
+            around.add(end);
+            other.add(new BlockKey(5 + i, 0, 0), end);
+            other.add(new Wire(UUID.randomUUID(), "wire", Bus.DATA, new PortKey(new BlockKey(0, 0, 0), "" + i), new PortKey(new BlockKey(5 + i, 0, 0), "p"), 1000, List.of(new Cell(1 + 2 * i, 8, 3), new Cell((5 + i) * 8 + 3, 8, 3))));
+        }
+        around.get(1).outbox.add(new Frame("end1", "end2", "hello", ""));
+        other.tick();
+        other.tick();
+        assertEquals(1, around.get(2).inbox.size());
+        assertTrue(around.getFirst().overheard.isEmpty());
     }
 
     @Test

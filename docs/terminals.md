@@ -117,6 +117,7 @@ Computers on the same data wires, or on the same radio channel, can reach each o
 | To do this | Type |
 | --- | --- |
 | Find them | `ping` |
+| Listen to orders that pass by on the same wires | `tap` |
 | Use one as if you sat there | `ssh gate`, or `ssh anna@gate`. `exit` comes back |
 | Run one command there | `ssh gate cat /dev/door0` |
 | Copy a file there, or from there | `scp notes gate:/home`, `scp gate:/home/notes .` |

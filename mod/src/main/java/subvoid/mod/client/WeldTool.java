@@ -42,6 +42,7 @@ import subvoid.mod.Convert;
 import subvoid.mod.Subvoid;
 import subvoid.mod.content.Content;
 import subvoid.mod.content.WeldInput;
+import subvoid.mod.content.WelderItem;
 import subvoid.mod.wiring.Welds;
 
 /** What the player sees and does with the welding tool in the main hand. */
@@ -140,6 +141,8 @@ final class WeldTool {
             done = 0;
             return true;
         }
+        // Held on a locked container, it cuts
+        if (first == null && mc.hitResult instanceof BlockHitResult hit && WelderItem.cuts(mc.level, hit.getBlockPos())) return false;
         if (player.isShiftKeyDown()) {
             if (first == null) return false;
             clear();

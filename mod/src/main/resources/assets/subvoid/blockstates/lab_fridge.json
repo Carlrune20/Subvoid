@@ -1,0 +1,492 @@
+{
+  "multipart": [
+    {
+      "when": {
+        "facing": "north",
+        "active": "false"
+      },
+      "apply": {
+        "model": "subvoid:block/lab_fridge"
+      }
+    },
+    {
+      "when": {
+        "facing": "north",
+        "active": "true"
+      },
+      "apply": {
+        "model": "subvoid:block/lab_fridge_active"
+      }
+    },
+    {
+      "when": {
+        "facing": "east",
+        "active": "false"
+      },
+      "apply": {
+        "model": "subvoid:block/lab_fridge",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "facing": "east",
+        "active": "true"
+      },
+      "apply": {
+        "model": "subvoid:block/lab_fridge_active",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "facing": "south",
+        "active": "false"
+      },
+      "apply": {
+        "model": "subvoid:block/lab_fridge",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "facing": "south",
+        "active": "true"
+      },
+      "apply": {
+        "model": "subvoid:block/lab_fridge_active",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "facing": "west",
+        "active": "false"
+      },
+      "apply": {
+        "model": "subvoid:block/lab_fridge",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "facing": "west",
+        "active": "true"
+      },
+      "apply": {
+        "model": "subvoid:block/lab_fridge_active",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "facing": "north"
+      },
+      "apply": {
+        "model": "subvoid:block/lab_fridge_glass"
+      }
+    },
+    {
+      "when": {
+        "facing": "east"
+      },
+      "apply": {
+        "model": "subvoid:block/lab_fridge_glass",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "facing": "south"
+      },
+      "apply": {
+        "model": "subvoid:block/lab_fridge_glass",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "facing": "west"
+      },
+      "apply": {
+        "model": "subvoid:block/lab_fridge_glass",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "facing": "north",
+        "active": "false",
+        "vials": "1|2|3"
+      },
+      "apply": {
+        "model": "subvoid:block/lab_fridge_vials1"
+      }
+    },
+    {
+      "when": {
+        "facing": "north",
+        "active": "true",
+        "vials": "1|2|3"
+      },
+      "apply": {
+        "model": "subvoid:block/lab_fridge_vials1_active"
+      }
+    },
+    {
+      "when": {
+        "facing": "north",
+        "active": "false",
+        "vials": "2|3"
+      },
+      "apply": {
+        "model": "subvoid:block/lab_fridge_vials2"
+      }
+    },
+    {
+      "when": {
+        "facing": "north",
+        "active": "true",
+        "vials": "2|3"
+      },
+      "apply": {
+        "model": "subvoid:block/lab_fridge_vials2_active"
+      }
+    },
+    {
+      "when": {
+        "facing": "north",
+        "active": "false",
+        "vials": "3"
+      },
+      "apply": {
+        "model": "subvoid:block/lab_fridge_vials3"
+      }
+    },
+    {
+      "when": {
+        "facing": "north",
+        "active": "true",
+        "vials": "3"
+      },
+      "apply": {
+        "model": "subvoid:block/lab_fridge_vials3_active"
+      }
+    },
+    {
+      "when": {
+        "facing": "east",
+        "active": "false",
+        "vials": "1|2|3"
+      },
+      "apply": {
+        "model": "subvoid:block/lab_fridge_vials1",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "facing": "east",
+        "active": "true",
+        "vials": "1|2|3"
+      },
+      "apply": {
+        "model": "subvoid:block/lab_fridge_vials1_active",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "facing": "east",
+        "active": "false",
+        "vials": "2|3"
+      },
+      "apply": {
+        "model": "subvoid:block/lab_fridge_vials2",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "facing": "east",
+        "active": "true",
+        "vials": "2|3"
+      },
+      "apply": {
+        "model": "subvoid:block/lab_fridge_vials2_active",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "facing": "east",
+        "active": "false",
+        "vials": "3"
+      },
+      "apply": {
+        "model": "subvoid:block/lab_fridge_vials3",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "facing": "east",
+        "active": "true",
+        "vials": "3"
+      },
+      "apply": {
+        "model": "subvoid:block/lab_fridge_vials3_active",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "facing": "south",
+        "active": "false",
+        "vials": "1|2|3"
+      },
+      "apply": {
+        "model": "subvoid:block/lab_fridge_vials1",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "facing": "south",
+        "active": "true",
+        "vials": "1|2|3"
+      },
+      "apply": {
+        "model": "subvoid:block/lab_fridge_vials1_active",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "facing": "south",
+        "active": "false",
+        "vials": "2|3"
+      },
+      "apply": {
+        "model": "subvoid:block/lab_fridge_vials2",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "facing": "south",
+        "active": "true",
+        "vials": "2|3"
+      },
+      "apply": {
+        "model": "subvoid:block/lab_fridge_vials2_active",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "facing": "south",
+        "active": "false",
+        "vials": "3"
+      },
+      "apply": {
+        "model": "subvoid:block/lab_fridge_vials3",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "facing": "south",
+        "active": "true",
+        "vials": "3"
+      },
+      "apply": {
+        "model": "subvoid:block/lab_fridge_vials3_active",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "facing": "west",
+        "active": "false",
+        "vials": "1|2|3"
+      },
+      "apply": {
+        "model": "subvoid:block/lab_fridge_vials1",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "facing": "west",
+        "active": "true",
+        "vials": "1|2|3"
+      },
+      "apply": {
+        "model": "subvoid:block/lab_fridge_vials1_active",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "facing": "west",
+        "active": "false",
+        "vials": "2|3"
+      },
+      "apply": {
+        "model": "subvoid:block/lab_fridge_vials2",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "facing": "west",
+        "active": "true",
+        "vials": "2|3"
+      },
+      "apply": {
+        "model": "subvoid:block/lab_fridge_vials2_active",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "facing": "west",
+        "active": "false",
+        "vials": "3"
+      },
+      "apply": {
+        "model": "subvoid:block/lab_fridge_vials3",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "facing": "west",
+        "active": "true",
+        "vials": "3"
+      },
+      "apply": {
+        "model": "subvoid:block/lab_fridge_vials3_active",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "facing": "north",
+        "lock": "dark"
+      },
+      "apply": {
+        "model": "subvoid:block/electronic_lock_dark"
+      }
+    },
+    {
+      "when": {
+        "facing": "north",
+        "lock": "locked"
+      },
+      "apply": {
+        "model": "subvoid:block/electronic_lock_locked"
+      }
+    },
+    {
+      "when": {
+        "facing": "north",
+        "lock": "open"
+      },
+      "apply": {
+        "model": "subvoid:block/electronic_lock_open"
+      }
+    },
+    {
+      "when": {
+        "facing": "east",
+        "lock": "dark"
+      },
+      "apply": {
+        "model": "subvoid:block/electronic_lock_dark",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "facing": "east",
+        "lock": "locked"
+      },
+      "apply": {
+        "model": "subvoid:block/electronic_lock_locked",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "facing": "east",
+        "lock": "open"
+      },
+      "apply": {
+        "model": "subvoid:block/electronic_lock_open",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "facing": "south",
+        "lock": "dark"
+      },
+      "apply": {
+        "model": "subvoid:block/electronic_lock_dark",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "facing": "south",
+        "lock": "locked"
+      },
+      "apply": {
+        "model": "subvoid:block/electronic_lock_locked",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "facing": "south",
+        "lock": "open"
+      },
+      "apply": {
+        "model": "subvoid:block/electronic_lock_open",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "facing": "west",
+        "lock": "dark"
+      },
+      "apply": {
+        "model": "subvoid:block/electronic_lock_dark",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "facing": "west",
+        "lock": "locked"
+      },
+      "apply": {
+        "model": "subvoid:block/electronic_lock_locked",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "facing": "west",
+        "lock": "open"
+      },
+      "apply": {
+        "model": "subvoid:block/electronic_lock_open",
+        "y": 270
+      }
+    }
+  ]
+}
