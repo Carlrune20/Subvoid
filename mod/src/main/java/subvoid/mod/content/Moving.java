@@ -102,7 +102,7 @@ public final class Moving extends Entity implements IEntityWithComplexSpawn {
         if (blocks.stream().anyMatch(b -> level.getBlockState(b).getDestroySpeed(level, b) < 0)) return "welded to something that cannot move";
         if (blocks.stream().anyMatch(b -> level.getBlockEntity(b) instanceof Bearing bearing && bearing.busy())) return "welded to a bearing that holds something at an angle";
         Set<BlockPos> own = new HashSet<>(blocks);
-        if (blocks.stream().anyMatch(b -> GearedShaft.tied(level, b, own))) return "held back by a chain";
+        if (blocks.stream().anyMatch(b -> Chains.tied(level, b, own))) return "held back by a chain";
         return Wiring.tied(level, blocks) ? "held back by a wire" : "";
     }
 

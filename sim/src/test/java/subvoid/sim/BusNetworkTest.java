@@ -4,12 +4,15 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.UUID;
 import org.junit.jupiter.api.Test;
 import subvoid.api.BlockKey;
 import subvoid.api.Bus;
 import subvoid.api.Cell;
+import subvoid.api.Chain;
 import subvoid.api.Flow;
 import subvoid.api.Frame;
 import subvoid.api.Join;
@@ -36,7 +39,9 @@ class BusNetworkTest {
         RotationSpec rotation = RotationSpec.NONE;
         double rpm, torque, meshed;
         int teeth;
-        BlockKey chained;
+        List<Chain.Link> chains = List.of();
+        List<Port> inner = List.of();
+        final Map<String, Double> speeds = new HashMap<>();
         Radio radio;
         List<Join> joins = List.of();
         int overloads, owed, steps;
@@ -59,10 +64,12 @@ class BusNetworkTest {
         @Override public void repaid(int ticks) { owed -= ticks; }
         @Override public RotationSpec rotation(String port) { return rotation; }
         @Override public int teeth() { return teeth; }
-        @Override public BlockKey chained() { return chained; }
-        @Override public void meshed(double torque) { meshed = torque; }
+        @Override public List<Chain.Link> links() { return chains; }
+        @Override public List<Port> inner() { return inner; }
+        @Override public void meshed(String port, double torque) { meshed = torque; }
         @Override public void rotated(String port, RotationResult result) {
             rpm = result.rpm();
+            speeds.put(port, rpm);
             torque += result.torque();
         }
 
@@ -159,21 +166,37 @@ class BusNetworkTest {
     }
 
     @Test
-    void aChainTiesShaftsTogether() {
+    void aChainTiesWheelsTogether() {
         Box motor = shaft(0, 0, 0, 0), far = shaft(0, 6, 5, 0), oneSided = shaft(0, 3, 0, 0), tooFar = shaft(0, 0, 17, 0);
         motor.rotation = new RotationSpec(120, 5, 0);
-        motor.chained = new BlockKey(0, 6, 5);
-        far.chained = new BlockKey(0, -6, -5);
-        oneSided.chained = new BlockKey(0, -3, 0);
+        far.rotation = new RotationSpec(0, 0, 1); // On each of its two ports.
+        motor.chains = List.of(new Chain.Link(0, "a", new BlockKey(0, 6, 5), 3, 12));
+        far.chains = List.of(new Chain.Link(3, "a", new BlockKey(0, -6, -5), 0, 24));
+        oneSided.chains = List.of(new Chain.Link(0, "a", new BlockKey(0, -3, 0), 0, 12));
         network.tick();
-        assertEquals(120, far.rpm);
+        assertEquals(60, far.rpm);
+        assertEquals(2, far.meshed);
+        assertEquals(1, motor.meshed);
         assertEquals(0, oneSided.rpm);
-        motor.chained = new BlockKey(0, 0, 17);
-        tooFar.chained = new BlockKey(0, 0, -17);
+        motor.chains = List.of(new Chain.Link(0, "a", new BlockKey(0, 0, 17), 0, 12));
+        tooFar.chains = List.of(new Chain.Link(0, "a", new BlockKey(0, 0, -17), 0, 12));
         network.add(new BlockKey(0, 0, 0), motor);
         network.tick();
         assertEquals(0, far.rpm);
         assertEquals(0, tooFar.rpm);
+    }
+
+    @Test
+    void chainsReachShaftsInsideAMachine() {
+        // Two inner shafts of one machine. One is joined to its port, and nothing outside touches either.
+        Box motor = shaft(0, 0, 0, 0), box = shaft(1, 0, 0, 0), beside = shaft(2, 0, 0, 0);
+        motor.rotation = new RotationSpec(120, 5, 0);
+        box.joins = List.of(Join.direct("a", "one"));
+        box.inner = List.of(new Port("one", Bus.ROTATION, Flow.BOTH, Side.EAST, 3, 3, 0), new Port("two", Bus.ROTATION, Flow.BOTH, Side.EAST, 3, 3, 0));
+        box.chains = List.of(new Chain.Link(0, "one", new BlockKey(0, 0, 0), 1, 8), new Chain.Link(1, "two", new BlockKey(0, 0, 0), 0, 16));
+        network.tick();
+        assertEquals(60, box.speeds.get("two"));
+        assertEquals(0, beside.rpm);
     }
 
     @Test

@@ -5,6 +5,7 @@ import java.util.Collections;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.function.IntPredicate;
 
 /**
  * A gearbox with room for nine parallel shafts, in rows of three, counted from the top left as seen from the front. Each has room for
@@ -31,15 +32,31 @@ public final class NineShafts {
     /** The shaft that a gear turns with. */
     public static int shaft(int gear) { return gear == gear(MIDDLE, 1) ? PLACES : gear / LAYERS; }
 
-    /** @param gears null where there is none, or one without teeth */
-    public static GearTrain train(Gear[] gears) {
+    /** What the shaft of a gear is called: the port that it leads to, or a name of its own such as "shaft1". */
+    public static String port(int gear) {
+        int shaft = shaft(gear);
+        return shaft == MIDDLE ? "back" : shaft == PLACES ? "front" : "shaft" + (shaft + 1);
+    }
+
+    /** Which gear a site means by a name such as "5b", or -1. */
+    public static int named(String name) { return name.matches("[1-9][bf]") ? gear(name.charAt(0) - '1', name.charAt(1) == 'b' ? 0 : 1) : -1; }
+
+    public static GearTrain train(Gear[] gears) { return train(gears, gear -> false); }
+
+    /**
+     * @param gears null where there is none, or one without teeth
+     * @param chained which gears carry a chain, so that something reaches their shafts from outside
+     */
+    public static GearTrain train(Gear[] gears, IntPredicate chained) {
+        Map<String, Integer> ends = new LinkedHashMap<>(ENDS);
+        for (int gear = 0; gear < GEARS; gear++) if (chained.test(gear)) ends.put(port(gear), shaft(gear));
         List<GearTrain.Mesh> meshes = new ArrayList<>();
         for (int gear = 0; gear < GEARS; gear++) for (int next : beside(gear)) {
             Gear a = gears[gear], b = gears[next];
             if (next > gear && a != null && b != null && a.size().teeth + b.size().teeth == Gear.BESIDE)
                 meshes.add(new GearTrain.Mesh(shaft(gear), shaft(next), gear, next, -(double) a.size().teeth / b.size().teeth));
         }
-        return new GearTrain(SHAFTS, GEARS, ENDS, meshes);
+        return new GearTrain(SHAFTS, GEARS, ends, meshes);
     }
 
     private static List<Integer> beside(int gear) {

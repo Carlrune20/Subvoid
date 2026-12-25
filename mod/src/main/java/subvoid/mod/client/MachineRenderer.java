@@ -26,13 +26,13 @@ import net.minecraft.world.phys.Vec3;
 import net.neoforged.neoforge.client.model.data.ModelData;
 import org.joml.Matrix3f;
 import org.joml.Quaternionf;
-import subvoid.api.Chain;
-import subvoid.api.Gear;
 import subvoid.api.NineShafts;
 import subvoid.api.Side;
 import subvoid.mod.Subvoid;
 import subvoid.mod.content.Bearing;
 import subvoid.mod.content.ChainItem;
+import subvoid.mod.content.Chained;
+import subvoid.mod.content.Chains;
 import subvoid.mod.content.CogwheelItem;
 import subvoid.mod.content.Content;
 import subvoid.mod.content.CornerGearbox;
@@ -68,11 +68,10 @@ final class MachineRenderer implements BlockEntityRenderer<MachineBlockEntity> {
     private static final int TEXT_RANGE = 12, GEAR_RANGE = 32;
     /** Thickness of a gear in a nine-shaft and in a corner gearbox, and of the shafts in the latter, compared to their models. */
     private static final float GEAR_DEPTH = 0.62f, CORNER_DEPTH = 0.35f, CORNER_SHAFT = 1.5f;
-    /** From one link of a chain to the next, in blocks, and the size and thickness of the wheels that it runs on, compared to a small gear. */
+    /** From one link of a chain to the next, in blocks, and the size of links that fit a gearbox, compared to those. */
     private static final double LINK = 0.2;
-    private static final float SPROCKET = 0.85f, SPROCKET_DEPTH = 0.3f;
+    private static final float SMALL_LINK = 0.45f;
     private static final int CHAIN_RANGE = 48;
-    private static final LooseGear WHEEL = LooseGear.of(Content.gear(new Gear(Gear.Grade.BASIC, Gear.Size.SMALL)));
     /** How big a wheel without teeth is, compared to a whole one. */
     private static final float STRIPPED = 0.88f;
 
@@ -100,15 +99,8 @@ final class MachineRenderer implements BlockEntityRenderer<MachineBlockEntity> {
                     if (axis != Direction.Axis.Z) pose.mulPose((axis == Direction.Axis.X ? Axis.YP : Axis.XP).rotationDegrees(90));
                     gear(shaft.gear(), 1, 1, state, pose, buffers, light, overlay);
                 }
-                if (shaft.chain() != null) {
-                    pose.translate(0.5, 0.5, 0.5);
-                    if (axis != Direction.Axis.Z) pose.mulPose((axis == Direction.Axis.X ? Axis.YP : Axis.XP).rotationDegrees(90));
-                    gear(WHEEL, SPROCKET, SPROCKET_DEPTH, state, pose, buffers, light, overlay);
-                }
                 pose.popPose();
-                if (shaft.first()) chain(shaft, axis, partialTick, pose, buffers, overlay);
                 meshing(shaft, pose, buffers);
-                tying(shaft, pose, buffers);
             }
             case Crank crank -> {
                 pose.pushPose();
@@ -149,6 +141,10 @@ final class MachineRenderer implements BlockEntityRenderer<MachineBlockEntity> {
             }
             default -> {}
         }
+        if (machine instanceof Chained chained) {
+            if (near(machine, CHAIN_RANGE)) for (int wheel : chained.chains().first()) chain(machine, chained, wheel, partialTick, pose, buffers, overlay);
+            tying(machine, chained, pose, buffers);
+        }
     }
 
     /** Where someone points at this machine, or null. */
@@ -165,85 +161,97 @@ final class MachineRenderer implements BlockEntityRenderer<MachineBlockEntity> {
         if (hit == null || Minecraft.getInstance().player.isSecondaryUseActive() || !(Minecraft.getInstance().player.getMainHandItem().getItem() instanceof CogwheelItem item)) return;
         BlockPos place = CogwheelItem.meshing(shaft.getLevel(), shaft.getBlockPos(), hit.getDirection(), hit.getLocation(), Minecraft.getInstance().player.getMainHandItem());
         if (place == null) return;
-        double radius = radius(item.gear()), thin = 0.16;
+        double radius = LooseGear.radius(item.gear()), thin = 0.16;
         Direction.Axis axis = shaft.getBlockState().getValue(MachineBlock.Shaft.AXIS);
         outline(new AABB(place.subtract(shaft.getBlockPos()).getCenter(), place.subtract(shaft.getBlockPos()).getCenter())
                 .inflate(axis == Direction.Axis.X ? thin : radius, axis == Direction.Axis.Y ? thin : radius, axis == Direction.Axis.Z ? thin : radius), pose, buffers);
     }
 
     /** Shows someone who has begun a chain where it would go, or that it cannot. */
-    private static void tying(GearedShaft shaft, PoseStack pose, MultiBufferSource buffers) {
+    private static void tying(MachineBlockEntity machine, Chained chained, PoseStack pose, MultiBufferSource buffers) {
         Minecraft minecraft = Minecraft.getInstance();
-        if (minecraft.player == null || !shaft.getBlockPos().equals(ChainItem.start(minecraft.player)) || !(minecraft.hitResult instanceof BlockHitResult hit) || hit.getType() == HitResult.Type.MISS) return;
-        BlockPos at = shaft.getBlockPos(), to = hit.getBlockPos();
-        if (to.equals(at)) return;
-        boolean fits = GearedShaft.fault(shaft.getLevel(), at, to).isEmpty();
-        Vec3 end = (fits ? to.getCenter() : hit.getLocation()).subtract(Vec3.atLowerCornerOf(at)), way = end.subtract(0.5, 0.5, 0.5).normalize();
+        int from = ChainItem.start(minecraft.player, machine.getBlockPos());
+        if (chained.wheel(from) == null || !(minecraft.hitResult instanceof BlockHitResult hit) || hit.getType() == HitResult.Type.MISS) return;
+        Vec3 corner = Vec3.atLowerCornerOf(machine.getBlockPos()), start = chained.hub(from), end = hit.getLocation().subtract(corner);
+        Chained other = machine.getLevel().getBlockEntity(hit.getBlockPos()) instanceof Chained found ? found : null;
+        int to = other == null ? -1 : other.pointed(minecraft.player, hit.getLocation());
+        if (other == chained && to == from) return;
+        boolean fits = Chains.fault(machine.getLevel(), chained, from, other, to).isEmpty();
+        if (fits) end = Vec3.atLowerCornerOf(hit.getBlockPos()).subtract(corner).add(other.hub(to));
+        Vec3 way = end.subtract(start).normalize();
         VertexConsumer lines = buffers.getBuffer(RenderType.lines());
         float red = fits ? 0.35f : 1, green = fits ? 0.85f : 0.3f, blue = fits ? 0.95f : 0.2f;
-        for (Vec3 point : List.of(new Vec3(0.5, 0.5, 0.5), end))
+        for (Vec3 point : List.of(start, end))
             lines.addVertex(pose.last(), point.toVector3f()).setColor(red, green, blue, 1).setNormal(pose.last(), (float) way.x, (float) way.y, (float) way.z);
     }
 
-    /** Links all the way around two shafts, which move as fast as the shafts turn. */
-    private static void chain(GearedShaft shaft, Direction.Axis axis, float partialTick, PoseStack pose, MultiBufferSource buffers, int overlay) {
-        BlockPos at = shaft.getBlockPos();
-        if (!near(shaft, CHAIN_RANGE)) return;
+    /** Links all the way around two wheels, which move as fast as the teeth do. */
+    private static void chain(MachineBlockEntity machine, Chained chained, int wheel, float partialTick, PoseStack pose, MultiBufferSource buffers, int overlay) {
+        BlockPos at = machine.getBlockPos();
+        Chains.End far = chained.chains().end(wheel);
+        if (!(machine.getLevel().getBlockEntity(at.offset(far.way())) instanceof Chained other)) return;
+        LooseGear here = chained.wheel(wheel), there = other.wheel(far.wheel());
+        if (here == null || there == null) return;
         BakedModel link = Minecraft.getInstance().getModelManager().getModel(CHAIN_LINK);
-        Vec3 way = Vec3.atLowerCornerOf(shaft.chain()), along = way.normalize(), axle = Vec3.atLowerCornerOf(Direction.fromAxisAndDirection(axis, Direction.AxisDirection.POSITIVE).getNormal()), out = axle.cross(along);
-        // Turned so that x runs along the chain, y away from the shaft and z along the shaft.
+        Direction.Axis axis = chained.axle(wheel);
+        Vec3 start = chained.hub(wheel), way = Vec3.atLowerCornerOf(far.way()).add(other.hub(far.wheel())).subtract(start);
+        // Wheels in gearboxes lie a little in front of the others or behind them.
+        double aside = way.get(axis), length = way.with(axis, 0).length(), a = here.radius(), b = there.radius();
+        Vec3 along = way.with(axis, 0).normalize(), axle = Vec3.ZERO.with(axis, 1), out = axle.cross(along);
+        // Turned so that x runs along the chain, y away from the axle and z along it.
         Quaternionf frame = new Matrix3f(along.toVector3f(), out.toVector3f(), axle.toVector3f()).getNormalizedRotation(new Quaternionf());
-        double half = Math.PI * Chain.RADIUS, straight = way.length(), whole = 2 * (straight + half);
-        int links = (int) Math.round(whole / LINK);
-        double step = whole / links, turns = (shaft.getLevel().getGameTime() % 24_000 + partialTick) * shaft.rpm() / 1200, moved = turns * 2 * half;
+        // The chain leaves both wheels at this angle from x, and goes straight in between.
+        double leaves = Math.acos((a - b) / length), straight = Math.sqrt(length * length - (a - b) * (a - b)), near = 2 * (Math.PI - leaves) * a, whole = 2 * straight + near + 2 * leaves * b;
+        float size = here.gear.size().cogwheel && there.gear.size().cogwheel ? 1 : SMALL_LINK;
+        int links = (int) Math.round(whole / (LINK * size));
+        double step = whole / links, turns = (machine.getLevel().getGameTime() % 24_000 + partialTick) * chained.speed(wheel) / 1200, moved = turns * 2 * Math.PI * a;
         moved -= Math.floor(moved / step) * step;
         BlockPos lit = null;
         int light = 0;
         for (int i = 0; i < links; i++) {
-            // Turning by the right hand about the shaft moves the outer side back toward the start. So this counts the way around from there.
+            // Turning by the right hand about the axle moves the outer side back toward the start. So this counts the way around from there.
             double s = i * step + moved, x, y, angle;
             if (s < straight) {
-                x = straight - s;
-                y = Chain.RADIUS;
-                angle = 0;
-            } else if (s < straight + half) {
-                angle = (s - straight) / Chain.RADIUS;
-                x = -Math.sin(angle) * Chain.RADIUS;
-                y = Math.cos(angle) * Chain.RADIUS;
-            } else if (s < 2 * straight + half) {
-                x = s - straight - half;
-                y = -Chain.RADIUS;
-                angle = Math.PI;
+                angle = leaves;
+                x = length + b * Math.cos(angle) - s * Math.sin(angle);
+                y = b * Math.sin(angle) + s * Math.cos(angle);
+            } else if (s < straight + near) {
+                angle = leaves + (s - straight) / a;
+                x = a * Math.cos(angle);
+                y = a * Math.sin(angle);
+            } else if (s < 2 * straight + near) {
+                angle = -leaves;
+                x = a * Math.cos(angle) + (s - straight - near) * Math.sin(leaves);
+                y = a * Math.sin(angle) + (s - straight - near) * Math.cos(leaves);
             } else {
-                angle = Math.PI + (s - 2 * straight - half) / Chain.RADIUS;
-                x = straight - Math.sin(angle) * Chain.RADIUS;
-                y = Math.cos(angle) * Chain.RADIUS;
+                angle = -leaves + (s - 2 * straight - near) / b;
+                x = length + b * Math.cos(angle);
+                y = b * Math.sin(angle);
             }
-            Vec3 place = along.scale(x).add(out.scale(y)).add(0.5, 0.5, 0.5);
-            BlockPos here = at.offset(Mth.floor(place.x), Mth.floor(place.y), Mth.floor(place.z));
-            if (!here.equals(lit)) light = LevelRenderer.getLightColor(shaft.getLevel(), lit = here);
+            Vec3 place = start.add(along.scale(x)).add(out.scale(y)).add(axle.scale(aside * Math.clamp(x / length, 0, 1)));
+            BlockPos block = at.offset(Mth.floor(place.x), Mth.floor(place.y), Mth.floor(place.z));
+            if (!block.equals(lit)) light = LevelRenderer.getLightColor(machine.getLevel(), machine.getLevel().getBlockEntity(lit = block) instanceof Gearbox box ? block.relative(box.front()) : block);
             pose.pushPose();
             pose.translate(place.x, place.y, place.z);
             pose.mulPose(frame);
-            pose.mulPose(Axis.ZP.rotation((float) angle));
+            pose.mulPose(Axis.ZP.rotation((float) (angle - Math.PI / 2)));
+            pose.scale(size, size, size);
             pose.translate(-0.5, -0.5, -0.5);
-            model(link, shaft.getBlockState(), pose, buffers, light, overlay);
+            model(link, machine.getBlockState(), pose, buffers, light, overlay);
             pose.popPose();
         }
     }
-
-    /** Of a cogwheel, in blocks. A large and a small one fit a diagonal together. */
-    private static double radius(Gear gear) { return gear.size() == Gear.Size.LARGE_COGWHEEL ? Math.sqrt(2) - 0.5 : 0.5; }
 
     /** Shows someone with a gear, a shaft or an empty hand which place in a gearbox they point at. */
     private static void aim(Gearbox box, float partialTick, PoseStack pose, MultiBufferSource buffers) {
         BlockHitResult hit = aimed(box);
         if (hit == null) return;
         ItemStack hand = Minecraft.getInstance().player.getMainHandItem();
+        boolean chain = hand.getItem() instanceof ChainItem;
         boolean shaft = hand.is(Content.SHAFT.asItem());
-        if (!shaft && !hand.isEmpty() && !Toothed.small(hand)) return;
+        if (!shaft && !chain && !hand.isEmpty() && !Toothed.small(hand)) return;
         Gearbox.Pick pick = box.look(Minecraft.getInstance().player.getEyePosition(partialTick), hit.getLocation());
-        if (pick == null || shaft && box.shaft(pick.place()) || hand.isEmpty() && box.taken(pick) < 0 && !box.shaft(pick.place())) return;
+        if (pick == null || chain && box.taken(pick) < 0 || shaft && box.shaft(pick.place()) || hand.isEmpty() && box.taken(pick) < 0 && !box.shaft(pick.place())) return;
         outline(scaled(box.outline(pick, shaft || hand.isEmpty() && box.taken(pick) < 0 || !box.shaft(pick.place()))), pose, buffers);
     }
 
@@ -431,11 +439,14 @@ final class MachineRenderer implements BlockEntityRenderer<MachineBlockEntity> {
         return switch (machine) {
             case Pulleys.Pulley pulley -> box.expandTowards(0, -64, 0);
             case Peripherals.Panel panel -> box.inflate(Math.max(panel.display().wide(), panel.display().high()));
-            case GearedShaft shaft when shaft.gear() != null -> box.inflate(1.6);
-            case GearedShaft shaft when shaft.chain() != null -> box.minmax(new AABB(machine.getBlockPos().offset(shaft.chain()))).inflate(0.1);
+            // As far as a cogwheel or a chain around one reaches.
+            case Chained chained -> {
+                for (int wheel : chained.chains().first()) box = box.minmax(new AABB(machine.getBlockPos().offset(chained.chains().end(wheel).way())));
+                yield box.inflate(1.6);
+            }
             default -> box.inflate(0.1);
         };
     }
 
-    @Override public boolean shouldRenderOffScreen(MachineBlockEntity machine) { return machine instanceof Pulleys.Pulley || machine instanceof GearedShaft shaft && (shaft.chain() != null || shaft.getBlockPos().equals(ChainItem.start(Minecraft.getInstance().player))); }
+    @Override public boolean shouldRenderOffScreen(MachineBlockEntity machine) { return machine instanceof Pulleys.Pulley || machine instanceof Chained chained && (!chained.chains().first().isEmpty() || ChainItem.start(Minecraft.getInstance().player, machine.getBlockPos()) >= 0); }
 }

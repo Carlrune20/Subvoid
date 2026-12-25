@@ -17,6 +17,8 @@ public final class Convert {
 
     public static Side side(Direction direction) { return Side.of(direction.ordinal()); }
 
+    public static Direction.Axis axis(Side side) { return Direction.from3DDataValue(side.ordinal()).getAxis(); }
+
     /** The cells that fill one block. */
     public static CellBox cells(BlockPos pos) {
         int x = pos.getX() * Cell.PER_BLOCK, y = pos.getY() * Cell.PER_BLOCK, z = pos.getZ() * Cell.PER_BLOCK;

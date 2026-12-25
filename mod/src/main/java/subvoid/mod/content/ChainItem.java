@@ -18,12 +18,18 @@ import net.minecraft.world.level.Level;
 import org.jetbrains.annotations.Nullable;
 import subvoid.api.Chain;
 
-/** Ties two parallel shafts together, so that they turn as one. Click one and then the other. Sneak and click to cancel. */
+/** Ties two cogwheels or gears together, so that they turn each other. Click one and then the other. Sneak and click to cancel. */
 public final class ChainItem extends Item {
-    /** The first shaft by player. They are lost on restart, which is harmless. */
-    private static final Map<UUID, GlobalPos> STARTS = new HashMap<>();
-    /** The first shaft of the player at this computer, for what it shows. */
-    public static @Nullable GlobalPos mine;
+    /** A wheel that someone clicked. */
+    public record Start(GlobalPos at, int wheel) {
+        /** The machine that it belongs to, or null if it is gone. */
+        public @Nullable Chained machine(Level level) { return at.dimension().equals(level.dimension()) && level.getBlockEntity(at.pos()) instanceof Chained machine && machine.wheel(wheel) != null ? machine : null; }
+    }
+
+    /** The first wheel by player. They are lost on restart, which is harmless. */
+    private static final Map<UUID, Start> STARTS = new HashMap<>();
+    /** The first wheel of the player at this computer, for what it shows. */
+    public static @Nullable Start mine;
 
     ChainItem(Properties properties) { super(properties); }
 
@@ -37,24 +43,25 @@ public final class ChainItem extends Item {
         Player player = context.getPlayer();
         if (player == null) return InteractionResult.PASS;
         Level level = context.getLevel();
-        GlobalPos start = level.isClientSide ? mine : STARTS.get(player.getUUID()), at = GlobalPos.of(level.dimension(), context.getClickedPos());
-        if (start != null && (!start.dimension().equals(at.dimension()) || !(level.getBlockEntity(start.pos()) instanceof GearedShaft))) start = null;
+        Chained there = level.getBlockEntity(context.getClickedPos()) instanceof Chained found ? found : null;
+        int wheel = there == null ? -1 : there.pointed(player, context.getClickLocation());
+        Start start = level.isClientSide ? mine : STARTS.get(player.getUUID()), at = new Start(GlobalPos.of(level.dimension(), context.getClickedPos()), wheel);
+        Chained first = start == null ? null : start.machine(level);
         String said;
         if (player.isSecondaryUseActive() || at.equals(start)) {
             said = "cancelled";
             start = null;
-        } else if (start == null) {
-            said = GearedShaft.fault(level, at.pos());
-            if (said.isEmpty()) {
-                said = "started";
-                start = at;
-            }
+        } else if (first == null) {
+            said = Chains.fault(there, wheel);
+            start = said.isEmpty() ? at : null;
+            if (said.isEmpty()) said = "started";
         } else {
-            said = GearedShaft.fault(level, start.pos(), at.pos());
+            said = Chains.fault(level, first, start.wheel, there, wheel);
             if (said.isEmpty()) {
                 said = "connected";
                 if (!level.isClientSide) {
-                    GearedShaft.tie(level, start.pos(), at.pos());
+                    Chains.tie(first, start.wheel, there, wheel);
+                    GearedShaft.CLINK.play((MachineBlockEntity) there);
                     context.getItemInHand().consume(1, player);
                 }
                 start = null;
@@ -69,8 +76,8 @@ public final class ChainItem extends Item {
         return InteractionResult.sidedSuccess(level.isClientSide);
     }
 
-    /** Where the chain in this player's hand would begin, or null. */
-    public static @Nullable BlockPos start(Player player) {
-        return mine != null && player.getMainHandItem().getItem() instanceof ChainItem && mine.dimension().equals(player.level().dimension()) ? mine.pos() : null;
+    /** Which wheel at this place the chain in this player's hand would begin at, or -1. */
+    public static int start(@Nullable Player player, BlockPos at) {
+        return mine != null && player != null && player.getMainHandItem().getItem() instanceof ChainItem && mine.at.dimension().equals(player.level().dimension()) && mine.at.pos().equals(at) ? mine.wheel : -1;
     }
 }

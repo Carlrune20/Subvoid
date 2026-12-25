@@ -23,14 +23,24 @@ the place first. Click the end of the axle, or sneak, to put it down like any ot
 
 ## Chains
 
-A drive chain ties two bare shafts together over a distance of up to 16 blocks, like a belt. Both turn at the same speed and the same way.
+A drive chain ties two toothed wheels together over a distance of up to 16 blocks, like a belt. It runs on cogwheels and on the gears
+inside gearboxes, and one end can be on either. A bare shaft does not hold a chain, so put a cogwheel on it first.
 
-1. Click one shaft with the chain, and then the other. A blue line shows that it fits, and a red one that it does not.
-2. Click either shaft with an empty hand to take the chain back.
+1. Click one wheel with the chain, and then the other. A blue line shows that it fits, and a red one that it does not.
+2. Click either wheel with an empty hand to take the chain back. Click once more to take the wheel.
 
-The shafts have to be parallel and side by side, but the chain may go straight, up or at any slope. Nothing solid may be in its way. A
-block that gets in later makes it snap and drop. A shaft holds one chain or one cogwheel, so put another shaft behind it to go on from
-there. The chain does not carry items.
+Both wheels turn the same way. A big wheel that drives a small one makes it faster, and a small one that drives a big one makes it slower
+and stronger, by the number of their teeth. From a large cogwheel (24 teeth) to a small one (12) the speed doubles. The chain pulls at the
+teeth like another wheel does, so the limits under [Tiers](#tiers) count here too.
+
+The wheels have to be parallel and side by side, but the chain may go straight, up or at any slope. Nothing solid may be in its way. A
+block that gets in later makes it snap and drop. Each wheel holds one chain. The chain does not carry items.
+
+In a gearbox:
+
+- A chain from outside goes in through the thin side walls to any gear, so turning can also come in or go out there.
+- A chain can also tie two gears in the same nine-shaft gearbox, if both are at the back or both in front, they do not touch, and no other
+  gear is between them.
 
 ## Tiers
 
@@ -116,7 +126,9 @@ brake, and moves a gearshift between neutral and first gear.
 
 `setting x y z gear basic_large_cogwheel` puts a cogwheel on a shaft.
 
-`setting x y z chain 0 4 0` puts a chain on a shaft, to the one four blocks above it. It is enough to set one end.
+`setting x y z chain 0 4 0` puts a chain on a cogwheel, to the one four blocks above it. It is enough to set one end. For a gear in a
+gearbox, write its place: `chain 0 4 0 1b` leads to one in the gearbox up there, `chain 1b 0 -4 0` starts at one, and `chain 1f 0 0 0 5f`
+ties two in the same gearbox. Semicolons go between several chains.
 
 `setting x y z gears 5b:basic_small 2b:basic_large 2f:basic_small 5f:basic_large` fills a nine-shaft gearbox (`gear_case`). Places are
 numbered from 1 at the top left to 9 at the bottom right as seen from the front. `b` is the back and `f` the front.

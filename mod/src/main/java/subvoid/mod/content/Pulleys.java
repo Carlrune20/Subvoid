@@ -33,6 +33,8 @@ public final class Pulleys {
 
     public static final class Pulley extends Machines.Turning implements Moving.Mover {
         private static final int FORGET_TICKS = 60, LOOK_TICKS = 10;
+        /** How long it waits at a floor before people take it to the next, so that they have time to let go. */
+        private static final int REST_TICKS = 15;
         private static final double BLOCKS_PER_TURN = 1, LOAD_EMPTY = 2, LOAD_PER_BLOCK = 0.15, LOAD_PER_RIDER = 4, LOAD_RESTING = 0.5;
         private static final int NOTHING = Integer.MIN_VALUE;
         private static final String MODE = "mode", DOOR = "door";
@@ -40,6 +42,7 @@ public final class Pulleys {
         /** Heights where call panels say it can stop, with ticks until each is forgotten. */
         private final TreeMap<Integer, Integer> stops = new TreeMap<>();
         private @Nullable Integer target;
+        private int rest;
         /** Whether a door should be up, and the height it closes to. */
         private boolean open;
         private int closed = NOTHING;
@@ -114,7 +117,7 @@ public final class Pulleys {
                 changed();
                 return;
             }
-            if (way == cranked && (way == 0 || target != null || level.getGameTime() % LOOK_TICKS != 0)) return;
+            if (way == cranked && (way == 0 || target != null || rest > 0 || level.getGameTime() % LOOK_TICKS != 0)) return;
             cranked = way;
             target = way == 0 ? null : next(way);
             changed();
@@ -143,6 +146,7 @@ public final class Pulleys {
         protected void run(Outbox outbox) {
             stops.entrySet().removeIf(e -> e.setValue(e.getValue() - 1) <= 1);
             if (moving != null && moving.isRemoved()) moving = null;
+            if (rest > 0) rest--;
             crank();
             if (moving != null) return;
             Integer goal = goal();
@@ -186,6 +190,7 @@ public final class Pulleys {
         public void arrived(int at) {
             if (target != null && target == at) target = null;
             moving = null;
+            rest = REST_TICKS;
             look();
             changed();
         }

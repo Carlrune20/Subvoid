@@ -2,6 +2,7 @@ package subvoid.mod.content;
 
 import java.util.Locale;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
@@ -31,11 +32,29 @@ public final class GearCase extends Gearbox {
 
     public static double z(int gear) { return DEPTHS[gear % NineShafts.LAYERS]; }
 
-    @Override GearTrain train(Gear[] gears) { return NineShafts.train(gears); }
+    @Override GearTrain train(Gear[] gears) { return NineShafts.train(gears, chains()::on); }
+    @Override int turns(int gear) { return NineShafts.shaft(gear); }
+    @Override Vec3 middle(int gear) { return new Vec3(x(place(gear)), y(place(gear)), z(gear)); }
+    @Override public String port(int number) { return NineShafts.port(number); }
+    @Override public int named(String name) { return NineShafts.named(name); }
+    @Override public Direction.Axis axle(int number) { return front().getAxis(); }
     @Override GearTrain.Layout parse(String text) { return NineShafts.parse(text); }
     @Override boolean room(Gear[] gears, int at, Gear.Size size) { return NineShafts.room(gears, at, size); }
     @Override boolean fixed(int place) { return place == NineShafts.MIDDLE; }
     @Override public int place(int gear) { return gear / NineShafts.LAYERS; }
+
+    /** Other gears in the same layer can be in the way. The chain is as wide as the wheels at its ends. */
+    @Override
+    public boolean crowded(int from, int to) {
+        double x = x(place(from)), y = y(place(from)), dx = x(place(to)) - x, dy = y(place(to)) - y, square = dx * dx + dy * dy, wide = Math.max(gear(from).radius(), gear(to).radius()) * 16;
+        for (int place = 0; place < NineShafts.PLACES; place++) {
+            int gear = NineShafts.gear(place, from % NineShafts.LAYERS);
+            if (gear == from || gear == to || gear(gear) == null) continue;
+            double part = ((x(place) - x) * dx + (y(place) - y) * dy) / square;
+            if (part > 0 && part < 1 && Math.hypot(x + part * dx - x(place), y + part * dy - y(place)) < wide + gear(gear).radius() * 16) return true;
+        }
+        return false;
+    }
 
     @Override
     @Nullable Pick pick(Vec3 from, Vec3 point) {

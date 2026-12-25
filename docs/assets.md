@@ -36,7 +36,7 @@ The first, rusty set is in `art/worn/`. It is for run-down places later, and is 
 | Fan rotor | `fan_rotor.json` | Drawn separately inside the fan's housing, because it turns about the middle of the block. `fan_item.json` is the fan with its rotor, for the hand |
 | Bearing | `bearing.json`, `bearing_plate.json` | A plain test model. The plate is drawn separately, because it turns with the load about the middle of the block. Both are drawn on a wall behind them, with the plate facing north. `bearing_item.json` is both, for the hand |
 | Valve wheel, hand winch | `valve_wheel.json` and `valve_wheel_wheel.json`, `hand_winch.json` and `hand_winch_crank.json` | Plain test models. The second one is drawn separately, because it turns about the middle of the block. Both hang on a wall behind them, facing north. `<name>_item.json` is both, for the hand |
-| Drive chain | `chain_link.json` | A plain test model of one link, along x through the middle. The game lays out one every 0.2 blocks. The wheels at the ends are small basic gears |
+| Drive chain | `chain_link.json` | A plain test model of one link, along x through the middle. The game lays out one every 0.2 blocks, or smaller ones closer together if an end is in a gearbox |
 | Pipe | `pipe.json` | A plain test model, drawn upright |
 | Platform | `platform.json` | A grate on a braced frame, for elevator floors and catwalks |
 | Gearshift | `gearshift_r.json`, `gearshift_n.json`, `gearshift_1.json` to `gearshift_3.json` | One for each position of its lever |

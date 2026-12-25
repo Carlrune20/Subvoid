@@ -84,7 +84,7 @@ public final class HallTests {
             check(s, "Overloaded fan", new BlockKey(15, 2, 9), r -> r.endsWith("stalled"));
             check(s, "Cogwheel at a diagonal", new BlockKey(25, 11, 2), r -> r.startsWith("-360 rpm"));
             check(s, "Fan on cogwheels", new BlockKey(27, 10, 3), r -> r.startsWith("-180 rpm"));
-            check(s, "Fan at the end of a chain", new BlockKey(28, 12, 4), r -> r.startsWith("180 rpm"));
+            check(s, "Fan at the end of a chain", new BlockKey(28, 12, 5), r -> r.startsWith("135 rpm"));
             check(s, "Fan in front of the nine-shaft gearbox", new BlockKey(31, 10, 6), r -> r.startsWith("90 rpm"));
             check(s, "Fan behind the gearshift", new BlockKey(39, 10, 5), r -> r.startsWith("180 rpm"));
             check(s, "Terminal", TERMINAL_HDD, r -> r.equals("waiting"));

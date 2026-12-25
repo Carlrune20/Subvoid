@@ -250,8 +250,10 @@ setting 44 12 5 name elevator
 set 44 12 6 shaft[axis=z]
 set 44 12 7 shaft[axis=z]
 set 44 12 8 motor[facing=north]
-# A winch for power cuts, on a chain that leads up to the pulley
+# A winch for power cuts, on a chain that leads up to the pulley. The big cogwheel there makes it stronger
+setting 44 12 7 gear basic_large_cogwheel
 set 44 10 7 shaft[axis=z]
+setting 44 10 7 gear basic_small_cogwheel
 setting 44 10 7 chain 0 2 0
 set 44 10 8 hand_winch[face=wall,facing=south]
 set 46 9 10 generator[facing=north,active=true]
@@ -300,11 +302,15 @@ setting 26 11 2 gear military_small_cogwheel
 set 27 10 2 shaft[axis=z]
 setting 27 10 2 gear advanced_large_cogwheel
 set 27 10 3 fan[facing=south]
-# A chain passes over them to another fan
+# A chain passes over them into a gearbox, where a second one goes on to the front
 set 24 10 3 shaft[axis=z]
-setting 24 10 3 chain 4 2 0
-set 28 12 3 shaft[axis=z]
-set 28 12 4 fan[facing=south]
+setting 24 10 3 gear basic_small_cogwheel
+setting 24 10 3 chain 4 2 0 1b
+set 28 12 3 gear_case[facing=south]
+setting 28 12 3 gears 1b:basic_large 1f:basic_medium 5f:basic_medium
+setting 28 12 3 chain 1f 0 0 0 5f
+set 28 12 4 shaft[axis=z]
+set 28 12 5 fan[facing=south]
 
 # A nine-shaft gearbox. Its front turns at half the speed of the motor. One more shaft is there without a use
 set 31 10 1 motor[facing=south]

@@ -31,6 +31,17 @@ public final class LooseGear {
         return stack;
     }
 
+    /** From the middle to where it meshes, in blocks. A large and a small cogwheel fit a diagonal together. */
+    public double radius() { return radius(gear); }
+
+    public static double radius(Gear gear) {
+        return switch (gear.size()) {
+            case SMALL_COGWHEEL -> 0.5;
+            case LARGE_COGWHEEL -> Math.sqrt(2) - 0.5;
+            default -> gear.size().teeth * Gearbox.SPACING / Gear.BESIDE / 16;
+        };
+    }
+
     public Item item() { return Content.gear(gear).getItem(); }
 
     public boolean stripped() { return damage >= STRIPPED; }

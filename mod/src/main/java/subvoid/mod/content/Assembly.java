@@ -103,7 +103,7 @@ record Assembly(List<Piece> pieces, List<Area> welds, List<Wire> wires) {
         for (Piece piece : pieces) {
             BlockState state = states.computeIfAbsent(piece.state, s -> Optional.ofNullable(Turn.state(level, s, axis, quarters))).orElse(null);
             if (state == null) return null;
-            turned.add(new Piece(Turn.block(piece.at, axis, quarters), state, piece.data == null ? null : GearedShaft.turned(piece.data, axis, quarters)));
+            turned.add(new Piece(Turn.block(piece.at, axis, quarters), state, piece.data == null ? null : Chains.turned(piece.data, axis, quarters)));
         }
         return new Assembly(List.copyOf(turned), welds.stream().map(area -> Area.between(area.min().about(front, quarters), area.max().about(front, quarters))).toList(),
                 wires.stream().map(wire -> new Wire(UUID.randomUUID(), wire.type(), wire.bus(), turned(wire.a(), front, quarters), turned(wire.b(), front, quarters), wire.capacity(),

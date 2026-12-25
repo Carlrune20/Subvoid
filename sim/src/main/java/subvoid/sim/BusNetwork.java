@@ -5,6 +5,7 @@ import java.util.Arrays;
 import java.util.Collection;
 import java.util.Collections;
 import java.util.HashMap;
+import java.util.HashSet;
 import java.util.IdentityHashMap;
 import java.util.LinkedHashMap;
 import java.util.LinkedHashSet;
@@ -13,6 +14,7 @@ import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
 import java.util.UUID;
+import java.util.stream.Stream;
 import subvoid.api.BlockKey;
 import subvoid.api.Bus;
 import subvoid.api.Chain;
@@ -45,10 +47,12 @@ public final class BusNetwork {
 
     private record Terminal(Machine machine, Port port, String address) {}
 
-    /** @param wire the wire it stands for, or null if it is a join, a radio link, or shafts or gears that touch */
-    private record Edge(int a, int b, long capacity, double ratio, Wire wire, Join join) {
-        /** Whether two loose gears turn each other the other way around here. */
-        boolean mesh() { return join == null && ratio < 0; }
+    /**
+     * @param wire the wire it stands for, or null if it is a join, a radio link, a chain, or shafts or gears that touch
+     * @param teeth whether loose gears turn each other here, side by side or over a chain
+     */
+    private record Edge(int a, int b, long capacity, double ratio, Wire wire, Join join, boolean teeth) {
+        Edge(int a, int b, long capacity, double ratio, Wire wire, Join join) { this(a, b, capacity, ratio, wire, join, false); }
     }
 
     /** Ports that are connected to each other, and how. */
@@ -187,7 +191,7 @@ public final class BusNetwork {
                 double torque = solution.torques()[i], there = torque / Math.abs(edge.ratio);
                 entering[edge.a] -= torque;
                 entering[edge.b] += there;
-                if (!edge.mesh()) continue;
+                if (!edge.teeth) continue;
                 g.meshed[edge.a] = Math.max(g.meshed[edge.a], Math.abs(torque));
                 g.meshed[edge.b] = Math.max(g.meshed[edge.b], Math.abs(there));
             }
@@ -198,7 +202,7 @@ public final class BusNetwork {
         for (int i = 0; i < specs.length; i++) {
             Terminal t = g.terminals.get(i);
             t.machine.rotated(t.port.name(), g.rotation[i]);
-            if (g.meshed[i] > 0) t.machine.meshed(g.meshed[i]);
+            if (g.meshed[i] > 0) t.machine.meshed(t.port.name(), g.meshed[i]);
         }
     }
 
@@ -206,13 +210,15 @@ public final class BusNetwork {
         changed = false;
         List<PortKey> keys = new ArrayList<>();
         List<Terminal> terminals = new ArrayList<>();
+        Set<Integer> inner = new HashSet<>();
         Map<PortKey, Integer> index = new HashMap<>();
         positions = new IdentityHashMap<>();
         machines.forEach((at, machine) -> {
             positions.put(machine, at);
-            for (Port port : machine.ports()) {
+            for (Port port : Stream.concat(machine.ports().stream(), machine.inner().stream()).toList()) {
                 PortKey key = new PortKey(at, port.name());
                 index.put(key, keys.size());
+                if (machine.inner().contains(port)) inner.add(keys.size());
                 keys.add(key);
                 terminals.add(new Terminal(machine, port, machine.address()));
             }
@@ -228,7 +234,8 @@ public final class BusNetwork {
             Integer a = index.get(wire.a()), b = index.get(wire.b());
             if (a != null && b != null && terminals.get(a).port.fits(terminals.get(b).port)) edges.add(new Edge(a, b, wire.capacity(), 1, wire, null));
         }
-        addContacts(keys, terminals, edges);
+        addContacts(keys, terminals, inner, edges);
+        addChains(index, terminals, edges);
         addRadio(keys, terminals, edges);
 
         int[] parent = new int[keys.size()];
@@ -251,7 +258,7 @@ public final class BusNetwork {
         }
         for (Edge edge : edges) {
             int[] a = placed.get(keys.get(edge.a)), b = placed.get(keys.get(edge.b));
-            built.get(a[0]).edges.add(new Edge(a[1], b[1], edge.capacity, edge.ratio, edge.wire, edge.join));
+            built.get(a[0]).edges.add(new Edge(a[1], b[1], edge.capacity, edge.ratio, edge.wire, edge.join, edge.teeth));
         }
         // A group that did not change goes on as it was, so one breaker does not lose messages all over the world.
         for (int i = 0; i < built.size(); i++) {
@@ -298,12 +305,12 @@ public final class BusNetwork {
 
     private record Face(BlockKey block, Side side) {}
 
-    /** Joins shafts that touch: rotation ports on two faces that meet. A face holds one shaft, at its centre. Cogwheels beside each other or at a diagonal mesh if their shafts are parallel, and a chain ties two parallel shafts together. */
-    private static void addContacts(List<PortKey> keys, List<Terminal> terminals, List<Edge> edges) {
+    /** Joins shafts that touch: rotation ports on two faces that meet. A face holds one shaft, at its centre. Cogwheels beside each other or at a diagonal mesh if their shafts are parallel. */
+    private static void addContacts(List<PortKey> keys, List<Terminal> terminals, Set<Integer> inner, List<Edge> edges) {
         Map<Face, Integer> shafts = new HashMap<>();
         for (int i = 0; i < keys.size(); i++) {
             Port port = terminals.get(i).port;
-            if (port.bus() != Bus.ROTATION) continue;
+            if (port.bus() != Bus.ROTATION || inner.contains(i)) continue;
             BlockKey block = keys.get(i).block();
             Integer other = shafts.get(new Face(block.next(port.side()), port.side().opposite()));
             if (other != null) edges.add(new Edge(other, i, 0, 1, null, null));
@@ -311,20 +318,29 @@ public final class BusNetwork {
         }
         Map<BlockKey, Integer> gears = new HashMap<>();
         for (int i = 0; i < keys.size(); i++) if (terminals.get(i).port.bus() == Bus.ROTATION && terminals.get(i).machine.teeth() > 0) gears.putIfAbsent(keys.get(i).block(), i);
-        Map<BlockKey, Integer> chained = new HashMap<>();
-        for (int i = 0; i < keys.size(); i++) {
-            BlockKey at = keys.get(i).block(), way = terminals.get(i).machine.chained();
-            if (terminals.get(i).port.bus() != Bus.ROTATION || way == null || chained.putIfAbsent(at, i) != null) continue;
-            Integer other = chained.get(at.plus(way));
-            if (other == null || !at.equals(at.plus(way).plus(terminals.get(other).machine.chained())) || !Chain.fits(terminals.get(i).port.side(), way) || !along(terminals.get(other).port, terminals.get(i).port.side())) continue;
-            edges.add(new Edge(other, i, 0, 1, null, null));
-        }
         gears.forEach((at, i) -> {
             for (BlockKey way : Gear.REACH) {
                 Integer other = gears.get(at.plus(way));
                 if (other == null || !across(terminals.get(i).port, way) || !across(terminals.get(other).port, way) || !along(terminals.get(other).port, terminals.get(i).port.side())) continue;
                 int mine = terminals.get(i).machine.teeth(), theirs = terminals.get(other).machine.teeth();
-                if (mine + theirs == Gear.between(way)) edges.add(new Edge(i, other, 0, -(double) mine / theirs, null, null));
+                if (mine + theirs == Gear.between(way)) edges.add(new Edge(i, other, 0, -(double) mine / theirs, null, null, true));
+            }
+        });
+    }
+
+    private record Wheel(BlockKey block, int number) {}
+
+    /** Ties wheels together that chains run on, if both ends agree. */
+    private void addChains(Map<PortKey, Integer> index, List<Terminal> terminals, List<Edge> edges) {
+        Map<Wheel, Chain.Link> links = new HashMap<>();
+        machines.forEach((at, machine) -> {
+            for (Chain.Link link : machine.links()) {
+                BlockKey there = at.plus(link.way());
+                Chain.Link other = links.get(new Wheel(there, link.to()));
+                links.put(new Wheel(at, link.wheel()), link);
+                if (other == null || other.to() != link.wheel() || !there.plus(other.way()).equals(at)) continue;
+                int a = index.get(new PortKey(at, link.port())), b = index.get(new PortKey(there, other.port()));
+                if (Chain.fits(terminals.get(a).port.side(), link.way()) && along(terminals.get(b).port, terminals.get(a).port.side())) edges.add(new Edge(a, b, 0, (double) link.teeth() / other.teeth(), null, null, true));
             }
         });
     }

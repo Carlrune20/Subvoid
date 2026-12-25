@@ -22,7 +22,7 @@ import subvoid.blueprint.Area;
 import subvoid.blueprint.StructureFile;
 import subvoid.mod.Convert;
 import subvoid.mod.Subvoid;
-import subvoid.mod.content.GearedShaft;
+import subvoid.mod.content.MachineBlockEntity;
 
 /** Builds a site from the block editor in a world, with its wires and welds. */
 public final class SitePlacer {
@@ -48,19 +48,19 @@ public final class SitePlacer {
         BlockKey at = Convert.key(origin);
         for (Wire wire : wires) Wiring.add(level, new Wire(UUID.randomUUID(), wire.type(), wire.bus(), moved(wire.a(), quarters, at), moved(wire.b(), quarters, at),
                 wire.capacity(), wire.corners().stream().map(cell -> cell.turned(quarters).plus(at)).toList()));
-        for (Tag each : site.getList("blocks", Tag.TAG_COMPOUND)) {
+        if (quarters != 0) for (Tag each : site.getList("blocks", Tag.TAG_COMPOUND)) {
             CompoundTag block = (CompoundTag) each;
             String chain = block.getCompound("nbt").getCompound("settings").getString("chain");
-            if (!chain.isEmpty()) chain(level, block.getList("pos", Tag.TAG_INT), chain, quarters, at);
+            ListTag pos = block.getList("pos", Tag.TAG_INT);
+            if (!chain.isEmpty() && level.getBlockEntity(Convert.pos(new BlockKey(pos.getInt(0), pos.getInt(1), pos.getInt(2)).turned(quarters).plus(at))) instanceof MachineBlockEntity machine) turn(machine, chain, quarters);
         }
         for (Area area : welds) Welds.add(level, Area.between(area.min().turned(quarters).plus(at), area.max().turned(quarters).plus(at)));
     }
 
-    private static void chain(ServerLevel level, ListTag pos, String way, int quarters, BlockKey origin) {
-        BlockKey from = new BlockKey(pos.getInt(0), pos.getInt(1), pos.getInt(2));
+    /** The way of a chain turns with its site. */
+    private static void turn(MachineBlockEntity machine, String chain, int quarters) {
         try {
-            BlockPos a = Convert.pos(from.turned(quarters).plus(origin)), b = Convert.pos(from.plus(Chain.parse(way)).turned(quarters).plus(origin));
-            if (GearedShaft.fault(level, a, b).isEmpty()) GearedShaft.tie(level, a, b);
+            machine.configure("chain", Chain.write(Chain.parse(chain).stream().map(plan -> new Chain.Plan(plan.from(), plan.way().turned(quarters), plan.to())).toList()));
         } catch (IllegalArgumentException e) {
             // The block editor warns about these.
         }

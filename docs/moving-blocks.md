@@ -99,7 +99,7 @@ A meter on the pulley, drive or bearing says why:
 
 - **nothing to move**: there is no block under it, or in front of a bearing. A block without a weld moves alone.
 - **held back by a wire**: a wire runs from a welded block to something outside.
-- **held back by a chain**: a chain runs from a welded shaft to something outside.
+- **held back by a chain**: a chain runs from a welded cogwheel or gearbox to something outside.
 - **no power**: the wire to the drive is cut, or something else on it uses too much.
 - **something is in the way**: a block or a person.
 - **welded to a bearing that holds something at an angle**: turn that back first.
