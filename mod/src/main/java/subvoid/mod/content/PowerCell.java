@@ -30,12 +30,12 @@ public enum PowerCell {
 
     /** Which places of a group have a cell, which of those have charge, and how many steps of the gauge are lit. */
     public record Shown(int filled, int charged, int steps) {
-        public static final Shown EMPTY = new Shown(0, 0, 0);
+        public static final Shown EMPTY = new Shown(0, 0, 0), EVERYTHING = new Shown(-1, -1, STEPS);
 
         /** For saving and sending. */
         int[] numbers() { return new int[] {filled, charged, steps}; }
 
-        static Shown of(int[] numbers) { return numbers.length == 3 ? new Shown(numbers[0], numbers[1], numbers[2]) : EMPTY; }
+        static Shown of(int[] numbers) { return numbers.length >= 3 ? new Shown(numbers[0], numbers[1], numbers[2]) : EMPTY; }
     }
 
     static boolean is(ItemStack stack) { return stack.getItem() instanceof PowerCellItem; }

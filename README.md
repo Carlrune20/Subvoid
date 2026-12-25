@@ -17,7 +17,7 @@ code and [docs/assets.md](docs/assets.md) for the models and textures.
 
 [docs/hardware.md](docs/hardware.md) explains computers made of parts, [docs/terminals.md](docs/terminals.md) the shell they run, and [docs/microcontrollers.md](docs/microcontrollers.md) microcontrollers and tablets.
 [docs/wires.md](docs/wires.md) explains wires, [docs/batteries.md](docs/batteries.md) batteries, and [docs/moving-blocks.md](docs/moving-blocks.md) elevators, doors and things that turn, which are welded from ordinary blocks.
-[docs/gears.md](docs/gears.md) explains gears, clutches, gearshifts and brakes.
+[docs/gears.md](docs/gears.md) explains gears, clutches, gearshifts and brakes, and [docs/lights.md](docs/lights.md) lights in any color.
 
 [docs/player.md](docs/player.md) explains health, hunger, medicine, loot bags, lying down and climbing.
 [docs/skies.md](docs/skies.md) explains the skies and the light on the world.

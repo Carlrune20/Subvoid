@@ -72,7 +72,7 @@ class EditorTest {
         assertEquals("No problems found", new Commands(editor, assets).run("check"));
         Scene scene = new Scene(assets.catalog(), new BlockModels(assets, assets.catalog()));
         assertEquals(1, scene.update(editor.site(), 5).size());
-        assertEquals(14, scene.light(new BlockKey(5, 3, 2)));
+        assertEquals(13, scene.light(new BlockKey(5, 3, 2)));
         assertEquals(0, scene.update(editor.site(), 5).size(), "Nothing changed, so nothing is built again");
         editor.set(new BlockKey(1, 1, 1), BlockRef.AIR);
         scene.update(editor.site(), 5);

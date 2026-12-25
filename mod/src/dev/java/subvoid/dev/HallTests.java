@@ -77,14 +77,14 @@ public final class HallTests {
                 machine(crank).use(player);
             } });
             GameTestSequence s = t.startSequence().thenIdle(60);
-            check(s, "Ceiling light", new BlockKey(36, 6, 5), r -> r.equals("40 W of 40 W"));
+            check(s, "Ceiling light", new BlockKey(36, 6, 5), r -> r.equals("40 W of 40 W, white"));
             check(s, "Battery", new BlockKey(2, 2, 1), r -> r.contains("of 8,000 mAh"));
             check(s, "Empty generator", new BlockKey(7, 2, 1), r -> r.equals("off, no fuel"));
-            check(s, "Lamp without power", new BlockKey(7, 4, 1), r -> r.equals("0 W of 60 W"));
+            check(s, "Lamp without power", new BlockKey(7, 4, 1), r -> r.equals("0 W of 60 W, white"));
             check(s, "Emergency light", new BlockKey(8, 4, 1), r -> r.startsWith("on"));
-            check(s, "Lamp", new BlockKey(10, 4, 1), r -> r.equals("60 W of 60 W"));
+            check(s, "Lamp", new BlockKey(10, 4, 1), r -> r.equals("60 W of 60 W, white"));
             check(s, "Breaker", new BlockKey(14, 4, 1), r -> r.startsWith("tripped"));
-            check(s, "Lamp behind the breaker", new BlockKey(12, 4, 1), r -> r.equals("0 W of 60 W"));
+            check(s, "Lamp behind the breaker", new BlockKey(12, 4, 1), r -> r.equals("0 W of 60 W, white"));
             check(s, "Main breaker", new BlockKey(5, 5, 1), r -> r.startsWith("closed"));
             check(s, "Browned out motor", new BlockKey(4, 2, 9), r -> r.startsWith("250 W of 400 W, 180 rpm"));
             check(s, "Fan around the corner", new BlockKey(6, 2, 7), r -> r.matches("-?180 rpm.*turning"));
@@ -97,7 +97,7 @@ public final class HallTests {
             check(s, "Terminal", TERMINAL_HDD, r -> r.equals("waiting"));
             check(s, "Terminal without power", new BlockKey(31, 3, 1), r -> r.equals("no power"));
             check(s, "Door", DOOR, r -> r.startsWith("closed"));
-            wait(s, "Radio lamp", new BlockKey(37, 4, 10), r -> r.equals("60 W of 60 W"));
+            wait(s, "Radio lamp", new BlockKey(37, 4, 10), r -> r.equals("60 W of 60 W, white"));
 
             check(s, "Terminal that installs its system", new BlockKey(23, 3, 1), r -> r.equals("running"));
             check(s, "CD drive", new BlockKey(31, 3, 10), r -> r.equals("CD archive"));
@@ -154,7 +154,7 @@ public final class HallTests {
                 t.assertTrue(shown.contains("log: is scratched") && shown.contains("% saved  /home/log"), "The rack shows " + shown);
             });
 
-            for (int x = 17; x <= 20; x++) check(s, "Lamp on colored wires", new BlockKey(x, 4, 1), r -> r.equals("60 W of 60 W"));
+            for (int x = 17; x <= 20; x++) check(s, "Lamp on colored wires", new BlockKey(x, 4, 1), r -> r.equals("60 W of 60 W, white"));
 
             // The door slides open for a pig, but not into another one. It waits for the first, and closes behind it.
             s.thenExecute(() -> pig(new BlockKey(20, 2, 5))).thenExecute(() -> pig(new BlockKey(23, 2, 8)));
@@ -231,7 +231,7 @@ public final class HallTests {
             s.thenExecute(() -> machine(new BlockKey(42, 3, 1)).use());
             wait(s, "Elevator back at its floor", ELEVATOR, r -> r.startsWith("at height " + (origin.getY() + 1) + ","));
 
-            check(s, "Light in the car, which came along with its wire", new BlockKey(44, 3, 5), r -> r.equals("40 W of 40 W"));
+            check(s, "Light in the car, which came along with its wire", new BlockKey(44, 3, 5), r -> r.equals("40 W of 40 W, white"));
 
             // The big door stops above a pig, closes once it is gone, and is made of its own blocks again.
             s.thenExecute(() -> machine(new BlockKey(52, 3, 10)).use());
@@ -268,7 +268,7 @@ public final class HallTests {
             s.thenExecute(() -> machine(new BlockKey(39, 3, 1)).use());
             wait(s, "Jammed antenna", new BlockKey(35, 4, 1), r -> r.endsWith("jammed"));
             s.thenExecute(() -> machine(new BlockKey(36, 3, 1)).use()).thenIdle(30);
-            check(s, "Lamp while jammed", new BlockKey(37, 4, 10), r -> r.equals("60 W of 60 W"));
+            check(s, "Lamp while jammed", new BlockKey(37, 4, 10), r -> r.equals("60 W of 60 W, white"));
             s.thenExecute(() -> machine(new BlockKey(39, 3, 1)).use());
             wait(s, "Lamp after jamming", new BlockKey(37, 4, 10), r -> r.equals("switched off"));
 

@@ -3,6 +3,9 @@
 // Light and air on the finished picture of the world, before the hands are drawn over it
 #moj_import <subvoid:sky.glsl>
 #moj_import <subvoid:shadow.glsl>
+#moj_import <subvoid:lamps.glsl>
+#moj_import <subvoid:bright.glsl>
+#moj_import <subvoid:halo.glsl>
 
 uniform sampler2D Color;
 uniform sampler2D Soft;   // the blurred picture of glow and light shafts
@@ -48,28 +51,37 @@ void main() {
     vec3 dir = here / far;
     vec4 soft = texture(Soft, at);
 
-    if (depth < 1.0 && InFluid < 0.5) {
+    vec4 bright = texture(Bright, at);
+    float glows = bright.a * seen(texture(BrightDepth, at).r, depth);
+
+    if (depth < 1.0) {
         vec3 normal = normalize(cross(side(here, vec2(Pixel.x, 0.0)), side(here, vec2(0.0, Pixel.y))));
         // Nearly everything is made of blocks, so small errors of the depth are corrected to a straight side
         vec3 straight = step(0.96, abs(normal)) * sign(normal);
         if (dot(straight, straight) > 0.5) normal = straight;
-        float facing = max(dot(normal, LightDirection), 0.0);
-        if (LightAmount > 0.0 && facing > 0.0) {
-            float light = 1.0;
-            if (Reach > 0.0 && far < Reach) {
-                float close = 1.0 - smoothstep(0.8, 1.0, far / max(NearReach, 0.1));
-                if (close < 1.0) light = mix(softShadow(Shadow, ToShadow, here + normal * (0.04 + far * 0.0015), 0.0002), 1.0, smoothstep(0.8, 1.0, far / Reach));
-                if (close > 0.0) light = mix(light, softShadow(NearShadow, ToNearShadow, here + normal * (0.012 + far * 0.0015), 0.00005), close);
+        // The light of a green lamp is green, but a white lamp stays white in it
+        color *= mix(lampTint(here, normal), vec3(1.0), glows);
+        // The middle of a lamp is so bright that it looks nearly white
+        color += glows * (bright.rgb * 0.25 + pow(max(bright.r, max(bright.g, bright.b)), 4.0) * 0.18);
+        if (InFluid < 0.5) {
+            float facing = max(dot(normal, LightDirection), 0.0);
+            if (LightAmount > 0.0 && facing > 0.0) {
+                float light = 1.0;
+                if (Reach > 0.0 && far < Reach) {
+                    float close = 1.0 - smoothstep(0.8, 1.0, far / max(NearReach, 0.1));
+                    if (close < 1.0) light = mix(softShadow(Shadow, ToShadow, here + normal * (0.04 + far * 0.0015), 0.0002), 1.0, smoothstep(0.8, 1.0, far / Reach));
+                    if (close > 0.0) light = mix(light, softShadow(NearShadow, ToNearShadow, here + normal * (0.012 + far * 0.0015), 0.00005), close);
+                }
+                color *= 1.0 + Sunlight.rgb * Sunlight.a * LightAmount * light * (0.25 + 0.75 * facing);
             }
-            color *= 1.0 + Sunlight.rgb * Sunlight.a * LightAmount * light * (0.25 + 0.75 * facing);
+            // Dusty air swallows what is far away, a little more of it low above the ground
+            float thick = 1.0 - exp(-pow(far * (0.0016 + Air.x * 0.0085), 1.35));
+            color = mix(color, clearSky(vec3(dir.x, max(dir.y, 0.0) * 0.5, dir.z)), clamp(thick, 0.0, 1.0));
         }
-        // Dusty air swallows what is far away, a little more of it low above the ground
-        float thick = 1.0 - exp(-pow(far * (0.0016 + Air.x * 0.0085), 1.35));
-        color = mix(color, clearSky(vec3(dir.x, max(dir.y, 0.0) * 0.5, dir.z)), clamp(thick, 0.0, 1.0));
     }
 
     if (InFluid < 0.5) color += Sunlight.rgb * Sunlight.a * soft.a * Air.y * LightAmount;
-    color += soft.rgb * Air.z;
+    color += soft.rgb * Air.z + halo(at);
     float grey = dot(color, vec3(0.299, 0.587, 0.114));
     color = max(mix(vec3(grey), color, Air.w), 0.0);
     // Bright spots ease towards white instead of being cut off

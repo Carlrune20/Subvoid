@@ -33,7 +33,7 @@ Rain closes the clouds and takes the color out of any sky.
 ## Light on the world
 
 Light under the open sky has the color of the sky. The sun, and the moon at night, light what they reach and cast shadows from blocks. Light falls through
-windows, shows in dusty air, and far terrain fades into the haze of the sky behind it. Lamps keep their own color. The sun never climbs above 52 degrees.
+windows, shows in dusty air, and far terrain fades into the haze of the sky behind it. Lamps light their surroundings in [their own color](lights.md). The sun never climbs above 52 degrees.
 
 Players, animals and blocks that are moving, such as doors and elevators, do not cast these shadows yet.
 

@@ -97,6 +97,9 @@ public final class Showcase {
     private static final BlockPos SITE = new BlockPos(2, 20, 0);
     /** Free space above the hall, for a player who welds. */
     private static final BlockPos YARD = new BlockPos(4, 60, 4);
+    /** Rooms for lights, in the dark. */
+    private static final BlockPos LIT = new BlockPos(60, 60, 0);
+    private static final String TAB = "inventory-tab-";
     private static final int WAIT = 50, FIRST = 160;
     private static final int LENGTH = 15, HEIGHT = 5, WIDTH = 9;
 
@@ -144,10 +147,13 @@ public final class Showcase {
             hall("hand-ux_rg9", 33, 3.6, 5.5, 28, 2.6, 1), hall("hand-crowbar", 33, 3.6, 5.5, 28, 2.6, 1), hall("hand-combat_knife", 33, 3.6, 5.5, 28, 2.6, 1), hall("hand-scrap_machete", 33, 3.6, 5.5, 28, 2.6, 1),
             hall("hand-steel_pipe", 33, 3.6, 5.5, 28, 2.6, 1), hall("hand-kevlar_helmet", 33, 3.6, 5.5, 28, 2.6, 1), hall("hand-scrap_chest", 33, 3.6, 5.5, 28, 2.6, 1),
             new View("workshop", 45.4, 114, 9.6, 155, 14).after(100, Showcase::workshop), new View("workshop-shafts", 42.6, 112.7, 7.4, 160, 14), new View("workshop-shafts-later", 42.6, 112.7, 7.4, 160, 14).after(47, level -> {}),
+            new View("lights-green", LIT.getX() + 3.5, LIT.getY() + 1.8, LIT.getZ() + 6.6, 180, 6).after(110, Showcase::lights), new View("lights-mixed", LIT.getX() + 13.5, LIT.getY() + 1.8, LIT.getZ() + 6.6, 180, 6),
+            new View("lights-white", LIT.getX() + 23.5, LIT.getY() + 1.8, LIT.getZ() + 6.6, 180, 6), new View("lights-all", LIT.getX() + 11.5, LIT.getY() + 4, LIT.getZ() + 26, 180, 2).after(110, Showcase::everyLight), new View("lights-left", LIT.getX() + 5.5, LIT.getY() + 3.4, LIT.getZ() + 20.5, 180, 2),
+            new View("lights-right", LIT.getX() + 17.5, LIT.getY() + 3.4, LIT.getZ() + 20.5, 180, 2), new View("lights-floor", LIT.getX() + 11.5, LIT.getY() + 2.4, LIT.getZ() + 20.5, 180, 24), new View("lights-hand", LIT.getX() + 3.5, LIT.getY() + 1.8, LIT.getZ() + 6.6, 180, 6).after(60, level -> give(level, "lapotron_crystal_charged")),
             hall("car", 42.3, 10.9, 9.2, 44.6, 9.6, 5),
             weld("start", 0.5).after(60, Showcase::weldBlocks), weld("preview", 3.5), weld("done", 3.5), weld("selected", 1.5).after(80, level -> {}), weld("removed", 1.5),
             new View("gallery-off", 13, 75.2, 12.5, 180, 4).after(60, level -> gallery(level, false)), new View("gallery-on", 13, 75.2, 12.5, 180, 4).after(60, level -> gallery(level, true)),
-            new View("inventory", 14, 72.7, 13, 180, 8).after(60, level -> fillInventory(level, 0)), new View("inventory-disks", 14, 72.7, 13, 180, 8).after(60, Showcase::openCreative), new View("inventory-field", 28, 41.2, 6.5, 170, 4).after(70, Showcase::equip), new View("inventory-crafting", 14, 72.7, 13, 180, 8).after(80, Showcase::equip), new View("inventory-small", 14, 72.7, 13, 180, 8).after(80, Showcase::equip), new View("inventory-large", 14, 72.7, 13, 180, 8).after(80, Showcase::equip), new View("inventory-creative", 14, 72.7, 13, 180, 8).after(60, Showcase::openCreative), new View("inventory-hd", 14, 72.7, 13, 180, 8).after(80, Showcase::equip), new View("hotbar", 28, 41.2, 6.5, 170, 4).after(40, Showcase::equip), new View("inventory-more", 14, 72.7, 13, 180, 8).after(60, level -> fillInventory(level, 36)),
+            new View("inventory", 14, 72.7, 13, 180, 8).after(60, level -> fillInventory(level, 0)), new View("inventory-disks", 14, 72.7, 13, 180, 8).after(60, Showcase::openCreative), new View("inventory-field", 28, 41.2, 6.5, 170, 4).after(70, Showcase::equip), new View("inventory-crafting", 14, 72.7, 13, 180, 8).after(80, Showcase::equip), new View("inventory-small", 14, 72.7, 13, 180, 8).after(80, Showcase::equip), new View("inventory-large", 14, 72.7, 13, 180, 8).after(80, Showcase::equip), new View("inventory-creative", 14, 72.7, 13, 180, 8).after(60, Showcase::openCreative), tab("computers"), tab("electricity"), tab("mechanical"), tab("lights"), tab("main"), new View("inventory-hd", 14, 72.7, 13, 180, 8).after(80, Showcase::equip), new View("hotbar", 28, 41.2, 6.5, 170, 4).after(40, Showcase::equip), new View("inventory-more", 14, 72.7, 13, 180, 8).after(60, level -> fillInventory(level, 36)),
             new View("cell-blocks", 28.5, 113, 10.6, 180, 14).after(60, Showcase::cells), new View("cell-close", 26.6, 112.3, 8.4, 200, 8), new View("cell-lapotron", 30.4, 112.3, 8.4, 160, 8), new View("cell-inventory", 28.5, 113, 10.6, 180, 14).after(60, Showcase::carryCells),
             new View("cell-case", 28.5, 113, 10.6, 180, 14).after(60, level -> { carryCells(level); ServerPlayer player = level.players().getFirst(); player.getInventory().setItem(1, cellCase(PowerCell.ENERGY, 3)); player.getInventory().selected = 1; player.getMainHandItem().use(level, player, InteractionHand.MAIN_HAND); }),
             new View("cell-rig", 25.8, 112.4, 7.6, 145, 14), new View("cell-menu", 28.5, 113, 10.6, 180, 14).after(60, level -> ((MachineBlockEntity) level.getBlockEntity(ROOM.offset(32, 111, 5))).use(level.players().getFirst())),
@@ -246,6 +252,9 @@ public final class Showcase {
         BlockPos at = RANGE.subtract(ROOM);
         return new View("shoot-" + name, at.getX() + 4.5, at.getY() + 1.62, at.getZ() + 1.5, 0, 0).after(50, level -> Range.build(level, RANGE, name));
     }
+
+    /** One section of the creative menu. */
+    private static View tab(String name) { return new View(TAB + name, 14, 72.7, 13, 180, 8).after(60, Showcase::openCreative); }
 
     private static LootBag bag(ServerLevel level) { return level.getEntitiesOfClass(LootBag.class, AABB.ofSize(level.players().getFirst().position(), 40, 40, 40)).getFirst(); }
 
@@ -417,7 +426,7 @@ public final class Showcase {
     /** Clicks the way a player would, some time before the picture. */
     private static void clickWelds(Minecraft mc, String name) {
         mc.player.getInventory().selected = name.startsWith("weld-") || name.startsWith("shoot-") ? 0 : 1;
-        mc.options.hideGui = !name.startsWith("body-") && !name.startsWith("shoot-") && !name.equals("sky-hand") && !name.startsWith("weld-") && !name.startsWith("hall-hand-") && !name.equals("hall-gears-pin") && !name.startsWith("hall-wire-");
+        mc.options.hideGui = !name.equals("lights-hand") && !name.startsWith("body-") && !name.startsWith("shoot-") && !name.equals("sky-hand") && !name.startsWith("weld-") && !name.startsWith("hall-hand-") && !name.equals("hall-gears-pin") && !name.startsWith("hall-wire-");
         var key = switch (name) {
             case "weld-start", "weld-done", "hall-wire-start", "hall-wire-bend", "hall-wire-unbent" -> mc.options.keyUse;
             case "weld-removed", "hall-wire-cancelled", "hall-wire-removed" -> mc.options.keyAttack;
@@ -499,7 +508,7 @@ public final class Showcase {
             mc.getSingleplayerServer().getPlayerList().getPlayers().stream().findFirst().ifPresent(player -> Landscape.tick(mc, player));
             return;
         }
-        if (mc.screen != null && !VIEWS.get(Math.max(view - 1, 0)).name.startsWith("hall-system-") && !VIEWS.get(Math.max(view - 1, 0)).name.startsWith("hall-tablet-") && !List.of("hall-screen", "hall-install", "hall-installing", "hall-password", "hall-parts", "hall-typing", "inventory", "inventory-more", "inventory-field", "inventory-crafting", "inventory-small", "inventory-large", "inventory-hd", "inventory-creative", "inventory-disks", "inventory-arms", "body-dead", "body-bag", "body-bag-open", "cell-inventory", "cell-case", "cell-menu").contains(VIEWS.get(Math.max(view - 1, 0)).name)) mc.setScreen(null);
+        if (mc.screen != null && !VIEWS.get(Math.max(view - 1, 0)).name.startsWith(TAB) && !VIEWS.get(Math.max(view - 1, 0)).name.startsWith("hall-system-") && !VIEWS.get(Math.max(view - 1, 0)).name.startsWith("hall-tablet-") && !List.of("hall-screen", "hall-install", "hall-installing", "hall-password", "hall-parts", "hall-typing", "inventory", "inventory-more", "inventory-field", "inventory-crafting", "inventory-small", "inventory-large", "inventory-hd", "inventory-creative", "inventory-disks", "inventory-arms", "body-dead", "body-bag", "body-bag-open", "cell-inventory", "cell-case", "cell-menu").contains(VIEWS.get(Math.max(view - 1, 0)).name)) mc.setScreen(null);
         ServerPlayer player = mc.getSingleplayerServer().getPlayerList().getPlayer(mc.player.getUUID());
         if (player == null) return;
         ticks++;
@@ -517,7 +526,8 @@ public final class Showcase {
         if (inventoryAt > 0 && view > 0 && VIEWS.get(view - 1).name.equals("inventory-field")) point(mc, 1, 1);
         if (inventoryAt > 0 && view > 0 && VIEWS.get(view - 1).name.equals("inventory-crafting")) craft(mc, player, ticks - inventoryAt);
         if (inventoryAt > 0 && view > 0) resize(mc, VIEWS.get(view - 1).name, ticks - inventoryAt);
-        if (ticks == inventoryAt && List.of("inventory-disks", "inventory-creative").contains(VIEWS.get(Math.max(view - 1, 0)).name)) {
+        String shown = VIEWS.get(Math.max(view - 1, 0)).name;
+        if (ticks == inventoryAt && (shown.startsWith(TAB) || List.of("inventory-disks", "inventory-creative").contains(shown))) {
             // Opening the creative menu fills its search.
             var menu = new CreativeModeInventoryScreen(mc.player, mc.player.connection.enabledFeatures(), true);
             mc.setScreen(menu);
@@ -526,12 +536,12 @@ public final class Showcase {
             try {
                 var select = CreativeModeInventoryScreen.class.getDeclaredMethod("selectTab", CreativeModeTab.class);
                 select.setAccessible(true);
-                select.invoke(menu, BuiltInRegistries.CREATIVE_MODE_TAB.get(VIEWS.get(Math.max(view - 1, 0)).name.equals("inventory-creative") ? CreativeModeTabs.INVENTORY.location() : Subvoid.id("main")));
+                select.invoke(menu, BuiltInRegistries.CREATIVE_MODE_TAB.get(shown.equals("inventory-creative") ? CreativeModeTabs.INVENTORY.location() : Subvoid.id(shown.startsWith(TAB) ? shown.substring(TAB.length()) : "computers")));
             } catch (ReflectiveOperationException e) {
                 throw new IllegalStateException(e);
             }
             // To the end, where the disks are.
-            for (int i = 0; i < 200; i++) menu.mouseScrolled(0, 0, 0, -1);
+            for (int i = 0; i < 200 && !shown.startsWith(TAB); i++) menu.mouseScrolled(0, 0, 0, -1);
         } else if (ticks == inventoryAt) mc.setScreen(new InventoryScreen(mc.player));
         if (view > 0) mc.options.keyShift.setDown(VIEWS.get(view - 1).name.equals("hall-wire-unbent") && due - ticks < 35);
         if (view > 0 && ticks == due - 25) clickWelds(mc, VIEWS.get(view - 1).name);
@@ -695,22 +705,83 @@ public final class Showcase {
         hang(level, generator, "power", motor, "power", 0);
     }
 
+    /** White rooms with lights of one or more colors. */
+    private static void lights(ServerLevel level) {
+        level.getServer().tickRateManager().setFrozen(false);
+        level.setDayTime(18000);
+        BlockPos at = ROOM.offset(LIT);
+        String[][] rooms = {{"green", "green"}, {"red", "blue"}, {"white", "white"}};
+        for (int i = 0; i < rooms.length; i++) {
+            BlockPos room = at.offset(10 * i, 0, 0);
+            for (BlockPos pos : BlockPos.betweenClosed(room.offset(-1, -1, -1), room.offset(7, 4, 7))) {
+                BlockPos in = pos.subtract(room);
+                boolean wall = in.getX() < 0 || in.getY() < 0 || in.getZ() < 0 || in.getX() > 6 || in.getY() > 3 || in.getZ() > 6;
+                level.setBlockAndUpdate(pos, wall ? Blocks.WHITE_CONCRETE.defaultBlockState() : Blocks.AIR.defaultBlockState());
+            }
+            level.setBlockAndUpdate(room.offset(3, 0, 1), Blocks.WHITE_CONCRETE.defaultBlockState());
+            BlockPos generator = put(level, room.offset(6, 0, 6), Content.GENERATOR.get(), Direction.WEST);
+            ((MachineBlockEntity) level.getBlockEntity(generator)).use();
+            for (int j = 0; j < 2; j++) lamp(level, room.offset(1 + 4 * j, 3, 2), Content.STRIP_FIXTURE.get(), AttachFace.CEILING, rooms[i][j], generator);
+        }
+    }
+
+    /** A wall with every kind of light. */
+    private static void everyLight(ServerLevel level) {
+        level.getServer().tickRateManager().setFrozen(false);
+        level.setDayTime(18000);
+        BlockPos at = ROOM.offset(LIT);
+        for (BlockPos pos : BlockPos.betweenClosed(at.offset(-2, -1, 14), at.offset(25, 7, 28))) {
+            BlockPos in = pos.subtract(at);
+            boolean wall = in.getX() < -1 || in.getX() > 24 || in.getY() < 0 || in.getY() > 6 || in.getZ() == 14 || in.getZ() == 28;
+            level.setBlockAndUpdate(pos, wall ? Blocks.WHITE_CONCRETE.defaultBlockState() : Blocks.AIR.defaultBlockState());
+        }
+        List<String> colors = List.of("white", "red", "green", "blue", "amber", "cyan", "purple", "warm", "magenta", "yellow", "orange", "blue", "amber", "red", "cyan");
+        // From one light to the next
+        BlockPos[] before = {put(level, at.offset(4, 0, 18), Content.GENERATOR.get(), Direction.SOUTH), put(level, at.offset(-1, 0, 18), Content.GENERATOR.get(), Direction.SOUTH)};
+        for (BlockPos generator : before) ((MachineBlockEntity) level.getBlockEntity(generator)).use();
+        for (int i = 0; i < Content.LIGHTS.size(); i++) {
+            Block block = Content.LIGHTS.get(i).get();
+            boolean floor = List.of(Content.WORK_LANTERN.get(), Content.FLOODLIGHT.get(), Content.GROUND_MARKER.get(), Content.HAZARD_BEACON.get()).contains(block);
+            BlockPos place = at.offset(i % 8 * 3 + 1, floor ? 0 : i < 8 ? 4 : 2, floor ? 16 : 15);
+            lamp(level, place, block, floor ? AttachFace.FLOOR : AttachFace.WALL, colors.get(i), null);
+            // The emergency light only shines without power
+            if (block == Content.EMERGENCY_LIGHT.get()) continue;
+            if (!wire(level, before[i / 8], "power", place, "power")) hang(level, before[i / 8], "power", place, "power", 0);
+            before[i / 8] = place;
+        }
+    }
+
+    private static void lamp(ServerLevel level, BlockPos at, Block block, AttachFace face, String color, BlockPos generator) {
+        BlockState state = block.defaultBlockState().setValue(BlockStateProperties.HORIZONTAL_FACING, Direction.SOUTH);
+        level.setBlockAndUpdate(at, state.hasProperty(BlockStateProperties.ATTACH_FACE) ? state.setValue(BlockStateProperties.ATTACH_FACE, face) : state);
+        ((MachineBlockEntity) level.getBlockEntity(at)).receive("data", new Frame("test", "light", Frame.SET, color));
+        if (generator != null) hang(level, generator, "power", at, "power", 0);
+    }
+
+    private static void give(ServerLevel level, String name) {
+        ServerPlayer player = level.players().getFirst();
+        player.removeAllEffects();
+        player.getInventory().setItem(1, name.endsWith("_charged") ? PowerCellItem.full(Content.cell(PowerCell.LAPOTRON).getItem()) : item(name, 1));
+    }
+
     private static void hang(ServerLevel level, BlockPos a, String portA, BlockPos b, String portB, int color) {
         WireSpoolItem wire = Content.POWER_WIRES.get(color).get();
         LOG.info("SHOWCASE hanging wire {} to {}: {}", portA, portB, Wiring.connect(level, new PortKey(Convert.key(level.getBlockState(a).is(Content.STEEL_PLATE.get()) ? a.above(3) : a), portA),
                 new PortKey(Convert.key(level.getBlockState(b).is(Content.STEEL_PLATE.get()) ? b.above(3) : b), portB), List.of(), true, BuiltInRegistries.ITEM.getKey(wire).toString(), wire.capacity));
     }
 
-    private static BlockPos put(ServerLevel level, int x, int y, int z, Block block, Direction facing) {
-        BlockPos pos = ROOM.offset(x, y, z);
+    private static BlockPos put(ServerLevel level, int x, int y, int z, Block block, Direction facing) { return put(level, ROOM.offset(x, y, z), block, facing); }
+
+    private static BlockPos put(ServerLevel level, BlockPos pos, Block block, Direction facing) {
         level.setBlockAndUpdate(pos, block.defaultBlockState().setValue(MachineBlock.Facing.FACING, facing));
         return pos;
     }
 
-    private static void wire(ServerLevel level, BlockPos a, String portA, BlockPos b, String portB) {
+    private static boolean wire(ServerLevel level, BlockPos a, String portA, BlockPos b, String portB) {
         long start = System.nanoTime();
         WireSpoolItem wire = (portA.equals("data") ? Content.DATA_WIRE : Content.POWER_WIRES.getFirst()).get();
         var outcome = Wiring.connect(level, new PortKey(Convert.key(a), portA), new PortKey(Convert.key(b), portB), List.of(), BuiltInRegistries.ITEM.getKey(wire).toString(), wire.capacity);
         LOG.info("SHOWCASE wire {} to {}: {} in {} ms", portA, portB, outcome, (System.nanoTime() - start) / 1_000_000);
+        return outcome == Wiring.Outcome.CONNECTED;
     }
 }

@@ -236,50 +236,6 @@ final class Machines {
         }
     }
 
-    static final class Lamp extends Load {
-        Lamp(BlockPos pos, BlockState state) { super(pos, state, 60_000); }
-    }
-
-    static final class CeilingLight extends Load {
-        CeilingLight(BlockPos pos, BlockState state) { super(pos, state, 40_000); }
-    }
-
-    /** Charges while the power is on, and shines from its own small battery when the power fails. */
-    static final class EmergencyLight extends MachineBlockEntity {
-        private static final long CHARGING = 10_000;
-        /** Three minutes. */
-        private static final int CAPACITY = 3600;
-        private int stored = CAPACITY;
-        private boolean powered;
-
-        EmergencyLight(BlockPos pos, BlockState state) { super(pos, state); }
-
-        @Override public PowerSpec power(String port) { return PowerSpec.load(CHARGING, 0); }
-
-        @Override
-        public void powered(String port, PowerResult result) {
-            powered = result.received() * 2 >= CHARGING;
-            int before = stored;
-            stored = Math.clamp(stored + (powered ? 2 : -1), 0, CAPACITY);
-            if (stored != before) changed();
-            active(!powered && stored > 0);
-        }
-
-        @Override public String reading() { return (powered ? "standing by" : stored > 0 ? "on" : "empty") + ", " + stored * 100 / CAPACITY + "%"; }
-
-        @Override
-        protected void saveAdditional(CompoundTag tag, HolderLookup.Provider registries) {
-            super.saveAdditional(tag, registries);
-            tag.putInt("stored", stored);
-        }
-
-        @Override
-        protected void loadAdditional(CompoundTag tag, HolderLookup.Provider registries) {
-            super.loadAdditional(tag, registries);
-            if (tag.contains("stored")) stored = Math.clamp(tag.getInt("stored"), 0, CAPACITY);
-        }
-    }
-
     /** A machine that one shaft turns. */
     abstract static class Turning extends MachineBlockEntity {
         private RotationResult turning = RotationResult.IDLE;

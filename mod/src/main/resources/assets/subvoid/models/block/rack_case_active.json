@@ -66,19 +66,19 @@
       "west": {"texture": "#t", "uv": [12.25, 8.625, 12.375, 9.375]},
       "east": {"texture": "#t", "uv": [12.25, 8.625, 12.375, 9.375]}
     } },
-    { "from": [5.8, 12.8, 0.32], "to": [6.3, 13.3, 0.42], "neoforge_data": {"block_light": 15, "sky_light": 15}, "shade": false, "faces": {
+    { "from": [5.8, 12.8, 0.32], "to": [6.3, 13.3, 0.42], "neoforge_data": {"block_light": 15, "sky_light": 15}, "shade": false, "ambient_occlusion": false, "faces": {
       "north": {"texture": "#t", "uv": [1.25, 10.25, 1.375, 10.375]}
     } },
-    { "from": [4.8, 12.8, 0.32], "to": [5.3, 13.3, 0.42], "neoforge_data": {"block_light": 15, "sky_light": 15}, "shade": false, "faces": {
+    { "from": [4.8, 12.8, 0.32], "to": [5.3, 13.3, 0.42], "neoforge_data": {"block_light": 15, "sky_light": 15}, "shade": false, "ambient_occlusion": false, "faces": {
       "north": {"texture": "#t", "uv": [1.25, 10.25, 1.375, 10.375]}
     } },
-    { "from": [3.8, 12.8, 0.32], "to": [4.3, 13.3, 0.42], "neoforge_data": {"block_light": 15, "sky_light": 15}, "shade": false, "faces": {
+    { "from": [3.8, 12.8, 0.32], "to": [4.3, 13.3, 0.42], "neoforge_data": {"block_light": 15, "sky_light": 15}, "shade": false, "ambient_occlusion": false, "faces": {
       "north": {"texture": "#t", "uv": [1.25, 10.25, 1.375, 10.375]}
     } },
-    { "from": [2.8, 13.3, 0.32], "to": [3.3, 13.8, 0.42], "neoforge_data": {"block_light": 15, "sky_light": 15}, "shade": false, "faces": {
+    { "from": [2.8, 13.3, 0.32], "to": [3.3, 13.8, 0.42], "neoforge_data": {"block_light": 15, "sky_light": 15}, "shade": false, "ambient_occlusion": false, "faces": {
       "north": {"texture": "#t", "uv": [1.625, 10.25, 1.75, 10.375]}
     } },
-    { "from": [2.8, 12.3, 0.32], "to": [3.3, 12.8, 0.42], "neoforge_data": {"block_light": 15, "sky_light": 15}, "shade": false, "faces": {
+    { "from": [2.8, 12.3, 0.32], "to": [3.3, 12.8, 0.42], "neoforge_data": {"block_light": 15, "sky_light": 15}, "shade": false, "ambient_occlusion": false, "faces": {
       "north": {"texture": "#t", "uv": [2.0, 10.25, 2.125, 10.375]}
     } },
     { "from": [1.7, 8.1, 0.4], "to": [14.3, 11.1, 1], "faces": {
@@ -89,16 +89,16 @@
       "west": {"texture": "#t", "uv": [12.25, 8.625, 12.375, 9.375]},
       "east": {"texture": "#t", "uv": [12.25, 8.625, 12.375, 9.375]}
     } },
-    { "from": [5.8, 9.6, 0.32], "to": [6.3, 10.1, 0.42], "neoforge_data": {"block_light": 15, "sky_light": 15}, "shade": false, "faces": {
+    { "from": [5.8, 9.6, 0.32], "to": [6.3, 10.1, 0.42], "neoforge_data": {"block_light": 15, "sky_light": 15}, "shade": false, "ambient_occlusion": false, "faces": {
       "north": {"texture": "#t", "uv": [1.25, 10.25, 1.375, 10.375]}
     } },
-    { "from": [4.8, 9.6, 0.32], "to": [5.3, 10.1, 0.42], "neoforge_data": {"block_light": 15, "sky_light": 15}, "shade": false, "faces": {
+    { "from": [4.8, 9.6, 0.32], "to": [5.3, 10.1, 0.42], "neoforge_data": {"block_light": 15, "sky_light": 15}, "shade": false, "ambient_occlusion": false, "faces": {
       "north": {"texture": "#t", "uv": [1.25, 10.25, 1.375, 10.375]}
     } },
-    { "from": [3.8, 9.6, 0.32], "to": [4.3, 10.1, 0.42], "neoforge_data": {"block_light": 15, "sky_light": 15}, "shade": false, "faces": {
+    { "from": [3.8, 9.6, 0.32], "to": [4.3, 10.1, 0.42], "neoforge_data": {"block_light": 15, "sky_light": 15}, "shade": false, "ambient_occlusion": false, "faces": {
       "north": {"texture": "#t", "uv": [1.25, 10.25, 1.375, 10.375]}
     } },
-    { "from": [2.8, 10.1, 0.32], "to": [3.3, 10.6, 0.42], "neoforge_data": {"block_light": 15, "sky_light": 15}, "shade": false, "faces": {
+    { "from": [2.8, 10.1, 0.32], "to": [3.3, 10.6, 0.42], "neoforge_data": {"block_light": 15, "sky_light": 15}, "shade": false, "ambient_occlusion": false, "faces": {
       "north": {"texture": "#t", "uv": [1.625, 10.25, 1.75, 10.375]}
     } },
     { "from": [2.8, 9.1, 0.32], "to": [3.3, 9.6, 0.42], "faces": {
@@ -112,19 +112,19 @@
       "west": {"texture": "#t", "uv": [12.25, 8.625, 12.375, 9.375]},
       "east": {"texture": "#t", "uv": [12.25, 8.625, 12.375, 9.375]}
     } },
-    { "from": [5.8, 6.4, 0.32], "to": [6.3, 6.9, 0.42], "neoforge_data": {"block_light": 15, "sky_light": 15}, "shade": false, "faces": {
+    { "from": [5.8, 6.4, 0.32], "to": [6.3, 6.9, 0.42], "neoforge_data": {"block_light": 15, "sky_light": 15}, "shade": false, "ambient_occlusion": false, "faces": {
       "north": {"texture": "#t", "uv": [1.25, 10.25, 1.375, 10.375]}
     } },
-    { "from": [4.8, 6.4, 0.32], "to": [5.3, 6.9, 0.42], "neoforge_data": {"block_light": 15, "sky_light": 15}, "shade": false, "faces": {
+    { "from": [4.8, 6.4, 0.32], "to": [5.3, 6.9, 0.42], "neoforge_data": {"block_light": 15, "sky_light": 15}, "shade": false, "ambient_occlusion": false, "faces": {
       "north": {"texture": "#t", "uv": [1.25, 10.25, 1.375, 10.375]}
     } },
-    { "from": [3.8, 6.4, 0.32], "to": [4.3, 6.9, 0.42], "neoforge_data": {"block_light": 15, "sky_light": 15}, "shade": false, "faces": {
+    { "from": [3.8, 6.4, 0.32], "to": [4.3, 6.9, 0.42], "neoforge_data": {"block_light": 15, "sky_light": 15}, "shade": false, "ambient_occlusion": false, "faces": {
       "north": {"texture": "#t", "uv": [1.25, 10.25, 1.375, 10.375]}
     } },
-    { "from": [2.8, 6.9, 0.32], "to": [3.3, 7.4, 0.42], "neoforge_data": {"block_light": 15, "sky_light": 15}, "shade": false, "faces": {
+    { "from": [2.8, 6.9, 0.32], "to": [3.3, 7.4, 0.42], "neoforge_data": {"block_light": 15, "sky_light": 15}, "shade": false, "ambient_occlusion": false, "faces": {
       "north": {"texture": "#t", "uv": [1.625, 10.25, 1.75, 10.375]}
     } },
-    { "from": [2.8, 5.9, 0.32], "to": [3.3, 6.4, 0.42], "neoforge_data": {"block_light": 15, "sky_light": 15}, "shade": false, "faces": {
+    { "from": [2.8, 5.9, 0.32], "to": [3.3, 6.4, 0.42], "neoforge_data": {"block_light": 15, "sky_light": 15}, "shade": false, "ambient_occlusion": false, "faces": {
       "north": {"texture": "#t", "uv": [2.0, 10.25, 2.125, 10.375]}
     } },
     { "from": [1.7, 1.7, 0.4], "to": [14.3, 4.7, 1], "faces": {

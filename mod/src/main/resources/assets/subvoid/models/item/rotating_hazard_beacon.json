@@ -1,0 +1,39 @@
+{
+  "parent": "subvoid:block/rotating_hazard_beacon_active",
+  "display": {
+    "gui": {
+      "rotation": [
+        120.0,
+        -0.0,
+        150.0
+      ],
+      "translation": [
+        -0.0,
+        2.02,
+        0
+      ],
+      "scale": [
+        0.991,
+        0.991,
+        0.991
+      ]
+    },
+    "fixed": {
+      "rotation": [
+        0,
+        0,
+        0
+      ],
+      "translation": [
+        0,
+        0,
+        0
+      ],
+      "scale": [
+        0.6,
+        0.6,
+        0.6
+      ]
+    }
+  }
+}

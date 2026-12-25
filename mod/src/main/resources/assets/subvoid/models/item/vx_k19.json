@@ -1076,7 +1076,7 @@
       "west": {"texture": "#t", "uv": [5.125, 11.875, 5.1875, 12.125]},
       "east": {"texture": "#t", "uv": [5.125, 11.875, 5.1875, 12.125]}
     } },
-    { "name": "glow", "from": [6.35, 10, 13.1], "to": [9.65, 11.5, 13.8], "faces": {
+    { "name": "glow", "from": [6.35, 10, 13.1], "to": [9.65, 11.5, 13.8], "neoforge_data": {"block_light": 15, "sky_light": 15}, "shade": false, "ambient_occlusion": false, "faces": {
       "down": {"texture": "#t", "uv": [1.25, 11.125, 2.0625, 11.5]},
       "up": {"texture": "#t", "uv": [1.25, 11.125, 2.0625, 11.5]},
       "north": {"texture": "#t", "uv": [6.625, 9.75, 7.4375, 10.5]},

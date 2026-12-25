@@ -173,7 +173,7 @@ public final class Moving extends Entity implements IEntityWithComplexSpawn {
     // What it looks like, for the client
 
     /** Shows each block, with its position relative to the corner of the block that this entity stands in. */
-    public void eachBlock(TriConsumer<BlockPos, BlockState, PowerCell.Shown> action) { assembly.pieces().forEach(p -> action.accept(p.at(), p.state(), p.cells())); }
+    public void eachBlock(TriConsumer<BlockPos, BlockState, Look> action) { assembly.pieces().forEach(p -> action.accept(p.at(), p.state(), p.look())); }
 
     public List<Wire> wires() { return assembly.wires(); }
 

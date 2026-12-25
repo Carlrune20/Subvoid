@@ -516,7 +516,7 @@
       "west": {"texture": "#t", "uv": [9.5, 5.875, 9.5625, 6.8125]},
       "east": {"texture": "#t", "uv": [9.5, 5.875, 9.5625, 6.8125]}
     } },
-    { "name": "glow", "from": [6.01, 10.6, 2.4], "to": [9.99, 11.05, 9.6], "faces": {
+    { "name": "glow", "from": [6.01, 10.6, 2.4], "to": [9.99, 11.05, 9.6], "neoforge_data": {"block_light": 15, "sky_light": 15}, "shade": false, "ambient_occlusion": false, "faces": {
       "down": {"texture": "#t", "uv": [8.6875, 0.0625, 9.6875, 1.875]},
       "up": {"texture": "#t", "uv": [8.6875, 0.0625, 9.6875, 1.875]},
       "north": {"texture": "#t", "uv": [5.0, 10.5, 6.0, 10.625]},
@@ -608,7 +608,7 @@
       "west": {"texture": "#t", "uv": [2.25, 9.3125, 2.3125, 9.6875]},
       "east": {"texture": "#t", "uv": [2.25, 9.3125, 2.3125, 9.6875]}
     } },
-    { "name": "glow", "from": [6.16, 9.2, 12.4], "to": [9.84, 9.6, 16.6], "faces": {
+    { "name": "glow", "from": [6.16, 9.2, 12.4], "to": [9.84, 9.6, 16.6], "neoforge_data": {"block_light": 15, "sky_light": 15}, "shade": false, "ambient_occlusion": false, "faces": {
       "down": {"texture": "#t", "uv": [9.25, 4.4375, 10.1875, 5.5]},
       "up": {"texture": "#t", "uv": [9.25, 4.4375, 10.1875, 5.5]},
       "north": {"texture": "#t", "uv": [6.125, 10.5, 7.0625, 10.625]},
@@ -1098,7 +1098,7 @@
       "west": {"texture": "#t", "uv": [12.125, 9.3125, 12.1875, 9.625]},
       "east": {"texture": "#t", "uv": [12.125, 9.3125, 12.1875, 9.625]}
     } },
-    { "name": "glow", "from": [7.358, 14.85, 2.936], "to": [8.642, 17.95, 2.894], "rotation": {"axis": "z", "angle": 45, "origin": [8, 16.4, 8]}, "faces": {
+    { "name": "glow", "from": [7.358, 14.85, 2.936], "to": [8.642, 17.95, 2.894], "rotation": {"axis": "z", "angle": 45, "origin": [8, 16.4, 8]}, "neoforge_data": {"block_light": 15, "sky_light": 15}, "shade": false, "ambient_occlusion": false, "faces": {
       "down": {"texture": "#t", "uv": [3.5, 11.1875, 3.8125, 11.25]},
       "up": {"texture": "#t", "uv": [3.5, 11.1875, 3.8125, 11.25]},
       "north": {"texture": "#t", "uv": [12.375, 7.0, 12.6875, 7.75]},

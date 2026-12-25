@@ -21,7 +21,7 @@ Every block and item has one texture sheet with its own name, which holds all it
 the sheet. The states of a block share its sheet. To repaint something, change the sheet and keep its size. To change its shape, open
 the model in [Blockbench](https://www.blockbench.net) as a "Java Block/Item" model.
 
-Lights, screens and other parts that glow are thin boxes of their own in the model, with their own light.
+Lights, screens and other parts that glow are boxes of their own in the model, with their own light. The glass of [lights](lights.md) is painted in greys, and gets its color in the game.
 
 The first, rusty set is in `art/worn/`. It is for run-down places later, and is not part of the mod yet.
 
@@ -34,6 +34,7 @@ The first, rusty set is in `art/worn/`. It is for run-down places later, and is 
 | Terminal | `terminal.json`, `terminal_active.json` | The game writes on the glass, which is tilted. `MachineRenderer` holds the numbers. `terminal_item.json` is for the hand |
 | Screen | `screen.json`, `screen_active.json` | The glass and the back. `screen_left.json`, `_right`, `_up` and `_down` are the edges, which are left out where another screen of the same display is |
 | Ceiling light, emergency light, sensor, antenna, the four microcontrollers, elevator call panel | `<name>.json`, `<name>_active.json` | Drawn hanging on a wall behind them, facing north. The game tips them onto floors and ceilings |
+| The twelve lights from the concept art of 25 December | `<name>.json`, `<name>_active.json` | Drawn on a wall behind them, facing north, except for the work lantern, which stands. The floodlight shines down there, and sideways when it is on a floor. `rotating_hazard_beacon_mirror.json` is drawn separately, because it turns |
 | Fan rotor | `fan_rotor.json` | Drawn separately inside the fan's housing, because it turns about the middle of the block. `fan_item.json` is the fan with its rotor, for the hand |
 | Bearing | `bearing.json`, `bearing_plate.json` | A plain test model. The plate is drawn separately, because it turns with the load about the middle of the block. Both are drawn on a wall behind them, with the plate facing north. `bearing_item.json` is both, for the hand |
 | Valve wheel, hand winch | `valve_wheel.json` and `valve_wheel_wheel.json`, `hand_winch.json` and `hand_winch_crank.json` | Plain test models. The second one is drawn separately, because it turns about the middle of the block. Both hang on a wall behind them, facing north. `<name>_item.json` is both, for the hand |

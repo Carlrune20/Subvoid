@@ -20,6 +20,7 @@ import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.Vec3;
+import net.neoforged.neoforge.common.world.AuxiliaryLightManager;
 import subvoid.api.Bus;
 import subvoid.api.Frame;
 import subvoid.api.Machine;
@@ -154,6 +155,13 @@ public abstract class MachineBlockEntity extends BlockEntity implements Machine 
 
     protected final void active(boolean active) {
         if (active != active()) level.setBlock(worldPosition, getBlockState().setValue(MachineBlock.ACTIVE, active), Block.UPDATE_CLIENTS);
+    }
+
+    /** Lights up the blocks around it, from 0 to 15. Its block has to be one that is {@link MachineBlock#dimmed}. */
+    protected final void shine(int light) {
+        if (level == null) return;
+        AuxiliaryLightManager lights = level.getAuxLightManager(worldPosition);
+        if (lights != null && lights.getLightAt(worldPosition) != light) lights.setLightAt(worldPosition, light);
     }
 
     /** Marks the chunk to be saved, without telling the blocks around it. */
