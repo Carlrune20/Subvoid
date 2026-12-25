@@ -1,19 +1,25 @@
 package subvoid.mod.content;
 
+import java.util.Arrays;
 import java.util.HashMap;
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
+import java.util.Objects;
 import java.util.Set;
 import java.util.TreeMap;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.Connection;
+import net.minecraft.network.chat.Component;
 import net.minecraft.network.protocol.Packet;
 import net.minecraft.network.protocol.game.ClientGamePacketListener;
 import net.minecraft.network.protocol.game.ClientboundBlockEntityDataPacket;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.Block;
@@ -21,21 +27,27 @@ import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.neoforge.common.world.AuxiliaryLightManager;
+import org.jetbrains.annotations.Nullable;
 import subvoid.api.Bus;
 import subvoid.api.Frame;
 import subvoid.api.Machine;
 import subvoid.api.Port;
+import subvoid.api.Side;
 import subvoid.mod.Convert;
 import subvoid.mod.wiring.LevelNetwork;
+import subvoid.mod.wiring.Wiring;
 import subvoid.sim.BusNetwork;
 
 /** Connects one machine to its world's bus network while its chunk is loaded. */
 public abstract class MachineBlockEntity extends BlockEntity implements Machine {
     /** The setting that names a machine on its data network. */
     public static final String NAME = "name";
+    private static final String WIRES = "wires";
     private static final int REPORT_TICKS = 20;
 
-    private final List<Port> ports;
+    private List<Port> ports;
+    /** The side of the ports that people move, as if it faced north, or null for the places that its block gives them. */
+    private @Nullable Side side;
     private final String dataPort;
     /** Chosen by whoever built the place, such as a name or a radio channel. */
     private final Map<String, String> settings = new TreeMap<>();
@@ -57,6 +69,60 @@ public abstract class MachineBlockEntity extends BlockEntity implements Machine 
 
     @Override
     public final List<Port> ports() { return ports; }
+
+    // Where its wires end, if people can choose
+
+    /** The side that its placer sees best, if a wire can get there. */
+    final void placed(LivingEntity placer) {
+        Outlets outlets = block().outlets();
+        if (outlets == null) return;
+        List<Side> seen = Arrays.stream(Direction.orderedByNearest(placer)).map(look -> outlets.side(block(), getBlockState(), look.getOpposite())).filter(Objects::nonNull).toList();
+        lead(seen.stream().filter(to -> moved(to).stream().allMatch(port -> Wiring.free(level, port.cell(Convert.key(worldPosition))))).findFirst().orElse(seen.getFirst()));
+        changed();
+        if (!level.isClientSide) sync();
+    }
+
+    private MachineBlock block() { return (MachineBlock) getBlockState().getBlock(); }
+
+    /** Moves its ports, or puts them back where its block has them. They keep their names. */
+    private void lead(@Nullable Side to) {
+        side = to;
+        List<Port> moved = to == null ? List.of() : moved(to);
+        ports = block().ports(getBlockState()).stream().map(port -> moved.stream().filter(other -> other.name().equals(port.name())).findFirst().orElse(port)).toList();
+        rejoin();
+    }
+
+    private List<Port> moved(Side to) { return block().led(getBlockState(), to); }
+
+    /** Where a wrench at this point would lead the wires: to that side, or to the one across if they are there. */
+    private Side chosen(Vec3 point) {
+        Side near = block().outlets().nearest(block(), getBlockState(), point.subtract(worldPosition.getCenter()));
+        return near == side ? near.opposite() : near;
+    }
+
+    /** Whether a wrench can move its ports. */
+    final boolean leads() { return block().outlets() != null; }
+
+    /** The ports that a click with a wrench would move, in their new places. */
+    public final List<Port> preview(Vec3 point) { return leads() ? moved(chosen(point)) : List.of(); }
+
+    /** Moves the ports as {@link #preview} shows, and their wires follow. */
+    final void lead(Player player, Vec3 point) {
+        Side before = side, after = chosen(point);
+        boolean moved = Wiring.follow((ServerLevel) level, worldPosition, () -> lead(after), () -> lead(before));
+        player.displayClientMessage(Component.translatable(moved ? "subvoid.ports.moved" : "subvoid.ports.stuck"), true);
+        if (!moved) return;
+        changed();
+        sync();
+    }
+
+    private void writeSide(CompoundTag tag) { if (side != null) tag.putString(WIRES, side.name().toLowerCase(Locale.ROOT)); }
+
+    private void readSide(CompoundTag tag) {
+        if (!leads()) return;
+        String name = tag.getString(WIRES);
+        lead(block().outlets().sides.stream().filter(to -> to.name().equalsIgnoreCase(name)).findFirst().orElse(null));
+    }
 
     @Override
     public String address() {
@@ -221,6 +287,7 @@ public abstract class MachineBlockEntity extends BlockEntity implements Machine 
         CompoundTag saved = new CompoundTag();
         settings.forEach(saved::putString);
         if (!saved.isEmpty()) tag.put("settings", saved);
+        writeSide(tag);
     }
 
     @Override
@@ -229,6 +296,7 @@ public abstract class MachineBlockEntity extends BlockEntity implements Machine 
         settings.clear();
         CompoundTag saved = tag.getCompound("settings");
         for (String name : saved.getAllKeys()) settings.put(name, saved.getString(name));
+        readSide(tag);
         rejoin();
     }
 
@@ -250,6 +318,7 @@ public abstract class MachineBlockEntity extends BlockEntity implements Machine 
             shafts.put(port, shaft);
         });
         if (!shafts.isEmpty()) tag.put("turns", shafts);
+        writeSide(tag);
         writeClient(tag);
         return tag;
     }
@@ -270,6 +339,7 @@ public abstract class MachineBlockEntity extends BlockEntity implements Machine 
             CompoundTag shaft = shafts.getCompound(port);
             turns.put(port, new Turn(shaft.getDouble("angle"), shaft.getDouble("rpm"), shaft.getLong("when")));
         }
+        readSide(tag);
         readClient(tag);
     }
 }

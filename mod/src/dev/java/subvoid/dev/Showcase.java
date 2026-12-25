@@ -36,6 +36,7 @@ import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.Pose;
 import net.minecraft.world.item.CreativeModeTab;
 import net.minecraft.world.item.CreativeModeTabs;
+import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
@@ -151,6 +152,7 @@ public final class Showcase {
             hall("hand-steel_pipe", 33, 3.6, 5.5, 28, 2.6, 1), hall("hand-kevlar_helmet", 33, 3.6, 5.5, 28, 2.6, 1), hall("hand-scrap_chest", 33, 3.6, 5.5, 28, 2.6, 1),
             new View("workshop", 45.4, 114, 9.6, 155, 14).after(100, Showcase::workshop), new View("workshop-shafts", 42.6, 112.7, 7.4, 160, 14), new View("workshop-shafts-later", 42.6, 112.7, 7.4, 160, 14).after(47, level -> {}),
             new View("lights-green", LIT.getX() + 3.5, LIT.getY() + 1.8, LIT.getZ() + 6.6, 180, 6).after(110, Showcase::lights), new View("lights-mixed", LIT.getX() + 13.5, LIT.getY() + 1.8, LIT.getZ() + 6.6, 180, 6),
+            new View("ports-spool", LIT.getX() + 43.5, LIT.getY() + 1.8, LIT.getZ() + 4.2, 180, -13).after(110, Showcase::ports), new View("ports-wrench", LIT.getX() + 43.5, LIT.getY() + 1.8, LIT.getZ() + 4.2, 180, -12).after(60, level -> give(level, "wrench")), new View("ports-moved", LIT.getX() + 43.5, LIT.getY() + 1.8, LIT.getZ() + 4.2, 180, -12),
             new View("lights-white", LIT.getX() + 23.5, LIT.getY() + 1.8, LIT.getZ() + 6.6, 180, 6), new View("lights-all", LIT.getX() + 11.5, LIT.getY() + 4, LIT.getZ() + 26, 180, 2).after(110, Showcase::everyLight), new View("lights-left", LIT.getX() + 5.5, LIT.getY() + 3.4, LIT.getZ() + 20.5, 180, 2),
             new View("lights-right", LIT.getX() + 17.5, LIT.getY() + 3.4, LIT.getZ() + 20.5, 180, 2), new View("lights-floor", LIT.getX() + 11.5, LIT.getY() + 2.4, LIT.getZ() + 20.5, 180, 24), new View("lights-hand", LIT.getX() + 3.5, LIT.getY() + 1.8, LIT.getZ() + 6.6, 180, 6).after(60, level -> give(level, "lapotron_crystal_charged")),
             hall("car", 42.3, 10.9, 9.2, 44.6, 9.6, 5),
@@ -452,9 +454,9 @@ public final class Showcase {
     /** Clicks the way a player would, some time before the picture. */
     private static void clickWelds(Minecraft mc, String name) {
         mc.player.getInventory().selected = name.startsWith("weld-") || name.startsWith("shoot-") ? 0 : 1;
-        mc.options.hideGui = !name.equals("lights-hand") && !name.startsWith("body-") && !name.startsWith("shoot-") && !name.equals("sky-hand") && !name.startsWith("weld-") && !name.startsWith("hall-hand-") && !name.equals("hall-gears-pin") && !name.startsWith("hall-wire-");
+        mc.options.hideGui = !name.equals("lights-hand") && !name.startsWith("ports-") && !name.startsWith("body-") && !name.startsWith("shoot-") && !name.equals("sky-hand") && !name.startsWith("weld-") && !name.startsWith("hall-hand-") && !name.equals("hall-gears-pin") && !name.startsWith("hall-wire-");
         var key = switch (name) {
-            case "weld-start", "weld-done", "hall-wire-start", "hall-wire-bend", "hall-wire-unbent" -> mc.options.keyUse;
+            case "ports-moved", "weld-start", "weld-done", "hall-wire-start", "hall-wire-bend", "hall-wire-unbent" -> mc.options.keyUse;
             case "weld-removed", "hall-wire-cancelled", "hall-wire-removed" -> mc.options.keyAttack;
             default -> null;
         };
@@ -755,6 +757,35 @@ public final class Showcase {
             ((MachineBlockEntity) level.getBlockEntity(generator)).use();
             for (int j = 0; j < 2; j++) lamp(level, room.offset(1 + 4 * j, 3, 2), Content.STRIP_FIXTURE.get(), AttachFace.CEILING, rooms[i][j], generator);
         }
+    }
+
+    /** Lights that the player has just put on a wall and on the floor, with both wires. */
+    private static void ports(ServerLevel level) {
+        level.getServer().tickRateManager().setFrozen(false);
+        level.setDayTime(18000);
+        BlockPos at = ROOM.offset(LIT).offset(40, 0, 0);
+        for (BlockPos pos : BlockPos.betweenClosed(at.offset(-1, -1, 0), at.offset(8, 5, 6)))
+            level.setBlockAndUpdate(pos, (pos.getY() < at.getY() || pos.getZ() == at.getZ() ? Content.CONCRETE.get() : Blocks.AIR).defaultBlockState());
+        BlockPos generator = put(level, at.offset(0, 0, 1), Content.GENERATOR.get(), Direction.SOUTH), button = put(level, at.offset(5, 0, 1), Content.SWITCH.get(), Direction.SOUTH);
+        level.getBlockState(button).getBlock().setPlacedBy(level, button, level.getBlockState(button), level.players().getFirst(), ItemStack.EMPTY);
+        for (BlockPos source : List.of(generator, button)) ((MachineBlockEntity) level.getBlockEntity(source)).use();
+        List<Block> blocks = List.of(Content.CAGE_LIGHT.get(), Content.STANDARD_ROD.get(), Content.BULKHEAD_LAMP.get(), Content.LAMP.get());
+        for (int i = 0; i < blocks.size(); i++) {
+            boolean floor = i == 3;
+            BlockPos light = floor ? at.offset(3, 0, 1) : at.offset(1 + 2 * i, 2, 1);
+            lamp(level, light, blocks.get(i), AttachFace.WALL, "white", null);
+            blocks.get(i).setPlacedBy(level, light, level.getBlockState(light), level.players().getFirst(), ItemStack.EMPTY);
+            wire(level, generator, "power", light, "power");
+            wire(level, button, "data", light, "data");
+        }
+        // Small devices, each with a wire
+        List<Block> devices = List.of(Content.SENSOR.get(), Content.ANTENNA.get(), Content.CALL_PANEL.get(), ((BlockItem) item("industrial_microcontroller", 1).getItem()).getBlock());
+        for (int i = 0; i < devices.size(); i++) {
+            BlockPos device = put(level, at.offset(2 * i, 3, 1), devices.get(i), Direction.SOUTH);
+            devices.get(i).setPlacedBy(level, device, level.getBlockState(device), level.players().getFirst(), ItemStack.EMPTY);
+            wire(level, button, "data", device, "data");
+        }
+        give(level, "data_wire");
     }
 
     /** A wall with every kind of light. */

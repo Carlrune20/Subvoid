@@ -60,6 +60,7 @@ import subvoid.mod.content.Arms;
 import subvoid.mod.content.Content;
 import subvoid.mod.content.Lights;
 import subvoid.mod.content.MachineBlock;
+import subvoid.mod.content.MachineBlockEntity;
 import subvoid.mod.content.Moving;
 import subvoid.mod.content.Peripherals;
 import subvoid.mod.content.PowerCellItem;
@@ -282,11 +283,10 @@ public final class SubvoidClient {
             Minecraft minecraft = Minecraft.getInstance();
             if (minecraft.player == null || !(minecraft.player.getMainHandItem().getItem() instanceof WireSpoolItem spool)) return;
             BlockPos pos = event.getTarget().getBlockPos();
-            var state = minecraft.player.level().getBlockState(pos);
-            if (!(state.getBlock() instanceof MachineBlock block)) return;
+            if (!(minecraft.player.level().getBlockEntity(pos) instanceof MachineBlockEntity machine)) return;
             Vec3 camera = event.getCamera().getPosition();
             VertexConsumer lines = event.getMultiBufferSource().getBuffer(RenderType.lines());
-            for (Port port : block.ports(state)) {
+            for (Port port : machine.ports()) {
                 if (port.bus() != spool.bus) continue;
                 Cell cell = port.cell(Convert.key(pos));
                 double x = (double) cell.x() / Cell.PER_BLOCK - camera.x, y = (double) cell.y() / Cell.PER_BLOCK - camera.y, z = (double) cell.z() / Cell.PER_BLOCK - camera.z;
