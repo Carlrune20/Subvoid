@@ -39,6 +39,7 @@ import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.shapes.CollisionContext;
 import net.minecraft.world.phys.shapes.Shapes;
 import net.minecraft.world.phys.shapes.VoxelShape;
+import net.neoforged.neoforge.common.world.AuxiliaryLightManager;
 import subvoid.api.Bus;
 import subvoid.api.Flow;
 import subvoid.api.Gear;
@@ -57,6 +58,7 @@ public abstract class MachineBlock extends Block implements EntityBlock {
     public static final BooleanProperty ACTIVE = BooleanProperty.create("active");
 
     private final Factory factory;
+    private int most;
 
     protected MachineBlock(Properties properties, Factory factory) {
         super(properties);
@@ -67,6 +69,22 @@ public abstract class MachineBlock extends Block implements EntityBlock {
     public static Consumer<MachineBlockEntity> OPENER = machine -> {};
 
     public abstract List<Port> ports(BlockState state);
+
+    /** For a machine that says itself how much light it gives. @param most how much that is at most */
+    final MachineBlock dimmed(int most) {
+        this.most = most;
+        return this;
+    }
+
+    @Override public boolean hasDynamicLightEmission(BlockState state) { return most > 0; }
+
+    @Override
+    public int getLightEmission(BlockState state, BlockGetter level, BlockPos pos) {
+        if (most == 0) return super.getLightEmission(state, level, pos);
+        AuxiliaryLightManager lights = level.getAuxLightManager(pos);
+        // The block editor asks without a world
+        return lights != null ? lights.getLightAt(pos) : state.hasProperty(ACTIVE) && state.getValue(ACTIVE) ? most : 0;
+    }
 
     @Override
     public BlockEntity newBlockEntity(BlockPos pos, BlockState state) { return factory.create(pos, state); }

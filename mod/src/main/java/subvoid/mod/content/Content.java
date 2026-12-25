@@ -9,6 +9,7 @@ import java.util.Locale;
 import java.util.Map;
 import java.util.function.Supplier;
 import java.util.stream.Stream;
+import net.minecraft.core.BlockPos;
 import net.minecraft.core.component.DataComponentType;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.network.chat.Component;
@@ -23,6 +24,7 @@ import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.SoundType;
 import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockBehaviour;
+import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.AABB;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.neoforge.common.extensions.IMenuTypeExtension;
@@ -58,6 +60,8 @@ public final class Content {
     /** Voltage class of all machines so far. */
     private static final int LOW_VOLTAGE = 1;
     private static final AABB FULL = new AABB(0, 0, 0, 16, 16, 16);
+    /** Where the wires of most lights end, at the wall behind them. */
+    private static final Port LEFT_POWER = power("power", Flow.IN, Side.WEST, 7, 3), RIGHT_DATA = data(Flow.IN, Side.EAST, 7, 3);
 
     public static final DeferredBlock<Block> CONCRETE = block("concrete", stone());
     public static final DeferredBlock<Block> STEEL_PLATE = block("steel_plate", metal());
@@ -83,12 +87,21 @@ public final class Content {
     public static final DeferredBlock<MachineBlock> BREAKER = facing("breaker", machinery(), Machines.Breaker::new,
             power("in", Flow.BOTH, Side.WEST), power("out", Flow.BOTH, Side.EAST), data(Flow.IN, Side.DOWN, 3, 6));
 
-    public static final DeferredBlock<MachineBlock> LAMP = facing("lamp", light(machinery(), 15), Machines.Lamp::new,
-            power("power", Flow.IN, Side.DOWN, 1, 6), data(Flow.IN, Side.DOWN, 6, 6));
-    public static final DeferredBlock<MachineBlock> CEILING_LIGHT = mounted("ceiling_light", light(machinery(), 14), Machines.CeilingLight::new, plate(1, 6, 15, 10, 2),
-            power("power", Flow.IN, Side.WEST, 7, 3), data(Flow.IN, Side.EAST, 7, 3));
-    public static final DeferredBlock<MachineBlock> EMERGENCY_LIGHT = mounted("emergency_light", light(machinery(), 9), Machines.EmergencyLight::new, plate(3, 5, 13, 11, 4),
-            power("power", Flow.IN, Side.DOWN, 3, 7));
+    // Electric lights. Every one can have any color
+
+    public static final DeferredBlock<MachineBlock> LAMP = standing("lamp", Lights.Light::new, new Lights.Kind(60_000, 14, "white"), FULL);
+    public static final DeferredBlock<MachineBlock> CEILING_LIGHT = light("ceiling_light", 40_000, 13, plate(1, 6, 15, 10, 2));
+    public static final DeferredBlock<MachineBlock> EMERGENCY_LIGHT = light("emergency_light", Lights.Emergency::new, new Lights.Kind(10_000, 9, "red"), plate(3, 5, 13, 11, 4),
+            power("power", Flow.IN, Side.DOWN, 3, 7), data(Flow.IN, Side.DOWN, 6, 7));
+    public static final DeferredBlock<MachineBlock> FROSTED_CUBE = light("frosted_industrial_cube", 60_000, 14, FULL), CAGE_LIGHT = light("reinforced_cage_light_block", 60_000, 14, FULL);
+    public static final DeferredBlock<MachineBlock> THIN_ROD = light("thin_light_rod", 15_000, 9, plate(0, 6, 16, 10, 5)), STANDARD_ROD = light("standard_light_rod", 30_000, 12, plate(0, 5, 16, 11, 7));
+    public static final DeferredBlock<MachineBlock> STRIP_FIXTURE = light("ceiling_strip_fixture", 50_000, 14, plate(0, 5, 16, 11, 6)), BULKHEAD_LAMP = light("bulkhead_wall_lamp", 40_000, 12, plate(2, 3, 14, 13, 8));
+    public static final DeferredBlock<MachineBlock> SIGNAL_BAR = light("indicator_signal_bar", 10_000, 6, plate(1, 5, 15, 11, 6)), GROUND_MARKER = light("flush_ground_marker", 15_000, 8, plate(1, 1, 15, 15, 3));
+    /** Its light comes out sideways, toward whoever puts it on the floor, and down when it hangs on a wall. */
+    public static final DeferredBlock<MachineBlock> FLOODLIGHT = light("industrial_floodlight", 150_000, 14, plate(1, 3, 15, 13, 16));
+    public static final DeferredBlock<MachineBlock> HAZARD_BEACON = light("rotating_hazard_beacon", Lights.Light::new, new Lights.Kind(40_000, 11, "white"), plate(3, 3, 13, 13, 13), LEFT_POWER, RIGHT_DATA);
+    public static final DeferredBlock<MachineBlock> PENDANT = light("caged_hanging_pendant", 50_000, 13, plate(4, 4, 12, 12, 16));
+    public static final DeferredBlock<MachineBlock> WORK_LANTERN = standing("portable_work_lantern", Lights.Lantern::new, new Lights.Kind(60_000, 13, "white"), new AABB(4, 0, 4, 12, 16, 12));
 
     public static final DeferredBlock<MachineBlock> SWITCH = facing("switch", machinery(), Machines.Switch::new, data(Flow.OUT, Side.DOWN, 3, 6));
     public static final DeferredBlock<MachineBlock> SENSOR = mounted("sensor", machinery(), Devices.Sensor::new, plate(5, 5, 11, 11, 4),
@@ -345,7 +358,7 @@ public final class Content {
     }
 
     private static DeferredBlock<MachineBlock> bank(String name, PowerCell kind, int places) {
-        return facing(name, machinery(), (pos, state) -> new CellBank(pos, state, kind, places), power("power", Flow.BOTH, Side.UP));
+        return machine(name, () -> new MachineBlock.Facing(machinery(), (pos, state) -> new CellBank(pos, state, kind, places), FULL, power("power", Flow.BOTH, Side.UP)).dimmed(CellBank.BRIGHTEST));
     }
 
     private static DeferredBlock<MachineBlock> microcontroller(Housing housing) {
@@ -363,6 +376,22 @@ public final class Content {
     }
 
     private static Port usb(Side side) { return new Port("usb", Bus.USB, Flow.BOTH, side, 3, 0, 0); }
+
+    private interface LightMaker {
+        Lights.Light create(BlockPos pos, BlockState state, Lights.Kind kind);
+    }
+
+    /** A light on a wall, a floor or a ceiling. */
+    private static DeferredBlock<MachineBlock> light(String name, long demand, int reach, AABB shape) { return light(name, Lights.Light::new, new Lights.Kind(demand, reach, "white"), shape, LEFT_POWER, RIGHT_DATA); }
+
+    private static DeferredBlock<MachineBlock> light(String name, LightMaker maker, Lights.Kind kind, AABB shape, Port... ports) {
+        return machine(name, () -> new MachineBlock.Mounted(machinery(), (pos, state) -> maker.create(pos, state, kind), shape, ports).dimmed(kind.reach()));
+    }
+
+    /** A light that stands on the floor. */
+    private static DeferredBlock<MachineBlock> standing(String name, LightMaker maker, Lights.Kind kind, AABB shape) {
+        return machine(name, () -> new MachineBlock.Facing(machinery(), (pos, state) -> maker.create(pos, state, kind), shape, power("power", Flow.IN, Side.DOWN, 1, 6), data(Flow.IN, Side.DOWN, 6, 6)).dimmed(kind.reach()));
+    }
 
     private static DeferredBlock<MachineBlock> facing(String name, BlockBehaviour.Properties properties, MachineBlock.Factory factory, Port... ports) {
         return machine(name, () -> new MachineBlock.Facing(properties, factory, FULL, ports));

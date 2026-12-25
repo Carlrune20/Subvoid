@@ -1,0 +1,243 @@
+package subvoid.mod.content;
+
+import java.util.Set;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.HolderLookup;
+import net.minecraft.core.component.DataComponentMap;
+import net.minecraft.nbt.CompoundTag;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.entity.BlockEntity;
+import net.minecraft.world.level.block.state.BlockState;
+import subvoid.api.Frame;
+import subvoid.api.PowerResult;
+import subvoid.api.PowerSpec;
+import subvoid.sim.light.Glow;
+
+/** Electric lights. Each can shine in any color and at any brightness, and does what it is told over a data wire. See {@link Glow#told}. */
+public final class Lights {
+    private Lights() {}
+
+    /**
+     * What sets one kind of light apart.
+     *
+     * @param demand milliwatts at full brightness
+     * @param reach light level at full brightness. It stays below 15, which is for surfaces that glow by themselves
+     * @param color what it shines like until someone tells it otherwise
+     */
+    record Kind(long demand, int reach, String color) {
+        Glow fresh() { return new Glow(true, Glow.COLORS.get(color), Glow.FULL); }
+    }
+
+    /** Runs on the power from its wire. */
+    public static class Light extends MachineBlockEntity {
+        /** Site files can choose these. Whatever comes over the data wire later counts more. */
+        private static final String COLOR = "color", BRIGHTNESS = "brightness";
+        /** The least ticks between two changes, so that many lights in a script do not slow the game down. The last order wins. */
+        private static final int PAUSE = 4;
+
+        final Kind kind;
+        private Glow glow, wanted;
+        private int wait;
+        private long received;
+
+        Light(BlockPos pos, BlockState state, Kind kind) {
+            super(pos, state);
+            this.kind = kind;
+            glow = wanted = kind.fresh();
+        }
+
+        public final Glow glow() { return glow; }
+
+        // Orders
+
+        @Override public Set<String> settingNames() { return Set.of(NAME, COLOR, BRIGHTNESS); }
+
+        @Override public void receive(String port, Frame frame) { if (frame.topic().equals(Frame.SET)) tell(frame.body()); }
+
+        final void tell(String order) { wanted = wanted.told(order); }
+
+        @Override
+        protected void run(Outbox outbox) {
+            if (wait > 0) wait--;
+            else if (!wanted.equals(glow)) {
+                wait = PAUSE - 1;
+                glow = wanted;
+                changed();
+                shine();
+                sync();
+            }
+        }
+
+        // Power
+
+        final long demand() { return Math.max(1, kind.demand * glow.brightness() / Glow.FULL); }
+
+        @Override public PowerSpec power(String port) { return glow.on() && port.equals("power") ? PowerSpec.load(demand(), 0) : PowerSpec.NONE; }
+
+        @Override
+        public void powered(String port, PowerResult result) {
+            if (!port.equals("power")) return;
+            received = result.received();
+            lit(glow.on() && received * 2 >= demand());
+        }
+
+        final void lit(boolean on) {
+            active(on);
+            shine();
+        }
+
+        /** Lights up the blocks around it. */
+        private void shine() { shine(active() ? glow.level(kind.reach) : 0); }
+
+        final String color() { return glow.name() + (glow.brightness() == Glow.FULL ? "" : " " + glow.brightness() + "%"); }
+
+        @Override public String reading() { return glow.on() ? Machines.watts(received) + " of " + Machines.watts(demand()) + ", " + color() : "switched off"; }
+
+        // Saving, and what clients see
+
+        @Override
+        protected void saveAdditional(CompoundTag tag, HolderLookup.Provider registries) {
+            super.saveAdditional(tag, registries);
+            // Only what someone changed, so that a site file still counts
+            if (wanted.on()) tag.remove("disabled");
+            else tag.putBoolean("disabled", true);
+            if (!wanted.equals(chosen())) write(tag, wanted);
+        }
+
+        /** What it starts with, by its kind and the settings of the site. */
+        private Glow chosen() {
+            int color = Glow.color(setting(COLOR));
+            Glow fresh = kind.fresh();
+            return new Glow(wanted.on(), color < 0 ? fresh.color() : color, Math.clamp(setting(BRIGHTNESS, fresh.brightness()), 1, Glow.FULL));
+        }
+
+        @Override
+        protected void loadAdditional(CompoundTag tag, HolderLookup.Provider registries) {
+            super.loadAdditional(tag, registries);
+            wanted = new Glow(!tag.getBoolean("disabled"), 0, Glow.FULL);
+            glow = wanted = tag.contains(COLOR) ? read(tag, wanted.on()) : chosen();
+        }
+
+        private static void write(CompoundTag tag, Glow glow) {
+            tag.putInt(COLOR, glow.color());
+            tag.putByte(BRIGHTNESS, (byte) glow.brightness());
+        }
+
+        private static Glow read(CompoundTag tag, boolean on) { return new Glow(on, tag.getInt(COLOR) & 0xFFFFFF, Math.clamp(tag.getByte(BRIGHTNESS), 1, Glow.FULL)); }
+
+        @Override
+        protected void writeClient(CompoundTag tag) {
+            write(tag, glow);
+            tag.putBoolean("on", glow.on());
+        }
+
+        @Override
+        protected void readClient(CompoundTag tag) {
+            if (!tag.contains(COLOR)) return;
+            glow = read(tag, tag.getBoolean("on"));
+            if (level == null) return;
+            shine();
+            level.sendBlockUpdated(worldPosition, getBlockState(), getBlockState(), Block.UPDATE_ALL);
+        }
+
+        /** A client hears of the switch by itself, apart from the color. */
+        @Override
+        @SuppressWarnings("deprecation")
+        public void setBlockState(BlockState state) {
+            super.setBlockState(state);
+            if (level != null && level.isClientSide) shine();
+        }
+    }
+
+    /** Charges while the power is on, and shines from its own small battery when the power fails. */
+    static final class Emergency extends Light {
+        private static final long CHARGING = 10_000;
+        /** Three minutes. */
+        private static final int CAPACITY = 3600;
+        private int stored = CAPACITY;
+        private boolean powered;
+
+        Emergency(BlockPos pos, BlockState state, Kind kind) { super(pos, state, kind); }
+
+        @Override public PowerSpec power(String port) { return port.equals("power") ? PowerSpec.load(CHARGING, 0) : PowerSpec.NONE; }
+
+        @Override
+        public void powered(String port, PowerResult result) {
+            if (!port.equals("power")) return;
+            powered = result.received() * 2 >= CHARGING;
+            int before = stored;
+            stored = Math.clamp(stored + (powered ? 2 : glow().on() ? -1 : 0), 0, CAPACITY);
+            if (stored != before) changed();
+            lit(!powered && glow().on() && stored > 0);
+        }
+
+        @Override public String reading() { return (powered ? "standing by" : !glow().on() ? "switched off" : stored > 0 ? "on" : "empty") + ", " + stored * 100 / CAPACITY + "%, " + color(); }
+
+        @Override
+        protected void saveAdditional(CompoundTag tag, HolderLookup.Provider registries) {
+            super.saveAdditional(tag, registries);
+            tag.putInt("stored", stored);
+        }
+
+        @Override
+        protected void loadAdditional(CompoundTag tag, HolderLookup.Provider registries) {
+            super.loadAdditional(tag, registries);
+            if (tag.contains("stored")) stored = Math.clamp(tag.getInt("stored"), 0, CAPACITY);
+        }
+    }
+
+    /** Has a battery of its own and a switch, so people can put it down anywhere. A wire charges it. */
+    static final class Lantern extends Light {
+        /** Two hours at full brightness. Every tick takes as much as it is bright. */
+        private static final int CAPACITY = 2 * 3600 * 20 * Glow.FULL;
+        private static final long CHARGING = 60_000;
+        private int stored = CAPACITY;
+        private boolean powered;
+
+        Lantern(BlockPos pos, BlockState state, Kind kind) { super(pos, state, kind); }
+
+        @Override public boolean usable() { return true; }
+        @Override public void use(Player player) { tell(glow().on() ? "0" : "1"); }
+
+        @Override public PowerSpec power(String port) { return port.equals("power") && (stored < CAPACITY || glow().on()) ? PowerSpec.load(CHARGING, 0) : PowerSpec.NONE; }
+
+        @Override
+        public void powered(String port, PowerResult result) {
+            if (!port.equals("power")) return;
+            powered = result.received() * 2 >= CHARGING;
+            int before = stored;
+            stored = Math.clamp(stored + (powered ? 4 * Glow.FULL : glow().on() ? -glow().brightness() : 0), 0, CAPACITY);
+            if (stored != before) changed();
+            lit(glow().on() && (powered || stored > 0));
+        }
+
+        @Override public String reading() { return (glow().on() ? stored > 0 || powered ? "on" : "empty" : "switched off") + ", " + (int) (stored * 100L / CAPACITY) + "%, " + color(); }
+
+        // The item remembers what is left
+
+        @Override
+        protected void collectImplicitComponents(DataComponentMap.Builder components) {
+            super.collectImplicitComponents(components);
+            if (stored < CAPACITY) components.set(Content.CHARGE, stored);
+        }
+
+        @Override
+        protected void applyImplicitComponents(BlockEntity.DataComponentInput input) {
+            super.applyImplicitComponents(input);
+            stored = Math.clamp(input.getOrDefault(Content.CHARGE, CAPACITY), 0, CAPACITY);
+        }
+
+        @Override
+        protected void saveAdditional(CompoundTag tag, HolderLookup.Provider registries) {
+            super.saveAdditional(tag, registries);
+            tag.putInt("stored", stored);
+        }
+
+        @Override
+        protected void loadAdditional(CompoundTag tag, HolderLookup.Provider registries) {
+            super.loadAdditional(tag, registries);
+            if (tag.contains("stored")) stored = Math.clamp(tag.getInt("stored"), 0, CAPACITY);
+        }
+    }
+}

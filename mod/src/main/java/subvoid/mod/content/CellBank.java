@@ -21,7 +21,10 @@ import subvoid.api.PowerSpec;
 public final class CellBank extends Machines.Lasting {
     public static final ModelProperty<PowerCell.Shown> SHOWN = new ModelProperty<>();
 
-    final PowerCell kind;
+    /** Light from as many charged crystals as fit. Lithium cells only have small lamps. */
+    static final int BRIGHTEST = 9;
+
+    public final PowerCell kind;
     private final Cells cells;
     private long flow;
     private PowerCell.Shown shown = PowerCell.Shown.EMPTY;
@@ -60,6 +63,15 @@ public final class CellBank extends Machines.Lasting {
         if (now.equals(shown)) return;
         shown = now;
         if (level != null) sync();
+        shine();
+    }
+
+    private void shine() { shine(kind == PowerCell.LITHIUM || shown.charged() == 0 ? 0 : BRIGHTEST - 5 + Math.ceilDiv(5 * Integer.bitCount(shown.charged()), cells.getContainerSize())); }
+
+    @Override
+    public void onLoad() {
+        super.onLoad();
+        shine();
     }
 
     // People
@@ -137,6 +149,7 @@ public final class CellBank extends Machines.Lasting {
         if (!tag.contains("shown")) return;
         shown = PowerCell.Shown.of(tag.getIntArray("shown"));
         if (level == null) return;
+        shine();
         requestModelDataUpdate();
         level.sendBlockUpdated(worldPosition, getBlockState(), getBlockState(), Block.UPDATE_ALL);
     }
