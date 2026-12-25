@@ -84,7 +84,7 @@ import subvoid.sim.body.Vitals;
 @EventBusSubscriber(modid = Subvoid.ID, value = Dist.CLIENT)
 public final class Showcase {
     private static final Logger LOG = LogUtils.getLogger();
-    private static final String SHOTS = System.getProperty("subvoid.shots"), WORLD = "showcase";
+    static final String SHOTS = System.getProperty("subvoid.shots"), WORLD = "showcase";
     /** Minimum corner of the air inside the room, which spans two chunks. */
     private static final BlockPos ROOM = new BlockPos(8, 100, 2);
     private static final BlockPos COURSE = ROOM.offset(30, 110, 0);
@@ -441,7 +441,15 @@ public final class Showcase {
         if (SHOTS == null) return;
         Minecraft mc = Minecraft.getInstance();
         if (mc.level == null || mc.player == null || mc.getSingleplayerServer() == null) {
-            if (mc.screen instanceof TitleScreen && ++ticks == 20) open(mc);
+            if (mc.screen instanceof TitleScreen && ++ticks == 20) {
+                if (Landscape.asked()) Landscape.open(mc);
+                else open(mc);
+            }
+            return;
+        }
+        if (Landscape.asked()) {
+            mc.setScreen(null);
+            mc.getSingleplayerServer().getPlayerList().getPlayers().stream().findFirst().ifPresent(player -> Landscape.tick(mc, player));
             return;
         }
         if (mc.screen != null && !VIEWS.get(Math.max(view - 1, 0)).name.startsWith("hall-system-") && !VIEWS.get(Math.max(view - 1, 0)).name.startsWith("hall-tablet-") && !List.of("hall-screen", "hall-install", "hall-installing", "hall-password", "hall-parts", "hall-typing", "inventory", "inventory-more", "inventory-field", "inventory-crafting", "inventory-small", "inventory-large", "inventory-hd", "inventory-creative", "inventory-disks", "inventory-arms", "body-dead", "body-bag", "body-bag-open").contains(VIEWS.get(Math.max(view - 1, 0)).name)) mc.setScreen(null);

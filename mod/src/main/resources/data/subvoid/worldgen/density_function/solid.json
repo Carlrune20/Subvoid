@@ -1,0 +1,13 @@
+{
+  "type": "minecraft:add",
+  "argument1": "subvoid:above_ground",
+  "argument2": {
+    "type": "minecraft:mul",
+    "argument1": 0.6,
+    "argument2": {
+      "type": "minecraft:mul",
+      "argument1": "subvoid:rough",
+      "argument2": "minecraft:overworld/base_3d_noise"
+    }
+  }
+}

@@ -1,0 +1,15 @@
+{
+  "type": "minecraft:add",
+  "argument1": {
+    "type": "minecraft:y_clamped_gradient",
+    "from_y": -128,
+    "from_value": 20.48,
+    "to_y": 320,
+    "to_value": -51.2
+  },
+  "argument2": {
+    "type": "minecraft:mul",
+    "argument1": 0.16,
+    "argument2": "subvoid:height"
+  }
+}
