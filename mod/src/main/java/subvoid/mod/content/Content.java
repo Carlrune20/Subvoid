@@ -255,6 +255,8 @@ public final class Content {
                 (pos, state) -> (MachineBlockEntity) ((MachineBlock) state.getBlock()).newBlockEntity(pos, state), machines).build(null);
     });
 
+    public static final Supplier<BlockEntityType<StorageCrate>> CRATE = ENTITIES.register("storage_crate", () -> BlockEntityType.Builder.of(StorageCrate::new, Building.STORAGE_CRATE.get()).build(null));
+
     static { Tabs.register(TABS); }
 
     private Content() {}
@@ -265,6 +267,7 @@ public final class Content {
     public static SupplyItem supply(SupplyItem.Supply supply) { return SUPPLIES.get(supply).get(); }
 
     public static void register(IEventBus bus) {
+        Building.register();
         BLOCKS.register(bus);
         ITEMS.register(bus);
         ENTITIES.register(bus);
@@ -397,7 +400,7 @@ public final class Content {
 
     private static DeferredBlock<MachineBlock> machine(String name, Supplier<MachineBlock> maker) { return block(name, maker); }
 
-    private static <T extends Block> DeferredBlock<T> block(String name, Supplier<T> maker) {
+    static <T extends Block> DeferredBlock<T> block(String name, Supplier<T> maker) {
         DeferredBlock<T> block = BLOCKS.register(name, maker);
         ITEMS.registerSimpleBlockItem(block);
         return block;

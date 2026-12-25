@@ -1,0 +1,13 @@
+{
+  "variants": {
+    "type=bottom": {
+      "model": "subvoid:block/steel_grating_slab"
+    },
+    "type=top": {
+      "model": "subvoid:block/steel_grating_slab_top"
+    },
+    "type=double": {
+      "model": "subvoid:block/steel_grating"
+    }
+  }
+}

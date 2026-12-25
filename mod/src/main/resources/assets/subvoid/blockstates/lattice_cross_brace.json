@@ -1,0 +1,7 @@
+{
+  "variants": {
+    "": {
+      "model": "subvoid:block/lattice_cross_brace"
+    }
+  }
+}

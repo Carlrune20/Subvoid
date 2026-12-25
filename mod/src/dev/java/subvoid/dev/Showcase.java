@@ -105,6 +105,8 @@ public final class Showcase {
     private static final BlockPos LIT = new BlockPos(60, 60, 0);
     /** A data switch in the open. */
     private static final BlockPos PINS = new BlockPos(80, 110, 0);
+    /** Building blocks, in daylight. */
+    private static final BlockPos YARDS = new BlockPos(-60, 60, 40);
     private static final String TAB = "inventory-tab-";
     private static final int WAIT = 50, FIRST = 160;
     private static final int LENGTH = 15, HEIGHT = 5, WIDTH = 9;
@@ -161,7 +163,7 @@ public final class Showcase {
             hall("car", 42.3, 10.9, 9.2, 44.6, 9.6, 5),
             weld("start", 0.5).after(60, Showcase::weldBlocks), weld("preview", 3.5), weld("done", 3.5), weld("selected", 1.5).after(80, level -> {}), weld("removed", 1.5),
             new View("gallery-off", 13, 75.2, 12.5, 180, 4).after(60, level -> gallery(level, false)), new View("gallery-on", 13, 75.2, 12.5, 180, 4).after(60, level -> gallery(level, true)),
-            new View("inventory", 14, 72.7, 13, 180, 8).after(60, level -> fillInventory(level, 0)), new View("inventory-disks", 14, 72.7, 13, 180, 8).after(60, Showcase::openCreative), new View("inventory-field", 28, 41.2, 6.5, 170, 4).after(70, Showcase::equip), new View("inventory-crafting", 14, 72.7, 13, 180, 8).after(80, Showcase::equip), new View("inventory-small", 14, 72.7, 13, 180, 8).after(80, Showcase::equip), new View("inventory-large", 14, 72.7, 13, 180, 8).after(80, Showcase::equip), new View("inventory-creative", 14, 72.7, 13, 180, 8).after(60, Showcase::openCreative), tab("computers"), tab("electricity"), tab("mechanical"), tab("lights"), tab("main"), new View("inventory-hd", 14, 72.7, 13, 180, 8).after(80, Showcase::equip), new View("hotbar", 28, 41.2, 6.5, 170, 4).after(40, Showcase::equip), new View("inventory-more", 14, 72.7, 13, 180, 8).after(60, level -> fillInventory(level, 36)),
+            new View("inventory", 14, 72.7, 13, 180, 8).after(60, level -> fillInventory(level, 0)), new View("inventory-disks", 14, 72.7, 13, 180, 8).after(60, Showcase::openCreative), new View("inventory-field", 28, 41.2, 6.5, 170, 4).after(70, Showcase::equip), new View("inventory-crafting", 14, 72.7, 13, 180, 8).after(80, Showcase::equip), new View("inventory-small", 14, 72.7, 13, 180, 8).after(80, Showcase::equip), new View("inventory-large", 14, 72.7, 13, 180, 8).after(80, Showcase::equip), new View("inventory-creative", 14, 72.7, 13, 180, 8).after(60, Showcase::openCreative), tab("building"), tab("computers"), tab("electricity"), tab("mechanical"), tab("lights"), tab("main"), new View("inventory-hd", 14, 72.7, 13, 180, 8).after(80, Showcase::equip), new View("hotbar", 28, 41.2, 6.5, 170, 4).after(40, Showcase::equip), new View("inventory-more", 14, 72.7, 13, 180, 8).after(60, level -> fillInventory(level, 36)),
             new View("cell-blocks", 28.5, 113, 10.6, 180, 14).after(60, Showcase::cells), new View("cell-close", 26.6, 112.3, 8.4, 200, 8), new View("cell-lapotron", 30.4, 112.3, 8.4, 160, 8), new View("cell-inventory", 28.5, 113, 10.6, 180, 14).after(60, Showcase::carryCells),
             new View("cell-case", 28.5, 113, 10.6, 180, 14).after(60, level -> { carryCells(level); ServerPlayer player = level.players().getFirst(); player.getInventory().setItem(1, cellCase(PowerCell.ENERGY, 3)); player.getInventory().selected = 1; player.getMainHandItem().use(level, player, InteractionHand.MAIN_HAND); }),
             new View("cell-rig", 25.8, 112.4, 7.6, 145, 14), new View("cell-menu", 28.5, 113, 10.6, 180, 14).after(60, level -> ((MachineBlockEntity) level.getBlockEntity(ROOM.offset(32, 111, 5))).use(level.players().getFirst())),
@@ -170,6 +172,9 @@ public final class Showcase {
             new View("monitors-same", 28.5, 113.1, 8.3, 180, 3).after(60, level -> { panel(level, 30).interrupt(); panel(level, 30).type("tty1"); }),
             hall("hand-lithium_cell_case", 33, 3.6, 5.5, 28, 2.6, 1), hall("hand-lithium_cell", 33, 3.6, 5.5, 28, 2.6, 1), hall("hand-energy_crystal_case", 33, 3.6, 5.5, 28, 2.6, 1), hall("hand-lapotron_crystal", 33, 3.6, 5.5, 28, 2.6, 1),
             new View("inventory-arms", 14, 72.7, 13, 180, 8).after(60, level -> fillInventory(level, BuiltInRegistries.ITEM.stream().filter(item -> BuiltInRegistries.ITEM.getKey(item).getNamespace().equals(Subvoid.ID)).toList().indexOf(Arms.GUNS.getFirst().get()))),
+            new View("building-rows", YARDS.getX() + 13, YARDS.getY() + 5.5, YARDS.getZ() + 14, 180, 4).after(110, level -> Yard.rows(level, ROOM.offset(YARDS))),
+            new View("building-outpost", YARDS.getX() + 13, YARDS.getY() + 7, YARDS.getZ() + 18, 180, 20).after(110, level -> Yard.outpost(level, ROOM.offset(YARDS))),
+            new View("building-left", YARDS.getX() + 5, YARDS.getY() + 3, YARDS.getZ() + 11, 170, 12), new View("building-middle", YARDS.getX() + 12, YARDS.getY() + 3.4, YARDS.getZ() + 11, 185, 10), new View("building-right", YARDS.getX() + 19, YARDS.getY() + 3.6, YARDS.getZ() + 12, 190, 14),
             lane("one"), lane("two"), lane("two-and-a-half"), lane("three"), lane("vent"), lane("low-vent"), lane("pipe"),
             range("walking").after(Range.TICKS, level -> Range.build(level, RANGE, "walking")), range("spray").after(Range.TICKS, level -> Range.build(level, RANGE, "spray")),
             range("empty").after(Range.TICKS, level -> Range.build(level, RANGE, "empty")),

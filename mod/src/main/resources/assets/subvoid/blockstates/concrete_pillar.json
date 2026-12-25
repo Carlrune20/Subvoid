@@ -1,0 +1,25 @@
+{
+  "multipart": [
+    {
+      "apply": {
+        "model": "subvoid:block/concrete_pillar"
+      }
+    },
+    {
+      "when": {
+        "down": "false"
+      },
+      "apply": {
+        "model": "subvoid:block/concrete_pillar_base"
+      }
+    },
+    {
+      "when": {
+        "up": "false"
+      },
+      "apply": {
+        "model": "subvoid:block/concrete_pillar_top"
+      }
+    }
+  ]
+}

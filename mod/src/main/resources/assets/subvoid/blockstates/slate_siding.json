@@ -1,0 +1,16 @@
+{
+  "variants": {
+    "axis=y": {
+      "model": "subvoid:block/slate_siding"
+    },
+    "axis=z": {
+      "model": "subvoid:block/slate_siding",
+      "x": 90
+    },
+    "axis=x": {
+      "model": "subvoid:block/slate_siding",
+      "x": 90,
+      "y": 90
+    }
+  }
+}

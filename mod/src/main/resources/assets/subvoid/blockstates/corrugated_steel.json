@@ -1,0 +1,16 @@
+{
+  "variants": {
+    "axis=y": {
+      "model": "subvoid:block/corrugated_steel"
+    },
+    "axis=z": {
+      "model": "subvoid:block/corrugated_steel",
+      "x": 90
+    },
+    "axis=x": {
+      "model": "subvoid:block/corrugated_steel",
+      "x": 90,
+      "y": 90
+    }
+  }
+}

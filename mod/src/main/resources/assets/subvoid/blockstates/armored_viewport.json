@@ -1,0 +1,38 @@
+{
+  "multipart": [
+    {
+      "when": {
+        "axis": "z"
+      },
+      "apply": {
+        "model": "subvoid:block/armored_viewport"
+      }
+    },
+    {
+      "when": {
+        "axis": "z"
+      },
+      "apply": {
+        "model": "subvoid:block/armored_viewport_glass"
+      }
+    },
+    {
+      "when": {
+        "axis": "x"
+      },
+      "apply": {
+        "model": "subvoid:block/armored_viewport",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "axis": "x"
+      },
+      "apply": {
+        "model": "subvoid:block/armored_viewport_glass",
+        "y": 90
+      }
+    }
+  ]
+}
