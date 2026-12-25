@@ -23,7 +23,7 @@ public final class LooseGear {
     }
 
     /** The gear in this stack, or null if it is something else. */
-    static LooseGear of(ItemStack stack) { return stack.getItem() instanceof Toothed item ? new LooseGear(item.gear(), stack.getDamageValue()) : null; }
+    public static LooseGear of(ItemStack stack) { return stack.getItem() instanceof Toothed item ? new LooseGear(item.gear(), stack.getDamageValue()) : null; }
 
     ItemStack stack() {
         ItemStack stack = Content.gear(gear);

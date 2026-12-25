@@ -278,6 +278,22 @@ class SiteTest {
     }
 
     @Test
+    void chainsPassTurningOn() {
+        BlockKey motor = new BlockKey(4, 1, 4), shaft = new BlockKey(4, 1, 5), far = new BlockKey(7, 3, 5), fan = new BlockKey(7, 3, 6);
+        editor.set(motor, BlockRef.parse("motor[facing=south]"));
+        editor.connect(new PortKey(GENERATOR, "power"), new PortKey(motor, "power"), "red_wire", List.of());
+        for (BlockKey at : List.of(shaft, far)) editor.set(at, BlockRef.parse("shaft[axis=z]"));
+        editor.set(fan, BlockRef.parse("fan[facing=south]"));
+        editor.configure(shaft, "chain", "3 2 0");
+        assertTrue(new Circuit(site, catalog).running(fan));
+        editor.copy(Area.between(shaft, far), new BlockKey(12, 1, 12), 1, false);
+        assertTrue(site.settings.values().stream().anyMatch(settings -> "0 2 3".equals(settings.get("chain"))));
+        editor.configure(shaft, "chain", "3 1 0");
+        assertFalse(new Circuit(site, catalog).running(fan));
+        assertTrue(problems().contains("The chain at 4 1 5 is left out. There is no parallel shaft at 7 2 5"));
+    }
+
+    @Test
     void gearsInAGearboxPassTurningOn() {
         BlockKey motor = new BlockKey(4, 1, 4), box = new BlockKey(4, 1, 5), corner = new BlockKey(4, 1, 6), fan = new BlockKey(5, 1, 6);
         editor.set(motor, BlockRef.parse("motor[facing=south]"));

@@ -121,6 +121,10 @@ public final class Content {
     public static final DeferredBlock<MachineBlock> SHAFT = machine("shaft", () -> new MachineBlock.Shaft(machinery(), GearedShaft::new, false));
     public static final DeferredBlock<MachineBlock> COVERED_SHAFT = machine("covered_shaft", () -> new MachineBlock.Shaft(machinery(), Machines.Gears::shaft, true));
 
+    /** People turn these. One person turns the valve wheel, and two can turn the winch together. */
+    public static final DeferredBlock<MachineBlock> VALVE_WHEEL = mounted("valve_wheel", machinery(), Crank::valve, plate(2, 2, 14, 14, 9), shaft("shaft", Flow.OUT, Side.SOUTH)),
+            HAND_WINCH = mounted("hand_winch", machinery(), Crank::winch, plate(1, 1, 15, 15, 12), shaft("shaft", Flow.OUT, Side.SOUTH));
+
     /** The nine-shaft gearbox. */
     public static final DeferredBlock<MachineBlock> GEAR_CASE = machine("gear_case", () -> new MachineBlock.Aimed(machinery(), GearCase::new,
             shaft("back", Flow.BOTH, Side.SOUTH), shaft("front", Flow.BOTH, Side.NORTH), data(Flow.BOTH, Side.UP, 6, 6)));
@@ -133,7 +137,7 @@ public final class Content {
 
     public static final DeferredBlock<Doors.Panel> DOOR_PANEL = block("door_panel", () -> new Doors.Panel(metal().noOcclusion()));
     public static final DeferredBlock<MachineBlock> DOOR_DRIVE = facing("door_drive", machinery(), Doors.Drive::new,
-            power("power", Flow.IN, Side.NORTH, 1, 6), data(Flow.IN, Side.NORTH, 6, 6));
+            power("power", Flow.IN, Side.NORTH, 1, 6), data(Flow.IN, Side.NORTH, 6, 6), shaft("shaft", Flow.BOTH, Side.SOUTH));
     public static final DeferredBlock<MachineBlock> ROPE_PULLEY = facing("rope_pulley", machinery(), Pulleys.Pulley::new,
             shaft("shaft", Flow.IN, Side.SOUTH), data(Flow.IN, Side.NORTH, 6, 6));
     public static final DeferredBlock<MachineBlock> BEARING = mounted("bearing", machinery(), Bearing::new, FULL,
@@ -157,6 +161,9 @@ public final class Content {
             GEARS.put(gear, size.cogwheel ? ITEMS.registerItem(gear.id(), p -> new CogwheelItem(SHAFT.get(), p, gear)) : ITEMS.registerItem(gear.id() + "_gear", p -> new GearItem(p, gear)));
         }
     }
+
+    /** Ties two shafts together. */
+    public static final DeferredItem<ChainItem> CHAIN = ITEMS.registerItem("drive_chain", ChainItem::new);
 
     public static final DeferredItem<Item> FUEL_CAN = ITEMS.registerSimpleItem("fuel_can", new Item.Properties().stacksTo(8));
     private static final Map<Disk.Kind, DeferredItem<DiskItem>> DISKS = new EnumMap<>(Disk.Kind.class);

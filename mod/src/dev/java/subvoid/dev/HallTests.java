@@ -34,10 +34,11 @@ import subvoid.sim.shell.Disk;
 @PrefixGameTestTemplate(false)
 public final class HallTests {
     /** Ticks that a whole tour of the hall may take. */
-    private static final int TOUR = 1600;
+    private static final int TOUR = 2000;
     private static final BlockKey TERMINAL_HDD = new BlockKey(25, 3, 1), TERMINAL_TAPE = new BlockKey(27, 3, 1), TERMINAL_SSD = new BlockKey(29, 3, 1);
     private static final BlockKey ELEVATOR = new BlockKey(44, 12, 5), DOOR = new BlockKey(23, 5, 5), DOORWAY = new BlockKey(23, 2, 5), BIG_DOOR = new BlockKey(48, 12, 5), SWING_DOOR = new BlockKey(22, 12, 4);
     private static final BlockKey DESKTOP = new BlockKey(25, 3, 10), DESKTOP_SCREEN = new BlockKey(25, 4, 10), RACK = new BlockKey(31, 2, 10), RUGGED = new BlockKey(33, 3, 10), PROGRAMMER = new BlockKey(26, 3, 10), LISTENER = new BlockKey(28, 4, 1);
+    private static final BlockKey VALVE = new BlockKey(23, 4, 10), WINCH = new BlockKey(44, 10, 8);
 
     private HallTests() {}
 
@@ -52,6 +53,8 @@ public final class HallTests {
         private final Level level;
         private final Rotation rotation;
         private final BlockPos origin;
+        /** What someone turns by hand at the moment, or null. */
+        private BlockKey crank;
         private final List<Entity> pigs = new ArrayList<>();
 
         Hall(GameTestHelper t, Rotation rotation, BlockPos corner) throws IOException {
@@ -65,6 +68,7 @@ public final class HallTests {
         }
 
         void tour() {
+            t.onEachTick(() -> { if (crank != null && t.getTick() % 4 == 0) machine(crank).use(FakePlayerFactory.getMinecraft(t.getLevel())); });
             GameTestSequence s = t.startSequence().thenIdle(60);
             check(s, "Ceiling light", new BlockKey(36, 6, 5), r -> r.equals("40 W of 40 W"));
             check(s, "Battery", new BlockKey(2, 2, 1), r -> r.contains("of 200 kJ"));
@@ -80,6 +84,7 @@ public final class HallTests {
             check(s, "Overloaded fan", new BlockKey(15, 2, 9), r -> r.endsWith("stalled"));
             check(s, "Cogwheel at a diagonal", new BlockKey(25, 11, 2), r -> r.startsWith("-360 rpm"));
             check(s, "Fan on cogwheels", new BlockKey(27, 10, 3), r -> r.startsWith("-180 rpm"));
+            check(s, "Fan at the end of a chain", new BlockKey(28, 12, 4), r -> r.startsWith("180 rpm"));
             check(s, "Fan in front of the nine-shaft gearbox", new BlockKey(31, 10, 6), r -> r.startsWith("90 rpm"));
             check(s, "Fan behind the gearshift", new BlockKey(39, 10, 5), r -> r.startsWith("180 rpm"));
             check(s, "Terminal", TERMINAL_HDD, r -> r.equals("waiting"));
@@ -161,7 +166,12 @@ public final class HallTests {
             // A terminal reads its disk and gives orders. The door without power hears them, but cannot move.
             s.thenExecute(() -> terminal(TERMINAL_TAPE).act(Terminal.Action.TYPE, "grep -c disk /media/tape/notes; echo 1 > /dev/stuck_door; echo 2 > /dev/elevator"));
             s.thenWaitUntil(() -> t.assertTrue(terminal(TERMINAL_TAPE).current().lines().contains("2"), "The terminal shows " + terminal(TERMINAL_TAPE).current().lines()));
-            wait(s, "Door without power", new BlockKey(21, 4, 9), r -> r.equals("closed, no power"));
+            wait(s, "Door without power", new BlockKey(21, 4, 10), r -> r.equals("closed, no power"));
+
+            // Someone opens that door with the valve wheel behind it.
+            s.thenExecute(() -> crank = VALVE);
+            wait(s, "Door that a valve wheel opens", new BlockKey(21, 4, 10), r -> r.startsWith("open"));
+            s.thenExecute(() -> crank = null);
 
             // The same terminal shifts gears. The clutch slips while the brake holds, so the motor keeps turning.
             s.thenExecute(() -> terminal(TERMINAL_TAPE).act(Terminal.Action.TYPE, "clear; echo -1 > /dev/gearshift; sleep 1; cat /dev/gearshift /dev/gears"));
@@ -192,6 +202,14 @@ public final class HallTests {
                 t.assertTrue(machine(new BlockKey(44, 3, 5)).address().equals("car_light"), "The light in the car lost its name");
                 removePigs();
             });
+
+            // The power upstairs fails. Someone lifts the car a little with the winch, and it settles when the power is back.
+            s.thenExecute(() -> machine(new BlockKey(46, 9, 10)).use()).thenIdle(3).thenExecute(() -> crank = WINCH);
+            wait(s, "Elevator on the winch", ELEVATOR, r -> r.startsWith("moving"));
+            s.thenIdle(30).thenExecute(() -> crank = null).thenExecute(() -> machine(new BlockKey(46, 9, 10)).use());
+            wait(s, "Elevator after the power cut", ELEVATOR, r -> r.matches("at height " + (origin.getY() + 1) + ",.*180 rpm.*|at height " + (origin.getY() + 2) + ",.*180 rpm.*"));
+            s.thenExecute(() -> machine(new BlockKey(42, 3, 1)).use());
+            wait(s, "Elevator back at its floor", ELEVATOR, r -> r.startsWith("at height " + (origin.getY() + 1) + ","));
 
             check(s, "Light in the car, which came along with its wire", new BlockKey(44, 3, 5), r -> r.equals("40 W of 40 W"));
 

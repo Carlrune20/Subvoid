@@ -72,7 +72,7 @@ public final class CogwheelItem extends BlockItem implements Toothed {
     }
 
     private static boolean free(Level level, BlockPos at, Direction.Axis axis) {
-        return level.getBlockState(at).canBeReplaced() || level.getBlockEntity(at) instanceof GearedShaft shaft && shaft.gear() == null && shaft.axis() == axis;
+        return level.getBlockState(at).canBeReplaced() || level.getBlockEntity(at) instanceof GearedShaft shaft && shaft.bare() && shaft.axis() == axis;
     }
 
     @Override

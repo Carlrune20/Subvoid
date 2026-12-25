@@ -8,6 +8,7 @@ import java.util.Map;
 import java.util.Set;
 import subvoid.api.BlockKey;
 import subvoid.api.Bus;
+import subvoid.api.Chain;
 import subvoid.api.CornerShafts;
 import subvoid.api.Flow;
 import subvoid.api.Gear;
@@ -24,7 +25,7 @@ import subvoid.api.Side;
  */
 public final class Circuit {
     /** Settings of gearboxes that people fill, and of a shaft. */
-    static final String GEARS = "gears", GEAR = "gear";
+    static final String GEARS = "gears", GEAR = "gear", CHAIN = "chain";
 
     private record Terminal(BlockKey at, Catalog.State state, Port port) {}
 
@@ -55,6 +56,7 @@ public final class Circuit {
                 if (other != null) unite(new PortKey(at, port.name()), other);
             }
             for (BlockKey way : Gear.REACH) if (mesh(site, at, way) == Gear.between(way)) unite(new PortKey(at, "a"), new PortKey(at.plus(way), "a"));
+            if (site.settings(at).containsKey(CHAIN) && chainFault(site, at).isEmpty()) unite(new PortKey(at, "a"), new PortKey(at.plus(Chain.parse(site.settings(at).get(CHAIN))), "a"));
         });
         SiteSpace space = new SiteSpace(site, catalog, List.of());
         for (SiteWire wire : site.wires()) if (space.fault(wire) == null) unite(wire.a(), wire.b());
@@ -115,6 +117,23 @@ public final class Circuit {
             return Gear.cogwheel(a).size().teeth + Gear.cogwheel(b).size().teeth;
         } catch (IllegalArgumentException e) {
             return 0;
+        }
+    }
+
+    /** What keeps the chain on this shaft from reaching another one, or nothing. */
+    static String chainFault(Site site, BlockKey at) {
+        try {
+            BlockKey way = Chain.parse(site.settings(at).get(CHAIN)), other = at.plus(way);
+            BlockRef here = site.get(at), there = site.contains(other) ? site.get(other) : null;
+            if (there == null || !there.id().equals(here.id()) || !here.get("axis").equals(there.get("axis"))) return "There is no parallel shaft at " + SiteEditor.text(other);
+            if (site.settings(at).containsKey(GEAR) || site.settings(other).containsKey(GEAR)) return "A shaft holds a cogwheel or a chain, not both";
+            return Chain.fits(switch (here.get("axis")) {
+                case "x" -> Side.EAST;
+                case "y" -> Side.UP;
+                default -> Side.SOUTH;
+            }, way) ? "" : "The shafts have to be side by side, at most " + Chain.REACH + " blocks apart";
+        } catch (IllegalArgumentException e) {
+            return e.getMessage();
         }
     }
 

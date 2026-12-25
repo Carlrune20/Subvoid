@@ -69,12 +69,37 @@ break the bearing, the load goes to the nearest place where it can stand.
 It stops when it is about to hit a person or a block. The corners of a door may clip its frame, so a door can hang right beside it.
 People who stand on a turntable go around with it. A drawbridge does not rise with someone on it.
 
+## By hand, when the power is out
+
+A valve wheel or a hand winch turns a shaft for as long as you hold the use button on it. Put it on the end of a shaft, or right on the
+back of a pulley, bearing or door drive. Clockwise is up or open. Sneak with an empty hand to turn it the other way.
+
+| | Speed | Strength | People |
+| --- | --- | --- | --- |
+| Valve wheel | 40 rpm | 12 N·m | One |
+| Hand winch | 20 rpm | 30 N·m each | Two can turn it together |
+
+- **Elevator**: goes to the next floor and stops there. Keep turning for the floor after that. Beyond the last floor it goes as far as
+  there is room.
+- **Big door, sliding door and bearing**: open or close. No order is needed.
+- Whatever it is stays where it is when you let go, even halfway.
+
+A door drive has a socket for a shaft at its back for this. Any shaft that turns moves the door without the 300 W, but only people decide
+the direction. A motor there waits for orders like a big door does.
+
+People never fight a machine. As soon as a motor turns the same shaft, the wheel or winch runs along with it and your pushing does
+nothing. If a motor is too short of power to move the load, you take over from it. Gears and corner gearboxes between you and the machine can
+swap the direction, so if it goes the wrong way, sneak.
+
+To work something from further away, lead the turning there with shafts or with a chain. See [gears.md](gears.md#chains).
+
 ## When it does not move
 
 A meter on the pulley, drive or bearing says why:
 
 - **nothing to move**: there is no block under it, or in front of a bearing. A block without a weld moves alone.
 - **held back by a wire**: a wire runs from a welded block to something outside.
+- **held back by a chain**: a chain runs from a welded shaft to something outside.
 - **no power**: the wire to the drive is cut, or something else on it uses too much.
 - **something is in the way**: a block or a person.
 - **welded to a bearing that holds something at an angle**: turn that back first.

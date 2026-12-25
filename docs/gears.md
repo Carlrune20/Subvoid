@@ -21,6 +21,17 @@ Two cogwheels that mesh turn opposite ways. Their shafts have to be parallel, an
 Click a cogwheel with another in your hand, and the new one goes where the two mesh, on the side that you point at. A blue outline shows
 the place first. Click the end of the axle, or sneak, to put it down like any other block.
 
+## Chains
+
+A drive chain ties two bare shafts together over a distance of up to 16 blocks, like a belt. Both turn at the same speed and the same way.
+
+1. Click one shaft with the chain, and then the other. A blue line shows that it fits, and a red one that it does not.
+2. Click either shaft with an empty hand to take the chain back.
+
+The shafts have to be parallel and side by side, but the chain may go straight, up or at any slope. Nothing solid may be in its way. A
+block that gets in later makes it snap and drop. A shaft holds one chain or one cogwheel, so put another shaft behind it to go on from
+there. The chain does not carry items.
+
 ## Tiers
 
 The force on a gear's teeth grows with the torque, and is higher on a small gear. Too much of it grinds the teeth off, faster the
@@ -105,11 +116,13 @@ brake, and moves a gearshift between neutral and first gear.
 
 `setting x y z gear basic_large_cogwheel` puts a cogwheel on a shaft.
 
+`setting x y z chain 0 4 0` puts a chain on a shaft, to the one four blocks above it. It is enough to set one end.
+
 `setting x y z gears 5b:basic_small 2b:basic_large 2f:basic_small 5f:basic_large` fills a nine-shaft gearbox (`gear_case`). Places are
 numbered from 1 at the top left to 9 at the bottom right as seen from the front. `b` is the back and `f` the front.
 `setting x y z gears left:basic_large down:basic_large` fills a corner gearbox, whose sides are `up`, `right`, `down` and `left` as seen
 from the front. Every gear brings its shaft, and `1:shaft` or `up:shaft` adds one without a gear.
 
-The problem list warns about gears that do not exist or do not fit. The editor does not draw them.
+The problem list warns about gears and chains that do not fit. The editor does not draw them.
 
-Cogwheels and the insides of gearboxes are not drawn while they move as part of an elevator or a door. They are still there.
+Cogwheels, chains and the insides of gearboxes are not drawn while they move as part of an elevator or a door. They are still there.

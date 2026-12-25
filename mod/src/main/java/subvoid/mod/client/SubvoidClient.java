@@ -153,6 +153,9 @@ public final class SubvoidClient {
             event.register(MachineRenderer.FAN_ROTOR);
             event.register(MachineRenderer.BEARING_PLATE);
             event.register(MachineRenderer.THIN_SHAFT);
+            event.register(MachineRenderer.VALVE_WHEEL);
+            event.register(MachineRenderer.WINCH_CRANK);
+            event.register(MachineRenderer.CHAIN_LINK);
             event.register(LootBagRenderer.MODEL);
         }
 

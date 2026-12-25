@@ -45,6 +45,9 @@ public interface Machine {
     /** Teeth of a cogwheel on the shaft of its first rotation port, or 0. Must stay the same until the machine is added again. */
     default int teeth() { return 0; }
 
+    /** The way to the block whose first rotation port a chain ties to this one's, or null. The other has to agree. Must stay the same until the machine is added again. */
+    default BlockKey chained() { return null; }
+
     /** The most torque that its shaft trades with one cogwheel near it, this tick. */
     default void meshed(double torque) {}
 

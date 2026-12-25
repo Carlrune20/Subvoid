@@ -1,5 +1,6 @@
 package subvoid.mod.content;
 
+import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
@@ -7,6 +8,7 @@ import java.util.Set;
 import java.util.WeakHashMap;
 import java.util.function.BiConsumer;
 import java.util.function.Consumer;
+import java.util.function.Predicate;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.nbt.CompoundTag;
@@ -99,6 +101,8 @@ public final class Moving extends Entity implements IEntityWithComplexSpawn {
         if (blocks.contains(mover)) return "welded to its own load";
         if (blocks.stream().anyMatch(b -> level.getBlockState(b).getDestroySpeed(level, b) < 0)) return "welded to something that cannot move";
         if (blocks.stream().anyMatch(b -> level.getBlockEntity(b) instanceof Bearing bearing && bearing.busy())) return "welded to a bearing that holds something at an angle";
+        Set<BlockPos> own = new HashSet<>(blocks);
+        if (blocks.stream().anyMatch(b -> GearedShaft.tied(level, b, own))) return "held back by a chain";
         return Wiring.tied(level, blocks) ? "held back by a wire" : "";
     }
 
@@ -108,12 +112,28 @@ public final class Moving extends Entity implements IEntityWithComplexSpawn {
 
     int size() { return assembly.pieces().size(); }
 
+    /**
+     * The last place along the axis that a mover's blocks can get to in one direction, before something is in their way.
+     *
+     * @param moving the blocks if they are on the move already
+     * @param from where they stand, if they do not
+     */
+    static int reach(Mover machine, @Nullable Moving moving, Direction.Axis axis, Welded load, int from, int way, int most) {
+        Level level = machine.getLevel();
+        List<BlockPos> blocks = moving == null ? load.blocks().stream().map(Convert::pos).toList() : moving.assembly.pieces().stream().map(p -> moving.origin(0).offset(p.at())).toList();
+        Set<BlockPos> own = moving == null ? new HashSet<>(blocks) : Set.of();
+        int start = moving == null ? from : way > 0 ? Mth.floor(moving.along()) : Mth.ceil(moving.along()), at = start;
+        Predicate<Integer> free = to -> blocks.stream().map(b -> b.relative(axis, moving == null ? to - start : to)).allMatch(b -> own.contains(b) || level.getBlockState(b).canBeReplaced());
+        while (at != most && free.test(at + way)) at += way;
+        return at;
+    }
+
     private static BlockPos with(BlockPos pos, Direction.Axis axis, int at) { return pos.relative(axis, at - pos.get(axis)); }
 
     private BlockPos origin(int at) { return with(mover, axis, at); }
 
     /** How far along its axis it is. */
-    private double along() { return axis == Direction.Axis.Y ? getY() : position().get(axis) - 0.5; }
+    double along() { return axis == Direction.Axis.Y ? getY() : position().get(axis) - 0.5; }
 
     private int nearest() { return Mth.floor(along() + 0.5); }
 

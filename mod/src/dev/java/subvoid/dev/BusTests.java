@@ -181,7 +181,7 @@ public final class BusTests {
     private static void click(GameTestHelper t, Player player, BlockPos at, int place, ItemStack hand) { click(t, player, at, pinAt(t, at, place), Direction.EAST, hand); }
 
     /** Clicks straight at a point on a block. */
-    private static void click(GameTestHelper t, Player player, BlockPos at, Vec3 point, Direction face, ItemStack hand) {
+    static void click(GameTestHelper t, Player player, BlockPos at, Vec3 point, Direction face, ItemStack hand) {
         // Whatever the player has goes to the back of the inventory, and the item goes into the hand.
         ItemStack before = player.getMainHandItem();
         player.setItemInHand(InteractionHand.MAIN_HAND, ItemStack.EMPTY);

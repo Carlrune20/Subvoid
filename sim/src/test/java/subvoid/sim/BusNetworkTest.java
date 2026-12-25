@@ -36,6 +36,7 @@ class BusNetworkTest {
         RotationSpec rotation = RotationSpec.NONE;
         double rpm, torque, meshed;
         int teeth;
+        BlockKey chained;
         Radio radio;
         List<Join> joins = List.of();
         int overloads, owed, steps;
@@ -58,6 +59,7 @@ class BusNetworkTest {
         @Override public void repaid(int ticks) { owed -= ticks; }
         @Override public RotationSpec rotation(String port) { return rotation; }
         @Override public int teeth() { return teeth; }
+        @Override public BlockKey chained() { return chained; }
         @Override public void meshed(double torque) { meshed = torque; }
         @Override public void rotated(String port, RotationResult result) {
             rpm = result.rpm();
@@ -154,6 +156,24 @@ class BusNetworkTest {
         // Side by side, a small and a large one do not mesh, and neither do two that are not in one plane.
         assertEquals(0, beside.rpm);
         assertEquals(0, ahead.rpm);
+    }
+
+    @Test
+    void aChainTiesShaftsTogether() {
+        Box motor = shaft(0, 0, 0, 0), far = shaft(0, 6, 5, 0), oneSided = shaft(0, 3, 0, 0), tooFar = shaft(0, 0, 17, 0);
+        motor.rotation = new RotationSpec(120, 5, 0);
+        motor.chained = new BlockKey(0, 6, 5);
+        far.chained = new BlockKey(0, -6, -5);
+        oneSided.chained = new BlockKey(0, -3, 0);
+        network.tick();
+        assertEquals(120, far.rpm);
+        assertEquals(0, oneSided.rpm);
+        motor.chained = new BlockKey(0, 0, 17);
+        tooFar.chained = new BlockKey(0, 0, -17);
+        network.add(new BlockKey(0, 0, 0), motor);
+        network.tick();
+        assertEquals(0, far.rpm);
+        assertEquals(0, tooFar.rpm);
     }
 
     @Test

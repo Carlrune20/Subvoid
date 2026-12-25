@@ -44,6 +44,8 @@ public final class Pulleys {
         private boolean open;
         private int closed = NOTHING;
         private @Nullable Moving moving;
+        /** Which way people turn it as an elevator: 1 is up, -1 is down, and 0 if they do not. */
+        private int cranked;
         /** Heights of the lowest block of the load, of the block on the rope, and of the whole load, when last seen. */
         private int height = NOTHING, hook = NOTHING, size;
         private String trouble = "";
@@ -97,9 +99,37 @@ public final class Pulleys {
         }
 
         private void go(int y) {
-            if (y >= worldPosition.getY()) return;
+            // Calls wait while someone moves it by hand.
+            if (cranked != 0 || y >= worldPosition.getY()) return;
             target = y;
             changed();
+        }
+
+        /** Follows people who turn its shaft. Clockwise from behind is up. A door opens or closes, and an elevator goes to the next floor. It stays where it is when they let go. */
+        private void crank() {
+            int way = Crank.way(turning(), getBlockState().getValue(MachineBlock.Facing.FACING));
+            if (door()) {
+                if (way == 0 || open == way > 0) return;
+                open = !open;
+                changed();
+                return;
+            }
+            if (way == cranked && (way == 0 || target != null || level.getGameTime() % LOOK_TICKS != 0)) return;
+            cranked = way;
+            target = way == 0 ? null : next(way);
+            changed();
+        }
+
+        /** The next floor above or below, or as far as it can go if there is none. */
+        private @Nullable Integer next(int way) {
+            Welded load = moving == null ? look() : null;
+            if (moving == null && height == NOTHING) return null;
+            double at = moving == null ? height : moving.along();
+            int most = way > 0 ? worldPosition.getY() - 1 : Math.max(level.getMinBuildHeight(), worldPosition.getY() - MAX_DEPTH + 1);
+            int end = Moving.reach(this, moving, Direction.Axis.Y, load, height, way, most);
+            Integer stop = way > 0 ? stops.higherKey(Mth.floor(at)) : stops.lowerKey(Mth.ceil(at));
+            int to = stop == null ? end : way > 0 ? Math.min(stop, end) : Math.max(stop, end);
+            return to == at ? null : Integer.valueOf(to);
         }
 
         /** Where the lowest block of the load should be, or null if it may stay. */
@@ -113,6 +143,7 @@ public final class Pulleys {
         protected void run(Outbox outbox) {
             stops.entrySet().removeIf(e -> e.setValue(e.getValue() - 1) <= 1);
             if (moving != null && moving.isRemoved()) moving = null;
+            crank();
             if (moving != null) return;
             Integer goal = goal();
             if (level.getGameTime() % LOOK_TICKS != 0 && (goal == null || goal == height)) return;

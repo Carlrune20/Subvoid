@@ -13,6 +13,8 @@ import subvoid.api.RotationSpec;
  *
  * <p>The group turns at the highest source speed that the sources can hold. A source slower than the group freewheels. If
  * the load is too heavy at that speed, the group drops to the next slower source's speed, where more sources help.
+ *
+ * <p>People only turn it while no machine does. So a motor that comes back on takes over, and does not fight them.
  */
 public final class RotationSolver {
     /** Node {@code b} turns {@code ratio} times as fast as node {@code a}. */
@@ -30,6 +32,16 @@ public final class RotationSolver {
 
     /** All nodes must be connected. */
     public static Solution solve(RotationSpec[] specs, List<Link> links) {
+        if (Arrays.stream(specs).noneMatch(RotationSpec::hand)) return turn(specs, links, false);
+        Solution machines = turn(Arrays.stream(specs).map(spec -> spec.hand() ? new RotationSpec(0, 0, spec.load()) : spec).toArray(RotationSpec[]::new), links, false);
+        State state = machines.results[0].state();
+        if (state == State.TURNING || state == State.JAMMED) return machines;
+        Solution people = turn(Arrays.stream(specs).map(spec -> spec.hand() ? spec : new RotationSpec(0, 0, spec.load())).toArray(RotationSpec[]::new), links, true);
+        // Someone who is too weak to help a stalled motor changes nothing.
+        return state == State.IDLE || people.results[0].state() == State.TURNING ? people : machines;
+    }
+
+    private static Solution turn(RotationSpec[] specs, List<Link> links, boolean hand) {
         RotationResult[] results = new RotationResult[specs.length];
         Tree tree = tree(specs.length, links);
         if (tree == null) return fill(results, links, State.JAMMED);
@@ -55,7 +67,7 @@ public final class RotationSolver {
             for (int i = 0; i < specs.length; i++)
                 if (speeds[i] != 0 && Math.abs(speeds[i]) >= Math.abs(target) * (1 - TOLERANCE)) torque += specs[i].torque() * Math.abs(ratios[i]);
             if (load > torque * (1 + TOLERANCE)) continue;
-            for (int i = 0; i < specs.length; i++) results[i] = new RotationResult(target * ratios[i], Math.min(1, load / torque), State.TURNING, 0);
+            for (int i = 0; i < specs.length; i++) results[i] = new RotationResult(target * ratios[i], Math.min(1, load / torque), State.TURNING, 0, hand);
             return new Solution(results, torques(specs, links, tree, speeds, target, torque == 0 ? 0 : load / torque, 1));
         }
         // Everything pushes as hard as it can, and nothing moves.
@@ -65,7 +77,7 @@ public final class RotationSolver {
     }
 
     private static Solution fill(RotationResult[] results, List<Link> links, State state) {
-        Arrays.fill(results, new RotationResult(0, state == State.IDLE ? 0 : 1, state, 0));
+        Arrays.fill(results, new RotationResult(0, state == State.IDLE ? 0 : 1, state, 0, false));
         return new Solution(results, new double[links.size()]);
     }
 

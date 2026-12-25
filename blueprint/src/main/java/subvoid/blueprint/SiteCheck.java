@@ -190,6 +190,8 @@ public final class SiteCheck {
             } catch (IllegalArgumentException e) {
                 issues.add(new Issue(false, "The gears at " + SiteEditor.text(at) + " are left out. " + e.getMessage(), at));
             }
+            String fault = settings.containsKey(Circuit.CHAIN) ? Circuit.chainFault(site, at) : "";
+            if (!fault.isEmpty()) issues.add(new Issue(false, "The chain at " + SiteEditor.text(at) + " is left out. " + fault, at));
             for (BlockKey way : Gear.REACH)
                 if (Circuit.mesh(site, at, way) > Gear.between(way)) issues.add(new Issue(false, "The cogwheels at " + SiteEditor.text(at) + " and " + SiteEditor.text(at.plus(way)) + " are too big to sit so close", at));
         });

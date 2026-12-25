@@ -1,7 +1,7 @@
 {
   "parent": "minecraft:block/block",
   "render_type": "minecraft:cutout",
-  "textures": {"particle": "subvoid:block/door_drive", "t": "subvoid:block/door_drive"},
+  "textures": {"particle": "subvoid:block/door_drive", "t": "subvoid:block/door_drive", "s": "subvoid:block/rope_pulley"},
   "elements": [
     { "from": [0, 2, 5], "to": [16, 16, 16], "faces": {
       "down": {"texture": "#t", "uv": [7.375, 4.375, 11.375, 7.125]},
@@ -53,6 +53,9 @@
     } },
     { "from": [7.0, 11.5, -0.08], "to": [9.0, 12.0, 0.02], "neoforge_data": {"block_light": 15, "sky_light": 15}, "shade": false, "faces": {
       "north": {"texture": "#t", "uv": [6.75, 11.25, 7.25, 11.375]}
+    } },
+    { "from": [4.5, 4.5, 15.5], "to": [11.5, 11.5, 16.02], "faces": {
+      "south": {"texture": "#s", "uv": [0.125, 8.75, 1.875, 12.25]}
     } }
   ]
 }

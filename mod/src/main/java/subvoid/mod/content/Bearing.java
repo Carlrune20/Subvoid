@@ -110,6 +110,13 @@ public final class Bearing extends Machines.Turning {
         }
     }
 
+    /** Follows people who turn its shaft. Clockwise from behind opens it. It stays where it is when they let go. */
+    private void crank() {
+        int way = Crank.way(turning(), front());
+        double to = way > 0 ? opening() : 0;
+        if (way != 0 && (endless || (target == null ? Math.abs((load == null ? angle : load.angle()) - to) > 0.5 : target != to))) go(to);
+    }
+
     private void go(double to) {
         endless = false;
         target = to;
@@ -159,6 +166,7 @@ public final class Bearing extends Machines.Turning {
 
     @Override
     protected void run(Outbox outbox) {
+        crank();
         if (load == null || level.getGameTime() % REPORT_TICKS == 0) told = Math.round(load == null ? angle : load.angle());
         if (load != null && load.isRemoved()) {
             out = !load.getRemovalReason().shouldDestroy();

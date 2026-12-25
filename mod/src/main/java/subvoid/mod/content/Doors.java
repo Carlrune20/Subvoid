@@ -25,6 +25,8 @@ import org.jetbrains.annotations.Nullable;
 import subvoid.api.Frame;
 import subvoid.api.PowerResult;
 import subvoid.api.PowerSpec;
+import subvoid.api.RotationResult;
+import subvoid.api.RotationSpec;
 import subvoid.blueprint.Welded;
 import subvoid.mod.Convert;
 import subvoid.mod.wiring.Welds;
@@ -59,10 +61,11 @@ public final class Doors {
         }
     }
 
-    /** Slides the door below it to one side, by the door's own width. Without power the door stays where it is. */
+    /** Slides the door below it to one side, by the door's own width. Without power the door stays where it is, unless a shaft at the back turns it. */
     public static final class Drive extends MachineBlockEntity implements Moving.Mover {
         private static final int LOOK_TICKS = 10, TICKS_PER_BLOCK = 8;
         private static final long MOVING = 300_000, RESTING = 5_000;
+        private static final double BLOCKS_PER_TURN = 1, LOAD_EMPTY = 2, LOAD_PER_BLOCK = 0.1, LOAD_RESTING = 0.5;
         private static final String SLIDE = "slide", RIGHT = "right";
 
         private boolean open;
@@ -70,6 +73,7 @@ public final class Doors {
         private int out;
         private int width;
         private double share;
+        private RotationResult turning = RotationResult.IDLE;
         private @Nullable Moving moving;
         private String trouble = "";
 
@@ -103,6 +107,9 @@ public final class Doors {
         @Override public PowerSpec power(String port) { return port.equals("power") ? PowerSpec.load(wants(), 0) : PowerSpec.NONE; }
         @Override public void powered(String port, PowerResult result) { if (port.equals("power")) share = (double) result.received() / wants(); }
 
+        @Override public RotationSpec rotation(String port) { return new RotationSpec(0, 0, moving == null ? LOAD_RESTING : LOAD_EMPTY + LOAD_PER_BLOCK * moving.size()); }
+        @Override public void rotated(String port, RotationResult result) { turning = result; }
+
         @Override
         public void receive(String port, Frame frame) {
             if (!frame.topic().equals(Frame.SET) || Machines.isOn(frame) == open) return;
@@ -112,25 +119,30 @@ public final class Doors {
 
         @Override
         protected void run(Outbox outbox) {
-            boolean ready = share >= 0.5;
-            active(ready);
+            active(share >= 0.5);
+            // Someone turns it by hand. Clockwise from behind opens it.
+            int way = Crank.way(turning, getBlockState().getValue(MachineBlock.Facing.FACING));
+            if (way != 0 && open != way > 0) {
+                open = !open;
+                changed();
+            }
             if (moving != null && moving.isRemoved()) moving = null;
             if (moving != null) return;
             boolean there = open == (out != 0);
             if (there && level.getGameTime() % LOOK_TICKS != 0) return;
-            Direction way = way();
-            Welded load = Welds.welded(level, worldPosition.below().relative(way, out));
+            Direction side = way();
+            Welded load = Welds.welded(level, worldPosition.below().relative(side, out));
             trouble = Moving.fault((ServerLevel) level, load, worldPosition);
             if (!trouble.isEmpty()) return;
-            IntSummaryStatistics reach = load.blocks().stream().mapToInt(b -> Convert.pos(b).get(way.getAxis())).summaryStatistics();
+            IntSummaryStatistics reach = load.blocks().stream().mapToInt(b -> Convert.pos(b).get(side.getAxis())).summaryStatistics();
             if (out == 0) width = reach.getMax() - reach.getMin() + 1;
-            if (there || !ready) return;
-            moving = Moving.start(this, way.getAxis(), load, home() + out * way.getAxisDirection().getStep(), 0);
+            if (there || speed() == 0) return;
+            moving = Moving.start(this, side.getAxis(), load, home() + out * side.getAxisDirection().getStep(), 0);
             level.playSound(null, worldPosition, SoundEvents.PISTON_EXTEND, SoundSource.BLOCKS, 0.4f, 0.6f);
         }
 
         @Override public Integer goal() { return home() + (open ? width * way().getAxisDirection().getStep() : 0); }
-        @Override public double speed() { return share >= 0.5 ? Math.min(share, 1) / TICKS_PER_BLOCK : 0; }
+        @Override public double speed() { return Math.max(share >= 0.5 ? Math.min(share, 1) / TICKS_PER_BLOCK : 0, Math.abs(turning.rpm()) * BLOCKS_PER_TURN / 1200); }
         @Override public void adopt(Moving found) { if (moving == null) moving = found; }
         @Override public void trouble(String what) { trouble = what; }
 
@@ -143,7 +155,7 @@ public final class Doors {
 
         @Override
         public String reading() {
-            return (moving != null ? "moving" : out == 0 ? "closed" : "open") + (trouble.isEmpty() ? "" : ", " + trouble) + (share < 0.5 ? ", no power" : "");
+            return (moving != null ? "moving" : out == 0 ? "closed" : "open") + (trouble.isEmpty() ? "" : ", " + trouble) + (share < 0.5 ? ", no power" : "") + (turning.hand() ? ", turned by hand" : "");
         }
 
         @Override

@@ -391,5 +391,20 @@
   "item.subvoid.military_large_cogwheel": "Large Military Cogwheel",
   "item.subvoid.advanced_small_cogwheel": "Small Advanced Cogwheel",
   "item.subvoid.advanced_large_cogwheel": "Large Advanced Cogwheel",
-  "subvoid.gear.no_shaft": "Put a shaft here first"
+  "subvoid.gear.no_shaft": "Put a shaft here first",
+  "block.subvoid.valve_wheel": "Valve Wheel",
+  "block.subvoid.hand_winch": "Hand Winch",
+  "item.subvoid.drive_chain": "Drive Chain",
+  "subvoid.crank.heavy": "Too heavy to turn by hand",
+  "subvoid.crank.jammed": "Something holds it",
+  "subvoid.crank.machine": "A machine is turning it",
+  "subvoid.chain.where": "Ties two parallel shafts together, up to %s blocks apart",
+  "subvoid.chain.started": "Now click the other shaft",
+  "subvoid.chain.connected": "Chain connected",
+  "subvoid.chain.cancelled": "Chain cancelled",
+  "subvoid.chain.no_shaft": "A chain goes on a bare shaft",
+  "subvoid.chain.taken": "This shaft already holds a cogwheel or a chain",
+  "subvoid.chain.not_parallel": "The shafts have to be parallel and side by side",
+  "subvoid.chain.too_far": "The shafts have to be at most %s blocks apart",
+  "subvoid.chain.blocked": "Something is in the way of the chain"
 }

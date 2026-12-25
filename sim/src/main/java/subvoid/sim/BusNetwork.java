@@ -15,6 +15,7 @@ import java.util.Set;
 import java.util.UUID;
 import subvoid.api.BlockKey;
 import subvoid.api.Bus;
+import subvoid.api.Chain;
 import subvoid.api.Frame;
 import subvoid.api.Gear;
 import subvoid.api.Join;
@@ -191,7 +192,7 @@ public final class BusNetwork {
                 g.meshed[edge.b] = Math.max(g.meshed[edge.b], Math.abs(there));
             }
             g.rotation = solution.results();
-            for (int i = 0; i < specs.length; i++) g.rotation[i] = new RotationResult(g.rotation[i].rpm(), g.rotation[i].effort(), g.rotation[i].state(), entering[i]);
+            for (int i = 0; i < specs.length; i++) g.rotation[i] = new RotationResult(g.rotation[i].rpm(), g.rotation[i].effort(), g.rotation[i].state(), entering[i], g.rotation[i].hand());
             g.lastRotation = specs;
         }
         for (int i = 0; i < specs.length; i++) {
@@ -297,7 +298,7 @@ public final class BusNetwork {
 
     private record Face(BlockKey block, Side side) {}
 
-    /** Joins shafts that touch: rotation ports on two faces that meet. A face holds one shaft, at its centre. Cogwheels beside each other or at a diagonal mesh if their shafts are parallel. */
+    /** Joins shafts that touch: rotation ports on two faces that meet. A face holds one shaft, at its centre. Cogwheels beside each other or at a diagonal mesh if their shafts are parallel, and a chain ties two parallel shafts together. */
     private static void addContacts(List<PortKey> keys, List<Terminal> terminals, List<Edge> edges) {
         Map<Face, Integer> shafts = new HashMap<>();
         for (int i = 0; i < keys.size(); i++) {
@@ -310,6 +311,14 @@ public final class BusNetwork {
         }
         Map<BlockKey, Integer> gears = new HashMap<>();
         for (int i = 0; i < keys.size(); i++) if (terminals.get(i).port.bus() == Bus.ROTATION && terminals.get(i).machine.teeth() > 0) gears.putIfAbsent(keys.get(i).block(), i);
+        Map<BlockKey, Integer> chained = new HashMap<>();
+        for (int i = 0; i < keys.size(); i++) {
+            BlockKey at = keys.get(i).block(), way = terminals.get(i).machine.chained();
+            if (terminals.get(i).port.bus() != Bus.ROTATION || way == null || chained.putIfAbsent(at, i) != null) continue;
+            Integer other = chained.get(at.plus(way));
+            if (other == null || !at.equals(at.plus(way).plus(terminals.get(other).machine.chained())) || !Chain.fits(terminals.get(i).port.side(), way) || !along(terminals.get(other).port, terminals.get(i).port.side())) continue;
+            edges.add(new Edge(other, i, 0, 1, null, null));
+        }
         gears.forEach((at, i) -> {
             for (BlockKey way : Gear.REACH) {
                 Integer other = gears.get(at.plus(way));
