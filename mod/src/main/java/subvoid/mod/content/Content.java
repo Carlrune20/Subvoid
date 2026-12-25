@@ -59,7 +59,7 @@ public final class Content {
     /** Voltage class of all machines so far. */
     private static final int LOW_VOLTAGE = 1;
     private static final AABB FULL = new AABB(0, 0, 0, 16, 16, 16);
-    /** Where the wires of most lights end, at the wall behind them. */
+    /** Where the wires of most lights end unless someone chooses a side, at the wall behind them. */
     private static final Port LEFT_POWER = power("power", Flow.IN, Side.WEST, 7, 3), RIGHT_DATA = data(Flow.IN, Side.EAST, 7, 3);
 
     public static final DeferredBlock<Block> CONCRETE = block("concrete", stone());
@@ -83,10 +83,12 @@ public final class Content {
     public static final DeferredBlock<MachineBlock> JUNCTION = facing("junction", machinery(), Machines.Junction::new,
             power("up", Flow.BOTH, Side.UP), power("down", Flow.BOTH, Side.DOWN), power("front", Flow.BOTH, Side.NORTH),
             power("back", Flow.BOTH, Side.SOUTH), power("left", Flow.BOTH, Side.WEST), power("right", Flow.BOTH, Side.EAST));
-    public static final DeferredBlock<MachineBlock> BREAKER = facing("breaker", machinery(), Machines.Breaker::new,
-            power("in", Flow.BOTH, Side.WEST), power("out", Flow.BOTH, Side.EAST), data(Flow.IN, Side.DOWN, 3, 6));
+    /** Connects data wires, and can send to one of them alone. */
+    public static final DeferredBlock<MachineBlock> DATA_SWITCH = facing("data_switch", machinery(), DataSwitch::new, DataSwitch.pins());
+    public static final DeferredBlock<MachineBlock> BREAKER = machine("breaker", () -> new MachineBlock.Facing(machinery(), Machines.Breaker::new, FULL,
+            power("in", Flow.BOTH, Side.WEST), power("out", Flow.BOTH, Side.EAST), data(Flow.IN, Side.DOWN, 3, 6)).leads(Outlets.CUBE, "data"));
 
-    // Electric lights. Every one can have any color
+    // Electric lights. Every one can have any color. The ports given here are for those that no one put down by hand. See Outlets
 
     public static final DeferredBlock<MachineBlock> LAMP = standing("lamp", Lights.Light::new, new Lights.Kind(60_000, 14, "white"), FULL, power("power", Flow.IN, Side.DOWN, 1, 6), data(Flow.IN, Side.DOWN, 6, 6));
     public static final DeferredBlock<MachineBlock> CEILING_LIGHT = light("ceiling_light", 40_000, 13, plate(1, 6, 15, 10, 2));
@@ -106,11 +108,11 @@ public final class Content {
     public static final List<DeferredBlock<MachineBlock>> LIGHTS = List.of(LAMP, CEILING_LIGHT, STRIP_FIXTURE, THIN_ROD, STANDARD_ROD, FROSTED_CUBE, CAGE_LIGHT, FLOODLIGHT, BULKHEAD_LAMP, PENDANT, GROUND_MARKER, SIGNAL_BAR,
             HAZARD_BEACON, EMERGENCY_LIGHT, WORK_LANTERN);
 
-    public static final DeferredBlock<MachineBlock> SWITCH = facing("switch", machinery(), Machines.Switch::new, data(Flow.OUT, Side.DOWN, 3, 6));
-    public static final DeferredBlock<MachineBlock> SENSOR = mounted("sensor", machinery(), Devices.Sensor::new, plate(5, 5, 11, 11, 4),
-            power("power", Flow.IN, Side.DOWN, 2, 7), data(Flow.BOTH, Side.DOWN, 5, 7));
-    public static final DeferredBlock<MachineBlock> ANTENNA = mounted("antenna", machinery(), Devices.Antenna::new, plate(5, 2, 11, 14, 4),
-            power("power", Flow.IN, Side.DOWN, 2, 7), data(Flow.BOTH, Side.DOWN, 5, 7));
+    public static final DeferredBlock<MachineBlock> SWITCH = machine("switch", () -> new MachineBlock.Facing(machinery(), Machines.Switch::new, FULL, data(Flow.OUT, Side.DOWN, 3, 6)).leads(Outlets.CUBE, "data"));
+    public static final DeferredBlock<MachineBlock> SENSOR = machine("sensor", () -> new MachineBlock.Mounted(machinery(), Devices.Sensor::new, plate(5, 5, 11, 11, 4),
+            power("power", Flow.IN, Side.DOWN, 2, 7), data(Flow.BOTH, Side.DOWN, 5, 7)).leads(Outlets.WALL, "power", "data"));
+    public static final DeferredBlock<MachineBlock> ANTENNA = machine("antenna", () -> new MachineBlock.Mounted(machinery(), Devices.Antenna::new, plate(5, 2, 11, 14, 4),
+            power("power", Flow.IN, Side.DOWN, 2, 7), data(Flow.BOTH, Side.DOWN, 5, 7)).leads(Outlets.WALL, "power", "data"));
     public static final DeferredBlock<MachineBlock> JAMMER = facing("jammer", machinery(), Devices.Jammer::new, power("power", Flow.IN, Side.UP), data(Flow.IN, Side.UP, 6, 6));
     public static final DeferredBlock<MachineBlock> EMP_CHARGE = facing("emp_charge", machinery(), Devices.EmpCharge::new, data(Flow.IN, Side.UP, 6, 6));
     private static final Map<Chip, DeferredBlock<MachineBlock>> MICROCONTROLLERS = new EnumMap<>(Chip.class);
@@ -167,7 +169,7 @@ public final class Content {
             shaft("left", Flow.IN, Side.EAST), shaft("right", Flow.IN, Side.WEST), data(Flow.IN, Side.NORTH, 6, 6));
     public static final DeferredBlock<MachineBlock> BEARING = mounted("bearing", machinery(), Bearing::new, FULL,
             shaft("shaft", Flow.IN, Side.SOUTH), data(Flow.OUT, Side.UP, 6, 6));
-    public static final DeferredBlock<MachineBlock> CALL_PANEL = mounted("call_panel", machinery(), Devices.CallPanel::new, plate(5, 4, 11, 12, 2), data(Flow.BOTH, Side.DOWN, 3, 7));
+    public static final DeferredBlock<MachineBlock> CALL_PANEL = machine("call_panel", () -> new MachineBlock.Mounted(machinery(), Devices.CallPanel::new, plate(5, 4, 11, 12, 2), data(Flow.BOTH, Side.DOWN, 3, 7)).leads(Outlets.WALL, "data"));
 
     /** Power wires differ only in color. The first is the one the block editor uses unless told otherwise. */
     public static final List<DeferredItem<WireSpoolItem>> POWER_WIRES = Stream.of("red", "orange", "yellow", "green", "blue", "purple", "white", "black")
@@ -355,7 +357,7 @@ public final class Content {
 
     private static DeferredBlock<MachineBlock> microcontroller(Housing housing) {
         DeferredBlock<MachineBlock> block = BLOCKS.register(housing.chip.id() + "_microcontroller", () -> new MachineBlock.Mounted(machinery(), (pos, state) -> new Microcontroller(pos, state, housing), plate(4, 5, 12, 11, 3),
-                power("power", Flow.IN, Side.DOWN, 2, 7), data(Flow.BOTH, Side.DOWN, 5, 7)));
+                power("power", Flow.IN, Side.DOWN, 2, 7), data(Flow.BOTH, Side.DOWN, 5, 7)).leads(Outlets.WALL, "power", "data"));
         ITEMS.registerItem(block.getId().getPath(), p -> new MicrocontrollerItem(block.get(), p, housing.chip));
         return block;
     }
@@ -377,12 +379,12 @@ public final class Content {
     private static DeferredBlock<MachineBlock> light(String name, long demand, int reach, AABB shape) { return light(name, Lights.Light::new, new Lights.Kind(demand, reach, "white"), shape, LEFT_POWER, RIGHT_DATA); }
 
     private static DeferredBlock<MachineBlock> light(String name, LightMaker maker, Lights.Kind kind, AABB shape, Port... ports) {
-        return machine(name, () -> new MachineBlock.Mounted(machinery(), (pos, state) -> maker.create(pos, state, kind), shape, ports).dimmed(kind.reach()));
+        return machine(name, () -> new MachineBlock.Mounted(machinery(), (pos, state) -> maker.create(pos, state, kind), shape, ports).dimmed(kind.reach()).leads(shape == FULL ? Outlets.WALL_CUBE : Outlets.WALL, "power", "data"));
     }
 
     /** A light that stands on the floor. */
     private static DeferredBlock<MachineBlock> standing(String name, LightMaker maker, Lights.Kind kind, AABB shape, Port... ports) {
-        return machine(name, () -> new MachineBlock.Facing(machinery(), (pos, state) -> maker.create(pos, state, kind), shape, ports).dimmed(kind.reach()));
+        return machine(name, () -> new MachineBlock.Facing(machinery(), (pos, state) -> maker.create(pos, state, kind), shape, ports).dimmed(kind.reach()).leads(shape == FULL ? Outlets.CUBE : Outlets.STANDING, "power", "data"));
     }
 
     private static DeferredBlock<MachineBlock> facing(String name, BlockBehaviour.Properties properties, MachineBlock.Factory factory, Port... ports) {

@@ -16,6 +16,7 @@ only takes you away from the screen, so a program such as the dashboard keeps ru
 | Use another computer from here | `ssh gate` |
 | See how one machine is doing | `cat /dev/door0` |
 | Switch a machine on or off | `echo 1 > /dev/fan0`, `echo 0 > /dev/fan0` |
+| Send to one pin of a [data switch](data-switch.md) | `echo 1 > /dev/data_switch0.1.9` |
 | Change the color and brightness of a [light](lights.md) | `echo amber 40% > /dev/lamp0` |
 | Open and close a door, by its gearshift | `echo 1 > /dev/gearshift0`, `echo 0 > /dev/gearshift0` |
 | Send an elevator to floor 2 | `echo 2 > /dev/elevator0` |
@@ -24,6 +25,7 @@ only takes you away from the screen, so a program such as the dashboard keeps ru
 | Run a script when the computer starts | Save it as `/etc/startup`, or `/boot` on a microcontroller |
 | Put a script on a [microcontroller](microcontrollers.md) | `flash patrol.sh /dev/prog0` |
 | Choose the color of the screen | `color green`. `color` lists them, and `color off` goes back |
+| Show another session on this monitor | `tty 2`, or `tty2`. `tty` lists them. Computers with a screen of their own have 2, others 2 for each [graphics card](hardware.md#more-than-one-monitor) |
 | Write in a color | `color red "Reactor is hot"` |
 | Choose the radio channel | `channel 7` |
 | Show a greeting at start | Save it as `/etc/motd`, or `/motd` on a microcontroller |
@@ -194,4 +196,5 @@ a disk to put that in, and click it again to take it out.
 Computers from before this change get a hard disk with the system and all their files. If they already had a hard disk or SSD, the
 system goes there. Other old disks are in `/media/disk`, `/media/disk2` and so on, and scripts are changed to look there.
 
-Computers with the first version of the system get the new programs at their next start. What someone deleted stays deleted.
+Computers with an older version of the system get the new programs at their next start, also when they were installed from an older install
+disk. What someone deleted stays deleted.

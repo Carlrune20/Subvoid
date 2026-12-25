@@ -6,17 +6,23 @@ import java.util.Deque;
 import java.util.List;
 import subvoid.sim.shell.Computer.Edit;
 
-/** A screen with a keyboard, and whoever sits at it. A computer has one of its own, and one more for each visitor over the network. */
+/** A screen with a keyboard, and whoever sits at it. A computer has one for each of its sessions, and one more for each visitor over the network. */
 final class Console {
     private static final int MAX_TYPED = 16, MAX_KEYS = 32, SCROLLBACK = 200, MAX_HISTORY = 100;
     private static final String NAME = "Name: ", PASSWORD = "Password: ";
     /** Ticks to wait after a wrong password. */
     private static final int WRONG_TICKS = 20;
 
+    /** A line that someone typed, and the monitor they looked at, or null for a visitor. */
+    private record Typed(String text, Seat at) {}
+
     private final Computer computer;
     /** Where the visitor sits, or null at the computer itself. */
     private final String visitor;
-    private final Deque<String> typed = new ArrayDeque<>(), keys = new ArrayDeque<>();
+    /** Which session of the computer it is, from 1, or 0 for a visitor. */
+    final int number;
+    private final Deque<Typed> typed = new ArrayDeque<>();
+    private final Deque<String> keys = new ArrayDeque<>();
     private final ArrayDeque<String> lines = new ArrayDeque<>();
     private final StringBuilder line = new StringBuilder();
     private final List<String> history = new ArrayList<>();
@@ -25,6 +31,8 @@ final class Console {
     private Shell shell, front;
     /** Who is logged in, or null. */
     private User user;
+    /** Where the last command was typed, or null. */
+    private Seat typist;
     /** Who wants to log in, or null before they say so. */
     private String name;
     private boolean reading, secret;
@@ -41,11 +49,14 @@ final class Console {
     private String fill = "";
     private long version;
 
-    Console(Computer computer, String visitor, int columns, int rows) {
+    /** @param number which session it is, or 0 for a visitor */
+    Console(Computer computer, String visitor, int number, int columns, int rows) {
         this.computer = computer;
         this.visitor = visitor;
+        this.number = number;
         this.columns = columns;
         this.rows = rows;
+        changed();
     }
 
     /** Clears it, for a computer that starts or stops. */
@@ -58,6 +69,7 @@ final class Console {
         line.setLength(0);
         history.clear();
         user = null;
+        typist = null;
         name = null;
         edit = null;
         app = null;
@@ -79,9 +91,11 @@ final class Console {
 
     User user() { return user; }
 
+    Seat typist() { return typist; }
+
     long version() { return version; }
 
-    void changed() { version++; }
+    void changed() { version = computer.nextVersion(); }
 
     int columns() { return columns; }
 
@@ -171,9 +185,10 @@ final class Console {
 
     private static String clean(String text) { return text.replaceAll("[\\p{Cntrl}\u00A7\uE000\uE001\uE010-\uE01F]", ""); }
 
-    void type(String text) {
+    /** @param at the monitor they look at, or null for a visitor */
+    void type(String text, Seat at) {
         if (mirror != null) mirror.tell("type " + clean(text));
-        else if (typed.size() < MAX_TYPED) typed.add(clean(text));
+        else if (typed.size() < MAX_TYPED) typed.add(new Typed(clean(text), at));
     }
 
     /** Presses a key while something takes the whole screen. */
@@ -193,7 +208,9 @@ final class Console {
 
     /** Runs the next command. */
     void take() {
-        String command = typed.poll();
+        Typed next = typed.poll();
+        String command = next.text;
+        typist = next.at;
         if (computer.root() == null) computer.restart(null);
         else if (user == null) login(command);
         else {
@@ -235,7 +252,10 @@ final class Console {
     }
 
     /** The answer, or null while there is none. */
-    String answer() { return typed.poll(); }
+    String answer() {
+        Typed next = typed.poll();
+        return next == null ? null : next.text;
+    }
 
     void asked() {
         reading = secret = false;

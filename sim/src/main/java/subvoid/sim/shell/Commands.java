@@ -25,14 +25,14 @@ final class Commands {
             Disks     df mount unmount label format eject sync recover fsck
                       install pkg
             System    help clear color name user passwd whoami logout date
-                      uptime parts reboot
+                      uptime parts reboot tty
             cat /dev/door0        see how a device is doing
             echo 1 > /dev/door0   tell a device what to do
             Tab finishes names, and the up arrow brings back old commands.
             """;
     /** Part of the shell itself. All others need their file in /bin, except on a computer without a disk. */
     private static final Set<String> BUILT_IN = Set.of("help", "true", ":", "false", "echo", "cd", "pwd", "read", "test", "[", "exit", "break", "continue", "reboot", "alias", "unalias", "unset", "export",
-            "local", "return", "source", ".", "jobs", "fg", "wait", "kill", "history", "which", "logout");
+            "local", "return", "source", ".", "jobs", "fg", "wait", "kill", "history", "which", "logout", "tty");
     static final int TICKS = Computer.TICKS;
     private static final int MAX_COUNT = 10_000, MAX_ALIASES = 100;
     static final String VARIABLE = "[A-Za-z_][A-Za-z0-9_]*";
@@ -68,6 +68,10 @@ final class Commands {
         try {
             List<String> args = words.subList(1, words.size());
             if (shell.call(words, io)) return;
+            if (name.matches("tty[1-9]") && args.isEmpty()) {
+                run("tty", List.of(name), io);
+                return;
+            }
             if (inside(name)) {
                 run(name, args, io);
                 return;

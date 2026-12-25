@@ -25,13 +25,16 @@ public final class WireRouter {
         /** True if another wire already uses this cell. */
         boolean taken(Cell cell);
 
+        /** True if another wire will want to end in this cell, so that this one should rather go around it. */
+        default boolean reserved(Cell cell) { return false; }
+
         /** True if wires must keep out of this cell although nothing fills it. */
         default boolean closed(Cell cell) { return false; }
     }
 
     /** Longest wire, in cells. */
     public static final int MAX_LENGTH = 32 * Cell.PER_BLOCK;
-    private static final int CORNER = 2, SURFACE = 3, EDGE = 6, TURN = 8, CROSSING = 12;
+    private static final int CORNER = 2, SURFACE = 3, EDGE = 6, TURN = 8, CROSSING = 12, RESERVED = 60;
     private static final int SEARCH_LIMIT = 120_000;
     /** How far from the old path a mended wire may go, in cells. */
     private static final int DETOUR = 6 * Cell.PER_BLOCK;
@@ -213,9 +216,9 @@ public final class WireRouter {
                 Side side = Side.of(i);
                 if (at.arrived == side.opposite()) continue;
                 Cell cell = at.cell.next(side);
-                int step = costs.computeIfAbsent(cell, c -> space.solid(c) || space.closed(c) ? 0 : cost(space, c) + (space.taken(c) ? CROSSING : 0));
+                int step = costs.computeIfAbsent(cell, c -> price(space, c));
                 if (cell.equals(to)) step = CORNER;
-                else if (step == 0 || step == CROSSING) continue;
+                else if (step == 0) continue;
                 int cost = entry.cost + step + (at.arrived == null || at.arrived == side ? 0 : TURN);
                 Step next = new Step(cell, side);
                 Integer old = best.get(next);
@@ -226,6 +229,12 @@ public final class WireRouter {
             }
         }
         return null;
+    }
+
+    /** What a step into a cell costs, or 0 if no wire can go there. */
+    private static int price(Space space, Cell c) {
+        int cost = space.solid(c) || space.closed(c) ? 0 : cost(space, c);
+        return cost == 0 ? 0 : cost + (space.taken(c) ? CROSSING : 0) + (space.reserved(c) ? RESERVED : 0);
     }
 
     /** Cost of a free cell, or 0 if nothing there can hold a wire. */

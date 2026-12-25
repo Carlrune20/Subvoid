@@ -12,8 +12,7 @@ import net.minecraft.client.renderer.LevelRenderer;
 import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.RenderType;
 import net.minecraft.core.BlockPos;
-import net.minecraft.world.level.ChunkPos;
-import net.minecraft.world.phys.AABB;
+import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.Vec3;
@@ -25,24 +24,27 @@ import net.neoforged.neoforge.client.event.InputEvent;
 import net.neoforged.neoforge.client.event.RenderLevelStageEvent;
 import net.neoforged.neoforge.network.PacketDistributor;
 import org.jetbrains.annotations.Nullable;
+import subvoid.api.Bus;
 import subvoid.api.Cell;
 import subvoid.api.CellBox;
+import subvoid.api.Port;
 import subvoid.api.PortKey;
 import subvoid.api.Span;
 import subvoid.api.Wire;
 import subvoid.blueprint.WireRouter;
+import subvoid.mod.Convert;
 import subvoid.mod.Subvoid;
+import subvoid.mod.arms.MeleeItem;
+import subvoid.mod.content.MachineBlockEntity;
 import subvoid.mod.content.WireInput;
 import subvoid.mod.content.WireSpoolItem;
-import subvoid.mod.wiring.WireStorage;
 import subvoid.mod.wiring.Wiring;
 
-/** Shows the way that a wire will take before it is placed, and the wire that a hit would remove. */
+/** Shows the way that a wire will take before it is placed, the wire that a hit would remove, and where a wrench would lead the wires of a machine. */
 @EventBusSubscriber(modid = Subvoid.ID, value = Dist.CLIENT)
 final class WireTool {
-    private static final float[] GOOD = {0.35f, 1, 0.45f}, REMOVE = {1, 0.3f, 0.2f};
-    /** How far outside a wire a look still counts as looking at it, in blocks. */
-    private static final double MARGIN = 0.06, EDGE = 0.5 / Cell.PER_BLOCK + 0.004;
+    private static final float[] GOOD = {0.35f, 1, 0.45f}, REMOVE = {1, 0.3f, 0.2f}, POWER = {1, 0.75f, 0.2f}, DATA = {0.3f, 0.8f, 1};
+    private static final double EDGE = 0.5 / Cell.PER_BLOCK + 0.004;
 
     private record Aim(WireSpoolItem.Draft draft, @Nullable PortKey port, @Nullable Cell cell) {}
 
@@ -51,6 +53,9 @@ final class WireTool {
     private static @Nullable Wire selected;
     /** A block that the selected wire passes, where the player looks at it. */
     private static BlockPos selectedAt = BlockPos.ZERO;
+    /** Where a click with the wrench would lead the wires of the machine that the player looks at. */
+    private static List<Port> ends = List.of();
+    private static BlockPos endsAt = BlockPos.ZERO;
 
     private WireTool() {}
 
@@ -60,7 +65,9 @@ final class WireTool {
         LocalPlayer player = mc.player;
         ClientLevel level = mc.level;
         selected = null;
+        ends = List.of();
         if (level == null) WireSpoolItem.mine = null;
+        if (player != null && level != null) findEnds(player.getMainHandItem(), level, mc.hitResult);
         if (player == null || level == null || !(player.getMainHandItem().getItem() instanceof WireSpoolItem spool)) {
             aim = null;
             path = Wiring.NOWHERE;
@@ -82,22 +89,19 @@ final class WireTool {
         path = now == null ? Wiring.NOWHERE : port != null ? Wiring.plan(level, draft.start(), port, draft.stops(), draft.hang()).route() : Wiring.look(level, draft.start(), draft.with(now.cell));
     }
 
+    private static void findEnds(ItemStack tool, ClientLevel level, @Nullable HitResult hit) {
+        if (!MeleeItem.wrench(tool) || !(hit instanceof BlockHitResult block) || hit.getType() != HitResult.Type.BLOCK || !(level.getBlockEntity(block.getBlockPos()) instanceof MachineBlockEntity machine)) return;
+        endsAt = block.getBlockPos();
+        ends = machine.preview(hit.getLocation());
+    }
+
     /** Finds the wire that the player looks at. */
     private static void select(LocalPlayer player, ClientLevel level, @Nullable BlockHitResult hit) {
-        Vec3 eye = player.getEyePosition(), end = hit != null ? hit.getLocation().add(player.getLookAngle().scale(MARGIN)) : eye.add(player.getLookAngle().scale(player.blockInteractionRange()));
-        double best = Double.MAX_VALUE;
-        for (ChunkPos at : ChunkPos.rangeClosed(player.chunkPosition(), 1).toList()) {
-            if (!level.hasChunk(at.x, at.z)) continue;
-            for (Wire wire : level.getChunk(at.x, at.z).getExistingData(WireStorage.WIRES).orElse(List.of()))
-                for (CellBox box : wire.boxes()) {
-                    Vec3 seen = blocks(box).inflate(MARGIN).clip(eye, end).orElse(null);
-                    if (seen == null || seen.distanceToSqr(eye) >= best) continue;
-                    best = seen.distanceToSqr(eye);
-                    selected = wire;
-                    selectedAt = BlockPos.containing(Math.clamp(seen.x, blocks(box).minX, blocks(box).maxX - 0.01), Math.clamp(seen.y, blocks(box).minY, blocks(box).maxY - 0.01),
-                            Math.clamp(seen.z, blocks(box).minZ, blocks(box).maxZ - 0.01));
-                }
-        }
+        Vec3 eye = player.getEyePosition(), end = hit != null ? hit.getLocation().add(player.getLookAngle().scale(Wiring.MARGIN)) : eye.add(player.getLookAngle().scale(player.blockInteractionRange()));
+        Wiring.Seen seen = Wiring.seen(level, eye, end);
+        if (seen == null) return;
+        selected = seen.wire();
+        selectedAt = seen.block();
     }
 
     @SubscribeEvent
@@ -112,7 +116,7 @@ final class WireTool {
 
     @SubscribeEvent
     static void onDraw(RenderLevelStageEvent event) {
-        if (event.getStage() != RenderLevelStageEvent.Stage.AFTER_PARTICLES || path.corners().isEmpty() && selected == null) return;
+        if (event.getStage() != RenderLevelStageEvent.Stage.AFTER_PARTICLES || path.corners().isEmpty() && selected == null && ends.isEmpty()) return;
         MultiBufferSource.BufferSource buffers = Minecraft.getInstance().renderBuffers().bufferSource();
         PoseStack poses = event.getPoseStack();
         Vec3 camera = event.getCamera().getPosition();
@@ -122,7 +126,12 @@ final class WireTool {
         VertexConsumer lines = buffers.getBuffer(RenderType.lines());
         List<Cell> corners = selected == null ? path.corners() : selected.corners();
         List<Span> spans = selected == null ? path.spans() : selected.spans();
-        for (CellBox box : Wire.lying(corners, spans)) LevelRenderer.renderLineBox(poses, lines, blocks(box).inflate(0.004), color[0], color[1], color[2], 1);
+        if (!corners.isEmpty()) for (CellBox box : Wire.lying(corners, spans)) LevelRenderer.renderLineBox(poses, lines, Wiring.blocks(box).inflate(0.004), color[0], color[1], color[2], 1);
+        for (Port port : ends) {
+            Cell cell = port.cell(Convert.key(endsAt));
+            float[] shade = port.bus() == Bus.POWER ? POWER : DATA;
+            LevelRenderer.renderLineBox(poses, lines, Wiring.blocks(CellBox.between(cell, cell)).inflate(0.01), shade[0], shade[1], shade[2], 1);
+        }
         for (Span span : spans) for (double side : new double[] {-EDGE, EDGE}) line(poses.last(), lines, SpanView.points(span), side, color);
         buffers.endBatch(RenderType.lines());
         poses.popPose();
@@ -134,10 +143,5 @@ final class WireTool {
             Vec3 from = points.get(i - 1), to = points.get(i), way = to.subtract(from).normalize();
             for (Vec3 at : List.of(from, to)) lines.addVertex(pose, (float) at.x, (float) (at.y + up), (float) at.z).setColor(color[0], color[1], color[2], 1).setNormal(pose, (float) way.x, (float) way.y, (float) way.z);
         }
-    }
-
-    private static AABB blocks(CellBox box) {
-        double size = Cell.PER_BLOCK;
-        return new AABB(box.x0() / size, box.y0() / size, box.z0() / size, box.x1() / size, box.y1() / size, box.z1() / size);
     }
 }

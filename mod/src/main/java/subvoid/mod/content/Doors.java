@@ -77,6 +77,7 @@ public final class Doors {
         /** The way it slides now, or null. */
         private @Nullable Direction way;
         private @Nullable Moving moving;
+        private boolean settled;
         private String trouble = "";
 
         Drive(BlockPos pos, BlockState state) { super(pos, state); }
@@ -129,6 +130,7 @@ public final class Doors {
 
         @Override
         protected void run(Outbox outbox) {
+            if (!settled && !(settled = Moving.settled(this))) return;
             Direction before = way;
             // One that is too heavy hangs where it is.
             if (turning().state() != RotationResult.State.STALLED) way = pushes();

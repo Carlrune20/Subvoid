@@ -33,6 +33,22 @@ class ComputerTest {
         return screen.isEmpty() ? "" : String.join("|", screen.subList(("admin@me:/$ ".length() + command.length() - 1) / Computer.COLUMNS + 1, screen.size()));
     }
 
+    /** Pins of a data switch are files too, which lead to whatever is plugged in. */
+    @Test
+    void pinsOfADataSwitchAreFiles() {
+        computer.heard(new Frame("box", Frame.EVERYONE, Frame.STATE, "data_switch 2"));
+        computer.heard(new Frame("4,5,6", Frame.EVERYONE, Frame.STATE, "fan 1"));
+        computer.heard(new Frame("box", Frame.EVERYONE, Frame.PIN, "1.9 4,5,6"));
+        assertEquals("1", run("cat /dev/box.1.9"));
+        assertTrue(run("ls /dev").contains("box.1.9"));
+        assertEquals("/dev/box.1.9 1", run("for p in /dev/box.1.*; do echo $p $(cat $p); done"));
+        assertTrue(run("devices").matches(".*box\\.1\\.9 +fan0 +1.*"));
+        sent.clear();
+        run("echo 0 > /dev/box.1.9");
+        assertEquals(List.of(new Frame("me", "box", Frame.SET, "1.9 0")), sent);
+        assertEquals("cat: /dev/box.1.8: nothing is plugged into that pin", run("cat /dev/box.1.8"));
+    }
+
     private String script(String text) {
         computer.files(Map.of("s", text));
         return run("sh s a 'b c'");

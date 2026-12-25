@@ -16,13 +16,15 @@ Build with `./gradlew build`. Run the in-game tests with `./gradlew :mod:runGame
 code and [docs/assets.md](docs/assets.md) for the models and textures.
 
 [docs/hardware.md](docs/hardware.md) explains computers made of parts, [docs/terminals.md](docs/terminals.md) the shell they run, and [docs/microcontrollers.md](docs/microcontrollers.md) microcontrollers and tablets.
-[docs/wires.md](docs/wires.md) explains wires, [docs/batteries.md](docs/batteries.md) batteries, and [docs/moving-blocks.md](docs/moving-blocks.md) elevators, doors and things that turn, which are welded from ordinary blocks.
+[docs/wires.md](docs/wires.md) explains wires, [docs/data-switch.md](docs/data-switch.md) the data switch and the meter, [docs/batteries.md](docs/batteries.md) batteries, and [docs/moving-blocks.md](docs/moving-blocks.md) elevators, doors and things that turn, which are welded from ordinary blocks.
 [docs/gears.md](docs/gears.md) explains gears, clutches, gearshifts and brakes, and [docs/lights.md](docs/lights.md) lights in any color.
 
 [docs/player.md](docs/player.md) explains health, hunger, medicine, loot bags, lying down and climbing.
 [docs/skies.md](docs/skies.md) explains the skies and the light on the world.
 [docs/terrain.md](docs/terrain.md) explains the land and how to change it.
 [docs/guns.md](docs/guns.md) explains the guns, their ammo, and what stops a bullet, and [docs/armor-and-melee.md](docs/armor-and-melee.md) armor, pipes and knives.
+
+[docs/showcase.md](docs/showcase.md) explains the world that shows everything in one building.
 
 Open the block editor with `./gradlew :editor:run`. [docs/editor.md](docs/editor.md) explains how to use it.
 

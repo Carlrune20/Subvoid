@@ -3,6 +3,7 @@ package subvoid.dev;
 import java.util.List;
 import java.util.Map;
 import java.util.Random;
+import net.minecraft.commands.arguments.EntityAnchorArgument;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.NonNullList;
@@ -48,6 +49,7 @@ import subvoid.mod.content.GearCase;
 import subvoid.mod.content.GearedShaft;
 import subvoid.mod.content.MachineBlock;
 import subvoid.mod.content.MachineBlockEntity;
+import subvoid.mod.content.MeterItem;
 import subvoid.mod.content.Pulleys;
 import subvoid.mod.content.PowerCell;
 import subvoid.mod.content.Terminal;
@@ -55,8 +57,11 @@ import subvoid.mod.wiring.Welds;
 import subvoid.mod.wiring.WireStorage;
 import subvoid.mod.wiring.Wiring;
 import subvoid.sim.BusNetwork;
+import subvoid.sim.hardware.Chip;
 import subvoid.sim.hardware.Part;
 import subvoid.sim.shell.Disk;
+import subvoid.sim.shell.Firmware;
+import subvoid.sim.shell.Programmer;
 
 /** The bus network running in a real world. */
 @GameTestHolder(Subvoid.ID)
@@ -173,6 +178,61 @@ public final class BusTests {
         t.startSequence().thenIdle(SETTLE).thenExecute(() -> active(t, LAMP, false))
                 .thenExecute(() -> machine(t, button).use()).thenIdle(3).thenExecute(() -> active(t, LAMP, true)).thenSucceed();
     }
+
+    /** Two lamps on one data switch. A computer switches one of them off by its pin, and a wall switch still reaches both. */
+    @GameTest(template = "empty")
+    public static void dataSwitchSendsToOnePin(GameTestHelper t) {
+        BlockPos box = new BlockPos(8, 2, 8), first = new BlockPos(4, 3, 12), second = new BlockPos(12, 3, 12), generator = new BlockPos(3, 2, 3), button = new BlockPos(12, 3, 3), chip = new BlockPos(5, 3, 3);
+        floor(t);
+        t.setBlock(box, Content.DATA_SWITCH.get().defaultBlockState());
+        t.setBlock(generator, Content.GENERATOR.get().defaultBlockState());
+        for (BlockPos lamp : List.of(first, second)) {
+            onWall(t, lamp, Content.LAMP.get());
+            connect(t, generator, "power", lamp, "power", 2_000_000);
+        }
+        onWall(t, button, Content.SWITCH.get());
+        onWall(t, chip, Block.byItem(Content.microcontroller(Chip.BASIC).getItem()));
+        connect(t, generator, "power", chip, "power", 2_000_000);
+        connect(t, box, "1.9", first, "data", 256);
+        connect(t, box, "3.1", second, "data", 256);
+        connect(t, box, "5.5", chip, "data", 256);
+        machine(t, box).configure("name", "box");
+        machine(t, generator).use();
+        t.startSequence().thenWaitUntil(() -> active(t, first, true)).thenWaitUntil(() -> active(t, second, true))
+                .thenExecute(() -> ((Programmer) machine(t, chip)).flash(Firmware.of("sleep 3; echo 0 > /dev/box.1.9; sleep 60", false)))
+                .thenWaitUntil(() -> active(t, first, false)).thenIdle(10).thenExecute(() -> active(t, second, true))
+                .thenExecute(() -> t.assertTrue(machine(t, box).reading().equals("3 of 54 pins in use"), machine(t, box).reading()))
+                .thenExecute(() -> connect(t, box, "4.4", button, "data", 256)).thenExecute(() -> machine(t, button).use())
+                .thenWaitUntil(() -> active(t, first, true)).thenExecute(() -> machine(t, button).use())
+                .thenWaitUntil(() -> active(t, first, false)).thenWaitUntil(() -> active(t, second, false)).thenSucceed();
+    }
+
+    /** Nine wires leave one face, whatever way the switch stands, and the meter tells the pins apart. */
+    @GameTest(template = "empty")
+    public static void meterNamesPins(GameTestHelper t) {
+        BlockPos box = new BlockPos(8, 2, 6);
+        floor(t);
+        t.setBlock(box, Content.DATA_SWITCH.get().defaultBlockState().setValue(MachineBlock.Facing.FACING, Direction.SOUTH));
+        for (int i = 1; i <= 9; i++) {
+            BlockPos lamp = new BlockPos(3 + i, 3, 12);
+            onWall(t, lamp, Content.LAMP.get());
+            connect(t, box, "1." + i, lamp, "data", 256);
+        }
+        Player player = t.makeMockPlayer(GameType.SURVIVAL);
+        player.setItemInHand(InteractionHand.MAIN_HAND, Content.METER.toStack());
+        player.moveTo(t.absoluteVec(new Vec3(8.5, 2, 9)));
+        t.startSequence().thenIdle(25).thenExecute(() -> {
+            // The front faces south, so the first pin is at its upper left for someone who looks north.
+            player.lookAt(EntityAnchorArgument.Anchor.EYES, t.absoluteVec(new Vec3(8 + 3 / 16.0, 2 + 13 / 16.0, 7)));
+            says(t, player, "Data Switch", "Face 1, pin 1", "To Lamp");
+            player.lookAt(EntityAnchorArgument.Anchor.EYES, t.absoluteVec(new Vec3(8 + 11 / 16.0, 2 + 5 / 16.0, 7)));
+            says(t, player, "Data Switch", "Face 1, pin 9", "To Lamp");
+            player.lookAt(EntityAnchorArgument.Anchor.EYES, t.absoluteVec(new Vec3(8 + 15 / 16.0, 2 + 15 / 16.0, 7)));
+            says(t, player, "Data Switch", "9 of 54 pins in use");
+        }).thenSucceed();
+    }
+
+    private static void says(GameTestHelper t, Player player, String... lines) { t.assertTrue(MeterItem.measure(player).equals(List.of(lines)), "The meter says " + MeterItem.measure(player)); }
 
     /** Puts four empty lithium cells in a power rig. */
     private static void fill(GameTestHelper t, BlockPos rig) {
@@ -590,7 +650,7 @@ public final class BusTests {
     static void connect(GameTestHelper t, BlockPos a, String portA, BlockPos b, String portB, long capacity) {
         Wiring.Outcome outcome = Wiring.connect(t.getLevel(), new PortKey(Convert.key(t.absolutePos(a)), portA),
                 new PortKey(Convert.key(t.absolutePos(b)), portB), List.of(), "subvoid:red_wire", capacity);
-        t.assertTrue(outcome == Wiring.Outcome.CONNECTED, "Wire: " + outcome);
+        t.assertTrue(outcome == Wiring.Outcome.CONNECTED, "Wire from " + portA + " at " + a.toShortString() + " to " + portB + " at " + b.toShortString() + ": " + outcome);
     }
 
     private static List<Wire> wires(GameTestHelper t) { return t.getLevel().getChunkAt(t.absolutePos(SOURCE)).getData(WireStorage.WIRES).stream()

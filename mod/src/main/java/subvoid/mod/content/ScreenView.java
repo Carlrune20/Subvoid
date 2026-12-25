@@ -4,9 +4,10 @@ import java.util.List;
 import net.minecraft.nbt.CompoundTag;
 import org.jetbrains.annotations.Nullable;
 import subvoid.sim.shell.Computer;
+import subvoid.sim.shell.Seat;
 
 /**
- * What a computer shows.
+ * What a monitor shows.
  *
  * @param prompt what stands before the line being typed, or null while it is busy
  * @param secret whether what is typed must not be shown
@@ -23,8 +24,8 @@ public record ScreenView(List<String> lines, @Nullable String prompt, boolean se
     }
 
     /** @param color what it is unless someone chose another at the keyboard */
-    static ScreenView of(Computer computer, int color) {
-        return new ScreenView(computer.screen(), computer.prompt(), computer.secret(), computer.edit(), computer.columns(), computer.rows(), computer.color() == null ? color : computer.color().rgb, computer.keys(), computer.fill(), computer.fills());
+    static ScreenView of(Seat seat, int color) {
+        return new ScreenView(seat.screen(), seat.prompt(), seat.secret(), seat.edit(), seat.columns(), seat.rows(), seat.ink() == null ? color : seat.ink().rgb, seat.keys(), seat.fill(), seat.fills());
     }
 
     public boolean on() { return columns > 0; }

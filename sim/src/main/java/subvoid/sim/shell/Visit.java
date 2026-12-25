@@ -67,11 +67,9 @@ final class Visit {
             case "login" -> login(text.split(" "));
             case "open" -> {
                 int[] size = size(text);
-                console = new Console(computer, stream.peer, size[0], size[1]);
-                Shell shell = computer.visit(console, null, "shell", User.OWNER);
-                console.reset(shell);
-                shell.folder = computer.startFolder();
-                if (computer.kind(Lodestar.GREETING) == Volume.Kind.FILE) console.print(computer.read(Lodestar.GREETING).stripTrailing() + "\n");
+                console = new Console(computer, stream.peer, 0, size[0], size[1]);
+                computer.welcome(console, "shell");
+                computer.greet(console, Lodestar.GREETING);
                 if (user != null) console.enter(user, true);
                 else console.open(name.equals(User.OWNER.name()) ? null : name);
             }
@@ -107,7 +105,7 @@ final class Visit {
     /** What they do at the keyboard. */
     private void use(String what, String text) {
         switch (what) {
-            case "type" -> console.type(text);
+            case "type" -> console.type(text, null);
             case "key" -> console.key(text);
             case "int" -> console.interrupt();
             case "complete" -> console.complete(text);

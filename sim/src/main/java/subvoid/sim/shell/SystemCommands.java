@@ -47,6 +47,22 @@ final class SystemCommands {
         computer.recolor();
     }
 
+    /** Lists the sessions of the computer, or shows another one on this monitor. */
+    private void tty(List<String> args, Io io) throws ShellError {
+        int now = shell.console == null ? 0 : shell.console.number;
+        if (args.isEmpty()) {
+            for (int tty = 1; tty <= computer.ttys(); tty++) {
+                User user = computer.used(tty) ? computer.tty(tty).user() : null;
+                shell.out(io, "tty" + tty + "  " + (tty == now ? "this one" : !computer.used(tty) ? "not used yet" : user == null ? "nobody" : user.name()) + "\n");
+            }
+            return;
+        }
+        if (now == 0) throw new ShellError("only works at a monitor of this computer");
+        String number = args.getFirst().replaceFirst("^(/dev/)?tty", "");
+        if (!number.matches("[1-9]") || Integer.parseInt(number) > computer.ttys()) throw new ShellError(args.getFirst() + ": there is only " + (computer.ttys() == 1 ? "tty1" : "tty1 to tty" + computer.ttys()));
+        computer.show(shell.console, Integer.parseInt(number));
+    }
+
     void run(String name, List<String> args, Io io) throws ShellError {
         switch (name) {
             case "ps" -> {
@@ -94,7 +110,9 @@ final class SystemCommands {
             }
             case "devices" -> {
                 StringBuilder out = new StringBuilder();
-                for (String device : computer.devices().machines()) out.append(String.format(Locale.ROOT, "%-20s %-17s %s\n", device, computer.describeDevice(device), computer.devices().read(device).strip()));
+                List<String> names = new ArrayList<>(computer.devices().machines());
+                names.addAll(computer.devices().pins());
+                for (String device : names) out.append(String.format(Locale.ROOT, "%-20s %-17s %s\n", device, computer.describeDevice(device), computer.devices().read(device).strip()));
                 shell.out(io, out.isEmpty() ? "No machine is on the network\n" : out.toString());
             }
             case "dash" -> shell.push(new Dashboard(shell, !args.isEmpty() ? shell.read(shell.resolve(args.getFirst())) : shell.kind(Dashboard.FILE) == Volume.Kind.FILE ? shell.read(Dashboard.FILE) : ""));
@@ -185,6 +203,7 @@ final class SystemCommands {
                 password(who, name, io);
             }
             case "user" -> user(args, io);
+            case "tty" -> tty(args, io);
             case "whoami" -> shell.out(io, shell.user.name() + "\n");
             case "logout" -> {
                 if (computer.simple() || shell.console == null || !shell.waits()) throw new ShellError("only works at the prompt");

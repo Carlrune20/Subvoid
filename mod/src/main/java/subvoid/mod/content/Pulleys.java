@@ -25,7 +25,7 @@ import subvoid.mod.wiring.Welds;
 
 /** Machines that raise and lower whatever is welded together below them, by a rope on a drum. Shafts turn the drum from either end. */
 public final class Pulleys {
-    private static final int MAX_DEPTH = 64;
+    static final int MAX_DEPTH = 64;
 
     private Pulleys() {}
 
@@ -44,6 +44,7 @@ public final class Pulleys {
         /** Heights of the lowest block of the load and of the block on the rope, when last seen. */
         private int height = NOTHING, hook = NOTHING;
         private String trouble = "";
+        private boolean settled;
 
         Pulley(BlockPos pos, BlockState state) { super(pos, state); }
 
@@ -94,6 +95,7 @@ public final class Pulleys {
 
         @Override
         protected void run(Outbox outbox) {
+            if (!settled && !(settled = Moving.settled(this))) return;
             if (moving != null && moving.isRemoved()) moving = null;
             follow();
             if (moving != null) return;

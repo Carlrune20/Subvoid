@@ -12,7 +12,10 @@ import java.util.Objects;
 import java.util.Set;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
+import net.minecraft.core.HolderLookup;
 import net.minecraft.nbt.CompoundTag;
+import net.minecraft.nbt.ListTag;
+import net.minecraft.nbt.Tag;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.state.BlockState;
@@ -27,10 +30,12 @@ import subvoid.mod.wiring.LevelNetwork;
 import subvoid.sim.hardware.Build;
 import subvoid.sim.hardware.Housing;
 import subvoid.sim.hardware.Panels;
+import subvoid.sim.shell.Monitors;
+import subvoid.sim.shell.Seat;
 
 /** Computer cases, and the screens and keyboards that belong to them. */
 public final class Peripherals {
-    /** How often screens and keyboards look for their computer, and how long a computer remembers them. */
+    /** How often screens and keyboards look for their computer, and how long a computer remembers keyboards. */
     private static final int LOOK_TICKS = 10, FORGET_TICKS = 25;
     /** How far a screen or keyboard can be from the computer it is wired to, in blocks. */
     private static final int REACH = 32;
@@ -39,12 +44,10 @@ public final class Peripherals {
 
     /** A computer that needs a screen and a keyboard. */
     static final class Case extends ComputerMachine {
-        private record Shown(int wide, int high, long at) {}
-
-        private final Map<BlockPos, Shown> displays = new HashMap<>();
+        private final Monitors<BlockPos> monitors = new Monitors<>(computer);
         private final Map<BlockPos, Long> keyboards = new HashMap<>();
-        /** The largest display, which sets the size of the text. */
-        private @Nullable BlockPos display;
+        /** Which session each display showed when it was last checked. */
+        private Map<BlockPos, Integer> saved = Map.of();
 
         Case(BlockPos pos, BlockState state, Housing housing) { super(pos, state, housing); }
 
@@ -57,40 +60,71 @@ public final class Peripherals {
 
         @Override protected String kind() { return "computer"; }
 
-        void show(BlockPos at, Panels.Display size) { displays.put(at, new Shown(size.wide(), size.high(), level.getGameTime())); }
+        void show(BlockPos at, Collection<BlockPos> screens, Panels.Display size) { monitors.report(at, screens, size.wide(), size.high(), level.getGameTime()); }
 
         void type(BlockPos at) { keyboards.put(at, level.getGameTime()); }
 
         boolean hasKeyboard() { return !keyboards.isEmpty(); }
 
-        @Nullable BlockPos display() { return display; }
+        /** The display closest to a keyboard. */
+        @Nullable BlockPos display(BlockPos keyboard) { return monitors.nearest(keyboard::distSqr); }
+
+        /** What the display that starts here shows. */
+        Seat seat(@Nullable BlockPos display) {
+            Seat seat = display == null ? null : monitors.at(display);
+            return seat == null ? computer : seat;
+        }
 
         @Override
         protected void run(Outbox outbox) {
             long now = level.getGameTime();
-            displays.values().removeIf(shown -> now - shown.at > FORGET_TICKS);
             keyboards.values().removeIf(at -> now - at > FORGET_TICKS);
-            display = displays.entrySet().stream().max(Comparator.comparingInt((Map.Entry<BlockPos, Shown> e) -> e.getValue().wide * e.getValue().high).thenComparing(Map.Entry::getKey)).map(Map.Entry::getKey).orElse(null);
-            Build build = rig.build();
-            if (display != null && build.graphics() != null) {
-                int[] size = build.resolution(displays.get(display).wide, displays.get(display).high);
-                computer.resize(size[0], size[1]);
+            // Half way between two looks, all displays have said that they are there.
+            if (now % LOOK_TICKS == LOOK_TICKS / 2) {
+                monitors.settle(now, level::isLoaded);
+                Map<BlockPos, Integer> sessions = monitors.saved();
+                if (!sessions.equals(saved)) changed();
+                saved = sessions;
             }
+            Build build = rig.build();
+            if (build.graphics() != null) monitors.fit(build::resolution);
             super.run(outbox);
         }
 
-        /** Changes whenever its screens have to. */
-        long version() { return lit() ? computer.version() : -1; }
+        /** Changes whenever this display has to. */
+        long version(BlockPos display) { return lit() ? seat(display).version() : -1; }
 
         private boolean lit() { return computer.on() && rig.build().graphics() != null; }
 
-        ScreenView current() {
+        ScreenView current(BlockPos display) {
             int color = switch (setting("phosphor")) {
                 case "green" -> Terminal.Phosphor.GREEN.color;
                 case "cyan" -> Terminal.Phosphor.CYAN.color;
                 default -> Terminal.Phosphor.WHITE.color;
             };
-            return lit() ? ScreenView.of(computer, color) : ScreenView.OFF;
+            return lit() ? ScreenView.of(seat(display), color) : ScreenView.OFF;
+        }
+
+        @Override
+        protected void saveAdditional(CompoundTag tag, HolderLookup.Provider registries) {
+            super.saveAdditional(tag, registries);
+            ListTag list = new ListTag();
+            monitors.saved().forEach((display, tty) -> {
+                CompoundTag monitor = new CompoundTag();
+                // Counted from the computer, so that it stays right where a site puts a copy.
+                monitor.putLong("at", display.subtract(worldPosition).asLong());
+                monitor.putInt("tty", tty);
+                list.add(monitor);
+            });
+            if (!list.isEmpty()) tag.put("monitors", list);
+        }
+
+        @Override
+        protected void loadAdditional(CompoundTag tag, HolderLookup.Provider registries) {
+            super.loadAdditional(tag, registries);
+            saved = new HashMap<>();
+            for (Tag entry : tag.getList("monitors", Tag.TAG_COMPOUND)) if (entry instanceof CompoundTag monitor) saved.put(worldPosition.offset(BlockPos.of(monitor.getLong("at"))), Math.max(1, monitor.getInt("tty")));
+            monitors.load(saved);
         }
     }
 
@@ -155,12 +189,15 @@ public final class Peripherals {
             look();
             Case computer = computer();
             if (computer != null) computer.type(worldPosition);
-            BlockPos now = computer == null ? null : computer.display();
+            BlockPos now = computer == null ? null : computer.display(worldPosition);
             if (Objects.equals(now, display)) return;
             display = now;
             changed();
             sync();
         }
+
+        /** What a player at this keyboard types into, or null if it has no computer. */
+        public @Nullable Seat seat() { return computer() == null ? null : computer().seat(display); }
 
         @Override public ScreenView view() { return display != null && level.getBlockEntity(display) instanceof Panel panel ? panel.view() : ScreenView.OFF; }
 
@@ -208,11 +245,11 @@ public final class Peripherals {
         /** The screen that works for the whole display. */
         private @Nullable Panel main() { return level.getBlockEntity(at(display.x(), display.y())) instanceof Panel panel ? panel : null; }
 
-        /** The computer that a player at this screen types into, or null if it has no keyboard. */
-        @Nullable Case typist() {
+        /** What a player at this screen types into, or null if its computer has no keyboard. */
+        public @Nullable Seat typist() {
             Panel main = main();
             Case computer = main == null ? null : main.computer();
-            return computer != null && computer.hasKeyboard() ? computer : null;
+            return computer != null && computer.hasKeyboard() ? computer.seat(main.worldPosition) : null;
         }
 
         @Override
@@ -223,12 +260,12 @@ public final class Peripherals {
             if (main == this) {
                 if (now % LOOK_TICKS == 0) {
                     look();
-                    if (computer() != null) computer().show(worldPosition, display);
+                    if (computer() != null) computer().show(worldPosition, blocks(), display);
                 }
-                long version = computer() == null ? -1 : computer().version();
+                long version = computer() == null ? -1 : computer().version(worldPosition);
                 if (version != sent && now % Terminal.SYNC_TICKS == 0) {
                     sent = version;
-                    view = version < 0 ? ScreenView.OFF : computer().current();
+                    view = version < 0 ? ScreenView.OFF : computer().current(worldPosition);
                     sync();
                 }
             } else if (view.on()) {
@@ -282,7 +319,7 @@ public final class Peripherals {
         @Override
         public String reading() {
             Panel main = main();
-            return main == null || main.computer() == null ? "no computer" : display.wide() + " by " + display.high() + ", " + (main.view.on() ? main.view.columns() + " by " + main.view.rows() + " letters" : "off");
+            return main == null || main.computer() == null ? "no computer" : display.wide() + " by " + display.high() + ", " + (main.view.on() ? main.view.columns() + " by " + main.view.rows() + " letters, tty" + main.computer().seat(main.worldPosition).tty() : "off");
         }
     }
 }

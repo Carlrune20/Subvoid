@@ -20,6 +20,7 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.chunk.LevelChunk;
 import net.minecraft.world.phys.AABB;
+import net.minecraft.world.phys.Vec3;
 import net.minecraft.world.phys.shapes.VoxelShape;
 import org.jetbrains.annotations.Nullable;
 import subvoid.api.BlockKey;
@@ -40,7 +41,9 @@ public final class Wiring {
     /** Where a cut wire ends. No machine has a port without a name. */
     private static final PortKey LOOSE = new PortKey(new BlockKey(0, 0, 0), "");
     /** Places to look at for each part of a new wire, and for a look ahead, which happens many times a second. */
-    private static final int EFFORT = 120_000, LOOK_EFFORT = 12_000;
+    private static final int EFFORT = 120_000, LOOK_EFFORT = 20_000;
+    /** How far outside a wire a look still counts as looking at it, in blocks. */
+    public static final double MARGIN = 0.06;
     private static final int CHUNK = 16 * Cell.PER_BLOCK;
 
     public enum Outcome {
@@ -99,7 +102,10 @@ public final class Wiring {
         near = near.stream().filter(w -> !loose.contains(w)).toList();
         List<WireRouter.Stop> path = new ArrayList<>(stops);
         path.add(new WireRouter.Stop(end, hang));
-        return WireRouter.lay(new WorldSpace(level, near), start, path, WireRouter.MAX_LENGTH, effort).map(way -> new Plan(Outcome.CONNECTED, way, loose)).orElseGet(() -> new Plan(Outcome.NO_ROUTE));
+        WorldSpace space = new WorldSpace(level, near);
+        space.avoid(level, a);
+        space.avoid(level, b);
+        return WireRouter.lay(space, start, path, WireRouter.MAX_LENGTH, effort).map(way -> new Plan(Outcome.CONNECTED, way, loose)).orElseGet(() -> new Plan(Outcome.NO_ROUTE));
     }
 
     /** The way of an unfinished wire from a port to a place on a surface, or nothing if there is none. */
@@ -107,7 +113,9 @@ public final class Wiring {
         Port from = port(level, a);
         if (from == null || stops.isEmpty()) return NOWHERE;
         Cell start = from.cell(a.block());
-        return WireRouter.lay(new WorldSpace(level, wiresNear(level, CellBox.between(start, stops.getLast().cell()).grow(Cell.PER_BLOCK))), start, stops, WireRouter.MAX_LENGTH, LOOK_EFFORT).orElse(NOWHERE);
+        WorldSpace space = new WorldSpace(level, wiresNear(level, CellBox.between(start, stops.getLast().cell()).grow(Cell.PER_BLOCK)));
+        space.avoid(level, a);
+        return WireRouter.lay(space, start, stops, WireRouter.MAX_LENGTH, LOOK_EFFORT).orElse(NOWHERE);
     }
 
     /** Removes one wire. Returns whether it was there. */
@@ -148,6 +156,28 @@ public final class Wiring {
         }
     }
 
+    /** A wire that someone looks at, and a block that it passes there. */
+    public record Seen(Wire wire, BlockPos block, double distance) {}
+
+    /** The first wire on a line of sight, or null. */
+    public static @Nullable Seen seen(Level level, Vec3 eye, Vec3 end) {
+        Seen first = null;
+        for (Wire wire : wiresNear(level, cells(new AABB(eye, end).inflate(1))))
+            for (CellBox box : wire.boxes()) {
+                AABB at = blocks(box);
+                Vec3 point = at.inflate(MARGIN).clip(eye, end).orElse(null);
+                if (point == null || first != null && point.distanceTo(eye) >= first.distance) continue;
+                first = new Seen(wire, BlockPos.containing(Math.clamp(point.x, at.minX, at.maxX - 0.01), Math.clamp(point.y, at.minY, at.maxY - 0.01), Math.clamp(point.z, at.minZ, at.maxZ - 0.01)), point.distanceTo(eye));
+            }
+        return first;
+    }
+
+    /** A box of cells, in blocks. */
+    public static AABB blocks(CellBox box) {
+        double size = Cell.PER_BLOCK;
+        return new AABB(box.x0() / size, box.y0() / size, box.z0() / size, box.x1() / size, box.y1() / size, box.z1() / size);
+    }
+
     /** Whether a wire runs from these blocks to something else. */
     public static boolean tied(ServerLevel level, List<BlockPos> blocks) {
         Set<BlockKey> moving = keys(blocks);
@@ -166,6 +196,26 @@ public final class Wiring {
         taken.forEach(wire -> remove(level, wire));
         return taken;
     }
+
+    /**
+     * Moves the ports of a machine and leads its wires to them. Nothing changes if one of the wires finds no way there. What is
+     * left of a cut wire goes away.
+     */
+    public static boolean follow(ServerLevel level, BlockPos pos, Runnable move, Runnable back) {
+        List<Wire> before = take(level, List.of(pos));
+        move.run();
+        for (Wire wire : before) {
+            if (loose(wire) || connect(level, wire.a(), wire.b(), List.of(), wire.type(), wire.capacity()) == Outcome.CONNECTED) continue;
+            take(level, List.of(pos));
+            back.run();
+            before.forEach(old -> add(level, old));
+            return false;
+        }
+        return true;
+    }
+
+    /** Whether no block is in the way of a wire here. */
+    public static boolean free(Level level, Cell cell) { return !new WorldSpace(level, List.of()).solid(cell); }
 
     private static Set<BlockKey> keys(List<BlockPos> blocks) { return blocks.stream().map(Convert::key).collect(Collectors.toSet()); }
 
@@ -297,12 +347,21 @@ public final class Wiring {
 
     private static final class WorldSpace implements WireRouter.Space {
         private final Level level;
-        private final Set<Cell> wires = new HashSet<>();
+        private final Set<Cell> wires = new HashSet<>(), ports = new HashSet<>();
 
         WorldSpace(Level level, List<Wire> near) {
             this.level = level;
             near.forEach(wire -> wires.addAll(wire.cells()));
         }
+
+        /** Keeps the other ports of a machine free for their own wires. */
+        void avoid(Level level, PortKey end) {
+            if (level.getBlockEntity(Convert.pos(end.block())) instanceof MachineBlockEntity machine)
+                machine.ports().stream().filter(port -> !port.name().equals(end.port())).forEach(port -> ports.add(port.cell(end.block())));
+        }
+
+        @Override
+        public boolean reserved(Cell cell) { return ports.contains(cell); }
 
         @Override
         public boolean solid(Cell cell) {

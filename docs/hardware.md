@@ -32,7 +32,7 @@ military, and control cards basic and industrial.
 
 | Card | Does |
 | --- | --- |
-| Graphics | Draws on screens. Without one, screens stay dark |
+| Graphics | Draws on screens, and runs 2 [sessions](#more-than-one-monitor). Without one, screens stay dark |
 | Network | Uses the data wires |
 | Radio | Reaches other radios on the same channel without wires. Jammers stop it |
 | Control | Works the machines that touch the case, without wires |
@@ -50,6 +50,19 @@ military, and control cards basic and industrial.
 
 Screens side by side join into one display of up to 8 by 6. They and the keyboard belong to the computer they touch, or to the
 nearest one within 32 blocks on their data wires. The `computer` setting names another one. Click a screen or its keyboard to type.
+
+## More than one monitor
+
+Screens that do not touch are separate monitors, and each shows a session of its own: tty1, tty2 and so on. A session has its own
+login, folder and programs, and all of them share the CPU, the memory and the disks. Each graphics card runs 2 sessions, so a rack
+with three has 6. A new monitor gets the first session that no other one shows. When all are taken, it shows tty1.
+
+Type `tty 2` or just `tty2` to show another session on the monitor you type on, and `tty` to list them. Two monitors with the same
+session show exactly the same, in letters that fit the larger one. The computer remembers which monitor shows what.
+
+- `/etc/startup` runs on tty1, which the largest monitor gets when they are all new.
+- One keyboard is enough to click and type on every monitor. A click on a keyboard types on the monitor closest to it.
+- A session goes on when no monitor shows it, until the computer restarts.
 
 ## In the block editor
 

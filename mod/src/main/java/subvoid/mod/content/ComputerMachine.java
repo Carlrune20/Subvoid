@@ -47,6 +47,7 @@ import subvoid.sim.shell.Disk;
 import subvoid.sim.shell.Drive;
 import subvoid.sim.shell.Lodestar;
 import subvoid.sim.shell.Programmer;
+import subvoid.sim.shell.Seat;
 import subvoid.sim.shell.Software;
 
 /** A machine with a computer, built from the parts inside it. */
@@ -410,6 +411,8 @@ public abstract class ComputerMachine extends MachineBlockEntity {
         if (level.getGameTime() % LOOK_TICKS == 0) look();
         listen(on);
         computer.limits(rig.steps(), rig.build().memory());
+        // Without a graphics card its screens are dark, but they keep their sessions for the next one.
+        if (rig.build().ttys() > 0) computer.ttys(rig.build().ttys());
         computer.address(address());
         computer.tick();
         if (savedChanges != computer.fileChanges()) changed();
@@ -440,15 +443,15 @@ public abstract class ComputerMachine extends MachineBlockEntity {
 
     public final void act(Action action, String text) { act(computer, action, text); }
 
-    static void act(Computer computer, Action action, String text) {
+    static void act(Seat seat, Action action, String text) {
         switch (action) {
-            case TYPE -> computer.type(text);
-            case INTERRUPT -> computer.interrupt();
-            case SAVE -> computer.save(text);
-            case CLOSE_EDITOR -> computer.closeEditor();
-            case KEY -> computer.key(text);
-            case COMPLETE -> computer.complete(text);
-            case RECALL -> computer.recall(text.equals("older") ? 1 : -1);
+            case TYPE -> seat.type(text);
+            case INTERRUPT -> seat.interrupt();
+            case SAVE -> seat.save(text);
+            case CLOSE_EDITOR -> seat.closeEditor();
+            case KEY -> seat.key(text);
+            case COMPLETE -> seat.complete(text);
+            case RECALL -> seat.recall(text.equals("older") ? 1 : -1);
             case CLOSE -> {}
         }
     }
