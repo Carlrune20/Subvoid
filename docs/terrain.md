@@ -18,13 +18,14 @@ Worlds from before keep their land.
 | `blue_steppe` | Lowlands | Blueish grass, a few trees and bushes, purple flowers |
 | `teal_scrub` | Dry lowlands | Dense teal bushes between patches of sand and stone |
 | `blue_forest` | Wet lowlands | Dark blue conifers and ferns. Mist comes and goes |
-| `dune_desert` | The driest lowlands | Pale sand in long dunes |
+| `dune_desert` | The driest lowlands | Pale sand in big, bent dunes, with gravel and boulders between them |
 | `rocky_desert` | Terraced land | Cliffs with layers of rock, and pillars |
 | `highlands` | From 75 | Thin grass, gravel, boulders, a few conifers |
 | `high_peaks` | From 175 | Bare rock, snow from about 200 |
 | `lakeshore` | Beside rivers and lakes | Gravel, sand and reeds, dark water |
 
-Caves and ores are Minecraft's. Villages, temples, mineshafts and strongholds do not appear.
+Caves are Minecraft's. No dimension has ores (`neoforge/biome_modifier/no_ores.json`), and Minecraft's animals and monsters only appear from eggs and commands (`NoMobs.java`).
+Earth, stone, gravel and sand have textures of our own in `assets/minecraft/textures/block/`. Villages, temples, mineshafts and strongholds do not appear.
 
 ## How it is made
 
@@ -36,7 +37,7 @@ The rest are data files in `mod/src/main/resources/data/subvoid/`:
 - `dimension_type/planet.json`: bottom and top of the world
 - `worldgen/noise_settings/planet.json`: caves, height of the water, and what the ground is made of
 - `worldgen/density_function/`: how the height becomes solid ground
-- `worldgen/biome/`: colors, plants, ores and animals
+- `worldgen/biome/`: colors and plants
 - `worldgen/configured_feature/` and `worldgen/placed_feature/`: trees, bushes, plants and boulders, and how many there are
 - `tags/worldgen/biome/misty.json`: biomes with mist
 

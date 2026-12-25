@@ -21,6 +21,7 @@ import subvoid.mod.content.TerminalInput;
 import subvoid.mod.content.WeldInput;
 import subvoid.mod.content.WireInput;
 import subvoid.mod.content.WelderItem;
+import subvoid.mod.land.NoMobs;
 import subvoid.mod.land.Terrain;
 import subvoid.mod.sky.Skies;
 import subvoid.mod.wiring.LevelNetwork;
@@ -49,6 +50,7 @@ public final class Subvoid {
         NeoForge.EVENT_BUS.register(Movement.class);
         NeoForge.EVENT_BUS.register(OneHand.class);
         NeoForge.EVENT_BUS.register(LootBag.class);
+        NeoForge.EVENT_BUS.register(NoMobs.class);
         NeoForge.EVENT_BUS.register(Shooting.class);
         NeoForge.EVENT_BUS.register(Protection.class);
         NeoForge.EVENT_BUS.addListener(SiteCommand::register);

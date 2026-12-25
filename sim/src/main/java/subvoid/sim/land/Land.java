@@ -17,7 +17,7 @@ public final class Land {
     private static final double TERRACE = 17;
 
     /** Each kind of hill has a number of its own, so that none repeats another. */
-    private static final int WARP_X = 1, WARP_Z = 2, PLAIN = 3, UPLAND = 7, RANGE = 8, RANGE_ENDS = 9, PEAKS = 10, RIDGES = 11, HILLS = 20, RIVER = 23, RIVER_ENDS = 24, LAKE = 25, LAKE_PLACES = 26, TERRACES = 27, UNEVEN = 30, DAMP = 34, DUNES = 38, PILLARS = 42;
+    private static final int WARP_X = 1, WARP_Z = 2, PLAIN = 3, UPLAND = 7, RANGE = 8, RANGE_ENDS = 9, PEAKS = 10, RIDGES = 11, HILLS = 20, RIVER = 23, RIVER_ENDS = 24, LAKE = 25, LAKE_PLACES = 26, TERRACES = 27, UNEVEN = 30, DAMP = 34, DUNES = 38, PILLARS = 52;
 
     private final long seed;
     private final Noise noise;
@@ -106,11 +106,22 @@ public final class Land {
         return new Ground(height, rough, damp, terraced, shore);
     }
 
-    /** Long crests across the wind, gentle on one side and steep on the other. */
+    /** Big dunes that bend, end and run into each other, with small ones on their backs and flat ground between them. */
     private double dunes(double x, double z) {
-        double along = x * 0.88 + z * 0.47 + 34 * noise.value(DUNES, 210, x, z) + 9 * noise.value(DUNES + 1, 70, x, z), part = along / 74 - Math.floor(along / 74);
-        double shape = part < 0.7 ? smooth(0, 0.7, part) : smooth(1, 0.7, part);
-        return shape * (9 + 6 * noise.value(DUNES + 2, 420, x, z));
+        double bendX = 210 * noise.value(DUNES, 620, x, z) + 55 * noise.value(DUNES + 1, 210, x, z), bendZ = 210 * noise.value(DUNES + 2, 620, x, z) + 55 * noise.value(DUNES + 3, 210, x, z);
+        double u = x + bendX, v = z + bendZ;
+        // Two winds make two sets of crests. Where one is low the other takes over
+        double first = crest((u * 0.88 + v * 0.47) / 235) * smooth(-0.35, 0.45, noise.value(DUNES + 4, 330, x, z));
+        double second = crest((u * 0.31 - v * 0.95) / 170) * smooth(-0.1, 0.6, noise.value(DUNES + 5, 290, x, z));
+        double big = 36 * first + 24 * second * (1 - 0.6 * first), field = smooth(-0.55, 0.15, noise.value(DUNES + 6, 1100, x, z));
+        double small = crest((x * 0.8 + z * 0.6 + 0.5 * bendX + 26 * noise.value(DUNES + 7, 85, x, z)) / 44) * smooth(-0.05, 0.6, noise.value(DUNES + 8, 150, x, z));
+        return (0.25 + 0.75 * field) * big + 3 * small;
+    }
+
+    /** One dune after another, gentle on the side of the wind and steep behind it. From 0 to 1. */
+    private static double crest(double along) {
+        double part = along - Math.floor(along);
+        return part < 0.66 ? smooth(0, 0.66, part) : smooth(1, 0.66, part);
     }
 
     /** Ridges and gullies from 0 to 1. Small ones fade on steep sides of large ones, the way water smooths a slope. */

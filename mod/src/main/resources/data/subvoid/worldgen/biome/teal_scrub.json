@@ -23,13 +23,12 @@
     [],
     [],
     [
-      "subvoid:few_boulders",
-      "minecraft:amethyst_geode"
+      "subvoid:few_boulders"
     ],
     [],
     [],
     [],
-    "#subvoid:ores",
+    "#subvoid:rocks",
     [
       "minecraft:underwater_magma"
     ],
@@ -52,82 +51,12 @@
   "has_precipitation": true,
   "spawn_costs": {},
   "spawners": {
-    "ambient": [
-      {
-        "type": "minecraft:bat",
-        "maxCount": 8,
-        "minCount": 8,
-        "weight": 10
-      }
-    ],
+    "ambient": [],
     "axolotls": [],
-    "creature": [
-      {
-        "type": "minecraft:rabbit",
-        "minCount": 2,
-        "maxCount": 3,
-        "weight": 8
-      },
-      {
-        "type": "minecraft:fox",
-        "minCount": 1,
-        "maxCount": 2,
-        "weight": 4
-      },
-      {
-        "type": "minecraft:sheep",
-        "minCount": 2,
-        "maxCount": 4,
-        "weight": 8
-      }
-    ],
+    "creature": [],
     "misc": [],
-    "monster": [
-      {
-        "type": "minecraft:spider",
-        "maxCount": 4,
-        "minCount": 4,
-        "weight": 100
-      },
-      {
-        "type": "minecraft:zombie",
-        "maxCount": 4,
-        "minCount": 4,
-        "weight": 95
-      },
-      {
-        "type": "minecraft:skeleton",
-        "maxCount": 4,
-        "minCount": 4,
-        "weight": 100
-      },
-      {
-        "type": "minecraft:creeper",
-        "maxCount": 4,
-        "minCount": 4,
-        "weight": 100
-      },
-      {
-        "type": "minecraft:enderman",
-        "maxCount": 4,
-        "minCount": 1,
-        "weight": 10
-      },
-      {
-        "type": "minecraft:witch",
-        "maxCount": 1,
-        "minCount": 1,
-        "weight": 5
-      }
-    ],
-    "underground_water_creature": [
-      {
-        "type": "minecraft:glow_squid",
-        "maxCount": 6,
-        "minCount": 4,
-        "weight": 10
-      }
-    ],
+    "monster": [],
+    "underground_water_creature": [],
     "water_ambient": [],
     "water_creature": []
   },
