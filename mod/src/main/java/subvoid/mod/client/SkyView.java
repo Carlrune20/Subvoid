@@ -117,9 +117,14 @@ public final class SkyView extends DimensionSpecialEffects.OverworldEffects {
     @Override
     public boolean renderClouds(ClientLevel level, int ticks, float partialTick, PoseStack poseStack, double camX, double camY, double camZ, Matrix4f modelView, Matrix4f projection) { return true; }
 
-    /** Light from the sky has the color of the sky. Light from lamps stays as it is. */
+    /** Light from the sky has the color of the sky. Light from lamps is white here, and gets its color in {@code lamps.glsl}. */
     @Override
     public void adjustLightmapColors(ClientLevel level, float partialTicks, float skyDarken, float blockLightRedFlicker, float skyLight, int pixelX, int pixelY, Vector3f colors) {
+        if (WorldLight.active(level)) {
+            // The game makes it yellow, by these sums
+            float lamp = LightTexture.getBrightness(level.dimensionType(), pixelX) * blockLightRedFlicker;
+            colors.add(0, 0.96f * (lamp - lamp * ((lamp * 0.6f + 0.4f) * 0.6f + 0.4f)), 0.96f * (lamp - lamp * (lamp * lamp * 0.6f + 0.4f)));
+        }
         float[] sky = values(level, partialTicks);
         float usual = skyDarken * 0.95f + 0.05f;
         if (level.getSkyFlashTime() > 0) return;

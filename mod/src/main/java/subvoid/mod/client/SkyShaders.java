@@ -16,10 +16,10 @@ import org.lwjgl.opengl.GL30;
 import subvoid.mod.Subvoid;
 import subvoid.sim.sky.SkyPart;
 
-/** The shaders and pictures of the sky and of the light on the world. */
+/** The shaders and pictures of the sky, of the light on the world and of what glows. */
 final class SkyShaders {
     static final ResourceLocation NOISE = Subvoid.id("textures/environment/sky_noise.png"), MOON = Subvoid.id("textures/environment/moon.png");
-    static ShaderInstance sky, shadow, air, blur, light;
+    static ShaderInstance sky, shadow, air, blur, light, glow, gather, halo;
 
     private SkyShaders() {}
 
@@ -29,6 +29,9 @@ final class SkyShaders {
             event.registerShader(new ShaderInstance(event.getResourceProvider(), Subvoid.id("shadow"), DefaultVertexFormat.BLOCK), shader -> shadow = shader);
             event.registerShader(screen(event, "air"), shader -> air = shader);
             event.registerShader(screen(event, "blur"), shader -> blur = shader);
+            event.registerShader(new ShaderInstance(event.getResourceProvider(), Subvoid.id("glow"), DefaultVertexFormat.BLOCK), shader -> glow = shader);
+            event.registerShader(screen(event, "gather"), shader -> gather = shader);
+            event.registerShader(screen(event, "halo"), shader -> halo = shader);
             event.registerShader(screen(event, "light"), shader -> light = shader);
         } catch (IOException e) {
             throw new IllegalStateException("The shaders of the sky do not load", e);

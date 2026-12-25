@@ -1,0 +1,13 @@
+{
+  "vertex": "subvoid:screen",
+  "fragment": "subvoid:gather",
+  "samplers": [
+    {"name": "Bright"},
+    {"name": "BrightDepth"},
+    {"name": "Depth"}
+  ],
+  "uniforms": [
+    {"name": "Hidden", "type": "float", "count": 1, "values": [0]},
+    {"name": "Haze", "type": "float", "count": 1, "values": [0]}
+  ]
+}

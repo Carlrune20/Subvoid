@@ -56,6 +56,7 @@ import subvoid.mod.Subvoid;
 import subvoid.mod.arms.Guns;
 import subvoid.mod.content.Arms;
 import subvoid.mod.content.Content;
+import subvoid.mod.content.Lights;
 import subvoid.mod.content.MachineBlock;
 import subvoid.mod.content.Moving;
 import subvoid.mod.content.Peripherals;
@@ -103,6 +104,7 @@ public final class SubvoidClient {
         @SubscribeEvent
         static void onSetup(FMLClientSetupEvent event) {
             WireStorage.clientListener = SubvoidClient::redraw;
+            Lights.clientListener = LampLight::changed;
             Moving.partsListener = Events::addParts;
             Swinging.partsListener = Events::addParts;
             TabletItem.OPENER = () -> Minecraft.getInstance().setScreen(TerminalScreen.tablet());
@@ -136,6 +138,7 @@ public final class SubvoidClient {
             NeoForge.EVENT_BUS.register(SkyView.class);
             NeoForge.EVENT_BUS.register(Mist.class);
             NeoForge.EVENT_BUS.register(WorldLight.class);
+            NeoForge.EVENT_BUS.register(LampLight.class);
         }
 
         @SubscribeEvent

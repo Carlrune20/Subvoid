@@ -62,7 +62,7 @@ public final class LightField {
     // Used again for every lamp and section
     private final byte[] levels = new byte[SPAN * SPAN * SPAN];
     private int[] queue = new int[SPAN * SPAN * SPAN];
-    private final float[] red = new float[BLOCKS], green = new float[BLOCKS], blue = new float[BLOCKS], weight = new float[BLOCKS];
+    private final float[] red = new float[BLOCKS], green = new float[BLOCKS], blue = new float[BLOCKS];
     private final byte[] highest = new byte[BLOCKS];
 
     private static int slot(int x, int y, int z) { return (Math.floorMod(y, HIGH) * WIDE + Math.floorMod(z, WIDE)) * WIDE + Math.floorMod(x, WIDE); }
@@ -193,7 +193,7 @@ public final class LightField {
             if (near == null) continue;
             for (Source source : near.sources) {
                 if (!reaches(near, source.lamp, part)) continue;
-                if (!lit) for (float[] sum : List.of(red, green, blue, weight)) Arrays.fill(sum, 0);
+                if (!lit) for (float[] sum : List.of(red, green, blue)) Arrays.fill(sum, 0);
                 if (!lit) Arrays.fill(highest, (byte) 0);
                 lit = true;
                 add(source, near, dx * SIZE, dy * SIZE, dz * SIZE);
@@ -211,6 +211,31 @@ public final class LightField {
             color[4 * i + 3] = (byte) level;
         }
         return place;
+    }
+
+    /** The color of the light in one block as red, green, blue and level, all from 0 to 1. The colors are not dimmed by the level. */
+    public float[] at(int x, int y, int z) {
+        float[] sum = new float[4];
+        float all = 0;
+        for (int dy = -1; dy <= 1; dy++) for (int dz = -1; dz <= 1; dz++) for (int dx = -1; dx <= 1; dx++) {
+            Part near = part((x >> 4) + dx, (y >> 4) + dy, (z >> 4) + dz);
+            if (near == null) continue;
+            for (Source source : near.sources) {
+                Lamp lamp = source.lamp;
+                int cx = x - near.x * SIZE - lamp.x + MOST, cy = y - near.y * SIZE - lamp.y + MOST, cz = z - near.z * SIZE - lamp.z + MOST;
+                if ((cx | cy | cz) < 0 || cx >= SPAN || cy >= SPAN || cz >= SPAN) continue;
+                for (int cell : source.reached) {
+                    if (cell >> 4 != (cx << 10 | cy << 5 | cz)) continue;
+                    int level = cell & 15;
+                    for (int i = 0; i < 3; i++) sum[i] += (lamp.color >> 16 - 8 * i & 255) * level * level;
+                    sum[3] = Math.max(sum[3], level / 15f);
+                    break;
+                }
+            }
+        }
+        for (int i = 0; i < 3; i++) all = Math.max(all, sum[i]);
+        for (int i = 0; i < 3; i++) sum[i] = all == 0 ? 1 : sum[i] / all;
+        return sum;
     }
 
     /** Adds the light of one lamp to the sums. Close lamps count much more than far ones. */

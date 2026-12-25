@@ -1,0 +1,199 @@
+package subvoid.mod.client;
+
+import com.mojang.blaze3d.pipeline.RenderTarget;
+import com.mojang.blaze3d.pipeline.TextureTarget;
+import com.mojang.blaze3d.platform.GlStateManager;
+import com.mojang.blaze3d.shaders.Uniform;
+import com.mojang.blaze3d.systems.RenderSystem;
+import com.mojang.blaze3d.vertex.DefaultVertexFormat;
+import com.mojang.blaze3d.vertex.VertexBuffer;
+import com.mojang.blaze3d.vertex.VertexFormat;
+import java.util.IdentityHashMap;
+import java.util.List;
+import java.util.Map;
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.renderer.LightTexture;
+import net.minecraft.client.renderer.MultiBufferSource;
+import net.minecraft.client.renderer.RenderType;
+import net.minecraft.client.renderer.ShaderInstance;
+import net.minecraft.client.renderer.chunk.SectionRenderDispatcher.RenderSection;
+import net.minecraft.core.BlockPos;
+import net.minecraft.world.inventory.InventoryMenu;
+import net.minecraft.world.phys.Vec3;
+import org.joml.Matrix4f;
+import org.lwjgl.opengl.GL11;
+
+/**
+ * Everything that glows by itself is drawn a second time into a picture of its own. That picture says what is bright whatever the light
+ * around it does, and its blurred copies are the glow around lamps, screens and crystals.
+ */
+final class Shine {
+    /** Where a corner of a surface keeps its light, and what stands there if the surface glows. */
+    static final int LIGHT = 6, OWN_LIGHT = LightTexture.FULL_BRIGHT;
+    /** The blurred copies are this much smaller than the screen. */
+    private static final int[] SMALLER = {4, 8, 16};
+
+    private static final RenderTarget[] BLURRED = new RenderTarget[SMALLER.length], SPARE = new RenderTarget[SMALLER.length];
+    private static final Map<RenderType, RenderType> INTO = new IdentityHashMap<>();
+    private static RenderTarget glow;
+    /** Whether anything was drawn since it was last cleared. */
+    private static boolean used;
+
+    /** For models. Only the parts of them that glow are drawn. */
+    static final RenderType PARTS = new RenderType("subvoid_glow", DefaultVertexFormat.BLOCK, VertexFormat.Mode.QUADS, RenderType.SMALL_BUFFER_SIZE, false, false, () -> {
+        RenderSystem.setShader(() -> SkyShaders.glow);
+        RenderSystem.setShaderTexture(0, InventoryMenu.BLOCK_ATLAS);
+        RenderSystem.disableBlend();
+        RenderSystem.disableCull();
+        RenderSystem.enableDepthTest();
+        RenderSystem.depthFunc(GL11.GL_LEQUAL);
+        RenderSystem.depthMask(true);
+        begin();
+    }, () -> {
+        end();
+        RenderSystem.enableCull();
+    }) {};
+
+    private Shine() {}
+
+    /** Whether there is a picture to draw into. */
+    static boolean active() { return glow != null && WorldLight.active(Minecraft.getInstance().level); }
+
+    static void forget() { INTO.clear(); }
+
+    /** The same way of drawing, but into the picture of what glows. */
+    private static RenderType into(RenderType type) {
+        return INTO.computeIfAbsent(type, t -> new RenderType("subvoid_glow_" + t, t.format(), t.mode(), t.bufferSize(), false, t.sortOnUpload(), () -> {
+            t.setupRenderState();
+            begin();
+        }, () -> {
+            end();
+            t.clearRenderState();
+        }) {});
+    }
+
+    static MultiBufferSource into(MultiBufferSource buffers) { return type -> buffers.getBuffer(into(type)); }
+
+    private static void begin() {
+        glow.bindWrite(false);
+        used = true;
+    }
+
+    private static void end() { Minecraft.getInstance().getMainRenderTarget().bindWrite(false); }
+
+    static RenderTarget fitted(RenderTarget target, int width, int height, boolean depth) {
+        if (target != null && target.width == width && target.height == height) return target;
+        if (target != null) target.destroyBuffers();
+        RenderTarget fitted = new TextureTarget(width, height, depth, Minecraft.ON_OSX);
+        fitted.setFilterMode(GL11.GL_LINEAR);
+        return fitted;
+    }
+
+    /** Starts over, for the world, the hands or a screen. */
+    static void clear() {
+        RenderTarget main = Minecraft.getInstance().getMainRenderTarget();
+        glow = fitted(glow, main.width, main.height, true);
+        glow.setClearColor(0, 0, 0, 0);
+        glow.clear(Minecraft.ON_OSX);
+        main.bindWrite(true);
+        used = false;
+    }
+
+    /** Draws the lamps of blocks, from the same buffers as the blocks themselves. */
+    static void blocks(Minecraft minecraft, List<RenderSection> sections, Vec3 camera, Matrix4f view, Matrix4f projection) {
+        if (sections.isEmpty()) return;
+        PARTS.setupRenderState();
+        ShaderInstance shader = SkyShaders.glow;
+        shader.setDefaultUniforms(VertexFormat.Mode.QUADS, view, projection, minecraft.getWindow());
+        shader.apply();
+        Uniform offset = shader.CHUNK_OFFSET;
+        for (RenderType layer : List.of(RenderType.solid(), RenderType.cutoutMipped(), RenderType.cutout()))
+            for (RenderSection section : sections) {
+                if (section.getCompiled().isEmpty(layer)) continue;
+                BlockPos origin = section.getOrigin();
+                offset.set((float) (origin.getX() - camera.x), (float) (origin.getY() - camera.y), (float) (origin.getZ() - camera.z));
+                offset.upload();
+                VertexBuffer buffer = section.getBuffer(layer);
+                buffer.bind();
+                buffer.draw();
+            }
+        offset.set(0f, 0f, 0f);
+        shader.clear();
+        VertexBuffer.unbind();
+        PARTS.clearRenderState();
+    }
+
+    /** Gives a shader the picture of what glows, and the blurred ones. */
+    static void set(ShaderInstance shader) {
+        shader.setSampler("Bright", glow.getColorTextureId());
+        shader.setSampler("BrightDepth", glow.getDepthTextureId());
+        for (int i = 0; i < BLURRED.length; i++) shader.setSampler("Halo" + i, BLURRED[i].getColorTextureId());
+    }
+
+    /**
+     * Blurs what glows. Changes how things are drawn: whoever calls it has to put that back.
+     *
+     * @param hidden whether things in the main picture can stand in front of it
+     * @param haze how thick the air is, from 0 to 1
+     */
+    static void blur(boolean hidden, float haze) {
+        RenderTarget main = Minecraft.getInstance().getMainRenderTarget();
+        for (int i = 0; i < SMALLER.length; i++) {
+            BLURRED[i] = fitted(BLURRED[i], Math.max(main.width / SMALLER[i], 1), Math.max(main.height / SMALLER[i], 1), false);
+            SPARE[i] = fitted(SPARE[i], BLURRED[i].width, BLURRED[i].height, false);
+        }
+        ShaderInstance gather = SkyShaders.gather;
+        gather.setSampler("Bright", glow.getColorTextureId());
+        gather.setSampler("BrightDepth", glow.getDepthTextureId());
+        gather.setSampler("Depth", main.getDepthTextureId());
+        gather.safeGetUniform("Hidden").set(hidden ? 1f : 0f);
+        gather.safeGetUniform("Haze").set(haze);
+        WorldLight.draw(gather, BLURRED[0]);
+        for (int i = 0; i < SMALLER.length; i++) {
+            if (i > 0) WorldLight.blur(BLURRED[i - 1], BLURRED[i], 0.36f / BLURRED[i - 1].width, 0.36f / BLURRED[i - 1].height);
+            for (int spread = 1; spread <= 2; spread++) {
+                WorldLight.blur(BLURRED[i], SPARE[i], (float) spread / BLURRED[i].width, 0);
+                WorldLight.blur(SPARE[i], BLURRED[i], 0, (float) spread / BLURRED[i].height);
+            }
+        }
+    }
+
+    /** Puts a glow around what was drawn since the last {@link #clear}, on the main picture as it is. */
+    private static void halo(boolean hidden) {
+        RenderSystem.disableBlend();
+        RenderSystem.disableCull();
+        RenderSystem.disableDepthTest();
+        RenderSystem.depthMask(false);
+        blur(hidden, 0);
+        RenderSystem.enableBlend();
+        RenderSystem.blendFunc(GlStateManager.SourceFactor.ONE, GlStateManager.DestFactor.ONE);
+        set(SkyShaders.halo);
+        WorldLight.draw(SkyShaders.halo, Minecraft.getInstance().getMainRenderTarget());
+        RenderSystem.defaultBlendFunc();
+        RenderSystem.disableBlend();
+        RenderSystem.depthMask(true);
+        RenderSystem.enableDepthTest();
+        RenderSystem.enableCull();
+    }
+
+    /** After the hands were drawn. */
+    static void hands() {
+        if (used) halo(true);
+        clear();
+    }
+
+    /** Draws something on a screen of the interface that glows. Without this light it is drawn just once. */
+    static void onScreen(GuiGraphics g, Runnable drawing) {
+        drawing.run();
+        g.flush();
+        if (!active()) return;
+        clear();
+        begin();
+        drawing.run();
+        g.flush();
+        end();
+        halo(false);
+        clear();
+    }
+}

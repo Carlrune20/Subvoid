@@ -1,6 +1,7 @@
 package subvoid.mod.content;
 
 import java.util.Set;
+import java.util.function.Consumer;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.core.component.DataComponentMap;
@@ -16,6 +17,9 @@ import subvoid.sim.light.Glow;
 
 /** Electric lights. Each can shine in any color and at any brightness, and does what it is told over a data wire. See {@link Glow#told}. */
 public final class Lights {
+    /** Hears where a light has changed. Set by client code only. */
+    public static Consumer<BlockPos> clientListener = at -> {};
+
     private Lights() {}
 
     /**
@@ -138,6 +142,7 @@ public final class Lights {
             glow = read(tag, tag.getBoolean("on"));
             if (level == null) return;
             shine();
+            clientListener.accept(worldPosition);
             level.sendBlockUpdated(worldPosition, getBlockState(), getBlockState(), Block.UPDATE_ALL);
         }
 
@@ -146,7 +151,9 @@ public final class Lights {
         @SuppressWarnings("deprecation")
         public void setBlockState(BlockState state) {
             super.setBlockState(state);
-            if (level != null && level.isClientSide) shine();
+            if (level == null || !level.isClientSide) return;
+            shine();
+            clientListener.accept(worldPosition);
         }
     }
 
