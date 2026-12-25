@@ -229,7 +229,7 @@ class ShellTest {
         assertEquals("anna", run("whoami"));
         assertEquals("", run("echo mine > note"));
         for (String forbidden : List.of("echo x > /etc/motd", "rm /bin/ls", "cat /etc/users", "echo 1 > /home/note", "passwd admin", "format disk0", "reboot", "user add bob admin", "service start x", "name x",
-                "cp note ../../etc/note", "mkdir /x", "kill 1; kill 1", "pkg install x"))
+                "cp note ../../etc/note", "mkdir /x", "kill 1; kill 1", "pkg install x", "color red"))
             assertTrue(run(forbidden).contains("only an administrator") || run(forbidden).contains("that is this shell"), forbidden + ": " + run(forbidden));
         assertEquals("mine", run("cat ~/note"));
         run("logout");
@@ -278,6 +278,51 @@ class ShellTest {
         run("rm /bin/top");
         computer.start();
         assertFalse(disk.contents().containsKey("bin/top"), "it stays deleted");
+    }
+
+    @Test
+    void aSystemFromBeforeColorsGetsThem() {
+        run("echo 3 > /boot/version; rm /bin/color /bin/flash");
+        computer.start();
+        assertTrue(disk.contents().containsKey("bin/color") && !disk.contents().containsKey("bin/flash"));
+    }
+
+    @Test
+    void theScreenHasAColorThatStays() {
+        assertNull(computer.color());
+        assertTrue(run("color").startsWith("not set|"));
+        long before = computer.version();
+        assertEquals("", run("color green"));
+        assertEquals(Ink.GREEN, computer.color());
+        assertTrue(computer.version() > before);
+        computer.start();
+        tick(2);
+        assertEquals(Ink.GREEN, computer.color());
+        assertEquals("color: pink: no such color. Type color for a list", run("color pink"));
+        run("color off");
+        assertNull(computer.color());
+        run("color off");
+        assertNull(computer.color());
+    }
+
+    @Test
+    void wordsHaveColorsThatTakeNoRoom() {
+        String red = "\uE013", green = "\uE016", end = "\uE010";
+        assertEquals(red + "HOT" + end, run("color red HOT"));
+        assertNull(computer.color(), "the screen stays as it was");
+        assertEquals("Reactor " + red + "HOT" + end + "!", run("echo \"Reactor $(color red HOT)!\""));
+        assertEquals(red + "a " + green + "b" + red + " c" + end, run("color red \"a $(color green b) c\""));
+        assertEquals(red + "b" + end, run("color red \"$(printf 'a\\nb')\" | grep b"));
+        assertEquals("a b", run("color off \"a $(color green b)\""));
+        assertEquals(green + "ab" + end + "  |", run("printf '%-4s|' $(color green ab)"));
+
+        // A line that is exactly full, one that is longer, and one with nothing but marks.
+        String full = "x".repeat(Computer.COLUMNS);
+        assertEquals(red + full + "|" + "next", run("color red " + full + "; echo next").replace(end, ""));
+        assertEquals(red + full + "|" + red + "xx" + end, run("color red " + full + "xx"));
+        assertEquals(1, run("for i in $(seq 50); do echo -n \"$(color red '')\"; done; echo").length() + 1);
+        assertEquals(red + "cd", Ink.skip("a" + red + "bcd", 2));
+        assertEquals("cd", Ink.skip("cd", -3));
     }
 
     @Test

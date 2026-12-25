@@ -12,6 +12,7 @@ import subvoid.sim.hardware.Chip;
 import subvoid.sim.hardware.Housing;
 import subvoid.sim.shell.Computer;
 import subvoid.sim.shell.Firmware;
+import subvoid.sim.shell.Ink;
 import subvoid.sim.shell.Programmer;
 
 /** Runs its {@code /boot} script without a screen. A new one is blank, and what it was flashed with stays on it when someone takes it. */
@@ -50,7 +51,7 @@ final class Microcontroller extends ComputerMachine implements Programmer {
     public String reading() {
         if (computer.files().isEmpty()) return super.reading() + ", blank";
         var screen = computer.screen();
-        return super.reading() + (screen.isEmpty() || locked ? "" : ": " + screen.getLast());
+        return super.reading() + (screen.isEmpty() || locked ? "" : ": " + Ink.plain(screen.getLast()));
     }
 
     @Override

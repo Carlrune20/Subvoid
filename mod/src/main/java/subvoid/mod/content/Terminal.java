@@ -13,21 +13,22 @@ import net.minecraft.world.phys.AABB;
 import subvoid.api.Port;
 import subvoid.sim.hardware.Housing;
 import subvoid.sim.hardware.Part;
+import subvoid.sim.shell.Ink;
 
 /** A computer with a screen and a keyboard, all in one. */
 public final class Terminal extends ComputerMachine implements ScreenView.Source {
     /** Phosphor color, which shows who runs the place. */
     public enum Phosphor implements StringRepresentable {
         /** Nobody in particular, or long abandoned. */
-        WHITE(0xD8DCD6),
+        WHITE(Ink.WHITE),
         /** The military. */
-        GREEN(0x4BE36B),
+        GREEN(Ink.GREEN),
         /** The Usurpation. */
-        CYAN(0x57E0E8);
+        CYAN(Ink.CYAN);
 
         public final int color;
 
-        Phosphor(int color) { this.color = color; }
+        Phosphor(Ink ink) { color = ink.rgb; }
 
         @Override public String getSerializedName() { return name().toLowerCase(Locale.ROOT); }
     }

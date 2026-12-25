@@ -16,7 +16,7 @@ final class Less extends App {
     Less(Shell shell, String title, String text) throws ShellError {
         super(shell);
         this.title = title;
-        this.text = text;
+        this.text = Ink.plain(text);
     }
 
     @Override
