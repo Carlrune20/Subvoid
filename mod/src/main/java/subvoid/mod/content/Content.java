@@ -69,6 +69,8 @@ public final class Content {
 
     public static final DeferredBlock<MachineBlock> GENERATOR = facing("generator", machinery(), Machines.Generator::new, power("power", Flow.OUT, Side.UP), data(Flow.IN, Side.UP, 6, 6));
     public static final DeferredBlock<MachineBlock> BATTERY = facing("battery", machinery(), Machines.Battery::new, power("power", Flow.BOTH, Side.UP));
+    /** Batteries made of crystals, for four and for nine of them. */
+    public static final List<DeferredBlock<MachineBlock>> CRYSTAL_BANKS = Arrays.stream(Crystal.values()).flatMap(kind -> Stream.of(bank(kind, "accumulator", 4), bank(kind, "array", 9))).toList();
     public static final DeferredBlock<MachineBlock> JUNCTION = facing("junction", machinery(), Machines.Junction::new,
             power("up", Flow.BOTH, Side.UP), power("down", Flow.BOTH, Side.DOWN), power("front", Flow.BOTH, Side.NORTH),
             power("back", Flow.BOTH, Side.SOUTH), power("left", Flow.BOTH, Side.WEST), power("right", Flow.BOTH, Side.EAST));
@@ -166,6 +168,12 @@ public final class Content {
     public static final DeferredItem<ChainItem> CHAIN = ITEMS.registerItem("drive_chain", ChainItem::new);
 
     public static final DeferredItem<Item> FUEL_CAN = ITEMS.registerSimpleItem("fuel_can", new Item.Properties().stacksTo(8));
+    private static final Map<Crystal, DeferredItem<CrystalItem>> CRYSTALS = new EnumMap<>(Crystal.class);
+    private static final Map<Crystal, DeferredItem<CrystalCaseItem>> CRYSTAL_CASES = new EnumMap<>(Crystal.class);
+    static {
+        for (Crystal kind : Crystal.values()) CRYSTALS.put(kind, ITEMS.registerItem(kind.id(), p -> new CrystalItem(p, kind)));
+        for (Crystal kind : Crystal.values()) CRYSTAL_CASES.put(kind, ITEMS.registerItem(kind.id() + "_case", p -> new CrystalCaseItem(p, kind)));
+    }
     private static final Map<Disk.Kind, DeferredItem<DiskItem>> DISKS = new EnumMap<>(Disk.Kind.class);
     static {
         for (Disk.Kind kind : Disk.Kind.values()) DISKS.put(kind, ITEMS.registerItem(kind.name().toLowerCase(Locale.ROOT) + "_disk", p -> new DiskItem(p, kind)));
@@ -182,6 +190,7 @@ public final class Content {
     }
 
     public static final Supplier<MenuType<PartsMenu>> PARTS_MENU = MENUS.register("parts", () -> IMenuTypeExtension.create(PartsMenu::new));
+    public static final Supplier<MenuType<CrystalMenu>> CRYSTAL_MENU = MENUS.register("crystals", () -> IMenuTypeExtension.create(CrystalMenu::new));
 
     /** Which stored disk an item stands for. */
     public static final Supplier<DataComponentType<Integer>> DISK_ID = COMPONENTS.registerComponentType("disk", b -> b.persistent(Codec.INT).networkSynchronized(ByteBufCodecs.VAR_INT));
@@ -201,6 +210,8 @@ public final class Content {
 
     /** What is left in the battery of a tablet. A new one is full. */
     public static final Supplier<DataComponentType<Integer>> CHARGE = COMPONENTS.registerComponentType("charge", b -> b.persistent(Codec.INT).networkSynchronized(ByteBufCodecs.VAR_INT));
+    /** What a crystal holds, in millijoules. Empty ones do not have it. */
+    public static final Supplier<DataComponentType<Long>> ENERGY = COMPONENTS.registerComponentType("energy", b -> b.persistent(Codec.LONG).networkSynchronized(ByteBufCodecs.VAR_LONG));
     /** Whether a tablet is on. */
     public static final Supplier<DataComponentType<Boolean>> SWITCHED_ON = COMPONENTS.registerComponentType("switched_on", b -> b.persistent(Codec.BOOL).networkSynchronized(ByteBufCodecs.BOOL));
 
@@ -224,7 +235,11 @@ public final class Content {
                 .icon(() -> GENERATOR.toStack())
                 .displayItems((parameters, output) -> {
                     // All disks are together at the end.
-                    ITEMS.getEntries().stream().filter(item -> !(item.get() instanceof DiskItem)).forEach(item -> output.accept(item.get()));
+                    ITEMS.getEntries().stream().filter(item -> !(item.get() instanceof DiskItem)).forEach(item -> {
+                        output.accept(item.get());
+                        if (item.get() instanceof CrystalItem) output.accept(CrystalItem.full(item.get()));
+                        if (item.get() instanceof CrystalCaseItem crystalCase) output.accept(CrystalCaseItem.filled(crystalCase, CrystalItem.full(CRYSTALS.get(crystalCase.kind).get())));
+                    });
                     DISKS.values().forEach(output::accept);
                     for (Disk.Kind kind : List.of(Disk.Kind.FLOPPY, Disk.Kind.CD, Disk.Kind.FLASH)) output.accept(installDisk(kind));
                     for (Software software : Software.values()) output.accept(softwareDisk(software.kind, software));
@@ -300,6 +315,16 @@ public final class Content {
         return Arrays.stream(Software.values()).filter(software -> software.id().equals(id)).findFirst().orElse(null);
     }
 
+    /** An empty crystal. */
+    public static ItemStack crystal(Crystal kind) { return CRYSTALS.get(kind).toStack(); }
+
+    /** A field case without crystals. */
+    public static ItemStack crystalCase(Crystal kind) { return CRYSTAL_CASES.get(kind).toStack(); }
+
+    public static List<DeferredItem<CrystalItem>> crystals() { return List.copyOf(CRYSTALS.values()); }
+
+    public static List<DeferredItem<CrystalCaseItem>> crystalCases() { return List.copyOf(CRYSTAL_CASES.values()); }
+
     public static ItemStack gear(Gear gear) { return GEARS.get(gear).toStack(); }
 
     /** A new part with this name. */
@@ -310,6 +335,10 @@ public final class Content {
     private static DeferredBlock<MachineBlock> computer(String name, Housing housing, AABB shape) {
         return machine(name, () -> new MachineBlock.Facing(machinery(), (pos, state) -> new Peripherals.Case(pos, state, housing), shape,
                 power("power", Flow.IN, Side.WEST, 6, 0), data(Flow.BOTH, Side.EAST, 6, 0), usb(Side.EAST)));
+    }
+
+    private static DeferredBlock<MachineBlock> bank(Crystal kind, String name, int places) {
+        return facing(kind.id() + "_" + name, machinery(), (pos, state) -> new CrystalBank(pos, state, kind, places), power("power", Flow.BOTH, Side.UP));
     }
 
     private static DeferredBlock<MachineBlock> microcontroller(Housing housing) {

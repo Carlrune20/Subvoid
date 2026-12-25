@@ -344,9 +344,9 @@ public final class BusTests {
             loaded[0].loadWithComponents(saved, t.getLevel().registryAccess());
             loaded[0].onLoad();
         }).thenIdle(60).thenExecute(() -> {
-            // The lamp takes 60 W for 100 seconds, which is 6 kJ of the 100 kJ.
+            // The lamp takes 60 W for 100 seconds, which is 139 of the 2,500 mAh.
             String reading = loaded[0].reading();
-            t.assertTrue(reading.startsWith("93 of 200 kJ"), reading);
+            t.assertTrue(reading.startsWith("2,35") && reading.contains(" of 5,000 mAh"), reading);
         }).thenSucceed();
     }
 

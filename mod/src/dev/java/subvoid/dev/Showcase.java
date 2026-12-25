@@ -69,6 +69,10 @@ import subvoid.mod.body.LootBag;
 import subvoid.mod.body.SupplyItem;
 import subvoid.mod.content.Arms;
 import subvoid.mod.content.Content;
+import subvoid.mod.content.Crystal;
+import subvoid.mod.content.CrystalBank;
+import subvoid.mod.content.CrystalCaseItem;
+import subvoid.mod.content.CrystalItem;
 import subvoid.mod.content.MachineBlock;
 import subvoid.mod.content.MachineBlockEntity;
 import subvoid.mod.content.Terminal;
@@ -142,6 +146,10 @@ public final class Showcase {
             weld("start", 0.5).after(60, Showcase::weldBlocks), weld("preview", 3.5), weld("done", 3.5), weld("selected", 1.5).after(80, level -> {}), weld("removed", 1.5),
             new View("gallery-off", 13, 75.2, 12.5, 180, 4).after(60, level -> gallery(level, false)), new View("gallery-on", 13, 75.2, 12.5, 180, 4).after(60, level -> gallery(level, true)),
             new View("inventory", 14, 72.7, 13, 180, 8).after(60, level -> fillInventory(level, 0)), new View("inventory-disks", 14, 72.7, 13, 180, 8).after(60, Showcase::openCreative), new View("inventory-field", 28, 41.2, 6.5, 170, 4).after(70, Showcase::equip), new View("inventory-crafting", 14, 72.7, 13, 180, 8).after(80, Showcase::equip), new View("inventory-small", 14, 72.7, 13, 180, 8).after(80, Showcase::equip), new View("inventory-large", 14, 72.7, 13, 180, 8).after(80, Showcase::equip), new View("inventory-creative", 14, 72.7, 13, 180, 8).after(60, Showcase::openCreative), new View("inventory-hd", 14, 72.7, 13, 180, 8).after(80, Showcase::equip), new View("hotbar", 28, 41.2, 6.5, 170, 4).after(40, Showcase::equip), new View("inventory-more", 14, 72.7, 13, 180, 8).after(60, level -> fillInventory(level, 36)),
+            new View("crystal-blocks", 28.5, 113, 10.6, 180, 14).after(60, Showcase::crystals), new View("crystal-close", 26.6, 112.3, 8.4, 200, 8), new View("crystal-lapotron", 30.4, 112.3, 8.4, 160, 8), new View("crystal-inventory", 28.5, 113, 10.6, 180, 14).after(60, Showcase::carryCrystals),
+            new View("crystal-case", 28.5, 113, 10.6, 180, 14).after(60, level -> { carryCrystals(level); ServerPlayer player = level.players().getFirst(); player.getInventory().setItem(1, crystalCase(Crystal.ENERGY, 3)); player.getInventory().selected = 1; player.getMainHandItem().use(level, player, InteractionHand.MAIN_HAND); }),
+            new View("crystal-menu", 28.5, 113, 10.6, 180, 14).after(60, level -> ((MachineBlockEntity) level.getBlockEntity(ROOM.offset(31, 111, 5))).use(level.players().getFirst())),
+            hall("hand-energy_crystal_case", 33, 3.6, 5.5, 28, 2.6, 1), hall("hand-lapotron_crystal", 33, 3.6, 5.5, 28, 2.6, 1),
             new View("inventory-arms", 14, 72.7, 13, 180, 8).after(60, level -> fillInventory(level, BuiltInRegistries.ITEM.stream().filter(item -> BuiltInRegistries.ITEM.getKey(item).getNamespace().equals(Subvoid.ID)).toList().indexOf(Arms.GUNS.getFirst().get()))),
             lane("one"), lane("two"), lane("two-and-a-half"), lane("three"), lane("vent"), lane("low-vent"), lane("pipe"),
             range("walking").after(Range.TICKS, level -> Range.build(level, RANGE, "walking")), range("spray").after(Range.TICKS, level -> Range.build(level, RANGE, "spray")),
@@ -343,6 +351,40 @@ public final class Showcase {
         if (mc.screen instanceof AbstractContainerScreen<?> screen) LogUtils.getLogger().info("FIELD {} at {} wide is {}, the first slot is at {}", name, screen.width, screen.getClass().getSimpleName(), screen.getMenu().slots.get(9).x);
     }
 
+    private static ItemStack crystalCase(Crystal kind, int full) {
+        ItemStack stack = Content.crystalCase(kind);
+        CrystalCaseItem.crystals(stack, Stream.generate(() -> CrystalItem.full(Content.crystal(kind).getItem())).limit(full).toList());
+        return stack;
+    }
+
+    /** The blocks for crystals with none, some and all of theirs, in daylight. */
+    private static void crystals(ServerLevel level) {
+        level.getServer().tickRateManager().setFrozen(false);
+        level.setDayTime(6000);
+        for (BlockPos floor : BlockPos.betweenClosed(ROOM.offset(20, 110, 2), ROOM.offset(37, 110, 14))) level.setBlock(floor, Content.CONCRETE.get().defaultBlockState(), Block.UPDATE_CLIENTS);
+        for (int i = 0; i < Content.CRYSTAL_BANKS.size(); i++) for (int fill = 0; fill < 3; fill++) {
+            BlockPos at = ROOM.offset(25 + 2 * i, 111 + fill / 2 * 2, 5 - fill % 2 * 2 + (fill == 2 ? -2 : 0)).offset(0, fill == 1 ? 1 : 0, 0);
+            level.setBlockAndUpdate(at, Content.CRYSTAL_BANKS.get(i).get().defaultBlockState().setValue(MachineBlock.Facing.FACING, Direction.SOUTH));
+            var crystals = ((CrystalBank) level.getBlockEntity(at)).crystals();
+            Crystal kind = Crystal.values()[i / 2];
+            // The nearest are full, those behind them have fewer, with one that is empty, and the last have none.
+            for (int j = 0; fill < 2 && j < crystals.getContainerSize() - 2 * fill; j++) crystals.setItem(j, fill == 1 && j == 1 ? Content.crystal(kind) : CrystalItem.full(Content.crystal(kind).getItem()));
+        }
+    }
+
+    private static void carryCrystals(ServerLevel level) {
+        ServerPlayer player = level.players().getFirst();
+        player.setGameMode(GameType.SURVIVAL);
+        player.getInventory().clearContent();
+        int slot = 9;
+        for (Crystal kind : Crystal.values()) {
+            player.getInventory().setItem(slot++, Content.crystal(kind));
+            player.getInventory().setItem(slot++, CrystalItem.full(Content.crystal(kind).getItem()));
+            for (int full = 0; full <= 4; full++) player.getInventory().setItem(slot++, crystalCase(kind, full));
+        }
+        for (var bank : Content.CRYSTAL_BANKS) player.getInventory().setItem(slot++, bank.toStack());
+    }
+
     /** The creative menu needs a player in creative mode. */
     private static void openCreative(ServerLevel level) {
         level.getServer().tickRateManager().setFrozen(false);
@@ -455,7 +497,7 @@ public final class Showcase {
             mc.getSingleplayerServer().getPlayerList().getPlayers().stream().findFirst().ifPresent(player -> Landscape.tick(mc, player));
             return;
         }
-        if (mc.screen != null && !VIEWS.get(Math.max(view - 1, 0)).name.startsWith("hall-system-") && !VIEWS.get(Math.max(view - 1, 0)).name.startsWith("hall-tablet-") && !List.of("hall-screen", "hall-install", "hall-installing", "hall-password", "hall-parts", "hall-typing", "inventory", "inventory-more", "inventory-field", "inventory-crafting", "inventory-small", "inventory-large", "inventory-hd", "inventory-creative", "inventory-disks", "inventory-arms", "body-dead", "body-bag", "body-bag-open").contains(VIEWS.get(Math.max(view - 1, 0)).name)) mc.setScreen(null);
+        if (mc.screen != null && !VIEWS.get(Math.max(view - 1, 0)).name.startsWith("hall-system-") && !VIEWS.get(Math.max(view - 1, 0)).name.startsWith("hall-tablet-") && !List.of("hall-screen", "hall-install", "hall-installing", "hall-password", "hall-parts", "hall-typing", "inventory", "inventory-more", "inventory-field", "inventory-crafting", "inventory-small", "inventory-large", "inventory-hd", "inventory-creative", "inventory-disks", "inventory-arms", "body-dead", "body-bag", "body-bag-open", "crystal-inventory", "crystal-case", "crystal-menu").contains(VIEWS.get(Math.max(view - 1, 0)).name)) mc.setScreen(null);
         ServerPlayer player = mc.getSingleplayerServer().getPlayerList().getPlayer(mc.player.getUUID());
         if (player == null) return;
         ticks++;
@@ -520,7 +562,7 @@ public final class Showcase {
         player.onUpdateAbilities();
         player.connection.teleport(ROOM.getX() + next.x, ROOM.getY() + next.y - player.getEyeHeight(), ROOM.getZ() + next.z, next.yaw, next.pitch);
         mc.getSingleplayerServer().execute(() -> next.action.accept(player.serverLevel()));
-        if (next.name.startsWith("inventory")) inventoryAt = ticks + 30;
+        if (next.name.startsWith("inventory") || next.name.equals("crystal-inventory")) inventoryAt = ticks + 30;
         if (next.name.equals("hall-screen") || next.name.startsWith("hall-system-")) MachineBlock.OPENER.accept((MachineBlockEntity) mc.level.getBlockEntity(TERMINAL));
         if (List.of("hall-install", "hall-installing", "hall-password").contains(next.name)) MachineBlock.OPENER.accept((MachineBlockEntity) mc.level.getBlockEntity(TERMINAL.west(4)));
         if (next.name.equals("hall-typing")) MachineBlock.OPENER.accept((MachineBlockEntity) mc.level.getBlockEntity(ROOM.offset(HALL).offset(25, 3, 9)));

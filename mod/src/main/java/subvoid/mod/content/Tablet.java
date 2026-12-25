@@ -134,7 +134,7 @@ public final class Tablet implements Machine {
     /** Whether there is something on this machine for the cable to go in. */
     static boolean plugs(MachineBlockEntity machine) { return machine instanceof Programmer || port(machine, Bus.DATA) != null || port(machine, Bus.POWER) != null; }
 
-    private static @Nullable Port port(MachineBlockEntity machine, Bus bus) { return machine.ports().stream().filter(port -> port.bus() == bus && (bus == Bus.DATA || port.grade() == PORTS.getLast().grade())).findFirst().orElse(null); }
+    static @Nullable Port port(MachineBlockEntity machine, Bus bus) { return machine.ports().stream().filter(port -> port.bus() == bus && (bus == Bus.DATA || port.grade() == PORTS.getLast().grade())).findFirst().orElse(null); }
 
     private int now() { return owner.server.getTickCount(); }
 

@@ -1,0 +1,34 @@
+{
+  "variants": {
+    "active=false,facing=north": {
+      "model": "subvoid:block/lapotron_crystal_accumulator"
+    },
+    "active=true,facing=north": {
+      "model": "subvoid:block/lapotron_crystal_accumulator"
+    },
+    "active=false,facing=east": {
+      "model": "subvoid:block/lapotron_crystal_accumulator",
+      "y": 90
+    },
+    "active=true,facing=east": {
+      "model": "subvoid:block/lapotron_crystal_accumulator",
+      "y": 90
+    },
+    "active=false,facing=south": {
+      "model": "subvoid:block/lapotron_crystal_accumulator",
+      "y": 180
+    },
+    "active=true,facing=south": {
+      "model": "subvoid:block/lapotron_crystal_accumulator",
+      "y": 180
+    },
+    "active=false,facing=west": {
+      "model": "subvoid:block/lapotron_crystal_accumulator",
+      "y": 270
+    },
+    "active=true,facing=west": {
+      "model": "subvoid:block/lapotron_crystal_accumulator",
+      "y": 270
+    }
+  }
+}

@@ -19,7 +19,7 @@ import subvoid.api.PowerSpec;
 import subvoid.api.RotationResult;
 import subvoid.api.RotationSpec;
 
-/** Machines for power, rotation and light. Power is in milliwatts and stored energy in millijoules. */
+/** Machines for power, rotation and light. Power is in milliwatts and stored energy in millijoules, which people see in mAh. */
 final class Machines {
     private static final int TICKS = 20;
 
@@ -131,7 +131,7 @@ final class Machines {
     }
 
     static final class Battery extends Lasting {
-        private static final long CAPACITY = 200_000_000, RATE = 1_000_000;
+        private static final long CAPACITY = 5_000 * Crystal.MAH, RATE = 1_000_000;
         private long stored, flow;
 
         Battery(BlockPos pos, BlockState state) { super(pos, state); }
@@ -151,7 +151,7 @@ final class Machines {
             active(stored > 0);
         }
 
-        @Override public String reading() { return stored / 1_000_000 + " of " + CAPACITY / 1_000_000 + " kJ, " + watts(flow); }
+        @Override public String reading() { return Crystal.mah(stored, CAPACITY) + ", " + watts(flow); }
 
         @Override
         protected void saveAdditional(CompoundTag tag, HolderLookup.Provider registries) {

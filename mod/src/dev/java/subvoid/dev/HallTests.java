@@ -78,7 +78,7 @@ public final class HallTests {
             } });
             GameTestSequence s = t.startSequence().thenIdle(60);
             check(s, "Ceiling light", new BlockKey(36, 6, 5), r -> r.equals("40 W of 40 W"));
-            check(s, "Battery", new BlockKey(2, 2, 1), r -> r.contains("of 200 kJ"));
+            check(s, "Battery", new BlockKey(2, 2, 1), r -> r.contains("of 5,000 mAh"));
             check(s, "Empty generator", new BlockKey(7, 2, 1), r -> r.equals("off, no fuel"));
             check(s, "Lamp without power", new BlockKey(7, 4, 1), r -> r.equals("0 W of 60 W"));
             check(s, "Emergency light", new BlockKey(8, 4, 1), r -> r.startsWith("on"));

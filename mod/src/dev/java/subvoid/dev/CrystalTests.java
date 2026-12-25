@@ -1,0 +1,200 @@
+package subvoid.dev;
+
+import com.mojang.authlib.GameProfile;
+import java.util.List;
+import java.util.OptionalInt;
+import java.util.UUID;
+import java.util.function.Consumer;
+import java.util.stream.IntStream;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
+import net.minecraft.gametest.framework.GameTest;
+import net.minecraft.gametest.framework.GameTestHelper;
+import net.minecraft.network.RegistryFriendlyByteBuf;
+import net.minecraft.world.InteractionHand;
+import net.minecraft.world.MenuProvider;
+import net.minecraft.world.entity.item.ItemEntity;
+import net.minecraft.world.inventory.ClickType;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.context.UseOnContext;
+import net.minecraft.world.level.block.Block;
+import net.minecraft.world.phys.AABB;
+import net.minecraft.world.phys.BlockHitResult;
+import net.neoforged.neoforge.common.util.FakePlayer;
+import net.neoforged.neoforge.common.util.FakePlayerFactory;
+import net.neoforged.neoforge.gametest.GameTestHolder;
+import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
+import subvoid.mod.Subvoid;
+import subvoid.mod.content.Content;
+import subvoid.mod.content.Crystal;
+import subvoid.mod.content.CrystalBank;
+import subvoid.mod.content.CrystalCaseItem;
+import subvoid.mod.content.CrystalItem;
+import subvoid.mod.content.CrystalMenu;
+import subvoid.mod.content.MachineBlockEntity;
+
+/** Energy and lapotron crystals, their field cases, and the blocks that hold them. */
+@GameTestHolder(Subvoid.ID)
+@PrefixGameTestTemplate(false)
+public final class CrystalTests {
+    private static final BlockPos GENERATOR = new BlockPos(2, 2, 2), BANK = new BlockPos(6, 2, 2), LAMP = new BlockPos(10, 3, 2);
+    private static final long WIRE = 2_000_000, MAH = 43_200;
+
+    private CrystalTests() {}
+
+    private static Block bank(int number) { return Content.CRYSTAL_BANKS.get(number).get(); }
+
+    private static MachineBlockEntity machine(GameTestHelper t, BlockPos at) { return BusTests.machine(t, at); }
+
+    private static ItemStack full(Crystal kind) { return CrystalItem.full(Content.crystal(kind).getItem()); }
+
+    private static long energy(ItemStack crystal) { return crystal.getOrDefault(Content.ENERGY, 0L); }
+
+    private static long energy(List<ItemStack> crystals) { return crystals.stream().mapToLong(CrystalTests::energy).sum(); }
+
+    private static List<ItemStack> inside(GameTestHelper t) {
+        var crystals = ((CrystalBank) machine(t, BANK)).crystals();
+        return IntStream.range(0, crystals.getContainerSize()).mapToObj(crystals::getItem).toList();
+    }
+
+    private static FakePlayer player(GameTestHelper t, ItemStack held) {
+        FakePlayer player = FakePlayerFactory.get(t.getLevel(), new GameProfile(UUID.randomUUID(), "tester"));
+        player.setPos(t.absoluteVec(LAMP.getCenter().add(0, 0, 2)));
+        player.setItemInHand(InteractionHand.MAIN_HAND, held);
+        return player;
+    }
+
+    private static void plug(GameTestHelper t, FakePlayer player, BlockPos at, boolean sneaks) {
+        BlockPos pos = t.absolutePos(at);
+        player.setShiftKeyDown(sneaks);
+        player.getMainHandItem().onItemUseFirst(new UseOnContext(player, InteractionHand.MAIN_HAND, new BlockHitResult(pos.getCenter(), Direction.UP, pos, false)));
+        player.setShiftKeyDown(false);
+    }
+
+    /** Four crystals go in by hand, charge from a generator, light a lamp without it, and drop with their charge. */
+    @GameTest(template = "empty")
+    public static void crystalsInABlockWorkAsABattery(GameTestHelper t) {
+        BusTests.generator(t);
+        BusTests.floor(t);
+        t.setBlock(BANK, bank(0));
+        BusTests.onWall(t, LAMP, Content.LAMP.get());
+        BusTests.connect(t, GENERATOR, "power", BANK, "power", WIRE);
+        BusTests.connect(t, BANK, "power", LAMP, "power", WIRE);
+        FakePlayer player = player(t, ItemStack.EMPTY);
+        long[] before = new long[1];
+        t.startSequence().thenExecute(() -> {
+            t.assertTrue(!machine(t, BANK).accepts(Content.crystal(Crystal.LAPOTRON)), "It takes the other kind");
+            for (int i = 0; i < 4; i++) BusTests.click(t, player, BANK, t.absolutePos(BANK).getCenter(), Direction.NORTH, Content.crystal(Crystal.ENERGY));
+            t.assertTrue(player.getMainHandItem().isEmpty(), "The last crystal is still in the hand");
+            t.assertTrue(!machine(t, BANK).accepts(Content.crystal(Crystal.ENERGY)), "It takes a fifth crystal");
+        }).thenIdle(40).thenExecute(() -> {
+            // 440 W are left over from the lamp, for about 40 ticks.
+            long now = energy(inside(t));
+            t.assertTrue(now > 700_000 && now < 1_000_000, "It holds " + now + " mJ, " + machine(t, BANK).reading());
+            t.assertTrue(machine(t, BANK).getModelData().get(CrystalBank.SHOWN).filled() == 0b1111 && machine(t, BANK).getModelData().get(CrystalBank.SHOWN).charged() != 0, "It does not show its crystals");
+            machine(t, GENERATOR).use();
+        }).thenIdle(2).thenExecute(() -> before[0] = energy(inside(t))).thenIdle(20).thenExecute(() -> {
+            BusTests.active(t, LAMP, true);
+            t.assertTrue(before[0] - energy(inside(t)) == 60_000, "A second of light took " + (before[0] - energy(inside(t))) + " mJ");
+            before[0] = energy(inside(t));
+            t.getLevel().destroyBlock(t.absolutePos(BANK), true);
+        }).thenIdle(2).thenExecute(() -> {
+            List<ItemStack> dropped = t.getLevel().getEntitiesOfClass(ItemEntity.class, new AABB(t.absolutePos(BANK)).inflate(3)).stream().map(ItemEntity::getItem).filter(stack -> stack.getItem() instanceof CrystalItem).toList();
+            t.assertTrue(dropped.size() == 4 && energy(dropped) == before[0], "It dropped " + dropped + " with " + energy(dropped) + " of " + before[0] + " mJ");
+        }).thenSucceed();
+    }
+
+    /** Sites say what is in a block, and it stays there when the world is saved. */
+    @GameTest(template = "empty")
+    public static void sitesFillBlocksWithCrystals(GameTestHelper t) {
+        t.setBlock(BANK, bank(3));
+        MachineBlockEntity bank = machine(t, BANK);
+        bank.configure("crystals", "7");
+        bank.configure("charge", "50");
+        var registries = t.getLevel().registryAccess();
+        var saved = bank.saveWithFullMetadata(registries);
+        saved.remove("Items");
+        bank.loadWithComponents(saved, registries);
+        t.assertTrue(bank.reading().equals("700,000 of 1,400,000 mAh, 0 W, 7 of 9 crystals"), bank.reading());
+        ((CrystalBank) bank).crystals().removeItemNoUpdate(2);
+        bank.loadWithComponents(bank.saveWithFullMetadata(registries), registries);
+        t.assertTrue(bank.reading().equals("600,000 of 1,200,000 mAh, 0 W, 6 of 9 crystals") && inside(t).get(2).isEmpty() && !inside(t).get(6).isEmpty(), "Loaded again: " + bank.reading());
+        t.succeed();
+    }
+
+    /** A crystal in the hand charges at any machine with power, until its owner walks away. */
+    @GameTest(template = "empty")
+    public static void crystalChargesOnACable(GameTestHelper t) {
+        BusTests.generator(t);
+        ItemStack crystal = Content.crystal(Crystal.LAPOTRON);
+        FakePlayer player = player(t, crystal);
+        player.setPos(t.absoluteVec(GENERATOR.getCenter().add(0, 0, 2)));
+        long[] before = new long[1];
+        t.startSequence().thenExecute(() -> plug(t, player, GENERATOR, false)).thenIdle(20).thenExecute(() -> {
+            t.assertTrue(energy(crystal) >= 450_000 && energy(crystal) <= 525_000, "After a second at 500 W it holds " + energy(crystal) + " mJ");
+            player.setPos(player.position().add(0, 0, 9));
+        }).thenIdle(2).thenExecute(() -> before[0] = energy(crystal)).thenIdle(10).thenExecute(() -> {
+            t.assertTrue(energy(crystal) == before[0], "It charges without its cable");
+            player.setPos(player.position().add(0, 0, -9));
+            plug(t, player, GENERATOR, false);
+        }).thenIdle(5).thenExecute(() -> {
+            t.assertTrue(energy(crystal) > before[0], "It did not plug in again");
+            plug(t, player, GENERATOR, false);
+            before[0] = energy(crystal);
+        }).thenIdle(5).thenExecute(() -> t.assertTrue(energy(crystal) == before[0], "A second click did not take out the cable")).thenSucceed();
+    }
+
+    /** A field case in the hand lights a lamp that has no other power. */
+    @GameTest(template = "empty")
+    public static void fieldCasePowersALamp(GameTestHelper t) {
+        BusTests.floor(t);
+        BusTests.onWall(t, LAMP, Content.LAMP.get());
+        ItemStack held = Content.crystalCase(Crystal.ENERGY);
+        CrystalCaseItem.crystals(held, List.of(Content.crystal(Crystal.ENERGY), full(Crystal.ENERGY), ItemStack.EMPTY, full(Crystal.ENERGY)));
+        FakePlayer player = player(t, held);
+        t.assertTrue(CrystalCaseItem.shown(held).equals(new Crystal.Shown(0b1011, 0b1010, 3)), "It shows " + CrystalCaseItem.shown(held));
+        t.startSequence().thenExecute(() -> plug(t, player, LAMP, true)).thenIdle(20).thenExecute(() -> {
+            BusTests.active(t, LAMP, true);
+            long used = 40_000 * MAH - energy(CrystalCaseItem.crystals(held));
+            t.assertTrue(used >= 54_000 && used <= 63_000, "A second of light took " + used + " mJ");
+            player.setItemInHand(InteractionHand.MAIN_HAND, ItemStack.EMPTY);
+        }).thenIdle(3).thenExecute(() -> BusTests.active(t, LAMP, false)).thenSucceed();
+    }
+
+    /** Someone opens a case, fills it, and cannot put the case somewhere else in the meantime. */
+    @GameTest(template = "empty")
+    public static void fieldCaseOpensInTheHand(GameTestHelper t) {
+        // Fake players do not open anything by themselves.
+        FakePlayer player = new FakePlayer(t.getLevel(), new GameProfile(UUID.randomUUID(), "tester")) {
+            @Override
+            public OptionalInt openMenu(MenuProvider provider, Consumer<RegistryFriendlyByteBuf> extra) {
+                containerMenu = provider.createMenu(1, getInventory(), this);
+                return OptionalInt.of(1);
+            }
+        };
+        ItemStack held = Content.crystalCase(Crystal.LAPOTRON);
+        player.getInventory().selected = 2;
+        player.getInventory().setItem(2, held);
+        for (int i = 0; i < 5; i++) player.getInventory().setItem(9 + i, full(Crystal.LAPOTRON));
+        player.getInventory().setItem(14, full(Crystal.ENERGY));
+        held.use(t.getLevel(), player, InteractionHand.MAIN_HAND);
+        t.assertTrue(player.containerMenu instanceof CrystalMenu, "It did not open");
+        CrystalMenu menu = (CrystalMenu) player.containerMenu;
+        for (int slot : new int[] {4, 5, 6, 7, 8, 9}) menu.clicked(slot, 0, ClickType.QUICK_MOVE, player);
+        t.assertTrue(menu.charge().equals("800,000") && energy(CrystalCaseItem.crystals(held)) == 800_000 * MAH, "It holds " + menu.charge());
+        t.assertTrue(player.getInventory().getItem(14).is(Content.crystal(Crystal.ENERGY).getItem()) && !player.getInventory().getItem(13).isEmpty(), "Too much went in");
+        menu.clicked(0, 0, ClickType.PICKUP, player);
+        t.assertTrue(energy(CrystalCaseItem.crystals(held)) == 600_000 * MAH && energy(menu.getCarried()) == 200_000 * MAH, "A crystal did not come out");
+        // By a click, by a number key over an empty place, and by throwing it
+        int own = 4 + 27 + 2;
+        menu.setCarried(ItemStack.EMPTY);
+        menu.clicked(own, 0, ClickType.PICKUP, player);
+        menu.clicked(4 + 20, 2, ClickType.SWAP, player);
+        menu.clicked(own, 1, ClickType.THROW, player);
+        menu.clicked(own, 0, ClickType.QUICK_MOVE, player);
+        t.assertTrue(player.getInventory().getItem(2) == held && menu.getCarried().isEmpty(), "The case moved");
+        player.getInventory().selected = 3;
+        t.assertTrue(!menu.stillValid(player), "It stays open in the pocket");
+        t.succeed();
+    }
+}
