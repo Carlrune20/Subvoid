@@ -1,6 +1,8 @@
 package subvoid.mod.content;
 
+import java.util.EnumSet;
 import java.util.Locale;
+import java.util.Set;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.world.level.block.state.BlockState;
@@ -32,6 +34,7 @@ public final class GearCase extends Gearbox {
 
     public static double z(int gear) { return DEPTHS[gear % NineShafts.LAYERS]; }
 
+    @Override Set<Direction> built() { return EnumSet.complementOf(EnumSet.of(Direction.NORTH)); }
     @Override GearTrain train(Gear[] gears) { return NineShafts.train(gears, chains()::on); }
     @Override int turns(int gear) { return NineShafts.shaft(gear); }
     @Override Vec3 middle(int gear) { return new Vec3(x(place(gear)), y(place(gear)), z(gear)); }
@@ -99,6 +102,6 @@ public final class GearCase extends Gearbox {
         return new AABB(x, y, z(gear), x, y, z(gear)).inflate(radius, radius, THICKNESS / 2 - 0.3);
     }
 
-    /** Speed of the shaft at the front, and load. */
-    @Override protected String state() { return String.format(Locale.ROOT, "%.0f %.0f", turning("front").rpm(), turning("front").effort() * 100); }
+    /** Speed of the shaft at the front, above 0 if it is clockwise from behind, and load. */
+    @Override protected String state() { return String.format(Locale.ROOT, "%.0f %.0f", Machines.clockwise(turning("front"), front()), turning("front").effort() * 100); }
 }

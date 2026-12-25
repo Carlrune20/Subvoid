@@ -4,6 +4,7 @@ import java.util.List;
 import java.util.Locale;
 import java.util.Set;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.sounds.SoundEvents;
@@ -26,6 +27,12 @@ final class Machines {
 
     /** Whether a frame asks for on rather than off. */
     static boolean isOn(Frame frame) { return !frame.body().equals("0") && !frame.body().isEmpty(); }
+
+    /** 1 if a positive speed is clockwise for someone behind something that faces this way, and -1 if it is not. */
+    static int clockwise(Direction front) { return front.getAxisDirection().getStep(); }
+
+    /** The speed of a shaft, above 0 if it turns clockwise for someone behind a machine with this front. */
+    static double clockwise(RotationResult turning, Direction front) { return turning.rpm() * clockwise(front); }
 
     static String watts(long milliwatts) { return String.format(Locale.ROOT, "%.0f W", milliwatts / 1000.0); }
 
@@ -311,6 +318,8 @@ final class Machines {
 
     /** A machine that turns, which clients draw turning. */
     abstract static class Turning extends MachineBlockEntity implements Spinning {
+        /** How far one turn a minute goes in a tick, in degrees. */
+        static final double DEGREES = 360 / 1200.0;
         private RotationResult turning = RotationResult.IDLE;
         private double shown;
 
@@ -332,14 +341,14 @@ final class Machines {
         @Override public String reading() { return turn(turning); }
     }
 
-    /** Turns power into rotation. Short of power, it loses torque before it stops. */
+    /** Turns power into rotation, clockwise from behind. Short of power, it loses torque before it stops. */
     static final class Motor extends Load {
         private static final double RPM = 180, TORQUE = 20;
         private RotationResult turning = RotationResult.IDLE;
 
         Motor(BlockPos pos, BlockState state) { super(pos, state, 400_000); }
 
-        @Override public RotationSpec rotation(String port) { return share() > 0 ? new RotationSpec(RPM, TORQUE * share(), 0) : RotationSpec.NONE; }
+        @Override public RotationSpec rotation(String port) { return share() > 0 ? new RotationSpec(RPM * clockwise(getBlockState().getValue(MachineBlock.Facing.FACING)), TORQUE * share(), 0) : RotationSpec.NONE; }
         @Override public void rotated(String port, RotationResult result) { turning = result; }
         @Override public String reading() { return super.reading() + ", " + turn(turning); }
     }

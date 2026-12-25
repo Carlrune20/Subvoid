@@ -15,7 +15,8 @@ only takes you away from the screen, so a program such as the dashboard keeps ru
 | See what runs, and stop it | `top`, or `ps` and `kill 3` |
 | Use another computer from here | `ssh gate` |
 | See how one machine is doing | `cat /dev/door0` |
-| Switch a machine on or off, or open and close a door | `echo 1 > /dev/door0`, `echo 0 > /dev/door0` |
+| Switch a machine on or off | `echo 1 > /dev/fan0`, `echo 0 > /dev/fan0` |
+| Open and close a door, by its gearshift | `echo 1 > /dev/gearshift0`, `echo -1 > /dev/gearshift0` |
 | Send an elevator to floor 2 | `echo 2 > /dev/elevator0` |
 | Write a script and run it | `nano patrol`, then `sh patrol` |
 | Run a script by name | Save it in `/usr/bin` |
@@ -49,7 +50,7 @@ without a name is `localhost`.
 | Sums | `$((x * 2 + 1))` |
 | Choices | `if`, `elif`, `else`, `fi`, and `case $x in door*) ... ;; esac` |
 | Loops | `while`, `until`, `for`, `break`, `continue` |
-| Functions | `shut() { echo 0 > /dev/$1; }`, then `shut gate`. `local` keeps a variable inside, and `return` leaves |
+| Functions | `shut() { echo -1 > /dev/$1; }`, then `shut gate`. `local` keeps a variable inside, and `return` leaves |
 | Input and output | `read`, `$(command)`, pipes, `>`, `>>` and `<` |
 | Known names | `$1`, `$@`, `$#`, `$?`, `$RANDOM`, `$SECONDS`, `$USER`, `$HOSTNAME`, `$HOME`, `$PWD`, `$COLUMNS`, `$LINES` |
 

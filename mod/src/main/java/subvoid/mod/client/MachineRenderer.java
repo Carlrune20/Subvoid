@@ -29,6 +29,7 @@ import org.joml.Quaternionf;
 import subvoid.api.NineShafts;
 import subvoid.api.Side;
 import subvoid.mod.Subvoid;
+import subvoid.mod.arms.MeleeItem;
 import subvoid.mod.content.Bearing;
 import subvoid.mod.content.ChainItem;
 import subvoid.mod.content.Chained;
@@ -58,7 +59,9 @@ final class MachineRenderer implements BlockEntityRenderer<MachineBlockEntity> {
             THIN_SHAFT = ModelResourceLocation.standalone(Subvoid.id("block/thin_shaft")),
             VALVE_WHEEL = ModelResourceLocation.standalone(Subvoid.id("block/valve_wheel_wheel")),
             WINCH_CRANK = ModelResourceLocation.standalone(Subvoid.id("block/hand_winch_crank")),
-            CHAIN_LINK = ModelResourceLocation.standalone(Subvoid.id("block/chain_link"));
+            CHAIN_LINK = ModelResourceLocation.standalone(Subvoid.id("block/chain_link")),
+            SHAFT_PANEL = ModelResourceLocation.standalone(Subvoid.id("block/gearbox_shaft_panel")),
+            PLAIN_PANEL = ModelResourceLocation.standalone(Subvoid.id("block/gearbox_panel"));
     /** The top left corner and the width of a terminal's text, in pixels, before its screen is tilted. */
     private static final float SCREEN_X = 13.6f, SCREEN_Y = 14.8f, SCREEN_Z = 5.9f, SCREEN_WIDTH = 11.4f;
     /** What the screen of a terminal is tilted around, in pixels, and how far. */
@@ -122,9 +125,15 @@ final class MachineRenderer implements BlockEntityRenderer<MachineBlockEntity> {
                 model(Minecraft.getInstance().getModelManager().getModel(BEARING_PLATE), state, pose, buffers, LevelRenderer.getLightColor(machine.getLevel(), ahead), overlay);
                 pose.popPose();
             }
-            case Gearbox box when near(box, GEAR_RANGE) -> {
+            case Gearbox box -> {
                 pose.pushPose();
                 mounted(pose, state);
+                // The other panels are part of the block's own model.
+                for (Direction side : List.of(Direction.NORTH, Direction.SOUTH)) if (box.panel(side) && (side == Direction.NORTH || box instanceof CornerGearbox)) panel(box, side, pose, buffers, overlay);
+                if (!near(box, GEAR_RANGE)) {
+                    pose.popPose();
+                    break;
+                }
                 if (box instanceof GearCase gears) gears(gears, partialTick, pose, buffers, overlay);
                 else if (box instanceof CornerGearbox corner) corner(corner, partialTick, pose, buffers, light, overlay);
                 aim(box, partialTick, pose, buffers);
@@ -242,11 +251,26 @@ final class MachineRenderer implements BlockEntityRenderer<MachineBlockEntity> {
         }
     }
 
+    /** A panel on the front or the back, which a new gearbox does not have. */
+    private static void panel(Gearbox box, Direction side, PoseStack pose, MultiBufferSource buffers, int overlay) {
+        Direction out = side == Direction.NORTH ? box.front() : box.front().getOpposite();
+        pose.pushPose();
+        face(pose, side);
+        model(Minecraft.getInstance().getModelManager().getModel(box instanceof GearCase ? SHAFT_PANEL : PLAIN_PANEL), box.getBlockState(), pose, buffers, LevelRenderer.getLightColor(box.getLevel(), box.getBlockPos().relative(out)), overlay);
+        pose.popPose();
+    }
+
     /** Shows someone with a gear, a shaft or an empty hand which place in a gearbox they point at. */
     private static void aim(Gearbox box, float partialTick, PoseStack pose, MultiBufferSource buffers) {
         BlockHitResult hit = aimed(box);
         if (hit == null) return;
         ItemStack hand = Minecraft.getInstance().player.getMainHandItem();
+        if (MeleeItem.wrench(hand)) {
+            Direction side = box.face(hit.getLocation());
+            Vec3 middle = Vec3.atCenterOf(side.getNormal()).subtract(Vec3.atLowerCornerOf(side.getNormal()).scale(0.5));
+            outline(AABB.ofSize(middle, side.getAxis() == Direction.Axis.X ? 0.02 : 0.98, side.getAxis() == Direction.Axis.Y ? 0.02 : 0.98, side.getAxis() == Direction.Axis.Z ? 0.02 : 0.98), pose, buffers);
+            return;
+        }
         boolean chain = hand.getItem() instanceof ChainItem;
         boolean shaft = hand.is(Content.SHAFT.asItem());
         if (!shaft && !chain && !hand.isEmpty() && !Toothed.small(hand)) return;

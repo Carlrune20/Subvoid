@@ -9,9 +9,11 @@ import net.minecraft.gametest.framework.GameTest;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.gametest.framework.GameTestSequence;
 import net.minecraft.nbt.CompoundTag;
+import net.minecraft.util.Mth;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.Mob;
+import net.minecraft.world.level.GameType;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.LadderBlock;
@@ -19,13 +21,13 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.AttachFace;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
-import net.neoforged.neoforge.common.util.FakePlayerFactory;
 import net.neoforged.neoforge.gametest.GameTestHolder;
 import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
 import subvoid.api.Frame;
 import subvoid.blueprint.Area;
 import subvoid.mod.Convert;
 import subvoid.mod.Subvoid;
+import subvoid.mod.content.Bearing;
 import subvoid.mod.content.Content;
 import subvoid.mod.content.MachineBlock;
 import subvoid.mod.content.MachineBlockEntity;
@@ -36,10 +38,10 @@ import subvoid.mod.wiring.Welds;
 @GameTestHolder(Subvoid.ID)
 @PrefixGameTestTemplate(false)
 public final class BearingTests {
-    /** One bearing in the floor with a motor beside a corner gearbox below it, and one in a wall with the motor right behind. */
-    private static final BlockPos FLOOR = new BlockPos(7, 2, 7), WALL = new BlockPos(7, 4, 7);
+    /** One bearing in the floor with a corner gearbox below it, and one in a wall. A gearshift stands between each and its motor. */
+    private static final BlockPos FLOOR = new BlockPos(7, 2, 7), WALL = new BlockPos(7, 4, 7), FLOOR_SHIFT = FLOOR.offset(1, -1, 0), WALL_SHIFT = WALL.south();
     /** Longer than a quarter turn takes. */
-    private static final int QUARTER = 80;
+    private static final int QUARTER = 25;
 
     private BearingTests() {}
 
@@ -56,23 +58,28 @@ public final class BearingTests {
         t.setBlock(FLOOR, Content.BEARING.get().defaultBlockState().setValue(MachineBlock.Mounted.FACE, AttachFace.FLOOR));
         t.setBlock(FLOOR.below(), Content.CORNER_GEARBOX.get());
         BusTests.machine(t, FLOOR.below()).configure("gears", "left:basic_large up:basic_large");
-        motor(t, FLOOR.below().east(), Direction.WEST);
+        t.setBlock(FLOOR_SHIFT, facing(Content.GEARSHIFT.get(), Direction.WEST));
+        motor(t, FLOOR_SHIFT.east(), Direction.WEST);
     }
 
     /** Its front looks north. */
     private static void wallBearing(GameTestHelper t) {
         BusTests.floor(t);
         t.setBlock(WALL, Content.BEARING.get());
-        for (int y = 2; y <= WALL.getY(); y++) t.setBlock(new BlockPos(WALL.getX(), y, WALL.getZ() + 2), Content.CONCRETE.get());
-        motor(t, WALL.south(), Direction.NORTH);
+        for (int y = 2; y <= WALL.getY(); y++) t.setBlock(new BlockPos(WALL.getX(), y, WALL.getZ() + 3), Content.CONCRETE.get());
+        t.setBlock(WALL_SHIFT, facing(Content.GEARSHIFT.get(), Direction.NORTH));
+        motor(t, WALL_SHIFT.south(), Direction.NORTH);
     }
 
     private static void weld(GameTestHelper t, BlockPos a, BlockPos b) { Welds.add(t.getLevel(), Area.between(Convert.key(t.absolutePos(a)), Convert.key(t.absolutePos(b)))); }
 
-    private static void order(GameTestHelper t, BlockPos bearing, String text) {
-        MachineBlockEntity machine = BusTests.machine(t, bearing);
+    private static void order(GameTestHelper t, BlockPos shift, String text) {
+        MachineBlockEntity machine = BusTests.machine(t, shift);
         machine.receive("data", new Frame("test", machine.address(), Frame.SET, text));
     }
+
+    /** Turns a bearing by an angle. Its motor turns it clockwise from behind, which is the other way around from the front. */
+    private static void turn(GameTestHelper t, BlockPos shift, int degrees) { order(t, shift, "turn " + -degrees); }
 
     private static void at(GameTestHelper t, BlockPos bearing, int degrees) {
         String reading = BusTests.machine(t, bearing).reading();
@@ -104,11 +111,11 @@ public final class BearingTests {
         weld(t, lamp.north(), lamp);
         for (int y = 1; y <= 3; y++) for (int x : new int[] {-1, 3}) t.setBlock(FLOOR.offset(x, y, 0), Content.CONCRETE.get());
         BusTests.connect(t, battery, "power", lamp, "power", 2_000_000);
-        t.startSequence().thenIdle(15).thenExecute(() -> order(t, FLOOR, "90")).thenIdle(30).thenExecute(() -> {
-            t.assertTrue(loose(t).size() == 1, "It should be turning: " + BusTests.machine(t, FLOOR).reading());
+        t.startSequence().thenIdle(15).thenExecute(() -> turn(t, FLOOR_SHIFT, 45)).thenIdle(QUARTER).thenExecute(() -> {
+            t.assertTrue(loose(t).size() == 1, "It should hang there: " + BusTests.machine(t, FLOOR).reading());
             Vec3 corner = t.absoluteVec(Vec3.atBottomCenterOf(FLOOR.offset(1, 2, 1)));
             t.assertTrue(t.getLevel().getEntityCollisions(null, new AABB(corner, corner).inflate(0.2)).iterator().hasNext(), "It should be solid while it turns");
-        }).thenIdle(QUARTER - 30).thenExecute(() -> {
+        }).thenExecute(() -> turn(t, FLOOR_SHIFT, 45)).thenIdle(QUARTER).thenExecute(() -> {
             at(t, FLOOR, 90);
             steel(t, (x, z) -> x == 0 && z >= 0 && z < 3);
             t.assertTrue(t.getBlockState(FLOOR.offset(0, 3, 1)).equals(facing(Content.BATTERY.get(), Direction.WEST)), "The battery stands wrong: " + t.getBlockState(FLOOR.offset(0, 3, 1)));
@@ -117,7 +124,7 @@ public final class BearingTests {
             var wires = t.getLevel().getChunkAt(t.absolutePos(FLOOR.offset(0, 3, 1))).getData(subvoid.mod.wiring.WireStorage.WIRES);
             t.assertTrue(wires.stream().anyMatch(w -> w.a().block().equals(Convert.key(t.absolutePos(FLOOR.offset(0, 3, 1)))) && w.b().block().equals(Convert.key(t.absolutePos(FLOOR.offset(-1, 2, 2))))),
                     "The wire was left behind: " + wires);
-        }).thenExecute(() -> order(t, FLOOR, "0")).thenIdle(QUARTER).thenExecute(() -> {
+        }).thenExecute(() -> turn(t, FLOOR_SHIFT, -90)).thenIdle(QUARTER).thenExecute(() -> {
             at(t, FLOOR, 0);
             t.assertTrue(t.getBlockState(battery).equals(facing(Content.BATTERY.get(), Direction.SOUTH)), "The battery did not come back");
             t.assertTrue(loose(t).isEmpty(), "Something is left over");
@@ -128,8 +135,8 @@ public final class BearingTests {
     public static void anAngleIsHeldAndABrokenBearingLetsGo(GameTestHelper t) {
         floorBearing(t);
         door(t);
-        t.startSequence().thenIdle(15).thenExecute(() -> order(t, FLOOR, "-30")).thenIdle(QUARTER).thenExecute(() -> {
-            at(t, FLOOR, -30);
+        t.startSequence().thenIdle(15).thenExecute(() -> turn(t, FLOOR_SHIFT, -20)).thenIdle(QUARTER).thenExecute(() -> {
+            t.assertTrue(BusTests.machine(t, FLOOR).reading().matches("at -27 degrees.*"), "It is " + BusTests.machine(t, FLOOR).reading());
             t.assertTrue(loose(t).size() == 1, "The door should hang at its angle");
             steel(t, (x, z) -> false);
             t.setBlock(FLOOR, Blocks.AIR);
@@ -145,14 +152,24 @@ public final class BearingTests {
         door(t);
         Mob pig = t.spawnWithNoFreeWill(EntityType.PIG, Vec3.atBottomCenterOf(FLOOR.offset(1, 1, 1)));
         for (int x = 0; x < 4; x++) for (int z = 1; z < 4; z++) t.setBlock(FLOOR.offset(x, 0, z), Content.CONCRETE.get());
-        t.startSequence().thenIdle(15).thenExecute(() -> order(t, FLOOR, "90")).thenIdle(QUARTER).thenExecute(() -> {
+        t.startSequence().thenIdle(15).thenExecute(() -> order(t, FLOOR_SHIFT, "-1")).thenIdle(QUARTER).thenExecute(() -> {
             t.assertTrue(BusTests.machine(t, FLOOR).reading().contains("in the way"), "It should wait for the pig: " + BusTests.machine(t, FLOOR).reading());
             pig.discard();
             t.setBlock(FLOOR.offset(0, 1, 2), Content.CONCRETE.get());
         }).thenIdle(QUARTER).thenExecute(() -> {
             t.assertTrue(BusTests.machine(t, FLOOR).reading().contains("in the way"), "It should wait for the block: " + BusTests.machine(t, FLOOR).reading());
+            steel(t, (x, z) -> false);
+            // A wall beside where it should end is what stops most doors.
             t.setBlock(FLOOR.offset(0, 1, 2), Blocks.AIR);
-        }).thenIdle(QUARTER).thenExecute(() -> at(t, FLOOR, 90)).thenSucceed();
+            t.setBlock(FLOOR.offset(-1, 1, 2), Content.CONCRETE.get());
+        }).thenIdle(QUARTER).thenExecute(() -> {
+            at(t, FLOOR, 90);
+            steel(t, (x, z) -> x == 0 && z >= 0 && z < 3);
+        }).thenIdle(QUARTER).thenExecute(() -> {
+            // The shaft still turns, but it does not take the door up again before it can go on.
+            t.assertTrue(loose(t).isEmpty(), "It should rest against the wall: " + BusTests.machine(t, FLOOR).reading());
+            t.setBlock(FLOOR.offset(-1, 1, 2), Blocks.AIR);
+        }).thenIdle(15).thenExecute(() -> t.assertTrue(loose(t).size() == 1, "It should go on")).thenSucceed();
     }
 
     @GameTest(template = "empty", timeoutTicks = 400)
@@ -161,7 +178,7 @@ public final class BearingTests {
         for (int x = -2; x <= 2; x++) for (int z = -2; z <= 2; z++) t.setBlock(FLOOR.offset(x, 1, z), Content.STEEL_PLATE.get());
         weld(t, FLOOR.offset(-2, 1, -2), FLOOR.offset(2, 1, 2));
         Mob pig = t.spawnWithNoFreeWill(EntityType.PIG, Vec3.atBottomCenterOf(FLOOR.offset(2, 2, 0)));
-        t.startSequence().thenIdle(15).thenExecute(() -> order(t, FLOOR, "90")).thenIdle(QUARTER).thenExecute(() -> {
+        t.startSequence().thenIdle(15).thenExecute(() -> turn(t, FLOOR_SHIFT, 90)).thenIdle(QUARTER).thenExecute(() -> {
             at(t, FLOOR, 90);
             Vec3 there = t.absoluteVec(Vec3.atBottomCenterOf(FLOOR.offset(0, 2, 2)));
             t.assertTrue(pig.position().distanceTo(there) < 0.1, "The pig is at " + t.relativeVec(pig.position()));
@@ -174,7 +191,7 @@ public final class BearingTests {
         CompoundTag saved = new CompoundTag();
         floorBearing(t);
         door(t);
-        t.startSequence().thenIdle(15).thenExecute(() -> order(t, FLOOR, "45")).thenIdle(QUARTER).thenExecute(() -> {
+        t.startSequence().thenIdle(15).thenExecute(() -> turn(t, FLOOR_SHIFT, 45)).thenIdle(QUARTER).thenExecute(() -> {
             Swinging door = loose(t).getFirst();
             t.assertTrue(door.save(saved), "It should be saved");
             CompoundTag bearing = BusTests.machine(t, FLOOR).saveWithFullMetadata(t.getLevel().registryAccess());
@@ -183,8 +200,8 @@ public final class BearingTests {
             t.setBlock(FLOOR, Content.BEARING.get().defaultBlockState().setValue(MachineBlock.Mounted.FACE, AttachFace.FLOOR));
             BusTests.machine(t, FLOOR).loadWithComponents(bearing, t.getLevel().registryAccess());
         }).thenIdle(15).thenExecute(() -> t.getLevel().addFreshEntity(EntityType.loadEntityRecursive(saved, t.getLevel(), e -> e))).thenIdle(5).thenExecute(() -> {
-            at(t, FLOOR, 45);
-            order(t, FLOOR, "0");
+            t.assertTrue(loose(t).size() == 1 && BusTests.machine(t, FLOOR).reading().startsWith("at 54 degrees"), "It is " + BusTests.machine(t, FLOOR).reading());
+            turn(t, FLOOR_SHIFT, -54);
         }).thenIdle(QUARTER).thenExecute(() -> steel(t, (x, z) -> z == 0 && x >= 0 && x < 3)).thenSucceed();
     }
 
@@ -196,53 +213,82 @@ public final class BearingTests {
         t.setBlock(WALL.north(), Content.STEEL_PLATE.get());
         weld(t, WALL.offset(0, -1, -1), WALL.offset(4, 0, -1));
         Mob pig = t.spawnWithNoFreeWill(EntityType.PIG, new Vec3(WALL.getX() + 1.6, WALL.getY(), WALL.getZ() - 0.5));
-        t.startSequence().thenIdle(15).thenExecute(() -> order(t, WALL, "90")).thenIdle(QUARTER).thenExecute(() -> {
+        t.startSequence().thenIdle(15).thenExecute(() -> order(t, WALL_SHIFT, "-1")).thenIdle(QUARTER).thenExecute(() -> {
             t.assertTrue(BusTests.machine(t, WALL).reading().contains("in the way"), "It should wait for the pig: " + BusTests.machine(t, WALL).reading());
             t.assertTrue(Math.abs(pig.getY() - t.absoluteVec(Vec3.atLowerCornerOf(WALL)).y) < 0.1, "The pig fell");
-            order(t, WALL, "0");
+            order(t, WALL_SHIFT, "0");
         }).thenIdle(20).thenExecute(() -> at(t, WALL, 0)).thenSucceed();
     }
 
-    /** People without a shaft push it by hand. A hatch tips about a level axis, and what cannot stand on its side stays loose. */
+    /** A hatch tips about a level axis, and what cannot stand on its side stays loose. */
     @GameTest(template = "empty", timeoutTicks = 500)
-    public static void aHatchTipsByHand(GameTestHelper t) {
-        BusTests.floor(t);
-        t.setBlock(WALL, Content.BEARING.get());
+    public static void aHatchTips(GameTestHelper t) {
+        wallBearing(t);
         for (int x = 0; x < 3; x++) t.setBlock(WALL.offset(x, 0, -1), Content.STEEL_PLATE.get());
         t.setBlock(WALL.offset(2, 0, -2), facing(Content.LAMP.get(), Direction.NORTH));
         weld(t, WALL.north(), WALL.offset(2, 0, -1));
-        var player = FakePlayerFactory.getMinecraft(t.getLevel());
-        t.startSequence().thenIdle(15).thenExecute(() -> BusTests.machine(t, WALL).use(player)).thenIdle(QUARTER).thenExecute(() -> {
+        t.startSequence().thenIdle(15).thenExecute(() -> turn(t, WALL_SHIFT, 90)).thenIdle(QUARTER).thenExecute(() -> {
             // Seen from the front, clockwise from the left is up.
             at(t, WALL, 90);
             for (int i = 0; i < 3; i++) t.assertTrue(t.getBlockState(WALL.offset(0, i, -1)).is(Content.STEEL_PLATE.get()), "It should stand up at " + i);
             t.setBlock(WALL.offset(1, 1, -1), Blocks.LADDER.defaultBlockState().setValue(LadderBlock.FACING, Direction.EAST));
-        }).thenIdle(12).thenExecute(() -> BusTests.machine(t, WALL).use(player)).thenIdle(QUARTER).thenExecute(() -> {
+        }).thenIdle(12).thenExecute(() -> turn(t, WALL_SHIFT, -90)).thenIdle(QUARTER).thenExecute(() -> {
             at(t, WALL, 0);
             t.assertTrue(loose(t).size() == 1 && t.getBlockState(WALL.north()).isAir(), "A ladder cannot lie down, so all of it should stay loose");
-        }).thenExecute(() -> BusTests.machine(t, WALL).use(player)).thenIdle(QUARTER).thenExecute(() -> {
+        }).thenExecute(() -> turn(t, WALL_SHIFT, 90)).thenIdle(QUARTER).thenExecute(() -> {
             at(t, WALL, 90);
             t.assertTrue(t.getBlockState(WALL.offset(1, 1, -1)).is(Blocks.LADDER) && loose(t).isEmpty(), "The ladder should be back");
         }).thenSucceed();
     }
 
-    /** Orders that come at any moment. */
+    /** Orders that come at any moment. A switch says where it should end. */
     @GameTest(template = "empty", timeoutTicks = 1500)
     public static void itEndsWhereItShould(GameTestHelper t) {
         wallBearing(t);
         for (int i = -2; i <= 2; i++) t.setBlock(WALL.offset(i, 0, -1), Content.STEEL_PLATE.get());
         weld(t, WALL.offset(-2, 0, -1), WALL.offset(2, 0, -1));
+        BusTests.machine(t, WALL_SHIFT).configure("turn", "-90");
         Random random = new Random(7);
         GameTestSequence s = t.startSequence().thenIdle(15);
         for (int i = 0; i < 40; i++) {
-            String to = List.of("0", "90", "180", "-90", "45", "spin", "stop", "271.5").get(random.nextInt(8));
-            s.thenExecute(() -> order(t, WALL, to)).thenIdle(1 + random.nextInt(20));
+            String to = String.valueOf(random.nextInt(2));
+            s.thenExecute(() -> all(t, to)).thenIdle(1 + random.nextInt(8));
         }
-        for (int to : new int[] {90, 0, 180}) s.thenExecute(() -> order(t, WALL, to == 0 ? "off" : String.valueOf(to))).thenIdle(3 * QUARTER).thenExecute(() -> {
-            at(t, WALL, to);
-            for (int i = -2; i <= 2; i++) t.assertTrue(t.getBlockState(WALL.offset(to == 90 ? 0 : i, to == 90 ? i : 0, -1)).is(Content.STEEL_PLATE.get()), "Wrong at " + i + " for " + to);
-        });
-        s.thenExecute(() -> order(t, WALL, "spin")).thenIdle(100).thenExecute(() -> t.assertTrue(loose(t).size() == 1, "It should turn on and on"))
-                .thenExecute(() -> order(t, WALL, "stop")).thenIdle(5).thenExecute(() -> t.assertTrue(loose(t).size() == 1, "It should hold where it stopped")).thenSucceed();
+        for (int i = 0; i < 6; i++) {
+            boolean on = i % 2 == 0;
+            s.thenExecute(() -> all(t, on ? "1" : "0")).thenIdle(QUARTER).thenExecute(() -> {
+                at(t, WALL, on ? 90 : 0);
+                for (int x = -2; x <= 2; x++) t.assertTrue(t.getBlockState(WALL.offset(on ? 0 : x, on ? x : 0, -1)).is(Content.STEEL_PLATE.get()), "Wrong at " + x + " when " + on);
+            });
+        }
+        s.thenSucceed();
     }
+
+    private static void all(GameTestHelper t, String order) { BusTests.machine(t, WALL_SHIFT).receive("data", new Frame("switch", Frame.EVERYONE, Frame.SET, order)); }
+
+    /**
+     * Someone puts a bearing right on the front of a gearbox, and something on the bearing. It turns as soon as it is there, as fast as the
+     * shaft and the same way.
+     */
+    @GameTest(template = "empty", timeoutTicks = 300)
+    public static void aBearingTurnsWithTheGearboxBehindIt(GameTestHelper t) {
+        BlockPos box = WALL.south();
+        wallBearing(t);
+        t.setBlock(WALL, Blocks.AIR);
+        t.setBlock(box, facing(Content.GEAR_CASE.get(), Direction.NORTH));
+        BusTests.machine(t, box).configure("gears", "5b:basic_small 2b:basic_large 2f:basic_small 5f:basic_large");
+        BusTests.click(t, t.makeMockPlayer(GameType.SURVIVAL), box, t.absoluteVec(Vec3.atCenterOf(box)).add(0, 0, -0.5), Direction.NORTH, Content.BEARING.toStack());
+        double[] was = new double[1];
+        // A quarter of 180 rpm is 13.5 degrees a tick. Clockwise from behind is the other way around from the front.
+        t.startSequence().thenIdle(5).thenExecute(() -> {
+            t.assertTrue(t.getBlockState(WALL).is(Content.BEARING.get()), "There should be a bearing");
+            t.assertTrue(((Bearing) BusTests.machine(t, WALL)).rpm() == -45, "The bearing turns at " + ((Bearing) BusTests.machine(t, WALL)).rpm());
+            t.setBlock(WALL.north(), Content.STEEL_PLATE.get());
+        }).thenIdle(30).thenExecute(() -> was[0] = angle(t)).thenIdle(10).thenExecute(() -> {
+            double way = Mth.wrapDegrees(angle(t) - was[0]);
+            t.assertTrue(Math.abs(way + 135) < 1e-3, "It turned " + way + " degrees in ten ticks");
+        }).thenSucceed();
+    }
+
+    private static double angle(GameTestHelper t) { return ((Bearing) BusTests.machine(t, WALL)).load().angle(1); }
 }

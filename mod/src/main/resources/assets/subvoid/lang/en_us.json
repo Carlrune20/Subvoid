@@ -98,8 +98,6 @@
   "subvoid.door.left": "Slides open to the left",
   "subvoid.door.right": "Slides open to the right",
   "subvoid.door.close_first": "Close the door first",
-  "subvoid.pulley.elevator": "Works as an elevator",
-  "subvoid.pulley.door": "Works as a door",
   "subvoid.site.placed": "Placed %s at %s",
   "subvoid.site.missing": "There is no site called %s in %s",
   "subvoid.configuration.title": "Subvoid",
@@ -238,8 +236,6 @@
   "subvoid.tablet.off": "Tablet off",
   "subvoid.tablet.empty": "The battery is empty. Plug the tablet into something with power",
   "block.subvoid.bearing": "Bearing",
-  "subvoid.bearing.open": "Opens to %s degrees",
-  "subvoid.bearing.heavy": "Too heavy to push. It needs a shaft",
   "item.subvoid.scavenger_helmet": "Gas Mask",
   "item.subvoid.scavenger_chest": "Leather Jacket",
   "item.subvoid.scavenger_legs": "Sturdy Leggings",
@@ -407,5 +403,9 @@
   "subvoid.chain.not_parallel": "The wheels have to be parallel and side by side",
   "subvoid.chain.too_far": "The wheels have to be at most %s blocks apart",
   "subvoid.chain.too_close": "These wheels are too close together",
-  "subvoid.chain.blocked": "Something is in the way of the chain"
+  "subvoid.chain.blocked": "Something is in the way of the chain",
+  "subvoid.gearshift.on": "A switch turns it on and on",
+  "subvoid.gearshift.turn": "A switch turns it by %s degrees",
+  "subvoid.gearbox.chained": "A chain goes through here",
+  "subvoid.chain.panel": "A panel of the gearbox is in the way. A wrench takes it off"
 }

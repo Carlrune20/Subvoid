@@ -6,6 +6,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.TreeMap;
 import java.util.function.Consumer;
+import java.util.stream.Stream;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.nbt.CompoundTag;
@@ -81,18 +82,32 @@ public final class Chains {
         double first = a.wheel(from).radius(), second = b.wheel(to).radius(), length = along.with(axle, 0).length();
         if (length < first + second + 0.02) return "too_close";
         if (way.equals(BlockPos.ZERO)) return a.crowded(from, to) ? "blocked" : "";
-        // The two halves touch the wheels on the outside.
-        Vec3 out = along.with(axle, 0).normalize().cross(Vec3.ZERO.with(axle, 1)), start = Vec3.atLowerCornerOf(a.getBlockPos()).add(a.hub(from));
+        for (Half half : halves(a, from, b, to)) if (a.closed(half.start, half.end) || b.closed(half.end.subtract(Vec3.atLowerCornerOf(way)), half.start.subtract(Vec3.atLowerCornerOf(way)))) return "panel";
         int steps = (int) Math.ceil(length / STEP);
-        for (int i = 0; i <= steps; i++) for (int side = -1; side <= 1; side += 2) {
-            double part = (double) i / steps;
-            Vec3 point = start.add(along.scale(part)).add(out.scale(side * (first + (second - first) * part)));
+        for (int i = 0; i <= steps; i++) for (Half half : halves(a, from, b, to)) {
+            Vec3 point = Vec3.atLowerCornerOf(a.getBlockPos()).add(half.start.lerp(half.end, (double) i / steps));
             BlockPos at = BlockPos.containing(point);
             if (at.equals(a.getBlockPos()) || at.equals(b.getBlockPos()) || !level.isLoaded(at)) continue;
             Vec3 inside = point.subtract(Vec3.atLowerCornerOf(at));
             if (level.getBlockState(at).getCollisionShape(level, at).toAabbs().stream().anyMatch(box -> box.contains(inside))) return "blocked";
         }
         return "";
+    }
+
+    /** One side of a chain, in blocks from the corner of the block where it starts. */
+    private record Half(Vec3 start, Vec3 end) {}
+
+    /** The two halves touch the wheels on the outside. */
+    private static List<Half> halves(Chained a, int from, Chained b, int to) {
+        Direction.Axis axle = a.axle(from);
+        Vec3 start = a.hub(from), end = Vec3.atLowerCornerOf(b.getBlockPos().subtract(a.getBlockPos())).add(b.hub(to)), out = end.subtract(start).with(axle, 0).normalize().cross(Vec3.ZERO.with(axle, 1));
+        double first = a.wheel(from).radius(), second = b.wheel(to).radius();
+        return Stream.of(1, -1).map(side -> new Half(start.add(out.scale(side * first)), end.add(out.scale(side * second)))).toList();
+    }
+
+    /** Whether a new panel on this machine would be in the way of one of its chains. */
+    static boolean cut(Level level, Chained machine) {
+        return machine.chains().ends.entrySet().stream().anyMatch(e -> partner(level, machine, e.getKey()) instanceof Chained other && way(level, machine, e.getKey(), other, e.getValue().wheel).equals("panel"));
     }
 
     /** Puts a chain on two wheels that have room for it. */
@@ -169,7 +184,16 @@ public final class Chains {
         machine.take(SETTING);
         for (Chain.Plan plan : plans) {
             int from = here.named(plan.from());
-            if (level.getBlockEntity(machine.getBlockPos().offset(Convert.pos(plan.way()))) instanceof Chained other && fault(level, here, from, other, other.named(plan.to())).isEmpty()) tie(here, from, other, other.named(plan.to()));
+            if (level.getBlockEntity(machine.getBlockPos().offset(Convert.pos(plan.way()))) instanceof Chained other && here.wheel(from) != null && other.wheel(other.named(plan.to())) != null) {
+                int to = other.named(plan.to());
+                // A site does not have to say which panels are off for its chains.
+                if (here != other) for (Half half : halves(here, from, other, to)) {
+                    Vec3 there = Vec3.atLowerCornerOf(Convert.pos(plan.way()));
+                    here.open(half.start, half.end);
+                    other.open(half.end.subtract(there), half.start.subtract(there));
+                }
+                if (fault(level, here, from, other, to).isEmpty()) tie(here, from, other, to);
+            }
         }
     }
 

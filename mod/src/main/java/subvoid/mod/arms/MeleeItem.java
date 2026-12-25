@@ -69,6 +69,9 @@ public final class MeleeItem extends Item {
         this.tool = tool;
     }
 
+    /** Whether this adjusts machines. */
+    public static boolean wrench(ItemStack stack) { return stack.getItem() instanceof MeleeItem item && item.tool == Tool.WRENCH; }
+
     public static @Nullable Melee melee(ItemStack stack) { return stack.getItemHolder().getData(TYPE); }
 
     @Override public boolean canAttackBlock(BlockState state, Level level, BlockPos pos, Player player) { return false; }

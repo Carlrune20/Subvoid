@@ -1,6 +1,6 @@
 # Gears and shifting
 
-A motor turns a shaft at 180 rpm with 20 N·m. Gears trade one for the other: half the speed is twice the torque. Point a meter at
+A motor turns a shaft at 180 rpm with 20 N·m, clockwise for someone behind it. Turn the motor around for the other way. Gears trade one for the other: half the speed is twice the torque. Point a meter at
 anything that turns to see its speed and how much of the motor's torque is in use.
 
 There are two families of toothed wheels. **Cogwheels** are big and go on shafts in the open. **Gears** are about a quarter of their size
@@ -38,7 +38,7 @@ block that gets in later makes it snap and drop. Each wheel holds one chain. The
 
 In a gearbox:
 
-- A chain from outside goes in through the thin side walls to any gear, so turning can also come in or go out there.
+- A chain from outside goes in through a side whose [panel](#panels) is off, to any gear there, so turning can also come in or go out that way.
 - A chain can also tie two gears in the same nine-shaft gearbox, if both are at the back or both in front, they do not touch, and no other
   gear is between them.
 
@@ -71,6 +71,16 @@ outline shows which place you point at.
 | Small | 8 | A large gear, which turns half as fast |
 | Medium | 12 | Another medium gear, at the same speed |
 | Large | 16 | A small gear, which turns twice as fast |
+
+## Panels
+
+Each side of a gearbox can have a panel. Click a side with a wrench to take its panel off, and once more to put it back. A new nine-shaft
+gearbox has all but the front one, and a new corner gearbox has them on its four sides with shafts.
+
+- Chains and hands do not go through a panel. If a chain does not fit, take off the one in its way.
+- A panel cannot go back while a chain runs through there.
+- Shafts go through a hole in the panel, so it can always be closed around them. Sneak and click with the wrench to take the whole box
+  down.
 
 ## Nine-shaft gearbox
 
@@ -116,11 +126,15 @@ All three sit between two shafts, one at the front and one at the back. Click to
 | | What it does | By hand | By computer |
 | --- | --- | --- | --- |
 | Clutch | Connects its two shafts. If the far side is too heavy it slips, so that the motor keeps turning, and tries again every two seconds | Click | `echo 1 > /dev/clutch0`, or 0 to part them |
-| Gearshift | Reverse at half speed, neutral, half speed, same speed and double speed | Click to shift up, sneak and click to shift down | `echo 2 > /dev/gearshift0`. 0 is neutral and -1 is reverse |
+| Gearshift | Reverse at half speed, neutral, half speed, same speed and double speed | Click to shift up, sneak and click to shift down | `echo 2 > /dev/gearshift0`. 0 is neutral and -1 is reverse. `echo turn 90 > /dev/gearshift0` turns its front shaft by 90 degrees |
 | Brake | Holds its shaft against up to 100 N·m | Click | `echo 1 > /dev/brake0`, or 0 to let go |
 
 They report the same numbers they take. A clutch that slips reports `slipping`. A switch on the same data wire works a clutch or a
-brake, and moves a gearshift between neutral and first gear.
+brake.
+
+A switch also works a gearshift: on is first gear, and off is reverse. That opens and closes sliding doors and pulleys, which stop at
+the end by themselves. For something on a bearing, click the gearshift with a wrench to choose how far a switch turns it: 90, 180, 360,
+720 or 1440 degrees, or on and on. Then on turns its front shaft that far, off turns it back, and it goes to neutral in between.
 
 ## In the block editor
 
@@ -134,6 +148,10 @@ ties two in the same gearbox. Semicolons go between several chains.
 numbered from 1 at the top left to 9 at the bottom right as seen from the front. `b` is the back and `f` the front.
 `setting x y z gears left:basic_large down:basic_large` fills a corner gearbox, whose sides are `up`, `right`, `down` and `left` as seen
 from the front. Every gear brings its shaft, and `1:shaft` or `up:shaft` adds one without a gear.
+
+`setting x y z open front left` takes panels off a gearbox and leaves the others on. The sides are `front`, `back`, `up`, `down`, `left` and
+`right`, as seen from the front. The sides that a chain goes through open by themselves. `setting x y z turn 360` sets how far a switch
+turns a gearshift.
 
 The problem list warns about gears and chains that do not fit. The editor does not draw them.
 

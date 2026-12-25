@@ -9,6 +9,7 @@ import net.minecraft.gametest.framework.GameTest;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.gametest.framework.GameTestSequence;
 import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.animal.Pig;
 import net.minecraft.world.item.ItemStack;
@@ -38,7 +39,7 @@ public final class HallTests {
     private static final BlockKey TERMINAL_HDD = new BlockKey(25, 3, 1), TERMINAL_TAPE = new BlockKey(27, 3, 1), TERMINAL_SSD = new BlockKey(29, 3, 1);
     private static final BlockKey ELEVATOR = new BlockKey(44, 12, 5), DOOR = new BlockKey(23, 5, 5), DOORWAY = new BlockKey(23, 2, 5), BIG_DOOR = new BlockKey(48, 12, 5), SWING_DOOR = new BlockKey(22, 12, 4);
     private static final BlockKey DESKTOP = new BlockKey(25, 3, 10), DESKTOP_SCREEN = new BlockKey(25, 4, 10), RACK = new BlockKey(31, 2, 10), RUGGED = new BlockKey(33, 3, 10), PROGRAMMER = new BlockKey(26, 3, 10), LISTENER = new BlockKey(28, 4, 1);
-    private static final BlockKey VALVE = new BlockKey(23, 4, 10), WINCH = new BlockKey(44, 10, 8);
+    private static final BlockKey BARRIER_VALVE = new BlockKey(5, 10, 10), VALVE = new BlockKey(23, 4, 10), WINCH = new BlockKey(44, 10, 8);
 
     private HallTests() {}
 
@@ -55,6 +56,8 @@ public final class HallTests {
         private final BlockPos origin;
         /** What someone turns by hand at the moment, or null. */
         private BlockKey crank;
+        /** Whether whoever turns it sneaks. */
+        private boolean back;
         private final List<Entity> pigs = new ArrayList<>();
 
         Hall(GameTestHelper t, Rotation rotation, BlockPos corner) throws IOException {
@@ -68,7 +71,11 @@ public final class HallTests {
         }
 
         void tour() {
-            t.onEachTick(() -> { if (crank != null && t.getTick() % 4 == 0) machine(crank).use(FakePlayerFactory.getMinecraft(t.getLevel())); });
+            t.onEachTick(() -> { if (crank != null && t.getTick() % 4 == 0) {
+                Player player = FakePlayerFactory.getMinecraft(t.getLevel());
+                player.setShiftKeyDown(back);
+                machine(crank).use(player);
+            } });
             GameTestSequence s = t.startSequence().thenIdle(60);
             check(s, "Ceiling light", new BlockKey(36, 6, 5), r -> r.equals("40 W of 40 W"));
             check(s, "Battery", new BlockKey(2, 2, 1), r -> r.contains("of 200 kJ"));
@@ -82,11 +89,11 @@ public final class HallTests {
             check(s, "Browned out motor", new BlockKey(4, 2, 9), r -> r.startsWith("250 W of 400 W, 180 rpm"));
             check(s, "Fan around the corner", new BlockKey(6, 2, 7), r -> r.matches("-?180 rpm.*turning"));
             check(s, "Overloaded fan", new BlockKey(15, 2, 9), r -> r.endsWith("stalled"));
-            check(s, "Cogwheel at a diagonal", new BlockKey(25, 11, 2), r -> r.startsWith("-360 rpm"));
-            check(s, "Fan on cogwheels", new BlockKey(27, 10, 3), r -> r.startsWith("-180 rpm"));
-            check(s, "Fan at the end of a chain", new BlockKey(28, 12, 5), r -> r.startsWith("135 rpm"));
-            check(s, "Fan in front of the nine-shaft gearbox", new BlockKey(31, 10, 6), r -> r.startsWith("90 rpm"));
-            check(s, "Fan behind the gearshift", new BlockKey(39, 10, 5), r -> r.startsWith("180 rpm"));
+            check(s, "Cogwheel at a diagonal", new BlockKey(25, 11, 2), r -> r.startsWith(spin(-360)));
+            check(s, "Fan on cogwheels", new BlockKey(27, 10, 3), r -> r.startsWith(spin(-180)));
+            check(s, "Fan at the end of a chain", new BlockKey(28, 12, 5), r -> r.startsWith(spin(135)));
+            check(s, "Fan in front of the nine-shaft gearbox", new BlockKey(31, 10, 6), r -> r.startsWith(spin(90)));
+            check(s, "Fan behind the gearshift", new BlockKey(39, 10, 5), r -> r.startsWith(spin(180)));
             check(s, "Terminal", TERMINAL_HDD, r -> r.equals("waiting"));
             check(s, "Terminal without power", new BlockKey(31, 3, 1), r -> r.equals("no power"));
             check(s, "Door", DOOR, r -> r.startsWith("closed"));
@@ -163,26 +170,32 @@ public final class HallTests {
             s.thenExecute(this::removePigs);
             wait(s, "Door after the pig", DOOR, r -> r.startsWith("closed"));
 
-            // A terminal reads its disk and gives orders. The door without power hears them, but cannot move.
-            s.thenExecute(() -> terminal(TERMINAL_TAPE).act(Terminal.Action.TYPE, "grep -c disk /media/tape/notes; echo 1 > /dev/stuck_door; echo 2 > /dev/elevator"));
+            // A terminal reads its disk and gives orders. The door without a motor stays closed.
+            s.thenExecute(() -> terminal(TERMINAL_TAPE).act(Terminal.Action.TYPE, "grep -c disk /media/tape/notes; echo 2 > /dev/elevator"));
             s.thenWaitUntil(() -> t.assertTrue(terminal(TERMINAL_TAPE).current().lines().contains("2"), "The terminal shows " + terminal(TERMINAL_TAPE).current().lines()));
-            wait(s, "Door without power", new BlockKey(21, 4, 10), r -> r.equals("closed, no power"));
+            wait(s, "Door without a motor", new BlockKey(21, 4, 10), r -> r.startsWith("closed, 0 rpm"));
 
             // Someone opens that door with the valve wheel behind it.
-            s.thenExecute(() -> crank = VALVE);
+            s.thenExecute(() -> {
+                crank = VALVE;
+                back = true;
+            });
             wait(s, "Door that a valve wheel opens", new BlockKey(21, 4, 10), r -> r.startsWith("open"));
-            s.thenExecute(() -> crank = null);
+            s.thenExecute(() -> {
+                crank = null;
+                back = false;
+            });
 
             // The same terminal shifts gears. The clutch slips while the brake holds, so the motor keeps turning.
             s.thenExecute(() -> terminal(TERMINAL_TAPE).act(Terminal.Action.TYPE, "clear; echo -1 > /dev/gearshift; sleep 1; cat /dev/gearshift /dev/gears"));
-            wait(s, "Fan in reverse", new BlockKey(39, 10, 5), r -> r.startsWith("-90 rpm"));
+            wait(s, "Fan in reverse", new BlockKey(39, 10, 5), r -> r.startsWith(spin(-90)));
             s.thenWaitUntil(() -> t.assertTrue(terminal(TERMINAL_TAPE).current().lines().containsAll(List.of("-1", "90 20")), "The terminal shows " + terminal(TERMINAL_TAPE).current().lines()));
             s.thenExecute(() -> terminal(TERMINAL_TAPE).act(Terminal.Action.TYPE, "echo 1 > /dev/brake"));
-            wait(s, "Clutch", new BlockKey(39, 10, 3), r -> r.startsWith("slipping, -90 rpm"));
+            wait(s, "Clutch", new BlockKey(39, 10, 3), r -> r.startsWith("slipping, " + spin(-90)));
             check(s, "Motor behind it", new BlockKey(39, 10, 1), r -> r.contains("180 rpm, 0% load"));
             check(s, "Fan that the brake holds", new BlockKey(39, 10, 5), r -> r.startsWith("0 rpm"));
             s.thenExecute(() -> terminal(TERMINAL_TAPE).act(Terminal.Action.TYPE, "echo 0 > /dev/brake; echo 3 > /dev/gearshift"));
-            wait(s, "Fan in third gear", new BlockKey(39, 10, 5), r -> r.startsWith("360 rpm"));
+            wait(s, "Fan in third gear", new BlockKey(39, 10, 5), r -> r.startsWith(spin(360)));
 
             // By now the small cogwheel that slows a motor down for the second time, against a brake, has lost its teeth.
             wait(s, "Cogwheel that takes too much", new BlockKey(36, 11, 3), r -> r.endsWith("basic small cogwheel without teeth"));
@@ -215,30 +228,34 @@ public final class HallTests {
 
             // The big door stops above a pig, closes once it is gone, and is made of its own blocks again.
             s.thenExecute(() -> machine(new BlockKey(52, 3, 10)).use());
-            wait(s, "Big door", BIG_DOOR, r -> r.startsWith("open"));
+            wait(s, "Big door", BIG_DOOR, r -> r.startsWith("at height " + (origin.getY() + 8)));
             s.thenExecute(() -> {
-                for (int z = 3; z < 8; z++) for (int y = 2; y < 10; y++)
-                    t.assertTrue(level.getBlockState(world(new BlockKey(48, y, z))).isAir() == y < 6, "The open door is wrong at height " + y);
+                for (int z = 3; z < 8; z++) for (int y = 2; y < 12; y++)
+                    t.assertTrue(level.getBlockState(world(new BlockKey(48, y, z))).isAir() == y < 8, "The open door is wrong at height " + y);
                 pig(new BlockKey(48, 2, 4));
                 machine(new BlockKey(52, 3, 10)).use();
             });
-            s.thenIdle(80);
+            s.thenIdle(120);
             check(s, "Big door above a pig", BIG_DOOR, r -> r.startsWith("moving") && r.contains("in the way"));
             s.thenExecute(this::removePigs);
-            wait(s, "Big door after the pig", BIG_DOOR, r -> r.startsWith("closed"));
+            wait(s, "Big door after the pig", BIG_DOOR, r -> r.startsWith("at height " + (origin.getY() + 2)));
             s.thenExecute(() -> t.assertTrue(level.getBlockState(world(new BlockKey(48, 2, 3))).is(Content.STEEL_PLATE.get()), "The big door is not closed"));
 
-            // The door on its bearing opens into the room, the microcontroller turns the dish, and someone pushes the barrier up.
-            s.thenExecute(() -> machine(new BlockKey(21, 10, 8)).use()).thenExecute(() -> machine(new BlockKey(4, 10, 10)).use(FakePlayerFactory.getMinecraft(t.getLevel())));
+            // The door on its bearing opens into the room, the microcontroller turns the dish, and someone lifts the barrier.
+            s.thenExecute(() -> machine(new BlockKey(21, 10, 8)).use()).thenExecute(() -> {
+                crank = BARRIER_VALVE;
+                back = true;
+            });
             wait(s, "Swinging door", SWING_DOOR, r -> r.startsWith("at -90 degrees"));
-            wait(s, "Barrier", new BlockKey(4, 10, 10), r -> r.startsWith("at 90 degrees"));
+            wait(s, "Barrier", new BlockKey(4, 10, 9), r -> r.startsWith("at 90 degrees"));
             s.thenExecute(() -> {
-                for (BlockKey steel : List.of(new BlockKey(21, 10, 4), new BlockKey(20, 9, 4), new BlockKey(4, 12, 9)))
+                for (BlockKey steel : List.of(new BlockKey(21, 10, 4), new BlockKey(20, 9, 4), new BlockKey(4, 12, 8)))
                     t.assertTrue(level.getBlockState(world(steel)).is(Content.STEEL_PLATE.get()), "Nothing turned to " + steel);
                 t.assertTrue(level.getBlockState(world(new BlockKey(22, 10, 5))).isAir(), "The doorway is not free");
             });
-            wait(s, "Dish to one side", new BlockKey(10, 9, 5), r -> r.startsWith("at 120 degrees"));
-            wait(s, "Dish to the other side", new BlockKey(10, 9, 5), r -> r.startsWith("at -120 degrees"));
+            s.thenExecute(() -> crank = null);
+            wait(s, "Dish to one side", new BlockKey(10, 9, 5), r -> r.matches("at 12[0-7] degrees.* 0 rpm.*"));
+            wait(s, "Dish to the other side", new BlockKey(10, 9, 5), r -> r.matches("at -12[0-7] degrees.* 0 rpm.*"));
 
             // The jammer cuts the radio link, so the lamp no longer hears its switch.
             s.thenExecute(() -> machine(new BlockKey(39, 3, 1)).use());
@@ -263,6 +280,9 @@ public final class HallTests {
             Disk disk = computer(at).disks().stream().filter(d -> d.kind == kind).findFirst().orElseThrow();
             return disk.contents().values().stream().anyMatch(text -> text != null && text.indexOf(Disk.LOST) >= 0);
         }
+
+        /** The speed of a shaft that runs from north to south. Speeds count around the axes of the world, so a turned site turns some around. */
+        private String spin(int rpm) { return (rotation == Rotation.NONE ? rpm : -rpm) + " rpm"; }
 
         private void check(GameTestSequence s, String what, BlockKey at, Predicate<String> expected) { s.thenExecute(() -> expect(what, at, expected)); }
 

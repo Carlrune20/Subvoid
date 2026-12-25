@@ -80,7 +80,7 @@ in pixels from the west, bottom and north edges of the block.
 | Desktop, rack and rugged computer | Power | West | 12-13 from north, 0-1 from bottom |
 | Desktop, rack and rugged computer | Data | East | 12-13 from north, 0-1 from bottom |
 | Screen | Data | Bottom | 6-7 from west, 14-15 from north |
-| Door drive | Power, data | Front | 2-3 and 12-13 from west, 12-13 from bottom |
+| Door drive | Data | Front | 12-13 from west, 12-13 from bottom |
 | Junction box | Power | All six faces | 6-7 on both axes |
 
 `catalog/blocks.json` lists every port exactly.

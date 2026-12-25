@@ -143,6 +143,12 @@ public final class Wiring {
         return wiresOn(level, moving).stream().anyMatch(w -> !loose(w) && moving.contains(w.a().block()) != moving.contains(w.b().block()));
     }
 
+    /** Whether a wire goes to this port. */
+    public static boolean connected(ServerLevel level, BlockPos pos, String port) {
+        BlockKey at = Convert.key(pos);
+        return wiresOn(level, Set.of(at)).stream().anyMatch(w -> ends(w.a(), at, port) || ends(w.b(), at, port));
+    }
+
     /** Removes the wires that belong to these blocks alone, and returns them. */
     public static List<Wire> take(ServerLevel level, List<BlockPos> blocks) {
         List<Wire> taken = wiresOn(level, keys(blocks));

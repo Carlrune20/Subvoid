@@ -137,11 +137,11 @@ public final class Content {
 
     public static final DeferredBlock<Doors.Panel> DOOR_PANEL = block("door_panel", () -> new Doors.Panel(metal().noOcclusion()));
     public static final DeferredBlock<MachineBlock> DOOR_DRIVE = facing("door_drive", machinery(), Doors.Drive::new,
-            power("power", Flow.IN, Side.NORTH, 1, 6), data(Flow.IN, Side.NORTH, 6, 6), shaft("shaft", Flow.BOTH, Side.SOUTH));
+            data(Flow.OUT, Side.NORTH, 6, 6), shaft("shaft", Flow.IN, Side.SOUTH));
     public static final DeferredBlock<MachineBlock> ROPE_PULLEY = facing("rope_pulley", machinery(), Pulleys.Pulley::new,
             shaft("shaft", Flow.IN, Side.SOUTH), data(Flow.IN, Side.NORTH, 6, 6));
     public static final DeferredBlock<MachineBlock> BEARING = mounted("bearing", machinery(), Bearing::new, FULL,
-            shaft("shaft", Flow.IN, Side.SOUTH), data(Flow.BOTH, Side.UP, 6, 6));
+            shaft("shaft", Flow.IN, Side.SOUTH), data(Flow.OUT, Side.UP, 6, 6));
     public static final DeferredBlock<MachineBlock> CALL_PANEL = mounted("call_panel", machinery(), Devices.CallPanel::new, plate(5, 4, 11, 12, 2), data(Flow.BOTH, Side.DOWN, 3, 7));
 
     /** Power wires differ only in color. The first is the one the block editor uses unless told otherwise. */

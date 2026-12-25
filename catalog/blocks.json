@@ -3123,8 +3123,7 @@
         "soundLoss": 22.0
       },
       "settings": [
-        "name",
-        "open"
+        "name"
       ],
       "states": [
         {
@@ -3157,7 +3156,7 @@
             {
               "name": "data",
               "bus": "DATA",
-              "flow": "BOTH",
+              "flow": "OUT",
               "side": "SOUTH",
               "u": 6,
               "v": 1,
@@ -3195,7 +3194,7 @@
             {
               "name": "data",
               "bus": "DATA",
-              "flow": "BOTH",
+              "flow": "OUT",
               "side": "NORTH",
               "u": 1,
               "v": 1,
@@ -3233,7 +3232,7 @@
             {
               "name": "data",
               "bus": "DATA",
-              "flow": "BOTH",
+              "flow": "OUT",
               "side": "EAST",
               "u": 1,
               "v": 1,
@@ -3271,7 +3270,7 @@
             {
               "name": "data",
               "bus": "DATA",
-              "flow": "BOTH",
+              "flow": "OUT",
               "side": "WEST",
               "u": 6,
               "v": 1,
@@ -3309,7 +3308,7 @@
             {
               "name": "data",
               "bus": "DATA",
-              "flow": "BOTH",
+              "flow": "OUT",
               "side": "UP",
               "u": 6,
               "v": 6,
@@ -3347,7 +3346,7 @@
             {
               "name": "data",
               "bus": "DATA",
-              "flow": "BOTH",
+              "flow": "OUT",
               "side": "UP",
               "u": 1,
               "v": 1,
@@ -3385,7 +3384,7 @@
             {
               "name": "data",
               "bus": "DATA",
-              "flow": "BOTH",
+              "flow": "OUT",
               "side": "UP",
               "u": 6,
               "v": 1,
@@ -3423,7 +3422,7 @@
             {
               "name": "data",
               "bus": "DATA",
-              "flow": "BOTH",
+              "flow": "OUT",
               "side": "UP",
               "u": 1,
               "v": 6,
@@ -3461,7 +3460,7 @@
             {
               "name": "data",
               "bus": "DATA",
-              "flow": "BOTH",
+              "flow": "OUT",
               "side": "NORTH",
               "u": 6,
               "v": 6,
@@ -3499,7 +3498,7 @@
             {
               "name": "data",
               "bus": "DATA",
-              "flow": "BOTH",
+              "flow": "OUT",
               "side": "SOUTH",
               "u": 1,
               "v": 6,
@@ -3537,7 +3536,7 @@
             {
               "name": "data",
               "bus": "DATA",
-              "flow": "BOTH",
+              "flow": "OUT",
               "side": "WEST",
               "u": 1,
               "v": 6,
@@ -3575,7 +3574,7 @@
             {
               "name": "data",
               "bus": "DATA",
-              "flow": "BOTH",
+              "flow": "OUT",
               "side": "EAST",
               "u": 6,
               "v": 6,
@@ -3613,7 +3612,7 @@
             {
               "name": "data",
               "bus": "DATA",
-              "flow": "BOTH",
+              "flow": "OUT",
               "side": "SOUTH",
               "u": 6,
               "v": 1,
@@ -3651,7 +3650,7 @@
             {
               "name": "data",
               "bus": "DATA",
-              "flow": "BOTH",
+              "flow": "OUT",
               "side": "NORTH",
               "u": 1,
               "v": 1,
@@ -3689,7 +3688,7 @@
             {
               "name": "data",
               "bus": "DATA",
-              "flow": "BOTH",
+              "flow": "OUT",
               "side": "EAST",
               "u": 1,
               "v": 1,
@@ -3727,7 +3726,7 @@
             {
               "name": "data",
               "bus": "DATA",
-              "flow": "BOTH",
+              "flow": "OUT",
               "side": "WEST",
               "u": 6,
               "v": 1,
@@ -3766,7 +3765,7 @@
             {
               "name": "data",
               "bus": "DATA",
-              "flow": "BOTH",
+              "flow": "OUT",
               "side": "UP",
               "u": 6,
               "v": 6,
@@ -3804,7 +3803,7 @@
             {
               "name": "data",
               "bus": "DATA",
-              "flow": "BOTH",
+              "flow": "OUT",
               "side": "UP",
               "u": 1,
               "v": 1,
@@ -3842,7 +3841,7 @@
             {
               "name": "data",
               "bus": "DATA",
-              "flow": "BOTH",
+              "flow": "OUT",
               "side": "UP",
               "u": 6,
               "v": 1,
@@ -3880,7 +3879,7 @@
             {
               "name": "data",
               "bus": "DATA",
-              "flow": "BOTH",
+              "flow": "OUT",
               "side": "UP",
               "u": 1,
               "v": 6,
@@ -3918,7 +3917,7 @@
             {
               "name": "data",
               "bus": "DATA",
-              "flow": "BOTH",
+              "flow": "OUT",
               "side": "NORTH",
               "u": 6,
               "v": 6,
@@ -3956,7 +3955,7 @@
             {
               "name": "data",
               "bus": "DATA",
-              "flow": "BOTH",
+              "flow": "OUT",
               "side": "SOUTH",
               "u": 1,
               "v": 6,
@@ -3994,7 +3993,7 @@
             {
               "name": "data",
               "bus": "DATA",
-              "flow": "BOTH",
+              "flow": "OUT",
               "side": "WEST",
               "u": 1,
               "v": 6,
@@ -4032,7 +4031,7 @@
             {
               "name": "data",
               "bus": "DATA",
-              "flow": "BOTH",
+              "flow": "OUT",
               "side": "EAST",
               "u": 6,
               "v": 6,
@@ -7029,7 +7028,8 @@
       },
       "settings": [
         "chain",
-        "gears"
+        "gears",
+        "open"
       ],
       "states": [
         {
@@ -8959,18 +8959,9 @@
           ],
           "ports": [
             {
-              "name": "power",
-              "bus": "POWER",
-              "flow": "IN",
-              "side": "NORTH",
-              "u": 1,
-              "v": 6,
-              "grade": 1
-            },
-            {
               "name": "data",
               "bus": "DATA",
-              "flow": "IN",
+              "flow": "OUT",
               "side": "NORTH",
               "u": 6,
               "v": 6,
@@ -8979,7 +8970,7 @@
             {
               "name": "shaft",
               "bus": "ROTATION",
-              "flow": "BOTH",
+              "flow": "IN",
               "side": "SOUTH",
               "u": 3,
               "v": 3,
@@ -9005,18 +8996,9 @@
           ],
           "ports": [
             {
-              "name": "power",
-              "bus": "POWER",
-              "flow": "IN",
-              "side": "SOUTH",
-              "u": 6,
-              "v": 6,
-              "grade": 1
-            },
-            {
               "name": "data",
               "bus": "DATA",
-              "flow": "IN",
+              "flow": "OUT",
               "side": "SOUTH",
               "u": 1,
               "v": 6,
@@ -9025,7 +9007,7 @@
             {
               "name": "shaft",
               "bus": "ROTATION",
-              "flow": "BOTH",
+              "flow": "IN",
               "side": "NORTH",
               "u": 4,
               "v": 3,
@@ -9051,18 +9033,9 @@
           ],
           "ports": [
             {
-              "name": "power",
-              "bus": "POWER",
-              "flow": "IN",
-              "side": "WEST",
-              "u": 6,
-              "v": 6,
-              "grade": 1
-            },
-            {
               "name": "data",
               "bus": "DATA",
-              "flow": "IN",
+              "flow": "OUT",
               "side": "WEST",
               "u": 1,
               "v": 6,
@@ -9071,7 +9044,7 @@
             {
               "name": "shaft",
               "bus": "ROTATION",
-              "flow": "BOTH",
+              "flow": "IN",
               "side": "EAST",
               "u": 4,
               "v": 3,
@@ -9097,18 +9070,9 @@
           ],
           "ports": [
             {
-              "name": "power",
-              "bus": "POWER",
-              "flow": "IN",
-              "side": "EAST",
-              "u": 1,
-              "v": 6,
-              "grade": 1
-            },
-            {
               "name": "data",
               "bus": "DATA",
-              "flow": "IN",
+              "flow": "OUT",
               "side": "EAST",
               "u": 6,
               "v": 6,
@@ -9117,7 +9081,7 @@
             {
               "name": "shaft",
               "bus": "ROTATION",
-              "flow": "BOTH",
+              "flow": "IN",
               "side": "WEST",
               "u": 3,
               "v": 3,
@@ -9144,18 +9108,9 @@
           ],
           "ports": [
             {
-              "name": "power",
-              "bus": "POWER",
-              "flow": "IN",
-              "side": "NORTH",
-              "u": 1,
-              "v": 6,
-              "grade": 1
-            },
-            {
               "name": "data",
               "bus": "DATA",
-              "flow": "IN",
+              "flow": "OUT",
               "side": "NORTH",
               "u": 6,
               "v": 6,
@@ -9164,7 +9119,7 @@
             {
               "name": "shaft",
               "bus": "ROTATION",
-              "flow": "BOTH",
+              "flow": "IN",
               "side": "SOUTH",
               "u": 3,
               "v": 3,
@@ -9190,18 +9145,9 @@
           ],
           "ports": [
             {
-              "name": "power",
-              "bus": "POWER",
-              "flow": "IN",
-              "side": "SOUTH",
-              "u": 6,
-              "v": 6,
-              "grade": 1
-            },
-            {
               "name": "data",
               "bus": "DATA",
-              "flow": "IN",
+              "flow": "OUT",
               "side": "SOUTH",
               "u": 1,
               "v": 6,
@@ -9210,7 +9156,7 @@
             {
               "name": "shaft",
               "bus": "ROTATION",
-              "flow": "BOTH",
+              "flow": "IN",
               "side": "NORTH",
               "u": 4,
               "v": 3,
@@ -9236,18 +9182,9 @@
           ],
           "ports": [
             {
-              "name": "power",
-              "bus": "POWER",
-              "flow": "IN",
-              "side": "WEST",
-              "u": 6,
-              "v": 6,
-              "grade": 1
-            },
-            {
               "name": "data",
               "bus": "DATA",
-              "flow": "IN",
+              "flow": "OUT",
               "side": "WEST",
               "u": 1,
               "v": 6,
@@ -9256,7 +9193,7 @@
             {
               "name": "shaft",
               "bus": "ROTATION",
-              "flow": "BOTH",
+              "flow": "IN",
               "side": "EAST",
               "u": 4,
               "v": 3,
@@ -9282,18 +9219,9 @@
           ],
           "ports": [
             {
-              "name": "power",
-              "bus": "POWER",
-              "flow": "IN",
-              "side": "EAST",
-              "u": 1,
-              "v": 6,
-              "grade": 1
-            },
-            {
               "name": "data",
               "bus": "DATA",
-              "flow": "IN",
+              "flow": "OUT",
               "side": "EAST",
               "u": 6,
               "v": 6,
@@ -9302,7 +9230,7 @@
             {
               "name": "shaft",
               "bus": "ROTATION",
-              "flow": "BOTH",
+              "flow": "IN",
               "side": "WEST",
               "u": 3,
               "v": 3,
@@ -11563,7 +11491,8 @@
       "settings": [
         "chain",
         "gears",
-        "name"
+        "name",
+        "open"
       ],
       "states": [
         {
@@ -13088,7 +13017,8 @@
         "soundLoss": 22.0
       },
       "settings": [
-        "name"
+        "name",
+        "turn"
       ],
       "states": [
         {
@@ -21010,7 +20940,6 @@
         "soundLoss": 22.0
       },
       "settings": [
-        "mode",
         "name"
       ],
       "states": [

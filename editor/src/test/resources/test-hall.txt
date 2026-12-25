@@ -80,31 +80,39 @@ set 15 2 9 fan[facing=east]
 set 14 2 10 fan[facing=south]
 wire 4 2 9 power 12 2 9 power
 
-# A door of welded panels that slides aside for people, and one without power
+# A door of welded panels that slides aside for people. A gearshift turns its motor around. The other one has no motor
 fill 22 2 4 22 4 6 air
 fill 23 2 4 23 4 6 door_panel[axis=z]
 weld 23 2 4 23 4 6
 set 23 5 5 door_drive[facing=east]
 setting 23 5 5 name door
-wire 15 6 5 power 23 5 5 power
+setting 23 5 5 slide left
+set 22 5 5 covered_shaft[axis=x]
+set 21 5 5 gearshift[facing=east]
+setting 21 5 5 name door_shift
+set 20 5 5 motor[facing=east]
+set 21 2 2 generator[facing=west,active=true]
+wire 21 2 2 power 20 5 5 power
 set 20 6 5 sensor[face=ceiling,facing=west]
 setting 20 6 5 name sensor_a
 set 25 6 5 sensor[face=ceiling,facing=east]
 setting 25 6 5 name sensor_b
-wire 23 5 5 power 20 6 5 power
-wire 23 5 5 power 25 6 5 power
+wire 15 6 5 power 20 6 5 power
+wire 28 6 5 power 25 6 5 power
 set 21 4 7 industrial_microcontroller[facing=west]
 setting 21 4 7 name door_control
 load 21 4 7 /boot src/test/resources/test-hall/door.sh
 wire 20 6 5 power 21 4 7 power
-wire 21 4 7 data 23 5 5 data
+wire 21 4 7 data 21 5 5 data
 wire 21 4 7 data 20 6 5 data
+wire 21 5 5 data 23 5 5 data
 wire 23 5 5 data 25 6 5 data
 fill 22 2 9 22 3 10 air
 fill 21 2 9 21 3 10 door_panel[axis=z]
 weld 21 2 9 21 3 10
 set 21 4 10 door_drive[facing=west]
 setting 21 4 10 name stuck_door
+setting 21 4 10 slide left
 # A valve wheel on the other side of the wall opens it by hand
 set 22 4 10 covered_shaft[axis=x]
 set 23 4 10 valve_wheel[face=wall,facing=east]
@@ -268,21 +276,20 @@ wire 46 9 10 power 44 11 1 power
 set 45 6 1 lamp[facing=south]
 wire 44 11 1 power 45 6 1 power
 
-# A big door made the same way. Its pulley raises it by its own height
+# A big door made the same way. A switch turns its gearshift around, which raises it to the pulley or lets it down
 fill 47 2 3 47 5 7 air
 fill 48 2 3 48 5 7 steel_plate
 weld 48 2 3 48 5 7
-set 48 12 5 rope_pulley[facing=north]
+set 48 12 5 rope_pulley[facing=south]
 setting 48 12 5 name big_door
-setting 48 12 5 mode door
-set 48 12 6 shaft[axis=z]
-set 48 12 7 motor[facing=north]
+set 48 12 4 gearshift[facing=south]
+set 48 12 3 motor[facing=south]
 set 54 2 10 generator[facing=north,active=true]
 set 52 3 10 switch[facing=north]
 set 51 5 1 ceiling_light[face=wall,facing=south]
-wire 54 2 10 power 48 12 7 power
+wire 54 2 10 power 48 12 3 power
 wire 54 2 10 power 51 5 1 power
-wire 52 3 10 data 48 12 5 data
+wire 52 3 10 data 48 12 4 data
 
 # The gear room, beside the upper stop of the elevator
 room 22 8 0 41 13 11 concrete
@@ -357,31 +364,40 @@ set 31 12 5 ceiling_light[face=ceiling,facing=south]
 set 37 12 5 ceiling_light[face=ceiling,facing=south]
 wire 32 9 1 power 31 12 5 power
 wire 40 9 1 power 37 12 5 power
-# The bearing room, behind the gear room. Its door hangs on a bearing in the frame, with the motor on the roof
+# The bearing room, behind the gear room. Its door hangs on a bearing in the frame. The motor is on the roof, with a gearbox that slows it
+# down and a gearshift that a switch works. It turns 720 degrees, which are 90 for the door
 room 0 8 0 22 13 11 concrete
 fill 1 8 1 21 8 10 steel_plate
 fill 22 9 4 22 11 6 steel_plate
 weld 22 9 4 22 11 6
 set 22 12 4 bearing[face=ceiling,facing=west]
 setting 22 12 4 name swing_door
-setting 22 12 4 open -90
 set 22 13 4 corner_gearbox[face=wall,facing=north]
-setting 22 13 4 gears right:basic_large down:basic_large
-set 21 13 4 motor[facing=east]
+setting 22 13 4 gears right:basic_small down:basic_large
+set 21 13 4 gear_case[facing=east]
+setting 21 13 4 gears 5b:basic_small 2b:basic_large 2f:basic_small 5f:basic_large
+set 20 13 4 gearshift[facing=east]
+setting 20 13 4 turn 720
+set 19 13 4 motor[facing=east]
 set 18 9 1 generator[facing=south,active=true]
 # A gap in the roof for the cable
 set 19 13 1 air
-fill 19 14 1 21 14 4 air
-wire 18 9 1 power 21 13 4 power
+set 20 13 7 air
+fill 18 14 1 21 14 7 air
+wire 18 9 1 power 19 13 4 power
 set 21 10 8 switch[facing=west]
-wire 21 10 8 data 22 12 4 data
+wire 21 10 8 data 20 13 4 data
 
-# A dish on a bearing in the floor, which a microcontroller turns from side to side
+# A dish on a bearing in the floor, whose gearshift a microcontroller turns from side to side
 set 10 9 5 bearing[face=floor,facing=south]
 setting 10 9 5 name dish
 set 10 8 5 corner_gearbox[face=wall,facing=north]
 setting 10 8 5 gears left:basic_large up:basic_large
-set 11 8 5 motor[facing=west]
+set 11 8 5 gear_case[facing=west]
+setting 11 8 5 gears 5b:basic_small 2b:basic_large 2f:basic_small 5f:basic_large
+set 12 8 5 gearshift[facing=west]
+setting 12 8 5 name dish_shift
+set 13 8 5 motor[facing=west]
 set 10 10 5 concrete
 fill 9 10 4 11 11 4 steel_plate
 set 8 11 5 steel_plate
@@ -390,20 +406,26 @@ set 9 11 5 steel_plate
 set 11 11 5 steel_plate
 weld 8 10 4 12 11 5
 set 13 9 1 generator[facing=south,active=true]
-wire 13 9 1 power 11 8 5 power
+wire 13 9 1 power 13 8 5 power
 set 11 10 1 industrial_microcontroller[facing=south]
 setting 11 10 1 name sweeper
 load 11 10 1 /boot src/test/resources/test-hall/sweep.sh
 wire 13 9 1 power 11 10 1 power
-wire 11 10 1 data 10 9 5 data
+wire 11 10 1 data 12 8 5 data
+wire 12 8 5 data 10 9 5 data
 set 16 12 5 ceiling_light[face=ceiling,facing=south]
 set 5 12 5 ceiling_light[face=ceiling,facing=south]
 wire 13 9 1 power 16 12 5 power
 wire 13 9 1 power 5 12 5 power
 
-# A barrier that people push up by hand. It has no shaft
-set 4 10 10 bearing[facing=north]
-setting 4 10 10 name barrier
-fill 4 10 9 6 10 9 steel_plate
-weld 4 10 9 6 10 9
+# A barrier that people lift with a valve wheel, through a gearbox that makes it slow and strong. A block on the wall stops it
+set 4 10 9 bearing[facing=north]
+setting 4 10 9 name barrier
+fill 4 10 8 6 10 8 steel_plate
+weld 4 10 8 6 10 8
+set 6 9 8 concrete
+set 3 12 8 concrete
+set 4 10 10 corner_gearbox[face=floor,facing=north]
+setting 4 10 10 gears down:basic_large left:basic_small
+set 5 10 10 valve_wheel[face=wall,facing=east]
 check

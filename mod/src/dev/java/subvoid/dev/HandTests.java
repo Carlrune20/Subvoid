@@ -15,6 +15,7 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.AttachFace;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.neoforge.gametest.GameTestHolder;
+import net.neoforged.neoforge.registries.DeferredItem;
 import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
 import subvoid.api.Frame;
 import subvoid.blueprint.Area;
@@ -22,6 +23,8 @@ import subvoid.api.Gear;
 import subvoid.api.NineShafts;
 import subvoid.mod.Convert;
 import subvoid.mod.Subvoid;
+import subvoid.mod.arms.MeleeItem;
+import subvoid.mod.content.Arms;
 import subvoid.mod.content.Chained;
 import subvoid.mod.content.Chains;
 import subvoid.mod.content.Content;
@@ -85,12 +88,13 @@ public final class HandTests {
         t.setBlock(drive, facing(Content.DOOR_DRIVE.get(), Direction.SOUTH));
         t.setBlock(valve, facing(Content.VALVE_WHEEL.get(), Direction.NORTH));
         Hand hand = new Hand(t, valve);
-        t.startSequence().thenIdle(15).thenExecute(() -> reads(t, drive, "closed, no power")).thenExecute(hand.turn(true)).thenIdle(35)
-                // It stays where it is when they let go.
-                .thenExecute(hand.letGo()).thenIdle(40).thenExecute(() -> reads(t, drive, "moving, no power")).thenExecute(hand.turn(true))
-                .thenWaitUntil(() -> reads(t, drive, "open, no power.*"))
+        t.startSequence().thenIdle(15).thenExecute(() -> reads(t, drive, "closed, 0 rpm.*")).thenExecute(hand.turn(false)).thenIdle(35)
+                // It stays at the nearest block when they let go, and goes on from there.
+                .thenExecute(hand.letGo()).thenIdle(40).thenExecute(() -> reads(t, drive, "partly open, 0 rpm.*")).thenExecute(hand.turn(false))
+                .thenWaitUntil(() -> reads(t, drive, "open, -40 rpm.*"))
                 .thenExecute(() -> t.assertTrue(t.getBlockState(new BlockPos(6, 2, 8)).is(Content.STEEL_PLATE.get()) && t.getBlockState(new BlockPos(8, 2, 8)).isAir(), "The door is in the wrong place"))
-                .thenExecute(hand.turn(false)).thenWaitUntil(() -> reads(t, drive, "closed, no power.*")).thenSucceed();
+                // The other way it closes, and does not go on past where it closed.
+                .thenExecute(hand.turn(true)).thenWaitUntil(() -> reads(t, drive, "closed, 40 rpm.*")).thenIdle(30).thenExecute(() -> reads(t, drive, "closed, 40 rpm.*")).thenSucceed();
     }
 
     /** A car under a pulley that hears from one floor. The winch hangs lower down, on a chain. */
@@ -118,15 +122,17 @@ public final class HandTests {
                 .thenExecute(hand.turn(false)).thenIdle(60).thenExecute(() -> reads(t, pulley, "moving,.*")).thenExecute(hand.letGo())
                 // The motor comes back while someone still turns the winch the other way. It takes over.
                 .thenExecute(() -> BusTests.machine(t, motor.east()).use()).thenExecute(hand.turn(false)).thenIdle(20)
-                .thenExecute(() -> reads(t, winch, "turned by hand, 180 rpm.*turning")).thenExecute(() -> reads(t, pulley, "at height .*180 rpm.*"))
+                .thenExecute(() -> reads(t, winch, "turned by hand, -180 rpm.*turning")).thenExecute(() -> reads(t, pulley, "at height .*-180 rpm.*"))
                 .thenExecute(() -> BusTests.machine(t, pulley).receive("data", new Frame("panel", Frame.EVERYONE, Frame.CALL, String.valueOf(ground)))).thenWaitUntil(() -> reads(t, pulley, "at height " + ground + ",.*")).thenSucceed();
     }
 
     @GameTest(template = "empty", timeoutTicks = 900)
     public static void aValveWheelTurnsABearing(GameTestHelper t) {
-        BlockPos bearing = new BlockPos(8, 3, 8), valve = bearing.below();
+        BlockPos bearing = new BlockPos(8, 4, 8), box = bearing.below(), valve = box.below();
         BusTests.floor(t);
         t.setBlock(bearing, Content.BEARING.get().defaultBlockState().setValue(MachineBlock.Mounted.FACE, AttachFace.FLOOR));
+        t.setBlock(box, Content.GEAR_CASE.get().defaultBlockState().setValue(MachineBlock.Mounted.FACE, AttachFace.FLOOR));
+        BusTests.machine(t, box).configure("gears", "5b:basic_small 2b:basic_large 2f:basic_small 5f:basic_large");
         t.setBlock(valve, Content.VALVE_WHEEL.get().defaultBlockState().setValue(MachineBlock.Mounted.FACE, AttachFace.CEILING));
         // Two cogwheels on a chain go around with the plate that they stand on.
         steel(t, bearing.above(), bearing.offset(2, 1, 0));
@@ -137,15 +143,18 @@ public final class HandTests {
         }
         Welds.add(t.getLevel(), Area.between(Convert.key(t.absolutePos(bearing.above())), Convert.key(t.absolutePos(far))));
         tie(t, near, far);
+        // The plate rests against one block at each end of its way.
+        t.setBlock(bearing.offset(-1, 1, 2), Content.CONCRETE.get());
+        t.setBlock(bearing.offset(2, 1, -1), Content.CONCRETE.get());
         Hand hand = new Hand(t, valve);
-        t.startSequence().thenIdle(15).thenExecute(hand.turn(true)).thenIdle(100).thenExecute(hand.letGo()).thenIdle(20)
-                .thenExecute(() -> reads(t, bearing, "at [2-6][0-9] degrees.*")).thenExecute(hand.turn(true)).thenWaitUntil(() -> reads(t, bearing, "at 90 degrees.*")).thenIdle(20)
+        t.startSequence().thenIdle(15).thenExecute(hand.turn(false)).thenIdle(8).thenExecute(hand.letGo()).thenIdle(20)
+                .thenExecute(() -> reads(t, bearing, "at [2-6][0-9] degrees.* 0 rpm.*")).thenExecute(hand.turn(false)).thenWaitUntil(() -> reads(t, bearing, "at 90 degrees.*")).thenIdle(20)
                 .thenExecute(() -> {
                     BlockPos moved = new BlockPos(0, 0, 2);
                     Chains.End end = chained(t, near).chains().end(0);
                     t.assertTrue(new Chains.End(moved, 0).equals(end), "The chain goes to " + end);
                     t.assertTrue(new Chains.End(moved.multiply(-1), 0).equals(chained(t, near.offset(moved)).chains().end(0)), "The far end lost its chain");
-                }).thenExecute(hand.turn(false)).thenWaitUntil(() -> reads(t, bearing, "at 0 degrees.*")).thenSucceed();
+                }).thenExecute(hand.turn(true)).thenWaitUntil(() -> reads(t, bearing, "at 0 degrees.*")).thenSucceed();
     }
 
     @GameTest(template = "empty", timeoutTicks = 200)
@@ -226,10 +235,24 @@ public final class HandTests {
         BusTests.machine(t, box).configure("gears", "1b:basic_large 1f:basic_small 5f:basic_large 3b:basic_medium");
         t.startSequence().thenIdle(3).thenExecute(() -> {
             Chained gears = chained(t, box);
+            String fault = Chains.fault(t.getLevel(), chained(t, from), 0, gears, left);
+            t.assertTrue(fault.equals("panel"), "The panel does not stop the chain, but " + fault);
+            Player player = t.makeMockPlayer(GameType.SURVIVAL);
+            ItemStack wrench = Arms.MELEE.stream().map(DeferredItem::toStack).filter(MeleeItem::wrench).findFirst().orElseThrow();
+            Vec3 middle = t.absolutePos(box).getCenter();
+            BusTests.click(t, player, box, middle.add(-0.5, 0, 0), Direction.WEST, wrench);
             t.assertTrue(Chains.fault(t.getLevel(), chained(t, from), 0, gears, left).isEmpty(), "No room for the chain");
+            // With a panel on the front, nobody reaches the gears.
+            Vec3 open = middle.add(0, 0, 0.5);
+            t.assertTrue(((Gearbox) gears).look(open.add(0, 0, 1), open) != null, "The front is not open");
+            BusTests.click(t, player, box, open, Direction.SOUTH, wrench);
+            t.assertTrue(((Gearbox) gears).look(open.add(0, 0, 1), open) == null, "Someone reaches through the panel");
             t.assertTrue(Chains.fault(t.getLevel(), gears, left, gears, front).equals("not_parallel"), "Gears in different layers got a chain");
             Chains.tie(chained(t, from), 0, gears, left);
             Chains.tie(gears, inner, gears, front);
+            // The panel cannot go back while the chain is there.
+            BusTests.click(t, player, box, middle.add(-0.5, 0, 0), Direction.WEST, wrench);
+            t.assertTrue(!((Gearbox) gears).panel(((Gearbox) gears).face(middle.add(-0.5, 0, 0))), "The panel cuts the chain");
         }).thenIdle(3)
                 // 24 teeth to 16, and then 8 to 16.
                 .thenExecute(() -> reads(t, fan, "135 rpm.*turning")).thenExecute(() -> {

@@ -126,7 +126,7 @@ public final class Showcase {
             // Stands on the platform upstairs, and rides it down and up again like any other player.
             hall("ride-down", 44.5, 9.65, 5.5, 44.5, 9, 0).after(120, level -> ride(level, 1)), hall("ride-up", 44.5, 2.65, 5.5, 44.5, 2, 0).after(120, level -> ride(level, 2)),
             hall("gate-closed", 53.5, 3.6, 8.5, 48, 5, 4), hall("gate-moving", 53.5, 3.6, 8.5, 48, 5, 4).after(24, level -> bigDoor(level)),
-            hall("chain", 25.4, 10.9, 8.2, 26.6, 10.3, 3.5), hall("chain-case", 27.2, 11.6, 5.6, 28.1, 12.3, 3.8), hall("valve", 25.6, 4.2, 9.7, 23.3, 3.5, 10.5), hall("winch", 42.4, 10.7, 10.4, 44.5, 10, 7.6), hall("hand-drive_chain", 26.4, 10.6, 5.6, 28.5, 11.5, 3.5),
+            hall("chain", 25.4, 10.9, 8.2, 26.6, 10.3, 3.5), hall("chain-case", 27.2, 11.6, 5.6, 28.1, 12.3, 3.8), hall("hand-wrench", 32.2, 9.9, 4, 31.3, 9.74, 2.6), hall("door-drive", 25.8, 4.4, 8, 23.2, 5.2, 5.4), hall("valve", 25.6, 4.2, 9.7, 23.3, 3.5, 10.5), hall("winch", 42.4, 10.7, 10.4, 44.5, 10, 7.6), hall("hand-drive_chain", 26.4, 10.6, 5.6, 28.5, 11.5, 3.5),
             hall("gears", 34, 10.6, 9.4, 31.5, 9.6, 2), hall("gears-heavy", 34.6, 10.4, 5.8, 36.4, 10, 2.8), hall("gears-loose", 24.8, 10.2, 5.6, 25.9, 9.9, 2), hall("gears-case", 32.2, 9.9, 4, 31.55, 9.5, 2.6), hall("gears-shifting", 37.6, 11.1, 6.6, 39.6, 9.7, 3.3),
             hall("gears-pin", 32.2, 9.9, 4, 31.68, 9.5, 2.6), hall("hand-basic_large_gear", 32.2, 9.9, 4, 31.3, 9.74, 2.6), hall("hand-shaft", 32.2, 9.9, 4, 31.5, 9.22, 2.3),
             hall("hand-basic_large_cogwheel", 26.6, 10.4, 5.6, 26.3, 10.75, 2.65), hall("hand-basic_small_cogwheel", 25.4, 10, 5.4, 24.85, 9.2, 2.65),
@@ -137,7 +137,7 @@ public final class Showcase {
             hall("hand-cs_p04", 33, 3.6, 5.5, 28, 2.6, 1), hall("hand-vx_sm2", 33, 3.6, 5.5, 28, 2.6, 1), hall("hand-cs_pd9", 33, 3.6, 5.5, 28, 2.6, 1), hall("hand-kd_ar14", 33, 3.6, 5.5, 28, 2.6, 1),
             hall("hand-br_sg12", 33, 3.6, 5.5, 28, 2.6, 1), hall("hand-kd_sr40", 33, 3.6, 5.5, 28, 2.6, 1), hall("hand-br_mg6", 33, 3.6, 5.5, 28, 2.6, 1), hall("hand-br_rl2", 33, 3.6, 5.5, 28, 2.6, 1),
             hall("hand-ux_rg9", 33, 3.6, 5.5, 28, 2.6, 1), hall("hand-crowbar", 33, 3.6, 5.5, 28, 2.6, 1), hall("hand-combat_knife", 33, 3.6, 5.5, 28, 2.6, 1), hall("hand-scrap_machete", 33, 3.6, 5.5, 28, 2.6, 1),
-            hall("hand-wrench", 33, 3.6, 5.5, 28, 2.6, 1), hall("hand-steel_pipe", 33, 3.6, 5.5, 28, 2.6, 1), hall("hand-kevlar_helmet", 33, 3.6, 5.5, 28, 2.6, 1), hall("hand-scrap_chest", 33, 3.6, 5.5, 28, 2.6, 1),
+            hall("hand-steel_pipe", 33, 3.6, 5.5, 28, 2.6, 1), hall("hand-kevlar_helmet", 33, 3.6, 5.5, 28, 2.6, 1), hall("hand-scrap_chest", 33, 3.6, 5.5, 28, 2.6, 1),
             hall("car", 42.3, 10.9, 9.2, 44.6, 9.6, 5),
             weld("start", 0.5).after(60, Showcase::weldBlocks), weld("preview", 3.5), weld("done", 3.5), weld("selected", 1.5).after(80, level -> {}), weld("removed", 1.5),
             new View("gallery-off", 13, 75.2, 12.5, 180, 4).after(60, level -> gallery(level, false)), new View("gallery-on", 13, 75.2, 12.5, 180, 4).after(60, level -> gallery(level, true)),

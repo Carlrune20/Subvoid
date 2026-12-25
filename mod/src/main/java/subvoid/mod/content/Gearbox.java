@@ -1,6 +1,7 @@
 package subvoid.mod.content;
 
 import java.util.Arrays;
+import java.util.EnumSet;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Locale;
@@ -21,6 +22,8 @@ import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
+import net.neoforged.neoforge.client.model.data.ModelData;
+import net.neoforged.neoforge.client.model.data.ModelProperty;
 import org.jetbrains.annotations.Nullable;
 import subvoid.api.Bus;
 import subvoid.api.Chain;
@@ -31,14 +34,21 @@ import subvoid.api.Join;
 import subvoid.api.Port;
 import subvoid.api.RotationResult;
 import subvoid.mod.Convert;
+import subvoid.mod.arms.MeleeItem;
 
 /**
- * An open gearbox that people fill themselves, first with shafts in the places they choose, and then with small gears on them. What is
- * in it decides how its ports turn each other.
+ * A gearbox that people fill themselves, first with shafts in the places they choose, and then with small gears on them. What is in it
+ * decides how its ports turn each other. A wrench takes panels off its sides and puts them back.
  */
 public abstract class Gearbox extends MachineBlockEntity implements Chained {
     /** Distance between two parallel shafts in here, in pixels. It makes the gears about a quarter the size of cogwheels. */
     public static final double SPACING = 4.3;
+
+    /** The sides with a panel, for the model. */
+    public static final ModelProperty<Set<Direction>> PANELS = new ModelProperty<>();
+    /** The setting of a site that lists the sides without a panel, and what it calls them. Left and right are those of someone who looks at the front. */
+    static final String OPEN = "open";
+    private static final Map<String, Direction> SIDES = Map.of("front", Direction.NORTH, "back", Direction.SOUTH, "up", Direction.UP, "down", Direction.DOWN, "left", Direction.EAST, "right", Direction.WEST);
 
     /**
      * What someone points at.
@@ -55,6 +65,8 @@ public abstract class Gearbox extends MachineBlockEntity implements Chained {
     private final Map<String, RotationResult> turning = new HashMap<>();
     private boolean loadChanged;
     private double[] torques, speeds = {};
+    /** The sides with a panel, as they are when the block faces north. */
+    private final Set<Direction> panels;
     /** Shafts that only a chain reaches from outside. */
     private List<Port> inner = List.of();
 
@@ -63,7 +75,11 @@ public abstract class Gearbox extends MachineBlockEntity implements Chained {
         this.gears = new LooseGear[gears];
         shafts = new boolean[places];
         torques = new double[gears];
+        panels = EnumSet.copyOf(built());
     }
+
+    /** The sides that have a panel on a new one, with the block turned to face north. */
+    abstract Set<Direction> built();
 
     /** How the ports turn each other with these gears. Those without teeth are left out. */
     abstract GearTrain train(Gear[] gears);
@@ -107,7 +123,13 @@ public abstract class Gearbox extends MachineBlockEntity implements Chained {
 
     // People
 
-    public final @Nullable Pick look(Vec3 eye, Vec3 point) { return pick(facingNorth(eye), facingNorth(point)); }
+    public final @Nullable Pick look(Vec3 eye, Vec3 point) { return panel(face(point)) ? null : pick(facingNorth(eye), facingNorth(point)); }
+
+    /** The side that a point lies on, with the block turned to face north. */
+    public final Direction face(Vec3 point) {
+        Vec3 at = facingNorth(point).subtract(8, 8, 8);
+        return Direction.getNearest(at.x, at.y, at.z);
+    }
 
     /** A point near this block, in pixels from its corner, after it turns to face north. */
     private Vec3 facingNorth(Vec3 point) {
@@ -119,6 +141,50 @@ public abstract class Gearbox extends MachineBlockEntity implements Chained {
             case CEILING -> new Vec3(at.x, -at.z, at.y);
         };
         return at.scale(16).add(8, 8, 8);
+    }
+
+    // Panels
+
+    public final boolean panel(Direction side) { return panels.contains(side); }
+
+    private void turnPanel(Player player, Direction side) {
+        if (!panels.remove(side)) {
+            panels.add(side);
+            if (Chains.cut(level, this)) {
+                panels.remove(side);
+                player.displayClientMessage(Component.translatable("subvoid.gearbox.chained"), true);
+                return;
+            }
+        }
+        GearedShaft.CLINK.play(this);
+        setChanged();
+        sync();
+    }
+
+    /** What the client leaves out of its model. */
+    @Override public final ModelData getModelData() { return ModelData.of(PANELS, Set.copyOf(panels)); }
+
+    /** The side where a way from inside leaves this block. */
+    private Direction exit(Vec3 from, Vec3 to) {
+        Vec3 corner = Vec3.atLowerCornerOf(worldPosition), start = facingNorth(from.add(corner)), way = facingNorth(to.add(corner)).subtract(start);
+        Direction exit = Direction.NORTH;
+        double least = Double.POSITIVE_INFINITY;
+        for (Direction side : Direction.values()) {
+            double speed = way.get(side.getAxis()), left = ((side.getAxisDirection() == Direction.AxisDirection.POSITIVE ? 16 : 0) - start.get(side.getAxis())) / speed;
+            if (speed * side.getAxisDirection().getStep() < 1e-9 || left >= least) continue;
+            least = left;
+            exit = side;
+        }
+        return exit;
+    }
+
+    @Override public final boolean closed(Vec3 from, Vec3 to) { return panel(exit(from, to)); }
+
+    @Override
+    public final void open(Vec3 from, Vec3 to) {
+        if (!panels.remove(exit(from, to))) return;
+        setChanged();
+        sync();
     }
 
     // Chains
@@ -202,12 +268,17 @@ public abstract class Gearbox extends MachineBlockEntity implements Chained {
     @Override
     public final boolean accepts(ItemStack stack, Player player, Vec3 point) {
         boolean shaft = stack.is(Content.SHAFT.asItem());
+        if (MeleeItem.wrench(stack)) return true;
         Pick pick = shaft || Toothed.small(stack) ? look(player.getEyePosition(), point) : null;
         return pick != null && !(shaft && shaft(pick.place));
     }
 
     @Override
     public final void insert(Player player, ItemStack stack, Vec3 point) {
+        if (MeleeItem.wrench(stack)) {
+            turnPanel(player, face(point));
+            return;
+        }
         Pick pick = look(player.getEyePosition(), point);
         if (pick == null) return;
         if (stack.is(Content.SHAFT.asItem())) {
@@ -273,6 +344,12 @@ public abstract class Gearbox extends MachineBlockEntity implements Chained {
     @Override
     protected final void run(Outbox outbox) {
         if (!setting("gears").isEmpty()) setUp(take("gears").get("gears"));
+        if (!setting(OPEN).isEmpty()) {
+            List<String> open = List.of(take(OPEN).get(OPEN).strip().split("[\\s,]+"));
+            panels.clear();
+            SIDES.forEach((name, side) -> { if (!open.contains(name)) panels.add(side); });
+            sync();
+        }
         Chains.run(this);
         train();
         if (loadChanged) {
@@ -331,7 +408,7 @@ public abstract class Gearbox extends MachineBlockEntity implements Chained {
 
     // Saving, and what clients need to draw it
 
-    @Override public Set<String> settingNames() { return Set.of(NAME, "gears", Chains.SETTING); }
+    @Override public Set<String> settingNames() { return Set.of(NAME, "gears", OPEN, Chains.SETTING); }
 
     @Override
     protected final void saveAdditional(CompoundTag tag, HolderLookup.Provider registries) {
@@ -353,6 +430,9 @@ public abstract class Gearbox extends MachineBlockEntity implements Chained {
         tag.putInt("shafts", places);
         for (int i = 0; i < gears.length; i++) if (gears[i] != null) tag.put(key(i), gears[i].save());
         chains.write(tag);
+        int sides = 0;
+        for (Direction side : panels) sides |= 1 << side.ordinal();
+        tag.putInt("panels", sides);
     }
 
     private void read(CompoundTag tag) {
@@ -364,6 +444,10 @@ public abstract class Gearbox extends MachineBlockEntity implements Chained {
             if (gears[i] != null && !fixed(place(i))) shafts[place(i)] = true;
         }
         chains.read(tag);
+        if (tag.contains("panels")) {
+            panels.clear();
+            for (Direction side : Direction.values()) if ((tag.getInt("panels") >> side.ordinal() & 1) != 0) panels.add(side);
+        }
         reach();
         solve();
     }
@@ -376,7 +460,12 @@ public abstract class Gearbox extends MachineBlockEntity implements Chained {
 
     @Override
     protected final void readClient(CompoundTag tag) {
+        Set<Direction> before = Set.copyOf(panels);
         read(tag);
+        if (!before.equals(panels) && level != null) {
+            requestModelDataUpdate();
+            level.sendBlockUpdated(worldPosition, getBlockState(), getBlockState(), Block.UPDATE_ALL);
+        }
         speeds = new double[train.shafts()];
         for (int i = 0; i < speeds.length; i++) speeds[i] = tag.getDouble("rpm" + i);
     }

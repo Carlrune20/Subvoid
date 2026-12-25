@@ -2,17 +2,16 @@ package subvoid.mod.content;
 
 import java.util.Comparator;
 import java.util.List;
+import java.util.Objects;
 import java.util.Set;
 import java.util.TreeMap;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.nbt.CompoundTag;
-import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.LivingEntity;
-import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.AABB;
 import org.jetbrains.annotations.Nullable;
@@ -22,9 +21,11 @@ import subvoid.api.RotationSpec;
 import subvoid.blueprint.Welded;
 import subvoid.mod.Convert;
 import subvoid.mod.wiring.Welds;
+import subvoid.mod.wiring.Wiring;
 
 /**
- * Elevators and big doors. A rope pulley raises and lowers whatever is welded together below it.
+ * A rope pulley raises and lowers whatever is welded together below it, the way its shaft turns. With call panels on its data network it is
+ * an elevator, which goes to floors.
  */
 public final class Pulleys {
     private static final int MAX_DEPTH = 64;
@@ -37,55 +38,37 @@ public final class Pulleys {
         private static final int REST_TICKS = 15;
         private static final double BLOCKS_PER_TURN = 1, LOAD_EMPTY = 2, LOAD_PER_BLOCK = 0.15, LOAD_PER_RIDER = 4, LOAD_RESTING = 0.5;
         private static final int NOTHING = Integer.MIN_VALUE;
-        private static final String MODE = "mode", DOOR = "door";
+        /** How fast a load goes to the nearest place where it can stand, after its shaft stops. */
+        static final double SETTLE = 0.05;
+        private static final String MODE = "elevator";
 
         /** Heights where call panels say it can stop, with ticks until each is forgotten. */
         private final TreeMap<Integer, Integer> stops = new TreeMap<>();
         private @Nullable Integer target;
         private int rest;
-        /** Whether a door should be up, and the height it closes to. */
-        private boolean open;
-        private int closed = NOTHING;
+        /** Whether a call panel ever told it about a floor. It must not run away while the panels are silent. */
+        private boolean elevator;
         private @Nullable Moving moving;
-        /** Which way people turn it as an elevator: 1 is up, -1 is down, and 0 if they do not. */
-        private int cranked;
-        /** Heights of the lowest block of the load, of the block on the rope, and of the whole load, when last seen. */
-        private int height = NOTHING, hook = NOTHING, size;
+        /** Which way its shaft moves it: 1 is up, -1 is down, and 0 if it does not. */
+        private int way;
+        /** Heights of the lowest block of the load and of the block on the rope, when last seen. */
+        private int height = NOTHING, hook = NOTHING;
         private String trouble = "";
 
         Pulley(BlockPos pos, BlockState state) { super(pos, state); }
 
-        /** As an elevator it goes to floors when called. As a door it goes up by its own height, and down again. */
-        private boolean door() { return setting(MODE).equals(DOOR); }
+        @Override public Set<String> settingNames() { return Set.of(NAME); }
+        @Override protected String kind() { return elevator ? "elevator" : "pulley"; }
 
-        @Override public Set<String> settingNames() { return Set.of(NAME, MODE); }
-        @Override protected String kind() { return door() ? "door" : "elevator"; }
-        @Override public boolean usable() { return true; }
-
-        @Override
-        public void use(Player player) {
-            configure(MODE, door() ? "" : DOOR);
-            // Where it hangs now is where it closes.
-            open = false;
-            closed = NOTHING;
-            player.displayClientMessage(Component.translatable(door() ? "subvoid.pulley.door" : "subvoid.pulley.elevator"), true);
-        }
-
-        /** For a door whether it is open. Otherwise the floor it stands at, counted from 1 at the bottom, or 0 while it moves. */
+        /** The floor that an elevator stands at, counted from 1 at the bottom, or 0 while it moves. For others how far down the load hangs. */
         @Override
         protected String state() {
-            if (door()) return open ? "1" : "0";
+            if (!elevator) return String.valueOf(hook == NOTHING ? 0 : worldPosition.getY() - 1 - hook);
             return String.valueOf(moving != null || !stops.containsKey(height) ? 0 : stops.headMap(height, true).size());
         }
 
         @Override
         public void receive(String port, Frame frame) {
-            if (door()) {
-                if (!frame.topic().equals(Frame.SET) || Machines.isOn(frame) == open) return;
-                open = !open;
-                changed();
-                return;
-            }
             int number;
             try {
                 number = Integer.parseInt(frame.body());
@@ -93,33 +76,40 @@ public final class Pulleys {
                 return;
             }
             switch (frame.topic()) {
-                case Frame.STOP -> stops.put(number, FORGET_TICKS);
-                case Frame.CALL -> go(number);
+                case Frame.STOP -> {
+                    stops.put(number, FORGET_TICKS);
+                    if (!elevator) {
+                        elevator = true;
+                        target = null;
+                        changed();
+                    }
+                }
+                case Frame.CALL -> { if (elevator) go(number); }
                 // A switch on the same network says 0 and 1 to everyone, which would send it to the bottom.
-                case Frame.SET -> { if (frame.to().equals(address()) && number >= 1 && number <= stops.size()) go(stops.keySet().stream().skip(number - 1).findFirst().orElseThrow()); }
+                case Frame.SET -> { if (elevator && frame.to().equals(address()) && number >= 1 && number <= stops.size()) go(stops.keySet().stream().skip(number - 1).findFirst().orElseThrow()); }
                 default -> {}
             }
         }
 
         private void go(int y) {
             // Calls wait while someone moves it by hand.
-            if (cranked != 0 || y >= worldPosition.getY()) return;
+            if (way != 0 || y >= worldPosition.getY()) return;
             target = y;
             changed();
         }
 
-        /** Follows people who turn its shaft. Clockwise from behind is up. A door opens or closes, and an elevator goes to the next floor. It stays where it is when they let go. */
-        private void crank() {
-            int way = Crank.way(turning(), getBlockState().getValue(MachineBlock.Facing.FACING));
-            if (door()) {
-                if (way == 0 || open == way > 0) return;
-                open = !open;
-                changed();
-                return;
-            }
-            if (way == cranked && (way == 0 || target != null || rest > 0 || level.getGameTime() % LOOK_TICKS != 0)) return;
-            cranked = way;
-            target = way == 0 ? null : next(way);
+        /**
+         * Goes the way its shaft turns, which is up if that is clockwise from behind. When the shaft stops, so does the load. A machine that
+         * turns an elevator only gives it strength, but people take it from floor to floor.
+         */
+        private void follow() {
+            if (turning().state() == RotationResult.State.STALLED) return;
+            int to = elevator && !turning().hand() ? 0 : (int) Math.signum(Machines.clockwise(turning(), getBlockState().getValue(MachineBlock.Facing.FACING)));
+            if (to == way && (to == 0 || target != null || elevator && rest > 0 || level.getGameTime() % LOOK_TICKS != 0)) return;
+            way = to;
+            Integer next = to == 0 ? null : next(to);
+            if (Objects.equals(next, target)) return;
+            target = next;
             changed();
         }
 
@@ -137,25 +127,24 @@ public final class Pulleys {
 
         /** Where the lowest block of the load should be, or null if it may stay. */
         @Override
-        public @Nullable Integer goal() {
-            if (!door()) return target;
-            return closed == NOTHING ? null : Integer.valueOf(open ? closed + size : closed);
-        }
+        public @Nullable Integer goal() { return target; }
 
         @Override
         protected void run(Outbox outbox) {
             stops.entrySet().removeIf(e -> e.setValue(e.getValue() - 1) <= 1);
             if (moving != null && moving.isRemoved()) moving = null;
             if (rest > 0) rest--;
-            crank();
+            // Without its panels and their wire it is a plain pulley again.
+            if (elevator && stops.isEmpty() && level.getGameTime() % FORGET_TICKS == 0 && !Wiring.connected((ServerLevel) level, worldPosition, "data")) {
+                elevator = false;
+                changed();
+            }
+            follow();
             if (moving != null) return;
-            Integer goal = goal();
-            if (level.getGameTime() % LOOK_TICKS != 0 && (goal == null || goal == height)) return;
+            if (level.getGameTime() % LOOK_TICKS != 0 && (target == null || target == height)) return;
             Welded load = look();
-            if (door() && closed == NOTHING && height != NOTHING) closed = open ? height - size : height;
-            goal = goal();
-            if (goal == null || height == NOTHING) return;
-            if (height == goal) {
+            if (target == null || height == NOTHING) return;
+            if (height == target) {
                 target = null;
                 return;
             }
@@ -172,7 +161,6 @@ public final class Pulleys {
             List<BlockPos> blocks = load.blocks().stream().map(Convert::pos).toList();
             trouble = Moving.fault((ServerLevel) level, load, worldPosition);
             int low = blocks.stream().mapToInt(BlockPos::getY).min().orElse(NOTHING), rope = blocks.isEmpty() ? NOTHING : at.getY();
-            size = blocks.stream().mapToInt(BlockPos::getY).max().orElse(-1) - (blocks.isEmpty() ? 0 : low) + 1;
             if (low == height && rope == hook) return load;
             height = low;
             hook = rope;
@@ -181,7 +169,7 @@ public final class Pulleys {
         }
 
         @Override
-        public double speed() { return Math.abs(turning().rpm()) * BLOCKS_PER_TURN / 1200; }
+        public double speed() { return turning().rpm() == 0 && target == null ? SETTLE : Math.abs(turning().rpm()) * BLOCKS_PER_TURN / 1200; }
 
         @Override public void adopt(Moving found) { if (moving == null) moving = found; }
         @Override public void trouble(String what) { trouble = what; }
@@ -211,25 +199,22 @@ public final class Pulleys {
 
         @Override
         public String reading() {
-            String place = moving != null ? "moving" : height == NOTHING ? "no load" : door() && closed != NOTHING && height == closed ? "closed"
-                    : door() && height == closed + size ? "open" : "at height " + height;
-            return place + ", " + (door() ? "" : stops.size() + " floors, ") + (trouble.isEmpty() ? "" : trouble + ", ") + super.reading();
+            String place = moving != null ? "moving" : height == NOTHING ? "no load" : "at height " + height;
+            return place + ", " + (elevator ? stops.size() + " floors, " : "") + (trouble.isEmpty() ? "" : trouble + ", ") + super.reading();
         }
 
         @Override
         protected void saveAdditional(CompoundTag tag, HolderLookup.Provider registries) {
             super.saveAdditional(tag, registries);
             if (target != null) tag.putInt("target", target);
-            tag.putBoolean("open", open);
-            if (closed != NOTHING) tag.putInt("closed", closed);
+            tag.putBoolean(MODE, elevator);
         }
 
         @Override
         protected void loadAdditional(CompoundTag tag, HolderLookup.Provider registries) {
             super.loadAdditional(tag, registries);
             target = tag.contains("target") ? tag.getInt("target") : null;
-            open = tag.getBoolean("open");
-            closed = tag.contains("closed") ? tag.getInt("closed") : NOTHING;
+            elevator = tag.getBoolean(MODE);
         }
 
         @Override

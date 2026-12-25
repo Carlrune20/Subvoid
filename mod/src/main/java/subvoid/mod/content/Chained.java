@@ -37,6 +37,12 @@ public interface Chained {
     /** Whether something is inside this machine where a chain between two of its wheels would run. */
     default boolean crowded(int from, int to) { return false; }
 
+    /** Whether a panel closes the side where a straight chain would leave this block. Both points are in blocks from its corner, and the first is inside. */
+    default boolean closed(Vec3 from, Vec3 to) { return false; }
+
+    /** Takes that panel off. */
+    default void open(Vec3 from, Vec3 to) {}
+
     /** Its chains are not the same as before. */
     void rechained();
 }

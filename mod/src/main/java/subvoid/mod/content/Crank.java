@@ -37,12 +37,6 @@ public final class Crank extends Machines.Turning {
 
     static Crank winch(BlockPos pos, BlockState state) { return new Crank(pos, state, 20, 30, 2); }
 
-    /** What a turn clockwise is about the world's axis, for someone who looks at a shaft from this side. 1 or -1. */
-    private static int clockwise(Direction side) { return side.getAxisDirection() == Direction.AxisDirection.NEGATIVE ? 1 : -1; }
-
-    /** Which way people turn a machine with its shaft at the back: 1 if it is clockwise from behind, -1 if it is not, and 0 if they do not turn it. */
-    static int way(RotationResult turning, Direction front) { return turning.hand() ? (int) Math.signum(turning.rpm()) * clockwise(front.getOpposite()) : 0; }
-
     /** The side that people stand on. */
     public Direction front() { return Bearing.front(getBlockState()); }
 
@@ -72,7 +66,7 @@ public final class Crank extends Machines.Turning {
         if (turning().hand() && !people.isEmpty() && level.getGameTime() % CLICK_TICKS == 0) level.playSound(null, worldPosition, SoundEvents.CHAIN_STEP, SoundSource.BLOCKS, 0.5f, 0.8f);
     }
 
-    @Override public RotationSpec rotation(String port) { return people.isEmpty() ? RotationSpec.NONE : RotationSpec.byHand(speed * way * clockwise(front()), torque * people.size()); }
+    @Override public RotationSpec rotation(String port) { return people.isEmpty() ? RotationSpec.NONE : RotationSpec.byHand(-speed * way * Machines.clockwise(front()), torque * people.size()); }
     @Override public void rotated(String port, RotationResult result) { turning(result); }
     @Override public String reading() { return (people.isEmpty() ? "let go, " : people.size() == 1 ? "turned by hand, " : "turned by " + people.size() + " people, ") + super.reading(); }
 }

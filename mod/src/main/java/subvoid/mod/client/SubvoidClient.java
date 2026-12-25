@@ -13,6 +13,8 @@ import net.minecraft.client.renderer.RenderType;
 import net.minecraft.client.renderer.item.ItemProperties;
 import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.client.renderer.texture.TextureAtlasSprite;
+import net.minecraft.client.renderer.block.BlockModelShaper;
+import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.SectionPos;
@@ -156,7 +158,15 @@ public final class SubvoidClient {
             event.register(MachineRenderer.VALVE_WHEEL);
             event.register(MachineRenderer.WINCH_CRANK);
             event.register(MachineRenderer.CHAIN_LINK);
+            event.register(MachineRenderer.SHAFT_PANEL);
+            event.register(MachineRenderer.PLAIN_PANEL);
             event.register(LootBagRenderer.MODEL);
+        }
+
+        @SubscribeEvent
+        static void onBaked(ModelEvent.ModifyBakingResult event) {
+            for (var box : List.of(Content.GEAR_CASE, Content.CORNER_GEARBOX))
+                for (BlockState state : box.get().getStateDefinition().getPossibleStates()) event.getModels().computeIfPresent(BlockModelShaper.stateToModelLocation(state), (at, model) -> new PanelModel(model));
         }
 
         @SubscribeEvent

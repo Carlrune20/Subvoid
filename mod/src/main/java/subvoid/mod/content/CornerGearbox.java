@@ -1,5 +1,6 @@
 package subvoid.mod.content;
 
+import java.util.EnumSet;
 import java.util.List;
 import java.util.Set;
 import net.minecraft.core.BlockPos;
@@ -29,6 +30,7 @@ public final class CornerGearbox extends Gearbox {
         ways = CornerShafts.SIDES.stream().map(name -> ports().stream().filter(port -> port.name().equals(name)).map(Port::side).findFirst().orElseThrow()).toList();
     }
 
+    @Override Set<Direction> built() { return EnumSet.complementOf(EnumSet.of(Direction.NORTH, Direction.SOUTH)); }
     @Override GearTrain train(Gear[] gears) { return CornerShafts.train(gears, ways); }
     @Override GearTrain.Layout parse(String text) { return CornerShafts.parse(text); }
     @Override boolean room(Gear[] gears, int at, Gear.Size size) { return CornerShafts.room(gears, at, size); }
@@ -84,5 +86,5 @@ public final class CornerGearbox extends Gearbox {
         };
     }
 
-    @Override public Set<String> settingNames() { return Set.of("gears", Chains.SETTING); }
+    @Override public Set<String> settingNames() { return Set.of("gears", OPEN, Chains.SETTING); }
 }

@@ -94,10 +94,10 @@ public final class BusTests {
         }).thenIdle(3).thenExecute(() -> active(t, LAMP, false)).thenSucceed();
     }
 
-    /** Orders that come at any moment, faster than the door can follow. It must always end where it belongs. */
+    /** Orders to its gearshift that come at any moment, faster than the door can follow. It must always end where it belongs. */
     @GameTest(template = "empty", timeoutTicks = 1000)
     public static void doorEndsWhereItShould(GameTestHelper t) {
-        BlockPos drive = new BlockPos(8, 5, 8);
+        BlockPos drive = new BlockPos(8, 5, 8), shift = drive.north(), motor = shift.north();
         floor(t);
         generator(t);
         // Four blocks wide, with the drive above the second. It opens to the west, seen from the south.
@@ -106,16 +106,20 @@ public final class BusTests {
         // The wall above, and beside the space that the door needs. The wire may run along the door at first, and then has to move.
         for (int x = 0; x < 16; x++) for (int y = 2; y <= 6; y++) if (y >= 5 || x < 2 || x > 10) t.setBlock(x, y, 8, Content.CONCRETE.get());
         t.setBlock(drive, Content.DOOR_DRIVE.get().defaultBlockState().setValue(MachineBlock.Facing.FACING, Direction.SOUTH));
-        connect(t, SOURCE, "power", drive, "power", 2_000_000);
+        machine(t, drive).configure("slide", "left");
+        for (int y = 2; y < motor.getY(); y++) t.setBlock(motor.atY(y), Content.CONCRETE.get());
+        t.setBlock(shift, Content.GEARSHIFT.get().defaultBlockState().setValue(MachineBlock.Facing.FACING, Direction.SOUTH));
+        t.setBlock(motor, Content.MOTOR.get().defaultBlockState().setValue(MachineBlock.Facing.FACING, Direction.SOUTH));
+        connect(t, SOURCE, "power", motor, "power", 2_000_000);
         Random random = new Random(4);
         GameTestSequence s = t.startSequence().thenIdle(15);
         for (int i = 0; i < 40; i++) {
-            String on = String.valueOf(random.nextInt(2));
-            s.thenExecute(() -> machine(t, drive).receive("data", new Frame("test", "door", Frame.SET, on))).thenIdle(1 + random.nextInt(12));
+            String way = String.valueOf(random.nextInt(3) - 1);
+            s.thenExecute(() -> machine(t, shift).receive("data", new Frame("test", "shift", Frame.SET, way))).thenIdle(1 + random.nextInt(12));
         }
-        for (String on : List.of("1", "0", "1")) s.thenExecute(() -> machine(t, drive).receive("data", new Frame("test", "door", Frame.SET, on))).thenIdle(80).thenExecute(() -> {
-            t.assertTrue(machine(t, drive).reading().equals(on.equals("1") ? "open" : "closed"), "The door is " + machine(t, drive).reading());
-            for (int x = 1; x < 15; x++) t.assertTrue(t.getBlockState(new BlockPos(x, 3, 8)).is(Content.STEEL_PLATE.get()) == (on.equals("1") ? x >= 3 && x <= 6 : x >= 7 && x <= 10), "Order " + on + ", wrong at " + x);
+        for (String on : List.of("-1", "1", "-1")) s.thenExecute(() -> machine(t, shift).receive("data", new Frame("test", "shift", Frame.SET, on))).thenIdle(80).thenExecute(() -> {
+            t.assertTrue(machine(t, drive).reading().startsWith(on.equals("-1") ? "open" : "closed"), "The door is " + machine(t, drive).reading());
+            for (int x = 1; x < 15; x++) t.assertTrue(t.getBlockState(new BlockPos(x, 3, 8)).is(Content.STEEL_PLATE.get()) == (on.equals("-1") ? x >= 3 && x <= 6 : x >= 7 && x <= 10), "Order " + on + ", wrong at " + x);
         });
         s.thenSucceed();
     }

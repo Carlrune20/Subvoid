@@ -123,6 +123,8 @@ class SiteTest {
         assertTrue(problems().stream().anyMatch(p -> p.contains("nothing welded below")), problems()::toString);
         editor.weld(new Area(door, door));
         editor.set(new BlockKey(13, 2, 12), BlockRef.parse("concrete"));
+        assertTrue(problems().stream().noneMatch(p -> p.contains("cannot open its door")), problems()::toString);
+        editor.configure(drive, "slide", "left");
         assertTrue(problems().stream().anyMatch(p -> p.contains("cannot open its door")), problems()::toString);
         editor.configure(drive, "slide", "right");
         assertTrue(problems().stream().noneMatch(p -> p.contains("cannot open its door")), problems()::toString);
@@ -131,19 +133,15 @@ class SiteTest {
     }
 
     @Test
-    void checkFindsBearingsWithoutRoom() {
+    void checkFindsBearingsWithoutALoad() {
         BlockKey bearing = new BlockKey(12, 3, 12), last = new BlockKey(14, 4, 12);
         editor.set(bearing, BlockRef.parse("bearing[face=floor,facing=north]"));
         assertTrue(problems().stream().anyMatch(p -> p.contains("nothing in front of it")), problems()::toString);
         editor.fill(Area.between(new BlockKey(12, 4, 12), last), BlockRef.parse("concrete"));
         editor.weld(Area.between(new BlockKey(12, 4, 12), last));
-        // Right beside the hinge a block is no problem, but halfway to where it opens it is.
-        editor.set(new BlockKey(11, 4, 12), BlockRef.parse("concrete"));
-        assertTrue(problems().stream().noneMatch(p -> p.contains("cannot turn")), problems()::toString);
-        editor.set(new BlockKey(13, 4, 13), BlockRef.parse("concrete"));
-        assertTrue(problems().stream().anyMatch(p -> p.contains("cannot turn")), problems()::toString);
-        editor.configure(bearing, "open", "-90");
-        assertTrue(problems().stream().noneMatch(p -> p.contains("cannot turn")), problems()::toString);
+        assertTrue(problems().stream().noneMatch(p -> p.contains("The bearing")), problems()::toString);
+        editor.weld(Area.between(bearing, new BlockKey(12, 4, 12)));
+        assertTrue(problems().stream().anyMatch(p -> p.contains("welded to its own load")), problems()::toString);
     }
 
     @Test
