@@ -12,7 +12,6 @@ The welding tool works like super glue in Create.
   must be connected, and its corners less than 24 blocks apart.
 - **Cancel**: sneak and click, or put the tool away.
 - **Remove a weld**: hit it. The weld you look at lights up.
-- **Weld while building**: hold the tool in your other hand. Each block you place is welded to the block you place it on.
 
 Blocks in a weld that touch each other move as one. Boxes that share a block hold on to each other, so odd shapes take several
 boxes. Lamps, panels, sensors and buttons come along with the block they hang on, welded or not. Each weld wears the tool a little,

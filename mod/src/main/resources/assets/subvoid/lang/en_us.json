@@ -364,6 +364,7 @@
   "subvoid.subtitle.blow": "Blow",
   "subvoid.subtitle.armor": "Armor clanks",
   "subvoid.inventory.title": "Subvoid // Tactical Interface - Inventory",
+  "subvoid.inventory.body": "Total",
   "subvoid.inventory.storage": "Storage",
   "subvoid.inventory.tab.body": "Armor and body",
   "subvoid.inventory.tab.crafting": "Crafting",

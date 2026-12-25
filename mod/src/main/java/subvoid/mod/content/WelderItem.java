@@ -13,33 +13,23 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.InteractionResult;
-import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.context.UseOnContext;
-import net.minecraft.world.level.BlockGetter;
-import net.minecraft.world.level.ClipContext;
 import net.minecraft.world.level.Level;
-import net.minecraft.world.level.block.Blocks;
-import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
-import net.minecraft.world.level.material.FluidState;
-import net.minecraft.world.phys.BlockHitResult;
-import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.neoforge.event.level.BlockEvent;
-import org.jetbrains.annotations.Nullable;
 import subvoid.api.BlockKey;
-import subvoid.api.Side;
 import subvoid.blueprint.Area;
 import subvoid.blueprint.Welded;
 import subvoid.mod.Convert;
 import subvoid.mod.wiring.Welds;
 
 /**
- * Welds blocks together. In the main hand, two clicks weld a box, and hitting a weld removes it. The client handles that, and sends
- * {@link WeldInput}. In the off hand, it welds each block that the player places to the block it was placed against.
+ * Welds blocks together. Two clicks weld a box, and hitting a weld removes it. The client handles that, and sends
+ * {@link WeldInput}.
  */
 public final class WelderItem extends Item {
     public WelderItem(Properties properties) { super(properties); }
@@ -50,9 +40,8 @@ public final class WelderItem extends Item {
     @Override public boolean canAttackBlock(BlockState state, Level level, BlockPos pos, Player player) { return false; }
 
     public static void onPlace(BlockEvent.EntityPlaceEvent event) {
-        if (!(event.getLevel() instanceof ServerLevel level) || !(event.getEntity() instanceof Player player)) return;
+        if (!(event.getLevel() instanceof ServerLevel level) || !(event.getEntity() instanceof Player)) return;
         BlockPos pos = event.getPos();
-        if (player.getOffhandItem().is(Content.WELDER)) weldPlaced(level, player, pos);
         // Shows that the new block is part of a weld.
         BlockKey at = Convert.key(pos);
         List<Area> welds = Welds.at(level, at);
@@ -61,30 +50,6 @@ public final class WelderItem extends Item {
             BlockKey next = Convert.key(pos.relative(side));
             if (blocks.movable(next) && welds.stream().anyMatch(weld -> weld.contains(next))) spark(level, pos.getCenter().relative(side, 0.5), 5);
         }
-    }
-
-    private static void weldPlaced(ServerLevel level, Player player, BlockPos pos) {
-        Vec3 eye = player.getEyePosition();
-        BlockHitResult hit = without(level, pos).clip(new ClipContext(eye, eye.add(player.getLookAngle().scale(player.blockInteractionRange())), ClipContext.Block.OUTLINE, ClipContext.Fluid.NONE, player));
-        BlockPos against = hit.getBlockPos();
-        if (hit.getType() == HitResult.Type.MISS || !against.relative(hit.getDirection()).equals(pos)) return;
-        BlockKey at = Convert.key(against), placed = Convert.key(pos);
-        Side side = Convert.side(hit.getDirection());
-        if (!Welds.blocks(level).holds(at, side) || Welds.at(level, at).stream().anyMatch(weld -> weld.contains(placed))) return;
-        Welds.add(level, Area.between(at, placed));
-        player.getOffhandItem().hurtAndBreak(1, player, EquipmentSlot.OFFHAND);
-        level.playSound(null, pos, SoundEvents.FIRE_EXTINGUISH, SoundSource.BLOCKS, 0.2f, 1.8f);
-    }
-
-    /** The level as it was before a block was placed. */
-    private static BlockGetter without(Level level, BlockPos gone) {
-        return new BlockGetter() {
-            @Override public @Nullable BlockEntity getBlockEntity(BlockPos pos) { return level.getBlockEntity(pos); }
-            @Override public BlockState getBlockState(BlockPos pos) { return pos.equals(gone) ? Blocks.AIR.defaultBlockState() : level.getBlockState(pos); }
-            @Override public FluidState getFluidState(BlockPos pos) { return getBlockState(pos).getFluidState(); }
-            @Override public int getHeight() { return level.getHeight(); }
-            @Override public int getMinBuildHeight() { return level.getMinBuildHeight(); }
-        };
     }
 
     private static void spark(ServerLevel level, Vec3 at, int count) { level.sendParticles(ParticleTypes.ELECTRIC_SPARK, at.x, at.y, at.z, count, 0.1, 0.1, 0.1, 0.1); }

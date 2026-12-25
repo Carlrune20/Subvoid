@@ -5,11 +5,13 @@ import io.netty.channel.embedded.EmbeddedChannel;
 import java.util.List;
 import java.util.UUID;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
 import net.minecraft.gametest.framework.GameTest;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.Connection;
 import net.minecraft.network.protocol.PacketFlow;
+import net.minecraft.network.protocol.game.ServerboundPlayerActionPacket;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.server.network.CommonListenerCookie;
 import net.minecraft.world.InteractionHand;
@@ -17,11 +19,14 @@ import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.projectile.Arrow;
+import net.minecraft.world.inventory.InventoryMenu;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.GameType;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
+import net.neoforged.neoforge.common.NeoForge;
+import net.neoforged.neoforge.event.tick.PlayerTickEvent;
 import net.neoforged.neoforge.gametest.GameTestHolder;
 import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
 import net.neoforged.neoforge.network.registration.NetworkRegistry;
@@ -178,11 +183,24 @@ public final class BodyTests {
     }
 
     @GameTest(template = "empty")
+    public static void nobodyHasAnOffHand(GameTestHelper t) {
+        ServerPlayer player = player(t);
+        t.assertFalse(player.inventoryMenu.getSlot(InventoryMenu.SHIELD_SLOT).isActive(), "The slot is there");
+        player.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(Items.SHIELD));
+        player.connection.handlePlayerAction(new ServerboundPlayerActionPacket(ServerboundPlayerActionPacket.Action.SWAP_ITEM_WITH_OFFHAND, BlockPos.ZERO, Direction.DOWN));
+        t.assertTrue(player.getMainHandItem().is(Items.SHIELD), "The hands were swapped");
+        player.setItemInHand(InteractionHand.OFF_HAND, new ItemStack(Items.TORCH, 7));
+        NeoForge.EVENT_BUS.post(new PlayerTickEvent.Post(player));
+        t.assertTrue(player.getOffhandItem().isEmpty() && player.getInventory().countItem(Items.TORCH) == 7, "The torches did not move");
+        leave(player);
+        t.succeed();
+    }
+
+    @GameTest(template = "empty")
     public static void aBagKeepsEverythingUntilItIsEmpty(GameTestHelper t) {
         ServerPlayer player = player(t);
         for (int i = 0; i < 36; i++) player.getInventory().setItem(i, new ItemStack(Items.IRON_SWORD));
         player.setItemSlot(EquipmentSlot.HEAD, new ItemStack(Items.IRON_HELMET));
-        player.setItemSlot(EquipmentSlot.OFFHAND, new ItemStack(Items.SHIELD));
         player.inventoryMenu.setCarried(new ItemStack(Items.DIAMOND, 3));
         player.inventoryMenu.getCraftSlots().setItem(0, new ItemStack(Items.STICK, 7));
         player.hurt(player.damageSources().fall(), 1000);
@@ -206,7 +224,7 @@ public final class BodyTests {
         finder.getInventory().clearContent();
         loaded.interact(finder, InteractionHand.MAIN_HAND);
         var found = finder.getInventory();
-        t.assertTrue(found.countItem(Items.IRON_HELMET) == 1 && found.countItem(Items.SHIELD) == 1 && found.countItem(Items.DIAMOND) == 3 && found.countItem(Items.STICK) == 7, "Something is missing: " + found.items);
+        t.assertTrue(found.countItem(Items.IRON_HELMET) == 1 && found.countItem(Items.DIAMOND) == 3 && found.countItem(Items.STICK) == 7, "Something is missing: " + found.items);
         loaded.tick();
         t.assertTrue(!loaded.isAlive(), "The empty bag is still there");
         leave(finder);

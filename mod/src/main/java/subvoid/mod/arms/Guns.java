@@ -2,7 +2,6 @@ package subvoid.mod.arms;
 
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
-import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
@@ -107,9 +106,7 @@ public final class Guns {
                 if (ammo(item).caliber().equals(gun.caliber())) supply.put(item, Integer.MAX_VALUE);
             return supply;
         }
-        List<ItemStack> all = new ArrayList<>(player.getInventory().items);
-        all.addAll(player.getInventory().offhand);
-        for (ItemStack stack : all) {
+        for (ItemStack stack : player.getInventory().items) {
             Ammo ammo = stack.isEmpty() ? null : ammo(stack.getItem());
             if (ammo != null && ammo.caliber().equals(gun.caliber())) supply.merge(stack.getItem(), stack.getCount(), Integer::sum);
         }

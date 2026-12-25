@@ -37,8 +37,8 @@ final class FieldInventory extends EffectRenderingInventoryScreen<InventoryMenu>
     private static final int WIDTH = 360, HEIGHT = 140, STEP = 18, AWAY = -10_000;
     private static final int LEFT = 5, RIGHT = 166, HEADER = 21, ITEMS = 169;
     private static final int WORN_X = 11, FIGURE = 33, STATS = 67, STATS_STEP = 23, TOTAL = 117;
-    /** Where the armor and the other hand are. */
-    private static final int[] WORN_Y = {33, 52, 71, 90, 112};
+    private static final int QUICK = 112, SHIELD = 11, BODY = 27;
+    private static final int[] WORN_Y = {33, 52, 71, 90};
     private static final int GRID_X = 76, GRID_Y = 48, RESULT_X = 136, ARROW_X = 115;
     private static final int RAIL = 336, TAB = 20, FIRST_TAB = 18, READOUTS = 61, READOUT_STEP = 26;
     private static final EquipmentSlot[] ARMOR = {EquipmentSlot.HEAD, EquipmentSlot.CHEST, EquipmentSlot.LEGS, EquipmentSlot.FEET};
@@ -96,9 +96,8 @@ final class FieldInventory extends EffectRenderingInventoryScreen<InventoryMenu>
         put(InventoryMenu.RESULT_SLOT, crafting ? RESULT_X : AWAY, GRID_Y + STEP / 2);
         for (int i = 0; i < 4; i++) put(InventoryMenu.CRAFT_SLOT_START + i, crafting ? GRID_X + i % 2 * STEP : AWAY, GRID_Y + i / 2 * STEP);
         for (int i = 0; i < ARMOR.length; i++) put(InventoryMenu.ARMOR_SLOT_START + i, WORN_X, WORN_Y[i]);
-        put(InventoryMenu.SHIELD_SLOT, WORN_X, WORN_Y[4]);
         for (int i = 0; i < 27; i++) put(InventoryMenu.INV_SLOT_START + i, ITEMS + i % 9 * STEP, 34 + i / 9 * STEP);
-        for (int i = 0; i < 9; i++) put(InventoryMenu.USE_ROW_SLOT_START + i, ITEMS + i * STEP, WORN_Y[4]);
+        for (int i = 0; i < 9; i++) put(InventoryMenu.USE_ROW_SLOT_START + i, ITEMS + i * STEP, QUICK);
     }
 
     // Drawing
@@ -132,12 +131,14 @@ final class FieldInventory extends EffectRenderingInventoryScreen<InventoryMenu>
         String room = used + " / " + player.getInventory().items.size();
         Lettering.NORMAL.write(g, I18n.get("subvoid.inventory.storage"), x + RIGHT + 6, y + HEADER, Tactical.PALE, false);
         Lettering.SMALL.write(g, room, x + RIGHT + 155 - Lettering.SMALL.width(room), y + HEADER + 0.5, Tactical.DIM, false);
-        for (int i = 0; i < WORN_Y.length; i++) if (menu.slots.get(i < ARMOR.length ? InventoryMenu.ARMOR_SLOT_START + i : InventoryMenu.SHIELD_SLOT).getItem().isEmpty()) Tactical.sheet(g, x + WORN_X, y + WORN_Y[i], STEP * i, 198, 16, 16);
+        for (int i = 0; i < WORN_Y.length; i++) if (menu.slots.get(InventoryMenu.ARMOR_SLOT_START + i).getItem().isEmpty()) Tactical.sheet(g, x + WORN_X, y + WORN_Y[i], STEP * i, 198, 16, 16);
         if (crafting) grid(g, x, y);
         else for (int i = 0; i < ARMOR.length; i++) {
             stats(g, player.getItemBySlot(ARMOR[i]), x + STATS, y + WORN_Y[i] + 4);
             if (i > 0) g.fill(x + STATS, y + WORN_Y[i] - 2, x + STATS + 4 * STATS_STEP, y + WORN_Y[i] - 1, LINE);
         }
+        Tactical.largeIcon(g, Icon.SHIELD, x + SHIELD, y + TOTAL - 2, Tactical.GREEN);
+        Lettering.NORMAL.write(g, I18n.get("subvoid.inventory.body"), x + BODY, y + TOTAL + 1, Tactical.PALE, false);
         total(g, player, x + STATS, y + TOTAL);
         rail(g, player, x + RAIL, y);
         InventoryScreen.renderEntityInInventoryFollowsMouse(g, x + FIGURE, y + 32, x + FIGURE + 33, y + 110, 31, 0.0625f, mouseX, mouseY, player);
@@ -210,7 +211,7 @@ final class FieldInventory extends EffectRenderingInventoryScreen<InventoryMenu>
     /** The outlines of empty armor slots are on our own sheet. */
     @Override
     protected void renderSlot(GuiGraphics g, Slot slot) {
-        boolean worn = slot.index >= InventoryMenu.ARMOR_SLOT_START && slot.index < InventoryMenu.ARMOR_SLOT_END || slot.index == InventoryMenu.SHIELD_SLOT;
+        boolean worn = slot.index >= InventoryMenu.ARMOR_SLOT_START && slot.index < InventoryMenu.ARMOR_SLOT_END;
         if (!worn || slot.hasItem() || isQuickCrafting) super.renderSlot(g, slot);
     }
 

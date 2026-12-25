@@ -133,7 +133,7 @@ public final class Showcase {
             hall("hand-ux_rg9", 33, 3.6, 5.5, 28, 2.6, 1), hall("hand-crowbar", 33, 3.6, 5.5, 28, 2.6, 1), hall("hand-combat_knife", 33, 3.6, 5.5, 28, 2.6, 1), hall("hand-scrap_machete", 33, 3.6, 5.5, 28, 2.6, 1),
             hall("hand-wrench", 33, 3.6, 5.5, 28, 2.6, 1), hall("hand-steel_pipe", 33, 3.6, 5.5, 28, 2.6, 1), hall("hand-kevlar_helmet", 33, 3.6, 5.5, 28, 2.6, 1), hall("hand-scrap_chest", 33, 3.6, 5.5, 28, 2.6, 1),
             hall("car", 42.3, 10.9, 9.2, 44.6, 9.6, 5),
-            weld("start", 0.5).after(60, Showcase::weldBlocks), weld("preview", 3.5), weld("done", 3.5), weld("selected", 1.5).after(80, level -> {}), weld("removed", 1.5), weld("placed", 0.5).after(60, Showcase::takeBlocks),
+            weld("start", 0.5).after(60, Showcase::weldBlocks), weld("preview", 3.5), weld("done", 3.5), weld("selected", 1.5).after(80, level -> {}), weld("removed", 1.5),
             new View("gallery-off", 13, 75.2, 12.5, 180, 4).after(60, level -> gallery(level, false)), new View("gallery-on", 13, 75.2, 12.5, 180, 4).after(60, level -> gallery(level, true)),
             new View("inventory", 14, 72.7, 13, 180, 8).after(60, level -> fillInventory(level, 0)), new View("inventory-disks", 14, 72.7, 13, 180, 8).after(60, Showcase::openCreative), new View("inventory-field", 28, 41.2, 6.5, 170, 4).after(70, Showcase::equip), new View("inventory-crafting", 14, 72.7, 13, 180, 8).after(80, Showcase::equip), new View("inventory-small", 14, 72.7, 13, 180, 8).after(80, Showcase::equip), new View("inventory-large", 14, 72.7, 13, 180, 8).after(80, Showcase::equip), new View("inventory-hd", 14, 72.7, 13, 180, 8).after(80, Showcase::equip), new View("hotbar", 28, 41.2, 6.5, 170, 4).after(40, Showcase::equip), new View("inventory-more", 14, 72.7, 13, 180, 8).after(60, level -> fillInventory(level, 36)),
             new View("inventory-arms", 14, 72.7, 13, 180, 8).after(60, level -> fillInventory(level, BuiltInRegistries.ITEM.stream().filter(item -> BuiltInRegistries.ITEM.getKey(item).getNamespace().equals(Subvoid.ID)).toList().indexOf(Arms.GUNS.getFirst().get()))),
@@ -257,7 +257,7 @@ public final class Showcase {
         for (int i = 0; i < hotbar.size(); i++) player.getInventory().setItem(i, hotbar.get(i));
         for (int i = 0; i < rest.size(); i++) player.getInventory().setItem(9 + i, rest.get(i));
         player.getInventory().selected = 1;
-        player.setItemInHand(InteractionHand.OFF_HAND, new ItemStack(Items.TORCH, 7));
+        player.setItemInHand(InteractionHand.OFF_HAND, new ItemStack(Items.TORCH, 7)); // Moves to the inventory at once
     }
 
     private static ItemStack item(String name, int count) {
@@ -342,18 +342,12 @@ public final class Showcase {
         level.players().getFirst().getInventory().setItem(1, ItemStack.EMPTY);
     }
 
-    /** Blocks in one hand and the tool in the other. */
-    private static void takeBlocks(ServerLevel level) {
-        level.players().getFirst().getInventory().setItem(0, Content.CONCRETE.toStack());
-        level.players().getFirst().getInventory().offhand.set(0, Content.WELDER.toStack());
-    }
-
     /** Clicks the way a player would, some time before the picture. */
     private static void clickWelds(Minecraft mc, String name) {
         mc.player.getInventory().selected = name.startsWith("weld-") || name.startsWith("shoot-") ? 0 : 1;
         mc.options.hideGui = !name.startsWith("body-") && !name.startsWith("shoot-") && !name.startsWith("weld-") && !name.startsWith("hall-hand-") && !name.equals("hall-gears-pin") && !name.startsWith("hall-wire-");
         var key = switch (name) {
-            case "weld-start", "weld-done", "weld-placed", "hall-wire-start", "hall-wire-bend", "hall-wire-unbent" -> mc.options.keyUse;
+            case "weld-start", "weld-done", "hall-wire-start", "hall-wire-bend", "hall-wire-unbent" -> mc.options.keyUse;
             case "weld-removed", "hall-wire-cancelled", "hall-wire-removed" -> mc.options.keyAttack;
             default -> null;
         };

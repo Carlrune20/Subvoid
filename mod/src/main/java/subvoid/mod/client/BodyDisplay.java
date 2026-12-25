@@ -11,7 +11,6 @@ import net.minecraft.client.renderer.PostChain;
 import net.minecraft.client.resources.language.I18n;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.Mth;
-import net.minecraft.world.entity.HumanoidArm;
 import net.minecraft.world.item.ItemStack;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.bus.api.SubscribeEvent;
@@ -55,7 +54,7 @@ final class BodyDisplay {
         LocalPlayer player = minecraft.player;
         if (player == null || minecraft.gameMode == null || !minecraft.gameMode.canHurtPlayer() || minecraft.getCameraEntity() != player) return;
         Vitals vitals = Body.vitals(player);
-        boolean narrow = MARGIN + WIDTH > g.guiWidth() / 2 - Hotbar.reach(player, HumanoidArm.LEFT);
+        boolean narrow = MARGIN + WIDTH > g.guiWidth() / 2 - Hotbar.HALF;
         int x = MARGIN, y = g.guiHeight() - MARGIN - HEIGHT - (narrow ? ABOVE_HOTBAR : 0);
         RenderSystem.enableBlend();
         big(g, Icon.HEALTH, player.getHealth(), x, y, player.getHealth() <= LOW_HEALTH);

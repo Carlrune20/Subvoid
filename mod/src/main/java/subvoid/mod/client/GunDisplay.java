@@ -8,7 +8,6 @@ import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.client.resources.language.I18n;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.chat.Component;
-import net.minecraft.world.entity.HumanoidArm;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.neoforged.api.distmarker.Dist;
@@ -88,7 +87,7 @@ final class GunDisplay {
         if (player == null || gun == null || player.isSpectator()) return;
         ItemStack held = player.getMainHandItem();
         Loaded loaded = Guns.loaded(held);
-        boolean narrow = MARGIN + WIDTH > g.guiWidth() / 2 - Hotbar.reach(player, HumanoidArm.RIGHT);
+        boolean narrow = MARGIN + WIDTH > g.guiWidth() / 2 - Hotbar.HALF;
         int right = g.guiWidth() - MARGIN, y = g.guiHeight() - MARGIN - Lettering.BIG.height - (narrow ? ABOVE_HOTBAR : 0), rounds = GunControls.rounds();
         var supply = Guns.supply(player, gun);
         Item ammo = supply.containsKey(loaded.ammo()) || rounds > 0 || supply.isEmpty() ? loaded.ammo() : supply.keySet().iterator().next();
