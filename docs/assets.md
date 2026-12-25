@@ -10,7 +10,7 @@ warm lights, and its own grain, worn edges and scratches:
 | Material | Where |
 | --- | --- |
 | Painted shell, light grey | Power, computers, lights and small devices |
-| Cast steel, mid grey | Everything that turns or moves: shafts, gearboxes, gear case, clutch, brake, gearshift, fan, bearing, pulley, door drive, door panel, platform, pipe |
+| Cast steel, mid grey | Everything that turns or moves: shafts, gearboxes, clutch, brake, gearshift, fan, bearing, pulley, door drive, door panel, platform, pipe |
 | Dark frame, bare metal | Frames, vents and feet, and shafts, sockets and bolts on both kinds |
 | Blue, red, copper, olive, amber | Small parts only, in quiet tones. Bright colors are for things that glow |
 
@@ -38,7 +38,8 @@ The first, rusty set is in `art/worn/`. It is for run-down places later, and is 
 | Pipe | `pipe.json` | A plain test model, drawn upright |
 | Platform | `platform.json` | A grate on a braced frame, for elevator floors and catwalks |
 | Gearshift | `gearshift_r.json`, `gearshift_n.json`, `gearshift_1.json` to `gearshift_3.json` | One for each position of its lever |
-| Loose gears | `models/obj/gear_small.obj`, `gear_medium.obj`, `gear_large.obj`, and `textures/item/basic_gear.png` to `advanced_gear.png` | One block wide between two shafts, turning about z through the middle of the block, with a tooth pointing at each of the four sides. The gear case draws the same models smaller |
+| Gears and cogwheels | `models/obj/gear_small.obj`, `gear_medium.obj`, `gear_large.obj`, `cogwheel_small.obj`, `cogwheel_large.obj`, and `textures/item/basic_gear.png` to `advanced_gear.png` | Turning about z through the middle. One block wide between the shafts of two gears, which gearboxes draw at about a quarter of that. Cogwheels are drawn as they are: a small one reaches 0.5 blocks to where it meshes and a large one 0.91 |
+| Shafts inside gearboxes | `thin_shaft.json` | Along z, and drawn as long as they need to be |
 | Covered shaft, shaft | `covered_shaft.json`, `shaft.json` | Drawn upright |
 | Door panel | `door_panel.json` | A thin wall that runs from west to east, for sliding doors. Doors can be made of any other block too |
 

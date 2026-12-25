@@ -152,6 +152,7 @@ public final class SubvoidClient {
         static void onModels(ModelEvent.RegisterAdditional event) {
             event.register(MachineRenderer.FAN_ROTOR);
             event.register(MachineRenderer.BEARING_PLATE);
+            event.register(MachineRenderer.THIN_SHAFT);
             event.register(LootBagRenderer.MODEL);
         }
 

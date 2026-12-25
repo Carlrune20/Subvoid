@@ -16,16 +16,21 @@ import net.minecraft.client.resources.model.BakedModel;
 import net.minecraft.client.resources.model.ModelResourceLocation;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
+import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.BlockHitResult;
 import net.neoforged.neoforge.client.model.data.ModelData;
-import subvoid.api.GearTrain;
+import subvoid.api.Gear;
+import subvoid.api.NineShafts;
+import subvoid.api.Side;
 import subvoid.mod.Subvoid;
 import subvoid.mod.content.Bearing;
+import subvoid.mod.content.CogwheelItem;
 import subvoid.mod.content.Content;
+import subvoid.mod.content.CornerGearbox;
 import subvoid.mod.content.GearCase;
-import subvoid.mod.content.GearItem;
+import subvoid.mod.content.Gearbox;
 import subvoid.mod.content.GearedShaft;
 import subvoid.mod.content.LooseGear;
 import subvoid.mod.content.MachineBlock;
@@ -35,12 +40,14 @@ import subvoid.mod.content.Pulleys;
 import subvoid.mod.content.ScreenView;
 import subvoid.mod.content.Spinning;
 import subvoid.mod.content.Terminal;
+import subvoid.mod.content.Toothed;
 import subvoid.sim.hardware.Panels;
 
 /** Draws the parts of machines that move or change: shafts, fan rotors, ropes and terminal screens. */
 final class MachineRenderer implements BlockEntityRenderer<MachineBlockEntity> {
     static final ModelResourceLocation FAN_ROTOR = ModelResourceLocation.standalone(Subvoid.id("block/fan_rotor")),
-            BEARING_PLATE = ModelResourceLocation.standalone(Subvoid.id("block/bearing_plate"));
+            BEARING_PLATE = ModelResourceLocation.standalone(Subvoid.id("block/bearing_plate")),
+            THIN_SHAFT = ModelResourceLocation.standalone(Subvoid.id("block/thin_shaft"));
     /** The top left corner and the width of a terminal's text, in pixels, before its screen is tilted. */
     private static final float SCREEN_X = 13.6f, SCREEN_Y = 14.8f, SCREEN_Z = 5.9f, SCREEN_WIDTH = 11.4f;
     /** What the screen of a terminal is tilted around, in pixels, and how far. */
@@ -48,9 +55,10 @@ final class MachineRenderer implements BlockEntityRenderer<MachineBlockEntity> {
     /** The edge around the glass of a display, and how far back the glass is, in blocks. */
     private static final float FRAME = 1.25f / 16, GLASS = 12.5f / 16;
     private static final int TEXT_RANGE = 12, GEAR_RANGE = 32;
-    /** Half the width of the outline around a pin, in blocks, and the thickness of a gear in a case, compared to one on a shaft. */
-    private static final double PIN = 0.05;
-    private static final float GEAR_DEPTH = 0.62f, STRIPPED = 0.88f;
+    /** Thickness of a gear in a nine-shaft and in a corner gearbox, and of the shafts in the latter, compared to their models. */
+    private static final float GEAR_DEPTH = 0.62f, CORNER_DEPTH = 0.35f, CORNER_SHAFT = 1.5f;
+    /** How big a wheel without teeth is, compared to a whole one. */
+    private static final float STRIPPED = 0.88f;
 
     private final Font font;
 
@@ -77,23 +85,26 @@ final class MachineRenderer implements BlockEntityRenderer<MachineBlockEntity> {
                     gear(shaft.gear(), 1, 1, state, pose, buffers, light, overlay);
                 }
                 pose.popPose();
+                meshing(shaft, pose, buffers);
             }
             case Bearing bearing -> {
                 BlockPos ahead = machine.getBlockPos().relative(bearing.front());
                 pose.pushPose();
-                face(pose, state.getValue(MachineBlock.Facing.FACING));
+                mounted(pose, state);
                 pose.translate(0.5, 0.5, 0.5);
-                pose.mulPose(Axis.XP.rotationDegrees(switch (state.getValue(MachineBlock.Mounted.FACE)) {
-                    case WALL -> 0;
-                    case FLOOR -> 90;
-                    case CEILING -> -90;
-                }));
                 pose.mulPose(Axis.ZP.rotationDegrees((float) bearing.shown(partialTick)));
                 pose.translate(-0.5, -0.5, -0.5);
                 model(Minecraft.getInstance().getModelManager().getModel(BEARING_PLATE), state, pose, buffers, LevelRenderer.getLightColor(machine.getLevel(), ahead), overlay);
                 pose.popPose();
             }
-            case GearCase gears -> gears(gears, partialTick, pose, buffers, overlay);
+            case Gearbox box when near(box, GEAR_RANGE) -> {
+                pose.pushPose();
+                mounted(pose, state);
+                if (box instanceof GearCase gears) gears(gears, partialTick, pose, buffers, overlay);
+                else if (box instanceof CornerGearbox corner) corner(corner, partialTick, pose, buffers, light, overlay);
+                aim(box, partialTick, pose, buffers);
+                pose.popPose();
+            }
             case Spinning part when state.is(Content.FAN) -> {
                 Direction facing = state.getValue(MachineBlock.Facing.FACING);
                 BlockPos ahead = machine.getBlockPos().relative(facing);
@@ -107,32 +118,104 @@ final class MachineRenderer implements BlockEntityRenderer<MachineBlockEntity> {
         }
     }
 
-    private void gears(GearCase gears, float partialTick, PoseStack pose, MultiBufferSource buffers, int overlay) {
-        if (!near(gears, GEAR_RANGE)) return;
-        BlockState state = gears.getBlockState();
-        int light = LevelRenderer.getLightColor(gears.getLevel(), gears.getBlockPos().relative(state.getValue(MachineBlock.Facing.FACING)));
-        pose.pushPose();
-        face(pose, state.getValue(MachineBlock.Facing.FACING));
-        for (int pin = 0; pin < GearTrain.PINS; pin++) for (int layer = 0; layer < GearTrain.LAYERS; layer++) {
-            LooseGear gear = gears.gear(pin, layer);
-            if (gear == null) continue;
-            pose.pushPose();
-            pose.translate(GearCase.x(pin) / 16, GearCase.y(pin) / 16, GearCase.z(layer) / 16);
-            float angle = angle(gears, gears.reversed() ? -gears.rpm(pin) : gears.rpm(pin), partialTick);
-            pose.mulPose(Axis.ZP.rotationDegrees(pin % 2 == 0 ? angle : angle + 180f / gear.gear.size().teeth));
-            gear(gear, (float) GearCase.SPACING / 16, GEAR_DEPTH, state, pose, buffers, light, overlay);
-            pose.popPose();
-        }
-        // Shows someone with a gear, or with an empty hand, which pin they point at.
+    /** Where someone points at this machine, or null. */
+    private static BlockHitResult aimed(MachineBlockEntity machine) {
         Minecraft minecraft = Minecraft.getInstance();
-        if (minecraft.player != null && !minecraft.options.hideGui && minecraft.hitResult instanceof BlockHitResult hit && hit.getBlockPos().equals(gears.getBlockPos())
-                && (minecraft.player.getMainHandItem().isEmpty() || minecraft.player.getMainHandItem().getItem() instanceof GearItem)) {
-            GearCase.Pick pick = gears.pick(minecraft.player.getEyePosition(partialTick), hit.getLocation());
-            if (pick != null) {
-                double x = GearCase.x(pick.pin()) / 16, y = GearCase.y(pick.pin()) / 16;
-                LevelRenderer.renderLineBox(pose, buffers.getBuffer(RenderType.lines()), new AABB(x - PIN, y - PIN, 1 / 16.0, x + PIN, y + PIN, 14 / 16.0), 0.35f, 0.85f, 0.95f, 1);
+        return minecraft.player != null && !minecraft.options.hideGui && minecraft.hitResult instanceof BlockHitResult hit && hit.getBlockPos().equals(machine.getBlockPos()) ? hit : null;
+    }
+
+    private static void outline(AABB box, PoseStack pose, MultiBufferSource buffers) { LevelRenderer.renderLineBox(pose, buffers.getBuffer(RenderType.lines()), box, 0.35f, 0.85f, 0.95f, 1); }
+
+    /** Shows someone with a cogwheel where it would mesh with the one they point at. */
+    private static void meshing(GearedShaft shaft, PoseStack pose, MultiBufferSource buffers) {
+        BlockHitResult hit = shaft.gear() == null ? null : aimed(shaft);
+        if (hit == null || Minecraft.getInstance().player.isSecondaryUseActive() || !(Minecraft.getInstance().player.getMainHandItem().getItem() instanceof CogwheelItem item)) return;
+        BlockPos place = CogwheelItem.meshing(shaft.getLevel(), shaft.getBlockPos(), hit.getDirection(), hit.getLocation(), Minecraft.getInstance().player.getMainHandItem());
+        if (place == null) return;
+        double radius = radius(item.gear()), thin = 0.16;
+        Direction.Axis axis = shaft.getBlockState().getValue(MachineBlock.Shaft.AXIS);
+        outline(new AABB(place.subtract(shaft.getBlockPos()).getCenter(), place.subtract(shaft.getBlockPos()).getCenter())
+                .inflate(axis == Direction.Axis.X ? thin : radius, axis == Direction.Axis.Y ? thin : radius, axis == Direction.Axis.Z ? thin : radius), pose, buffers);
+    }
+
+    /** Of a cogwheel, in blocks. A large and a small one fit a diagonal together. */
+    private static double radius(Gear gear) { return gear.size() == Gear.Size.LARGE_COGWHEEL ? Math.sqrt(2) - 0.5 : 0.5; }
+
+    /** Shows someone with a gear, a shaft or an empty hand which place in a gearbox they point at. */
+    private static void aim(Gearbox box, float partialTick, PoseStack pose, MultiBufferSource buffers) {
+        BlockHitResult hit = aimed(box);
+        if (hit == null) return;
+        ItemStack hand = Minecraft.getInstance().player.getMainHandItem();
+        boolean shaft = hand.is(Content.SHAFT.asItem());
+        if (!shaft && !hand.isEmpty() && !Toothed.small(hand)) return;
+        Gearbox.Pick pick = box.look(Minecraft.getInstance().player.getEyePosition(partialTick), hit.getLocation());
+        if (pick == null || shaft && box.shaft(pick.place()) || hand.isEmpty() && box.taken(pick) < 0 && !box.shaft(pick.place())) return;
+        outline(scaled(box.outline(pick, shaft || hand.isEmpty() && box.taken(pick) < 0 || !box.shaft(pick.place()))), pose, buffers);
+    }
+
+    private static AABB scaled(AABB box) { return new AABB(box.minX / 16, box.minY / 16, box.minZ / 16, box.maxX / 16, box.maxY / 16, box.maxZ / 16); }
+
+    /** Parallel shafts, and the gears on them. */
+    private static void gears(GearCase gears, float partialTick, PoseStack pose, MultiBufferSource buffers, int overlay) {
+        BlockState state = gears.getBlockState();
+        int light = LevelRenderer.getLightColor(gears.getLevel(), gears.getBlockPos().relative(gears.front()));
+        for (int place = 0; place < NineShafts.PLACES; place++) {
+            if (!gears.shaft(place)) continue;
+            for (int layer = 0; layer < NineShafts.LAYERS; layer++) {
+                int at = NineShafts.gear(place, layer);
+                double rpm = gears.rpm(NineShafts.shaft(at));
+                // Every other shaft is turned by half a tooth, so that the gears fit into each other.
+                float angle = angle(gears, turned(gears.front()) ? rpm : -rpm, partialTick);
+                boolean middle = place == NineShafts.MIDDLE;
+                pose.pushPose();
+                pose.translate(GearCase.x(place) / 16, GearCase.y(place) / 16, 0);
+                if (middle || layer == 0) shaft(middle && layer == 0 ? GearCase.MEET + 0.2 : middle ? 0 : GearCase.FRONT, middle && layer == 1 ? GearCase.MEET - 0.2 : GearCase.BACK, 1, angle, state, pose, buffers, light, overlay);
+                LooseGear gear = gears.gear(at);
+                if (gear != null) {
+                    pose.translate(0, 0, GearCase.z(at) / 16);
+                    pose.mulPose(Axis.ZP.rotationDegrees(place % 2 == 0 ? angle : angle + 180f / gear.gear.size().teeth));
+                    gear(gear, (float) Gearbox.SPACING / 16, GEAR_DEPTH, state, pose, buffers, light, overlay);
+                }
+                pose.popPose();
             }
         }
+    }
+
+    /** Whether the back of a gearbox lies at the high end of the axis that its shafts turn around. */
+    private static boolean turned(Direction front) { return front.getAxisDirection() == Direction.AxisDirection.NEGATIVE; }
+
+    /** Four shafts that come in from the sides, with a gear at the end of each. */
+    private static void corner(CornerGearbox box, float partialTick, PoseStack pose, MultiBufferSource buffers, int light, int overlay) {
+        BlockState state = box.getBlockState();
+        for (int side = 0; side < box.gears(); side++) {
+            if (!box.shaft(side)) continue;
+            Side way = box.way(side);
+            float angle = angle(box, way.dx + way.dy + way.dz > 0 ? box.rpm(side) : -box.rpm(side), partialTick);
+            double depth = box.depth(side);
+            LooseGear gear = box.gear(side);
+            pose.pushPose();
+            pose.translate(0.5, 0.5, 0.5);
+            // From the top around to the right, as seen from the front, and then with z along the shaft to the outside.
+            pose.mulPose(Axis.ZP.rotationDegrees(90 * side));
+            pose.mulPose(Axis.XP.rotationDegrees(-90));
+            shaft(depth, CornerGearbox.EDGE, CORNER_SHAFT, angle, state, pose, buffers, light, overlay);
+            if (gear != null) {
+                pose.translate(0, 0, depth / 16);
+                pose.mulPose(Axis.ZP.rotationDegrees(side % 2 == 0 ? angle : angle + 180f / gear.gear.size().teeth));
+                gear(gear, (float) Gearbox.SPACING / 16, CORNER_DEPTH, state, pose, buffers, light, overlay);
+            }
+            pose.popPose();
+        }
+    }
+
+    /** Draws a thin shaft along z, from one distance to another in pixels. */
+    private static void shaft(double from, double to, float size, float angle, BlockState state, PoseStack pose, MultiBufferSource buffers, int light, int overlay) {
+        pose.pushPose();
+        pose.translate(0, 0, from / 16);
+        pose.mulPose(Axis.ZP.rotationDegrees(angle));
+        pose.scale(size, size, (float) (to - from) / 16);
+        pose.translate(-0.5, -0.5, 0);
+        model(Minecraft.getInstance().getModelManager().getModel(THIN_SHAFT), state, pose, buffers, light, overlay);
         pose.popPose();
     }
 
@@ -164,6 +247,18 @@ final class MachineRenderer implements BlockEntityRenderer<MachineBlockEntity> {
     private static void face(PoseStack pose, Direction facing) {
         pose.translate(0.5, 0.5, 0.5);
         pose.mulPose(Axis.YP.rotationDegrees(180 - facing.toYRot()));
+        pose.translate(-0.5, -0.5, -0.5);
+    }
+
+    /** Turns something made to face north on a wall. */
+    private static void mounted(PoseStack pose, BlockState state) {
+        face(pose, state.getValue(MachineBlock.Facing.FACING));
+        pose.translate(0.5, 0.5, 0.5);
+        pose.mulPose(Axis.XP.rotationDegrees(switch (state.getValue(MachineBlock.Mounted.FACE)) {
+            case WALL -> 0;
+            case FLOOR -> 90;
+            case CEILING -> -90;
+        }));
         pose.translate(-0.5, -0.5, -0.5);
     }
 
@@ -242,7 +337,7 @@ final class MachineRenderer implements BlockEntityRenderer<MachineBlockEntity> {
         return switch (machine) {
             case Pulleys.Pulley pulley -> box.expandTowards(0, -64, 0);
             case Peripherals.Panel panel -> box.inflate(Math.max(panel.display().wide(), panel.display().high()));
-            case GearedShaft shaft when shaft.gear() != null -> box.inflate(0.25);
+            case GearedShaft shaft when shaft.gear() != null -> box.inflate(1.6);
             default -> box.inflate(0.1);
         };
     }

@@ -145,6 +145,18 @@ class BusNetworkTest {
     }
 
     @Test
+    void aSmallCogwheelMeshesWithALargeOneAtADiagonal() {
+        Box small = shaft(0, 0, 0, 12), large = shaft(0, 1, 1, 24), back = shaft(0, 0, 2, 12), beside = shaft(0, 1, 2, 24), ahead = shaft(1, -1, 0, 24);
+        small.rotation = new RotationSpec(120, 5, 0);
+        network.tick();
+        assertEquals(-60, large.rpm);
+        assertEquals(120, back.rpm);
+        // Side by side, a small and a large one do not mesh, and neither do two that are not in one plane.
+        assertEquals(0, beside.rpm);
+        assertEquals(0, ahead.rpm);
+    }
+
+    @Test
     void framesReachTheirAddressOneTickLater() {
         Box a = data(0, "a"), b = data(5, "b"), c = data(9, "c");
         network.add(wire(Bus.DATA, 0, 5, 1000));
@@ -267,11 +279,13 @@ class BusNetworkTest {
     }
 
     /** A shaft along x. */
-    private Box shaft(int x, int y, int teeth) {
+    private Box shaft(int x, int y, int teeth) { return shaft(x, y, 0, teeth); }
+
+    private Box shaft(int x, int y, int z, int teeth) {
         Box box = new Box(new Port("a", Bus.ROTATION, Flow.BOTH, Side.WEST, 3, 3, 0), new Port("b", Bus.ROTATION, Flow.BOTH, Side.EAST, 3, 3, 0));
         box.joins = List.of(Join.gear("a", "b", 1));
         box.teeth = teeth;
-        network.add(new BlockKey(x, y, 0), box);
+        network.add(new BlockKey(x, y, z), box);
         return box;
     }
 

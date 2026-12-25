@@ -55,6 +55,7 @@ public final class BearingTests {
         BusTests.floor(t);
         t.setBlock(FLOOR, Content.BEARING.get().defaultBlockState().setValue(MachineBlock.Mounted.FACE, AttachFace.FLOOR));
         t.setBlock(FLOOR.below(), Content.CORNER_GEARBOX.get());
+        BusTests.machine(t, FLOOR.below()).configure("gears", "left:basic_large up:basic_large");
         motor(t, FLOOR.below().east(), Direction.WEST);
     }
 

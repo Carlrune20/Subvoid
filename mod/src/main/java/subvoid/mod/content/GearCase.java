@@ -1,237 +1,85 @@
 package subvoid.mod.content;
 
-import java.util.Arrays;
-import java.util.HashMap;
-import java.util.List;
 import java.util.Locale;
-import java.util.Map;
-import java.util.Objects;
-import java.util.Set;
 import net.minecraft.core.BlockPos;
-import net.minecraft.core.Direction;
-import net.minecraft.core.HolderLookup;
-import net.minecraft.nbt.CompoundTag;
-import net.minecraft.network.chat.Component;
-import net.minecraft.world.entity.player.Player;
-import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
+import org.jetbrains.annotations.Nullable;
 import subvoid.api.Gear;
 import subvoid.api.GearTrain;
-import subvoid.api.Join;
-import subvoid.api.RotationResult;
+import subvoid.api.NineShafts;
 
-/** An open case with nine pins. People put gears on the pins, which decides how its shafts turn each other. */
-public final class GearCase extends MachineBlockEntity {
-    /** Distance between two pins, in pixels. */
-    public static final double SPACING = 4.2;
+/** The nine-shaft gearbox. Turning comes in at the back in the middle, and leaves at the front at the speed that its gears make. */
+public final class GearCase extends Gearbox {
     /** Middle of the gears at the back and in front, from the open side, in pixels. */
-    private static final double[] DEPTHS = {10.2, 4.4};
-    public static final double THICKNESS = 4;
+    private static final double[] DEPTHS = {10.4, 4.6};
+    /** Where shafts start and end, and where the two in the middle meet. */
+    public static final double FRONT = 1.4, BACK = 14, MEET = 7.5;
+    private static final double THICKNESS = 4;
+    /** How much closer to the front of a shaft a look has to be than to its back, in pixels. */
+    private static final double CLEARLY = 0.3;
 
-    /**
-     * What someone points at.
-     *
-     * @param layer of the gear there, or -1 for a bare pin
-     */
-    public record Pick(int pin, int layer) {}
+    GearCase(BlockPos pos, BlockState state) { super(pos, state, NineShafts.PLACES, NineShafts.GEARS); }
 
-    private final LooseGear[][] gears = new LooseGear[GearTrain.PINS][GearTrain.LAYERS];
-    private GearTrain train = new GearTrain(new Gear[GearTrain.PINS][GearTrain.LAYERS]);
-    private final Map<String, RotationResult> turning = new HashMap<>();
-    private boolean loadChanged;
-    private double[][] torques = new double[GearTrain.PINS][GearTrain.LAYERS];
-    /** Speed of each pin. */
-    private double[] speeds = new double[GearTrain.PINS];
+    // Where the shafts are, with the block facing north
 
-    GearCase(BlockPos pos, BlockState state) { super(pos, state); }
+    /** The left of someone who looks in is at the high end. */
+    public static double x(int place) { return 8 + (1 - place % NineShafts.ROW) * SPACING; }
 
-    // Where the pins are, seen from the open side
+    public static double y(int place) { return 8 + (1 - place / NineShafts.ROW) * SPACING; }
 
-    /** From the left as the case sees it, in pixels. */
-    public static double x(int pin) { return 8 + (1 - pin % GearTrain.ROW) * SPACING; }
+    public static double z(int gear) { return DEPTHS[gear % NineShafts.LAYERS]; }
 
-    public static double y(int pin) { return 8 + (1 - pin / GearTrain.ROW) * SPACING; }
+    @Override GearTrain train(Gear[] gears) { return NineShafts.train(gears); }
+    @Override GearTrain.Layout parse(String text) { return NineShafts.parse(text); }
+    @Override boolean room(Gear[] gears, int at, Gear.Size size) { return NineShafts.room(gears, at, size); }
+    @Override boolean fixed(int place) { return place == NineShafts.MIDDLE; }
+    @Override public int place(int gear) { return gear / NineShafts.LAYERS; }
 
-    public static double z(int layer) { return DEPTHS[layer]; }
-
-    private static double radius(LooseGear gear) { return gear.gear.size().teeth * SPACING / Gear.BESIDE; }
-
-    /** What a look through this point falls on, or null. */
-    public Pick pick(Vec3 eye, Vec3 point) {
-        float turn = (float) Math.toRadians(getBlockState().getValue(MachineBlock.Facing.FACING).toYRot() - 180);
-        Vec3 from = eye.subtract(worldPosition.getCenter()).yRot(turn).scale(16).add(8, 8, 8), to = point.subtract(worldPosition.getCenter()).yRot(turn).scale(16).add(8, 8, 8);
-        Vec3 way = to.subtract(from);
-        // Only from the open side.
-        if (way.z < 1e-3 || from.z > 0) return null;
-        for (int layer = GearTrain.LAYERS - 1; layer >= 0; layer--) {
-            Vec3 at = from.add(way.scale((DEPTHS[layer] - THICKNESS / 2 - from.z) / way.z));
-            for (int pin = 0; pin < GearTrain.PINS; pin++)
-                if (gears[pin][layer] != null && Math.hypot(at.x - x(pin), at.y - y(pin)) < radius(gears[pin][layer])) return new Pick(pin, layer);
+    @Override
+    @Nullable Pick pick(Vec3 from, Vec3 point) {
+        Vec3 way = point.subtract(from);
+        // Only through the open side.
+        if (way.z < 1e-3 || Math.abs(point.z) > 0.01) return null;
+        for (int layer = NineShafts.LAYERS - 1; layer >= 0; layer--) {
+            Vec3 at = at(point, way, DEPTHS[layer] - THICKNESS / 2);
+            for (int place = 0; place < NineShafts.PLACES; place++) {
+                int gear = NineShafts.gear(place, layer);
+                if (gear(gear) != null && Math.hypot(at.x - x(place), at.y - y(place)) < gear(gear).gear.size().teeth * SPACING / Gear.BESIDE) return new Pick(place, gear);
+            }
         }
-        Vec3 at = from.add(way.scale((DEPTHS[0] - from.z) / way.z));
-        long column = Math.round((8 - at.x) / SPACING) + 1, row = Math.round((8 - at.y) / SPACING) + 1;
-        return column < 0 || column >= GearTrain.ROW || row < 0 || row >= GearTrain.ROW ? null : new Pick((int) (row * GearTrain.ROW + column), -1);
-    }
-
-    /** The gear there, or null. */
-    public LooseGear gear(int pin, int layer) { return gears[pin][layer]; }
-
-    public double rpm(int pin) { return speeds[pin]; }
-
-    // People
-
-    @Override public boolean usable(Player player, Vec3 point) { return player.getMainHandItem().isEmpty() && pick(player.getEyePosition(), point) != null; }
-
-    /** Takes a gear out. */
-    @Override
-    public void use(Player player, Vec3 point) {
-        Pick pick = pick(player.getEyePosition(), point);
-        if (pick == null) return;
-        // A pin gives the gear that is in front.
-        int layer = pick.layer >= 0 ? pick.layer : gears[pick.pin][1] != null ? 1 : 0;
-        if (gears[pick.pin][layer] == null) return;
-        player.getInventory().placeItemBackInInventory(gears[pick.pin][layer].stack());
-        gears[pick.pin][layer] = null;
-        rearranged();
-    }
-
-    @Override public boolean accepts(ItemStack stack, Player player, Vec3 point) { return stack.getItem() instanceof GearItem && pick(player.getEyePosition(), point) != null; }
-
-    @Override
-    public void insert(Player player, ItemStack stack, Vec3 point) {
-        Pick pick = pick(player.getEyePosition(), point);
-        LooseGear gear = LooseGear.of(stack);
-        if (pick == null || gear == null) return;
-        int layer = GearTrain.layer(sizes(), pick.pin, gear.gear.size());
-        if (layer < 0) {
-            player.displayClientMessage(Component.translatable("subvoid.gear.no_room"), true);
-            return;
+        // Then the nearest shaft, or the nearest hole in the back.
+        Pick best = null;
+        double least = SPACING / 2;
+        for (int place = 0; place < NineShafts.PLACES; place++) for (int layer = 0; layer < (shaft(place) ? NineShafts.LAYERS : 1); layer++) {
+            double off = shaft(place) ? distance(point, way, place, layer == 0 ? MEET : FRONT, layer == 0 ? BACK : MEET) + layer * CLEARLY : distance(point, way, place, BACK, BACK);
+            if (off >= least) continue;
+            least = off;
+            best = new Pick(place, NineShafts.gear(place, layer));
         }
-        gears[pick.pin][layer] = gear;
-        stack.consume(1, player);
-        rearranged();
+        return best;
     }
 
-    private Gear.Size[][] sizes() {
-        return Arrays.stream(gears).map(pin -> Arrays.stream(pin).map(gear -> gear == null ? null : gear.gear.size()).toArray(Gear.Size[]::new)).toArray(Gear.Size[][]::new);
-    }
+    private static Vec3 at(Vec3 point, Vec3 way, double z) { return point.add(way.scale((z - point.z) / way.z)); }
 
-    private void rearranged() {
-        solve();
-        GearedShaft.CLINK.play(this);
-        setChanged();
-        rejoin();
-        sync();
-    }
-
-    private void solve() {
-        train = new GearTrain(Arrays.stream(gears).map(pin -> Arrays.stream(pin).map(gear -> gear == null || gear.stripped() ? null : gear.gear).toArray(Gear[]::new)).toArray(Gear[][]::new));
-        loadChanged = true;
+    /** How close a look comes to part of a shaft. */
+    private static double distance(Vec3 point, Vec3 way, int place, double front, double back) {
+        Vec3 start = at(point, way, 0);
+        double x = start.x - x(place), y = start.y - y(place), dx = way.x / way.z, dy = way.y / way.z, turn = dx * dx + dy * dy;
+        double z = Math.clamp(turn < 1e-9 ? back : -(x * dx + y * dy) / turn, front, back);
+        return Math.hypot(x + dx * z, y + dy * z);
     }
 
     @Override
-    protected void broken() {
-        for (LooseGear[] pin : gears) for (LooseGear gear : pin) if (gear != null) Block.popResource(level, worldPosition, gear.stack());
+    public AABB outline(Pick pick, boolean shaft) {
+        double x = x(pick.place()), y = y(pick.place());
+        if (shaft) return new AABB(x, y, FRONT, x, y, BACK).inflate(0.7, 0.7, 0);
+        int gear = gear(pick.gear()) != null || taken(pick) < 0 ? pick.gear() : taken(pick);
+        double radius = gear(gear) == null ? 1.2 : gear(gear).gear.size().teeth * SPACING / Gear.BESIDE;
+        return new AABB(x, y, z(gear), x, y, z(gear)).inflate(radius, radius, THICKNESS / 2 - 0.3);
     }
 
-    // Turning
-
-    @Override public List<Join> joins() { return train.joins(); }
-
-    @Override
-    public void rotated(String port, RotationResult result) { if (!Objects.equals(turning.put(port, result), result)) loadChanged = true; }
-
-    @Override
-    protected void run(Outbox outbox) {
-        if (!setting("gears").isEmpty()) setUp(take("gears").get("gears"));
-        if (loadChanged) {
-            loadChanged = false;
-            torques = train.torques(shaft -> turning.getOrDefault(shaft, RotationResult.IDLE).torque());
-            double[] before = speeds;
-            speeds = new double[GearTrain.PINS];
-            GearTrain.SHAFTS.forEach((shaft, from) -> {
-                for (int pin = 0; pin < GearTrain.PINS; pin++) if (train.ratio(from, pin) != 0) speeds[pin] = turning.getOrDefault(shaft, RotationResult.IDLE).rpm() * train.ratio(from, pin);
-            });
-            if (!Arrays.equals(before, speeds)) sync();
-        }
-        boolean broke = false;
-        for (int pin = 0; pin < GearTrain.PINS; pin++) for (int layer = 0; layer < GearTrain.LAYERS; layer++)
-            if (gears[pin][layer] != null && torques[pin][layer] > 0) broke |= GearedShaft.wear(this, gears[pin][layer], torques[pin][layer]);
-        if (!broke) return;
-        solve();
-        rejoin();
-        sync();
-    }
-
-    private void setUp(String text) {
-        Gear[][] wanted;
-        try {
-            wanted = GearTrain.parse(text);
-        } catch (IllegalArgumentException e) {
-            return;
-        }
-        for (int pin = 0; pin < GearTrain.PINS; pin++) for (int layer = 0; layer < GearTrain.LAYERS; layer++)
-            gears[pin][layer] = wanted[pin][layer] == null ? null : new LooseGear(wanted[pin][layer], 0);
-        rearranged();
-    }
-
-    private RotationResult middle() { return turning.getOrDefault("front", RotationResult.IDLE); }
-
-    /** Speed of the middle pin, and load. */
-    @Override protected String state() { return String.format(Locale.ROOT, "%.0f %.0f", middle().rpm(), middle().effort() * 100); }
-
-    @Override
-    public String reading() {
-        StringBuilder text = new StringBuilder(Machines.turn(middle()));
-        for (Map.Entry<String, Integer> shaft : GearTrain.SHAFTS.entrySet()) {
-            double rpm = turning.getOrDefault(shaft.getKey(), RotationResult.IDLE).rpm();
-            if (shaft.getValue() != GearTrain.SHAFTS.get("front") && rpm != 0) text.append(String.format(Locale.ROOT, ", %s %.0f rpm", shaft.getKey(), rpm));
-        }
-        for (LooseGear[] pin : gears) for (LooseGear gear : pin) if (gear != null && gear.stripped()) return text + ", " + gear.reading();
-        return text.toString();
-    }
-
-    // Saving, and what clients need to draw it
-
-    @Override public Set<String> settingNames() { return Set.of(NAME, "gears"); }
-
-    @Override
-    protected void saveAdditional(CompoundTag tag, HolderLookup.Provider registries) {
-        super.saveAdditional(tag, registries);
-        writeGears(tag);
-    }
-
-    @Override
-    protected void loadAdditional(CompoundTag tag, HolderLookup.Provider registries) {
-        readGears(tag);
-        super.loadAdditional(tag, registries);
-    }
-
-    private void writeGears(CompoundTag tag) {
-        for (int pin = 0; pin < GearTrain.PINS; pin++) for (int layer = 0; layer < GearTrain.LAYERS; layer++)
-            if (gears[pin][layer] != null) tag.put("pin" + pin + "_" + layer, gears[pin][layer].save());
-    }
-
-    private void readGears(CompoundTag tag) {
-        for (int pin = 0; pin < GearTrain.PINS; pin++) for (int layer = 0; layer < GearTrain.LAYERS; layer++)
-            gears[pin][layer] = LooseGear.load(tag.getCompound("pin" + pin + "_" + layer));
-        solve();
-    }
-
-    @Override
-    protected void writeClient(CompoundTag tag) {
-        writeGears(tag);
-        for (int pin = 0; pin < GearTrain.PINS; pin++) if (speeds[pin] != 0) tag.putDouble("rpm" + pin, speeds[pin]);
-    }
-
-    @Override
-    protected void readClient(CompoundTag tag) {
-        readGears(tag);
-        for (int pin = 0; pin < GearTrain.PINS; pin++) speeds[pin] = tag.getDouble("rpm" + pin);
-    }
-
-    /** Which way its pins point, compared to the axis they turn around. */
-    public boolean reversed() { return getBlockState().getValue(MachineBlock.Facing.FACING).getAxisDirection() == Direction.AxisDirection.POSITIVE; }
+    /** Speed of the shaft at the front, and load. */
+    @Override protected String state() { return String.format(Locale.ROOT, "%.0f %.0f", turning("front").rpm(), turning("front").effort() * 100); }
 }

@@ -23,7 +23,7 @@ public final class LooseGear {
     }
 
     /** The gear in this stack, or null if it is something else. */
-    static LooseGear of(ItemStack stack) { return stack.getItem() instanceof GearItem item ? new LooseGear(item.gear, stack.getDamageValue()) : null; }
+    static LooseGear of(ItemStack stack) { return stack.getItem() instanceof Toothed item ? new LooseGear(item.gear(), stack.getDamageValue()) : null; }
 
     ItemStack stack() {
         ItemStack stack = Content.gear(gear);
@@ -50,7 +50,7 @@ public final class LooseGear {
     }
 
     String reading() {
-        String name = gear.id().replace('_', ' ') + " gear";
+        String name = gear.id().replace('_', ' ') + (gear.size().cogwheel ? "" : " gear");
         return stripped() ? name + " without teeth" : damage == 0 ? name : name + " " + damage + "% worn";
     }
 
@@ -60,6 +60,9 @@ public final class LooseGear {
         tag.putInt("damage", damage);
         return tag;
     }
+
+    /** The same, as a cogwheel. Shafts used to carry the gears that now only fit in gearboxes. */
+    LooseGear big() { return gear.size().cogwheel ? this : new LooseGear(new Gear(gear.grade(), Gear.Size.SMALL_COGWHEEL), damage); }
 
     /** Null if there is none, or none that this version knows. */
     static LooseGear load(CompoundTag tag) {

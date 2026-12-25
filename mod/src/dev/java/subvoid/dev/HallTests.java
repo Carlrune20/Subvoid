@@ -76,11 +76,11 @@ public final class HallTests {
             check(s, "Lamp behind the breaker", new BlockKey(12, 4, 1), r -> r.equals("0 W of 60 W"));
             check(s, "Main breaker", new BlockKey(5, 5, 1), r -> r.startsWith("closed"));
             check(s, "Browned out motor", new BlockKey(4, 2, 9), r -> r.startsWith("250 W of 400 W, 180 rpm"));
-            check(s, "Fan around the corner", new BlockKey(6, 2, 7), r -> r.startsWith("180 rpm") && r.endsWith("turning"));
+            check(s, "Fan around the corner", new BlockKey(6, 2, 7), r -> r.matches("-?180 rpm.*turning"));
             check(s, "Overloaded fan", new BlockKey(15, 2, 9), r -> r.endsWith("stalled"));
-            check(s, "Fan on loose gears", new BlockKey(27, 10, 3), r -> r.startsWith("-360 rpm"));
-            check(s, "Fan on the right of the gear case", new BlockKey(33, 10, 2), r -> r.startsWith("-180 rpm"));
-            check(s, "Fan on its left", new BlockKey(29, 10, 2), r -> r.startsWith("-90 rpm"));
+            check(s, "Cogwheel at a diagonal", new BlockKey(25, 11, 2), r -> r.startsWith("-360 rpm"));
+            check(s, "Fan on cogwheels", new BlockKey(27, 10, 3), r -> r.startsWith("-180 rpm"));
+            check(s, "Fan in front of the nine-shaft gearbox", new BlockKey(31, 10, 6), r -> r.startsWith("90 rpm"));
             check(s, "Fan behind the gearshift", new BlockKey(39, 10, 5), r -> r.startsWith("180 rpm"));
             check(s, "Terminal", TERMINAL_HDD, r -> r.equals("waiting"));
             check(s, "Terminal without power", new BlockKey(31, 3, 1), r -> r.equals("no power"));
@@ -166,7 +166,7 @@ public final class HallTests {
             // The same terminal shifts gears. The clutch slips while the brake holds, so the motor keeps turning.
             s.thenExecute(() -> terminal(TERMINAL_TAPE).act(Terminal.Action.TYPE, "clear; echo -1 > /dev/gearshift; sleep 1; cat /dev/gearshift /dev/gears"));
             wait(s, "Fan in reverse", new BlockKey(39, 10, 5), r -> r.startsWith("-90 rpm"));
-            s.thenWaitUntil(() -> t.assertTrue(terminal(TERMINAL_TAPE).current().lines().containsAll(List.of("-1", "180 60")), "The terminal shows " + terminal(TERMINAL_TAPE).current().lines()));
+            s.thenWaitUntil(() -> t.assertTrue(terminal(TERMINAL_TAPE).current().lines().containsAll(List.of("-1", "90 20")), "The terminal shows " + terminal(TERMINAL_TAPE).current().lines()));
             s.thenExecute(() -> terminal(TERMINAL_TAPE).act(Terminal.Action.TYPE, "echo 1 > /dev/brake"));
             wait(s, "Clutch", new BlockKey(39, 10, 3), r -> r.startsWith("slipping, -90 rpm"));
             check(s, "Motor behind it", new BlockKey(39, 10, 1), r -> r.contains("180 rpm, 0% load"));
@@ -174,9 +174,9 @@ public final class HallTests {
             s.thenExecute(() -> terminal(TERMINAL_TAPE).act(Terminal.Action.TYPE, "echo 0 > /dev/brake; echo 3 > /dev/gearshift"));
             wait(s, "Fan in third gear", new BlockKey(39, 10, 5), r -> r.startsWith("360 rpm"));
 
-            // By now the basic gears that slow a motor down twice against a brake have lost their teeth.
-            wait(s, "Gear that takes too much", new BlockKey(36, 10, 3), r -> r.endsWith("basic small gear without teeth"));
-            check(s, "Its motor, which is free", new BlockKey(35, 10, 1), r -> r.contains("180 rpm, 0% load"));
+            // By now the small cogwheel that slows a motor down for the second time, against a brake, has lost its teeth.
+            wait(s, "Cogwheel that takes too much", new BlockKey(36, 11, 3), r -> r.endsWith("basic small cogwheel without teeth"));
+            wait(s, "Its motor, which is free", new BlockKey(35, 10, 1), r -> r.contains("180 rpm, 0% load"));
 
             // The elevator goes up, and comes back with three pigs but not with four.
             wait(s, "Elevator upstairs", ELEVATOR, r -> r.startsWith("at height " + (origin.getY() + 8)));

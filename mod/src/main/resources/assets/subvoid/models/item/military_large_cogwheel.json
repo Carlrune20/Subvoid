@@ -1,0 +1,7 @@
+{
+  "parent": "subvoid:item/cogwheel_large",
+  "textures": {
+    "t": "subvoid:item/military_gear",
+    "particle": "subvoid:item/military_gear"
+  }
+}

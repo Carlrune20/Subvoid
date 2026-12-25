@@ -5,14 +5,15 @@ import java.util.HashSet;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
-import java.util.Objects;
 import java.util.Set;
 import subvoid.api.BlockKey;
 import subvoid.api.Bus;
+import subvoid.api.CornerShafts;
 import subvoid.api.Flow;
 import subvoid.api.Gear;
 import subvoid.api.GearTrain;
 import subvoid.api.Join;
+import subvoid.api.NineShafts;
 import subvoid.api.Port;
 import subvoid.api.PortKey;
 import subvoid.api.Side;
@@ -22,7 +23,7 @@ import subvoid.api.Side;
  * machine it calls running can still be short of power.
  */
 public final class Circuit {
-    /** Settings of a gear case and of a shaft. */
+    /** Settings of gearboxes that people fill, and of a shaft. */
     static final String GEARS = "gears", GEAR = "gear";
 
     private record Terminal(BlockKey at, Catalog.State state, Port port) {}
@@ -53,7 +54,7 @@ public final class Circuit {
                 PortKey other = port.bus() == Bus.ROTATION ? shafts.get(List.of(at.next(port.side()), port.side().opposite())) : null;
                 if (other != null) unite(new PortKey(at, port.name()), other);
             }
-            for (Side side : List.of(Side.EAST, Side.UP, Side.SOUTH)) if (mesh(site, at, side) == Gear.BESIDE) unite(new PortKey(at, "a"), new PortKey(at.next(side), "a"));
+            for (BlockKey way : Gear.REACH) if (mesh(site, at, way) == Gear.between(way)) unite(new PortKey(at, "a"), new PortKey(at.plus(way), "a"));
         });
         SiteSpace space = new SiteSpace(site, catalog, List.of());
         for (SiteWire wire : site.wires()) if (space.fault(wire) == null) unite(wire.a(), wire.b());
@@ -79,24 +80,39 @@ public final class Circuit {
         }
     }
 
-    /** The gears in a gear case decide what its shafts do. */
+    /** The gears in a gearbox decide what its shafts do. */
     private static List<Join> joins(Catalog.State state, Map<String, String> settings) {
         if (!settings.containsKey(GEARS)) return state.joins();
         try {
-            return new GearTrain(GearTrain.parse(settings.get(GEARS))).joins();
+            Gear[] gears = layout(state.ref(), settings.get(GEARS)).gears();
+            return (corner(state.ref()) ? CornerShafts.train(gears, CornerShafts.SIDES.stream().map(side -> state.port(side).side()).toList()) : NineShafts.train(gears)).joins();
         } catch (IllegalArgumentException e) {
             return state.joins();
         }
     }
 
-    /** Teeth of the loose gears on this shaft and on the parallel one beside it, together. 0 if there are no two such gears. */
-    static int mesh(Site site, BlockKey at, Side side) {
-        BlockKey other = at.next(side);
+    private static boolean corner(BlockRef ref) { return ref.id().equals("subvoid:corner_gearbox"); }
+
+    /**
+     * What is in a gearbox.
+     *
+     * @throws IllegalArgumentException if a gear does not exist or does not fit
+     */
+    static GearTrain.Layout layout(BlockRef ref, String gears) { return corner(ref) ? CornerShafts.parse(gears) : NineShafts.parse(gears); }
+
+    /** Teeth of the cogwheels on this shaft and on the parallel one over there, together. 0 if there are no two such cogwheels. */
+    static int mesh(Site site, BlockKey at, BlockKey way) {
+        BlockKey other = at.plus(way);
         BlockRef here = site.get(at), there = site.contains(other) ? site.get(other) : null;
-        String a = site.settings(at).get(GEAR), b = site.settings(other).get(GEAR), axis = side.dx != 0 ? "x" : side.dy != 0 ? "y" : "z";
-        if (a == null || b == null || here == null || there == null || axis.equals(here.get("axis")) || !Objects.equals(here.get("axis"), there.get("axis"))) return 0;
+        String a = site.settings(at).get(GEAR), b = site.settings(other).get(GEAR);
+        if (a == null || b == null || here == null || there == null || here.get("axis") == null || !here.get("axis").equals(there.get("axis"))) return 0;
+        if ((switch (here.get("axis")) {
+            case "x" -> way.x();
+            case "y" -> way.y();
+            default -> way.z();
+        }) != 0) return 0;
         try {
-            return Gear.of(a).size().teeth + Gear.of(b).size().teeth;
+            return Gear.cogwheel(a).size().teeth + Gear.cogwheel(b).size().teeth;
         } catch (IllegalArgumentException e) {
             return 0;
         }

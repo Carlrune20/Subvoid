@@ -114,17 +114,16 @@ public final class Content {
             power("power", Flow.IN, Side.UP), data(Flow.IN, Side.UP, 6, 6), shaft("shaft", Flow.OUT, Side.NORTH));
     public static final DeferredBlock<MachineBlock> GEARBOX = facing("gearbox", machinery(), Machines.Gears::gearbox,
             shaft("back", Flow.BOTH, Side.SOUTH), shaft("front", Flow.BOTH, Side.NORTH));
-    public static final DeferredBlock<MachineBlock> CORNER_GEARBOX = facing("corner_gearbox", machinery(), Machines.CornerGears::new,
-            shaft("up", Flow.BOTH, Side.UP), shaft("down", Flow.BOTH, Side.DOWN), shaft("front", Flow.BOTH, Side.NORTH),
-            shaft("back", Flow.BOTH, Side.SOUTH), shaft("left", Flow.BOTH, Side.WEST), shaft("right", Flow.BOTH, Side.EAST));
+    /** Open at the front and back. Its left and right are as seen from the front. */
+    public static final DeferredBlock<MachineBlock> CORNER_GEARBOX = machine("corner_gearbox", () -> new MachineBlock.Aimed(machinery(), CornerGearbox::new,
+            shaft("up", Flow.BOTH, Side.UP), shaft("right", Flow.BOTH, Side.WEST), shaft("down", Flow.BOTH, Side.DOWN), shaft("left", Flow.BOTH, Side.EAST)));
     public static final DeferredBlock<MachineBlock> FAN = facing("fan", machinery(), Machines.Fan::new, shaft("shaft", Flow.IN, Side.SOUTH));
     public static final DeferredBlock<MachineBlock> SHAFT = machine("shaft", () -> new MachineBlock.Shaft(machinery(), GearedShaft::new, false));
     public static final DeferredBlock<MachineBlock> COVERED_SHAFT = machine("covered_shaft", () -> new MachineBlock.Shaft(machinery(), Machines.Gears::shaft, true));
 
-    /** Its left and right are as seen from its open front. */
-    public static final DeferredBlock<MachineBlock> GEAR_CASE = facing("gear_case", machinery(), GearCase::new,
-            shaft("front", Flow.BOTH, Side.NORTH), shaft("back", Flow.BOTH, Side.SOUTH), shaft("up", Flow.BOTH, Side.UP), shaft("down", Flow.BOTH, Side.DOWN),
-            shaft("left", Flow.BOTH, Side.EAST), shaft("right", Flow.BOTH, Side.WEST), data(Flow.BOTH, Side.UP, 6, 6));
+    /** The nine-shaft gearbox. */
+    public static final DeferredBlock<MachineBlock> GEAR_CASE = machine("gear_case", () -> new MachineBlock.Aimed(machinery(), GearCase::new,
+            shaft("back", Flow.BOTH, Side.SOUTH), shaft("front", Flow.BOTH, Side.NORTH), data(Flow.BOTH, Side.UP, 6, 6)));
     public static final DeferredBlock<MachineBlock> CLUTCH = facing("clutch", machinery(), Shifting.Clutch::new,
             shaft("back", Flow.BOTH, Side.SOUTH), shaft("front", Flow.BOTH, Side.NORTH), data(Flow.IN, Side.UP, 6, 6));
     public static final DeferredBlock<MachineBlock> GEARSHIFT = machine("gearshift", () -> new Shifting.GearshiftBlock(machinery(), Shifting.Gearshift::new, FULL,
@@ -151,11 +150,11 @@ public final class Content {
 
     public static final DeferredItem<TabletItem> TABLET = ITEMS.registerItem("tablet", TabletItem::new);
 
-    private static final Map<Gear, DeferredItem<GearItem>> GEARS = new LinkedHashMap<>();
+    private static final Map<Gear, DeferredItem<? extends Item>> GEARS = new LinkedHashMap<>();
     static {
         for (Gear.Grade grade : Gear.Grade.values()) for (Gear.Size size : Gear.Size.values()) {
             Gear gear = new Gear(grade, size);
-            GEARS.put(gear, ITEMS.registerItem(gear.id() + "_gear", p -> new GearItem(p, gear)));
+            GEARS.put(gear, size.cogwheel ? ITEMS.registerItem(gear.id(), p -> new CogwheelItem(SHAFT.get(), p, gear)) : ITEMS.registerItem(gear.id() + "_gear", p -> new GearItem(p, gear)));
         }
     }
 

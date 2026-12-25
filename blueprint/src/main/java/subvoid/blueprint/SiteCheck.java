@@ -14,7 +14,6 @@ import subvoid.api.Bus;
 import subvoid.api.Cell;
 import subvoid.api.Flow;
 import subvoid.api.Gear;
-import subvoid.api.GearTrain;
 import subvoid.api.Port;
 import subvoid.api.PortKey;
 import subvoid.api.Side;
@@ -186,13 +185,13 @@ public final class SiteCheck {
         Area.of(site.size()).each(at -> {
             Map<String, String> settings = site.settings(at);
             try {
-                if (settings.containsKey(Circuit.GEARS)) GearTrain.parse(settings.get(Circuit.GEARS));
-                if (settings.containsKey(Circuit.GEAR)) Gear.of(settings.get(Circuit.GEAR));
+                if (settings.containsKey(Circuit.GEARS)) Circuit.layout(site.get(at), settings.get(Circuit.GEARS));
+                if (settings.containsKey(Circuit.GEAR)) Gear.cogwheel(settings.get(Circuit.GEAR));
             } catch (IllegalArgumentException e) {
                 issues.add(new Issue(false, "The gears at " + SiteEditor.text(at) + " are left out. " + e.getMessage(), at));
             }
-            for (Side side : List.of(Side.EAST, Side.UP, Side.SOUTH))
-                if (Circuit.mesh(site, at, side) > Gear.BESIDE) issues.add(new Issue(false, "The gears at " + SiteEditor.text(at) + " and " + SiteEditor.text(at.next(side)) + " are too big to sit side by side", at));
+            for (BlockKey way : Gear.REACH)
+                if (Circuit.mesh(site, at, way) > Gear.between(way)) issues.add(new Issue(false, "The cogwheels at " + SiteEditor.text(at) + " and " + SiteEditor.text(at.plus(way)) + " are too big to sit so close", at));
         });
     }
 

@@ -391,14 +391,6 @@ final class Machines {
         @Override public void rotated(String port, RotationResult result) { if (port.equals(to)) turning(result); }
     }
 
-    /** Carries rotation around corners. All its shafts turn at the same speed. */
-    static final class CornerGears extends Turning {
-        CornerGears(BlockPos pos, BlockState state) { super(pos, state); }
-
-        @Override public List<Join> joins() { return ports().stream().skip(1).map(port -> Join.direct(ports().getFirst().name(), port.name())).toList(); }
-        @Override public void rotated(String port, RotationResult result) { turning(result); }
-    }
-
     static final class Fan extends Turning {
         Fan(BlockPos pos, BlockState state) { super(pos, state); }
 

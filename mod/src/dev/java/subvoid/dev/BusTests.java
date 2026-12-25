@@ -17,17 +17,21 @@ import net.minecraft.world.ContainerHelper;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.context.UseOnContext;
 import net.minecraft.world.level.GameType;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.block.state.properties.AttachFace;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.neoforge.gametest.GameTestHolder;
 import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
 import subvoid.api.Frame;
 import subvoid.api.Gear;
+import subvoid.api.Join;
+import subvoid.api.NineShafts;
 import subvoid.api.PortKey;
 import subvoid.api.Wire;
 import subvoid.blueprint.Area;
@@ -37,6 +41,7 @@ import subvoid.mod.content.ComputerMachine;
 import subvoid.mod.content.Content;
 import subvoid.mod.content.Disks;
 import subvoid.mod.content.GearCase;
+import subvoid.mod.content.GearedShaft;
 import subvoid.mod.content.MachineBlock;
 import subvoid.mod.content.MachineBlockEntity;
 import subvoid.mod.content.Terminal;
@@ -135,32 +140,48 @@ public final class BusTests {
                 .thenIdle(20).thenExecute(() -> active(t, LAMP, true)).thenSucceed();
     }
 
-    /** A player fills a gear case with clicks, and gets everything back. */
+    /** A player fills a nine-shaft gearbox with clicks, and gets everything back. */
     @GameTest(template = "empty")
-    public static void gearsGoOnPinsByHand(GameTestHelper t) {
+    public static void gearsGoIntoANineShaftGearboxByHand(GameTestHelper t) {
         BlockPos at = new BlockPos(8, 2, 8);
         t.setBlock(at, Content.GEAR_CASE.get().defaultBlockState().setValue(MachineBlock.Facing.FACING, Direction.EAST));
         Player player = t.makeMockPlayer(GameType.SURVIVAL);
         Gear large = Gear.of("basic_large"), small = Gear.of("military_small");
         GearCase gears = (GearCase) machine(t, at);
+        int middle = NineShafts.MIDDLE, right = 5;
         t.startSequence().thenExecute(() -> {
-            click(t, player, at, 4, Content.gear(large));
-            click(t, player, at, 5, Content.gear(small));
+            click(t, player, at, right, Content.gear(large));
+            t.assertTrue(player.getMainHandItem().getCount() == 1, "The gear went where there is no shaft");
+            t.assertTrue(!gears.accepts(Content.SHAFT.toStack(), player, pinAt(t, at, middle)), "A shaft went into the middle, which has two");
+            click(t, player, at, right, Content.SHAFT.toStack());
+            // On each shaft, the first goes to the back and the second in front.
+            click(t, player, at, middle, Content.gear(small));
+            click(t, player, at, middle, Content.gear(large));
+            click(t, player, at, right, Content.gear(large));
+            click(t, player, at, right, Content.gear(small));
             t.assertTrue(player.getMainHandItem().isEmpty(), "The gear is still in the hand");
-            t.assertTrue(gears.joins().stream().anyMatch(join -> join.b().equals("right") && join.ratio() == -2), "The gears make " + gears.joins());
-            // No room for more large ones on this pin than one in front. Then the pin is full.
-            click(t, player, at, 5, Content.gear(large));
-            click(t, player, at, 5, Content.gear(large));
-            t.assertTrue(player.getMainHandItem().getCount() == 1 && gears.gear(5, 1).gear.equals(large), "A third gear went on the pin");
-            for (int i = 0; i < 2; i++) click(t, player, at, 5, ItemStack.EMPTY);
-            click(t, player, at, 4, ItemStack.EMPTY);
-            t.assertTrue(gears.joins().size() == 1, "Some gears are left: " + gears.joins());
-            for (Gear gear : List.of(large, small)) t.assertTrue(player.getInventory().contains(Content.gear(gear)), "There is no " + gear.id());
+            t.assertTrue(gears.joins().equals(List.of(Join.gear("back", "front", 0.25))), "The gears make " + gears.joins());
+            click(t, player, at, right, Content.gear(large));
+            t.assertTrue(player.getMainHandItem().getCount() == 1, "A third gear went on the shaft");
+            t.assertTrue(!gears.accepts(Content.gear(Gear.of("basic_small_cogwheel")), player, pinAt(t, at, right)), "A cogwheel went in");
+            for (int i = 0; i < 2; i++) click(t, player, at, middle, ItemStack.EMPTY);
+            for (int i = 0; i < 3; i++) click(t, player, at, right, ItemStack.EMPTY);
+            t.assertTrue(gears.joins().isEmpty() && !gears.shaft(right) && gears.shaft(middle), "Something is left");
+            for (ItemStack back : List.of(Content.gear(large), Content.gear(small), Content.SHAFT.toStack())) t.assertTrue(player.getInventory().contains(back), "There is no " + back);
         }).thenSucceed();
     }
 
-    /** Clicks on a pin of a gear case that faces east. */
-    private static void click(GameTestHelper t, Player player, BlockPos at, int pin, ItemStack hand) {
+    private static Vec3 pinAt(GameTestHelper t, BlockPos at, int place) {
+        BlockPos world = t.absolutePos(at);
+        // The left of the gearbox as people see it is the south.
+        return new Vec3(world.getX() + 1, world.getY() + GearCase.y(place) / 16, world.getZ() + GearCase.x(place) / 16);
+    }
+
+    /** Clicks on a place in a gearbox that faces east. */
+    private static void click(GameTestHelper t, Player player, BlockPos at, int place, ItemStack hand) { click(t, player, at, pinAt(t, at, place), Direction.EAST, hand); }
+
+    /** Clicks straight at a point on a block. */
+    private static void click(GameTestHelper t, Player player, BlockPos at, Vec3 point, Direction face, ItemStack hand) {
         // Whatever the player has goes to the back of the inventory, and the item goes into the hand.
         ItemStack before = player.getMainHandItem();
         player.setItemInHand(InteractionHand.MAIN_HAND, ItemStack.EMPTY);
@@ -169,37 +190,95 @@ public final class BusTests {
         player.getInventory().setItem(free, before);
         player.setItemInHand(InteractionHand.MAIN_HAND, hand);
         BlockPos world = t.absolutePos(at);
-        // The left of the case as people see it is the south.
-        Vec3 pinAt = new Vec3(world.getX() + 1, world.getY() + GearCase.y(pin) / 16, world.getZ() + GearCase.x(pin) / 16);
-        player.setPos(pinAt.x + 2, pinAt.y - player.getEyeHeight(), pinAt.z);
-        BlockHitResult hit = new BlockHitResult(pinAt, Direction.EAST, world, false);
+        Vec3 eye = point.add(Vec3.atLowerCornerOf(face.getNormal()).scale(2));
+        player.setPos(eye.x, eye.y - player.getEyeHeight(), eye.z);
+        BlockHitResult hit = new BlockHitResult(point, face, world, false);
         BlockState state = t.getLevel().getBlockState(world);
-        if (!hand.isEmpty()) state.useItemOn(hand, t.getLevel(), player, InteractionHand.MAIN_HAND, hit);
-        else state.useWithoutItem(t.getLevel(), player, hit);
+        if (hand.isEmpty()) state.useWithoutItem(t.getLevel(), player, hit);
+        else if (!state.useItemOn(hand, t.getLevel(), player, InteractionHand.MAIN_HAND, hit).consumesAction()) hand.useOn(new UseOnContext(player, InteractionHand.MAIN_HAND, hit));
     }
 
-    /** Gears on shafts keep their wear when the world is saved, and drop when the shaft breaks. */
+    /** A corner gearbox that looks up takes a shaft and a gear on each side, and turns a fan around the corner. */
     @GameTest(template = "empty")
-    public static void shaftsKeepTheirGears(GameTestHelper t) {
+    public static void cornerGearboxIsFilledByHand(GameTestHelper t) {
+        floor(t);
+        generator(t);
+        BlockPos at = new BlockPos(8, 2, 8);
+        t.setBlock(at, Content.CORNER_GEARBOX.get().defaultBlockState().setValue(MachineBlock.Mounted.FACE, AttachFace.FLOOR));
+        t.setBlock(at.west(), Content.MOTOR.get().defaultBlockState().setValue(MachineBlock.Facing.FACING, Direction.EAST));
+        t.setBlock(at.south(), Content.FAN.get().defaultBlockState().setValue(MachineBlock.Facing.FACING, Direction.SOUTH));
+        t.setBlock(at.east(), Content.FAN.get().defaultBlockState().setValue(MachineBlock.Facing.FACING, Direction.EAST));
+        connect(t, SOURCE, "power", at.west(), "power", 2_000_000);
+        Player player = t.makeMockPlayer(GameType.SURVIVAL);
+        Vec3 top = Vec3.atLowerCornerOf(t.absolutePos(at)).add(0.5, 1, 0.5);
+        Vec3 west = top.add(-0.3, 0, 0), south = top.add(0, 0, 0.3), east = top.add(0.3, 0, 0);
+        t.startSequence().thenExecute(() -> {
+            for (Vec3 side : List.of(west, south, east)) click(t, player, at, side, Direction.UP, Content.SHAFT.toStack());
+            click(t, player, at, west, Direction.UP, Content.gear(Gear.of("basic_large")));
+            click(t, player, at, south, Direction.UP, Content.gear(Gear.of("basic_small")));
+            // The one across from a large gear has to be large as well.
+            click(t, player, at, east, Direction.UP, Content.gear(Gear.of("basic_small")));
+            t.assertTrue(player.getMainHandItem().getCount() == 1, "A small gear went across from a large one");
+        }).thenIdle(20).thenExecute(() -> {
+            t.assertTrue(machine(t, at.south()).reading().startsWith("360 rpm"), "The fan around the corner says " + machine(t, at.south()).reading());
+            t.assertTrue(machine(t, at.east()).reading().startsWith("0 rpm"), "The fan across says " + machine(t, at.east()).reading());
+        }).thenSucceed();
+    }
+
+    /** Cogwheels go down without a shaft, find the place where they mesh, and come back whole. */
+    @GameTest(template = "empty")
+    public static void cogwheelsNeedNoShaft(GameTestHelper t) {
+        floor(t);
+        BlockPos at = new BlockPos(8, 4, 8);
+        t.setBlock(at.below(), Content.CONCRETE.get());
+        ItemStack large = Content.gear(Gear.of("basic_large_cogwheel")), small = Content.gear(Gear.of("basic_small_cogwheel"));
+        Player player = t.makeMockPlayer(GameType.SURVIVAL);
+        Vec3 middle = Vec3.atLowerCornerOf(t.absolutePos(at)).add(0.5, 0, 0.5);
+        t.startSequence().thenExecute(() -> {
+            click(t, player, at.below(), middle, Direction.UP, large.copy());
+            t.assertTrue(((GearedShaft) machine(t, at)).gear().gear.size() == Gear.Size.LARGE_COGWHEEL && player.getMainHandItem().isEmpty(), "The cogwheel is not there");
+            // On its flat side, toward the corner in the southeast.
+            click(t, player, at, middle.add(0.4, 0.65, 0.3), Direction.UP, small.copy());
+            t.assertTrue(machine(t, at.offset(1, 0, 1)) instanceof GearedShaft shaft && shaft.gear().gear.size() == Gear.Size.SMALL_COGWHEEL, "The small one is not at the diagonal");
+            // From the small one to the next, on the side that faces east.
+            click(t, player, at.offset(1, 0, 1), middle.add(1.5, 0.5, 1), Direction.EAST, small.copy());
+            t.assertTrue(machine(t, at.offset(2, 0, 1)) instanceof GearedShaft, "The second small one is not beside the first");
+            // The end of an axle takes the next one in line.
+            click(t, player, at, middle.add(0, 1, 0), Direction.UP, small.copy());
+            t.assertTrue(machine(t, at.above()) instanceof GearedShaft, "Nothing is on the end of the axle");
+            click(t, player, at.above(), middle.add(0.3, 1.65, 0), Direction.UP, ItemStack.EMPTY);
+            t.assertBlockNotPresent(Content.SHAFT.get(), at.above());
+            t.assertTrue(player.getInventory().contains(small), "The cogwheel is gone");
+            t.assertTrue(!player.getInventory().contains(Content.SHAFT.toStack()), "There was no shaft to take");
+            t.getLevel().destroyBlock(t.absolutePos(at), true);
+            t.assertItemEntityPresent(large.getItem(), at, 2);
+            t.assertItemEntityNotPresent(Content.SHAFT.asItem(), at, 2);
+        }).thenSucceed();
+    }
+
+    /** Cogwheels on shafts keep their wear when the world is saved, and drop when the shaft breaks. */
+    @GameTest(template = "empty")
+    public static void shaftsKeepTheirCogwheels(GameTestHelper t) {
         BlockPos at = new BlockPos(8, 2, 8);
         BlockState shaft = Content.SHAFT.get().defaultBlockState();
         t.setBlock(at, shaft);
-        ItemStack worn = Content.gear(Gear.of("basic_medium"));
+        ItemStack worn = Content.gear(Gear.of("basic_small_cogwheel"));
         worn.setDamageValue(40);
         Player player = t.makeMockPlayer(GameType.SURVIVAL);
         t.startSequence().thenExecute(() -> {
+            t.assertTrue(!machine(t, at).accepts(Content.gear(Gear.of("basic_medium"))), "A gear for gearboxes went on a shaft");
             machine(t, at).insert(player, worn);
-            t.assertTrue(worn.isEmpty() && !machine(t, at).accepts(Content.gear(Gear.of("basic_small"))), "The gear is not on the shaft");
+            t.assertTrue(worn.isEmpty() && !machine(t, at).accepts(Content.gear(Gear.of("basic_small_cogwheel"))), "The cogwheel is not on the shaft");
             CompoundTag saved = machine(t, at).saveWithFullMetadata(t.getLevel().registryAccess());
             machine(t, at).loadWithComponents(saved, t.getLevel().registryAccess());
-            t.assertTrue(machine(t, at).reading().endsWith("basic medium gear 40% worn"), "The shaft says " + machine(t, at).reading());
-            // A large one does not fit beside a medium one.
+            t.assertTrue(machine(t, at).reading().endsWith("basic small cogwheel 40% worn"), "The shaft says " + machine(t, at).reading());
+            // A large one does not fit beside a small one.
             t.setBlock(at.east(), shaft);
-            ItemStack large = Content.gear(Gear.of("basic_large"));
+            ItemStack large = Content.gear(Gear.of("basic_large_cogwheel"));
             machine(t, at.east()).insert(player, large);
-            t.assertTrue(large.getCount() == 1, "The gears overlap");
+            t.assertTrue(large.getCount() == 1, "The cogwheels overlap");
             t.setBlock(at, Blocks.AIR);
-            t.assertItemEntityPresent(Content.gear(Gear.of("basic_medium")).getItem(), at, 2);
+            t.assertItemEntityPresent(Content.gear(Gear.of("basic_small_cogwheel")).getItem(), at, 2);
         }).thenSucceed();
     }
 

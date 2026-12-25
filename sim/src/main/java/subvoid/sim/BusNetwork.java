@@ -297,7 +297,7 @@ public final class BusNetwork {
 
     private record Face(BlockKey block, Side side) {}
 
-    /** Joins shafts that touch: rotation ports on two faces that meet. A face holds one shaft, at its centre. Gears beside each other mesh if their shafts are parallel. */
+    /** Joins shafts that touch: rotation ports on two faces that meet. A face holds one shaft, at its centre. Cogwheels beside each other or at a diagonal mesh if their shafts are parallel. */
     private static void addContacts(List<PortKey> keys, List<Terminal> terminals, List<Edge> edges) {
         Map<Face, Integer> shafts = new HashMap<>();
         for (int i = 0; i < keys.size(); i++) {
@@ -311,14 +311,17 @@ public final class BusNetwork {
         Map<BlockKey, Integer> gears = new HashMap<>();
         for (int i = 0; i < keys.size(); i++) if (terminals.get(i).port.bus() == Bus.ROTATION && terminals.get(i).machine.teeth() > 0) gears.putIfAbsent(keys.get(i).block(), i);
         gears.forEach((at, i) -> {
-            for (Side side : List.of(Side.EAST, Side.UP, Side.SOUTH)) {
-                Integer other = gears.get(at.next(side));
-                if (other == null || along(terminals.get(i).port, side) || !along(terminals.get(other).port, terminals.get(i).port.side())) continue;
+            for (BlockKey way : Gear.REACH) {
+                Integer other = gears.get(at.plus(way));
+                if (other == null || !across(terminals.get(i).port, way) || !across(terminals.get(other).port, way) || !along(terminals.get(other).port, terminals.get(i).port.side())) continue;
                 int mine = terminals.get(i).machine.teeth(), theirs = terminals.get(other).machine.teeth();
-                if (mine + theirs == Gear.BESIDE) edges.add(new Edge(i, other, 0, -(double) mine / theirs, null, null));
+                if (mine + theirs == Gear.between(way)) edges.add(new Edge(i, other, 0, -(double) mine / theirs, null, null));
             }
         });
     }
+
+    /** Whether this way is square to the shaft of a port. */
+    private static boolean across(Port port, BlockKey way) { return port.side().dx * way.x() + port.side().dy * way.y() + port.side().dz * way.z() == 0; }
 
     private static boolean along(Port port, Side side) { return port.side() == side || port.side() == side.opposite(); }
 }

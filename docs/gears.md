@@ -3,18 +3,23 @@
 A motor turns a shaft at 180 rpm with 20 N·m. Gears trade one for the other: half the speed is twice the torque. Point a meter at
 anything that turns to see its speed and how much of the motor's torque is in use.
 
-## Loose gears
+There are two families of toothed wheels. **Cogwheels** are big and go on shafts in the open. **Gears** are about a quarter of their size
+and go on the thin shafts inside gearboxes. Neither fits where the other goes.
 
-Click a bare shaft with a gear to put it on. Click it with an empty hand to take it off.
+## Cogwheels
 
-| Gear | Teeth | Turns with, on the shaft beside it |
+Click a bare shaft with a cogwheel to put it on, or put it down anywhere without a shaft. Then it stands on a short axle of its own, which
+turns whatever is at its ends like a shaft does. Click a cogwheel with an empty hand to take it back.
+
+| Cogwheel | Teeth | Turns with |
 | --- | --- | --- |
-| Small | 8 | A large gear, which turns half as fast |
-| Medium | 12 | Another medium gear, at the same speed |
-| Large | 16 | A small gear, which turns twice as fast |
+| Small | 12 | A small one right beside it, at the same speed, and a large one at a diagonal |
+| Large | 24 | A small one at a diagonal, which turns twice as fast |
 
-Two gears that mesh turn opposite ways. Their shafts have to be parallel. A small gear beside a small or medium one does not reach
-it, and bigger pairs do not fit.
+Two cogwheels that mesh turn opposite ways. Their shafts have to be parallel, and they have to be in the same plane.
+
+Click a cogwheel with another in your hand, and the new one goes where the two mesh, on the side that you point at. A blue outline shows
+the place first. Click the end of the axle, or sneak, to put it down like any other block.
 
 ## Tiers
 
@@ -22,31 +27,66 @@ The force on a gear's teeth grows with the torque, and is higher on a small gear
 further it is over the limit. A gear without teeth turns nothing. Two worn gears of the same kind make a better one in the crafting
 grid.
 
-| Most torque, in N·m | Small | Medium | Large |
-| --- | --- | --- | --- |
-| Basic | 20 | 30 | 40 |
-| Industrial | 40 | 60 | 80 |
-| Military | 80 | 120 | 160 |
-| Advanced | 160 | 240 | 320 |
+| Most torque, in N·m | Small gear | Medium gear | Large gear | Small cogwheel | Large cogwheel |
+| --- | --- | --- | --- | --- | --- |
+| Basic | 20 | 30 | 40 | 30 | 60 |
+| Industrial | 40 | 60 | 80 | 60 | 120 |
+| Military | 80 | 120 | 160 | 120 | 240 |
+| Advanced | 160 | 240 | 320 | 240 | 480 |
 
-One motor cannot hurt a pair of basic gears. It can once they slow it down a second time.
+One motor cannot hurt a pair of basic ones. It can once they slow it down a second time.
 
-## Gear case
+## Filling a gearbox
 
-A gear case has nine pins behind its open front. Point at a pin, which lights up, and click with a gear to put it on. Click a gear
-with an empty hand to take it out.
+The nine-shaft gearbox and the corner gearbox come empty. Both turn their open front to you when you place them, also up or down. A blue
+outline shows which place you point at.
 
-- Each pin has room for two gears, one behind the other, and they turn together. The first goes to the back.
-- Gears on neighboring pins mesh by the same rule as on shafts, if both are at the back or both in front. A gear that is too big for
-  its place at the back goes in front.
-- The middle pin turns the shafts at the front and at the back. The middle pin of each side turns the shaft on that side: top,
-  bottom, left and right. The pins in the corners only pass turning on.
+1. Click a place with a shaft to put it there.
+2. Click the shaft with a gear to put it on.
+3. Click with an empty hand to take a gear out, and then its shaft.
+
+| Gear | Teeth | Turns with, on the shaft beside it |
+| --- | --- | --- |
+| Small | 8 | A large gear, which turns half as fast |
+| Medium | 12 | Another medium gear, at the same speed |
+| Large | 16 | A small gear, which turns twice as fast |
+
+## Nine-shaft gearbox
+
+This one changes the speed. It has nine places for shafts, in three rows of three.
+
+- Turning comes in at the back in the middle and goes out at the front in the middle, or the other way. These two short shafts are always
+  there, but do not touch each other. Gears on the shafts around them have to connect them.
+- Each shaft has room for two gears, one at the back and one in front, and they turn together. Point at the half where you want one. If it
+  does not fit there, it goes to the other half.
+- Gears on neighboring shafts mesh if both are at the back or both in front. They only reach up, down, left and right.
 - Gears that would have to turn at two speeds at once jam everything connected to them.
 
-For a quarter of the speed, put a small gear on the top pin and a large one in the middle, then a small one in the middle and a large
-one on the bottom pin. The bottom shaft now turns four times slower than the top one.
+With one more shaft, on any side of the middle, these are the speeds:
 
-A computer reads the speed of the middle pin and the load in percent: `cat /dev/gear_case0` answers `180 60`.
+| Middle, back | Other shaft, back | Other shaft, front | Middle, front | Speed at the front |
+| --- | --- | --- | --- | --- |
+| Small | Large | Small | Large | A quarter |
+| Medium | Medium | Small | Large | Half |
+| Medium | Medium | Medium | Medium | The same |
+| Medium | Medium | Large | Small | Double |
+| Large | Small | Large | Small | Four times |
+
+The front always turns the same way as the back. For reverse, use a gearshift or a pair of cogwheels. For more than four times, put two
+gearboxes in a row.
+
+A computer reads the speed of the front shaft and the load in percent: `cat /dev/gear_case0` answers `45 10`.
+
+## Corner gearbox
+
+This one takes turning around corners. It is open at the front and back, and has a place for a shaft on each of the other four sides. Put it
+down while you look at the floor, and the four sides are the four directions around it.
+
+- The gear on each side meshes with those on the two sides next to it. Any two sizes mesh here, so a large and a small one also double or
+  halve the speed.
+- Two gears across from each other have to be the same size, and turn opposite ways. They only turn each other through one of the sides
+  between them.
+- A side without a gear does not turn.
 
 ## Clutch, gearshift and brake
 
@@ -63,8 +103,13 @@ brake, and moves a gearshift between neutral and first gear.
 
 ## In the block editor
 
-`setting x y z gear basic_large` puts a gear on a shaft. `setting x y z gears 5:basic_large 6:industrial_small` fills a gear case,
-with the pins numbered from 1 at the top left to 9 at the bottom right as seen from the front. The problem list warns about gears
-that do not exist or do not fit. The editor does not draw them.
+`setting x y z gear basic_large_cogwheel` puts a cogwheel on a shaft.
 
-Gears on shafts and in cases that are part of an elevator or a door are not drawn while it moves. They are still there.
+`setting x y z gears 5b:basic_small 2b:basic_large 2f:basic_small 5f:basic_large` fills a nine-shaft gearbox (`gear_case`). Places are
+numbered from 1 at the top left to 9 at the bottom right as seen from the front. `b` is the back and `f` the front.
+`setting x y z gears left:basic_large down:basic_large` fills a corner gearbox, whose sides are `up`, `right`, `down` and `left` as seen
+from the front. Every gear brings its shaft, and `1:shaft` or `up:shaft` adds one without a gear.
+
+The problem list warns about gears that do not exist or do not fit. The editor does not draw them.
+
+Cogwheels and the insides of gearboxes are not drawn while they move as part of an elevator or a door. They are still there.

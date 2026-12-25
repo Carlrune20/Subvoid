@@ -16,6 +16,7 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.context.BlockPlaceContext;
 import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.level.LevelReader;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.EntityBlock;
 import net.minecraft.world.level.block.Mirror;
@@ -34,6 +35,7 @@ import net.minecraft.world.level.storage.loot.LootParams;
 import net.minecraft.world.level.storage.loot.parameters.LootContextParams;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.BlockHitResult;
+import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.shapes.CollisionContext;
 import net.minecraft.world.phys.shapes.Shapes;
 import net.minecraft.world.phys.shapes.VoxelShape;
@@ -145,7 +147,7 @@ public abstract class MachineBlock extends Block implements EntityBlock {
     }
 
     /** A small machine on a floor, wall or ceiling. On a wall it stands like a {@link Facing} machine. */
-    public static final class Mounted extends MachineBlock {
+    public static class Mounted extends MachineBlock {
         public static final EnumProperty<AttachFace> FACE = BlockStateProperties.ATTACH_FACE;
 
         private final List<Port> ports;
@@ -156,6 +158,7 @@ public abstract class MachineBlock extends Block implements EntityBlock {
          * @param shape its size on a wall when it faces north, in pixels
          * @param ports where the ports are then
          */
+        @SuppressWarnings("this-escape")
         public Mounted(Properties properties, Factory factory, AABB shape, Port... ports) {
             super(properties, factory);
             this.ports = List.of(ports);
@@ -201,6 +204,18 @@ public abstract class MachineBlock extends Block implements EntityBlock {
         protected BlockState mirror(BlockState state, Mirror mirror) { return state.setValue(Facing.FACING, mirror.mirror(state.getValue(Facing.FACING))); }
     }
 
+    /** A full block that turns its front to whoever places it, also up or down. Its state says that like a {@link Mounted} machine. */
+    public static final class Aimed extends Mounted {
+        public Aimed(Properties properties, Factory factory, Port... ports) { super(properties, factory, new AABB(0, 0, 0, 16, 16, 16), ports); }
+
+        @Override
+        public BlockState getStateForPlacement(BlockPlaceContext context) {
+            Direction front = context.getNearestLookingDirection().getOpposite();
+            if (front.getAxis().isHorizontal()) return defaultBlockState().setValue(Facing.FACING, front);
+            return defaultBlockState().setValue(FACE, front == Direction.UP ? AttachFace.FLOOR : AttachFace.CEILING).setValue(Facing.FACING, context.getHorizontalDirection().getOpposite());
+        }
+    }
+
     /** Tips a box from facing north, and then turns it. */
     private static VoxelShape turned(AABB box, Direction facing, int tip) {
         AABB b = box;
@@ -235,7 +250,18 @@ public abstract class MachineBlock extends Block implements EntityBlock {
             return Shapes.or(shape, along(state, Math.max(0, 8 - 16.0 * shaft.gear().gear.size().teeth / Gear.BESIDE), 5.5));
         }
 
-        /** People walk through a gear, but not through the shaft. */
+        /** A wheel on its own axle is all there is. */
+        @Override
+        protected List<ItemStack> getDrops(BlockState state, LootParams.Builder params) {
+            return params.getOptionalParameter(LootContextParams.BLOCK_ENTITY) instanceof GearedShaft shaft && shaft.own() ? List.of() : super.getDrops(state, params);
+        }
+
+        @Override
+        public ItemStack getCloneItemStack(BlockState state, HitResult hit, LevelReader level, BlockPos pos, Player player) {
+            return level.getBlockEntity(pos) instanceof GearedShaft shaft && shaft.own() && shaft.gear() != null ? new ItemStack(shaft.gear().item()) : super.getCloneItemStack(state, hit, level, pos, player);
+        }
+
+        /** People walk through a cogwheel, but not through the shaft. */
         @Override
         protected VoxelShape getCollisionShape(BlockState state, BlockGetter level, BlockPos pos, CollisionContext context) { return covered ? Shapes.block() : along(state, 6, 0); }
 

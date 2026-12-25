@@ -21,7 +21,7 @@ import subvoid.api.Gear;
 import subvoid.api.Join;
 import subvoid.api.RotationResult;
 
-/** A bare shaft. It can carry one loose gear, which turns the gears on the shafts beside it. */
+/** A bare shaft. It can carry one cogwheel, which turns those on the shafts around it. A cogwheel can also stand here on an axle of its own. */
 public final class GearedShaft extends Machines.Turning {
     /** A short sound. */
     record Sound(SoundEvent event, float volume, float pitch) {
@@ -33,11 +33,26 @@ public final class GearedShaft extends Machines.Turning {
     private static final int GRIND_TICKS = 15;
 
     private LooseGear gear;
+    /** Whether the axle belongs to the wheel, and goes where it goes. */
+    private boolean own;
 
     GearedShaft(BlockPos pos, BlockState state) { super(pos, state); }
 
     /** The gear on it, or null. */
     public LooseGear gear() { return gear; }
+
+    /** Whether there is no shaft here, only a wheel on its own axle. */
+    boolean own() { return own; }
+
+    Direction.Axis axis() { return getBlockState().getValue(MachineBlock.Shaft.AXIS); }
+
+    /** Someone put a wheel here, without a shaft. */
+    void start(LooseGear wheel) {
+        own = true;
+        gear = wheel;
+        setChanged();
+        rejoin();
+    }
 
     /** Wears a gear in a machine for one tick. Returns whether it just lost its last teeth. */
     static boolean wear(MachineBlockEntity machine, LooseGear gear, double torque) {
@@ -56,19 +71,18 @@ public final class GearedShaft extends Machines.Turning {
 
     @Override
     public void use(Player player) {
-        player.getInventory().placeItemBackInInventory(gear.stack());
+        ItemStack taken = gear.stack();
         hold(null);
+        player.getInventory().placeItemBackInInventory(taken);
+        if (own) level.removeBlock(worldPosition, false);
     }
 
-    @Override public boolean accepts(ItemStack stack) { return gear == null && stack.getItem() instanceof GearItem; }
+    @Override public boolean accepts(ItemStack stack) { return gear == null && Toothed.cogwheel(stack); }
 
     @Override
     public void insert(Player player, ItemStack stack) {
         LooseGear next = LooseGear.of(stack);
-        Direction.Axis axis = getBlockState().getValue(MachineBlock.Shaft.AXIS);
-        for (Direction side : Direction.values()) {
-            if (side.getAxis() == axis || !(level.getBlockEntity(worldPosition.relative(side)) instanceof GearedShaft beside) || beside.gear == null) continue;
-            if (beside.getBlockState().getValue(MachineBlock.Shaft.AXIS) != axis || beside.gear.gear.size().teeth + next.gear.size().teeth <= Gear.BESIDE) continue;
+        if (!CogwheelItem.room(level, worldPosition, axis(), next.gear)) {
             player.displayClientMessage(Component.translatable("subvoid.gear.too_close"), true);
             return;
         }
@@ -103,7 +117,7 @@ public final class GearedShaft extends Machines.Turning {
     protected void run(Outbox outbox) {
         if (setting("gear").isEmpty()) return;
         try {
-            hold(new LooseGear(Gear.of(take("gear").get("gear")), 0));
+            hold(new LooseGear(Gear.cogwheel(take("gear").get("gear")), 0));
         } catch (IllegalArgumentException e) {
             // The block editor warns about these.
         }
@@ -118,24 +132,35 @@ public final class GearedShaft extends Machines.Turning {
     @Override
     protected void saveAdditional(CompoundTag tag, HolderLookup.Provider registries) {
         super.saveAdditional(tag, registries);
-        if (gear != null) tag.put("held", gear.save());
+        write(tag);
     }
 
     @Override
     protected void loadAdditional(CompoundTag tag, HolderLookup.Provider registries) {
-        gear = LooseGear.load(tag.getCompound("held"));
+        read(tag);
         super.loadAdditional(tag, registries);
     }
 
     @Override
     protected void writeClient(CompoundTag tag) {
         super.writeClient(tag);
-        if (gear != null) tag.put("held", gear.save());
+        write(tag);
     }
 
     @Override
     protected void readClient(CompoundTag tag) {
         super.readClient(tag);
+        read(tag);
+    }
+
+    private void write(CompoundTag tag) {
+        if (gear != null) tag.put("held", gear.save());
+        if (own) tag.putBoolean("own", true);
+    }
+
+    private void read(CompoundTag tag) {
         gear = LooseGear.load(tag.getCompound("held"));
+        if (gear != null) gear = gear.big();
+        own = tag.getBoolean("own");
     }
 }

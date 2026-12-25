@@ -16,6 +16,7 @@ import org.junit.jupiter.api.Test;
 import subvoid.api.BlockKey;
 import subvoid.api.Cell;
 import subvoid.api.PortKey;
+import subvoid.api.Side;
 
 class SiteTest {
     private static Catalog catalog;
@@ -260,14 +261,38 @@ class SiteTest {
         for (BlockKey at : List.of(shaft, beside)) editor.set(at, BlockRef.parse("shaft[axis=z]"));
         editor.set(fan, BlockRef.parse("fan[facing=south]"));
         assertFalse(new Circuit(site, catalog).running(fan));
-        editor.configure(shaft, "gear", "basic_large");
-        editor.configure(beside, "gear", "basic_small");
+        editor.configure(shaft, "gear", "basic_small_cogwheel");
+        editor.configure(beside, "gear", "basic_small_cogwheel");
         assertTrue(new Circuit(site, catalog).running(fan));
-        editor.configure(beside, "gear", "basic_large");
+        editor.configure(beside, "gear", "basic_large_cogwheel");
         assertFalse(new Circuit(site, catalog).running(fan));
-        assertTrue(problems().contains("The gears at 4 1 5 and 5 1 5 are too big to sit side by side"));
+        assertTrue(problems().contains("The cogwheels at 4 1 5 and 5 1 5 are too big to sit so close"));
         editor.configure(beside, "gear", "wooden_large");
         assertTrue(problems().contains("The gears at 5 1 5 are left out. There is no gear called wooden_large"));
+        // A small one at a diagonal fits a large one.
+        BlockKey above = new BlockKey(3, 2, 5), end = new BlockKey(3, 2, 6);
+        editor.set(above, BlockRef.parse("shaft[axis=z]"));
+        editor.set(end, BlockRef.parse("fan[facing=south]"));
+        editor.configure(above, "gear", "basic_large_cogwheel");
+        assertTrue(new Circuit(site, catalog).running(end));
+    }
+
+    @Test
+    void gearsInAGearboxPassTurningOn() {
+        BlockKey motor = new BlockKey(4, 1, 4), box = new BlockKey(4, 1, 5), corner = new BlockKey(4, 1, 6), fan = new BlockKey(5, 1, 6);
+        editor.set(motor, BlockRef.parse("motor[facing=south]"));
+        editor.connect(new PortKey(GENERATOR, "power"), new PortKey(motor, "power"), "red_wire", List.of());
+        editor.set(box, BlockRef.parse("gear_case[facing=south]"));
+        editor.set(corner, BlockRef.parse("corner_gearbox[face=floor]"));
+        editor.set(fan, BlockRef.parse("fan[facing=east]"));
+        assertFalse(new Circuit(site, catalog).running(fan));
+        editor.configure(box, "gears", "5b:basic_small 2b:basic_large 2f:basic_small 5f:basic_large");
+        // Open at the top and seen from there, with the north below: its left is the east.
+        editor.configure(corner, "gears", "%s:basic_large left:basic_large".formatted(catalog.state(site.get(corner)).ports().stream().filter(port -> port.side() == Side.NORTH).findFirst().orElseThrow().name()));
+        assertTrue(new Circuit(site, catalog).running(fan));
+        editor.configure(corner, "gears", "left:basic_small right:basic_large");
+        assertFalse(new Circuit(site, catalog).running(fan));
+        assertTrue(problems().stream().anyMatch(problem -> problem.startsWith("The gears at 4 1 6 are left out")));
     }
 
     @Test

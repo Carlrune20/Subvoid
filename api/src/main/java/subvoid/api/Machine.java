@@ -42,10 +42,10 @@ public interface Machine {
 
     default void rotated(String port, RotationResult result) {}
 
-    /** Teeth of a loose gear on the shaft of its first rotation port, or 0. Must stay the same until the machine is added again. */
+    /** Teeth of a cogwheel on the shaft of its first rotation port, or 0. Must stay the same until the machine is added again. */
     default int teeth() { return 0; }
 
-    /** The most torque that its shaft trades with one gear beside it, this tick. */
+    /** The most torque that its shaft trades with one cogwheel near it, this tick. */
     default void meshed(double torque) {}
 
     /** Sends frames from one of the machine's data ports. */

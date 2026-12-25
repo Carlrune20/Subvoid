@@ -66,13 +66,15 @@ wire 19 4 1 power 20 4 1 power type white_wire
 set 2 2 10 generator[facing=north,active=true]
 set 4 2 9 motor[facing=east]
 set 5 2 9 shaft[axis=x]
-set 6 2 9 corner_gearbox
+set 6 2 9 corner_gearbox[face=floor,facing=north]
+setting 6 2 9 gears right:basic_large down:basic_large
 set 6 2 8 covered_shaft[axis=z]
 set 6 2 7 fan[facing=north]
 wire 2 2 10 power 4 2 9 power
 set 12 2 9 motor[facing=east]
 set 13 2 9 shaft[axis=x]
-set 14 2 9 corner_gearbox
+set 14 2 9 corner_gearbox[face=floor,facing=north]
+setting 14 2 9 gears right:basic_large down:basic_large left:basic_large up:basic_large
 set 14 2 8 fan[facing=north]
 set 15 2 9 fan[facing=east]
 set 14 2 10 fan[facing=south]
@@ -277,44 +279,44 @@ room 22 8 0 41 13 11 concrete
 fill 23 8 1 40 8 10 steel_plate
 fill 41 9 4 41 10 6 air
 
-# Loose gears on bare shafts. The fan at the end turns twice as fast as the motor
+# Cogwheels on bare shafts. The small ones turn twice as fast as the large ones that they touch at a diagonal
 set 24 10 1 motor[facing=south]
 set 25 9 1 generator[facing=south,active=true]
 wire 25 9 1 power 24 10 1 power
 set 24 10 2 shaft[axis=z]
-setting 24 10 2 gear basic_large
-set 25 10 2 shaft[axis=z]
-setting 25 10 2 gear industrial_small
-set 26 10 2 shaft[axis=z]
-setting 26 10 2 gear military_large
+setting 24 10 2 gear basic_large_cogwheel
+set 25 11 2 shaft[axis=z]
+setting 25 11 2 gear industrial_small_cogwheel
+set 26 11 2 shaft[axis=z]
+setting 26 11 2 gear military_small_cogwheel
 set 27 10 2 shaft[axis=z]
-setting 27 10 2 gear advanced_small
+setting 27 10 2 gear advanced_large_cogwheel
 set 27 10 3 fan[facing=south]
 
-# An open gear case. Its left shaft turns at half the speed, as seen from the front, and the right one just as fast as the motor
+# A nine-shaft gearbox. Its front turns at half the speed of the motor. One more shaft is there without a use
 set 31 10 1 motor[facing=south]
 set 32 9 1 generator[facing=south,active=true]
 wire 32 9 1 power 31 10 1 power
-set 31 10 2 gear_case[facing=south]
+set 31 10 2 gear_case[face=wall,facing=south]
 setting 31 10 2 name gears
-setting 31 10 2 gears 5:basic_medium 6:industrial_medium 2:military_medium 5:basic_small 4:advanced_large 1:basic_small
-set 32 10 2 shaft[axis=x]
-set 33 10 2 fan[facing=east]
-set 30 10 2 shaft[axis=x]
-set 29 10 2 fan[facing=west]
+setting 31 10 2 gears 5b:basic_medium 6b:industrial_medium 6f:military_small 5f:advanced_large 1:shaft
+set 31 10 3 shaft[axis=z]
+set 31 10 4 shaft[axis=z]
+set 31 10 5 shaft[axis=z]
+set 31 10 6 fan[facing=south]
 
-# Gears that slow a motor down twice, against a brake. That is too much for the basic ones, which lose their teeth
+# Cogwheels that slow a motor down twice, against a brake. That is too much for the second small one, which loses its teeth
 set 35 10 1 motor[facing=south]
 set 36 9 1 generator[facing=south,active=true]
 wire 36 9 1 power 35 10 1 power
 set 35 10 2 shaft[axis=z]
-setting 35 10 2 gear basic_small
-set 36 10 2 shaft[axis=z]
-setting 36 10 2 gear basic_large
-set 36 10 3 shaft[axis=z]
-setting 36 10 3 gear basic_small
+setting 35 10 2 gear basic_small_cogwheel
+set 36 11 2 shaft[axis=z]
+setting 36 11 2 gear basic_large_cogwheel
+set 36 11 3 shaft[axis=z]
+setting 36 11 3 gear basic_small_cogwheel
 set 37 10 3 shaft[axis=z]
-setting 37 10 3 gear basic_large
+setting 37 10 3 gear industrial_large_cogwheel
 set 37 10 4 brake[facing=south,active=true]
 
 # A gearshift, a clutch and a brake between a motor and a fan. The switches on the wall and the terminals downstairs work them
@@ -344,7 +346,8 @@ weld 22 9 4 22 11 6
 set 22 12 4 bearing[face=ceiling,facing=west]
 setting 22 12 4 name swing_door
 setting 22 12 4 open -90
-set 22 13 4 corner_gearbox[facing=north]
+set 22 13 4 corner_gearbox[face=wall,facing=north]
+setting 22 13 4 gears right:basic_large down:basic_large
 set 21 13 4 motor[facing=east]
 set 18 9 1 generator[facing=south,active=true]
 # A gap in the roof for the cable
@@ -357,7 +360,8 @@ wire 21 10 8 data 22 12 4 data
 # A dish on a bearing in the floor, which a microcontroller turns from side to side
 set 10 9 5 bearing[face=floor,facing=south]
 setting 10 9 5 name dish
-set 10 8 5 corner_gearbox[facing=north]
+set 10 8 5 corner_gearbox[face=wall,facing=north]
+setting 10 8 5 gears left:basic_large up:basic_large
 set 11 8 5 motor[facing=west]
 set 10 10 5 concrete
 fill 9 10 4 11 11 4 steel_plate
