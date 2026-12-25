@@ -25,7 +25,7 @@ Worlds from before keep their land.
 | `lakeshore` | Beside rivers and lakes | Gravel, sand and reeds, dark water |
 
 Caves are Minecraft's. No dimension has ores (`neoforge/biome_modifier/no_ores.json`), and Minecraft's animals and monsters only appear from eggs and commands (`NoMobs.java`).
-Earth, stone, gravel and sand have textures of our own in `assets/minecraft/textures/block/`. Villages, temples, mineshafts and strongholds do not appear.
+Earth, stone, gravel, sand, the layers of the rocky desert (terracotta), packed mud, andesite and conifer bark have textures of our own in `assets/minecraft/textures/block/`. Villages, temples, mineshafts and strongholds do not appear.
 
 ## How it is made
 

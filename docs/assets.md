@@ -4,6 +4,19 @@ Models are in `mod/src/main/resources/assets/subvoid/models/`, textures in `text
 the same files. They follow CJizzy's concept art: light grey shells, dark frames, blue, cyan, green and amber accents, and 32 pixels
 to a block.
 
+All blocks share a few materials, so that they fit next to each other. Each has seven tones from dark to light, with bluish shadows and
+warm lights, and its own grain, worn edges and scratches:
+
+| Material | Where |
+| --- | --- |
+| Painted shell, light grey | Power, computers, lights and small devices |
+| Cast steel, mid grey | Everything that turns or moves: shafts, gearboxes, gear case, clutch, brake, gearshift, fan, bearing, pulley, door drive, door panel, platform, pipe |
+| Dark frame, bare metal | Frames, vents and feet, and shafts, sockets and bolts on both kinds |
+| Blue, red, copper, olive, amber | Small parts only, in quiet tones. Bright colors are for things that glow |
+
+Ground blocks keep Minecraft's 16 pixels, because they stand next to its plants. Their tones are close together and have no large light
+or dark areas, which would show as a grid on a hillside.
+
 Every block and item has one texture sheet with its own name, which holds all its sides, and a model that says where each side is on
 the sheet. The states of a block share its sheet. To repaint something, change the sheet and keep its size. To change its shape, open
 the model in [Blockbench](https://www.blockbench.net) as a "Java Block/Item" model.
@@ -14,7 +27,7 @@ The first, rusty set is in `art/worn/`. It is for run-down places later, and is 
 
 | Block | Model files in `models/block/` | Notes |
 | --- | --- | --- |
-| Concrete, steel plate | `concrete.json`, `steel_plate.json` | The same picture on every side |
+| Concrete, steel plate | `concrete.json`, `steel_plate.json` | The same picture on every side, which repeats without a seam |
 | Generator, battery, breaker, lamp, switch, motor, fan, jammer, door drive, clutch, brake, computer cases, programmer | `<name>.json`, `<name>_active.json` | The second model shows while it is on. Front faces north |
 | Junction box, gearbox, corner gearbox, gear case, EMP charge, rope pulley, keyboard | `<name>.json` | Front faces north |
 | Terminal | `terminal.json`, `terminal_active.json` | The game writes on the glass, which is tilted. `MachineRenderer` holds the numbers. `terminal_item.json` is for the hand |
