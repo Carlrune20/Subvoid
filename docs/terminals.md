@@ -194,4 +194,5 @@ a disk to put that in, and click it again to take it out.
 Computers from before this change get a hard disk with the system and all their files. If they already had a hard disk or SSD, the
 system goes there. Other old disks are in `/media/disk`, `/media/disk2` and so on, and scripts are changed to look there.
 
-Computers with the first version of the system get the new programs at their next start. What someone deleted stays deleted.
+Computers with an older version of the system get the new programs at their next start, also when they were installed from an older install
+disk. What someone deleted stays deleted.

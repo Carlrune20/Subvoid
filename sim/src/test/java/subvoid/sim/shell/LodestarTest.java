@@ -13,6 +13,7 @@ import java.util.Map;
 import java.util.Random;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.CsvSource;
 import org.junit.jupiter.params.provider.EnumSource;
 import subvoid.sim.hardware.Part;
 
@@ -126,6 +127,37 @@ class LodestarTest {
         run("reboot");
         assertEquals("mine", computer.screen().getFirst());
         assertEquals("day 1", show("cat diary"));
+    }
+
+    @ParameterizedTest
+    @CsvSource({"2, flash channel color", "3, color", "4, color", "4, flash channel color"})
+    void anOldInstallDiskGivesACompleteSystem(String version, String missing) throws ShellError {
+        Disk old = installed(Disk.Kind.FLASH), target = disk(Disk.Kind.HDD);
+        old.volume().write(Lodestar.VERSION_FILE, version + "\n");
+        for (String program : missing.split(" ")) old.volume().remove("bin/" + program);
+        insert(Drive.fixed(target), slot("flash", old));
+        computer.start();
+        tick();
+        assertTrue(run("disk0", "", "").contains("Done"));
+        run("reboot");
+        assertEquals(target, computer.system());
+        assertEquals("", show("color green"));
+        assertEquals(Ink.GREEN, computer.color());
+        for (String program : Lodestar.PROGRAMS) assertTrue(target.contents().containsKey("bin/" + program), program);
+    }
+
+    @Test
+    void aSystemThatClaimedToBeCompleteIsRepairedOnce() throws ShellError {
+        Disk hard = installed(Disk.Kind.HDD);
+        hard.volume().write(Lodestar.VERSION_FILE, "4\n");
+        for (String gone : List.of("bin/color", "bin/top")) hard.volume().remove(gone);
+        insert(Drive.fixed(hard));
+        computer.start();
+        assertEquals("", show("color green"));
+        assertFalse(hard.contents().containsKey("bin/top"), "someone deleted that");
+        run("rm /bin/color");
+        computer.start();
+        assertFalse(hard.contents().containsKey("bin/color"), "it stays deleted");
     }
 
     @Test

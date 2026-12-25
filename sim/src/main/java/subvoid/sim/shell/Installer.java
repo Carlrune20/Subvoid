@@ -101,14 +101,26 @@ final class Installer extends Shell.Task {
         Volume to = target.volume();
         for (var entry : Lodestar.system(target.kind.fixed()).entrySet()) {
             String path = entry.getKey();
-            // An install disk from before does not have all programs, so the first start has to add them.
-            if (path.equals(Lodestar.FILE) || path.equals(Lodestar.VERSION_FILE) && computer.kind(path) == null) continue;
+            if (path.equals(Lodestar.FILE) || path.equals(Lodestar.VERSION_FILE)) continue;
             if (entry.getValue() == null) {
                 if (to.kind(path) == null) to.makeFolder(path);
             } else if (to.kind(path) == null) write(path, entry.getValue());
         }
+        // An install disk from before does not have all programs. With its version, the first start adds them.
+        String version = version();
+        if (!version.isEmpty()) write(Lodestar.VERSION_FILE, version + "\n");
+        else if (to.kind(Lodestar.VERSION_FILE) != null) to.remove(Lodestar.VERSION_FILE);
         if (!name.isEmpty()) write(Lodestar.NAME, name + "\n");
         if (!password.isEmpty()) write(Lodestar.PASSWORD, Lodestar.scramble(password) + "\n");
+    }
+
+    /** The version of the programs that it copies, or nothing if that is not known. */
+    private String version() {
+        try {
+            return computer.kind(Lodestar.VERSION_FILE) == null ? "" : computer.read(Lodestar.VERSION_FILE).strip();
+        } catch (ShellError e) {
+            return "";
+        }
     }
 
     private void write(String path, String text) throws ShellError {

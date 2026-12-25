@@ -69,7 +69,7 @@ class WireTest {
 
     @Test
     void pingFindsComputers() {
-        assertTrue(run("ping", 50).contains("far-away-laboratory-0007 Lodestar 4"));
+        assertTrue(run("ping", 50).contains("far-away-laboratory-0007 Lodestar " + Lodestar.VERSION));
         cut = true;
         assertTrue(run("ping far-away-laboratory-0007", 50).endsWith("far-away-laboratory-0007 does not answer"));
         assertTrue(run("ping near", 5).endsWith("that is this computer"));
