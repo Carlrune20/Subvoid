@@ -28,6 +28,7 @@ import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.neoforge.gametest.GameTestHolder;
 import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
+import subvoid.api.Bus;
 import subvoid.api.Frame;
 import subvoid.api.Gear;
 import subvoid.api.Join;
@@ -45,6 +46,7 @@ import subvoid.mod.content.GearCase;
 import subvoid.mod.content.GearedShaft;
 import subvoid.mod.content.MachineBlock;
 import subvoid.mod.content.MachineBlockEntity;
+import subvoid.mod.content.Pulleys;
 import subvoid.mod.content.PowerCell;
 import subvoid.mod.content.Terminal;
 import subvoid.mod.wiring.Welds;
@@ -124,6 +126,40 @@ public final class BusTests {
             for (int x = 1; x < 15; x++) t.assertTrue(t.getBlockState(new BlockPos(x, 3, 8)).is(Content.STEEL_PLATE.get()) == (on.equals("1") ? x >= 3 && x <= 6 : x >= 7 && x <= 10), "Order " + on + ", wrong at " + x);
         });
         s.thenSucceed();
+    }
+
+    /** It takes its load up and down exactly as far as the shaft at its end turns, and passes the turning on. */
+    @GameTest(template = "empty", timeoutTicks = 200)
+    public static void aRopePulleyFollowsItsShaft(GameTestHelper t) {
+        BlockPos pulley = new BlockPos(8, 6, 8), motor = pulley.west(3), beyond = pulley.east(), generator = motor.south(), load = pulley.atY(2);
+        floor(t);
+        t.setBlock(load, Content.STEEL_PLATE.get());
+        // Its right end is in the west.
+        t.setBlock(pulley, Content.ROPE_PULLEY.get().defaultBlockState().setValue(MachineBlock.Facing.FACING, Direction.NORTH));
+        t.setBlock(beyond, Content.SHAFT.get().defaultBlockState().setValue(MachineBlock.Shaft.AXIS, Direction.Axis.X));
+        t.assertTrue(machine(t, pulley).ports().stream().allMatch(port -> port.bus() == Bus.ROTATION && port.side().dx != 0), "Its ports are " + machine(t, pulley).ports());
+        t.setBlock(motor, Content.MOTOR.get().defaultBlockState().setValue(MachineBlock.Facing.FACING, Direction.EAST));
+        t.setBlock(motor.east(), Content.GEAR_CASE.get().defaultBlockState().setValue(MachineBlock.Facing.FACING, Direction.EAST));
+        // A quarter of the speed of the motor.
+        machine(t, motor.east()).configure("gears", "5b:basic_small 2b:basic_large 2f:basic_small 5f:basic_large");
+        t.setBlock(motor.east(2), Content.GEARSHIFT.get().defaultBlockState().setValue(MachineBlock.Facing.FACING, Direction.EAST));
+        t.setBlock(generator, Content.GENERATOR.get().defaultBlockState().setValue(MachineBlock.Facing.FACING, Direction.WEST));
+        machine(t, generator).use();
+        connect(t, generator, "power", motor, "power", 2_000_000);
+        double[] at = new double[2];
+        t.startSequence().thenWaitUntil(() -> t.assertTrue(rope(t, pulley) > 0.5, "It does not move: " + machine(t, pulley).reading())).thenExecute(() -> at[0] = rope(t, pulley))
+                .thenIdle(40).thenExecute(() -> {
+                    t.assertTrue(Math.abs(rope(t, pulley) - at[0] - 40 * 45 / 1200.0) < 0.01, "It went " + (rope(t, pulley) - at[0]) + " blocks up in two seconds");
+                    t.assertTrue(machine(t, beyond).reading().startsWith("45 rpm"), "The shaft beyond is at " + machine(t, beyond).reading());
+                    machine(t, motor.east(2)).use(t.makeMockPlayer(GameType.SURVIVAL));
+                }).thenIdle(3).thenExecute(() -> at[1] = rope(t, pulley)).thenIdle(20)
+                .thenExecute(() -> t.assertTrue(Math.abs(at[1] - rope(t, pulley) - 20 * 45 / 1200.0) < 0.01, "It went " + (at[1] - rope(t, pulley)) + " blocks down in a second")).thenSucceed();
+    }
+
+    /** Where the rope of a pulley ends, in blocks above the floor. */
+    private static double rope(GameTestHelper t, BlockPos pulley) {
+        Double end = ((Pulleys.Pulley) machine(t, pulley)).ropeEnd(1);
+        return end == null ? 0 : end - t.absolutePos(new BlockPos(0, 3, 0)).getY();
     }
 
     @GameTest(template = "empty")

@@ -217,9 +217,16 @@ public final class HallTests {
             });
 
             // The power upstairs fails. Someone lifts the car a little with the winch, and it settles when the power is back.
-            s.thenExecute(() -> machine(new BlockKey(46, 9, 10)).use()).thenIdle(3).thenExecute(() -> crank = WINCH);
+            s.thenExecute(() -> machine(new BlockKey(46, 9, 10)).use()).thenIdle(3).thenExecute(() -> {
+                crank = WINCH;
+                back = true;
+            });
             wait(s, "Elevator on the winch", ELEVATOR, r -> r.startsWith("moving"));
-            s.thenIdle(30).thenExecute(() -> crank = null).thenExecute(() -> machine(new BlockKey(46, 9, 10)).use());
+            s.thenIdle(30).thenExecute(() -> {
+                crank = null;
+                back = false;
+                machine(new BlockKey(46, 9, 10)).use();
+            });
             wait(s, "Elevator after the power cut", ELEVATOR, r -> r.matches("at height " + (origin.getY() + 1) + ",.*180 rpm.*|at height " + (origin.getY() + 2) + ",.*180 rpm.*"));
             s.thenExecute(() -> machine(new BlockKey(42, 3, 1)).use());
             wait(s, "Elevator back at its floor", ELEVATOR, r -> r.startsWith("at height " + (origin.getY() + 1) + ","));

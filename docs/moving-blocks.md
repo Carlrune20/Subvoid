@@ -1,6 +1,6 @@
 # Elevators, doors and things that turn
 
-All of them are ordinary blocks, welded together. A rope pulley lifts elevators and big doors. A door drive slides doors sideways. A
+All of them are ordinary blocks, welded together. A rope pulley lifts big doors and platforms, and an elevator pulley takes a car to floors. A door drive slides doors sideways. A
 bearing turns walls, hatches, barriers and dishes.
 Machines, batteries and wires that belong to the welded blocks move along and keep their settings.
 
@@ -21,7 +21,7 @@ and it lasts for 99 welds.
 
 Nothing here has a button of its own. It moves when its shaft turns, stops when the shaft stops, and goes back when the shaft turns the
 other way. Twice the speed of the shaft is twice the speed of the load. Shafts, gearboxes, gearshifts, cogwheels and motors all couple
-straight to its back.
+straight to it: at the back of a bearing or door drive, and at either end of the drum of a pulley.
 
 To open and close something, put a gearshift between it and the motor, and work the gearshift with a switch, a button, a script or by
 hand:
@@ -34,21 +34,25 @@ hand:
 A sliding door stops by itself when it is all the way open or closed. For a door on a bearing, let the gearshift turn the shaft by
 exactly the right angle. See [gears.md](gears.md#clutch-gearshift-and-brake).
 
-"Clockwise" below is how the shaft turns for someone behind the machine who looks at its back.
-
-## Rope pulleys: lifts and big doors
+## Rope pulleys: big doors and platforms
 
 1. Build the load out of any blocks, and weld it.
 2. Put a rope pulley straight above any block of it, up to 64 blocks up, with only air between them.
-3. Turn the pulley by the shaft at its back. Clockwise is up, by one block for each turn, so a motor without gears lifts three blocks a
-   second. Weight and riders make it harder to turn, and an overloaded motor stalls.
+3. Turn the drum by a shaft at its left or right end. The turning goes through to the other end, so several pulleys in a row lift
+   together.
+
+It listens to nothing but that shaft, so it has no data port. One turn moves the load by one block, and a motor without gears by three
+blocks a second. It goes up if the shaft turns clockwise for someone who looks at the right end of the pulley, and down the other way.
+A motor at the right end lifts, and one at the left end lowers. Weight and riders make it harder to turn, and an overloaded motor stalls.
 
 When the shaft stops, the load settles at the nearest block. It also stops when something is in its way.
 
-**Elevators**: put call panels at the floors, and join them to the pulley with a data wire. From then on the shaft only gives the pulley
-its strength and speed, whichever way it turns, and the car goes to the floor that someone calls. `echo 2 > /dev/elevator0` sends it to
-floor 2, and `cat /dev/elevator0` says where it is, or 0 while it moves. The lowest layer of the car lines up with the floor under the
-call panel. Without the wire it is an ordinary pulley again.
+## Elevator pulleys: lifts with floors
+
+An elevator pulley hangs and turns like a rope pulley, but goes to floors. Put call panels at the floors, and join them to its data port
+at the front. The shaft only gives it strength and speed, whichever way it turns, and the car goes to the floor that someone calls.
+`echo 2 > /dev/elevator0` sends it to floor 2, and `cat /dev/elevator0` says where it is, or 0 while it moves. The lowest layer of the
+car lines up with the floor under the call panel.
 
 ## Door drives: sliding doors
 
@@ -80,7 +84,7 @@ someone on it.
 ## By hand, when the power is out
 
 A valve wheel or a hand winch turns a shaft for as long as you hold the use button on it. Put it on the end of a shaft, or right on the
-back of a pulley, bearing or door drive. Sneak with an empty hand to turn it the other way.
+end of a pulley or the back of a bearing or door drive. Sneak with an empty hand to turn it the other way.
 
 | | Speed | Strength | People |
 | --- | --- | --- | --- |

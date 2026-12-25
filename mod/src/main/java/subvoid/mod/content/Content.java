@@ -146,8 +146,9 @@ public final class Content {
     public static final DeferredBlock<Doors.Panel> DOOR_PANEL = block("door_panel", () -> new Doors.Panel(metal().noOcclusion()));
     public static final DeferredBlock<MachineBlock> DOOR_DRIVE = facing("door_drive", machinery(), Doors.Drive::new,
             data(Flow.OUT, Side.NORTH, 6, 6), shaft("shaft", Flow.IN, Side.SOUTH));
-    public static final DeferredBlock<MachineBlock> ROPE_PULLEY = facing("rope_pulley", machinery(), Pulleys.Pulley::new,
-            shaft("shaft", Flow.IN, Side.SOUTH), data(Flow.IN, Side.NORTH, 6, 6));
+    public static final DeferredBlock<MachineBlock> ROPE_PULLEY = facing("rope_pulley", machinery(), Pulleys.Rope::new, shaft("left", Flow.IN, Side.EAST), shaft("right", Flow.IN, Side.WEST));
+    public static final DeferredBlock<MachineBlock> ELEVATOR_PULLEY = facing("elevator_pulley", machinery(), Pulleys.Elevator::new,
+            shaft("left", Flow.IN, Side.EAST), shaft("right", Flow.IN, Side.WEST), data(Flow.IN, Side.NORTH, 6, 6));
     public static final DeferredBlock<MachineBlock> BEARING = mounted("bearing", machinery(), Bearing::new, FULL,
             shaft("shaft", Flow.IN, Side.SOUTH), data(Flow.OUT, Side.UP, 6, 6));
     public static final DeferredBlock<MachineBlock> CALL_PANEL = mounted("call_panel", machinery(), Devices.CallPanel::new, plate(5, 4, 11, 12, 2), data(Flow.BOTH, Side.DOWN, 3, 7));

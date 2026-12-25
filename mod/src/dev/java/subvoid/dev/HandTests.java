@@ -103,7 +103,7 @@ public final class HandTests {
         BlockPos pulley = new BlockPos(8, 6, 8), motor = new BlockPos(8, 6, 11), winch = new BlockPos(8, 3, 11);
         BusTests.floor(t);
         steel(t, new BlockPos(7, 2, 7), new BlockPos(9, 2, 9));
-        t.setBlock(pulley, facing(Content.ROPE_PULLEY.get(), Direction.NORTH));
+        t.setBlock(pulley, facing(Content.ELEVATOR_PULLEY.get(), Direction.WEST));
         for (BlockPos at : List.of(pulley.south(), pulley.south(2), winch.north())) t.setBlock(at, shaft(Direction.Axis.Z));
         t.setBlock(motor, facing(Content.MOTOR.get(), Direction.NORTH));
         for (int y = 2; y < motor.getY(); y++) if (y != winch.getY()) t.setBlock(motor.atY(y), Content.CONCRETE.get());

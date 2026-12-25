@@ -21,7 +21,7 @@ import subvoid.api.Wire;
 
 /** Looks for mistakes in a site. Errors stop an export. Warnings may be intended. */
 public final class SiteCheck {
-    private static final String PULLEY = "subvoid:rope_pulley", DOOR_DRIVE = "subvoid:door_drive", BEARING = "subvoid:bearing";
+    private static final String PULLEY = "subvoid:rope_pulley", ELEVATOR = "subvoid:elevator_pulley", DOOR_DRIVE = "subvoid:door_drive", BEARING = "subvoid:bearing";
     /** How far a person can climb up and drop down in one step. */
     private static final int CLIMB = 1, DROP = 3;
 
@@ -51,7 +51,7 @@ public final class SiteCheck {
     private static void checkMovers(Site site, Set<BlockKey> moving, Set<BlockKey> doors, List<Issue> issues) {
         Area.of(site.size()).each(at -> {
             BlockRef ref = site.get(at);
-            boolean pulley = ref != null && ref.id().equals(PULLEY), bearing = ref != null && ref.id().equals(BEARING);
+            boolean elevator = ref != null && ref.id().equals(ELEVATOR), pulley = elevator || ref != null && ref.id().equals(PULLEY), bearing = ref != null && ref.id().equals(BEARING);
             if (!pulley && !bearing && (ref == null || !ref.id().equals(DOOR_DRIVE))) return;
             Side way = bearing ? front(ref) : Side.DOWN;
             BlockKey next = at.next(way);
@@ -67,7 +67,7 @@ public final class SiteCheck {
                 if (site.welds().stream().noneMatch(weld -> weld.contains(first))) issues.add(new Issue(false, name + " has nothing welded " + there + ", so it moves a single block", at));
                 moving.addAll(load);
                 // How far a pulley or a bearing goes depends on what turns it.
-                if (!pulley || !called(site, at) && blocked(site, load, Side.UP) == null) doors.addAll(load);
+                if (!pulley || !elevator && blocked(site, load, Side.UP) == null) doors.addAll(load);
                 if (pulley || bearing) return;
                 List<Side> sides = slides(ref, site.settings(at));
                 BlockKey blocked = blocked(site, load, sides.getFirst());
@@ -80,12 +80,6 @@ public final class SiteCheck {
     private static Side front(BlockRef ref) {
         if ("floor".equals(ref.get("face"))) return Side.UP;
         return "ceiling".equals(ref.get("face")) ? Side.DOWN : Side.valueOf(ref.get("facing").toUpperCase(java.util.Locale.ROOT));
-    }
-
-    /** Whether a wire leads from this pulley to anything, which makes it an elevator if there are call panels. */
-    private static boolean called(Site site, BlockKey pulley) {
-        PortKey data = new PortKey(pulley, "data");
-        return site.wires().stream().anyMatch(wire -> wire.a().equals(data) || wire.b().equals(data));
     }
 
     /** The ways that a door drive can open its door, for someone who looks at its front. */

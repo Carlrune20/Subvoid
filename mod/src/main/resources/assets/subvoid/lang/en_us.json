@@ -28,6 +28,7 @@
   "block.subvoid.door_panel": "Door Panel",
   "block.subvoid.door_drive": "Door Drive",
   "block.subvoid.rope_pulley": "Rope Pulley",
+  "block.subvoid.elevator_pulley": "Elevator Pulley",
   "block.subvoid.call_panel": "Elevator Call Panel",
   "block.subvoid.desktop_case": "Desktop Computer",
   "block.subvoid.rack_case": "Rack Computer",
