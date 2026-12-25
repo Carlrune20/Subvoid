@@ -30,49 +30,19 @@
       "model": "subvoid:block/gearshift_n",
       "y": 270
     },
-    "facing=north,position=1": {
-      "model": "subvoid:block/gearshift_1"
+    "facing=north,position=f": {
+      "model": "subvoid:block/gearshift_f"
     },
-    "facing=east,position=1": {
-      "model": "subvoid:block/gearshift_1",
+    "facing=east,position=f": {
+      "model": "subvoid:block/gearshift_f",
       "y": 90
     },
-    "facing=south,position=1": {
-      "model": "subvoid:block/gearshift_1",
+    "facing=south,position=f": {
+      "model": "subvoid:block/gearshift_f",
       "y": 180
     },
-    "facing=west,position=1": {
-      "model": "subvoid:block/gearshift_1",
-      "y": 270
-    },
-    "facing=north,position=2": {
-      "model": "subvoid:block/gearshift_2"
-    },
-    "facing=east,position=2": {
-      "model": "subvoid:block/gearshift_2",
-      "y": 90
-    },
-    "facing=south,position=2": {
-      "model": "subvoid:block/gearshift_2",
-      "y": 180
-    },
-    "facing=west,position=2": {
-      "model": "subvoid:block/gearshift_2",
-      "y": 270
-    },
-    "facing=north,position=3": {
-      "model": "subvoid:block/gearshift_3"
-    },
-    "facing=east,position=3": {
-      "model": "subvoid:block/gearshift_3",
-      "y": 90
-    },
-    "facing=south,position=3": {
-      "model": "subvoid:block/gearshift_3",
-      "y": 180
-    },
-    "facing=west,position=3": {
-      "model": "subvoid:block/gearshift_3",
+    "facing=west,position=f": {
+      "model": "subvoid:block/gearshift_f",
       "y": 270
     }
   }

@@ -187,15 +187,15 @@ public final class HallTests {
             });
 
             // The same terminal shifts gears. The clutch slips while the brake holds, so the motor keeps turning.
-            s.thenExecute(() -> terminal(TERMINAL_TAPE).act(Terminal.Action.TYPE, "clear; echo -1 > /dev/gearshift; sleep 1; cat /dev/gearshift /dev/gears"));
-            wait(s, "Fan in reverse", new BlockKey(39, 10, 5), r -> r.startsWith(spin(-90)));
-            s.thenWaitUntil(() -> t.assertTrue(terminal(TERMINAL_TAPE).current().lines().containsAll(List.of("-1", "90 20")), "The terminal shows " + terminal(TERMINAL_TAPE).current().lines()));
+            s.thenExecute(() -> terminal(TERMINAL_TAPE).act(Terminal.Action.TYPE, "clear; echo 1 > /dev/gearshift; sleep 1; cat /dev/gearshift /dev/gears"));
+            wait(s, "Fan in reverse", new BlockKey(39, 10, 5), r -> r.startsWith(spin(-180)));
+            s.thenWaitUntil(() -> t.assertTrue(terminal(TERMINAL_TAPE).current().lines().containsAll(List.of("1", "90 20")), "The terminal shows " + terminal(TERMINAL_TAPE).current().lines()));
             s.thenExecute(() -> terminal(TERMINAL_TAPE).act(Terminal.Action.TYPE, "echo 1 > /dev/brake"));
-            wait(s, "Clutch", new BlockKey(39, 10, 3), r -> r.startsWith("slipping, " + spin(-90)));
+            wait(s, "Clutch", new BlockKey(39, 10, 3), r -> r.startsWith("slipping, " + spin(-180)));
             check(s, "Motor behind it", new BlockKey(39, 10, 1), r -> r.contains("180 rpm, 0% load"));
             check(s, "Fan that the brake holds", new BlockKey(39, 10, 5), r -> r.startsWith("0 rpm"));
-            s.thenExecute(() -> terminal(TERMINAL_TAPE).act(Terminal.Action.TYPE, "echo 0 > /dev/brake; echo 3 > /dev/gearshift"));
-            wait(s, "Fan in third gear", new BlockKey(39, 10, 5), r -> r.startsWith(spin(360)));
+            s.thenExecute(() -> terminal(TERMINAL_TAPE).act(Terminal.Action.TYPE, "echo 0 > /dev/brake; echo 0 > /dev/gearshift"));
+            wait(s, "Fan forward again", new BlockKey(39, 10, 5), r -> r.startsWith(spin(180)));
 
             // By now the small cogwheel that slows a motor down for the second time, against a brake, has lost its teeth.
             wait(s, "Cogwheel that takes too much", new BlockKey(36, 11, 3), r -> r.endsWith("basic small cogwheel without teeth"));

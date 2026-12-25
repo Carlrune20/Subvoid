@@ -40,7 +40,7 @@ The first, rusty set is in `art/worn/`. It is for run-down places later, and is 
 | Drive chain | `chain_link.json` | A plain test model of one link, along x through the middle. The game lays out one every 0.2 blocks, or smaller ones closer together if an end is in a gearbox |
 | Pipe | `pipe.json` | A plain test model, drawn upright |
 | Platform | `platform.json` | A grate on a braced frame, for elevator floors and catwalks |
-| Gearshift | `gearshift_r.json`, `gearshift_n.json`, `gearshift_1.json` to `gearshift_3.json` | One for each position of its lever |
+| Gearshift | `gearshift_f.json`, `gearshift_r.json`, `gearshift_n.json` | Forward, reverse, and waiting between two turns |
 | Gears and cogwheels | `models/obj/gear_small.obj`, `gear_medium.obj`, `gear_large.obj`, `cogwheel_small.obj`, `cogwheel_large.obj`, and `textures/item/basic_gear.png` to `advanced_gear.png` | Turning about z through the middle. One block wide between the shafts of two gears, which gearboxes draw at about a quarter of that. Cogwheels are drawn as they are: a small one reaches 0.5 blocks to where it meshes and a large one 0.91 |
 | Shafts inside gearboxes | `thin_shaft.json` | Along z, and drawn as long as they need to be |
 | Covered shaft, shaft | `covered_shaft.json`, `shaft.json` | Drawn upright |

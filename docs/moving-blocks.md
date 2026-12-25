@@ -27,8 +27,9 @@ To open and close something, put a gearshift between it and the motor, and work 
 hand:
 
 1. Motor, gearshift, and then the door drive, pulley or bearing, in a row.
-2. A data wire from a switch to the gearshift. On is forward, off is reverse.
-3. If the door goes the wrong way, turn the motor around, or put a pair of cogwheels between them.
+2. A data wire from a switch to the gearshift. On reverses the shaft, and off lets it turn forward.
+3. If on and off are the wrong way around for you, put a pair of cogwheels behind the gearshift. For a door drive, click the drive with a
+   wrench instead, so that the door opens to the other side.
 
 A sliding door stops by itself when it is all the way open or closed. For a door on a bearing, let the gearshift turn the shaft by
 exactly the right angle. See [gears.md](gears.md#clutch-gearshift-and-brake).
@@ -65,8 +66,8 @@ and 0 if it is closed. For a double door, use two drives that open opposite ways
 2. Turn it by the shaft at its back. The load makes one turn for each turn of the shaft, the same way around.
 
 A motor alone turns three times a second, which is a lot for a door. A nine-shaft gearbox behind the bearing brings it down to a quarter,
-and first gear of a gearshift halves that again. With the gearshift between the motor and that gearbox, set it to turn 360 degrees for 90
-at the bearing.
+and a second one to a sixteenth. With a gearshift between the motor and one such gearbox, set it to turn 360 degrees for 90
+at the bearing, or 1440 with two.
 
 When the shaft stops within two degrees of a quarter turn, the load becomes ordinary blocks again, and its machines and wires work. At
 any other angle it hangs there, solid but without a function. The same happens when a block cannot stand that way, such as a ladder or a
@@ -90,8 +91,8 @@ What it turns moves like it does with a motor, at the lower speed, and stays whe
 and stops there. Keep turning for the floor after that.
 
 People never fight a machine. As soon as a motor turns the same shaft, the wheel or winch runs along with it and your pushing does
-nothing. If a motor is too short of power to move the load, you take over from it. Leave the gearshift in neutral if the motor should not
-hold on to the shaft.
+nothing. If a motor is too short of power to move the load, you take over from it. Part the shaft from the motor with a clutch if the
+motor should not hold on to it.
 
 To work something from further away, lead the turning there with shafts or with a chain. See [gears.md](gears.md#chains).
 

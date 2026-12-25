@@ -116,12 +116,12 @@ public final class BusTests {
         Random random = new Random(4);
         GameTestSequence s = t.startSequence().thenIdle(15);
         for (int i = 0; i < 40; i++) {
-            String way = String.valueOf(random.nextInt(3) - 1);
+            String way = List.of("0", "1", "turn 0").get(random.nextInt(3));
             s.thenExecute(() -> machine(t, shift).receive("data", new Frame("test", "shift", Frame.SET, way))).thenIdle(1 + random.nextInt(12));
         }
-        for (String on : List.of("-1", "1", "-1")) s.thenExecute(() -> machine(t, shift).receive("data", new Frame("test", "shift", Frame.SET, on))).thenIdle(80).thenExecute(() -> {
-            t.assertTrue(machine(t, drive).reading().startsWith(on.equals("-1") ? "open" : "closed"), "The door is " + machine(t, drive).reading());
-            for (int x = 1; x < 15; x++) t.assertTrue(t.getBlockState(new BlockPos(x, 3, 8)).is(Content.STEEL_PLATE.get()) == (on.equals("-1") ? x >= 3 && x <= 6 : x >= 7 && x <= 10), "Order " + on + ", wrong at " + x);
+        for (String on : List.of("1", "0", "1")) s.thenExecute(() -> machine(t, shift).receive("data", new Frame("test", "shift", Frame.SET, on))).thenIdle(80).thenExecute(() -> {
+            t.assertTrue(machine(t, drive).reading().startsWith(on.equals("1") ? "open" : "closed"), "The door is " + machine(t, drive).reading());
+            for (int x = 1; x < 15; x++) t.assertTrue(t.getBlockState(new BlockPos(x, 3, 8)).is(Content.STEEL_PLATE.get()) == (on.equals("1") ? x >= 3 && x <= 6 : x >= 7 && x <= 10), "Order " + on + ", wrong at " + x);
         });
         s.thenSucceed();
     }

@@ -62,6 +62,7 @@ public final class BearingTests {
         t.setBlock(FLOOR.below(), Content.CORNER_GEARBOX.get());
         BusTests.machine(t, FLOOR.below()).configure("gears", "left:basic_large up:basic_large");
         t.setBlock(FLOOR_SHIFT, facing(Content.GEARSHIFT.get(), Direction.WEST));
+        order(t, FLOOR_SHIFT, "turn 0");
         motor(t, FLOOR_SHIFT.east(), Direction.WEST);
     }
 
@@ -71,6 +72,7 @@ public final class BearingTests {
         t.setBlock(WALL, Content.BEARING.get());
         for (int y = 2; y <= WALL.getY(); y++) t.setBlock(new BlockPos(WALL.getX(), y, WALL.getZ() + 3), Content.CONCRETE.get());
         t.setBlock(WALL_SHIFT, facing(Content.GEARSHIFT.get(), Direction.NORTH));
+        order(t, WALL_SHIFT, "turn 0");
         motor(t, WALL_SHIFT.south(), Direction.NORTH);
     }
 
@@ -142,7 +144,7 @@ public final class BearingTests {
         floorBearing(t);
         door(t);
         t.startSequence().thenIdle(15).thenExecute(() -> turn(t, FLOOR_SHIFT, -20)).thenIdle(QUARTER).thenExecute(() -> {
-            t.assertTrue(BusTests.machine(t, FLOOR).reading().matches("at -27 degrees.*"), "It is " + BusTests.machine(t, FLOOR).reading());
+            t.assertTrue(BusTests.machine(t, FLOOR).reading().matches("at -20 degrees.*"), "It is " + BusTests.machine(t, FLOOR).reading());
             t.assertTrue(loose(t).size() == 1, "The door should hang at its angle");
             steel(t, (x, z) -> false);
             t.setBlock(FLOOR, Blocks.AIR);
@@ -158,7 +160,7 @@ public final class BearingTests {
         door(t);
         Mob pig = t.spawnWithNoFreeWill(EntityType.PIG, Vec3.atBottomCenterOf(FLOOR.offset(1, 1, 1)));
         for (int x = 0; x < 4; x++) for (int z = 1; z < 4; z++) t.setBlock(FLOOR.offset(x, 0, z), Content.CONCRETE.get());
-        t.startSequence().thenIdle(15).thenExecute(() -> order(t, FLOOR_SHIFT, "-1")).thenIdle(QUARTER).thenExecute(() -> {
+        t.startSequence().thenIdle(15).thenExecute(() -> order(t, FLOOR_SHIFT, "1")).thenIdle(QUARTER).thenExecute(() -> {
             t.assertTrue(BusTests.machine(t, FLOOR).reading().contains("in the way"), "It should wait for the pig: " + BusTests.machine(t, FLOOR).reading());
             pig.discard();
             t.setBlock(FLOOR.offset(0, 1, 2), Content.CONCRETE.get());
@@ -206,8 +208,8 @@ public final class BearingTests {
             t.setBlock(FLOOR, Content.BEARING.get().defaultBlockState().setValue(MachineBlock.Mounted.FACE, AttachFace.FLOOR));
             BusTests.machine(t, FLOOR).loadWithComponents(bearing, t.getLevel().registryAccess());
         }).thenIdle(15).thenExecute(() -> t.getLevel().addFreshEntity(EntityType.loadEntityRecursive(saved, t.getLevel(), e -> e))).thenIdle(5).thenExecute(() -> {
-            t.assertTrue(loose(t).size() == 1 && BusTests.machine(t, FLOOR).reading().startsWith("at 54 degrees"), "It is " + BusTests.machine(t, FLOOR).reading());
-            turn(t, FLOOR_SHIFT, -54);
+            t.assertTrue(loose(t).size() == 1 && BusTests.machine(t, FLOOR).reading().startsWith("at 45 degrees"), "It is " + BusTests.machine(t, FLOOR).reading());
+            turn(t, FLOOR_SHIFT, -45);
         }).thenIdle(QUARTER).thenExecute(() -> steel(t, (x, z) -> z == 0 && x >= 0 && x < 3)).thenSucceed();
     }
 
@@ -219,10 +221,10 @@ public final class BearingTests {
         t.setBlock(WALL.north(), Content.STEEL_PLATE.get());
         weld(t, WALL.offset(0, -1, -1), WALL.offset(4, 0, -1));
         Mob pig = t.spawnWithNoFreeWill(EntityType.PIG, new Vec3(WALL.getX() + 1.6, WALL.getY(), WALL.getZ() - 0.5));
-        t.startSequence().thenIdle(15).thenExecute(() -> order(t, WALL_SHIFT, "-1")).thenIdle(QUARTER).thenExecute(() -> {
+        t.startSequence().thenIdle(15).thenExecute(() -> order(t, WALL_SHIFT, "1")).thenIdle(QUARTER).thenExecute(() -> {
             t.assertTrue(BusTests.machine(t, WALL).reading().contains("in the way"), "It should wait for the pig: " + BusTests.machine(t, WALL).reading());
             t.assertTrue(Math.abs(pig.getY() - t.absoluteVec(Vec3.atLowerCornerOf(WALL)).y) < 0.1, "The pig fell");
-            order(t, WALL_SHIFT, "0");
+            order(t, WALL_SHIFT, "turn 0");
         }).thenIdle(20).thenExecute(() -> at(t, WALL, 0)).thenSucceed();
     }
 
@@ -253,7 +255,7 @@ public final class BearingTests {
         wallBearing(t);
         for (int i = -2; i <= 2; i++) t.setBlock(WALL.offset(i, 0, -1), Content.STEEL_PLATE.get());
         weld(t, WALL.offset(-2, 0, -1), WALL.offset(2, 0, -1));
-        BusTests.machine(t, WALL_SHIFT).configure("turn", "-90");
+        BusTests.machine(t, WALL_SHIFT).configure("turn", "90");
         Random random = new Random(7);
         GameTestSequence s = t.startSequence().thenIdle(15);
         for (int i = 0; i < 40; i++) {

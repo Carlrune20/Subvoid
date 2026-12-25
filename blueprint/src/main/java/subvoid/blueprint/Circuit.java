@@ -25,7 +25,7 @@ import subvoid.api.Side;
 public final class Circuit {
     /** Settings of gearboxes that people fill, and of a shaft. */
     static final String GEARS = "gears", GEAR = "gear", CHAIN = "chain";
-    static final String CORNER = "subvoid:corner_gearbox";
+    static final String CORNER = "subvoid:corner_gearbox", GEARSHIFT = "subvoid:gearshift";
 
     private record Terminal(BlockKey at, Catalog.State state, Port port) {}
 
@@ -79,7 +79,8 @@ public final class Circuit {
                 else aimed.add(List.of(group, target));
             }
         });
-        each((t, group) -> { if (t.port.bus() == Bus.DATA && t.port.flow() == Flow.IN
+        // Off is forward for a gearshift.
+        each((t, group) -> { if (t.port.bus() == Bus.DATA && t.port.flow() == Flow.IN && !t.state.ref().id().equals(GEARSHIFT)
                 && (off.contains(group) || aimed.contains(List.of(group, site.settings(t.at).getOrDefault("name", ""))))) switchedOff.add(t.at); });
         for (int before = -1; before != running.size(); ) {
             before = running.size();
