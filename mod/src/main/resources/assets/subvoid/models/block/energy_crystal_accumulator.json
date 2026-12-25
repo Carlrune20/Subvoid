@@ -872,6 +872,12 @@
     } },
     { "from": [3.4, 4, 1.73], "to": [3.9, 4.5, 1.85], "neoforge_data": {"block_light": 15, "sky_light": 15}, "shade": false, "ambient_occlusion": false, "faces": {
       "north": {"texture": "#t", "uv": [13.25, 13.0, 13.375, 13.125], "tintindex": 17}
+    } },
+    { "from": [0.265, 8.052, 3.784], "to": [0.28, 8.555, 5.272], "neoforge_data": {"block_light": 15, "sky_light": 15}, "shade": false, "ambient_occlusion": false, "faces": {
+      "west": {"texture": "#t", "uv": [8.125, 1.875, 8.5, 2.0]}
+    } },
+    { "from": [0.265, 8.052, 6.264], "to": [0.28, 8.555, 7.752], "neoforge_data": {"block_light": 15, "sky_light": 15}, "shade": false, "ambient_occlusion": false, "faces": {
+      "west": {"texture": "#t", "uv": [8.75, 1.875, 9.125, 2.0]}
     } }
   ]
 }
