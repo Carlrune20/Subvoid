@@ -192,14 +192,14 @@ public final class HallTests {
             s.thenWaitUntil(() -> t.assertTrue(terminal(TERMINAL_TAPE).current().lines().containsAll(List.of("1", "90 20")), "The terminal shows " + terminal(TERMINAL_TAPE).current().lines()));
             s.thenExecute(() -> terminal(TERMINAL_TAPE).act(Terminal.Action.TYPE, "echo 1 > /dev/brake"));
             wait(s, "Clutch", new BlockKey(39, 10, 3), r -> r.startsWith("slipping, " + spin(-180)));
-            check(s, "Motor behind it", new BlockKey(39, 10, 1), r -> r.contains("180 rpm, 0% load"));
+            check(s, "Motor behind it", new BlockKey(39, 10, 1), r -> r.contains("180 rpm, 0 of 3,600 su"));
             check(s, "Fan that the brake holds", new BlockKey(39, 10, 5), r -> r.startsWith("0 rpm"));
             s.thenExecute(() -> terminal(TERMINAL_TAPE).act(Terminal.Action.TYPE, "echo 0 > /dev/brake; echo 0 > /dev/gearshift"));
             wait(s, "Fan forward again", new BlockKey(39, 10, 5), r -> r.startsWith(spin(180)));
 
             // By now the small cogwheel that slows a motor down for the second time, against a brake, has lost its teeth.
             wait(s, "Cogwheel that takes too much", new BlockKey(36, 11, 3), r -> r.endsWith("basic small cogwheel without teeth"));
-            wait(s, "Its motor, which is free", new BlockKey(35, 10, 1), r -> r.contains("180 rpm, 0% load"));
+            wait(s, "Its motor, which is free", new BlockKey(35, 10, 1), r -> r.contains("180 rpm, 0 of 3,600 su"));
 
             // The elevator goes up, and comes back with three pigs but not with four.
             wait(s, "Elevator upstairs", ELEVATOR, r -> r.startsWith("at height " + (origin.getY() + 8)));
@@ -255,7 +255,7 @@ public final class HallTests {
             });
             wait(s, "Swinging door", SWING_DOOR, r -> r.startsWith("at -90 degrees"));
             wait(s, "Barrier", new BlockKey(4, 10, 9), r -> r.startsWith("at 90 degrees"));
-            s.thenExecute(() -> {
+            s.thenWaitUntil(() -> {
                 for (BlockKey steel : List.of(new BlockKey(21, 10, 4), new BlockKey(20, 9, 4), new BlockKey(4, 12, 8)))
                     t.assertTrue(level.getBlockState(world(steel)).is(Content.STEEL_PLATE.get()), "Nothing turned to " + steel);
                 t.assertTrue(level.getBlockState(world(new BlockKey(22, 10, 5))).isAir(), "The doorway is not free");

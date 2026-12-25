@@ -166,6 +166,7 @@ public final class SubvoidClient {
             event.register(MachineRenderer.CHAIN_LINK);
             event.register(MachineRenderer.SHAFT_PANEL);
             event.register(MachineRenderer.PLAIN_PANEL);
+            Rotors.MODELS.forEach(event::register);
             event.register(LootBagRenderer.MODEL);
         }
 

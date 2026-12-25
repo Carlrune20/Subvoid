@@ -55,8 +55,8 @@ public final class TabletItem extends Item {
 
     static int charge(ItemStack stack) { return stack.getOrDefault(Content.CHARGE, Tablet.FULL); }
 
-    /** From 0 to 100. */
-    static int percent(int charge) { return (int) Math.ceil(100.0 * charge / Tablet.FULL); }
+    /** Such as "80 of 120 mAh". */
+    static String shown(int charge) { return PowerCell.mah(charge / Machines.TICKS, Tablet.FULL / Machines.TICKS); }
 
     // In someone's hand
 
@@ -111,11 +111,11 @@ public final class TabletItem extends Item {
 
     @Override public boolean isBarVisible(ItemStack stack) { return charge(stack) < Tablet.FULL; }
     @Override public int getBarWidth(ItemStack stack) { return Math.round((float) BAR * charge(stack) / Tablet.FULL); }
-    @Override public int getBarColor(ItemStack stack) { return percent(charge(stack)) > 20 ? BAR_COLOR : LOW_COLOR; }
+    @Override public int getBarColor(ItemStack stack) { return charge(stack) > Tablet.FULL / 5 ? BAR_COLOR : LOW_COLOR; }
 
     @Override
     public void appendHoverText(ItemStack stack, TooltipContext context, List<Component> lines, TooltipFlag flag) {
-        lines.add(Component.translatable("subvoid.tablet.battery", percent(charge(stack))).withStyle(ChatFormatting.GRAY));
+        lines.add(Component.translatable("subvoid.tablet.battery", shown(charge(stack))).withStyle(ChatFormatting.GRAY));
         NonNullList<ItemStack> parts = parts(stack);
         for (ItemStack part : parts) if (!part.isEmpty()) lines.add(part.getHoverName().copy().withStyle(ChatFormatting.GRAY));
         if (parts.stream().anyMatch(ItemStack::isEmpty)) lines.add(Component.translatable("subvoid.tablet.places").withStyle(ChatFormatting.DARK_GRAY));

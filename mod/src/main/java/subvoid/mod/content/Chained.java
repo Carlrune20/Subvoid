@@ -29,7 +29,7 @@ public interface Chained {
     int named(String name);
 
     /** Speed of a wheel on the client. */
-    double speed(int number);
+    double angle(int number, float partialTick);
 
     /** The wheel that someone points at, or -1. */
     int pointed(Player player, Vec3 point);

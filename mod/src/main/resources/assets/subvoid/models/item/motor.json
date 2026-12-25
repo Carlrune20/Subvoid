@@ -1,5 +1,5 @@
 {
-  "parent": "subvoid:block/motor_active",
+  "parent": "subvoid:block/motor_item",
   "display": {
     "gui": {
       "rotation": [

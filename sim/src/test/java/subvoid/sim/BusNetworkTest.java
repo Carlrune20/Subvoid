@@ -41,7 +41,7 @@ class BusNetworkTest {
         int teeth;
         List<Chain.Link> chains = List.of();
         List<Port> inner = List.of();
-        final Map<String, Double> speeds = new HashMap<>();
+        final Map<String, Double> speeds = new HashMap<>(), angles = new HashMap<>();
         Radio radio;
         List<Join> joins = List.of();
         int overloads, owed, steps;
@@ -67,6 +67,7 @@ class BusNetworkTest {
         @Override public List<Chain.Link> links() { return chains; }
         @Override public List<Port> inner() { return inner; }
         @Override public void meshed(String port, double torque) { meshed = torque; }
+        @Override public void turned(String port, double rpm, double angle) { angles.put(port, angle); }
         @Override public void rotated(String port, RotationResult result) {
             rpm = result.rpm();
             speeds.put(port, rpm);
@@ -319,6 +320,44 @@ class BusNetworkTest {
         network.tick();
         assertEquals(1, near.inbox.size());
         assertEquals(0, far.inbox.size() + other.inbox.size());
+    }
+
+    @Test
+    void shaftsStandSoThatTheyFitTogether() {
+        Box motor = shaft(0, 0, 24), small = shaft(0, 1, 1, 12), beside = shaft(1, 0, 0);
+        motor.rotation = new RotationSpec(7, 100, 0);
+        for (int i = 0; i < 10; i++) network.tick();
+        assertEquals(21, motor.angles.get("a"), 1e-9);
+        assertEquals(21, beside.angles.get("b"), 1e-9);
+        assertEquals(-42, small.angles.get("a"), 1e-9);
+
+        // Something new takes the angle of what it touches.
+        Box late = shaft(2, 0, 0);
+        network.tick();
+        assertEquals(23.1, late.angles.get("a"), 1e-9);
+
+        // One that turned by itself does as little as it can to fit again.
+        network.remove(new BlockKey(1, 0, 0), beside);
+        for (int i = 0; i < 100; i++) network.tick();
+        assertEquals(23.1, late.angles.get("a"), 1e-9);
+        network.add(new BlockKey(1, 0, 0), beside);
+        network.tick();
+        assertEquals(0, Math.IEEEremainder(motor.angles.get("a") - late.angles.get("a"), 90), 1e-6);
+        assertTrue(Math.abs(late.angles.get("a") - 23.1) < 50);
+    }
+
+    @Test
+    void aGearshiftKeepsTheAngleWhenItReverses() {
+        Box motor = shaft(0, 0, 0), shift = shaft(1, 0, 0), after = shaft(2, 0, 0);
+        motor.rotation = new RotationSpec(10, 100, 0);
+        shift.joins = List.of(Join.loose("a", "b", 1));
+        for (int i = 0; i < 9; i++) network.tick();
+        assertEquals(27, after.angles.get("a"), 1e-9);
+        shift.joins = List.of(Join.loose("a", "b", -1));
+        network.add(new BlockKey(1, 0, 0), shift);
+        for (int i = 0; i < 9; i++) network.tick();
+        assertEquals(54, motor.angles.get("a"), 1e-9);
+        assertEquals(0, after.angles.get("a"), 1e-9);
     }
 
     /** A shaft along x. */

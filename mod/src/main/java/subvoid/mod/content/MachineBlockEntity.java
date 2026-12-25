@@ -1,5 +1,6 @@
 package subvoid.mod.content;
 
+import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
@@ -25,6 +26,7 @@ import subvoid.api.Machine;
 import subvoid.api.Port;
 import subvoid.mod.Convert;
 import subvoid.mod.wiring.LevelNetwork;
+import subvoid.sim.BusNetwork;
 
 /** Connects one machine to its world's bus network while its chunk is loaded. */
 public abstract class MachineBlockEntity extends BlockEntity implements Machine {
@@ -38,6 +40,13 @@ public abstract class MachineBlockEntity extends BlockEntity implements Machine 
     private final Map<String, String> settings = new TreeMap<>();
     private String reported = "";
     private int wait;
+    /** How each shaft turns, by its port. */
+    private final Map<String, Turn> turns = new HashMap<>();
+
+    /** An angle in degrees, about the positive axis, that a shaft has at one moment of the world's clock. It turns on from there. */
+    private record Turn(double angle, double rpm, long when) {
+        double at(double time) { return angle + rpm * BusNetwork.DEGREES * (time - when); }
+    }
 
     protected MachineBlockEntity(BlockPos pos, BlockState state) {
         super(Content.MACHINE.get(), pos, state);
@@ -177,6 +186,25 @@ public abstract class MachineBlockEntity extends BlockEntity implements Machine 
         if (level instanceof ServerLevel server) LevelNetwork.of(server).bus.remove(Convert.key(worldPosition), this);
     }
 
+    // Turning
+
+    /** Clients turn shafts on by themselves, so they only have to hear about changes. */
+    @Override
+    public final void turned(String port, double rpm, double angle) {
+        // Entities move by this result in the next tick.
+        long when = level.getGameTime() + 1;
+        Turn known = turns.get(port);
+        if (known != null && known.rpm == rpm && Math.abs(known.at(when) - angle) < 0.01) return;
+        turns.put(port, new Turn(angle, rpm, when));
+        if (known != null || rpm != 0 || angle != 0) sync();
+    }
+
+    /** The angle to draw a shaft at, which counts on past a full turn. */
+    public final double angle(String port, float partialTick) {
+        Turn turn = turns.get(port);
+        return turn == null ? 0 : turn.at(level.getGameTime() + partialTick - 1);
+    }
+
     // Saving, and what clients need to draw it
 
     @Override
@@ -205,6 +233,15 @@ public abstract class MachineBlockEntity extends BlockEntity implements Machine 
     @Override
     public final CompoundTag getUpdateTag(HolderLookup.Provider registries) {
         CompoundTag tag = new CompoundTag();
+        CompoundTag shafts = new CompoundTag();
+        turns.forEach((port, turn) -> {
+            CompoundTag shaft = new CompoundTag();
+            shaft.putDouble("angle", turn.angle);
+            shaft.putDouble("rpm", turn.rpm);
+            shaft.putLong("when", turn.when);
+            shafts.put(port, shaft);
+        });
+        if (!shafts.isEmpty()) tag.put("turns", shafts);
         writeClient(tag);
         return tag;
     }
@@ -213,8 +250,18 @@ public abstract class MachineBlockEntity extends BlockEntity implements Machine 
     public final Packet<ClientGamePacketListener> getUpdatePacket() { return ClientboundBlockEntityDataPacket.create(this); }
 
     @Override
-    public final void handleUpdateTag(CompoundTag tag, HolderLookup.Provider registries) { readClient(tag); }
+    public final void handleUpdateTag(CompoundTag tag, HolderLookup.Provider registries) { read(tag); }
 
     @Override
-    public final void onDataPacket(Connection connection, ClientboundBlockEntityDataPacket packet, HolderLookup.Provider registries) { readClient(packet.getTag()); }
+    public final void onDataPacket(Connection connection, ClientboundBlockEntityDataPacket packet, HolderLookup.Provider registries) { read(packet.getTag()); }
+
+    private void read(CompoundTag tag) {
+        turns.clear();
+        CompoundTag shafts = tag.getCompound("turns");
+        for (String port : shafts.getAllKeys()) {
+            CompoundTag shaft = shafts.getCompound(port);
+            turns.put(port, new Turn(shaft.getDouble("angle"), shaft.getDouble("rpm"), shaft.getLong("when")));
+        }
+        readClient(tag);
+    }
 }
