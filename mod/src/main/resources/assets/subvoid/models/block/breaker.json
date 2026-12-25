@@ -34,7 +34,7 @@
       "west": {"texture": "#t", "uv": [11.875, 8.75, 13.125, 10.75]},
       "east": {"texture": "#t", "uv": [11.875, 8.75, 13.125, 10.75], "cullface": "east"}
     } },
-    { "from": [10.5, 11.0, 1.42], "to": [12.0, 11.5, 1.52], "neoforge_data": {"block_light": 15, "sky_light": 15}, "shade": false, "faces": {
+    { "from": [10.5, 11.0, 1.42], "to": [12.0, 11.5, 1.52], "neoforge_data": {"block_light": 15, "sky_light": 15}, "shade": false, "ambient_occlusion": false, "faces": {
       "north": {"texture": "#t", "uv": [4.625, 14.25, 5.0, 14.5]}
     } },
     { "from": [3.5, 11.5, 1.42], "to": [8.0, 12.0, 1.52], "faces": {

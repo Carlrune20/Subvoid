@@ -1988,7 +1988,7 @@
       "west": {"texture": "#t", "uv": [10.25, 8.6875, 10.4375, 8.75]},
       "east": {"texture": "#t", "uv": [10.25, 8.6875, 10.4375, 8.75]}
     } },
-    { "name": "glow", "from": [6.225, 10.9, 13], "to": [9.775, 11.8, 13.9], "faces": {
+    { "name": "glow", "from": [6.225, 10.9, 13], "to": [9.775, 11.8, 13.9], "neoforge_data": {"block_light": 15, "sky_light": 15}, "shade": false, "ambient_occlusion": false, "faces": {
       "down": {"texture": "#t", "uv": [6.75, 7.3125, 7.625, 7.5625]},
       "up": {"texture": "#t", "uv": [6.75, 7.3125, 7.625, 7.5625]},
       "north": {"texture": "#t", "uv": [6.75, 7.3125, 7.625, 7.5625]},

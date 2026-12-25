@@ -181,7 +181,7 @@ public final class Swinging extends Entity implements IEntityWithComplexSpawn {
     public double turned(float partialTick) { return angle(partialTick) - base; }
 
     /** Shows each block, with its position relative to the bearing, before it is turned. */
-    public void eachBlock(TriConsumer<BlockPos, BlockState, PowerCell.Shown> action) { assembly.pieces().forEach(p -> action.accept(p.at(), p.state(), p.cells())); }
+    public void eachBlock(TriConsumer<BlockPos, BlockState, Look> action) { assembly.pieces().forEach(p -> action.accept(p.at(), p.state(), p.look())); }
 
     public List<Wire> wires() { return assembly.wires(); }
 

@@ -61,6 +61,7 @@ public final class WorldLight {
         Vec3 camera = event.getCamera().getPosition();
 
         LampLight.update(level, camera);
+        Shine.machines(event.getModelViewMatrix());
         Shine.blocks(minecraft, LampLight.glowing(minecraft, event.getFrustum()), camera, event.getModelViewMatrix(), event.getProjectionMatrix());
         RenderSystem.disableBlend();
         RenderSystem.disableCull();

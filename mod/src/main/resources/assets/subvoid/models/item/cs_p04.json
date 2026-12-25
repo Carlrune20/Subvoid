@@ -562,7 +562,7 @@
       "west": {"texture": "#t", "uv": [10.25, 15.0, 10.375, 15.125]},
       "east": {"texture": "#t", "uv": [10.25, 15.0, 10.375, 15.125]}
     } },
-    { "name": "glow", "from": [6.725, 9, 8.6], "to": [9.275, 9.6, 9.4], "faces": {
+    { "name": "glow", "from": [6.725, 9, 8.6], "to": [9.275, 9.6, 9.4], "neoforge_data": {"block_light": 15, "sky_light": 15}, "shade": false, "ambient_occlusion": false, "faces": {
       "down": {"texture": "#t", "uv": [6.0, 13.125, 7.25, 13.5]},
       "up": {"texture": "#t", "uv": [6.0, 13.125, 7.25, 13.5]},
       "north": {"texture": "#t", "uv": [8.625, 14.0, 9.875, 14.25]},
@@ -570,7 +570,7 @@
       "west": {"texture": "#t", "uv": [4.375, 14.5, 4.75, 14.75]},
       "east": {"texture": "#t", "uv": [4.375, 14.5, 4.75, 14.75]}
     } },
-    { "name": "glow", "from": [6.75, 5.6, 10.9], "to": [9.25, 6.3, 11.6], "rotation": {"axis": "x", "angle": -22.5, "origin": [8, 8.7, 11.45]}, "faces": {
+    { "name": "glow", "from": [6.75, 5.6, 10.9], "to": [9.25, 6.3, 11.6], "rotation": {"axis": "x", "angle": -22.5, "origin": [8, 8.7, 11.45]}, "neoforge_data": {"block_light": 15, "sky_light": 15}, "shade": false, "ambient_occlusion": false, "faces": {
       "down": {"texture": "#t", "uv": [6.0, 13.125, 7.25, 13.5]},
       "up": {"texture": "#t", "uv": [6.0, 13.125, 7.25, 13.5]},
       "north": {"texture": "#t", "uv": [6.0, 13.125, 7.25, 13.5]},

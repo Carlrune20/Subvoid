@@ -227,14 +227,19 @@ final class TerminalScreen extends Screen {
         g.pose().translate(-wide / 2, -high / 2, 0);
         g.fill(-MARGIN - 2, -MARGIN - 2, wide + MARGIN + 2, high + MARGIN + 2, 0xFF000000 | color >> 2 & 0x3F3F3F);
         g.fill(-MARGIN, -MARGIN, wide + MARGIN, high + MARGIN, GLASS);
-        if (editor != null) editor.draw(g, view, color);
-        else {
-            List<String> lines = lines(view, typing.text());
-            for (int i = 0; i < lines.size(); i++) write(g, lines.get(i), 0, i * LINE, color);
-            int behind = typing.text().length() - typing.column;
-            if (view.prompt() != null) cursor(g, Math.max(0, Ink.length(lines.getLast()) - behind), lines.size() - 1, color);
-        }
+        Shine.onScreen(g, () -> writing(g, view, color));
         g.pose().popPose();
+    }
+
+    private void writing(GuiGraphics g, ScreenView view, int color) {
+        if (editor != null) {
+            editor.draw(g, view, color);
+            return;
+        }
+        List<String> lines = lines(view, typing.text());
+        for (int i = 0; i < lines.size(); i++) write(g, lines.get(i), 0, i * LINE, color);
+        int behind = typing.text().length() - typing.column;
+        if (view.prompt() != null) cursor(g, Math.max(0, Ink.length(lines.getLast()) - behind), lines.size() - 1, color);
     }
 
     void bar(GuiGraphics g, ScreenView view, int row, String text, int color) {

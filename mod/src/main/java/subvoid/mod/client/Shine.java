@@ -5,6 +5,7 @@ import com.mojang.blaze3d.pipeline.TextureTarget;
 import com.mojang.blaze3d.platform.GlStateManager;
 import com.mojang.blaze3d.shaders.Uniform;
 import com.mojang.blaze3d.systems.RenderSystem;
+import com.mojang.blaze3d.vertex.ByteBufferBuilder;
 import com.mojang.blaze3d.vertex.DefaultVertexFormat;
 import com.mojang.blaze3d.vertex.VertexBuffer;
 import com.mojang.blaze3d.vertex.VertexFormat;
@@ -36,6 +37,8 @@ final class Shine {
 
     private static final RenderTarget[] BLURRED = new RenderTarget[SMALLER.length], SPARE = new RenderTarget[SMALLER.length];
     private static final Map<RenderType, RenderType> INTO = new IdentityHashMap<>();
+    /** For what the renderers of machines draw into it. All of it waits here, so that the game's own buffers do not change back and forth. */
+    static final MultiBufferSource.BufferSource BUFFERS = MultiBufferSource.immediate(new ByteBufferBuilder(RenderType.SMALL_BUFFER_SIZE));
     private static RenderTarget glow;
     /** Whether anything was drawn since it was last cleared. */
     private static boolean used;
@@ -100,6 +103,16 @@ final class Shine {
         used = false;
     }
 
+    /** Draws what machines left in {@link #BUFFERS}. */
+    static void machines(Matrix4f view) {
+        var stack = RenderSystem.getModelViewStack();
+        stack.pushMatrix().mul(view);
+        RenderSystem.applyModelViewMatrix();
+        BUFFERS.endBatch();
+        stack.popMatrix();
+        RenderSystem.applyModelViewMatrix();
+    }
+
     /** Draws the lamps of blocks, from the same buffers as the blocks themselves. */
     static void blocks(Minecraft minecraft, List<RenderSection> sections, Vec3 camera, Matrix4f view, Matrix4f projection) {
         if (sections.isEmpty()) return;
@@ -108,7 +121,7 @@ final class Shine {
         shader.setDefaultUniforms(VertexFormat.Mode.QUADS, view, projection, minecraft.getWindow());
         shader.apply();
         Uniform offset = shader.CHUNK_OFFSET;
-        for (RenderType layer : List.of(RenderType.solid(), RenderType.cutoutMipped(), RenderType.cutout()))
+        for (RenderType layer : List.of(RenderType.solid(), RenderType.cutoutMipped(), RenderType.cutout(), RenderType.translucent()))
             for (RenderSection section : sections) {
                 if (section.getCompiled().isEmpty(layer)) continue;
                 BlockPos origin = section.getOrigin();

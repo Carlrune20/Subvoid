@@ -94,6 +94,9 @@ public final class Lights {
         /** Lights up the blocks around it. */
         private void shine() { shine(active() ? glow.level(kind.reach) : 0); }
 
+        /** The color of its glass. */
+        public final int tint() { return active() ? glow.tint() : Glow.DARK; }
+
         final String color() { return glow.name() + (glow.brightness() == Glow.FULL ? "" : " " + glow.brightness() + "%"); }
 
         @Override public String reading() { return glow.on() ? Machines.watts(received) + " of " + Machines.watts(demand()) + ", " + color() : "switched off"; }

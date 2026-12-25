@@ -209,6 +209,138 @@
       "absorb_high": 0.07,
       "sound_loss": 22
     },
+    "subvoid:frosted_industrial_cube": {
+      "breach_tier": 1,
+      "toughness": 25,
+      "reflectivity": 0.3,
+      "roughness": 0.5,
+      "wetness": 0.3,
+      "absorb_low": 0.08,
+      "absorb_mid": 0.08,
+      "absorb_high": 0.07,
+      "sound_loss": 22
+    },
+    "subvoid:reinforced_cage_light_block": {
+      "breach_tier": 1,
+      "toughness": 25,
+      "reflectivity": 0.3,
+      "roughness": 0.5,
+      "wetness": 0.3,
+      "absorb_low": 0.08,
+      "absorb_mid": 0.08,
+      "absorb_high": 0.07,
+      "sound_loss": 22
+    },
+    "subvoid:thin_light_rod": {
+      "breach_tier": 1,
+      "toughness": 25,
+      "reflectivity": 0.3,
+      "roughness": 0.5,
+      "wetness": 0.3,
+      "absorb_low": 0.08,
+      "absorb_mid": 0.08,
+      "absorb_high": 0.07,
+      "sound_loss": 22
+    },
+    "subvoid:standard_light_rod": {
+      "breach_tier": 1,
+      "toughness": 25,
+      "reflectivity": 0.3,
+      "roughness": 0.5,
+      "wetness": 0.3,
+      "absorb_low": 0.08,
+      "absorb_mid": 0.08,
+      "absorb_high": 0.07,
+      "sound_loss": 22
+    },
+    "subvoid:ceiling_strip_fixture": {
+      "breach_tier": 1,
+      "toughness": 25,
+      "reflectivity": 0.3,
+      "roughness": 0.5,
+      "wetness": 0.3,
+      "absorb_low": 0.08,
+      "absorb_mid": 0.08,
+      "absorb_high": 0.07,
+      "sound_loss": 22
+    },
+    "subvoid:bulkhead_wall_lamp": {
+      "breach_tier": 1,
+      "toughness": 25,
+      "reflectivity": 0.3,
+      "roughness": 0.5,
+      "wetness": 0.3,
+      "absorb_low": 0.08,
+      "absorb_mid": 0.08,
+      "absorb_high": 0.07,
+      "sound_loss": 22
+    },
+    "subvoid:indicator_signal_bar": {
+      "breach_tier": 1,
+      "toughness": 25,
+      "reflectivity": 0.3,
+      "roughness": 0.5,
+      "wetness": 0.3,
+      "absorb_low": 0.08,
+      "absorb_mid": 0.08,
+      "absorb_high": 0.07,
+      "sound_loss": 22
+    },
+    "subvoid:flush_ground_marker": {
+      "breach_tier": 1,
+      "toughness": 25,
+      "reflectivity": 0.3,
+      "roughness": 0.5,
+      "wetness": 0.3,
+      "absorb_low": 0.08,
+      "absorb_mid": 0.08,
+      "absorb_high": 0.07,
+      "sound_loss": 22
+    },
+    "subvoid:industrial_floodlight": {
+      "breach_tier": 1,
+      "toughness": 25,
+      "reflectivity": 0.3,
+      "roughness": 0.5,
+      "wetness": 0.3,
+      "absorb_low": 0.08,
+      "absorb_mid": 0.08,
+      "absorb_high": 0.07,
+      "sound_loss": 22
+    },
+    "subvoid:rotating_hazard_beacon": {
+      "breach_tier": 1,
+      "toughness": 25,
+      "reflectivity": 0.3,
+      "roughness": 0.5,
+      "wetness": 0.3,
+      "absorb_low": 0.08,
+      "absorb_mid": 0.08,
+      "absorb_high": 0.07,
+      "sound_loss": 22
+    },
+    "subvoid:caged_hanging_pendant": {
+      "breach_tier": 1,
+      "toughness": 25,
+      "reflectivity": 0.3,
+      "roughness": 0.5,
+      "wetness": 0.3,
+      "absorb_low": 0.08,
+      "absorb_mid": 0.08,
+      "absorb_high": 0.07,
+      "sound_loss": 22
+    },
+    "subvoid:portable_work_lantern": {
+      "breach_tier": 1,
+      "toughness": 25,
+      "reflectivity": 0.3,
+      "roughness": 0.5,
+      "wetness": 0.3,
+      "absorb_low": 0.08,
+      "absorb_mid": 0.08,
+      "absorb_high": 0.07,
+      "sound_loss": 22
+    },
     "subvoid:emergency_light": {
       "breach_tier": 1,
       "toughness": 25,

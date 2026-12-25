@@ -35,7 +35,7 @@ public enum PowerCell {
         /** For saving and sending. */
         int[] numbers() { return new int[] {filled, charged, steps}; }
 
-        static Shown of(int[] numbers) { return numbers.length == 3 ? new Shown(numbers[0], numbers[1], numbers[2]) : EMPTY; }
+        static Shown of(int[] numbers) { return numbers.length >= 3 ? new Shown(numbers[0], numbers[1], numbers[2]) : EMPTY; }
     }
 
     static boolean is(ItemStack stack) { return stack.getItem() instanceof PowerCellItem; }

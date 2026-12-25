@@ -42,6 +42,8 @@ import subvoid.mod.content.Crank;
 import subvoid.mod.content.GearCase;
 import subvoid.mod.content.Gearbox;
 import subvoid.mod.content.GearedShaft;
+import subvoid.mod.content.Lights;
+import subvoid.mod.content.Look;
 import subvoid.mod.content.LooseGear;
 import subvoid.mod.content.MachineBlock;
 import subvoid.mod.content.MachineBlockEntity;
@@ -62,7 +64,8 @@ final class MachineRenderer implements BlockEntityRenderer<MachineBlockEntity> {
             WINCH_CRANK = ModelResourceLocation.standalone(Subvoid.id("block/hand_winch_crank")),
             CHAIN_LINK = ModelResourceLocation.standalone(Subvoid.id("block/chain_link")),
             SHAFT_PANEL = ModelResourceLocation.standalone(Subvoid.id("block/gearbox_shaft_panel")),
-            PLAIN_PANEL = ModelResourceLocation.standalone(Subvoid.id("block/gearbox_panel"));
+            PLAIN_PANEL = ModelResourceLocation.standalone(Subvoid.id("block/gearbox_panel")),
+            BEACON_MIRROR = ModelResourceLocation.standalone(Subvoid.id("block/rotating_hazard_beacon_mirror"));
     /** The top left corner and the width of a terminal's text, in pixels, before its screen is tilted. */
     private static final float SCREEN_X = 13.6f, SCREEN_Y = 14.8f, SCREEN_Z = 5.9f, SCREEN_WIDTH = 11.4f;
     /** What the screen of a terminal is tilted around, in pixels, and how far. */
@@ -76,6 +79,8 @@ final class MachineRenderer implements BlockEntityRenderer<MachineBlockEntity> {
     private static final double LINK = 0.2;
     private static final float SMALL_LINK = 0.45f;
     private static final int CHAIN_RANGE = 48;
+    /** How far the mirror in a beacon turns in a tick, in degrees. */
+    private static final int BEACON_SPEED = 9;
     /** How big a wheel without teeth is, compared to a whole one. */
     private static final float STRIPPED = 0.88f;
 
@@ -138,6 +143,15 @@ final class MachineRenderer implements BlockEntityRenderer<MachineBlockEntity> {
                 if (box instanceof GearCase gears) gears(gears, partialTick, pose, buffers, overlay);
                 else if (box instanceof CornerGearbox corner) corner(corner, partialTick, pose, buffers, light, overlay);
                 aim(box, partialTick, pose, buffers);
+                pose.popPose();
+            }
+            case Lights.Light beacon when state.is(Content.HAZARD_BEACON) -> {
+                pose.pushPose();
+                mounted(pose, state);
+                pose.translate(0.5, 0.5, 0.5);
+                if (state.getValue(MachineBlock.ACTIVE)) pose.mulPose(Axis.ZP.rotationDegrees((machine.getLevel().getGameTime() % 360 + partialTick) * BEACON_SPEED));
+                pose.translate(-0.5, -0.5, -0.5);
+                model(Minecraft.getInstance().getModelManager().getModel(BEACON_MIRROR), state, new Look(PowerCell.Shown.EMPTY, beacon.tint()), pose, buffers, light, overlay);
                 pose.popPose();
             }
             case MachineBlockEntity fan when state.is(Content.FAN) -> {
@@ -390,15 +404,18 @@ final class MachineRenderer implements BlockEntityRenderer<MachineBlockEntity> {
         pose.translate(-0.5, -0.5, -0.5);
     }
 
-    static void model(BakedModel model, BlockState state, PoseStack pose, MultiBufferSource buffers, int light, int overlay) { model(model, state, ModelData.EMPTY, pose, buffers, light, overlay); }
+    static void model(BakedModel model, BlockState state, PoseStack pose, MultiBufferSource buffers, int light, int overlay) { model(model, state, Look.PLAIN, pose, buffers, light, overlay); }
 
-    private static void model(BakedModel model, BlockState state, ModelData data, PoseStack pose, MultiBufferSource buffers, int light, int overlay) {
-        Minecraft.getInstance().getBlockRenderer().getModelRenderer().renderModel(pose.last(), buffers.getBuffer(RenderType.cutout()), state, model,
-                1, 1, 1, light, overlay, data, RenderType.cutout());
+    private static void model(BakedModel model, BlockState state, Look look, PoseStack pose, MultiBufferSource buffers, int light, int overlay) {
+        ModelData data = ModelData.of(CellBank.SHOWN, look.cells());
+        float red = (look.tint() >> 16 & 255) / 255f, green = (look.tint() >> 8 & 255) / 255f, blue = (look.tint() & 255) / 255f;
+        var drawing = Minecraft.getInstance().getBlockRenderer().getModelRenderer();
+        drawing.renderModel(pose.last(), buffers.getBuffer(RenderType.cutout()), state, model, red, green, blue, light, overlay, data, RenderType.cutout());
+        if (Shine.active() && LampLight.glows(model)) drawing.renderModel(pose.last(), Shine.BUFFERS.getBuffer(Shine.PARTS), state, model, red, green, blue, light, overlay, data, RenderType.cutout());
     }
 
-    static void block(BlockState state, PowerCell.Shown cells, PoseStack pose, MultiBufferSource buffers, int light, int overlay) {
-        model(Minecraft.getInstance().getBlockRenderer().getBlockModel(state), state, ModelData.of(CellBank.SHOWN, cells), pose, buffers, light, overlay);
+    static void block(BlockState state, Look look, PoseStack pose, MultiBufferSource buffers, int light, int overlay) {
+        model(Minecraft.getInstance().getBlockRenderer().getBlockModel(state), state, look, pose, buffers, light, overlay);
         Rotors.draw(state, port -> 0, side -> light, pose, buffers, overlay);
     }
 
@@ -457,8 +474,10 @@ final class MachineRenderer implements BlockEntityRenderer<MachineBlockEntity> {
         List<String> lines = TerminalScreen.lines(view, "");
         for (int i = 0; i < lines.size(); i++) {
             float y = i * TerminalScreen.LINE;
-            TerminalScreen.write(font, lines.get(i), 0xFF000000 | view.color(), (letter, x, color) -> font.drawInBatch(letter, x, y, color, false, pose.last().pose(), buffers,
-                    Font.DisplayMode.POLYGON_OFFSET, 0, LightTexture.FULL_BRIGHT));
+            TerminalScreen.write(font, lines.get(i), 0xFF000000 | view.color(), (letter, x, color) -> {
+                font.drawInBatch(letter, x, y, color, false, pose.last().pose(), buffers, Font.DisplayMode.POLYGON_OFFSET, 0, LightTexture.FULL_BRIGHT);
+                if (Shine.active()) font.drawInBatch(letter, x, y, color, false, pose.last().pose(), Shine.into(Shine.BUFFERS), Font.DisplayMode.POLYGON_OFFSET, 0, LightTexture.FULL_BRIGHT);
+            });
         }
     }
 

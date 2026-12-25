@@ -16,6 +16,8 @@ import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.client.renderer.ShaderInstance;
 import net.minecraft.client.renderer.block.model.BakedQuad;
 import net.minecraft.client.renderer.chunk.SectionRenderDispatcher.RenderSection;
+import net.minecraft.client.renderer.culling.Frustum;
+import net.minecraft.client.resources.model.BakedModel;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.SectionPos;
@@ -33,13 +35,13 @@ import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.neoforge.client.event.AddSectionGeometryEvent;
 import net.neoforged.neoforge.client.model.data.ModelData;
 import net.neoforged.neoforge.event.level.ChunkEvent;
+import org.jetbrains.annotations.Nullable;
 import org.lwjgl.BufferUtils;
 import org.lwjgl.opengl.GL11;
 import org.lwjgl.opengl.GL12;
 import org.lwjgl.opengl.GL13;
 import org.lwjgl.opengl.GL30;
 import org.lwjgl.system.MemoryUtil;
-import subvoid.mod.Subvoid;
 import subvoid.mod.content.CellBank;
 import subvoid.mod.content.Lights;
 import subvoid.mod.content.PowerCell;
@@ -67,6 +69,7 @@ final class LampLight {
     /** Sections that have something that glows, and those with a screen. */
     private static final LongSet GLOWING = new LongOpenHashSet(), WITH_SCREEN = new LongOpenHashSet();
     private static final Map<BlockState, Boolean> GLOWS = new IdentityHashMap<>();
+    private static final Map<BakedModel, Boolean> MODELS = new IdentityHashMap<>();
     private static final byte[] COLOR = new byte[4 * LightField.BLOCKS], AIR = new byte[2 * LightField.BLOCKS];
     private static final ByteBuffer UPLOAD = BufferUtils.createByteBuffer(4 * LightField.BLOCKS);
 
@@ -79,7 +82,10 @@ final class LampLight {
 
     private LampLight() {}
 
-    static void forgetModels() { GLOWS.clear(); }
+    static void forgetModels() {
+        GLOWS.clear();
+        MODELS.clear();
+    }
 
     @SubscribeEvent
     static void onSection(AddSectionGeometryEvent event) {
@@ -220,19 +226,23 @@ final class LampLight {
 
     /** Whether some part of a block glows by itself. All parts that a block may show count, such as every cell of a battery. */
     static boolean glows(BlockState state) {
-        return GLOWS.computeIfAbsent(state, s -> {
-            var model = Minecraft.getInstance().getBlockRenderer().getBlockModel(s);
-            ModelData data = ModelData.of(CellBank.SHOWN, PowerCell.Shown.EVERYTHING);
-            RandomSource random = RandomSource.create(0);
-            for (int side = 0; side <= 6; side++) if (glows(model.getQuads(s, side == 6 ? null : Direction.from3DDataValue(side), random, data, null))) return true;
-            return false;
-        });
+        return GLOWS.computeIfAbsent(state, s -> glows(Minecraft.getInstance().getBlockRenderer().getBlockModel(s), s));
+    }
+
+    /** The same for a model of a machine. */
+    static boolean glows(BakedModel model) { return MODELS.computeIfAbsent(model, m -> glows(m, null)); }
+
+    private static boolean glows(BakedModel model, @Nullable BlockState state) {
+        ModelData data = ModelData.of(CellBank.SHOWN, PowerCell.Shown.EVERYTHING);
+        RandomSource random = RandomSource.create(0);
+        for (int side = 0; side <= 6; side++) if (glows(model.getQuads(state, side == 6 ? null : Direction.from3DDataValue(side), random, data, null))) return true;
+        return false;
     }
 
     static boolean glows(List<BakedQuad> quads) { return quads.stream().anyMatch(quad -> quad.getVertices()[Shine.LIGHT] == Shine.OWN_LIGHT); }
 
     /** Parts of the world with something that glows, which the camera can see. */
-    static List<RenderSection> glowing(Minecraft minecraft, net.minecraft.client.renderer.culling.Frustum view) {
+    static List<RenderSection> glowing(Minecraft minecraft, Frustum view) {
         List<RenderSection> seen = new ArrayList<>();
         for (long key : GLOWING) {
             BlockPos corner = SectionPos.of(key).origin();

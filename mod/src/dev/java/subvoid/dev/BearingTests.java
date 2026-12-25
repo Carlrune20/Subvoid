@@ -119,7 +119,7 @@ public final class BearingTests {
         BusTests.connect(t, battery, "power", lamp, "power", 2_000_000);
         t.startSequence().thenIdle(15).thenExecute(() -> turn(t, FLOOR_SHIFT, 45)).thenIdle(QUARTER).thenExecute(() -> {
             t.assertTrue(loose(t).size() == 1, "It should hang there: " + BusTests.machine(t, FLOOR).reading());
-            loose(t).getFirst().eachBlock((at, state, cells) -> t.assertTrue(!state.is(Content.POWER_RIG.get()) || cells.equals(new PowerCell.Shown(0b10, 0b10, 5)), "The power rig on the door shows " + cells));
+            loose(t).getFirst().eachBlock((at, state, look) -> t.assertTrue(!state.is(Content.POWER_RIG.get()) || look.cells().equals(new PowerCell.Shown(0b10, 0b10, 5)), "The power rig on the door shows " + look));
             Vec3 corner = t.absoluteVec(Vec3.atBottomCenterOf(FLOOR.offset(1, 2, 1)));
             t.assertTrue(t.getLevel().getEntityCollisions(null, new AABB(corner, corner).inflate(0.2)).iterator().hasNext(), "It should be solid while it turns");
         }).thenExecute(() -> turn(t, FLOOR_SHIFT, 45)).thenIdle(QUARTER).thenExecute(() -> {

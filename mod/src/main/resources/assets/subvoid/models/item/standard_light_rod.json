@@ -1,0 +1,39 @@
+{
+  "parent": "subvoid:block/standard_light_rod_active",
+  "display": {
+    "gui": {
+      "rotation": [
+        -150.0,
+        -30.0,
+        -180.0
+      ],
+      "translation": [
+        2.69,
+        -2.26,
+        0
+      ],
+      "scale": [
+        0.918,
+        0.918,
+        0.918
+      ]
+    },
+    "fixed": {
+      "rotation": [
+        0,
+        0,
+        0
+      ],
+      "translation": [
+        0,
+        0,
+        0
+      ],
+      "scale": [
+        0.6,
+        0.6,
+        0.6
+      ]
+    }
+  }
+}

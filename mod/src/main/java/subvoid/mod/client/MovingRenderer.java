@@ -23,10 +23,10 @@ final class MovingRenderer extends EntityRenderer<Moving> {
         BlockPos origin = moving.origin();
         pose.pushPose();
         pose.translate(-0.5, 0, -0.5);
-        moving.eachBlock((at, state, cells) -> {
+        moving.eachBlock((at, state, look) -> {
             pose.pushPose();
             pose.translate(at.getX(), at.getY(), at.getZ());
-            MachineRenderer.block(state, cells, pose, buffers, LevelRenderer.getLightColor(moving.level(), origin.offset(at)), OverlayTexture.NO_OVERLAY);
+            MachineRenderer.block(state, look, pose, buffers, LevelRenderer.getLightColor(moving.level(), origin.offset(at)), OverlayTexture.NO_OVERLAY);
             pose.popPose();
         });
         for (Wire wire : moving.wires()) SubvoidClient.wire(wire, buffers.getBuffer(RenderType.cutout()), pose.last(), at -> LevelRenderer.getLightColor(moving.level(), origin.offset(at)));

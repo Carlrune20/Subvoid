@@ -35,6 +35,7 @@ final class GlowModel extends BakedModelWrapper<BakedModel> {
         glows = glows(model);
     }
 
+    /** The cells in a case are part of the model, so {@link LampLight#glows} would find those that are not there. */
     private static boolean glows(BakedModel model) {
         RandomSource random = RandomSource.create(0);
         for (int side = 0; side <= 6; side++) if (LampLight.glows(model.getQuads(null, side == 6 ? null : Direction.from3DDataValue(side), random, ModelData.EMPTY, null))) return true;

@@ -13,6 +13,8 @@ import java.util.Map;
  */
 public record Glow(boolean on, int color, int brightness) {
     public static final int FULL = 100;
+    /** What the glass of a light looks like while it is off. */
+    public static final int DARK = 0x767C80;
     /** Colors that people can call by their name. */
     public static final Map<String, Integer> COLORS = colors();
 
@@ -70,6 +72,12 @@ public record Glow(boolean on, int color, int brightness) {
         String text = word.toLowerCase(Locale.ROOT);
         if (COLORS.containsKey(text)) return COLORS.get(text);
         return text.matches("#?[0-9a-f]{6}") ? Integer.parseInt(text.replace("#", ""), 16) : -1;
+    }
+
+    /** What glass in front of it looks like. Even a dim light is bright to look at. */
+    public int tint() {
+        float share = 0.4f + 0.6f * brightness / FULL;
+        return (int) ((color >> 16) * share) << 16 | (int) ((color >> 8 & 255) * share) << 8 | (int) ((color & 255) * share);
     }
 
     /** What people call this color, or its six digits. */

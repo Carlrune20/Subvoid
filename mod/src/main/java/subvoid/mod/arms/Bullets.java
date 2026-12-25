@@ -21,7 +21,7 @@ import org.jetbrains.annotations.Nullable;
 import subvoid.api.MaterialProfile;
 import subvoid.mod.content.Materials;
 import subvoid.mod.content.Moving;
-import subvoid.mod.content.PowerCell;
+import subvoid.mod.content.Look;
 import subvoid.mod.content.Swinging;
 import subvoid.sim.arms.Figure;
 import subvoid.sim.arms.Flight;
@@ -157,7 +157,7 @@ public final class Bullets {
     /** Moving doors and elevators are as strong as the strongest block in them. */
     private static @Nullable BlockState strongest(Entity entity) {
         BlockState[] strongest = {null};
-        TriConsumer<BlockPos, BlockState, PowerCell.Shown> look = (pos, state, cells) -> { if (strongest[0] == null || tier(state) > tier(strongest[0])) strongest[0] = state; };
+        TriConsumer<BlockPos, BlockState, Look> look = (pos, state, shown) -> { if (strongest[0] == null || tier(state) > tier(strongest[0])) strongest[0] = state; };
         if (entity instanceof Moving moving) moving.eachBlock(look);
         else if (entity instanceof Swinging swinging) swinging.eachBlock(look);
         return strongest[0];

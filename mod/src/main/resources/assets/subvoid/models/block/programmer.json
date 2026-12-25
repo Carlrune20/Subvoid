@@ -61,7 +61,7 @@
     { "from": [10.7, 1.5, 3.22], "to": [11.7, 2.0, 3.32], "faces": {
       "north": {"texture": "#t", "uv": [12.5, 9.75, 13.0, 10.0]}
     } },
-    { "from": [9.2, 1.5, 3.22], "to": [10.2, 2.0, 3.32], "neoforge_data": {"block_light": 15, "sky_light": 15}, "shade": false, "faces": {
+    { "from": [9.2, 1.5, 3.22], "to": [10.2, 2.0, 3.32], "neoforge_data": {"block_light": 15, "sky_light": 15}, "shade": false, "ambient_occlusion": false, "faces": {
       "north": {"texture": "#t", "uv": [13.5, 9.75, 14.0, 10.0]}
     } }
   ]

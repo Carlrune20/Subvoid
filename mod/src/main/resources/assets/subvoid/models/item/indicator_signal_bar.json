@@ -1,0 +1,39 @@
+{
+  "parent": "subvoid:block/indicator_signal_bar_active",
+  "display": {
+    "gui": {
+      "rotation": [
+        -150.0,
+        -30.0,
+        -180.0
+      ],
+      "translation": [
+        2.7,
+        -2.37,
+        0
+      ],
+      "scale": [
+        1.013,
+        1.013,
+        1.013
+      ]
+    },
+    "fixed": {
+      "rotation": [
+        0,
+        0,
+        0
+      ],
+      "translation": [
+        0,
+        0,
+        0
+      ],
+      "scale": [
+        0.6,
+        0.6,
+        0.6
+      ]
+    }
+  }
+}

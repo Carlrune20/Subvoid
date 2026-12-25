@@ -23,6 +23,7 @@ import net.minecraft.world.entity.Entity;
 import net.minecraft.world.inventory.InventoryMenu;
 import net.minecraft.world.level.FoliageColor;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.chunk.LevelChunk;
@@ -45,6 +46,7 @@ import net.neoforged.neoforge.client.event.RenderHighlightEvent;
 import net.neoforged.neoforge.client.extensions.common.RegisterClientExtensionsEvent;
 import net.neoforged.neoforge.common.NeoForge;
 import net.neoforged.neoforge.entity.PartEntity;
+import net.neoforged.neoforge.registries.DeferredBlock;
 import subvoid.api.Bus;
 import subvoid.api.Cell;
 import subvoid.api.CellBox;
@@ -66,10 +68,11 @@ import subvoid.mod.content.TabletItem;
 import subvoid.mod.content.Terminal;
 import subvoid.mod.content.WireSpoolItem;
 import subvoid.mod.wiring.WireStorage;
+import subvoid.sim.light.Glow;
 
 /** Draws wires as part of the chunk, shows ports while the player holds a wire spool, and sets up everything else that is drawn. */
 public final class SubvoidClient {
-    private static final int SECTION = 16 * Cell.PER_BLOCK;
+    private static final int SECTION = 16 * Cell.PER_BLOCK, ICON = 0xFFE3A6;
 
     private SubvoidClient() {}
 
@@ -145,7 +148,19 @@ public final class SubvoidClient {
         static void onBlockColors(RegisterColorHandlersEvent.Block event) {
             // Spruce has one green for every biome otherwise, and our forests are blue
             event.register((state, level, pos, layer) -> level == null || pos == null ? FoliageColor.getEvergreenColor() : BiomeColors.getAverageFoliageColor(level, pos), Blocks.SPRUCE_LEAVES);
+            event.register((state, level, pos, layer) -> level != null && pos != null && level.getBlockEntity(pos) instanceof Lights.Light light ? light.tint() : lamp(state), lamps().toArray(Block[]::new));
         }
+
+        @SubscribeEvent
+        static void onItemColors(RegisterColorHandlersEvent.Item event) {
+            // Warm, so that people can tell the glass from the metal in the small pictures
+            for (Block lamp : lamps()) event.register((stack, layer) -> 0xFF000000 | (lamp == Content.EMERGENCY_LIGHT.get() ? Glow.COLORS.get("red") : ICON), lamp);
+        }
+
+        private static List<Block> lamps() { return Content.LIGHTS.stream().<Block>map(DeferredBlock::get).toList(); }
+
+        /** The color of a lamp that nobody has told anything. */
+        private static int lamp(BlockState state) { return !state.getValue(MachineBlock.ACTIVE) ? Glow.DARK : state.is(Content.EMERGENCY_LIGHT) ? Glow.COLORS.get("red") : Glow.COLORS.get("white"); }
 
         @SubscribeEvent
         static void onShaders(RegisterShadersEvent event) { SkyShaders.register(event); }
@@ -177,6 +192,7 @@ public final class SubvoidClient {
             event.register(MachineRenderer.CHAIN_LINK);
             event.register(MachineRenderer.SHAFT_PANEL);
             event.register(MachineRenderer.PLAIN_PANEL);
+            event.register(MachineRenderer.BEACON_MIRROR);
             Rotors.MODELS.forEach(event::register);
             event.register(LootBagRenderer.MODEL);
         }
@@ -189,7 +205,9 @@ public final class SubvoidClient {
                 for (BlockState state : bank.get().getStateDefinition().getPossibleStates()) event.getModels().computeIfPresent(BlockModelShaper.stateToModelLocation(state), (at, model) -> new CellModel(model));
                 event.getModels().computeIfPresent(ModelResourceLocation.inventory(bank.getId()), (at, model) -> new CellModel(model));
             }
+            LampLight.forgetModels();
             for (var item : Content.cellCases()) event.getModels().computeIfPresent(ModelResourceLocation.inventory(item.getId()), (at, model) -> new CellModel(model));
+            event.getModels().replaceAll((at, model) -> at.id().getNamespace().equals(Subvoid.ID) && at.getVariant().equals(ModelResourceLocation.INVENTORY_VARIANT) ? new GlowModel(model) : model);
         }
 
         @SubscribeEvent

@@ -1,0 +1,39 @@
+{
+  "parent": "subvoid:block/flush_ground_marker_active",
+  "display": {
+    "gui": {
+      "rotation": [
+        120.0,
+        -0.0,
+        150.0
+      ],
+      "translation": [
+        -0.0,
+        4.75,
+        0
+      ],
+      "scale": [
+        0.784,
+        0.784,
+        0.784
+      ]
+    },
+    "fixed": {
+      "rotation": [
+        0,
+        0,
+        0
+      ],
+      "translation": [
+        0,
+        0,
+        0
+      ],
+      "scale": [
+        0.6,
+        0.6,
+        0.6
+      ]
+    }
+  }
+}

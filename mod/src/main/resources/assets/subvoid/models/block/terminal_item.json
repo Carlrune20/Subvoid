@@ -42,7 +42,7 @@
       "west": {"texture": "#t", "uv": [12.25, 0.125, 12.625, 2.625]},
       "east": {"texture": "#t", "uv": [12.25, 0.125, 12.625, 2.625]}
     } },
-    { "from": [1.9, 7.4, 5.94], "to": [13.9, 14.9, 6.02], "rotation": {"axis": "x", "angle": 22.5, "origin": [8, 6.6, 6]}, "neoforge_data": {"block_light": 15, "sky_light": 15}, "shade": false, "faces": {
+    { "from": [1.9, 7.4, 5.94], "to": [13.9, 14.9, 6.02], "rotation": {"axis": "x", "angle": 22.5, "origin": [8, 6.6, 6]}, "neoforge_data": {"block_light": 15, "sky_light": 15}, "shade": false, "ambient_occlusion": false, "faces": {
       "north": {"texture": "#t", "uv": [10.875, 3.5, 13.875, 5.375]}
     } },
     { "from": [2.5, 7, 10], "to": [13.5, 12.5, 15.5], "faces": {

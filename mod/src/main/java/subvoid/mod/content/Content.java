@@ -12,7 +12,6 @@ import java.util.stream.Stream;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.component.DataComponentType;
 import net.minecraft.core.registries.Registries;
-import net.minecraft.network.chat.Component;
 import net.minecraft.network.codec.ByteBufCodecs;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.MobCategory;
@@ -102,6 +101,9 @@ public final class Content {
     public static final DeferredBlock<MachineBlock> HAZARD_BEACON = light("rotating_hazard_beacon", Lights.Light::new, new Lights.Kind(40_000, 11, "white"), plate(3, 3, 13, 13, 13), LEFT_POWER, RIGHT_DATA);
     public static final DeferredBlock<MachineBlock> PENDANT = light("caged_hanging_pendant", 50_000, 13, plate(4, 4, 12, 12, 16));
     public static final DeferredBlock<MachineBlock> WORK_LANTERN = standing("portable_work_lantern", Lights.Lantern::new, new Lights.Kind(60_000, 13, "white"), new AABB(4, 0, 4, 12, 16, 12));
+    /** All of them. */
+    public static final List<DeferredBlock<MachineBlock>> LIGHTS = List.of(LAMP, CEILING_LIGHT, STRIP_FIXTURE, THIN_ROD, STANDARD_ROD, FROSTED_CUBE, CAGE_LIGHT, FLOODLIGHT, BULKHEAD_LAMP, PENDANT, GROUND_MARKER, SIGNAL_BAR,
+            HAZARD_BEACON, EMERGENCY_LIGHT, WORK_LANTERN);
 
     public static final DeferredBlock<MachineBlock> SWITCH = facing("switch", machinery(), Machines.Switch::new, data(Flow.OUT, Side.DOWN, 3, 6));
     public static final DeferredBlock<MachineBlock> SENSOR = mounted("sensor", machinery(), Devices.Sensor::new, plate(5, 5, 11, 11, 4),
@@ -250,23 +252,12 @@ public final class Content {
                 (pos, state) -> (MachineBlockEntity) ((MachineBlock) state.getBlock()).newBlockEntity(pos, state), machines).build(null);
     });
 
-    static {
-        TABS.register("main", () -> CreativeModeTab.builder().title(Component.translatable("itemGroup.subvoid"))
-                .icon(() -> GENERATOR.toStack())
-                .displayItems((parameters, output) -> {
-                    // All disks are together at the end.
-                    ITEMS.getEntries().stream().filter(item -> !(item.get() instanceof DiskItem)).forEach(item -> {
-                        output.accept(item.get());
-                        if (item.get() instanceof PowerCellItem) output.accept(PowerCellItem.full(item.get()));
-                        if (item.get() instanceof CellCaseItem cellCase) output.accept(CellCaseItem.filled(cellCase, PowerCellItem.full(CELLS.get(cellCase.kind).get())));
-                    });
-                    DISKS.values().forEach(output::accept);
-                    for (Disk.Kind kind : List.of(Disk.Kind.FLOPPY, Disk.Kind.CD, Disk.Kind.FLASH)) output.accept(installDisk(kind));
-                    for (Software software : Software.values()) output.accept(softwareDisk(software.kind, software));
-                }).build());
-    }
+    static { Tabs.register(TABS); }
 
     private Content() {}
+
+    /** All items of this class, in the order they were made in. */
+    static Stream<Item> items() { return ITEMS.getEntries().stream().map(Supplier::get); }
 
     public static SupplyItem supply(SupplyItem.Supply supply) { return SUPPLIES.get(supply).get(); }
 

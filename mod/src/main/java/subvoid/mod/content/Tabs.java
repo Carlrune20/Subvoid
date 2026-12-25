@@ -1,0 +1,100 @@
+package subvoid.mod.content;
+
+import java.util.ArrayList;
+import java.util.EnumMap;
+import java.util.List;
+import java.util.Map;
+import java.util.function.Supplier;
+import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.network.chat.Component;
+import net.minecraft.world.item.BlockItem;
+import net.minecraft.world.item.CreativeModeTab;
+import net.minecraft.world.item.Item;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.level.ItemLike;
+import net.minecraft.world.level.block.Block;
+import net.neoforged.neoforge.registries.DeferredRegister;
+import subvoid.api.Bus;
+import subvoid.mod.Subvoid;
+import subvoid.sim.shell.Disk;
+import subvoid.sim.shell.Software;
+
+/** The sections of the creative menu. Weapons and armor have one of their own in {@link Arms}. */
+final class Tabs {
+    private enum Section {
+        /** Whatever fits nowhere else. */
+        MAIN("main", "itemGroup.subvoid", Content.STEEL_PLATE::toStack),
+        COMPUTERS("computers", "itemGroup.subvoid.computers", Content.TERMINAL::toStack),
+        ELECTRICITY("electricity", "itemGroup.subvoid.electricity", Content.GENERATOR::toStack),
+        MECHANICAL("mechanical", "itemGroup.subvoid.mechanical", Content.GEARBOX::toStack),
+        LIGHTS("lights", "itemGroup.subvoid.lights", Content.CAGE_LIGHT::toStack);
+
+        final String id, title;
+        final Supplier<ItemStack> icon;
+
+        Section(String id, String title, Supplier<ItemStack> icon) {
+            this.id = id;
+            this.title = title;
+            this.icon = icon;
+        }
+    }
+
+    private Tabs() {}
+
+    static void register(DeferredRegister<CreativeModeTab> tabs) {
+        for (Section section : Section.values()) tabs.register(section.id, () -> CreativeModeTab.builder().title(Component.translatable(section.title)).icon(section.icon).displayItems((parameters, output) -> {
+            for (Item item : sorted().get(section)) {
+                output.accept(item);
+                if (item instanceof PowerCellItem) output.accept(PowerCellItem.full(item));
+                if (item instanceof CellCaseItem cellCase) output.accept(CellCaseItem.filled(cellCase, PowerCellItem.full(Content.cell(cellCase.kind).getItem())));
+            }
+            if (section != Section.COMPUTERS) return;
+            // Disks are together at the end
+            BuiltInRegistries.ITEM.stream().filter(DiskItem.class::isInstance).forEach(output::accept);
+            for (Disk.Kind kind : List.of(Disk.Kind.FLOPPY, Disk.Kind.CD, Disk.Kind.FLASH)) output.accept(Content.installDisk(kind));
+            for (Software software : Software.values()) output.accept(Content.softwareDisk(software.kind, software));
+        }).build());
+    }
+
+    private static Map<Section, List<Item>> sorted() {
+        Map<Section, List<Item>> all = new EnumMap<>(Section.class);
+        for (Section section : Section.values()) all.put(section, new ArrayList<>());
+        // These stand in the order of the list, the others in the order they were made in
+        Content.LIGHTS.forEach(light -> all.get(Section.LIGHTS).add(light.asItem()));
+        Content.items().filter(item -> !(item instanceof DiskItem) && section(item) != Section.LIGHTS).forEach(item -> all.get(section(item)).add(item));
+        return all;
+    }
+
+    private static Section section(Item item) {
+        return switch (item) {
+            case PartItem part -> Section.COMPUTERS;
+            case TabletItem tablet -> Section.COMPUTERS;
+            case MicrocontrollerItem chip -> Section.COMPUTERS;
+            case WireSpoolItem wire -> wire.bus == Bus.POWER ? Section.ELECTRICITY : Section.COMPUTERS;
+            case PowerCellItem cell -> Section.ELECTRICITY;
+            case CellCaseItem cells -> Section.ELECTRICITY;
+            case GearItem gear -> Section.MECHANICAL;
+            case CogwheelItem wheel -> Section.MECHANICAL;
+            case ChainItem chain -> Section.MECHANICAL;
+            case BlockItem block -> section(block.getBlock());
+            default -> is(item, Content.METER, Content.FUEL_CAN) ? Section.ELECTRICITY : Section.MAIN;
+        };
+    }
+
+    private static Section section(Block block) {
+        if (Content.LIGHTS.stream().anyMatch(light -> light.get() == block)) return Section.LIGHTS;
+        if (Content.CELL_BANKS.stream().anyMatch(bank -> bank.get() == block)) return Section.ELECTRICITY;
+        if (Content.EXTERNAL_DRIVES.stream().anyMatch(drive -> drive.get() == block)) return Section.COMPUTERS;
+        Item item = block.asItem();
+        if (is(item, Content.GENERATOR, Content.JUNCTION, Content.BREAKER, Content.SWITCH, Content.JAMMER, Content.EMP_CHARGE)) return Section.ELECTRICITY;
+        if (is(item, Content.TERMINAL, Content.DESKTOP_CASE, Content.RACK_CASE, Content.RUGGED_CASE, Content.SCREEN, Content.KEYBOARD, Content.PROGRAMMER, Content.SENSOR, Content.ANTENNA, Content.CALL_PANEL)) return Section.COMPUTERS;
+        if (is(item, Content.MOTOR, Content.GEARBOX, Content.CORNER_GEARBOX, Content.GEAR_CASE, Content.FAN, Content.SHAFT, Content.COVERED_SHAFT, Content.VALVE_WHEEL, Content.HAND_WINCH, Content.CLUTCH, Content.GEARSHIFT, Content.BRAKE,
+                Content.DOOR_PANEL, Content.DOOR_DRIVE, Content.ROPE_PULLEY, Content.ELEVATOR_PULLEY, Content.BEARING)) return Section.MECHANICAL;
+        return Section.MAIN;
+    }
+
+    private static boolean is(Item item, ItemLike... which) {
+        for (ItemLike each : which) if (each.asItem() == item) return true;
+        return false;
+    }
+}
