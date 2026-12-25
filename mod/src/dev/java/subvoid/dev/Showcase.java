@@ -143,6 +143,7 @@ public final class Showcase {
             hall("hand-br_sg12", 33, 3.6, 5.5, 28, 2.6, 1), hall("hand-kd_sr40", 33, 3.6, 5.5, 28, 2.6, 1), hall("hand-br_mg6", 33, 3.6, 5.5, 28, 2.6, 1), hall("hand-br_rl2", 33, 3.6, 5.5, 28, 2.6, 1),
             hall("hand-ux_rg9", 33, 3.6, 5.5, 28, 2.6, 1), hall("hand-crowbar", 33, 3.6, 5.5, 28, 2.6, 1), hall("hand-combat_knife", 33, 3.6, 5.5, 28, 2.6, 1), hall("hand-scrap_machete", 33, 3.6, 5.5, 28, 2.6, 1),
             hall("hand-steel_pipe", 33, 3.6, 5.5, 28, 2.6, 1), hall("hand-kevlar_helmet", 33, 3.6, 5.5, 28, 2.6, 1), hall("hand-scrap_chest", 33, 3.6, 5.5, 28, 2.6, 1),
+            new View("workshop", 45.4, 114, 9.6, 155, 14).after(100, Showcase::workshop), new View("workshop-shafts", 42.6, 112.7, 7.4, 160, 14), new View("workshop-shafts-later", 42.6, 112.7, 7.4, 160, 14).after(47, level -> {}),
             hall("car", 42.3, 10.9, 9.2, 44.6, 9.6, 5),
             weld("start", 0.5).after(60, Showcase::weldBlocks), weld("preview", 3.5), weld("done", 3.5), weld("selected", 1.5).after(80, level -> {}), weld("removed", 1.5),
             new View("gallery-off", 13, 75.2, 12.5, 180, 4).after(60, level -> gallery(level, false)), new View("gallery-on", 13, 75.2, 12.5, 180, 4).after(60, level -> gallery(level, true)),
@@ -666,6 +667,38 @@ public final class Showcase {
         wire(level, button, "data", lampA, "data");
         wire(level, button, "data", lampB, "data");
         for (BlockPos pos : List.of(generator, button)) ((MachineBlockEntity) level.getBlockEntity(pos)).use();
+    }
+
+    /** One of each machine that turns, on a row of shafts, under wires that hang in the air. */
+    private static void workshop(ServerLevel level) {
+        level.setDayTime(6000);
+        for (BlockPos floor : BlockPos.betweenClosed(ROOM.offset(35, 110, 0), ROOM.offset(50, 110, 10))) level.setBlockAndUpdate(floor, Content.CONCRETE.get().defaultBlockState());
+        BlockPos generator = put(level, 48, 111, 7, Content.GENERATOR.get(), Direction.SOUTH), motor = put(level, 47, 111, 3, Content.MOTOR.get(), Direction.WEST);
+        ((MachineBlockEntity) level.getBlockEntity(generator)).use();
+        int x = 46;
+        for (Block block : List.of(Content.CLUTCH.get(), Content.GEARSHIFT.get(), Content.BRAKE.get())) {
+            BlockPos at = put(level, x--, 111, 3, block, Direction.WEST);
+            if (block == Content.CLUTCH.get()) ((MachineBlockEntity) level.getBlockEntity(at)).use();
+        }
+        level.setBlockAndUpdate(ROOM.offset(x--, 111, 3), Content.SHAFT.get().defaultBlockState().setValue(MachineBlock.Shaft.AXIS, Direction.Axis.X));
+        put(level, x--, 111, 3, Content.ROPE_PULLEY.get(), Direction.SOUTH);
+        level.setBlockAndUpdate(ROOM.offset(x--, 111, 3), Content.COVERED_SHAFT.get().defaultBlockState().setValue(MachineBlock.Shaft.AXIS, Direction.Axis.X));
+        put(level, x--, 111, 3, Content.DOOR_DRIVE.get(), Direction.WEST);
+        BlockPos[] posts = {ROOM.offset(37, 111, 1), ROOM.offset(48, 111, 1), ROOM.offset(37, 111, 8)};
+        for (BlockPos post : posts) {
+            for (int y = 0; y < 3; y++) level.setBlockAndUpdate(post.above(y), Content.STEEL_PLATE.get().defaultBlockState());
+            level.setBlockAndUpdate(post.above(3), Content.JUNCTION.get().defaultBlockState());
+        }
+        hang(level, posts[0], "right", posts[1], "left", 1);
+        hang(level, posts[2], "front", posts[0], "back", 3);
+        hang(level, posts[1], "back", generator, "power", 0);
+        hang(level, generator, "power", motor, "power", 0);
+    }
+
+    private static void hang(ServerLevel level, BlockPos a, String portA, BlockPos b, String portB, int color) {
+        WireSpoolItem wire = Content.POWER_WIRES.get(color).get();
+        LOG.info("SHOWCASE hanging wire {} to {}: {}", portA, portB, Wiring.connect(level, new PortKey(Convert.key(level.getBlockState(a).is(Content.STEEL_PLATE.get()) ? a.above(3) : a), portA),
+                new PortKey(Convert.key(level.getBlockState(b).is(Content.STEEL_PLATE.get()) ? b.above(3) : b), portB), List.of(), true, BuiltInRegistries.ITEM.getKey(wire).toString(), wire.capacity));
     }
 
     private static BlockPos put(ServerLevel level, int x, int y, int z, Block block, Direction facing) {

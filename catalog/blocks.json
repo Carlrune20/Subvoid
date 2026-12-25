@@ -3864,7 +3864,8 @@
               "a": "back",
               "b": "front",
               "ratio": 1.0,
-              "capacity": 2305843009213693951
+              "capacity": 2305843009213693951,
+              "loose": false
             }
           ]
         },
@@ -3918,7 +3919,8 @@
               "a": "back",
               "b": "front",
               "ratio": 1.0,
-              "capacity": 2305843009213693951
+              "capacity": 2305843009213693951,
+              "loose": false
             }
           ]
         },
@@ -3972,7 +3974,8 @@
               "a": "back",
               "b": "front",
               "ratio": 1.0,
-              "capacity": 2305843009213693951
+              "capacity": 2305843009213693951,
+              "loose": false
             }
           ]
         },
@@ -4026,7 +4029,8 @@
               "a": "back",
               "b": "front",
               "ratio": 1.0,
-              "capacity": 2305843009213693951
+              "capacity": 2305843009213693951,
+              "loose": false
             }
           ]
         },
@@ -4081,7 +4085,8 @@
               "a": "back",
               "b": "front",
               "ratio": 1.0,
-              "capacity": 2305843009213693951
+              "capacity": 2305843009213693951,
+              "loose": false
             }
           ]
         },
@@ -4135,7 +4140,8 @@
               "a": "back",
               "b": "front",
               "ratio": 1.0,
-              "capacity": 2305843009213693951
+              "capacity": 2305843009213693951,
+              "loose": false
             }
           ]
         },
@@ -4189,7 +4195,8 @@
               "a": "back",
               "b": "front",
               "ratio": 1.0,
-              "capacity": 2305843009213693951
+              "capacity": 2305843009213693951,
+              "loose": false
             }
           ]
         },
@@ -4243,7 +4250,8 @@
               "a": "back",
               "b": "front",
               "ratio": 1.0,
-              "capacity": 2305843009213693951
+              "capacity": 2305843009213693951,
+              "loose": false
             }
           ]
         }
@@ -4317,7 +4325,8 @@
               "a": "in",
               "b": "out",
               "ratio": 1.0,
-              "capacity": 1000000
+              "capacity": 1000000,
+              "loose": false
             }
           ]
         },
@@ -4371,7 +4380,8 @@
               "a": "in",
               "b": "out",
               "ratio": 1.0,
-              "capacity": 1000000
+              "capacity": 1000000,
+              "loose": false
             }
           ]
         },
@@ -4425,7 +4435,8 @@
               "a": "in",
               "b": "out",
               "ratio": 1.0,
-              "capacity": 1000000
+              "capacity": 1000000,
+              "loose": false
             }
           ]
         },
@@ -4479,7 +4490,8 @@
               "a": "in",
               "b": "out",
               "ratio": 1.0,
-              "capacity": 1000000
+              "capacity": 1000000,
+              "loose": false
             }
           ]
         },
@@ -6385,7 +6397,8 @@
               "a": "back",
               "b": "front",
               "ratio": 1.0,
-              "capacity": 2305843009213693951
+              "capacity": 2305843009213693951,
+              "loose": true
             }
           ]
         },
@@ -6439,7 +6452,8 @@
               "a": "back",
               "b": "front",
               "ratio": 1.0,
-              "capacity": 2305843009213693951
+              "capacity": 2305843009213693951,
+              "loose": true
             }
           ]
         },
@@ -6493,7 +6507,8 @@
               "a": "back",
               "b": "front",
               "ratio": 1.0,
-              "capacity": 2305843009213693951
+              "capacity": 2305843009213693951,
+              "loose": true
             }
           ]
         },
@@ -6547,7 +6562,8 @@
               "a": "back",
               "b": "front",
               "ratio": 1.0,
-              "capacity": 2305843009213693951
+              "capacity": 2305843009213693951,
+              "loose": true
             }
           ]
         },
@@ -8189,7 +8205,8 @@
               "a": "a",
               "b": "b",
               "ratio": 1.0,
-              "capacity": 2305843009213693951
+              "capacity": 2305843009213693951,
+              "loose": false
             }
           ]
         },
@@ -8234,7 +8251,8 @@
               "a": "a",
               "b": "b",
               "ratio": 1.0,
-              "capacity": 2305843009213693951
+              "capacity": 2305843009213693951,
+              "loose": false
             }
           ]
         },
@@ -8278,7 +8296,8 @@
               "a": "a",
               "b": "b",
               "ratio": 1.0,
-              "capacity": 2305843009213693951
+              "capacity": 2305843009213693951,
+              "loose": false
             }
           ]
         }
@@ -9112,7 +9131,8 @@
               "a": "left",
               "b": "right",
               "ratio": 1.0,
-              "capacity": 2305843009213693951
+              "capacity": 2305843009213693951,
+              "loose": false
             }
           ]
         },
@@ -9166,7 +9186,8 @@
               "a": "left",
               "b": "right",
               "ratio": 1.0,
-              "capacity": 2305843009213693951
+              "capacity": 2305843009213693951,
+              "loose": false
             }
           ]
         },
@@ -9220,7 +9241,8 @@
               "a": "left",
               "b": "right",
               "ratio": 1.0,
-              "capacity": 2305843009213693951
+              "capacity": 2305843009213693951,
+              "loose": false
             }
           ]
         },
@@ -9274,7 +9296,8 @@
               "a": "left",
               "b": "right",
               "ratio": 1.0,
-              "capacity": 2305843009213693951
+              "capacity": 2305843009213693951,
+              "loose": false
             }
           ]
         },
@@ -9329,7 +9352,8 @@
               "a": "left",
               "b": "right",
               "ratio": 1.0,
-              "capacity": 2305843009213693951
+              "capacity": 2305843009213693951,
+              "loose": false
             }
           ]
         },
@@ -9383,7 +9407,8 @@
               "a": "left",
               "b": "right",
               "ratio": 1.0,
-              "capacity": 2305843009213693951
+              "capacity": 2305843009213693951,
+              "loose": false
             }
           ]
         },
@@ -9437,7 +9462,8 @@
               "a": "left",
               "b": "right",
               "ratio": 1.0,
-              "capacity": 2305843009213693951
+              "capacity": 2305843009213693951,
+              "loose": false
             }
           ]
         },
@@ -9491,7 +9517,8 @@
               "a": "left",
               "b": "right",
               "ratio": 1.0,
-              "capacity": 2305843009213693951
+              "capacity": 2305843009213693951,
+              "loose": false
             }
           ]
         }
@@ -13379,7 +13406,8 @@
               "a": "back",
               "b": "front",
               "ratio": 2.0,
-              "capacity": 2305843009213693951
+              "capacity": 2305843009213693951,
+              "loose": false
             }
           ]
         },
@@ -13424,7 +13452,8 @@
               "a": "back",
               "b": "front",
               "ratio": 2.0,
-              "capacity": 2305843009213693951
+              "capacity": 2305843009213693951,
+              "loose": false
             }
           ]
         },
@@ -13469,7 +13498,8 @@
               "a": "back",
               "b": "front",
               "ratio": 2.0,
-              "capacity": 2305843009213693951
+              "capacity": 2305843009213693951,
+              "loose": false
             }
           ]
         },
@@ -13514,7 +13544,8 @@
               "a": "back",
               "b": "front",
               "ratio": 2.0,
-              "capacity": 2305843009213693951
+              "capacity": 2305843009213693951,
+              "loose": false
             }
           ]
         },
@@ -13560,7 +13591,8 @@
               "a": "back",
               "b": "front",
               "ratio": 2.0,
-              "capacity": 2305843009213693951
+              "capacity": 2305843009213693951,
+              "loose": false
             }
           ]
         },
@@ -13605,7 +13637,8 @@
               "a": "back",
               "b": "front",
               "ratio": 2.0,
-              "capacity": 2305843009213693951
+              "capacity": 2305843009213693951,
+              "loose": false
             }
           ]
         },
@@ -13650,7 +13683,8 @@
               "a": "back",
               "b": "front",
               "ratio": 2.0,
-              "capacity": 2305843009213693951
+              "capacity": 2305843009213693951,
+              "loose": false
             }
           ]
         },
@@ -13695,7 +13729,8 @@
               "a": "back",
               "b": "front",
               "ratio": 2.0,
-              "capacity": 2305843009213693951
+              "capacity": 2305843009213693951,
+              "loose": false
             }
           ]
         }
@@ -13770,7 +13805,8 @@
               "a": "back",
               "b": "front",
               "ratio": 1.0,
-              "capacity": 2305843009213693951
+              "capacity": 2305843009213693951,
+              "loose": true
             }
           ]
         },
@@ -13872,7 +13908,8 @@
               "a": "back",
               "b": "front",
               "ratio": -1.0,
-              "capacity": 2305843009213693951
+              "capacity": 2305843009213693951,
+              "loose": true
             }
           ]
         },
@@ -13927,7 +13964,8 @@
               "a": "back",
               "b": "front",
               "ratio": 1.0,
-              "capacity": 2305843009213693951
+              "capacity": 2305843009213693951,
+              "loose": true
             }
           ]
         },
@@ -14029,7 +14067,8 @@
               "a": "back",
               "b": "front",
               "ratio": -1.0,
-              "capacity": 2305843009213693951
+              "capacity": 2305843009213693951,
+              "loose": true
             }
           ]
         },
@@ -14084,7 +14123,8 @@
               "a": "back",
               "b": "front",
               "ratio": 1.0,
-              "capacity": 2305843009213693951
+              "capacity": 2305843009213693951,
+              "loose": true
             }
           ]
         },
@@ -14186,7 +14226,8 @@
               "a": "back",
               "b": "front",
               "ratio": -1.0,
-              "capacity": 2305843009213693951
+              "capacity": 2305843009213693951,
+              "loose": true
             }
           ]
         },
@@ -14241,7 +14282,8 @@
               "a": "back",
               "b": "front",
               "ratio": 1.0,
-              "capacity": 2305843009213693951
+              "capacity": 2305843009213693951,
+              "loose": true
             }
           ]
         },
@@ -14343,7 +14385,8 @@
               "a": "back",
               "b": "front",
               "ratio": -1.0,
-              "capacity": 2305843009213693951
+              "capacity": 2305843009213693951,
+              "loose": true
             }
           ]
         },
@@ -14399,7 +14442,8 @@
               "a": "back",
               "b": "front",
               "ratio": 1.0,
-              "capacity": 2305843009213693951
+              "capacity": 2305843009213693951,
+              "loose": true
             }
           ]
         },
@@ -14501,7 +14545,8 @@
               "a": "back",
               "b": "front",
               "ratio": -1.0,
-              "capacity": 2305843009213693951
+              "capacity": 2305843009213693951,
+              "loose": true
             }
           ]
         },
@@ -14556,7 +14601,8 @@
               "a": "back",
               "b": "front",
               "ratio": 1.0,
-              "capacity": 2305843009213693951
+              "capacity": 2305843009213693951,
+              "loose": true
             }
           ]
         },
@@ -14658,7 +14704,8 @@
               "a": "back",
               "b": "front",
               "ratio": -1.0,
-              "capacity": 2305843009213693951
+              "capacity": 2305843009213693951,
+              "loose": true
             }
           ]
         },
@@ -14713,7 +14760,8 @@
               "a": "back",
               "b": "front",
               "ratio": 1.0,
-              "capacity": 2305843009213693951
+              "capacity": 2305843009213693951,
+              "loose": true
             }
           ]
         },
@@ -14815,7 +14863,8 @@
               "a": "back",
               "b": "front",
               "ratio": -1.0,
-              "capacity": 2305843009213693951
+              "capacity": 2305843009213693951,
+              "loose": true
             }
           ]
         },
@@ -14870,7 +14919,8 @@
               "a": "back",
               "b": "front",
               "ratio": 1.0,
-              "capacity": 2305843009213693951
+              "capacity": 2305843009213693951,
+              "loose": true
             }
           ]
         },
@@ -14972,7 +15022,8 @@
               "a": "back",
               "b": "front",
               "ratio": -1.0,
-              "capacity": 2305843009213693951
+              "capacity": 2305843009213693951,
+              "loose": true
             }
           ]
         }
@@ -17354,31 +17405,36 @@
               "a": "up",
               "b": "down",
               "ratio": 1.0,
-              "capacity": 2305843009213693951
+              "capacity": 2305843009213693951,
+              "loose": false
             },
             {
               "a": "up",
               "b": "front",
               "ratio": 1.0,
-              "capacity": 2305843009213693951
+              "capacity": 2305843009213693951,
+              "loose": false
             },
             {
               "a": "up",
               "b": "back",
               "ratio": 1.0,
-              "capacity": 2305843009213693951
+              "capacity": 2305843009213693951,
+              "loose": false
             },
             {
               "a": "up",
               "b": "left",
               "ratio": 1.0,
-              "capacity": 2305843009213693951
+              "capacity": 2305843009213693951,
+              "loose": false
             },
             {
               "a": "up",
               "b": "right",
               "ratio": 1.0,
-              "capacity": 2305843009213693951
+              "capacity": 2305843009213693951,
+              "loose": false
             }
           ]
         },
@@ -17459,31 +17515,36 @@
               "a": "up",
               "b": "down",
               "ratio": 1.0,
-              "capacity": 2305843009213693951
+              "capacity": 2305843009213693951,
+              "loose": false
             },
             {
               "a": "up",
               "b": "front",
               "ratio": 1.0,
-              "capacity": 2305843009213693951
+              "capacity": 2305843009213693951,
+              "loose": false
             },
             {
               "a": "up",
               "b": "back",
               "ratio": 1.0,
-              "capacity": 2305843009213693951
+              "capacity": 2305843009213693951,
+              "loose": false
             },
             {
               "a": "up",
               "b": "left",
               "ratio": 1.0,
-              "capacity": 2305843009213693951
+              "capacity": 2305843009213693951,
+              "loose": false
             },
             {
               "a": "up",
               "b": "right",
               "ratio": 1.0,
-              "capacity": 2305843009213693951
+              "capacity": 2305843009213693951,
+              "loose": false
             }
           ]
         },
@@ -17564,31 +17625,36 @@
               "a": "up",
               "b": "down",
               "ratio": 1.0,
-              "capacity": 2305843009213693951
+              "capacity": 2305843009213693951,
+              "loose": false
             },
             {
               "a": "up",
               "b": "front",
               "ratio": 1.0,
-              "capacity": 2305843009213693951
+              "capacity": 2305843009213693951,
+              "loose": false
             },
             {
               "a": "up",
               "b": "back",
               "ratio": 1.0,
-              "capacity": 2305843009213693951
+              "capacity": 2305843009213693951,
+              "loose": false
             },
             {
               "a": "up",
               "b": "left",
               "ratio": 1.0,
-              "capacity": 2305843009213693951
+              "capacity": 2305843009213693951,
+              "loose": false
             },
             {
               "a": "up",
               "b": "right",
               "ratio": 1.0,
-              "capacity": 2305843009213693951
+              "capacity": 2305843009213693951,
+              "loose": false
             }
           ]
         },
@@ -17669,31 +17735,36 @@
               "a": "up",
               "b": "down",
               "ratio": 1.0,
-              "capacity": 2305843009213693951
+              "capacity": 2305843009213693951,
+              "loose": false
             },
             {
               "a": "up",
               "b": "front",
               "ratio": 1.0,
-              "capacity": 2305843009213693951
+              "capacity": 2305843009213693951,
+              "loose": false
             },
             {
               "a": "up",
               "b": "back",
               "ratio": 1.0,
-              "capacity": 2305843009213693951
+              "capacity": 2305843009213693951,
+              "loose": false
             },
             {
               "a": "up",
               "b": "left",
               "ratio": 1.0,
-              "capacity": 2305843009213693951
+              "capacity": 2305843009213693951,
+              "loose": false
             },
             {
               "a": "up",
               "b": "right",
               "ratio": 1.0,
-              "capacity": 2305843009213693951
+              "capacity": 2305843009213693951,
+              "loose": false
             }
           ]
         },
@@ -17775,31 +17846,36 @@
               "a": "up",
               "b": "down",
               "ratio": 1.0,
-              "capacity": 2305843009213693951
+              "capacity": 2305843009213693951,
+              "loose": false
             },
             {
               "a": "up",
               "b": "front",
               "ratio": 1.0,
-              "capacity": 2305843009213693951
+              "capacity": 2305843009213693951,
+              "loose": false
             },
             {
               "a": "up",
               "b": "back",
               "ratio": 1.0,
-              "capacity": 2305843009213693951
+              "capacity": 2305843009213693951,
+              "loose": false
             },
             {
               "a": "up",
               "b": "left",
               "ratio": 1.0,
-              "capacity": 2305843009213693951
+              "capacity": 2305843009213693951,
+              "loose": false
             },
             {
               "a": "up",
               "b": "right",
               "ratio": 1.0,
-              "capacity": 2305843009213693951
+              "capacity": 2305843009213693951,
+              "loose": false
             }
           ]
         },
@@ -17880,31 +17956,36 @@
               "a": "up",
               "b": "down",
               "ratio": 1.0,
-              "capacity": 2305843009213693951
+              "capacity": 2305843009213693951,
+              "loose": false
             },
             {
               "a": "up",
               "b": "front",
               "ratio": 1.0,
-              "capacity": 2305843009213693951
+              "capacity": 2305843009213693951,
+              "loose": false
             },
             {
               "a": "up",
               "b": "back",
               "ratio": 1.0,
-              "capacity": 2305843009213693951
+              "capacity": 2305843009213693951,
+              "loose": false
             },
             {
               "a": "up",
               "b": "left",
               "ratio": 1.0,
-              "capacity": 2305843009213693951
+              "capacity": 2305843009213693951,
+              "loose": false
             },
             {
               "a": "up",
               "b": "right",
               "ratio": 1.0,
-              "capacity": 2305843009213693951
+              "capacity": 2305843009213693951,
+              "loose": false
             }
           ]
         },
@@ -17985,31 +18066,36 @@
               "a": "up",
               "b": "down",
               "ratio": 1.0,
-              "capacity": 2305843009213693951
+              "capacity": 2305843009213693951,
+              "loose": false
             },
             {
               "a": "up",
               "b": "front",
               "ratio": 1.0,
-              "capacity": 2305843009213693951
+              "capacity": 2305843009213693951,
+              "loose": false
             },
             {
               "a": "up",
               "b": "back",
               "ratio": 1.0,
-              "capacity": 2305843009213693951
+              "capacity": 2305843009213693951,
+              "loose": false
             },
             {
               "a": "up",
               "b": "left",
               "ratio": 1.0,
-              "capacity": 2305843009213693951
+              "capacity": 2305843009213693951,
+              "loose": false
             },
             {
               "a": "up",
               "b": "right",
               "ratio": 1.0,
-              "capacity": 2305843009213693951
+              "capacity": 2305843009213693951,
+              "loose": false
             }
           ]
         },
@@ -18090,31 +18176,36 @@
               "a": "up",
               "b": "down",
               "ratio": 1.0,
-              "capacity": 2305843009213693951
+              "capacity": 2305843009213693951,
+              "loose": false
             },
             {
               "a": "up",
               "b": "front",
               "ratio": 1.0,
-              "capacity": 2305843009213693951
+              "capacity": 2305843009213693951,
+              "loose": false
             },
             {
               "a": "up",
               "b": "back",
               "ratio": 1.0,
-              "capacity": 2305843009213693951
+              "capacity": 2305843009213693951,
+              "loose": false
             },
             {
               "a": "up",
               "b": "left",
               "ratio": 1.0,
-              "capacity": 2305843009213693951
+              "capacity": 2305843009213693951,
+              "loose": false
             },
             {
               "a": "up",
               "b": "right",
               "ratio": 1.0,
-              "capacity": 2305843009213693951
+              "capacity": 2305843009213693951,
+              "loose": false
             }
           ]
         }
@@ -21534,7 +21625,8 @@
               "a": "left",
               "b": "right",
               "ratio": 1.0,
-              "capacity": 2305843009213693951
+              "capacity": 2305843009213693951,
+              "loose": false
             }
           ]
         },
@@ -21579,7 +21671,8 @@
               "a": "left",
               "b": "right",
               "ratio": 1.0,
-              "capacity": 2305843009213693951
+              "capacity": 2305843009213693951,
+              "loose": false
             }
           ]
         },
@@ -21624,7 +21717,8 @@
               "a": "left",
               "b": "right",
               "ratio": 1.0,
-              "capacity": 2305843009213693951
+              "capacity": 2305843009213693951,
+              "loose": false
             }
           ]
         },
@@ -21669,7 +21763,8 @@
               "a": "left",
               "b": "right",
               "ratio": 1.0,
-              "capacity": 2305843009213693951
+              "capacity": 2305843009213693951,
+              "loose": false
             }
           ]
         },
@@ -21715,7 +21810,8 @@
               "a": "left",
               "b": "right",
               "ratio": 1.0,
-              "capacity": 2305843009213693951
+              "capacity": 2305843009213693951,
+              "loose": false
             }
           ]
         },
@@ -21760,7 +21856,8 @@
               "a": "left",
               "b": "right",
               "ratio": 1.0,
-              "capacity": 2305843009213693951
+              "capacity": 2305843009213693951,
+              "loose": false
             }
           ]
         },
@@ -21805,7 +21902,8 @@
               "a": "left",
               "b": "right",
               "ratio": 1.0,
-              "capacity": 2305843009213693951
+              "capacity": 2305843009213693951,
+              "loose": false
             }
           ]
         },
@@ -21850,7 +21948,8 @@
               "a": "left",
               "b": "right",
               "ratio": 1.0,
-              "capacity": 2305843009213693951
+              "capacity": 2305843009213693951,
+              "loose": false
             }
           ]
         }
@@ -27357,7 +27456,8 @@
               "a": "a",
               "b": "b",
               "ratio": 1.0,
-              "capacity": 2305843009213693951
+              "capacity": 2305843009213693951,
+              "loose": false
             }
           ]
         },
@@ -27402,7 +27502,8 @@
               "a": "a",
               "b": "b",
               "ratio": 1.0,
-              "capacity": 2305843009213693951
+              "capacity": 2305843009213693951,
+              "loose": false
             }
           ]
         },
@@ -27446,7 +27547,8 @@
               "a": "a",
               "b": "b",
               "ratio": 1.0,
-              "capacity": 2305843009213693951
+              "capacity": 2305843009213693951,
+              "loose": false
             }
           ]
         }

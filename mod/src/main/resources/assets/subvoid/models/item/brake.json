@@ -1,5 +1,5 @@
 {
-  "parent": "subvoid:block/brake",
+  "parent": "subvoid:block/brake_item",
   "display": {
     "gui": {
       "rotation": [

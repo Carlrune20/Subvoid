@@ -29,8 +29,10 @@ import net.minecraft.world.phys.shapes.Shapes;
 import net.minecraft.world.phys.shapes.VoxelShape;
 import org.jetbrains.annotations.Nullable;
 import subvoid.api.BlockKey;
+import subvoid.api.Cell;
 import subvoid.api.PortKey;
 import subvoid.api.Side;
+import subvoid.api.Span;
 import subvoid.api.Wire;
 import subvoid.blueprint.Area;
 import subvoid.blueprint.Welded;
@@ -108,8 +110,16 @@ record Assembly(List<Piece> pieces, List<Area> welds, List<Wire> wires) {
             turned.add(new Piece(Turn.block(piece.at, axis, quarters), state, piece.data == null ? null : Chains.turned(piece.data, axis, quarters), piece.cells));
         }
         return new Assembly(List.copyOf(turned), welds.stream().map(area -> Area.between(area.min().about(front, quarters), area.max().about(front, quarters))).toList(),
-                wires.stream().map(wire -> new Wire(UUID.randomUUID(), wire.type(), wire.bus(), turned(wire.a(), front, quarters), turned(wire.b(), front, quarters), wire.capacity(),
-                        wire.corners().stream().map(c -> c.about(front, quarters)).toList())).toList());
+                wires.stream().map(wire -> {
+                    List<Span> spans = wire.spans().stream().map(span -> new Span(span.from().about(front, quarters), span.to().about(front, quarters), span.sag())).toList();
+                    List<Cell> corners = wire.corners().stream().map(c -> c.about(front, quarters)).toList();
+                    // One that tips over hangs another way than before.
+                    if (axis.getAxis() != Direction.Axis.Y && !spans.isEmpty()) {
+                        spans = spans.stream().map(span -> Span.loose(span.from(), span.to())).toList();
+                        corners = Wire.hung(corners, spans);
+                    }
+                    return new Wire(UUID.randomUUID(), wire.type(), wire.bus(), turned(wire.a(), front, quarters), turned(wire.b(), front, quarters), wire.capacity(), corners, spans);
+                }).toList());
     }
 
     private static PortKey turned(PortKey port, Side axis, int quarters) { return port.port().isEmpty() ? port : new PortKey(port.block().about(axis, quarters), port.port()); }
@@ -117,7 +127,8 @@ record Assembly(List<Piece> pieces, List<Area> welds, List<Wire> wires) {
     private static Area moved(Area area, BlockKey by) { return new Area(area.min().plus(by), area.max().plus(by)); }
 
     private static Wire moved(Wire wire, BlockKey by) {
-        return new Wire(UUID.randomUUID(), wire.type(), wire.bus(), moved(wire.a(), by), moved(wire.b(), by), wire.capacity(), wire.corners().stream().map(c -> c.plus(by)).toList());
+        return new Wire(UUID.randomUUID(), wire.type(), wire.bus(), moved(wire.a(), by), moved(wire.b(), by), wire.capacity(), wire.corners().stream().map(c -> c.plus(by)).toList(),
+                wire.spans().stream().map(span -> new Span(span.from().plus(by), span.to().plus(by), span.sag())).toList());
     }
 
     /** A loose end belongs to no block, so it does not move. */

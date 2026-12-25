@@ -83,13 +83,14 @@ someone on it.
 
 ## By hand, when the power is out
 
-A valve wheel or a hand winch turns a shaft for as long as you hold the use button on it. Put it on the end of a shaft, or right on the
+A valve wheel or a hand winch turns a shaft for as long as you hold the use button on it, and then finishes the quarter turn it is in. So
+one click is a quarter turn. Put it on the end of a shaft, or right on the
 end of a pulley or the back of a bearing or door drive. Sneak with an empty hand to turn it the other way.
 
 | | Speed | Strength | People |
 | --- | --- | --- | --- |
-| Valve wheel | 40 rpm | 12 N·m | One |
-| Hand winch | 20 rpm | 30 N·m each | Two can turn it together |
+| Valve wheel | 40 rpm | 480 su | One |
+| Hand winch | 20 rpm | 600 su each | Two can turn it together |
 
 What it turns moves like it does with a motor, at the lower speed, and stays where it is when you let go. An elevator goes to the next floor
 and stops there. Keep turning for the floor after that.

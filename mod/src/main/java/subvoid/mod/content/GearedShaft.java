@@ -76,7 +76,7 @@ public final class GearedShaft extends Machines.Turning implements Chained {
     @Override public Direction.Axis axle(int number) { return axis(); }
     @Override public String port(int number) { return "a"; }
     @Override public int named(String name) { return name.isEmpty() ? 0 : -1; }
-    @Override public double speed(int number) { return rpm(); }
+    @Override public double angle(int number, float partialTick) { return angle("a", partialTick); }
     @Override public int pointed(Player player, Vec3 point) { return gear == null ? -1 : 0; }
     @Override public List<Chain.Link> links() { return Chains.links(this); }
 
@@ -175,13 +175,11 @@ public final class GearedShaft extends Machines.Turning implements Chained {
 
     @Override
     protected void writeClient(CompoundTag tag) {
-        super.writeClient(tag);
         write(tag);
     }
 
     @Override
     protected void readClient(CompoundTag tag) {
-        super.readClient(tag);
         read(tag);
     }
 

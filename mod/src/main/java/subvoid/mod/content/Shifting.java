@@ -26,6 +26,7 @@ import subvoid.api.Port;
 import subvoid.api.RotationResult;
 import subvoid.api.RotationSpec;
 import subvoid.mod.arms.MeleeItem;
+import subvoid.sim.BusNetwork;
 
 /** Machines in a shaft that people and computers work while it turns. */
 final class Shifting {
@@ -63,7 +64,7 @@ final class Shifting {
 
         Clutch(BlockPos pos, BlockState state) { super(pos, state); }
 
-        @Override public List<Join> joins() { return active() && slipping == 0 ? List.of(Join.direct("back", "front")) : List.of(); }
+        @Override public List<Join> joins() { return active() && slipping == 0 ? List.of(Join.loose("back", "front", 1)) : List.of(); }
 
         @Override
         void pulled() {
@@ -162,7 +163,7 @@ final class Shifting {
         private Position position() { return getBlockState().getValue(GearshiftBlock.POSITION); }
 
         @Override public Set<String> settingNames() { return Set.of(NAME, TURN); }
-        @Override public List<Join> joins() { return position() == Position.NEUTRAL ? List.of() : List.of(Join.gear("back", "front", position().way * part)); }
+        @Override public List<Join> joins() { return position() == Position.NEUTRAL ? List.of() : List.of(Join.loose("back", "front", position().way * part)); }
 
         @Override
         public void rotated(String port, RotationResult result) {
@@ -172,7 +173,7 @@ final class Shifting {
             }
             turning(result);
             if (goal == null) return;
-            turned += Math.abs(result.rpm()) * DEGREES * position().way;
+            turned += Math.abs(result.rpm()) * BusNetwork.DEGREES * position().way;
             changed();
             aim();
         }
@@ -242,7 +243,7 @@ final class Shifting {
         }
 
         private void aim() {
-            double left = goal - turned, step = rpm * DEGREES;
+            double left = goal - turned, step = rpm * BusNetwork.DEGREES;
             if (Math.abs(left) < CLOSE) {
                 goal = null;
                 shift(Position.NEUTRAL, 1);

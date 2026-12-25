@@ -11,7 +11,6 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.inventory.InventoryMenu;
 import org.joml.Quaternionf;
-import subvoid.api.CellBox;
 import subvoid.api.Wire;
 import subvoid.mod.content.Swinging;
 
@@ -33,8 +32,7 @@ final class SwingingRenderer extends EntityRenderer<Swinging> {
             MachineRenderer.block(state, cells, pose, buffers, light(swinging, at), OverlayTexture.NO_OVERLAY);
             pose.popPose();
         });
-        for (Wire wire : swinging.wires())
-            for (CellBox box : wire.boxes()) SubvoidClient.wire(wire, box, buffers.getBuffer(RenderType.cutout()), pose.last(), at -> light(swinging, at));
+        for (Wire wire : swinging.wires()) SubvoidClient.wire(wire, buffers.getBuffer(RenderType.cutout()), pose.last(), at -> light(swinging, at));
         pose.popPose();
     }
 

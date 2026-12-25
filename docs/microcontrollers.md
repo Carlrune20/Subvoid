@@ -51,7 +51,7 @@ place for a radio card and one for a flash drive. `/home/blink.sh` is an example
 Its cable joins it to the machine's data wires, so `devices` shows everything on them. On a computer it asks for that computer's
 password and shows its screen, where `log` tells what happened. The cable comes out when you walk more than 6 blocks away.
 
-The battery lasts 20 minutes of work and much longer when nobody looks at it. It charges while it is plugged into anything on a wire
+The battery holds 120 mAh, which lasts a little over 20 minutes of work and much longer when nobody looks at it. It charges while it is plugged into anything on a wire
 with power. With a radio card it works machines from afar, through an antenna on the same channel. In a chest or on the ground it
 sleeps.
 

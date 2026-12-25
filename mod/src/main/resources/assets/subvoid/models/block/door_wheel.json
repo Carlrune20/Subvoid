@@ -1,0 +1,15 @@
+{
+  "parent": "minecraft:block/block",
+  "render_type": "minecraft:cutout",
+  "textures": {
+    "particle": "subvoid:block/door_drive",
+    "t": "subvoid:block/door_drive",
+    "s": "subvoid:block/rope_pulley",
+    "r": "subvoid:block/rotor"
+  },
+  "elements": [
+    {"from": [3.9000000000000004, 3.9000000000000004, 2.6], "to": [12.1, 12.100000000000001, 3.2], "faces": {"north": {"texture": "#t", "uv": [11.625, 4.375, 13.625, 6.375]}, "south": {"texture": "#t", "uv": [11.625, 4.375, 13.625, 6.375]}}},
+    {"from": [6.800000000000001, 6.8, 1.4], "to": [9.200000000000001, 9.2, 5], "faces": {"down": {"texture": "#t", "uv": [5.75, 9.75, 6.375, 10.625]}, "up": {"texture": "#t", "uv": [5.75, 9.75, 6.375, 10.625]}, "north": {"texture": "#t", "uv": [8.375, 9.75, 9.0, 10.375]}, "south": {"texture": "#t", "uv": [8.375, 9.75, 9.0, 10.375]}, "west": {"texture": "#t", "uv": [7.25, 9.75, 8.125, 10.375]}, "east": {"texture": "#t", "uv": [7.25, 9.75, 8.125, 10.375]}}},
+    {"from": [7.6, 8, 1.2999999999999998], "to": [8.4, 9.2, 1.5999999999999999], "faces": {"north": {"texture": "#r", "uv": [9, 9, 14, 14]}, "south": {"texture": "#r", "uv": [9, 9, 14, 14]}, "west": {"texture": "#r", "uv": [9, 9, 14, 14]}, "east": {"texture": "#r", "uv": [9, 9, 14, 14]}, "up": {"texture": "#r", "uv": [9, 9, 14, 14]}, "down": {"texture": "#r", "uv": [9, 9, 14, 14]}}}
+  ]
+}

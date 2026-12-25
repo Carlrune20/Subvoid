@@ -1,5 +1,5 @@
 {
-  "parent": "subvoid:block/rope_pulley",
+  "parent": "subvoid:block/rope_pulley_item",
   "display": {
     "gui": {
       "rotation": [

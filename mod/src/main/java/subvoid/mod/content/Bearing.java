@@ -15,6 +15,7 @@ import subvoid.api.RotationSpec;
 import subvoid.blueprint.Welded;
 import subvoid.mod.Convert;
 import subvoid.mod.wiring.Welds;
+import subvoid.sim.BusNetwork;
 
 /** Turns whatever is welded together in front of it, exactly as its shaft turns. */
 public final class Bearing extends Machines.Turning {
@@ -22,7 +23,7 @@ public final class Bearing extends Machines.Turning {
     private static final int LOOK_TICKS = 10, REPORT_TICKS = 5, LOST_TICKS = 40;
     /** It takes a few ticks to pick its load up. This much faster than the shaft it makes up for them. */
     private static final double HURRY = 2;
-    /** Something that stops this close to a quarter turn goes there, in degrees. So does something within its last tick. */
+    /** Something that stops this close to a quarter turn goes there, in degrees. */
     private static final double SNAP = 2;
 
     private static final String LEANS = "something is in the way";
@@ -31,8 +32,8 @@ public final class Bearing extends Machines.Turning {
     private double angle;
     /** Where its load should be while it is loose, which is how far the shaft has turned. */
     private double due;
-    /** Degrees a tick, below 0 for the other way around. Then how fast it was when it last turned, and which way: 1 or -1. */
-    private double rate, pace, way = 1;
+    /** Degrees a tick, below 0 for the other way around. Then how fast it was when it last turned. */
+    private double rate, pace;
     /** The way it cannot go on, because its load leans on something. 1, -1 or 0. */
     private int leaning;
     private @Nullable Swinging load;
@@ -60,7 +61,13 @@ public final class Bearing extends Machines.Turning {
     @Override public Set<String> settingNames() { return Set.of(NAME); }
 
     /** How far its plate turns each tick, in degrees clockwise for someone who looks at it. */
-    private double rate() { return -Machines.clockwise(turning(), front()) * DEGREES; }
+    private double rate() { return -Machines.clockwise(turning(), front()) * BusNetwork.DEGREES; }
+
+    private void follow() {
+        rate = rate();
+        if (rate != 0) pace = Math.abs(rate);
+        if (leaning != 0 && Math.signum(rate) != leaning) leaning = 0;
+    }
 
     double goal() { return due; }
 
@@ -100,12 +107,7 @@ public final class Bearing extends Machines.Turning {
     @Override
     protected void run(Outbox outbox) {
         double before = rate;
-        rate = rate();
-        if (rate != 0) {
-            pace = Math.abs(rate);
-            way = Math.signum(rate);
-        }
-        if (leaning != 0 && Math.signum(rate) != leaning) leaning = 0;
+        follow();
         if (load == null || level.getGameTime() % REPORT_TICKS == 0) told = Math.round((load == null ? angle : load.angle()) % 360);
         if (load != null && load.isRemoved()) {
             out = !load.getRemovalReason().shouldDestroy();
@@ -116,13 +118,7 @@ public final class Bearing extends Machines.Turning {
             if (((ServerLevel) level).areEntitiesLoaded(new ChunkPos(worldPosition).toLong()) && ++lost > LOST_TICKS) out = false;
             return;
         }
-        if (load != null) {
-            due += rate;
-            // A gearshift stops after a whole tick, which can be a little too late.
-            double quarter = Math.rint(due / 90) * 90, past = (due - quarter) * way;
-            if (resting() && past > -SNAP && past < Math.max(pace, SNAP)) due = quarter;
-            return;
-        }
+        if (load != null) return;
         if (Math.signum(rate) == Math.signum(before) && level.getGameTime() % LOOK_TICKS != 0) return;
         Welded welded = look();
         // The next load starts from where it is built.
@@ -162,7 +158,16 @@ public final class Bearing extends Machines.Turning {
     @Override
     public RotationSpec rotation(String port) { return new RotationSpec(0, 0, load != null && !resting() ? LOAD_EMPTY + LOAD_PER_BLOCK * size : LOAD_RESTING); }
 
-    @Override public void rotated(String port, RotationResult result) { turning(result); }
+    /** Its load turns by as much as the shaft just did. */
+    @Override
+    public void rotated(String port, RotationResult result) {
+        turning(result);
+        if (load == null) return;
+        follow();
+        due += rate;
+        double quarter = Math.rint(due / 90) * 90;
+        if (resting() && Math.abs(due - quarter) < SNAP) due = quarter;
+    }
 
     @Override protected String state() { return String.valueOf(told); }
 
@@ -174,7 +179,7 @@ public final class Bearing extends Machines.Turning {
     /** The angle to draw its plate at. */
     public double shown(float partialTick) {
         // With nothing on it, the plate turns by itself.
-        if (empty) return -Machines.clockwise(front()) * ((level.getGameTime() % 24_000 + partialTick) * rpm() * DEGREES % 360);
+        if (empty) return -Machines.clockwise(front()) * angle("shaft", partialTick);
         return level.getEntitiesOfClass(Swinging.class, new AABB(worldPosition), s -> s.bearing().equals(worldPosition)).stream().mapToDouble(s -> s.angle(partialTick)).findFirst().orElse(angle);
     }
 
@@ -200,14 +205,12 @@ public final class Bearing extends Machines.Turning {
 
     @Override
     protected void writeClient(CompoundTag tag) {
-        super.writeClient(tag);
         tag.putDouble("angle", angle);
         tag.putBoolean("empty", empty);
     }
 
     @Override
     protected void readClient(CompoundTag tag) {
-        super.readClient(tag);
         angle = tag.getDouble("angle");
         empty = tag.getBoolean("empty");
     }

@@ -67,17 +67,19 @@ public final class RotationSolver {
             for (int i = 0; i < specs.length; i++)
                 if (speeds[i] != 0 && Math.abs(speeds[i]) >= Math.abs(target) * (1 - TOLERANCE)) torque += specs[i].torque() * Math.abs(ratios[i]);
             if (load > torque * (1 + TOLERANCE)) continue;
-            for (int i = 0; i < specs.length; i++) results[i] = new RotationResult(target * ratios[i], Math.min(1, load / torque), State.TURNING, 0, hand);
+            for (int i = 0; i < specs.length; i++) results[i] = new RotationResult(target * ratios[i], Math.min(1, load / torque), State.TURNING, 0, hand, load * Math.abs(target), torque * Math.abs(target));
             return new Solution(results, torques(specs, links, tree, speeds, target, torque == 0 ? 0 : load / torque, 1));
         }
         // Everything pushes as hard as it can, and nothing moves.
         double torque = 0;
         for (int i = 0; i < specs.length; i++) if (speeds[i] != 0) torque += specs[i].torque() * Math.abs(ratios[i]);
-        return new Solution(fill(results, links, State.STALLED).results, torques(specs, links, tree, speeds, 0, 1, torque / load));
+        double rpm = Math.abs(targets.getFirst());
+        Arrays.fill(results, new RotationResult(0, 1, State.STALLED, 0, false, load * rpm, torque * rpm));
+        return new Solution(results, torques(specs, links, tree, speeds, 0, 1, torque / load));
     }
 
     private static Solution fill(RotationResult[] results, List<Link> links, State state) {
-        Arrays.fill(results, new RotationResult(0, state == State.IDLE ? 0 : 1, state, 0, false));
+        Arrays.fill(results, new RotationResult(0, state == State.IDLE ? 0 : 1, state, 0, false, 0, 0));
         return new Solution(results, new double[links.size()]);
     }
 

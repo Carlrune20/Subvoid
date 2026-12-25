@@ -64,7 +64,7 @@ public abstract class Gearbox extends MachineBlockEntity implements Chained {
     private GearTrain train;
     private final Map<String, RotationResult> turning = new HashMap<>();
     private boolean loadChanged;
-    private double[] torques, speeds = {};
+    private double[] torques;
     /** The sides with a panel, as they are when the block faces north. */
     private final Set<Direction> panels;
     /** Shafts that only a chain reaches from outside. */
@@ -116,8 +116,8 @@ public abstract class Gearbox extends MachineBlockEntity implements Chained {
 
     public final boolean shaft(int place) { return shafts[place] || fixed(place); }
 
-    /** Speed of one of the shafts that turn on their own, around the axis of the world that it lies along. */
-    public final double rpm(int shaft) { return shaft < speeds.length ? speeds[shaft] : 0; }
+    /** The angles to draw the shafts at that turn on their own, about the axis of the world that each lies along. */
+    public final double[] angles(float partialTick) { return train().speeds(port -> angle(port, partialTick)); }
 
     private Gear[] kinds(boolean whole) { return Arrays.stream(gears).map(gear -> gear == null || whole && gear.stripped() ? null : gear.gear).toArray(Gear[]::new); }
 
@@ -191,7 +191,7 @@ public abstract class Gearbox extends MachineBlockEntity implements Chained {
 
     @Override public final Chains chains() { return chains; }
     @Override public final @Nullable LooseGear wheel(int number) { return number >= 0 && number < gears.length ? gears[number] : null; }
-    @Override public final double speed(int number) { return rpm(turns(number)); }
+    @Override public final double angle(int number, float partialTick) { return angles(partialTick)[turns(number)]; }
     @Override public final List<Chain.Link> links() { return Chains.links(this); }
     @Override public final List<Port> inner() { return inner; }
 
@@ -355,9 +355,6 @@ public abstract class Gearbox extends MachineBlockEntity implements Chained {
         if (loadChanged) {
             loadChanged = false;
             torques = train.torques(port -> turning(port).torque());
-            double[] before = speeds;
-            speeds = train.speeds(port -> turning(port).rpm());
-            if (!Arrays.equals(before, speeds)) sync();
         }
         boolean broke = false;
         for (int i = 0; i < gears.length; i++) if (gears[i] != null && torques[i] > 0) broke |= GearedShaft.wear(this, gears[i], torques[i]);
@@ -395,13 +392,13 @@ public abstract class Gearbox extends MachineBlockEntity implements Chained {
     @Override
     public final String reading() {
         StringBuilder text = new StringBuilder();
-        double load = 0;
+        RotationResult most = RotationResult.IDLE;
         for (String port : ports().stream().filter(port -> port.bus() == Bus.ROTATION).map(Port::name).toList()) {
             RotationResult result = turning(port);
-            load = Math.max(load, result.effort());
+            if (result.effort() >= most.effort()) most = result;
             if (result.rpm() != 0) text.append(String.format(Locale.ROOT, "%s %.0f rpm, ", port, result.rpm()));
         }
-        text.append(String.format(Locale.ROOT, "%.0f%% load", load * 100));
+        text.append(Machines.stress(most)).append(most.state().name().toLowerCase(Locale.ROOT));
         for (LooseGear gear : gears) if (gear != null && gear.stripped()) return text + ", " + gear.reading();
         return text.toString();
     }
@@ -453,10 +450,7 @@ public abstract class Gearbox extends MachineBlockEntity implements Chained {
     }
 
     @Override
-    protected final void writeClient(CompoundTag tag) {
-        write(tag);
-        for (int i = 0; i < speeds.length; i++) if (speeds[i] != 0) tag.putDouble("rpm" + i, speeds[i]);
-    }
+    protected final void writeClient(CompoundTag tag) { write(tag); }
 
     @Override
     protected final void readClient(CompoundTag tag) {
@@ -466,8 +460,6 @@ public abstract class Gearbox extends MachineBlockEntity implements Chained {
             requestModelDataUpdate();
             level.sendBlockUpdated(worldPosition, getBlockState(), getBlockState(), Block.UPDATE_ALL);
         }
-        speeds = new double[train.shafts()];
-        for (int i = 0; i < speeds.length; i++) speeds[i] = tag.getDouble("rpm" + i);
     }
 
     /** Where its open front really looks. */

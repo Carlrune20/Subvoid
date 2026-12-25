@@ -26,6 +26,7 @@ import subvoid.mod.land.NoMobs;
 import subvoid.mod.land.Terrain;
 import subvoid.mod.sky.Skies;
 import subvoid.mod.wiring.LevelNetwork;
+import subvoid.mod.wiring.Tripwires;
 import subvoid.mod.wiring.WireStorage;
 
 @Mod(Subvoid.ID)
@@ -47,6 +48,7 @@ public final class Subvoid {
         bus.addListener(WeldInput::register);
         bus.addListener(WireInput::register);
         NeoForge.EVENT_BUS.register(LevelNetwork.class);
+        NeoForge.EVENT_BUS.register(Tripwires.class);
         NeoForge.EVENT_BUS.register(Body.class);
         NeoForge.EVENT_BUS.register(Movement.class);
         NeoForge.EVENT_BUS.register(OneHand.class);

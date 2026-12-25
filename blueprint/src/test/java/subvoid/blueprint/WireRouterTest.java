@@ -13,6 +13,7 @@ import subvoid.api.BlockKey;
 import subvoid.api.Bus;
 import subvoid.api.Cell;
 import subvoid.api.PortKey;
+import subvoid.api.Span;
 import subvoid.api.Wire;
 
 class WireRouterTest {
@@ -94,6 +95,55 @@ class WireRouterTest {
         room.blocks.add(new BlockKey(0, 0, 0));
         assertFalse(WireRouter.mend(room, old).isPresent());
     }
+
+    @Test
+    void hangsAsLooseAsThereIsRoomFor() {
+        Cell from = new Cell(0, 16, 20), to = new Cell(63, 20, 44);
+        WireRouter.Way way = hung(from, to);
+        assertEquals(List.of(Span.loose(from, to)), way.spans());
+        List<Cell> cells = cells(way.corners());
+        assertTrue(cells.stream().mapToInt(Cell::y).min().orElseThrow() < 15, cells::toString);
+        assertEquals(cells.size(), new HashSet<>(cells).size());
+        for (boolean sound : WireRouter.sound(room, cells, way.spans())) assertTrue(sound);
+
+        room.blocks.add(new BlockKey(3, 1, 3));
+        room.blocks.add(new BlockKey(4, 1, 4));
+        assertTrue(hung(from, to).spans().getFirst().sag() < way.spans().getFirst().sag());
+        room.blocks.add(new BlockKey(4, 2, 4));
+        room.blocks.add(new BlockKey(3, 2, 3));
+        assertTrue(WireRouter.lay(room, from, List.of(new WireRouter.Stop(to, true)), 400, 10_000).isEmpty());
+        assertTrue(WireRouter.hang(room, new Cell(0, 0, 0), new Cell(Span.REACH + 1, 0, 0)).isEmpty());
+    }
+
+    @Test
+    void hangsWhereNoSurfaceLeads() {
+        WireRouter.Way way = WireRouter.lay(room, new Cell(0, 16, 32), List.of(new WireRouter.Stop(new Cell(63, 16, 32), false)), 100, 10_000).orElseThrow();
+        assertEquals(1, way.spans().size());
+        assertEquals(List.of(), WireRouter.lay(room, new Cell(0, 16, 32), List.of(new WireRouter.Stop(new Cell(63, 16, 32), false)), 400, 200_000).orElseThrow().spans());
+    }
+
+    @Test
+    void mendsWhatHangsFromOneEndToTheOther() {
+        // Along a wall, through the air to a post, on to the other wall, and down.
+        room.blocks.add(new BlockKey(4, 0, 4));
+        room.blocks.add(new BlockKey(4, 1, 4));
+        Cell post = new Cell(36, 16, 36);
+        WireRouter.Way way = WireRouter.lay(room, new Cell(0, 30, 36), List.of(new WireRouter.Stop(new Cell(0, 20, 36), false), new WireRouter.Stop(post, true), new WireRouter.Stop(new Cell(63, 20, 36), true),
+                new WireRouter.Stop(new Cell(63, 2, 36), false)), 400, 10_000).orElseThrow();
+        assertEquals(2, way.spans().size());
+        assertEquals(way, WireRouter.mend(room, cells(way.corners()), way.spans()).orElseThrow());
+
+        // Without the post it hangs from wall to wall.
+        room.blocks.remove(new BlockKey(4, 1, 4));
+        WireRouter.Way mended = WireRouter.mend(room, cells(way.corners()), way.spans()).orElseThrow();
+        assertEquals(List.of(Span.loose(new Cell(0, 20, 36), new Cell(63, 20, 36))), mended.spans());
+        assertEquals(new Cell(63, 2, 36), mended.corners().getLast());
+        // A wall in between leaves the way along surfaces.
+        for (int y = 0; y < 4; y++) for (int z = 1; z < 8; z++) room.blocks.add(new BlockKey(4, y, z));
+        assertEquals(List.of(), WireRouter.mend(room, cells(way.corners()), way.spans()).orElseThrow().spans());
+    }
+
+    private WireRouter.Way hung(Cell from, Cell to) { return WireRouter.lay(room, from, List.of(new WireRouter.Stop(to, true)), 400, 10_000).orElseThrow(); }
 
     private List<Cell> route(Cell from, Cell to) { return WireRouter.route(room, List.of(from, to), 400).orElseThrow(); }
 

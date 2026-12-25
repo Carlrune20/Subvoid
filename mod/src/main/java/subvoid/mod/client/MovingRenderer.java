@@ -10,7 +10,6 @@ import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.core.BlockPos;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.inventory.InventoryMenu;
-import subvoid.api.CellBox;
 import subvoid.api.Wire;
 import subvoid.mod.content.Moving;
 
@@ -30,8 +29,7 @@ final class MovingRenderer extends EntityRenderer<Moving> {
             MachineRenderer.block(state, cells, pose, buffers, LevelRenderer.getLightColor(moving.level(), origin.offset(at)), OverlayTexture.NO_OVERLAY);
             pose.popPose();
         });
-        for (Wire wire : moving.wires())
-            for (CellBox box : wire.boxes()) SubvoidClient.wire(wire, box, buffers.getBuffer(RenderType.cutout()), pose.last(), at -> LevelRenderer.getLightColor(moving.level(), origin.offset(at)));
+        for (Wire wire : moving.wires()) SubvoidClient.wire(wire, buffers.getBuffer(RenderType.cutout()), pose.last(), at -> LevelRenderer.getLightColor(moving.level(), origin.offset(at)));
         pose.popPose();
     }
 

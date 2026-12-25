@@ -21,7 +21,7 @@ import subvoid.api.RotationSpec;
 
 /** Machines for power, rotation and light. Power is in milliwatts and stored energy in millijoules, which people see in mAh. */
 final class Machines {
-    private static final int TICKS = 20;
+    static final int TICKS = 20;
 
     private Machines() {}
 
@@ -280,28 +280,19 @@ final class Machines {
         }
     }
 
-    /** A machine that turns, which clients draw turning. */
-    abstract static class Turning extends MachineBlockEntity implements Spinning {
-        /** How far one turn a minute goes in a tick, in degrees. */
-        static final double DEGREES = 360 / 1200.0;
+    /** A machine that one shaft turns. */
+    abstract static class Turning extends MachineBlockEntity {
         private RotationResult turning = RotationResult.IDLE;
-        private double shown;
 
         Turning(BlockPos pos, BlockState state) { super(pos, state); }
 
-        /** Call each tick with the result for the port whose speed is drawn. */
-        final void turning(RotationResult result) {
-            turning = result;
-            if (result.rpm() == shown) return;
-            shown = result.rpm();
-            sync();
-        }
+        /** Call each tick with the result for the shaft that counts. */
+        final void turning(RotationResult result) { turning = result; }
 
         final RotationResult turning() { return turning; }
 
-        @Override public final double rpm() { return shown; }
-        @Override protected void writeClient(CompoundTag tag) { tag.putDouble("rpm", shown); }
-        @Override protected void readClient(CompoundTag tag) { shown = tag.getDouble("rpm"); }
+        /** The sign gives the direction. */
+        public final double rpm() { return turning.rpm(); }
         @Override public String reading() { return turn(turning); }
     }
 
@@ -377,6 +368,9 @@ final class Machines {
     }
 
     static String turn(RotationResult r) {
-        return String.format(Locale.ROOT, "%.0f rpm, %.0f%% load, %s", r.rpm(), r.effort() * 100, r.state().name().toLowerCase(Locale.ROOT));
+        return String.format(Locale.ROOT, "%.0f rpm, %s%s", r.rpm(), stress(r), r.state().name().toLowerCase(Locale.ROOT));
     }
+
+    /** What the shafts take and what they could have, in stress units, or nothing if nothing drives them. */
+    static String stress(RotationResult r) { return r.capacity() == 0 ? "" : String.format(Locale.ROOT, "%,.0f of %,.0f su, ", r.stress(), r.capacity()); }
 }

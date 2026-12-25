@@ -20,6 +20,9 @@ class RotationSolverTest {
         var fast = solve(List.of(new Link(0, 1, 2)), MOTOR, load(10));
         assertEquals(360, fast[1].rpm(), 1e-9);
         assertEquals(1, fast[0].effort(), 1e-9);
+        // Gears do not change the stress.
+        assertEquals(3600, fast[1].stress(), 1e-6);
+        assertEquals(3600, fast[0].capacity(), 1e-6);
         assertEquals(State.STALLED, solve(List.of(new Link(0, 1, 2)), MOTOR, load(11))[1].state());
         assertEquals(State.TURNING, solve(List.of(new Link(0, 1, 0.5)), MOTOR, load(40))[1].state());
     }

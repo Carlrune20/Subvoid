@@ -8,11 +8,13 @@ import java.util.Set;
 import java.util.UUID;
 import java.util.function.Predicate;
 import java.util.stream.Collectors;
+import java.util.stream.IntStream;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
+import net.minecraft.util.Mth;
 import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.state.BlockState;
@@ -25,6 +27,7 @@ import subvoid.api.Cell;
 import subvoid.api.CellBox;
 import subvoid.api.Port;
 import subvoid.api.PortKey;
+import subvoid.api.Span;
 import subvoid.api.Wire;
 import subvoid.blueprint.WireRouter;
 import subvoid.mod.Convert;
@@ -49,31 +52,40 @@ public final class Wiring {
         Outcome(String key) { this.key = key; }
     }
 
+    public static final WireRouter.Way NOWHERE = new WireRouter.Way(List.of(), List.of());
+
     private Wiring() {}
 
     /**
      * What would come of a new wire.
      *
-     * @param route its ends and turns, if it can be made
+     * @param route its ends, its turns and the parts that hang, if it can be made
      * @param loose ends left over from a cut wire, which give way to the new one
      */
-    public record Plan(Outcome outcome, List<Cell> route, List<Wire> loose) {
-        private Plan(Outcome outcome) { this(outcome, List.of(), List.of()); }
+    public record Plan(Outcome outcome, WireRouter.Way route, List<Wire> loose) {
+        private Plan(Outcome outcome) { this(outcome, NOWHERE, List.of()); }
     }
 
-    /** Routes a wire between two ports, by way of any stops. The type is the id of the wire item. */
+    /** Routes a wire between two ports along surfaces, by way of any stops. The type is the id of the wire item. */
     public static Outcome connect(ServerLevel level, PortKey a, PortKey b, List<Cell> stops, String type, long capacity) {
-        Plan plan = plan(level, a, b, stops, EFFORT);
+        return connect(level, a, b, stops.stream().map(stop -> new WireRouter.Stop(stop, false)).toList(), false, type, capacity);
+    }
+
+    /** @param hang whether the last part hangs in the air */
+    public static Outcome connect(ServerLevel level, PortKey a, PortKey b, List<WireRouter.Stop> stops, boolean hang, String type, long capacity) {
+        // What a look ahead has shown is what a player gets.
+        Plan plan = plan(level, a, b, stops, hang, LOOK_EFFORT);
+        if (plan.outcome == Outcome.NO_ROUTE) plan = plan(level, a, b, stops, hang, EFFORT);
         if (plan.outcome != Outcome.CONNECTED) return plan.outcome;
         plan.loose.forEach(wire -> remove(level, wire));
-        add(level, new Wire(UUID.randomUUID(), type, port(level, a).bus(), a, b, capacity, plan.route));
+        add(level, new Wire(UUID.randomUUID(), type, port(level, a).bus(), a, b, capacity, plan.route.corners(), plan.route.spans()));
         return Outcome.CONNECTED;
     }
 
     /** Works on a client too, for a look ahead. It then takes less effort than the real thing. */
-    public static Plan plan(Level level, PortKey a, PortKey b, List<Cell> stops) { return plan(level, a, b, stops, LOOK_EFFORT); }
+    public static Plan plan(Level level, PortKey a, PortKey b, List<WireRouter.Stop> stops, boolean hang) { return plan(level, a, b, stops, hang, LOOK_EFFORT); }
 
-    private static Plan plan(Level level, PortKey a, PortKey b, List<Cell> stops, int effort) {
+    private static Plan plan(Level level, PortKey a, PortKey b, List<WireRouter.Stop> stops, boolean hang, int effort) {
         if (a.equals(b)) return new Plan(Outcome.SAME_PORT);
         Port from = port(level, a), to = port(level, b);
         if (from == null || to == null || !from.fits(to)) return new Plan(Outcome.MISMATCH);
@@ -85,20 +97,17 @@ public final class Wiring {
 
         List<Wire> loose = near.stream().filter(w -> loose(w) && (ends.contains(w.a()) || ends.contains(w.b()))).toList();
         near = near.stream().filter(w -> !loose.contains(w)).toList();
-        List<Cell> path = new ArrayList<>(List.of(start));
-        path.addAll(stops);
-        path.add(end);
-        Optional<List<Cell>> route = WireRouter.route(new WorldSpace(level, near), path, WireRouter.MAX_LENGTH, effort);
-        return route.map(cells -> new Plan(Outcome.CONNECTED, cells, loose)).orElseGet(() -> new Plan(Outcome.NO_ROUTE));
+        List<WireRouter.Stop> path = new ArrayList<>(stops);
+        path.add(new WireRouter.Stop(end, hang));
+        return WireRouter.lay(new WorldSpace(level, near), start, path, WireRouter.MAX_LENGTH, effort).map(way -> new Plan(Outcome.CONNECTED, way, loose)).orElseGet(() -> new Plan(Outcome.NO_ROUTE));
     }
 
     /** The way of an unfinished wire from a port to a place on a surface, or nothing if there is none. */
-    public static List<Cell> look(Level level, PortKey a, List<Cell> stops) {
+    public static WireRouter.Way look(Level level, PortKey a, List<WireRouter.Stop> stops) {
         Port from = port(level, a);
-        if (from == null || stops.isEmpty()) return List.of();
-        List<Cell> path = new ArrayList<>(List.of(from.cell(a.block())));
-        path.addAll(stops);
-        return WireRouter.route(new WorldSpace(level, wiresNear(level, CellBox.between(path.getFirst(), path.getLast()).grow(Cell.PER_BLOCK))), path, WireRouter.MAX_LENGTH, LOOK_EFFORT).orElse(List.of());
+        if (from == null || stops.isEmpty()) return NOWHERE;
+        Cell start = from.cell(a.block());
+        return WireRouter.lay(new WorldSpace(level, wiresNear(level, CellBox.between(start, stops.getLast().cell()).grow(Cell.PER_BLOCK))), start, stops, WireRouter.MAX_LENGTH, LOOK_EFFORT).orElse(NOWHERE);
     }
 
     /** Removes one wire. Returns whether it was there. */
@@ -127,12 +136,14 @@ public final class Wiring {
         WorldSpace space = new WorldSpace(level, List.of());
         for (Wire wire : suspects) {
             List<Cell> cells = wire.cells();
-            if (cells.stream().allMatch(cell -> WireRouter.supported(space, cell))) continue;
-            Optional<List<Cell>> way = loose(wire) ? Optional.empty() : WireRouter.mend(new WorldSpace(level, wiresNear(level, CellBox.between(cells.getFirst(), cells.getLast())).stream().filter(w -> !w.equals(wire)).toList()), cells);
-            if (way.isEmpty()) cut(level, wire, cell -> !WireRouter.supported(space, cell));
+            boolean[] sound = WireRouter.sound(space, cells, wire.spans());
+            Set<Cell> bad = IntStream.range(0, sound.length).filter(i -> !sound[i]).mapToObj(cells::get).collect(Collectors.toSet());
+            if (bad.isEmpty()) continue;
+            Optional<WireRouter.Way> way = loose(wire) ? Optional.empty() : WireRouter.mend(new WorldSpace(level, wiresNear(level, CellBox.between(cells.getFirst(), cells.getLast())).stream().filter(w -> !w.equals(wire)).toList()), cells, wire.spans());
+            if (way.isEmpty()) cut(level, wire, bad::contains);
             else {
                 remove(level, wire);
-                add(level, new Wire(UUID.randomUUID(), wire.type(), wire.bus(), wire.a(), wire.b(), wire.capacity(), way.get()));
+                add(level, new Wire(UUID.randomUUID(), wire.type(), wire.bus(), wire.a(), wire.b(), wire.capacity(), way.get().corners(), way.get().spans()));
             }
         }
     }
@@ -179,17 +190,56 @@ public final class Wiring {
         level.playSound(null, x, y, z, SoundEvents.FIRE_EXTINGUISH, SoundSource.BLOCKS, 0.6f, 1.4f);
     }
 
-    /** Takes some cells out of a wire. What is still attached to a machine stays, with a loose end. */
+    /** Takes some cells out of a wire, and all of a part that hangs. What is still attached to a machine stays, with a loose end. */
     private static void cut(ServerLevel level, Wire wire, Predicate<Cell> gone) {
         List<Cell> cells = wire.cells();
         int first = 0, last = cells.size() - 1;
         while (first < cells.size() && !gone.test(cells.get(first))) first++;
         if (first == cells.size()) return;
         while (!gone.test(cells.get(last))) last--;
+        List<Span> before = new ArrayList<>(), after = new ArrayList<>();
+        int start = 0;
+        for (Span span : wire.spans()) {
+            int from = Wire.find(cells, span.from(), start), to = Wire.find(cells, span.to(), from);
+            start = to;
+            if (to < first) before.add(span);
+            else if (from > last) after.add(span);
+            else {
+                first = Math.min(first, from + 1);
+                last = Math.max(last, to - 1);
+            }
+        }
         remove(level, wire);
-        if (first > 0 && !wire.a().port().isEmpty()) add(level, new Wire(UUID.randomUUID(), wire.type(), wire.bus(), wire.a(), LOOSE, wire.capacity(), Wire.corners(cells.subList(0, first))));
+        if (first > 0 && !wire.a().port().isEmpty()) add(level, new Wire(UUID.randomUUID(), wire.type(), wire.bus(), wire.a(), LOOSE, wire.capacity(), Wire.corners(cells.subList(0, first)), before));
         if (last < cells.size() - 1 && !wire.b().port().isEmpty())
-            add(level, new Wire(UUID.randomUUID(), wire.type(), wire.bus(), LOOSE, wire.b(), wire.capacity(), Wire.corners(cells.subList(last + 1, cells.size()))));
+            add(level, new Wire(UUID.randomUUID(), wire.type(), wire.bus(), LOOSE, wire.b(), wire.capacity(), Wire.corners(cells.subList(last + 1, cells.size())), after));
+    }
+
+    /** The wires that hang somewhere near a box, in blocks. */
+    static List<Wire> hanging(Level level, AABB box) {
+        CellBox cells = cells(box);
+        return wiresNear(level, cells).stream().filter(wire -> wire.spans().stream().anyMatch(span -> !span.bounds().clip(cells).isEmpty())).toList();
+    }
+
+    /** The cells that a box touches, in blocks. */
+    static CellBox cells(AABB box) {
+        return new CellBox(Mth.floor(box.minX * Cell.PER_BLOCK), Mth.floor(box.minY * Cell.PER_BLOCK), Mth.floor(box.minZ * Cell.PER_BLOCK),
+                Mth.ceil(box.maxX * Cell.PER_BLOCK), Mth.ceil(box.maxY * Cell.PER_BLOCK), Mth.ceil(box.maxZ * Cell.PER_BLOCK));
+    }
+
+    /** Breaks what hangs in a box. */
+    static void snap(ServerLevel level, AABB box) {
+        CellBox cells = cells(box);
+        for (Wire wire : hanging(level, box)) for (Span span : wire.spans()) {
+            if (span.cells().stream().noneMatch(cell -> !CellBox.between(cell, cell).clip(cells).isEmpty())) continue;
+            Set<Cell> way = new HashSet<>(span.cells());
+            way.remove(span.from());
+            way.remove(span.to());
+            cut(level, wire, way::contains);
+            double[] middle = span.at(0.5);
+            level.playSound(null, middle[0] / Cell.PER_BLOCK, middle[1] / Cell.PER_BLOCK, middle[2] / Cell.PER_BLOCK, SoundEvents.LEASH_KNOT_BREAK, SoundSource.BLOCKS, 0.8f, 0.8f);
+            break;
+        }
     }
 
     private static boolean loose(Wire wire) { return wire.a().port().isEmpty() || wire.b().port().isEmpty(); }

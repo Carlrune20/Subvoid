@@ -1,5 +1,5 @@
 {
-  "parent": "subvoid:block/door_drive_active",
+  "parent": "subvoid:block/door_drive_item",
   "display": {
     "gui": {
       "rotation": [
