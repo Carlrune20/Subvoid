@@ -31,6 +31,8 @@ public final class Computer {
     public static final String BOOT = "boot", GREETING = "motd";
     /** The file with the radio channel on a computer that needs no disk. */
     private static final String CHANNEL = "channel";
+    /** The same for the color of the screen. */
+    private static final String COLOR = "color";
     static final String MEDIA = "media", DEV = "dev";
     static final int TICKS = 20;
 
@@ -219,6 +221,14 @@ public final class Computer {
         String channel = line(channelFile());
         return channel.matches("[0-9]{1,3}") ? Integer.parseInt(channel) : 0;
     }
+
+    /** The color someone chose for its screen, or null. */
+    public Ink color() { return Ink.named(line(colorFile())); }
+
+    String colorFile() { return own != null ? COLOR : Lodestar.COLOR; }
+
+    /** Shows its screen in another color. */
+    void recolor() { console.changed(); }
 
     String channelFile() { return own != null ? CHANNEL : Lodestar.CHANNEL; }
 

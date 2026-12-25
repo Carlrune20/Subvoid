@@ -22,6 +22,8 @@ only takes you away from the screen, so a program such as the dashboard keeps ru
 | Run a script by name | Save it in `/usr/bin` |
 | Run a script when the computer starts | Save it as `/etc/startup`, or `/boot` on a microcontroller |
 | Put a script on a [microcontroller](microcontrollers.md) | `flash patrol.sh /dev/prog0` |
+| Choose the color of the screen | `color green`. `color` lists them, and `color off` goes back |
+| Write in a color | `color red "Reactor is hot"` |
 | Choose the radio channel | `channel 7` |
 | Show a greeting at start | Save it as `/etc/motd`, or `/motd` on a microcontroller |
 | See which disks there are, and how full | `df` |
@@ -65,6 +67,20 @@ Ctrl+Z and Ctrl+Y undo and redo, Ctrl+K cuts a line and Ctrl+U puts it back.
 
 A machine without a name gets a number, in the order the computer hears of it. Name the machines that scripts use, in the block
 editor. A wall switch works every machine it reaches, unless its `target` setting names one.
+
+## Colors
+
+The colors are white, gray, red, orange, yellow, green, cyan, blue and purple. `color green` changes the whole screen and stays after a
+restart. Only an administrator can do that. With text behind it, `color` only prints that text in the color. Put it in `$( )` to color a
+part of a line, and put quotes around variables, because an empty one without quotes changes the whole screen instead:
+
+```
+if [ "$heat" -gt 80 ]; then state=$(color red HOT); else state=$(color green OK); fi
+echo "Reactor: $state"
+```
+
+Colors also last in files, so `color orange "Keep out" > /etc/motd` makes a colored greeting. The editor shows a `¤` where a color
+starts and ends. Programs that take the whole screen, such as `dash`, use one color.
 
 ## Services and the log
 
@@ -137,7 +153,7 @@ Then type `reboot`. `install floppy0` on a computer that works makes another ins
 | `/bin` | Programs. Delete one and its command is gone. Copy it back from an install disk |
 | `/boot` | The system file and `settings`, which says what runs first and where you start |
 | `/dev` | Drives and machines |
-| `/etc` | `name`, `motd`, `startup`, `profile`, `dashboard`, `trusted`, the folder `service`, and the scrambled `password` and `users` |
+| `/etc` | `name`, `motd`, `startup`, `profile`, `dashboard`, `color`, `trusted`, the folder `service`, and the scrambled `password` and `users` |
 | `/home` | Your files. `.history` holds what you typed |
 | `/media` | Every other disk, by its label |
 | `/tmp` | Is emptied at every start |

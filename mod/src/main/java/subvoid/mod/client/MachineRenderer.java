@@ -456,7 +456,7 @@ final class MachineRenderer implements BlockEntityRenderer<MachineBlockEntity> {
         List<String> lines = TerminalScreen.lines(view, "");
         for (int i = 0; i < lines.size(); i++) {
             float y = i * TerminalScreen.LINE;
-            TerminalScreen.write(font, lines.get(i), (letter, x) -> font.drawInBatch(letter, x, y, 0xFF000000 | view.color(), false, pose.last().pose(), buffers,
+            TerminalScreen.write(font, lines.get(i), 0xFF000000 | view.color(), (letter, x, color) -> font.drawInBatch(letter, x, y, color, false, pose.last().pose(), buffers,
                     Font.DisplayMode.POLYGON_OFFSET, 0, LightTexture.FULL_BRIGHT));
         }
     }

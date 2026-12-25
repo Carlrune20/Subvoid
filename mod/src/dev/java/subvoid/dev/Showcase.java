@@ -120,7 +120,7 @@ public final class Showcase {
             hall("install", 23.5, 2.8, 4, 23.5, 2.55, 2), hall("installing", 23.5, 2.8, 4, 23.5, 2.55, 2).after(140, level -> { for (String answer : List.of("", "lab", "pass")) install(level, answer); }),
             hall("password", 23.5, 2.8, 4, 23.5, 2.55, 2).after(60, level -> install(level, "reboot")),
             hall("screen", 27.5, 2.8, 4, 27.5, 2.55, 2), system("shell", "clear; ls /; hello() { echo Hello $1.; }; hello Gordon; sleep 90 &"), system("files", "files /media/tape"), system("editor", "nano /usr/bin/patrol"),
-            system("top", "sleep 90 & sleep 99 & top"), system("ssh", "ssh desktop"), hall("computers", 29, 3.3, 5, 29, 3, 10), hall("desktop", 26.2, 4, 8, 25.4, 3.6, 10.5), hall("rack", 31.4, 3.6, 7.2, 30.3, 3.3, 10.5), hall("rugged", 34.4, 4.2, 8, 33.5, 3.7, 10.5),
+            system("top", "sleep 90 & sleep 99 & top"), system("ssh", "ssh desktop"), system("colors", "color green; clear; color; echo; echo \"Reactor: $(color red HOT)\"; echo \"Gate: $(color cyan open)\"; color yellow \"$(ls /)\""), hall("colors-seen", 27.5, 3.0, 3.2, 27.5, 2.75, 1.4), hall("computers", 29, 3.3, 5, 29, 3, 10), hall("desktop", 26.2, 4, 8, 25.4, 3.6, 10.5), hall("rack", 31.4, 3.6, 7.2, 30.3, 3.3, 10.5), hall("rugged", 34.4, 4.2, 8, 33.5, 3.7, 10.5),
             hall("parts", 31.5, 3.2, 8.5, 31.5, 2.6, 10), hall("typing", 25.5, 3.8, 8, 25.5, 3.6, 10), hall("wall", 29.5, 4.2, 7.9, 29.5, 4.4, 10.5),
             hall("chips", 27, 3.6, 4.2, 26.7, 3.4, 1), hall("programmer", 27.2, 4.2, 8.2, 26.4, 2.4, 10.4), hall("hand-tablet", 33, 3.6, 5.5, 28, 2.6, 1),
             tablet("flash", 24.5, 3.5), tablet("ssh", 27.5, 2.5),
