@@ -22,8 +22,8 @@ public final class SkySchedule {
     private static final List<Slot> SLOTS = List.of(new Slot(2500, When.DAY, 0, 2), new Slot(6750, When.DAY, 1, 2), new Slot(11000, When.DUSK, 0, 1),
             new Slot(13800, When.NIGHT, 0, 2), new Slot(18300, When.NIGHT, 1, 2), new Slot(22800, When.DAWN, 0, 1));
 
-    /** A sky by its place among all skies for its part of the day. */
-    public record Pick(When when, int index) {}
+    /** A sky by its place among all skies for its part of the day, and the number of the turn, which is never the same again. */
+    public record Pick(When when, int index, long turn) {}
 
     /** The sky before, the sky now, and how far the fade between them is, from 0 to 1. */
     public record Moment(Pick before, Pick now, float faded) {}
@@ -50,11 +50,11 @@ public final class SkySchedule {
     /** Every sky has its turn before one comes again, and never twice in a row. */
     private static Pick pick(Slot slot, long day, ToIntFunction<When> count) {
         int skies = count.applyAsInt(slot.when);
-        if (skies < 2) return new Pick(slot.when, 0);
         long turn = day * slot.perDay + slot.number;
+        if (skies < 2) return new Pick(slot.when, 0, turn);
         List<Integer> order = order(slot.when, turn / skies, skies);
         if (order.getFirst().equals(order(slot.when, turn / skies - 1, skies).getLast())) Collections.swap(order, 0, 1);
-        return new Pick(slot.when, order.get((int) (turn % skies)));
+        return new Pick(slot.when, order.get((int) (turn % skies)), turn);
     }
 
     private static List<Integer> order(When when, long round, int skies) {

@@ -20,6 +20,14 @@ Nothing is a painted picture. A shader draws colors, clouds, sun, moon, stars, n
 skies can blend. Each sky is a file in `mod/src/main/resources/data/subvoid/subvoid/sky/`, and data packs can change them or add more. The names are in
 `sim/src/main/java/subvoid/sim/sky/SkyPart.java`. What a file leaves out gets the usual value. A new sky joins the turns by itself.
 
+No turn of a sky looks quite like the last one. Each has more or fewer clouds, a stronger or weaker sun and a clearer or fainter nebula (`SkyWeather.java`).
+In skies with `sun_breaks`, the clouds in front of the sun open for about a minute every few minutes, and the ground gets brighter with them.
+
+Clouds have four forms that can be mixed: `cloud_heaps`, `cloud_fibers`, `cloud_waves` and `cloud_pouches`. `sun_strength` is how bright the sun is, and
+`sun_ring` a ring of light around it. By day a nebula stands across from the sun and pales while the sun is high and strong. Clouds pass in front of it.
+
+A sky that a command keeps has no such changes, except for the sun that breaks through.
+
 Rain closes the clouds and takes the color out of any sky.
 
 ## Light on the world
@@ -29,7 +37,9 @@ windows, shows in dusty air, and far terrain fades into the haze of the sky behi
 
 Players, animals and blocks that are moving, such as doors and elevators, do not cast these shadows yet.
 
-The switch for all this and the distance of the shadows are in the list of mods, under Subvoid, Config. Turn the world light off on a slow computer, or when a shader
+Shadows are drawn from two pictures: a sharp one for the 20 blocks around the camera, about 100 pixels for every block, and one for everything further away.
+
+The switch for all this, the distance of the shadows and their sharpness are in the list of mods, under Subvoid, Config. Turn the world light off on a slow computer, or when a shader
 pack such as one for Iris is on. The skies work without it.
 
 The numbers of the sky are in `mod/src/main/resources/assets/subvoid/shaders/core/sky.fsh`, the light in `air.fsh` and `light.fsh` next to it.

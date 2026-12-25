@@ -24,6 +24,21 @@ vec3 side(vec3 here, vec2 step_) {
     return dot(next, next) < dot(last, last) ? next : last;
 }
 
+// How much light passes: an average of nine pixels that slides smoothly from one to the next, so edges are sharp but have no steps
+float softShadow(sampler2D map, mat4 to, vec3 place, float bias) {
+    vec3 p = (to * vec4(place, 1.0)).xyz * 0.5 + 0.5;
+    vec2 pixel = p.xy * vec2(textureSize(map, 0)) - 0.5;
+    ivec2 first = ivec2(floor(pixel));
+    vec2 part = fract(pixel);
+    float sum = 0.0;
+    for (int x = -1; x <= 2; x++)
+        for (int y = -1; y <= 2; y++) {
+            vec2 share = vec2(x < 0 ? 1.0 - part.x : x > 1 ? part.x : 1.0, y < 0 ? 1.0 - part.y : y > 1 ? part.y : 1.0);
+            sum += step(p.z - bias, texelFetch(map, first + ivec2(x, y), 0).r) * share.x * share.y;
+        }
+    return sum / 9.0;
+}
+
 void main() {
     vec4 found = texture(Color, at);
     vec3 color = found.rgb;
@@ -42,12 +57,9 @@ void main() {
         if (LightAmount > 0.0 && facing > 0.0) {
             float light = 1.0;
             if (Reach > 0.0 && far < Reach) {
-                vec3 p = (ToShadow * vec4(here + normal * (0.05 + far * 0.0015), 1.0)).xyz * 0.5 + 0.5;
-                vec2 texel = 1.0 / vec2(textureSize(Shadow, 0));
-                float sum = 0.0;
-                for (int x = -1; x <= 1; x++)
-                    for (int y = -1; y <= 1; y++) sum += step(p.z - 0.0004, texture(Shadow, p.xy + vec2(x, y) * texel).r);
-                light = mix(sum / 9.0, 1.0, smoothstep(0.8, 1.0, far / Reach));
+                float close = 1.0 - smoothstep(0.8, 1.0, far / max(NearReach, 0.1));
+                if (close < 1.0) light = mix(softShadow(Shadow, ToShadow, here + normal * (0.04 + far * 0.0015), 0.0002), 1.0, smoothstep(0.8, 1.0, far / Reach));
+                if (close > 0.0) light = mix(light, softShadow(NearShadow, ToNearShadow, here + normal * (0.012 + far * 0.0015), 0.00005), close);
             }
             color *= 1.0 + Sunlight.rgb * Sunlight.a * LightAmount * light * (0.25 + 0.75 * facing);
         }

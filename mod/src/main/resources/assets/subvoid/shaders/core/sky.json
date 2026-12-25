@@ -13,9 +13,11 @@
     {"name": "Horizon", "type": "float", "count": 4, "values": [0, 0, 0, 0]},
     {"name": "Glow", "type": "float", "count": 4, "values": [0, 0, 0, 0]},
     {"name": "Sun", "type": "float", "count": 4, "values": [0, 0, 0, 0]},
+    {"name": "SunForm", "type": "float", "count": 4, "values": [1, 0, 0, 0]},
     {"name": "CloudLight", "type": "float", "count": 4, "values": [0, 0, 0, 0]},
     {"name": "CloudDark", "type": "float", "count": 4, "values": [0, 0, 0, 0]},
     {"name": "CloudShape", "type": "float", "count": 4, "values": [0, 0, 0, 0]},
+    {"name": "CloudForm", "type": "float", "count": 4, "values": [0, 0, 0, 0]},
     {"name": "HighCloud", "type": "float", "count": 4, "values": [0, 0, 0, 0]},
     {"name": "Storm", "type": "float", "count": 4, "values": [0, 0, 0, 0]},
     {"name": "NebulaCore", "type": "float", "count": 4, "values": [0, 0, 0, 0]},
@@ -26,6 +28,7 @@
     {"name": "SunDirection", "type": "float", "count": 3, "values": [0, 1, 0]},
     {"name": "MoonDirection", "type": "float", "count": 3, "values": [0, 1, 0]},
     {"name": "MoonPhase", "type": "float", "count": 1, "values": [0]},
+    {"name": "SunOut", "type": "float", "count": 1, "values": [0]},
     {"name": "Clock", "type": "float", "count": 1, "values": [0]},
     {"name": "Flash", "type": "float", "count": 1, "values": [0]}
   ]

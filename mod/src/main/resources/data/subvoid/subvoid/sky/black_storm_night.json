@@ -8,7 +8,7 @@
   "cloud_dark": "#05070a",
   "clouds": 0.85,
   "cloud_weight": 0.97,
-  "cloud_size": 1.5,
+  "cloud_size": 1.9,
   "cloud_relief": 1.4,
   "cloud_softness": 0.3,
   "storm_light": "#6aa8e0",
@@ -23,5 +23,7 @@
   "fog": 0.6,
   "shafts": 0.2,
   "bloom": 0.6,
-  "saturation": 0.75
+  "saturation": 0.75,
+  "cloud_pouches": 0.8,
+  "cloud_heaps": 0.4
 }

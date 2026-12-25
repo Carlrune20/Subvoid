@@ -109,6 +109,8 @@
   "subvoid.configuration.world_light.tooltip": "Sunlight with shadows, light shafts, haze and glow. Turn it off on a slow computer or with a shader pack.",
   "subvoid.configuration.shadow_distance": "Shadow distance",
   "subvoid.configuration.shadow_distance.tooltip": "How many blocks away shadows are drawn",
+  "subvoid.configuration.shadow_pixels": "Shadow sharpness",
+  "subvoid.configuration.shadow_pixels.tooltip": "How sharp shadows are: the width of their two pictures in pixels. 2048 is quicker, 8192 is sharper",
   "subvoid.sky.auto": "The sky follows the time again",
   "subvoid.sky.missing": "There is no sky called %s",
   "subvoid.sky.chosen": "The sky is now %s, which is made for the %s",

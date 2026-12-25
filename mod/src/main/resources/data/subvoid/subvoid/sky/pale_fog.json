@@ -23,5 +23,8 @@
   "fog": 1.6,
   "shafts": 0.6,
   "bloom": 0.3,
-  "saturation": 0.65
+  "saturation": 0.65,
+  "cloud_heaps": 0.3,
+  "sun_strength": 0.45,
+  "sun_breaks": 0.3
 }

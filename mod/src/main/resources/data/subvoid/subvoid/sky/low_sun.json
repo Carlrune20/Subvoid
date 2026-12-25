@@ -10,12 +10,12 @@
   "haze": 0.08,
   "cloud_light": "#80868a",
   "cloud_dark": "#2c343d",
-  "clouds": 0.74,
+  "clouds": 0.66,
   "cloud_weight": 0.9,
-  "cloud_stretch": 2.2,
-  "cloud_softness": 0.35,
-  "cloud_relief": 1.1,
-  "rays": 0.8,
+  "cloud_stretch": 1.5,
+  "cloud_softness": 0.24,
+  "cloud_relief": 1.3,
+  "rays": 1,
   "ambient": "#a4aaac",
   "ambient_strength": 0.482,
   "sunlight": "#ffe490",
@@ -23,5 +23,9 @@
   "fog": 0.45,
   "shafts": 1,
   "bloom": 0.45,
-  "saturation": 0.85
+  "saturation": 0.85,
+  "cloud_heaps": 0.8,
+  "cloud_size": 1.8,
+  "sun_strength": 1.5,
+  "sun_breaks": 1
 }

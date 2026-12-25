@@ -9,9 +9,13 @@ public enum SkyPart {
     HORIZON("Horizon", "horizon", number("haze", 0.08f)),
     GLOW("Glow", "glow", number("glow_reach", 0.6f)),
     SUN("Sun", "sun", number("sun_size", 1)),
+    /** How bright the sun is, how often it breaks through the clouds, the ring of ice around it, and how misty the nebula is. */
+    SUN_FORM("SunForm", null, number("sun_strength", 1), number("sun_breaks", 0), number("sun_ring", 0), number("nebula_mist", 0.5f)),
     CLOUD_LIGHT("CloudLight", "cloud_light", number("clouds", 0)),
     CLOUD_DARK("CloudDark", "cloud_dark", number("cloud_weight", 0.8f)),
     CLOUD_SHAPE("CloudShape", null, number("cloud_size", 1), number("cloud_stretch", 1.6f), number("cloud_softness", 0.35f), number("cloud_relief", 0.6f)),
+    /** How much the clouds look like heaps, blown fibers, waves, and pouches that hang down. Without any of it they are plain. */
+    CLOUD_FORM("CloudForm", null, number("cloud_heaps", 0), number("cloud_fibers", 0), number("cloud_waves", 0), number("cloud_pouches", 0)),
     HIGH_CLOUD("HighCloud", "high_cloud", number("high_clouds", 0)),
     STORM("Storm", "storm_light", number("storm", 0)),
     NEBULA_CORE("NebulaCore", "nebula_core", number("nebula", 0)),

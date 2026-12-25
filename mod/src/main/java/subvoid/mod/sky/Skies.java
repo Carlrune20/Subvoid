@@ -29,6 +29,7 @@ import subvoid.mod.Subvoid;
 import subvoid.sim.sky.SkyPart;
 import subvoid.sim.sky.SkySchedule;
 import subvoid.sim.sky.SkySchedule.When;
+import subvoid.sim.sky.SkyWeather;
 
 /** The skies of a world: which one is up, by the time or by a command. */
 public final class Skies {
@@ -60,7 +61,10 @@ public final class Skies {
     /** A data pack could take away every sky of some part of the day. That leaves a black one. */
     private static float[] values(Map<When, List<Sky>> skies, SkySchedule.Pick pick) {
         List<Sky> list = skies.get(pick.when());
-        return list.isEmpty() ? new float[SkyPart.VALUES] : list.get(pick.index()).values().clone();
+        if (list.isEmpty()) return new float[SkyPart.VALUES];
+        float[] values = list.get(pick.index()).values().clone();
+        SkyWeather.vary(values, pick);
+        return values;
     }
 
     /** In the same order for the server and everyone on it. */

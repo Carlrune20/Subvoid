@@ -145,7 +145,7 @@ public final class Showcase {
             range("empty").after(Range.TICKS, level -> Range.build(level, RANGE, "empty")),
             range("melee").after(Range.TICKS, level -> Range.build(level, RANGE, "melee")), range("armored"), range("scrap"), range("lever").after(Range.TICKS, level -> Range.build(level, RANGE, "lever")), range("hip"), range("steel"), range("loading"), range("aim-cs_p04"), range("aim-br_r50"), range("aim-vx_k19"), range("aim-vx_sm2"), range("aim-cs_pd9"), range("aim-br_sg12"), range("aim-cs_sg8"), range("aim-cs_cr3"), range("aim-kd_ar14"), range("aim-cs_ar20"),
             range("aim-kd_br7"), range("aim-kd_dm11"), range("aim-kd_sr40"), range("aim-br_mg6"), range("aim-ux_rg9"),
-            range("hip-cs_p04"), range("hip-br_sg12"), range("hip-ux_rg9"),
+            range("hip-cs_p04"), range("hip-br_sg12"), range("hip-ux_rg9"), range("hip-cs_ar20"), range("hip-ux_pr3"), range("hip-kd_br7"), range("hip-cs_hs50"), range("hip-br_rl2"), range("hip-br_mg6"),
             new View("shoot-side", RANGE.getX() - ROOM.getX() + 9, RANGE.getY() - ROOM.getY() + 3, 10, 120, 10).after(60, level -> Range.build(level, RANGE, "side")),
             new View("lying", COURSE.getX() - ROOM.getX() + 18.2, COURSE.getY() - ROOM.getY() + 2.1, 9.2, 138, 22).after(60, level -> Course.build(level, COURSE)),
             body("fine", player -> Body.set(player, new Vitals(82, 55, 0, 0)), 100), body("bad", player -> Body.set(player, new Vitals(15, 6, 2, 3000)), 19),

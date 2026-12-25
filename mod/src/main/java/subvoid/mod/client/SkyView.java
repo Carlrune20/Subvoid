@@ -24,6 +24,7 @@ import org.joml.Matrix4f;
 import org.joml.Vector3f;
 import subvoid.mod.sky.Skies;
 import subvoid.sim.sky.SkyPart;
+import subvoid.sim.sky.SkyWeather;
 
 /** Draws the sky of the overworld, and gives fog and light the colors of it. */
 public final class SkyView extends DimensionSpecialEffects.OverworldEffects {
@@ -50,6 +51,7 @@ public final class SkyView extends DimensionSpecialEffects.OverworldEffects {
         double now = level.getGameTime() + (double) partialTick;
         if (level == valuesOf && now == valuesAt) return values;
         values = Skies.values(level, partialTick);
+        SkyWeather.breakThrough(values, SkyWeather.sunOut(now));
         rain(values, level.getRainLevel(partialTick), level.getThunderLevel(partialTick));
         valuesOf = level;
         valuesAt = now;
@@ -68,6 +70,7 @@ public final class SkyView extends DimensionSpecialEffects.OverworldEffects {
         for (SkyPart part : new SkyPart[] {SkyPart.GLOW, SkyPart.SUN}) for (int c = 0; c < 3; c++) sky[part.start() + c] *= 1 - 0.85f * rain;
         for (SkyPart part : new SkyPart[] {SkyPart.NEBULA_CORE, SkyPart.NEBULA_LEFT, SkyPart.NEBULA_RIGHT, SkyPart.AURORA, SkyPart.SUNLIGHT}) sky[part.firstNumber()] *= 1 - 0.9f * rain;
         for (int i = 0; i < 3; i++) sky[SkyPart.LIGHTS.start() + i] *= 1 - 0.9f * rain;
+        sky[SkyPart.SUN_FORM.firstNumber() + 1] *= 1 - rain;
         int clouds = SkyPart.CLOUD_LIGHT.firstNumber(), fog = SkyPart.AIR.firstNumber();
         sky[clouds] = Mth.lerp(rain, sky[clouds], Math.max(sky[clouds], 0.9f));
         sky[fog] = Mth.lerp(rain, sky[fog], Math.max(sky[fog], 0.75f));
@@ -91,6 +94,7 @@ public final class SkyView extends DimensionSpecialEffects.OverworldEffects {
         shader.safeGetUniform("SunDirection").set(sun(level, partialTick));
         shader.safeGetUniform("MoonDirection").set(moon(level, partialTick));
         shader.safeGetUniform("MoonPhase").set(level.getMoonPhase() / 8f);
+        shader.safeGetUniform("SunOut").set(SkyWeather.sunOut(level.getGameTime() + (double) partialTick));
         shader.safeGetUniform("Clock").set((level.getGameTime() % WIND_TICKS + partialTick) / 20);
         shader.safeGetUniform("Flash").set(level.getSkyFlashTime() > 0 ? 1f : 0f);
         RenderSystem.setShaderTexture(0, SkyShaders.NOISE);

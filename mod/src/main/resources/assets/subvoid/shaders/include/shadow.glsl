@@ -1,11 +1,14 @@
 // Where things are, from the depth of the picture, and whether the sun or the moon reaches them
 uniform sampler2D Depth;
-uniform sampler2D Shadow;
+uniform sampler2D Shadow;     // the world as the light sees it
+uniform sampler2D NearShadow; // the same, sharper and only close to the camera
 uniform mat4 FromScreen;     // from the picture to blocks around the camera
 uniform mat4 ToShadow;       // from blocks around the camera to the picture the light sees
+uniform mat4 ToNearShadow;
 uniform vec3 LightDirection; // towards the sun, or the moon at night
 uniform float LightAmount;   // 0 while neither is up
 uniform float Reach;         // how many blocks around the camera have shadows, 0 without any
+uniform float NearReach;
 
 vec3 place(vec2 at, float depth) {
     vec4 p = FromScreen * vec4(vec3(at, depth) * 2.0 - 1.0, 1.0);
