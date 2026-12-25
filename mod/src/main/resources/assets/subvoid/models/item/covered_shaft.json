@@ -1,5 +1,5 @@
 {
-  "parent": "subvoid:block/covered_shaft",
+  "parent": "subvoid:block/covered_shaft_item",
   "display": {
     "gui": {
       "rotation": [

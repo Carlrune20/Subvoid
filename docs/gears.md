@@ -1,7 +1,19 @@
 # Gears and shifting
 
-A motor turns a shaft at 180 rpm with 20 N·m, clockwise for someone behind it. A gearshift reverses that. Gears trade one for the other: half the speed is twice the torque. Point a meter at
-anything that turns to see its speed and how much of the motor's torque is in use.
+A motor turns a shaft at 180 rpm, clockwise for someone behind it. A gearshift reverses that, and gears make it faster or slower.
+Everything on the shafts takes **stress units** (su): what it needs for each rpm, times its speed. A motor gives up to 3,600 su, and two
+motors on the same shafts give twice that. If the machines together need more, everything stalls. Gears do not change how much there is, so a
+fan that turns twice as fast takes twice the stress.
+
+| | Takes, in su per rpm | At 180 rpm |
+| --- | --- | --- |
+| Fan | 8 | 1,440 su |
+| Bearing | 2, and 0.1 for each block it turns | 360 su and 18 for each block |
+| Door drive | 2, and 0.1 for each block of the door | 360 su and 18 for each block |
+| Rope or elevator pulley | 2, 0.15 for each block and 4 for each rider | 360 su, 27 for each block and 720 for each rider |
+
+The last three take only 0.5 su per rpm while they rest. Point a meter at anything that turns to see its speed and the stress on its
+shafts, such as "180 rpm, 540 of 3,600 su, turning". You also see it: every shaft, wheel and drum turns just as far as the shaft that drives it.
 
 There are two families of toothed wheels. **Cogwheels** are big and go on shafts in the open. **Gears** are about a quarter of their size
 and go on the thin shafts inside gearboxes. Neither fits where the other goes.
@@ -44,11 +56,11 @@ In a gearbox:
 
 ## Tiers
 
-The force on a gear's teeth grows with the torque, and is higher on a small gear. Too much of it grinds the teeth off, faster the
+The force on a gear's teeth grows with the stress for each rpm, and is higher on a small gear. Too much of it grinds the teeth off, faster the
 further it is over the limit. A gear without teeth turns nothing. Two worn gears of the same kind make a better one in the crafting
 grid.
 
-| Most torque, in N·m | Small gear | Medium gear | Large gear | Small cogwheel | Large cogwheel |
+| Most stress, in su per rpm | Small gear | Medium gear | Large gear | Small cogwheel | Large cogwheel |
 | --- | --- | --- | --- | --- | --- |
 | Basic | 20 | 30 | 40 | 30 | 60 |
 | Industrial | 40 | 60 | 80 | 60 | 120 |
@@ -127,7 +139,7 @@ All three sit between two shafts, one at the front and one at the back. Click to
 | --- | --- | --- | --- |
 | Clutch | Connects its two shafts. If the far side is too heavy it slips, so that the motor keeps turning, and tries again every two seconds | Click | `echo 1 > /dev/clutch0`, or 0 to part them |
 | Gearshift | Turns its front shaft backward while it is activated, and forward while it is not, always at the speed of its back shaft | Click | `echo 1 > /dev/gearshift0` to reverse, or 0 for forward. `echo turn 90 > /dev/gearshift0` turns its front shaft by exactly 90 degrees and stops, and `echo turn 0 > /dev/gearshift0` stops it where it is |
-| Brake | Holds its shaft against up to 100 N·m | Click | `echo 1 > /dev/brake0`, or 0 to let go |
+| Brake | Holds its shaft against up to 100 su per rpm | Click | `echo 1 > /dev/brake0`, or 0 to let go |
 
 They report the same numbers they take. A clutch that slips reports `slipping`. A switch on the same data wire works all three.
 

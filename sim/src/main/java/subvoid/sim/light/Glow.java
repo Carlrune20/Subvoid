@@ -78,6 +78,9 @@ public record Glow(boolean on, int color, int brightness) {
         return String.format(Locale.ROOT, "%06x", color);
     }
 
-    /** How far it shines, from 0 to the most that the light can do. */
-    public int level(int most) { return on ? Math.max(1, Math.round((float) most * brightness / FULL)) : 0; }
+    /** How far it shines, from 0 to the most that the light can do. Dark colors do not shine as far. */
+    public int level(int most) {
+        int peak = Math.max(color >> 16 & 255, Math.max(color >> 8 & 255, color & 255));
+        return on && peak > 0 ? Math.max(1, Math.round((float) most * brightness / FULL * peak / 255)) : 0;
+    }
 }

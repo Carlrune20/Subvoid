@@ -42,6 +42,13 @@ public interface Machine {
 
     default void rotated(String port, RotationResult result) {}
 
+    /**
+     * How a port stands after this tick, right after {@link #rotated}. Shafts that touch and wheels that mesh stand so that they fit together.
+     *
+     * @param angle in degrees, by the right hand about the positive axis. It counts on past a full turn
+     */
+    default void turned(String port, double rpm, double angle) {}
+
     /** Teeth of a cogwheel on the shaft of its first rotation port, or 0. Must stay the same until the machine is added again. */
     default int teeth() { return 0; }
 

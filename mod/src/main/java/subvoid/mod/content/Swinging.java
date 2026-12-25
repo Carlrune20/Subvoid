@@ -41,12 +41,12 @@ import subvoid.blueprint.Welded;
 public final class Swinging extends Entity implements IEntityWithComplexSpawn {
     private static final EntityDataAccessor<Float> SPEED = SynchedEntityData.defineId(Swinging.class, EntityDataSerializers.FLOAT);
     private static final EntityDataAccessor<Float> ANGLE = SynchedEntityData.defineId(Swinging.class, EntityDataSerializers.FLOAT);
-    /** How long blocks and entity overlap, so that nobody falls through while one replaces the other. */
-    private static final int HANDOVER = 4;
-    /** How often clients hear the exact angle, in ticks, and how many steps they may be off before they correct it. */
-    private static final int REPORT_TICKS = 10, DRIFT = 4;
-    /** The same in degrees, for something fast. */
-    private static final double MOST = 90;
+    /** The moment of the world's clock when it had that angle. Clients turn it on from there, like the shafts. */
+    private static final EntityDataAccessor<Long> WHEN = SynchedEntityData.defineId(Swinging.class, EntityDataSerializers.LONG);
+    /** How long blocks and entity overlap when it starts and when it ends, so that nobody falls through while one replaces the other. */
+    private static final int LIFT = 2, HANDOVER = 4;
+    /** How often clients hear the exact angle, in ticks. */
+    private static final int REPORT_TICKS = 10;
     /** It looks for something in its way each time its far end has moved this far, in blocks. Otherwise it could jump over someone. */
     private static final double MAX_STEP = 0.25;
     /** The most boxes that it looks at in a tick, which matters for something large and fast. */
@@ -110,7 +110,7 @@ public final class Swinging extends Entity implements IEntityWithComplexSpawn {
         bounds = new AABB(wide.reverse().with(axis.getAxis(), all.min(axis.getAxis())), wide.with(axis.getAxis(), all.max(axis.getAxis()))).move(CENTER);
         parts = bits.stream().map(bit -> new Solid(this, box(bit, angle))).toArray(Solid[]::new);
         setPos(position());
-        if (!level().isClientSide) entityData.set(ANGLE, (float) angle);
+        if (!level().isClientSide) report();
     }
 
     /** The part of a way that is at right angles to the axis. */
@@ -143,7 +143,7 @@ public final class Swinging extends Entity implements IEntityWithComplexSpawn {
         return new AABB(middle.subtract(now), middle.add(now));
     }
 
-    @Override protected void defineSynchedData(SynchedEntityData.Builder builder) { builder.define(SPEED, 0f).define(ANGLE, 0f); }
+    @Override protected void defineSynchedData(SynchedEntityData.Builder builder) { builder.define(SPEED, 0f).define(ANGLE, 0f).define(WHEN, 0L); }
 
     @Override
     public void setPos(double x, double y, double z) {
@@ -200,8 +200,10 @@ public final class Swinging extends Entity implements IEntityWithComplexSpawn {
         before = angle;
         age++;
         if (level() instanceof ServerLevel server) tickServer(server);
-        else {
-            if (entityData.get(SPEED) != 0) turn(entityData.get(SPEED));
+        else if (entityData.get(WHEN) != 0) {
+            // A client's clock moves on after its entities.
+            double off = Mth.wrapDegrees(entityData.get(ANGLE) + entityData.get(SPEED) * (level().getGameTime() + 1.0 - entityData.get(WHEN)) - angle);
+            if (Math.abs(off) > CLOSE) turn(off);
         }
     }
 
@@ -213,8 +215,8 @@ public final class Swinging extends Entity implements IEntityWithComplexSpawn {
         if (!server.isLoaded(bearing())) return;
         Bearing bearing = server.getBlockEntity(bearing()) instanceof Bearing found && found.front() == axis ? found : null;
         if (bearing != null) bearing.adopt(this);
-        if (age < HANDOVER) return;
-        if (age == HANDOVER) {
+        if (age < LIFT) return;
+        if (age == LIFT) {
             if (!assembly.stands(server, bearing())) {
                 // Someone broke a block at the last moment, so it has to be looked at again.
                 discard();
@@ -252,7 +254,7 @@ public final class Swinging extends Entity implements IEntityWithComplexSpawn {
         boolean arrived = Math.abs(to - angle) < CLOSE;
         if (arrived && !blocked) angle = to;
         float speed = blocked || way == 0 ? 0 : (float) step;
-        if (speed != entityData.get(SPEED) || age % REPORT_TICKS == 0) entityData.set(ANGLE, (float) angle);
+        if (speed != entityData.get(SPEED) || age % REPORT_TICKS == 0) report();
         entityData.set(SPEED, speed);
         if (stood != null && arrived) {
             land(server, stood);
@@ -264,6 +266,11 @@ public final class Swinging extends Entity implements IEntityWithComplexSpawn {
             angle -= turns;
             bearing.unwind(turns);
         }
+    }
+
+    private void report() {
+        entityData.set(ANGLE, (float) angle);
+        entityData.set(WHEN, level().getGameTime());
     }
 
     /** The blocks as they would stand at an angle, or null if they cannot. */
@@ -342,7 +349,7 @@ public final class Swinging extends Entity implements IEntityWithComplexSpawn {
 
     private void land(ServerLevel server, Assembly stood) {
         entityData.set(SPEED, 0f);
-        entityData.set(ANGLE, (float) angle);
+        report();
         stood.place(server, bearing());
         leaving = HANDOVER;
     }
@@ -362,20 +369,11 @@ public final class Swinging extends Entity implements IEntityWithComplexSpawn {
     /** Its blocks must not vanish with it. */
     @Override
     public void kill() {
-        if (level() instanceof ServerLevel server && age >= HANDOVER && leaving == 0) {
+        if (level() instanceof ServerLevel server && age >= LIFT && leaving == 0) {
             settle(server);
             if (server.getBlockEntity(bearing()) instanceof Bearing bearing) bearing.arrived();
         }
         super.kill();
-    }
-
-    /** A client turns it by itself, and only corrects large mistakes and the end. */
-    @Override
-    public void onSyncedDataUpdated(List<SynchedEntityData.DataValue<?>> values) {
-        super.onSyncedDataUpdated(values);
-        if (!level().isClientSide || values.stream().noneMatch(v -> v.id() == ANGLE.id())) return;
-        double speed = entityData.get(SPEED), off = Mth.wrapDegrees(entityData.get(ANGLE) - angle);
-        if (off != 0 && (speed == 0 || Math.abs(off) > Math.min(DRIFT * Math.abs(speed), MOST))) turn(off);
     }
 
     @Override

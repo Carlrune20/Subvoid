@@ -48,5 +48,7 @@ class GlowTest {
         assertEquals(6, DIM.level(14));
         assertEquals(1, new Glow(true, RED, 1).level(14));
         assertEquals(0, OFF.level(14));
+        assertEquals(7, OFF.told("800000").level(14));
+        assertEquals(0, OFF.told("0 0 0").level(14));
     }
 }

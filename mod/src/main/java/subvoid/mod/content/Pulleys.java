@@ -180,13 +180,11 @@ public final class Pulleys {
 
         @Override
         protected void writeClient(CompoundTag tag) {
-            super.writeClient(tag);
             tag.putInt("hook", hook);
         }
 
         @Override
         protected void readClient(CompoundTag tag) {
-            super.readClient(tag);
             hook = tag.getInt("hook");
         }
     }

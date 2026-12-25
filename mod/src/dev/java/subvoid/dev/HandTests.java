@@ -25,6 +25,7 @@ import subvoid.mod.Convert;
 import subvoid.mod.Subvoid;
 import subvoid.mod.arms.MeleeItem;
 import subvoid.mod.content.Arms;
+import subvoid.mod.content.Bearing;
 import subvoid.mod.content.Chained;
 import subvoid.mod.content.Chains;
 import subvoid.mod.content.Content;
@@ -155,6 +156,34 @@ public final class HandTests {
                     t.assertTrue(new Chains.End(moved, 0).equals(end), "The chain goes to " + end);
                     t.assertTrue(new Chains.End(moved.multiply(-1), 0).equals(chained(t, near.offset(moved)).chains().end(0)), "The far end lost its chain");
                 }).thenExecute(hand.turn(true)).thenWaitUntil(() -> reads(t, bearing, "at 0 degrees.*")).thenSucceed();
+    }
+
+    /** One click is a quarter turn, of the shaft and of what the bearing carries. While the wheel turns, both stand at the same angle. */
+    @GameTest(template = "empty", timeoutTicks = 200)
+    public static void aValveWheelTurnsItsLoadInStep(GameTestHelper t) {
+        BlockPos bearing = new BlockPos(8, 4, 8), shaft = bearing.below(), valve = shaft.below();
+        BusTests.floor(t);
+        t.setBlock(bearing, Content.BEARING.get().defaultBlockState().setValue(MachineBlock.Mounted.FACE, AttachFace.FLOOR));
+        t.setBlock(shaft, shaft(Direction.Axis.Y));
+        t.setBlock(valve, Content.VALVE_WHEEL.get().defaultBlockState().setValue(MachineBlock.Mounted.FACE, AttachFace.CEILING));
+        steel(t, bearing.above(), bearing.offset(1, 1, 0));
+        Hand hand = new Hand(t, valve);
+        double[] start = new double[1];
+        t.startSequence().thenIdle(15).thenExecute(() -> {
+            start[0] = BusTests.machine(t, shaft).angle("a", 1);
+            BusTests.machine(t, valve).use(hand.player);
+        }).thenIdle(20).thenExecute(() -> {
+            double turned = Math.abs(BusTests.machine(t, shaft).angle("a", 1) - start[0]);
+            t.assertTrue(Math.abs(turned - 90) < 1e-6, "A click turned the shaft by " + turned);
+            reads(t, bearing, "at -?90 degrees.*");
+            t.assertBlockNotPresent(Content.STEEL_PLATE.get(), bearing.offset(1, 1, 0));
+            start[0] = BusTests.machine(t, shaft).angle("a", 1);
+        }).thenExecute(hand.turn(true)).thenIdle(12).thenExecuteFor(20, () -> {
+            double load = ((Bearing) BusTests.machine(t, bearing)).load().angle(1), wheel = BusTests.machine(t, valve).angle("shaft", 1), middle = BusTests.machine(t, shaft).angle("a", 1);
+            // The load is measured clockwise from above, which is the other way around from the axis.
+            double apart = Math.IEEEremainder(load + middle, 90);
+            t.assertTrue(Math.abs(apart) < 0.01 && Math.abs(Math.IEEEremainder(wheel - middle, 90)) < 0.01, "The load is " + apart + " degrees behind its shaft");
+        }).thenSucceed();
     }
 
     @GameTest(template = "empty", timeoutTicks = 200)

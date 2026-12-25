@@ -7,6 +7,9 @@ modId = "subvoid"
 version = "0.0.1"
 displayName = "Subvoid"
 
+[[mixins]]
+config = "subvoid.mixins.json"
+
 [[dependencies.subvoid]]
 modId = "neoforge"
 type = "required"

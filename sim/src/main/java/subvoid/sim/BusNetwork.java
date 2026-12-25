@@ -1,5 +1,6 @@
 package subvoid.sim;
 
+import java.util.ArrayDeque;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Collection;
@@ -42,6 +43,12 @@ public final class BusNetwork {
     /** How long a wire can be overloaded before it burns through. */
     public static final int BURN_TICKS = 100;
 
+    /** How far a shaft that turns once a minute gets in a tick, in degrees. */
+    public static final double DEGREES = 360 / 1200.0;
+
+    /** Square shafts, and wheels whose teeth are a multiple of four, look the same after this many degrees. */
+    private static final double SQUARE = 90;
+
     /** How many missed ticks a group makes up for in one tick. */
     private static final int CATCH_UP = 40;
 
@@ -65,7 +72,7 @@ public final class BusNetwork {
         boolean[] overloaded;
         RotationSpec[] lastRotation;
         RotationResult[] rotation;
-        double[] meshed;
+        double[] meshed, angles;
         DataRouter data;
 
         Group(Bus bus) { this.bus = bus; }
@@ -196,13 +203,50 @@ public final class BusNetwork {
                 g.meshed[edge.b] = Math.max(g.meshed[edge.b], Math.abs(there));
             }
             g.rotation = solution.results();
-            for (int i = 0; i < specs.length; i++) g.rotation[i] = new RotationResult(g.rotation[i].rpm(), g.rotation[i].effort(), g.rotation[i].state(), entering[i], g.rotation[i].hand());
+            for (int i = 0; i < specs.length; i++) g.rotation[i] = with(g.rotation[i], entering[i]);
             g.lastRotation = specs;
         }
         for (int i = 0; i < specs.length; i++) {
             Terminal t = g.terminals.get(i);
             t.machine.rotated(t.port.name(), g.rotation[i]);
+            g.angles[i] += g.rotation[i].rpm() * DEGREES;
+            t.machine.turned(t.port.name(), g.rotation[i].rpm(), g.angles[i]);
             if (g.meshed[i] > 0) t.machine.meshed(t.port.name(), g.meshed[i]);
+        }
+    }
+
+    private static RotationResult with(RotationResult r, double torque) { return new RotationResult(r.rpm(), r.effort(), r.state(), torque, r.hand(), r.stress(), r.capacity()); }
+
+    /**
+     * Makes everything in a new group stand so that shafts and teeth fit together. What was there before turns as little as it can.
+     *
+     * @param known how each port stood before, or NaN if it is new
+     */
+    private static void align(Group g, double[] known) {
+        g.angles = known;
+        List<List<Edge>> at = new ArrayList<>();
+        for (int i = 0; i < known.length; i++) at.add(new ArrayList<>());
+        for (Edge edge : g.edges) {
+            at.get(edge.a).add(edge);
+            at.get(edge.b).add(edge);
+        }
+        int start = 0;
+        while (start < known.length - 1 && Double.isNaN(known[start])) start++;
+        if (Double.isNaN(known[start])) known[start] = 0;
+        boolean[] done = new boolean[known.length];
+        done[start] = true;
+        ArrayDeque<Integer> open = new ArrayDeque<>(List.of(start));
+        while (!open.isEmpty()) {
+            int from = open.poll();
+            for (Edge edge : at.get(from)) {
+                int to = edge.a == from ? edge.b : edge.a;
+                if (done[to]) continue;
+                done[to] = true;
+                open.add(to);
+                double fits = edge.a == from ? known[from] * edge.ratio : known[from] / edge.ratio;
+                if (Double.isNaN(known[to])) known[to] = fits;
+                else if (edge.join == null || !edge.join.loose()) known[to] += Math.IEEEremainder(fits - known[to], SQUARE);
+            }
         }
     }
 
@@ -274,6 +318,15 @@ public final class BusNetwork {
             if (old.bus != Bus.DATA || now == null || built.get(now[0]) == old) return;
             for (Frame frame : old.data.takeFrom(at[1])) built.get(now[0]).data.send(now[1], frame);
         });
+        Map<Group, double[]> known = new IdentityHashMap<>();
+        for (Group group : built) if (group.bus == Bus.ROTATION && group.angles == null) known.put(group, group.terminals.stream().mapToDouble(t -> Double.NaN).toArray());
+        places.forEach((key, at) -> {
+            Group old = groups.get(at[0]);
+            int[] now = placed.get(key);
+            double[] angles = now == null ? null : known.get(built.get(now[0]));
+            if (angles != null && old.bus == Bus.ROTATION) angles[now[1]] = old.angles[at[1]];
+        });
+        known.forEach(BusNetwork::align);
         groups = built;
         places = placed;
     }

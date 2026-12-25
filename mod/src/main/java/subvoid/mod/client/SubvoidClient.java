@@ -49,6 +49,7 @@ import subvoid.api.Bus;
 import subvoid.api.Cell;
 import subvoid.api.CellBox;
 import subvoid.api.Port;
+import subvoid.api.Span;
 import subvoid.api.Wire;
 import subvoid.mod.Convert;
 import subvoid.mod.Subvoid;
@@ -81,9 +82,14 @@ public final class SubvoidClient {
         });
     }
 
-    /** Draws a piece of wire outside of a chunk. */
-    static void wire(Wire wire, CellBox box, VertexConsumer buffer, PoseStack.Pose pose, ToIntFunction<BlockPos> light) {
-        Events.draw(buffer, pose, box, Minecraft.getInstance().getTextureAtlas(InventoryMenu.BLOCK_ATLAS).apply(Subvoid.id("block/" + Events.texture(wire))), light);
+    /** Draws a wire outside of a chunk. */
+    static void wire(Wire wire, VertexConsumer buffer, PoseStack.Pose pose, ToIntFunction<BlockPos> light) {
+        TextureAtlasSprite sprite = Minecraft.getInstance().getTextureAtlas(InventoryMenu.BLOCK_ATLAS).apply(Subvoid.id("block/" + Events.texture(wire)));
+        for (CellBox box : wire.lying()) Events.draw(buffer, pose, box, sprite, light);
+        for (Span span : wire.spans()) {
+            List<Vec3> points = SpanView.points(span);
+            for (int i = 1; i < points.size(); i++) SpanView.piece(buffer, pose, points.get(i - 1), points.get(i), sprite, light);
+        }
     }
 
     @EventBusSubscriber(modid = Subvoid.ID, value = Dist.CLIENT)
@@ -91,6 +97,8 @@ public final class SubvoidClient {
         private static final ArmorModels ARMOR = new ArmorModels();
 
         private record Piece(String texture, CellBox box) {}
+
+        private record Hanging(String texture, Vec3 from, Vec3 to) {}
 
         @SubscribeEvent
         static void onSetup(FMLClientSetupEvent event) {
@@ -166,6 +174,7 @@ public final class SubvoidClient {
             event.register(MachineRenderer.CHAIN_LINK);
             event.register(MachineRenderer.SHAFT_PANEL);
             event.register(MachineRenderer.PLAIN_PANEL);
+            Rotors.MODELS.forEach(event::register);
             event.register(LootBagRenderer.MODEL);
         }
 
@@ -189,19 +198,29 @@ public final class SubvoidClient {
             int x = origin.getX() * Cell.PER_BLOCK, y = origin.getY() * Cell.PER_BLOCK, z = origin.getZ() * Cell.PER_BLOCK;
             CellBox section = new CellBox(x, y, z, x + SECTION, y + SECTION, z + SECTION);
             List<Piece> pieces = new ArrayList<>();
-            for (Wire wire : level.getChunk(chunkX, chunkZ).getExistingData(WireStorage.WIRES).orElse(List.of()))
-                for (CellBox box : wire.boxes()) {
+            List<Hanging> hanging = new ArrayList<>();
+            Vec3 corner = Vec3.atLowerCornerOf(origin);
+            for (Wire wire : level.getChunk(chunkX, chunkZ).getExistingData(WireStorage.WIRES).orElse(List.of())) {
+                for (Span span : wire.spans()) {
+                    List<Vec3> points = SpanView.points(span);
+                    for (int i = 1; i < points.size(); i++) if (SectionPos.asLong(BlockPos.containing(points.get(i - 1).add(points.get(i)).scale(0.5))) == SectionPos.asLong(origin))
+                        hanging.add(new Hanging(texture(wire), points.get(i - 1).subtract(corner), points.get(i).subtract(corner)));
+                }
+                for (CellBox box : wire.lying()) {
                     CellBox part = box.clip(section);
                     if (!part.isEmpty()) pieces.add(new Piece(texture(wire),
                             new CellBox(part.x0() - x, part.y0() - y, part.z0() - z, part.x1() - x, part.y1() - y, part.z1() - z)));
                 }
-            if (pieces.isEmpty()) return;
+            }
+            if (pieces.isEmpty() && hanging.isEmpty()) return;
             var atlas = Minecraft.getInstance().getTextureAtlas(InventoryMenu.BLOCK_ATLAS);
             event.addRenderer(context -> {
                 VertexConsumer buffer = context.getOrCreateChunkBuffer(RenderType.solid());
                 for (Piece piece : pieces)
                     draw(buffer, context.getPoseStack().last(), piece.box, atlas.apply(Subvoid.id("block/" + piece.texture)),
                             at -> LevelRenderer.getLightColor(context.getRegion(), origin.offset(at)));
+                for (Hanging piece : hanging)
+                    SpanView.piece(buffer, context.getPoseStack().last(), piece.from, piece.to, atlas.apply(Subvoid.id("block/" + piece.texture)), at -> LevelRenderer.getLightColor(context.getRegion(), origin.offset(at)));
             });
         }
 

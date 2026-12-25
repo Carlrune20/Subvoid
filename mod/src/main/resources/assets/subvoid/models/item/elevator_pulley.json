@@ -1,5 +1,5 @@
 {
-  "parent": "subvoid:block/elevator_pulley",
+  "parent": "subvoid:block/elevator_pulley_item",
   "display": {
     "gui": {
       "rotation": [

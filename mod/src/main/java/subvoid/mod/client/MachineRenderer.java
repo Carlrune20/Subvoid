@@ -49,7 +49,6 @@ import subvoid.mod.content.Peripherals;
 import subvoid.mod.content.PowerCell;
 import subvoid.mod.content.Pulleys;
 import subvoid.mod.content.ScreenView;
-import subvoid.mod.content.Spinning;
 import subvoid.mod.content.Terminal;
 import subvoid.mod.content.Toothed;
 import subvoid.sim.hardware.Panels;
@@ -95,7 +94,7 @@ final class MachineRenderer implements BlockEntityRenderer<MachineBlockEntity> {
                 Direction.Axis axis = state.getValue(MachineBlock.Shaft.AXIS);
                 BlockPos at = machine.getBlockPos();
                 pose.pushPose();
-                spin(pose, axis, angle(machine, shaft.rpm(), partialTick));
+                spin(pose, axis, degrees(shaft.angle("a", partialTick)));
                 model(Minecraft.getInstance().getBlockRenderer().getBlockModel(state), state, pose, buffers, light, overlay);
                 if (shaft.gear() != null) {
                     // Every other gear is turned by half a tooth, so that they fit into each other.
@@ -112,7 +111,7 @@ final class MachineRenderer implements BlockEntityRenderer<MachineBlockEntity> {
                 mounted(pose, state);
                 Direction front = crank.front();
                 pose.translate(0.5, 0.5, 0.5);
-                pose.mulPose(Axis.ZP.rotationDegrees(angle(machine, turned(front) ? crank.rpm() : -crank.rpm(), partialTick)));
+                pose.mulPose(Axis.ZP.rotationDegrees(degrees(turned(front) ? crank.angle("shaft", partialTick) : -crank.angle("shaft", partialTick))));
                 pose.translate(-0.5, -0.5, -0.5);
                 model(Minecraft.getInstance().getModelManager().getModel(state.is(Content.VALVE_WHEEL) ? VALVE_WHEEL : WINCH_CRANK), state, pose, buffers, light, overlay);
                 pose.popPose();
@@ -141,17 +140,18 @@ final class MachineRenderer implements BlockEntityRenderer<MachineBlockEntity> {
                 aim(box, partialTick, pose, buffers);
                 pose.popPose();
             }
-            case Spinning part when state.is(Content.FAN) -> {
+            case MachineBlockEntity fan when state.is(Content.FAN) -> {
                 Direction facing = state.getValue(MachineBlock.Facing.FACING);
                 BlockPos ahead = machine.getBlockPos().relative(facing);
                 pose.pushPose();
-                spin(pose, facing.getAxis(), angle(machine, part.rpm(), partialTick));
+                spin(pose, facing.getAxis(), degrees(fan.angle("shaft", partialTick)));
                 face(pose, facing);
                 model(Minecraft.getInstance().getModelManager().getModel(FAN_ROTOR), state, pose, buffers, LevelRenderer.getLightColor(machine.getLevel(), ahead), overlay);
                 pose.popPose();
             }
             default -> {}
         }
+        Rotors.draw(state, port -> machine.angle(port, partialTick), side -> brighter(light, LevelRenderer.getLightColor(machine.getLevel(), machine.getBlockPos().relative(side))), pose, buffers, overlay);
         if (machine instanceof Chained chained) {
             if (near(machine, CHAIN_RANGE)) for (int wheel : chained.chains().first()) chain(machine, chained, wheel, partialTick, pose, buffers, overlay);
             tying(machine, chained, pose, buffers);
@@ -215,7 +215,7 @@ final class MachineRenderer implements BlockEntityRenderer<MachineBlockEntity> {
         double leaves = Math.acos((a - b) / length), straight = Math.sqrt(length * length - (a - b) * (a - b)), near = 2 * (Math.PI - leaves) * a, whole = 2 * straight + near + 2 * leaves * b;
         float size = here.gear.size().cogwheel && there.gear.size().cogwheel ? 1 : SMALL_LINK;
         int links = (int) Math.round(whole / (LINK * size));
-        double step = whole / links, turns = (machine.getLevel().getGameTime() % 24_000 + partialTick) * chained.speed(wheel) / 1200, moved = turns * 2 * Math.PI * a;
+        double step = whole / links, moved = Math.toRadians(chained.angle(wheel, partialTick)) * a;
         moved -= Math.floor(moved / step) * step;
         BlockPos lit = null;
         int light = 0;
@@ -287,13 +287,14 @@ final class MachineRenderer implements BlockEntityRenderer<MachineBlockEntity> {
     private static void gears(GearCase gears, float partialTick, PoseStack pose, MultiBufferSource buffers, int overlay) {
         BlockState state = gears.getBlockState();
         int light = LevelRenderer.getLightColor(gears.getLevel(), gears.getBlockPos().relative(gears.front()));
+        double[] angles = gears.angles(partialTick);
         for (int place = 0; place < NineShafts.PLACES; place++) {
             if (!gears.shaft(place)) continue;
             for (int layer = 0; layer < NineShafts.LAYERS; layer++) {
                 int at = NineShafts.gear(place, layer);
-                double rpm = gears.rpm(NineShafts.shaft(at));
+                double turned = angles[NineShafts.shaft(at)];
                 // Every other shaft is turned by half a tooth, so that the gears fit into each other.
-                float angle = angle(gears, turned(gears.front()) ? rpm : -rpm, partialTick);
+                float angle = degrees(turned(gears.front()) ? turned : -turned);
                 boolean middle = place == NineShafts.MIDDLE;
                 pose.pushPose();
                 pose.translate(GearCase.x(place) / 16, GearCase.y(place) / 16, 0);
@@ -315,10 +316,11 @@ final class MachineRenderer implements BlockEntityRenderer<MachineBlockEntity> {
     /** Four shafts that come in from the sides, with a gear at the end of each. */
     private static void corner(CornerGearbox box, float partialTick, PoseStack pose, MultiBufferSource buffers, int light, int overlay) {
         BlockState state = box.getBlockState();
+        double[] angles = box.angles(partialTick);
         for (int side = 0; side < box.gears(); side++) {
             if (!box.shaft(side)) continue;
             Side way = box.way(side);
-            float angle = angle(box, way.dx + way.dy + way.dz > 0 ? box.rpm(side) : -box.rpm(side), partialTick);
+            float angle = degrees(way.dx + way.dy + way.dz > 0 ? angles[side] : -angles[side]);
             double depth = box.depth(side);
             LooseGear gear = box.gear(side);
             pose.pushPose();
@@ -355,11 +357,9 @@ final class MachineRenderer implements BlockEntityRenderer<MachineBlockEntity> {
         model(Minecraft.getInstance().getItemRenderer().getItemModelShaper().getItemModel(gear.item()), state, pose, buffers, light, overlay);
     }
 
-    /** Uses the world's clock, so that connected shafts stay lined up. */
-    private static float angle(MachineBlockEntity machine, double rpm, float partialTick) {
-        double turns = (machine.getLevel().getGameTime() % 24_000 + partialTick) * rpm / 1200;
-        return (float) ((turns - Math.floor(turns)) * 360);
-    }
+    private static float degrees(double angle) { return (float) (angle % 360); }
+
+    private static int brighter(int a, int b) { return LightTexture.pack(Math.max(LightTexture.block(a), LightTexture.block(b)), Math.max(LightTexture.sky(a), LightTexture.sky(b))); }
 
     private static void spin(PoseStack pose, Direction.Axis axis, float degrees) {
         pose.translate(0.5, 0.5, 0.5);
@@ -372,7 +372,7 @@ final class MachineRenderer implements BlockEntityRenderer<MachineBlockEntity> {
     }
 
     /** Turns something made to face north. */
-    private static void face(PoseStack pose, Direction facing) {
+    static void face(PoseStack pose, Direction facing) {
         pose.translate(0.5, 0.5, 0.5);
         pose.mulPose(Axis.YP.rotationDegrees(180 - facing.toYRot()));
         pose.translate(-0.5, -0.5, -0.5);
@@ -390,7 +390,7 @@ final class MachineRenderer implements BlockEntityRenderer<MachineBlockEntity> {
         pose.translate(-0.5, -0.5, -0.5);
     }
 
-    private static void model(BakedModel model, BlockState state, PoseStack pose, MultiBufferSource buffers, int light, int overlay) { model(model, state, ModelData.EMPTY, pose, buffers, light, overlay); }
+    static void model(BakedModel model, BlockState state, PoseStack pose, MultiBufferSource buffers, int light, int overlay) { model(model, state, ModelData.EMPTY, pose, buffers, light, overlay); }
 
     private static void model(BakedModel model, BlockState state, ModelData data, PoseStack pose, MultiBufferSource buffers, int light, int overlay) {
         Minecraft.getInstance().getBlockRenderer().getModelRenderer().renderModel(pose.last(), buffers.getBuffer(RenderType.cutout()), state, model,
@@ -399,6 +399,7 @@ final class MachineRenderer implements BlockEntityRenderer<MachineBlockEntity> {
 
     static void block(BlockState state, PowerCell.Shown cells, PoseStack pose, MultiBufferSource buffers, int light, int overlay) {
         model(Minecraft.getInstance().getBlockRenderer().getBlockModel(state), state, ModelData.of(CellBank.SHOWN, cells), pose, buffers, light, overlay);
+        Rotors.draw(state, port -> 0, side -> light, pose, buffers, overlay);
     }
 
     private static void rope(Pulleys.Pulley pulley, float partialTick, PoseStack pose, MultiBufferSource buffers) {
