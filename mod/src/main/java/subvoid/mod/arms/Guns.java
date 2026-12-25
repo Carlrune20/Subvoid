@@ -65,7 +65,7 @@ public final class Guns {
 
     static {
         for (String name : List.of("gun.pistol", "gun.revolver", "gun.smg", "gun.shotgun", "gun.rifle", "gun.marksman", "gun.sniper", "gun.machine_gun", "gun.coil", "gun.empty", "gun.reload_start", "gun.reload_end", "gun.shell",
-                "impact.concrete", "impact.metal", "impact.soft", "impact.flesh", "bullet.flyby",
+                "impact.concrete", "impact.metal", "impact.soft", "impact.flesh", "bullet.flyby", "glass.crack", "glass.break",
                 "armor.hit", "armor.rattle", "melee.swing", "melee.cut", "melee.thud", "melee.wall", "melee.pry", "melee.wrench", "melee.forced")) SOUNDS.put(name, SOUND_EVENTS.register(name, () -> SoundEvent.createVariableRangeEvent(Subvoid.id(name))));
     }
 

@@ -1,0 +1,7 @@
+{
+  "parent": "subvoid:block/flush_ground_marker",
+  "textures": {
+    "particle": "subvoid:block/flush_ground_marker_cracked",
+    "t": "subvoid:block/flush_ground_marker_cracked"
+  }
+}

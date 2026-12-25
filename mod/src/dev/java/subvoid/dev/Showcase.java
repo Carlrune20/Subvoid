@@ -73,6 +73,7 @@ import subvoid.mod.content.Arms;
 import subvoid.mod.content.CellBank;
 import subvoid.mod.content.CellCaseItem;
 import subvoid.mod.content.Content;
+import subvoid.mod.content.Glass;
 import subvoid.mod.content.MachineBlock;
 import subvoid.mod.content.MachineBlockEntity;
 import subvoid.mod.content.Peripherals;
@@ -170,6 +171,8 @@ public final class Showcase {
             new View("monitors", 28.5, 113.1, 8.3, 180, 3).after(120, Showcase::monitors),
             new View("monitors-own", 28.5, 113.1, 8.3, 180, 3).after(60, level -> { panel(level, 27).type("clear; help; tty"); panel(level, 30).type("sleep 90 & sleep 99 & top"); }),
             new View("monitors-same", 28.5, 113.1, 8.3, 180, 3).after(60, level -> { panel(level, 30).interrupt(); panel(level, 30).type("tty1"); }),
+            new View("glass-lights", LIT.getX() + 11.5, LIT.getY() + 4, LIT.getZ() + 26, 180, 2).after(130, Showcase::shotLights), new View("glass-close", LIT.getX() + 9.5, LIT.getY() + 3.6, LIT.getZ() + 20, 180, 0),
+            new View("glass-screens", 28.5, 113, 8, 180, 8).after(160, Showcase::shotScreens),
             hall("hand-lithium_cell_case", 33, 3.6, 5.5, 28, 2.6, 1), hall("hand-lithium_cell", 33, 3.6, 5.5, 28, 2.6, 1), hall("hand-energy_crystal_case", 33, 3.6, 5.5, 28, 2.6, 1), hall("hand-lapotron_crystal", 33, 3.6, 5.5, 28, 2.6, 1),
             new View("inventory-arms", 14, 72.7, 13, 180, 8).after(60, level -> fillInventory(level, BuiltInRegistries.ITEM.stream().filter(item -> BuiltInRegistries.ITEM.getKey(item).getNamespace().equals(Subvoid.ID)).toList().indexOf(Arms.GUNS.getFirst().get()))),
             new View("building-rows", YARDS.getX() + 13, YARDS.getY() + 7, YARDS.getZ() + 16, 180, 2).after(110, level -> Yard.rows(level, ROOM.offset(YARDS))),
@@ -854,6 +857,28 @@ public final class Showcase {
             if (!wire(level, before[i / 8], "power", place, "power")) hang(level, before[i / 8], "power", place, "power", 0);
             before[i / 8] = place;
         }
+    }
+
+    /** The same wall after a fight: of each three lights one is whole, one is cracked and one is broken. */
+    private static void shotLights(ServerLevel level) {
+        everyLight(level);
+        int i = 0;
+        for (BlockPos at : BlockPos.betweenClosed(ROOM.offset(LIT).offset(-1, 0, 15), ROOM.offset(LIT).offset(24, 6, 16))) {
+            BlockState state = level.getBlockState(at);
+            if (state.hasProperty(Glass.STATE)) level.setBlockAndUpdate(at, state.setValue(Glass.STATE, Glass.State.values()[i++ % 3]));
+        }
+    }
+
+    /** Two displays that work, one with a broken corner and one of armored screens with a crack, and a broken terminal below. */
+    private static void shotScreens(ServerLevel level) {
+        monitors(level);
+        for (int x : new int[] {29, 30}) for (int y = 112; y < 114; y++) put(level, x, y, 5, Content.ARMORED_SCREEN.get(), Direction.SOUTH);
+        for (int x : new int[] {26, 30}) {
+            BlockPos at = ROOM.offset(x, 112, 5);
+            level.setBlockAndUpdate(at, level.getBlockState(at).setValue(Glass.STATE, x == 26 ? Glass.State.BROKEN : Glass.State.CRACKED));
+        }
+        BlockPos terminal = put(level, 27, 111, 6, Content.TERMINAL.get(), Direction.SOUTH);
+        level.setBlockAndUpdate(terminal, level.getBlockState(terminal).setValue(Glass.STATE, Glass.State.BROKEN));
     }
 
     private static void lamp(ServerLevel level, BlockPos at, Block block, AttachFace face, String color, BlockPos generator) {

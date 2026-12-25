@@ -1,0 +1,7 @@
+{
+  "parent": "subvoid:block/indicator_signal_bar",
+  "textures": {
+    "particle": "subvoid:block/indicator_signal_bar_cracked",
+    "t": "subvoid:block/indicator_signal_bar_cracked"
+  }
+}

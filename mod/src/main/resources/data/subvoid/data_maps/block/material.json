@@ -583,6 +583,17 @@
       "absorb_high": 0.07,
       "sound_loss": 22
     },
+    "subvoid:armored_screen": {
+      "breach_tier": 4,
+      "toughness": 90,
+      "reflectivity": 0.3,
+      "roughness": 0.5,
+      "wetness": 0.3,
+      "absorb_low": 0.08,
+      "absorb_mid": 0.08,
+      "absorb_high": 0.07,
+      "sound_loss": 22
+    },
     "subvoid:keyboard": {
       "breach_tier": 1,
       "toughness": 25,

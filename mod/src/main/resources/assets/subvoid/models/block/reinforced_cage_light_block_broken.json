@@ -1,0 +1,7 @@
+{
+  "parent": "subvoid:block/reinforced_cage_light_block",
+  "textures": {
+    "particle": "subvoid:block/reinforced_cage_light_block_broken",
+    "t": "subvoid:block/reinforced_cage_light_block_broken"
+  }
+}

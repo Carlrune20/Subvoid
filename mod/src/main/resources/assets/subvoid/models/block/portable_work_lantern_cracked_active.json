@@ -1,0 +1,7 @@
+{
+  "parent": "subvoid:block/portable_work_lantern_active",
+  "textures": {
+    "particle": "subvoid:block/portable_work_lantern_cracked",
+    "t": "subvoid:block/portable_work_lantern_cracked"
+  }
+}

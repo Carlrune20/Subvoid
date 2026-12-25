@@ -106,7 +106,10 @@ public final class Shooting {
         Map<LivingEntity, Wound> wounds = new LinkedHashMap<>();
         for (Vec3 direction : Bullets.directions(fair.yaw(), fair.pitch(), loaded.shots(), fair.spread(), ammo.pellets(), ammo.scatter()))
             for (Bullets.Struck struck : Bullets.fly(level, player, gun, ammo.power(gun), from, direction, body -> then(body, time)).struck()) {
-                if (struck.body() == null) continue;
+                if (struck.body() == null) {
+                    Bullets.damage(level, struck, ammo.power(gun), ammo.damage(gun));
+                    continue;
+                }
                 boolean stopped = Protection.stops(struck.body(), struck.zone(), ammo.power(gun));
                 double bare = ammo.damage(gun) * struck.left() * struck.zone().damage, left = Protection.bullet(struck.body(), struck.zone(), ammo.power(gun), bare);
                 if (!stopped) bleed(level, struck);

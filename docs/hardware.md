@@ -53,6 +53,8 @@ nearest one within 32 blocks on their data wires. The `computer` setting names a
 
 ## More than one monitor
 
+The Bullet-Resistant Screen works the same. The two kinds do not join. [Bullets](guns.md#lights-and-screens) break screens, and a wrench repairs them.
+
 Screens that do not touch are separate monitors, and each shows a session of its own: tty1, tty2 and so on. A session has its own
 login, folder and programs, and all of them share the CPU, the memory and the disks. Each graphics card runs 2 sessions, so a rack
 with three has 6. A new monitor gets the first session that no other one shows. When all are taken, it shows tty1.

@@ -1,0 +1,39 @@
+{
+  "parent": "subvoid:block/armored_screen_item",
+  "display": {
+    "gui": {
+      "rotation": [
+        24,
+        210,
+        0
+      ],
+      "translation": [
+        2.27,
+        -1.6,
+        0
+      ],
+      "scale": [
+        0.757,
+        0.757,
+        0.757
+      ]
+    },
+    "fixed": {
+      "rotation": [
+        0,
+        0,
+        0
+      ],
+      "translation": [
+        0,
+        0,
+        0
+      ],
+      "scale": [
+        0.75,
+        0.75,
+        0.75
+      ]
+    }
+  }
+}

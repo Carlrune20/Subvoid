@@ -1,0 +1,7 @@
+{
+  "parent": "subvoid:block/caged_hanging_pendant",
+  "textures": {
+    "particle": "subvoid:block/caged_hanging_pendant_cracked",
+    "t": "subvoid:block/caged_hanging_pendant_cracked"
+  }
+}
