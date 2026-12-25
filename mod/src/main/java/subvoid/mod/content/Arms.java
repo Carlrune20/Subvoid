@@ -38,7 +38,7 @@ public final class Arms {
 
     public static final List<DeferredItem<GunItem>> GUNS = guns("cs_p04", "br_r50", "vx_k19", "vx_sm2", "cs_pd9", "br_sg12", "cs_sg8", "cs_cr3", "kd_ar14", "cs_ar20",
             "kd_br7", "kd_dm11", "kd_sr40", "cs_hs50", "br_mg6", "br_rl2", "ux_lp1", "ux_pr3", "ux_rg9");
-    public static final List<DeferredItem<AmmoItem>> AMMO = Stream.of("ammo_9mm", "ammo_9mm_ap", "ammo_9mm_hp", "ammo_buckshot", "ammo_slug", "ammo_5_56mm", "ammo_5_56mm_ap", "ammo_5_56mm_hp", "ammo_7_62mm", "ammo_7_62mm_ap", "ammo_7_62mm_hp", "battery_cell")
+    public static final List<DeferredItem<AmmoItem>> AMMO = Stream.of("ammo_9mm", "ammo_9mm_ap", "ammo_9mm_hp", "ammo_buckshot", "ammo_slug", "ammo_5_56mm", "ammo_5_56mm_ap", "ammo_5_56mm_hp", "ammo_7_62mm", "ammo_7_62mm_ap", "ammo_7_62mm_hp")
             .map(name -> ITEMS.registerItem(name, AmmoItem::new)).toList();
     public static final DeferredItem<DeferredSpawnEggItem> TARGET = ITEMS.registerItem("target_spawner", p -> new DeferredSpawnEggItem(Guns.TARGET, 0xFFFFFF, 0xFFFFFF, p) {
         @Override

@@ -16,7 +16,8 @@ set 22 6 1 air
 
 # Main power: a generator and a battery behind a breaker feed the lights
 set 1 2 1 generator[facing=south,active=true]
-set 2 2 1 battery[facing=south,active=true]
+set 2 2 1 lithium_power_rig[facing=south]
+setting 2 2 1 cells 4
 setting 2 2 1 charge 50
 set 3 5 1 junction[facing=south]
 set 5 5 1 breaker[facing=south,active=true]
@@ -245,7 +246,8 @@ set 42 8 1 air
 fill 43 1 4 45 1 6 steel_plate
 fill 45 2 4 45 3 6 concrete
 fill 43 4 4 45 4 6 steel_plate
-set 44 2 4 battery[facing=south,active=true]
+set 44 2 4 lithium_power_rig[facing=south]
+setting 44 2 4 cells 4
 setting 44 2 4 charge 100
 set 44 3 5 ceiling_light[face=ceiling,facing=north]
 setting 44 3 5 name car_light

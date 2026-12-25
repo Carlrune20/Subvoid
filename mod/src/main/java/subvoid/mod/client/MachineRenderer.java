@@ -31,6 +31,7 @@ import subvoid.api.Side;
 import subvoid.mod.Subvoid;
 import subvoid.mod.arms.MeleeItem;
 import subvoid.mod.content.Bearing;
+import subvoid.mod.content.CellBank;
 import subvoid.mod.content.ChainItem;
 import subvoid.mod.content.Chained;
 import subvoid.mod.content.Chains;
@@ -45,6 +46,7 @@ import subvoid.mod.content.LooseGear;
 import subvoid.mod.content.MachineBlock;
 import subvoid.mod.content.MachineBlockEntity;
 import subvoid.mod.content.Peripherals;
+import subvoid.mod.content.PowerCell;
 import subvoid.mod.content.Pulleys;
 import subvoid.mod.content.ScreenView;
 import subvoid.mod.content.Spinning;
@@ -388,13 +390,15 @@ final class MachineRenderer implements BlockEntityRenderer<MachineBlockEntity> {
         pose.translate(-0.5, -0.5, -0.5);
     }
 
-    private static void model(BakedModel model, BlockState state, PoseStack pose, MultiBufferSource buffers, int light, int overlay) {
+    private static void model(BakedModel model, BlockState state, PoseStack pose, MultiBufferSource buffers, int light, int overlay) { model(model, state, ModelData.EMPTY, pose, buffers, light, overlay); }
+
+    private static void model(BakedModel model, BlockState state, ModelData data, PoseStack pose, MultiBufferSource buffers, int light, int overlay) {
         Minecraft.getInstance().getBlockRenderer().getModelRenderer().renderModel(pose.last(), buffers.getBuffer(RenderType.cutout()), state, model,
-                1, 1, 1, light, overlay, ModelData.EMPTY, RenderType.cutout());
+                1, 1, 1, light, overlay, data, RenderType.cutout());
     }
 
-    static void block(BlockState state, PoseStack pose, MultiBufferSource buffers, int light, int overlay) {
-        model(Minecraft.getInstance().getBlockRenderer().getBlockModel(state), state, pose, buffers, light, overlay);
+    static void block(BlockState state, PowerCell.Shown cells, PoseStack pose, MultiBufferSource buffers, int light, int overlay) {
+        model(Minecraft.getInstance().getBlockRenderer().getBlockModel(state), state, ModelData.of(CellBank.SHOWN, cells), pose, buffers, light, overlay);
     }
 
     private static void rope(Pulleys.Pulley pulley, float partialTick, PoseStack pose, MultiBufferSource buffers) {

@@ -10,21 +10,21 @@ import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.client.renderer.BiomeColors;
 import net.minecraft.client.renderer.LevelRenderer;
 import net.minecraft.client.renderer.RenderType;
+import net.minecraft.client.renderer.block.BlockModelShaper;
 import net.minecraft.client.renderer.item.ItemProperties;
 import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.client.renderer.texture.TextureAtlasSprite;
-import net.minecraft.client.renderer.block.BlockModelShaper;
 import net.minecraft.client.resources.model.ModelResourceLocation;
-import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.SectionPos;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.inventory.InventoryMenu;
-import net.minecraft.world.level.Level;
 import net.minecraft.world.level.FoliageColor;
+import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.chunk.LevelChunk;
 import net.minecraft.world.level.dimension.BuiltinDimensionTypes;
 import net.minecraft.world.phys.Vec3;
@@ -55,10 +55,10 @@ import subvoid.mod.Subvoid;
 import subvoid.mod.arms.Guns;
 import subvoid.mod.content.Arms;
 import subvoid.mod.content.Content;
-import subvoid.mod.content.CrystalItem;
 import subvoid.mod.content.MachineBlock;
 import subvoid.mod.content.Moving;
 import subvoid.mod.content.Peripherals;
+import subvoid.mod.content.PowerCellItem;
 import subvoid.mod.content.Swinging;
 import subvoid.mod.content.TabletItem;
 import subvoid.mod.content.Terminal;
@@ -100,7 +100,7 @@ public final class SubvoidClient {
             TabletItem.OPENER = () -> Minecraft.getInstance().setScreen(TerminalScreen.tablet());
             event.enqueueWork(SkyShaders::loadPictures);
             event.enqueueWork(() -> ItemProperties.register(Content.TABLET.get(), Subvoid.id("on"), (stack, level, holder, seed) -> stack.has(Content.SWITCHED_ON) ? 1 : 0));
-            event.enqueueWork(() -> { for (var crystal : Content.crystals()) ItemProperties.register(crystal.get(), Subvoid.id("charged"), (stack, level, holder, seed) -> CrystalItem.charged(stack) ? 1 : 0); });
+            event.enqueueWork(() -> { for (var cell : Content.cells()) ItemProperties.register(cell.get(), Subvoid.id("charged"), (stack, level, holder, seed) -> PowerCellItem.charged(stack) ? 1 : 0); });
             MachineBlock.OPENER = machine -> {
                 Minecraft minecraft = Minecraft.getInstance();
                 if (minecraft.player == null || minecraft.player.isSecondaryUseActive()) return;
@@ -142,7 +142,7 @@ public final class SubvoidClient {
         @SubscribeEvent
         static void onMenus(RegisterMenuScreensEvent event) { 
             event.register(Content.PARTS_MENU.get(), PartsScreen::new);
-            event.register(Content.CRYSTAL_MENU.get(), CrystalScreen::new);
+            event.register(Content.CELL_MENU.get(), CellScreen::new);
         }
 
         @SubscribeEvent
@@ -173,11 +173,11 @@ public final class SubvoidClient {
         static void onBaked(ModelEvent.ModifyBakingResult event) {
             for (var box : List.of(Content.GEAR_CASE, Content.CORNER_GEARBOX))
                 for (BlockState state : box.get().getStateDefinition().getPossibleStates()) event.getModels().computeIfPresent(BlockModelShaper.stateToModelLocation(state), (at, model) -> new PanelModel(model));
-            for (var bank : Content.CRYSTAL_BANKS) {
-                for (BlockState state : bank.get().getStateDefinition().getPossibleStates()) event.getModels().computeIfPresent(BlockModelShaper.stateToModelLocation(state), (at, model) -> new CrystalModel(model));
-                event.getModels().computeIfPresent(ModelResourceLocation.inventory(bank.getId()), (at, model) -> new CrystalModel(model));
+            for (var bank : Content.CELL_BANKS) {
+                for (BlockState state : bank.get().getStateDefinition().getPossibleStates()) event.getModels().computeIfPresent(BlockModelShaper.stateToModelLocation(state), (at, model) -> new CellModel(model));
+                event.getModels().computeIfPresent(ModelResourceLocation.inventory(bank.getId()), (at, model) -> new CellModel(model));
             }
-            for (var item : Content.crystalCases()) event.getModels().computeIfPresent(ModelResourceLocation.inventory(item.getId()), (at, model) -> new CrystalModel(model));
+            for (var item : Content.cellCases()) event.getModels().computeIfPresent(ModelResourceLocation.inventory(item.getId()), (at, model) -> new CellModel(model));
         }
 
         @SubscribeEvent

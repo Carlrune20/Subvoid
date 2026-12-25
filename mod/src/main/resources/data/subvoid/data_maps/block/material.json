@@ -55,7 +55,7 @@
       "absorb_high": 0.07,
       "sound_loss": 22
     },
-    "subvoid:battery": {
+    "subvoid:lithium_power_rig": {
       "breach_tier": 1,
       "toughness": 25,
       "reflectivity": 0.3,

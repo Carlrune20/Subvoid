@@ -130,42 +130,6 @@ final class Machines {
         }
     }
 
-    static final class Battery extends Lasting {
-        private static final long CAPACITY = 5_000 * Crystal.MAH, RATE = 1_000_000;
-        private long stored, flow;
-
-        Battery(BlockPos pos, BlockState state) { super(pos, state); }
-
-        @Override public Set<String> settingNames() { return Set.of("charge"); }
-
-        @Override
-        public PowerSpec power(String port) { return PowerSpec.battery(Math.min(RATE, stored * TICKS), Math.min(RATE, (CAPACITY - stored) * TICKS)); }
-
-        @Override
-        public void powered(String port, PowerResult result) {
-            flow = result.charged();
-            if (flow == 0) return;
-            // Rounds down both ways, so rounding never creates energy.
-            stored = Math.clamp(stored + Math.floorDiv(flow, TICKS), 0, CAPACITY);
-            changed();
-            active(stored > 0);
-        }
-
-        @Override public String reading() { return Crystal.mah(stored, CAPACITY) + ", " + watts(flow); }
-
-        @Override
-        protected void saveAdditional(CompoundTag tag, HolderLookup.Provider registries) {
-            super.saveAdditional(tag, registries);
-            tag.putLong("stored", stored);
-        }
-
-        @Override
-        protected void loadAdditional(CompoundTag tag, HolderLookup.Provider registries) {
-            super.loadAdditional(tag, registries);
-            stored = tag.contains("stored") ? Math.clamp(tag.getLong("stored"), 0, CAPACITY) : Math.clamp(setting("charge", 0), 0, 100) * (CAPACITY / 100);
-        }
-    }
-
     /** Passes power until too much is asked of it for a second. Then it opens, which saves the wires, until someone resets it. */
     static final class Breaker extends MachineBlockEntity {
         private static final long LIMIT = 1_000_000;

@@ -16,13 +16,13 @@ import net.minecraft.world.inventory.SimpleContainerData;
 import net.minecraft.world.inventory.Slot;
 import net.minecraft.world.item.ItemStack;
 
-/** The places for crystals in a field case or a block. */
-public final class CrystalMenu extends AbstractContainerMenu {
+/** The places for cells in a field case or a block. */
+public final class CellMenu extends AbstractContainerMenu {
     public static final int WIDTH = 176, LEFT = 8, TOP = 20, PITCH = 18;
     private static final int NOWHERE = -1;
 
-    private final Container crystals;
-    private final Crystal kind;
+    private final Container cells;
+    private final PowerCell kind;
     /** The place of the open case in its owner's inventory. It has to stay there. */
     private final int held;
     private final ContainerData flow;
@@ -34,14 +34,14 @@ public final class CrystalMenu extends AbstractContainerMenu {
         private final ItemStack stack;
 
         InCase(ItemStack stack) {
-            super(CrystalCaseItem.crystals(stack).toArray(ItemStack[]::new));
+            super(CellCaseItem.cells(stack).toArray(ItemStack[]::new));
             this.stack = stack;
         }
 
         @Override
         public void setChanged() {
             super.setChanged();
-            CrystalCaseItem.crystals(stack, getItems());
+            CellCaseItem.cells(stack, getItems());
         }
 
         @Override public boolean stillValid(Player player) { return player.getMainHandItem() == stack; }
@@ -49,39 +49,39 @@ public final class CrystalMenu extends AbstractContainerMenu {
 
     static void open(Player player, ItemStack stack) {
         int held = player.getInventory().selected;
-        Crystal kind = ((CrystalCaseItem) stack.getItem()).kind;
+        PowerCell kind = ((CellCaseItem) stack.getItem()).kind;
         open(player, stack.getHoverName(), new InCase(stack), kind, held, new SimpleContainerData(1));
     }
 
-    static void open(Player player, CrystalBank bank) {
-        open(player, bank.getBlockState().getBlock().getName(), bank.crystals(), bank.kind, NOWHERE, new ContainerData() {
+    static void open(Player player, CellBank bank) {
+        open(player, bank.getBlockState().getBlock().getName(), bank.cells(), bank.kind, NOWHERE, new ContainerData() {
             @Override public int get(int index) { return (int) (bank.flow() / 1000); }
             @Override public void set(int index, int value) {}
             @Override public int getCount() { return 1; }
         });
     }
 
-    private static void open(Player player, Component title, Container crystals, Crystal kind, int held, ContainerData flow) {
-        player.openMenu(new SimpleMenuProvider((id, inventory, someone) -> new CrystalMenu(id, inventory, crystals, kind, held, flow), title), buffer -> {
+    private static void open(Player player, Component title, Container cells, PowerCell kind, int held, ContainerData flow) {
+        player.openMenu(new SimpleMenuProvider((id, inventory, someone) -> new CellMenu(id, inventory, cells, kind, held, flow), title), buffer -> {
             buffer.writeEnum(kind);
-            buffer.writeVarInt(crystals.getContainerSize());
+            buffer.writeVarInt(cells.getContainerSize());
             buffer.writeVarInt(held + 1);
         });
     }
 
     /** On a client. */
-    CrystalMenu(int id, Inventory inventory, RegistryFriendlyByteBuf buffer) { this(id, inventory, buffer.readEnum(Crystal.class), buffer.readVarInt(), buffer.readVarInt() - 1); }
+    CellMenu(int id, Inventory inventory, RegistryFriendlyByteBuf buffer) { this(id, inventory, buffer.readEnum(PowerCell.class), buffer.readVarInt(), buffer.readVarInt() - 1); }
 
-    private CrystalMenu(int id, Inventory inventory, Crystal kind, int places, int held) { this(id, inventory, new SimpleContainer(places), kind, held, new SimpleContainerData(1)); }
+    private CellMenu(int id, Inventory inventory, PowerCell kind, int places, int held) { this(id, inventory, new SimpleContainer(places), kind, held, new SimpleContainerData(1)); }
 
     @SuppressWarnings("this-escape")
-    private CrystalMenu(int id, Inventory inventory, Container crystals, Crystal kind, int held, ContainerData flow) {
-        super(Content.CRYSTAL_MENU.get(), id);
-        this.crystals = crystals;
+    private CellMenu(int id, Inventory inventory, Container cells, PowerCell kind, int held, ContainerData flow) {
+        super(Content.CELL_MENU.get(), id);
+        this.cells = cells;
         this.kind = kind;
         this.held = held;
         this.flow = flow;
-        int places = crystals.getContainerSize();
+        int places = cells.getContainerSize();
         across = (int) Math.ceil(Math.sqrt(places));
         for (int i = 0; i < places; i++) addSlot(new Place(i));
         for (int row = 0; row < 3; row++) for (int x = 0; x < 9; x++) addSlot(new Slot(inventory, 9 + row * 9 + x, LEFT + x * PITCH, inventoryY() + row * PITCH));
@@ -90,9 +90,9 @@ public final class CrystalMenu extends AbstractContainerMenu {
     }
 
     private final class Place extends Slot {
-        Place(int place) { super(crystals, place, LEFT + place % across * PITCH, TOP + place / across * PITCH); }
+        Place(int place) { super(cells, place, LEFT + place % across * PITCH, TOP + place / across * PITCH); }
 
-        @Override public boolean mayPlace(ItemStack stack) { return stack.getItem() instanceof CrystalItem item && item.kind == kind; }
+        @Override public boolean mayPlace(ItemStack stack) { return stack.getItem() instanceof PowerCellItem item && item.kind == kind; }
         @Override public int getMaxStackSize() { return 1; }
     }
 
@@ -105,18 +105,18 @@ public final class CrystalMenu extends AbstractContainerMenu {
 
     public int inventoryY() { return TOP + across * PITCH + 18; }
 
-    public int places() { return crystals.getContainerSize(); }
+    public int places() { return cells.getContainerSize(); }
 
-    private List<ItemStack> stacks() { return IntStream.range(0, places()).mapToObj(crystals::getItem).toList(); }
+    private List<ItemStack> stacks() { return IntStream.range(0, places()).mapToObj(cells::getItem).toList(); }
 
-    public long stored() { return Crystal.stored(stacks()); }
+    public long stored() { return PowerCell.stored(stacks()); }
 
-    public long capacity() { return Crystal.capacity(stacks()); }
+    public long capacity() { return PowerCell.capacity(stacks()); }
 
     /** The charge in mAh, for people. */
-    public String charge() { return Crystal.mah(stored()); }
+    public String charge() { return PowerCell.mah(stored()); }
 
-    public String most() { return Crystal.mah(capacity()); }
+    public String most() { return PowerCell.mah(capacity()); }
 
     /** What a block takes in, or gives if negative. */
     public int watts() { return flow.get(0); }
@@ -125,7 +125,7 @@ public final class CrystalMenu extends AbstractContainerMenu {
     @Override
     public void clicked(int slot, int button, ClickType type, Player player) { if (type != ClickType.SWAP || held == NOWHERE || button != held) super.clicked(slot, button, type, player); }
 
-    @Override public boolean stillValid(Player player) { return crystals.stillValid(player); }
+    @Override public boolean stillValid(Player player) { return cells.stillValid(player); }
 
     @Override
     public ItemStack quickMoveStack(Player player, int index) {

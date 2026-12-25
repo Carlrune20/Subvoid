@@ -5,7 +5,6 @@ import java.util.List;
 import java.util.Map;
 import java.util.Objects;
 import java.util.Set;
-import java.util.function.BiConsumer;
 import java.util.function.Consumer;
 import java.util.stream.Collectors;
 import java.util.stream.IntStream;
@@ -28,6 +27,7 @@ import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.neoforge.entity.IEntityWithComplexSpawn;
 import net.neoforged.neoforge.entity.PartEntity;
+import org.apache.commons.lang3.function.TriConsumer;
 import org.jetbrains.annotations.Nullable;
 import subvoid.api.Wire;
 import subvoid.blueprint.Welded;
@@ -181,7 +181,7 @@ public final class Swinging extends Entity implements IEntityWithComplexSpawn {
     public double turned(float partialTick) { return angle(partialTick) - base; }
 
     /** Shows each block, with its position relative to the bearing, before it is turned. */
-    public void eachBlock(BiConsumer<BlockPos, BlockState> action) { assembly.pieces().forEach(p -> action.accept(p.at(), p.state())); }
+    public void eachBlock(TriConsumer<BlockPos, BlockState, PowerCell.Shown> action) { assembly.pieces().forEach(p -> action.accept(p.at(), p.state(), p.cells())); }
 
     public List<Wire> wires() { return assembly.wires(); }
 

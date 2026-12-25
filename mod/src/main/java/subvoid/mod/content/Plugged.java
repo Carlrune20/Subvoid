@@ -26,7 +26,7 @@ import subvoid.api.Wire;
 import subvoid.mod.Convert;
 import subvoid.mod.wiring.LevelNetwork;
 
-/** A crystal or a field case that someone carries, on a cable to a machine. It works like a battery on the wires of that machine until they walk away. */
+/** A cell or a field case that someone carries, on a cable to a machine. It works like a battery on the wires of that machine until they walk away. */
 public final class Plugged implements Machine {
     private static final double CABLE = 6;
     private static final long CAPACITY = 2_000_000;
@@ -60,7 +60,8 @@ public final class Plugged implements Machine {
     static InteractionResult use(ItemStack stack, UseOnContext context) {
         if (!(context.getLevel().getBlockEntity(context.getClickedPos()) instanceof MachineBlockEntity machine)) return InteractionResult.PASS;
         Port port = Tablet.port(machine, Bus.POWER);
-        if (port == null) return InteractionResult.PASS;
+        // Cells of older worlds can still be in a stack. Those have to be taken apart first.
+        if (port == null || stack.getCount() > 1) return InteractionResult.PASS;
         if (context.getPlayer() instanceof ServerPlayer player) {
             Plugged before = CABLES.get(player.getUUID());
             if (before != null) before.unplug();
@@ -90,21 +91,21 @@ public final class Plugged implements Machine {
                 && owner.getInventory().items.stream().anyMatch(carried -> carried == stack);
     }
 
-    /** What it works with now. An open case is out of use, because its owner moves the crystals around. */
-    private List<ItemStack> crystals() {
-        if (stack.getItem() instanceof CrystalItem) return List.of(stack);
-        return stack.getItem() instanceof CrystalCaseItem && !(owner.containerMenu instanceof CrystalMenu) ? CrystalCaseItem.crystals(stack) : List.of();
+    /** What it works with now. An open case is out of use, because its owner moves the cells around. */
+    private List<ItemStack> cells() {
+        if (stack.getItem() instanceof PowerCellItem) return List.of(stack);
+        return stack.getItem() instanceof CellCaseItem && !(owner.containerMenu instanceof CellMenu) ? CellCaseItem.cells(stack) : List.of();
     }
 
     @Override public List<Port> ports() { return PORTS; }
     @Override public void control(Outbox outbox) { if (!holds()) unplug(); }
-    @Override public PowerSpec power(String port) { return Crystal.power(crystals()); }
+    @Override public PowerSpec power(String port) { return PowerCell.power(cells()); }
 
     @Override
     public void powered(String port, PowerResult result) {
-        List<ItemStack> crystals = crystals();
-        if (result.charged() == 0 || crystals.isEmpty()) return;
-        Crystal.flow(crystals, result.charged());
-        if (stack.getItem() instanceof CrystalCaseItem) CrystalCaseItem.crystals(stack, crystals);
+        List<ItemStack> cells = cells();
+        if (result.charged() == 0 || cells.isEmpty()) return;
+        PowerCell.flow(cells, result.charged());
+        if (stack.getItem() instanceof CellCaseItem) CellCaseItem.cells(stack, cells);
     }
 }

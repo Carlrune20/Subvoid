@@ -171,7 +171,7 @@ public final class ArmorTests {
         player.setShiftKeyDown(true);
         work(t, player, "wrench", NEAR, 25);
         t.assertBlockPresent(Content.CONCRETE.get(), NEAR);
-        var battery = BuiltInRegistries.BLOCK.get(Subvoid.id("battery"));
+        var battery = BuiltInRegistries.BLOCK.get(Subvoid.id("lithium_power_rig"));
         t.setBlock(NEAR, battery);
         work(t, player, "wrench", NEAR, 25);
         t.assertBlockPresent(Blocks.AIR, NEAR);

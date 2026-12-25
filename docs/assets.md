@@ -28,8 +28,8 @@ The first, rusty set is in `art/worn/`. It is for run-down places later, and is 
 | Block | Model files in `models/block/` | Notes |
 | --- | --- | --- |
 | Concrete, steel plate | `concrete.json`, `steel_plate.json` | The same picture on every side, which repeats without a seam |
-| Generator, battery, breaker, lamp, switch, motor, fan, jammer, door drive, clutch, brake, computer cases, programmer | `<name>.json`, `<name>_active.json` | The second model shows while it is on. Front faces north |
-| Energy and lapotron crystal accumulators and arrays | `<kind>_crystal_accumulator.json`, `<kind>_crystal_array.json` | One model with every crystal and every light of the gauge in it. The tint index of a face says what it belongs to: 10 plus twice the place for an empty crystal, 11 plus twice the place for a charged one, 40 and up for the gauge. `CrystalModel` leaves out what is not there |
+| Generator, breaker, lamp, switch, motor, fan, jammer, door drive, clutch, brake, computer cases, programmer | `<name>.json`, `<name>_active.json` | The second model shows while it is on. Front faces north |
+| Lithium power rig, energy and lapotron crystal accumulators and arrays | `lithium_power_rig.json`, `<kind>_crystal_accumulator.json`, `<kind>_crystal_array.json` | One model with every cell and every light of the gauge in it. The tint index of a face says what it belongs to: 10 plus twice the place for an empty cell, 11 plus twice the place for a charged one, 40 and up for the gauge. `CellModel` leaves out what is not there |
 | Junction box, gearbox, corner gearbox, gear case, EMP charge, rope pulley, keyboard | `<name>.json` | Front faces north |
 | Terminal | `terminal.json`, `terminal_active.json` | The game writes on the glass, which is tilted. `MachineRenderer` holds the numbers. `terminal_item.json` is for the hand |
 | Screen | `screen.json`, `screen_active.json` | The glass and the back. `screen_left.json`, `_right`, `_up` and `_down` are the edges, which are left out where another screen of the same display is |
@@ -50,8 +50,8 @@ Items carried in hand are models too, in `models/item/`. Computer parts are `<ti
 green, industrial ones dark with orange, military ones olive, and advanced ones white and blue. Wires in the world are plain colors
 in `textures/block/`, one for data and eight for power.
 
-Crystals are `<kind>_crystal.json` when empty and `<kind>_crystal_charged.json` with charge. Field cases, `<kind>_crystal_case.json`, have
-all four crystals in the model, marked with tint indexes like in the blocks for crystals.
+Lithium cells and crystals are `<name>.json` when empty and `<name>_charged.json` with charge. Field cases, `<name>_case.json`, have all
+four in the model, marked with tint indexes like in the blocks for them.
 
 The tablet is `tablet.json` with a dark screen and `tablet_on.json` with a lit one.
 
@@ -74,7 +74,7 @@ in pixels from the west, bottom and north edges of the block.
 
 | Block | Port | Face | Pixels |
 | --- | --- | --- | --- |
-| Generator, battery, blocks for crystals, motor, jammer | Power | Top | 6-7 from west, 6-7 from north |
+| Generator, lithium power rig, blocks for crystals, motor, jammer | Power | Top | 6-7 from west, 6-7 from north |
 | Generator, motor, jammer, EMP charge | Data | Top | 12-13 from west, 12-13 from north |
 | Lamp | Power | Bottom | 2-3 from west, 12-13 from north |
 | Lamp | Data | Bottom | 12-13 from west, 12-13 from north |

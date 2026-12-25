@@ -31,6 +31,8 @@ import net.neoforged.neoforge.registries.NeoForgeRegistries;
 import org.jetbrains.annotations.Nullable;
 import subvoid.mod.Subvoid;
 import subvoid.mod.body.Movement;
+import subvoid.mod.content.PowerCell;
+import subvoid.mod.content.PowerCellItem;
 import subvoid.sim.arms.Ammo;
 import subvoid.sim.arms.Figure;
 import subvoid.sim.arms.Gun;
@@ -193,7 +195,8 @@ public final class Shooting {
         Loaded loaded = Guns.loaded(stack);
         int rounds = loaded.rounds();
         if (loaded.ammo() != hands.ammo && rounds > 0) {
-            if (!player.hasInfiniteMaterials()) player.getInventory().placeItemBackInInventory(new ItemStack(loaded.ammo(), rounds));
+            // Charge does not go back into a cell.
+            if (!player.hasInfiniteMaterials() && !(loaded.ammo() instanceof PowerCellItem)) player.getInventory().placeItemBackInInventory(new ItemStack(loaded.ammo(), rounds));
             rounds = 0;
         }
         rounds += take(player, hands.ammo, gun.oneByOne() ? 1 : gun.magazine() - rounds);
@@ -206,9 +209,14 @@ public final class Shooting {
     /** Plays a sound for everyone else. Players hear their own guns without the server. */
     private static void hear(ServerPlayer player, String sound) { player.level().playSound(player, player.blockPosition(), Guns.sound(sound), SoundSource.PLAYERS, 1, 1); }
 
-    /** Takes loose rounds from someone, and returns how many there were. */
+    /** Takes loose rounds from someone, or charge from their cells, and returns how many there were. */
     private static int take(Player player, Item ammo, int wanted) {
         if (player.hasInfiniteMaterials()) return wanted;
+        if (ammo instanceof PowerCellItem) {
+            int taken = 0;
+            for (ItemStack stack : player.getInventory().items) if (stack.is(ammo)) taken += PowerCell.takeShots(stack, wanted - taken);
+            return taken;
+        }
         return player.getInventory().clearOrCountMatchingItems(stack -> stack.is(ammo), wanted, player.inventoryMenu.getCraftSlots());
     }
 

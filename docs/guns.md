@@ -32,6 +32,8 @@ part of the damage. Bullets do not break blocks yet.
 Loose rounds go straight from the inventory into the gun. The pump shotgun takes them one by one, and shooting interrupts that.
 Armor-piercing rounds have 1 more power and 25% less damage. Hollow-point rounds have 1 less power and 30% more damage.
 
+The railgun takes its shots out of [lithium cells](batteries.md), which stay when they are empty.
+
 Guns do not wear out or jam.
 
 ## Numbers

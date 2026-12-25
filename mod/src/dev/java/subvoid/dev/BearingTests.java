@@ -28,9 +28,12 @@ import subvoid.blueprint.Area;
 import subvoid.mod.Convert;
 import subvoid.mod.Subvoid;
 import subvoid.mod.content.Bearing;
+import subvoid.mod.content.CellBank;
 import subvoid.mod.content.Content;
 import subvoid.mod.content.MachineBlock;
 import subvoid.mod.content.MachineBlockEntity;
+import subvoid.mod.content.PowerCell;
+import subvoid.mod.content.PowerCellItem;
 import subvoid.mod.content.Swinging;
 import subvoid.mod.wiring.Welds;
 
@@ -106,19 +109,21 @@ public final class BearingTests {
         BlockPos battery = FLOOR.offset(1, 3, 0), lamp = FLOOR.offset(2, 2, 1);
         floorBearing(t);
         door(t);
-        t.setBlock(battery, facing(Content.BATTERY.get(), Direction.SOUTH));
+        t.setBlock(battery, facing(Content.POWER_RIG.get(), Direction.SOUTH));
+        ((CellBank) BusTests.machine(t, battery)).cells().setItem(1, PowerCellItem.full(Content.cell(PowerCell.LITHIUM).getItem()));
         t.setBlock(lamp, facing(Content.LAMP.get(), Direction.SOUTH));
         weld(t, lamp.north(), lamp);
         for (int y = 1; y <= 3; y++) for (int x : new int[] {-1, 3}) t.setBlock(FLOOR.offset(x, y, 0), Content.CONCRETE.get());
         BusTests.connect(t, battery, "power", lamp, "power", 2_000_000);
         t.startSequence().thenIdle(15).thenExecute(() -> turn(t, FLOOR_SHIFT, 45)).thenIdle(QUARTER).thenExecute(() -> {
             t.assertTrue(loose(t).size() == 1, "It should hang there: " + BusTests.machine(t, FLOOR).reading());
+            loose(t).getFirst().eachBlock((at, state, cells) -> t.assertTrue(!state.is(Content.POWER_RIG.get()) || cells.equals(new PowerCell.Shown(0b10, 0b10, 5)), "The power rig on the door shows " + cells));
             Vec3 corner = t.absoluteVec(Vec3.atBottomCenterOf(FLOOR.offset(1, 2, 1)));
             t.assertTrue(t.getLevel().getEntityCollisions(null, new AABB(corner, corner).inflate(0.2)).iterator().hasNext(), "It should be solid while it turns");
         }).thenExecute(() -> turn(t, FLOOR_SHIFT, 45)).thenIdle(QUARTER).thenExecute(() -> {
             at(t, FLOOR, 90);
             steel(t, (x, z) -> x == 0 && z >= 0 && z < 3);
-            t.assertTrue(t.getBlockState(FLOOR.offset(0, 3, 1)).equals(facing(Content.BATTERY.get(), Direction.WEST)), "The battery stands wrong: " + t.getBlockState(FLOOR.offset(0, 3, 1)));
+            t.assertTrue(t.getBlockState(FLOOR.offset(0, 3, 1)).equals(facing(Content.POWER_RIG.get(), Direction.WEST)), "The battery stands wrong: " + t.getBlockState(FLOOR.offset(0, 3, 1)));
             BlockState turned = t.getBlockState(FLOOR.offset(-1, 2, 2));
             t.assertTrue(turned.is(Content.LAMP.get()) && turned.getValue(MachineBlock.Facing.FACING) == Direction.WEST, "The lamp stands wrong: " + turned);
             var wires = t.getLevel().getChunkAt(t.absolutePos(FLOOR.offset(0, 3, 1))).getData(subvoid.mod.wiring.WireStorage.WIRES);
@@ -126,7 +131,8 @@ public final class BearingTests {
                     "The wire was left behind: " + wires);
         }).thenExecute(() -> turn(t, FLOOR_SHIFT, -90)).thenIdle(QUARTER).thenExecute(() -> {
             at(t, FLOOR, 0);
-            t.assertTrue(t.getBlockState(battery).equals(facing(Content.BATTERY.get(), Direction.SOUTH)), "The battery did not come back");
+            t.assertTrue(t.getBlockState(battery).equals(facing(Content.POWER_RIG.get(), Direction.SOUTH)), "The battery did not come back");
+            t.assertTrue(BusTests.machine(t, battery).reading().contains("1 of 4 cells"), "The battery lost its cell: " + BusTests.machine(t, battery).reading());
             t.assertTrue(loose(t).isEmpty(), "Something is left over");
         }).thenSucceed();
     }

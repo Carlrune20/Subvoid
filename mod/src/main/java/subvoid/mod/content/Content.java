@@ -68,9 +68,15 @@ public final class Content {
     public static final DeferredBlock<Pipe> PIPE = block("pipe", () -> new Pipe(metal().noOcclusion()));
 
     public static final DeferredBlock<MachineBlock> GENERATOR = facing("generator", machinery(), Machines.Generator::new, power("power", Flow.OUT, Side.UP), data(Flow.IN, Side.UP, 6, 6));
-    public static final DeferredBlock<MachineBlock> BATTERY = facing("battery", machinery(), Machines.Battery::new, power("power", Flow.BOTH, Side.UP));
-    /** Batteries made of crystals, for four and for nine of them. */
-    public static final List<DeferredBlock<MachineBlock>> CRYSTAL_BANKS = Arrays.stream(Crystal.values()).flatMap(kind -> Stream.of(bank(kind, "accumulator", 4), bank(kind, "array", 9))).toList();
+    public static final DeferredBlock<MachineBlock> POWER_RIG = bank("lithium_power_rig", PowerCell.LITHIUM, 4);
+    /** Batteries made of the cells that people put in them. */
+    public static final List<DeferredBlock<MachineBlock>> CELL_BANKS = Stream.concat(Stream.of(POWER_RIG),
+            Stream.of(PowerCell.ENERGY, PowerCell.LAPOTRON).flatMap(kind -> Stream.of(bank(kind.id + "_accumulator", kind, 4), bank(kind.id + "_array", kind, 9)))).toList();
+    static {
+        // What there was before batteries came apart.
+        for (DeferredRegister<?> register : List.of(BLOCKS, ITEMS)) register.addAlias(Subvoid.id("battery"), POWER_RIG.getId());
+        ITEMS.addAlias(Subvoid.id("battery_cell"), Subvoid.id(PowerCell.LITHIUM.id));
+    }
     public static final DeferredBlock<MachineBlock> JUNCTION = facing("junction", machinery(), Machines.Junction::new,
             power("up", Flow.BOTH, Side.UP), power("down", Flow.BOTH, Side.DOWN), power("front", Flow.BOTH, Side.NORTH),
             power("back", Flow.BOTH, Side.SOUTH), power("left", Flow.BOTH, Side.WEST), power("right", Flow.BOTH, Side.EAST));
@@ -168,11 +174,11 @@ public final class Content {
     public static final DeferredItem<ChainItem> CHAIN = ITEMS.registerItem("drive_chain", ChainItem::new);
 
     public static final DeferredItem<Item> FUEL_CAN = ITEMS.registerSimpleItem("fuel_can", new Item.Properties().stacksTo(8));
-    private static final Map<Crystal, DeferredItem<CrystalItem>> CRYSTALS = new EnumMap<>(Crystal.class);
-    private static final Map<Crystal, DeferredItem<CrystalCaseItem>> CRYSTAL_CASES = new EnumMap<>(Crystal.class);
+    private static final Map<PowerCell, DeferredItem<PowerCellItem>> CELLS = new EnumMap<>(PowerCell.class);
+    private static final Map<PowerCell, DeferredItem<CellCaseItem>> CELL_CASES = new EnumMap<>(PowerCell.class);
     static {
-        for (Crystal kind : Crystal.values()) CRYSTALS.put(kind, ITEMS.registerItem(kind.id(), p -> new CrystalItem(p, kind)));
-        for (Crystal kind : Crystal.values()) CRYSTAL_CASES.put(kind, ITEMS.registerItem(kind.id() + "_case", p -> new CrystalCaseItem(p, kind)));
+        for (PowerCell kind : PowerCell.values()) CELLS.put(kind, ITEMS.registerItem(kind.id, p -> new PowerCellItem(p, kind)));
+        for (PowerCell kind : PowerCell.values()) CELL_CASES.put(kind, ITEMS.registerItem(kind.id + "_case", p -> new CellCaseItem(p, kind)));
     }
     private static final Map<Disk.Kind, DeferredItem<DiskItem>> DISKS = new EnumMap<>(Disk.Kind.class);
     static {
@@ -190,7 +196,7 @@ public final class Content {
     }
 
     public static final Supplier<MenuType<PartsMenu>> PARTS_MENU = MENUS.register("parts", () -> IMenuTypeExtension.create(PartsMenu::new));
-    public static final Supplier<MenuType<CrystalMenu>> CRYSTAL_MENU = MENUS.register("crystals", () -> IMenuTypeExtension.create(CrystalMenu::new));
+    public static final Supplier<MenuType<CellMenu>> CELL_MENU = MENUS.register("cells", () -> IMenuTypeExtension.create(CellMenu::new));
 
     /** Which stored disk an item stands for. */
     public static final Supplier<DataComponentType<Integer>> DISK_ID = COMPONENTS.registerComponentType("disk", b -> b.persistent(Codec.INT).networkSynchronized(ByteBufCodecs.VAR_INT));
@@ -210,7 +216,7 @@ public final class Content {
 
     /** What is left in the battery of a tablet. A new one is full. */
     public static final Supplier<DataComponentType<Integer>> CHARGE = COMPONENTS.registerComponentType("charge", b -> b.persistent(Codec.INT).networkSynchronized(ByteBufCodecs.VAR_INT));
-    /** What a crystal holds, in millijoules. Empty ones do not have it. */
+    /** What a cell holds, in millijoules. Empty ones do not have it. */
     public static final Supplier<DataComponentType<Long>> ENERGY = COMPONENTS.registerComponentType("energy", b -> b.persistent(Codec.LONG).networkSynchronized(ByteBufCodecs.VAR_LONG));
     /** Whether a tablet is on. */
     public static final Supplier<DataComponentType<Boolean>> SWITCHED_ON = COMPONENTS.registerComponentType("switched_on", b -> b.persistent(Codec.BOOL).networkSynchronized(ByteBufCodecs.BOOL));
@@ -237,8 +243,8 @@ public final class Content {
                     // All disks are together at the end.
                     ITEMS.getEntries().stream().filter(item -> !(item.get() instanceof DiskItem)).forEach(item -> {
                         output.accept(item.get());
-                        if (item.get() instanceof CrystalItem) output.accept(CrystalItem.full(item.get()));
-                        if (item.get() instanceof CrystalCaseItem crystalCase) output.accept(CrystalCaseItem.filled(crystalCase, CrystalItem.full(CRYSTALS.get(crystalCase.kind).get())));
+                        if (item.get() instanceof PowerCellItem) output.accept(PowerCellItem.full(item.get()));
+                        if (item.get() instanceof CellCaseItem cellCase) output.accept(CellCaseItem.filled(cellCase, PowerCellItem.full(CELLS.get(cellCase.kind).get())));
                     });
                     DISKS.values().forEach(output::accept);
                     for (Disk.Kind kind : List.of(Disk.Kind.FLOPPY, Disk.Kind.CD, Disk.Kind.FLASH)) output.accept(installDisk(kind));
@@ -315,15 +321,15 @@ public final class Content {
         return Arrays.stream(Software.values()).filter(software -> software.id().equals(id)).findFirst().orElse(null);
     }
 
-    /** An empty crystal. */
-    public static ItemStack crystal(Crystal kind) { return CRYSTALS.get(kind).toStack(); }
+    /** An empty one. */
+    public static ItemStack cell(PowerCell kind) { return CELLS.get(kind).toStack(); }
 
-    /** A field case without crystals. */
-    public static ItemStack crystalCase(Crystal kind) { return CRYSTAL_CASES.get(kind).toStack(); }
+    /** A field case without cells. */
+    public static ItemStack cellCase(PowerCell kind) { return CELL_CASES.get(kind).toStack(); }
 
-    public static List<DeferredItem<CrystalItem>> crystals() { return List.copyOf(CRYSTALS.values()); }
+    public static List<DeferredItem<PowerCellItem>> cells() { return List.copyOf(CELLS.values()); }
 
-    public static List<DeferredItem<CrystalCaseItem>> crystalCases() { return List.copyOf(CRYSTAL_CASES.values()); }
+    public static List<DeferredItem<CellCaseItem>> cellCases() { return List.copyOf(CELL_CASES.values()); }
 
     public static ItemStack gear(Gear gear) { return GEARS.get(gear).toStack(); }
 
@@ -337,8 +343,8 @@ public final class Content {
                 power("power", Flow.IN, Side.WEST, 6, 0), data(Flow.BOTH, Side.EAST, 6, 0), usb(Side.EAST)));
     }
 
-    private static DeferredBlock<MachineBlock> bank(Crystal kind, String name, int places) {
-        return facing(kind.id() + "_" + name, machinery(), (pos, state) -> new CrystalBank(pos, state, kind, places), power("power", Flow.BOTH, Side.UP));
+    private static DeferredBlock<MachineBlock> bank(String name, PowerCell kind, int places) {
+        return facing(name, machinery(), (pos, state) -> new CellBank(pos, state, kind, places), power("power", Flow.BOTH, Side.UP));
     }
 
     private static DeferredBlock<MachineBlock> microcontroller(Housing housing) {

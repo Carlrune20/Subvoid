@@ -37,6 +37,7 @@ import subvoid.api.Wire;
 import subvoid.blueprint.Area;
 import subvoid.mod.Convert;
 import subvoid.mod.Subvoid;
+import subvoid.mod.content.CellBank;
 import subvoid.mod.content.ComputerMachine;
 import subvoid.mod.content.Content;
 import subvoid.mod.content.Disks;
@@ -44,6 +45,7 @@ import subvoid.mod.content.GearCase;
 import subvoid.mod.content.GearedShaft;
 import subvoid.mod.content.MachineBlock;
 import subvoid.mod.content.MachineBlockEntity;
+import subvoid.mod.content.PowerCell;
 import subvoid.mod.content.Terminal;
 import subvoid.mod.wiring.Welds;
 import subvoid.mod.wiring.WireStorage;
@@ -134,11 +136,18 @@ public final class BusTests {
                 .thenExecute(() -> machine(t, button).use()).thenIdle(3).thenExecute(() -> active(t, LAMP, true)).thenSucceed();
     }
 
+    /** Puts four empty lithium cells in a power rig. */
+    private static void fill(GameTestHelper t, BlockPos rig) {
+        var cells = ((CellBank) machine(t, rig)).cells();
+        for (int i = 0; i < cells.getContainerSize(); i++) cells.setItem(i, Content.cell(PowerCell.LITHIUM));
+    }
+
     @GameTest(template = "empty")
     public static void batteryKeepsLampLit(GameTestHelper t) {
         BlockPos battery = new BlockPos(6, 2, 2);
         lampAndGenerator(t);
-        t.setBlock(battery, Content.BATTERY.get().defaultBlockState());
+        t.setBlock(battery, Content.POWER_RIG.get().defaultBlockState());
+        fill(t, battery);
         connect(t, SOURCE, "power", battery, "power", 2_000_000);
         t.startSequence().thenIdle(20).thenExecute(() -> machine(t, SOURCE).use())
                 .thenIdle(20).thenExecute(() -> active(t, LAMP, true)).thenSucceed();
@@ -332,21 +341,22 @@ public final class BusTests {
     public static void batteryMakesUpForUnloadedTime(GameTestHelper t) {
         BlockPos battery = new BlockPos(6, 2, 2);
         lampAndGenerator(t);
-        t.setBlock(battery, Content.BATTERY.get().defaultBlockState());
+        t.setBlock(battery, Content.POWER_RIG.get().defaultBlockState());
+        machine(t, battery).configure("cells", "4");
         machine(t, battery).configure("charge", "50");
         MachineBlockEntity[] loaded = {machine(t, battery)};
         connect(t, battery, "power", LAMP, "power", 2_000_000);
         t.startSequence().thenExecute(() -> machine(t, SOURCE).use()).thenIdle(2).thenExecute(() -> {
             // Loads the battery as if its chunk had been gone for 2,000 ticks.
             var saved = loaded[0].saveWithFullMetadata(t.getLevel().registryAccess());
-            saved.remove("stored");
+            saved.remove("Items");
             saved.putLong("seen", t.getLevel().getGameTime() - 2000);
             loaded[0].loadWithComponents(saved, t.getLevel().registryAccess());
             loaded[0].onLoad();
         }).thenIdle(60).thenExecute(() -> {
-            // The lamp takes 60 W for 100 seconds, which is 139 of the 2,500 mAh.
+            // The lamp takes 60 W for 100 seconds, which is 139 of the 4,000 mAh.
             String reading = loaded[0].reading();
-            t.assertTrue(reading.startsWith("2,35") && reading.contains(" of 5,000 mAh"), reading);
+            t.assertTrue(reading.startsWith("3,85") && reading.contains(" of 8,000 mAh"), reading);
         }).thenSucceed();
     }
 

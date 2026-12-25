@@ -2866,250 +2866,6 @@
       ]
     },
     {
-      "id": "subvoid:battery",
-      "material": {
-        "breachTier": 1,
-        "toughness": 25.0,
-        "reflectivity": 0.3,
-        "roughness": 0.5,
-        "wetness": 0.3,
-        "absorbLow": 0.08,
-        "absorbMid": 0.08,
-        "absorbHigh": 0.07,
-        "soundLoss": 22.0
-      },
-      "settings": [
-        "charge"
-      ],
-      "states": [
-        {
-          "properties": {
-            "active": "true",
-            "facing": "north"
-          },
-          "light": 0,
-          "shape": [
-            [
-              0.0,
-              0.0,
-              0.0,
-              1.0,
-              1.0,
-              1.0
-            ]
-          ],
-          "ports": [
-            {
-              "name": "power",
-              "bus": "POWER",
-              "flow": "BOTH",
-              "side": "UP",
-              "u": 3,
-              "v": 3,
-              "grade": 1
-            }
-          ]
-        },
-        {
-          "properties": {
-            "active": "true",
-            "facing": "south"
-          },
-          "light": 0,
-          "shape": [
-            [
-              0.0,
-              0.0,
-              0.0,
-              1.0,
-              1.0,
-              1.0
-            ]
-          ],
-          "ports": [
-            {
-              "name": "power",
-              "bus": "POWER",
-              "flow": "BOTH",
-              "side": "UP",
-              "u": 4,
-              "v": 4,
-              "grade": 1
-            }
-          ]
-        },
-        {
-          "properties": {
-            "active": "true",
-            "facing": "west"
-          },
-          "light": 0,
-          "shape": [
-            [
-              0.0,
-              0.0,
-              0.0,
-              1.0,
-              1.0,
-              1.0
-            ]
-          ],
-          "ports": [
-            {
-              "name": "power",
-              "bus": "POWER",
-              "flow": "BOTH",
-              "side": "UP",
-              "u": 3,
-              "v": 4,
-              "grade": 1
-            }
-          ]
-        },
-        {
-          "properties": {
-            "active": "true",
-            "facing": "east"
-          },
-          "light": 0,
-          "shape": [
-            [
-              0.0,
-              0.0,
-              0.0,
-              1.0,
-              1.0,
-              1.0
-            ]
-          ],
-          "ports": [
-            {
-              "name": "power",
-              "bus": "POWER",
-              "flow": "BOTH",
-              "side": "UP",
-              "u": 4,
-              "v": 3,
-              "grade": 1
-            }
-          ]
-        },
-        {
-          "properties": {
-            "active": "false",
-            "facing": "north"
-          },
-          "default": true,
-          "light": 0,
-          "shape": [
-            [
-              0.0,
-              0.0,
-              0.0,
-              1.0,
-              1.0,
-              1.0
-            ]
-          ],
-          "ports": [
-            {
-              "name": "power",
-              "bus": "POWER",
-              "flow": "BOTH",
-              "side": "UP",
-              "u": 3,
-              "v": 3,
-              "grade": 1
-            }
-          ]
-        },
-        {
-          "properties": {
-            "active": "false",
-            "facing": "south"
-          },
-          "light": 0,
-          "shape": [
-            [
-              0.0,
-              0.0,
-              0.0,
-              1.0,
-              1.0,
-              1.0
-            ]
-          ],
-          "ports": [
-            {
-              "name": "power",
-              "bus": "POWER",
-              "flow": "BOTH",
-              "side": "UP",
-              "u": 4,
-              "v": 4,
-              "grade": 1
-            }
-          ]
-        },
-        {
-          "properties": {
-            "active": "false",
-            "facing": "west"
-          },
-          "light": 0,
-          "shape": [
-            [
-              0.0,
-              0.0,
-              0.0,
-              1.0,
-              1.0,
-              1.0
-            ]
-          ],
-          "ports": [
-            {
-              "name": "power",
-              "bus": "POWER",
-              "flow": "BOTH",
-              "side": "UP",
-              "u": 3,
-              "v": 4,
-              "grade": 1
-            }
-          ]
-        },
-        {
-          "properties": {
-            "active": "false",
-            "facing": "east"
-          },
-          "light": 0,
-          "shape": [
-            [
-              0.0,
-              0.0,
-              0.0,
-              1.0,
-              1.0,
-              1.0
-            ]
-          ],
-          "ports": [
-            {
-              "name": "power",
-              "bus": "POWER",
-              "flow": "BOTH",
-              "side": "UP",
-              "u": 4,
-              "v": 3,
-              "grade": 1
-            }
-          ]
-        }
-      ]
-    },
-    {
       "id": "subvoid:bearing",
       "material": {
         "breachTier": 1,
@@ -10260,8 +10016,8 @@
         "soundLoss": 22.0
       },
       "settings": [
-        "charge",
-        "crystals"
+        "cells",
+        "charge"
       ],
       "states": [
         {
@@ -10505,8 +10261,8 @@
         "soundLoss": 22.0
       },
       "settings": [
-        "charge",
-        "crystals"
+        "cells",
+        "charge"
       ],
       "states": [
         {
@@ -19366,8 +19122,8 @@
         "soundLoss": 22.0
       },
       "settings": [
-        "charge",
-        "crystals"
+        "cells",
+        "charge"
       ],
       "states": [
         {
@@ -19611,8 +19367,253 @@
         "soundLoss": 22.0
       },
       "settings": [
-        "charge",
-        "crystals"
+        "cells",
+        "charge"
+      ],
+      "states": [
+        {
+          "properties": {
+            "active": "true",
+            "facing": "north"
+          },
+          "light": 0,
+          "shape": [
+            [
+              0.0,
+              0.0,
+              0.0,
+              1.0,
+              1.0,
+              1.0
+            ]
+          ],
+          "ports": [
+            {
+              "name": "power",
+              "bus": "POWER",
+              "flow": "BOTH",
+              "side": "UP",
+              "u": 3,
+              "v": 3,
+              "grade": 1
+            }
+          ]
+        },
+        {
+          "properties": {
+            "active": "true",
+            "facing": "south"
+          },
+          "light": 0,
+          "shape": [
+            [
+              0.0,
+              0.0,
+              0.0,
+              1.0,
+              1.0,
+              1.0
+            ]
+          ],
+          "ports": [
+            {
+              "name": "power",
+              "bus": "POWER",
+              "flow": "BOTH",
+              "side": "UP",
+              "u": 4,
+              "v": 4,
+              "grade": 1
+            }
+          ]
+        },
+        {
+          "properties": {
+            "active": "true",
+            "facing": "west"
+          },
+          "light": 0,
+          "shape": [
+            [
+              0.0,
+              0.0,
+              0.0,
+              1.0,
+              1.0,
+              1.0
+            ]
+          ],
+          "ports": [
+            {
+              "name": "power",
+              "bus": "POWER",
+              "flow": "BOTH",
+              "side": "UP",
+              "u": 3,
+              "v": 4,
+              "grade": 1
+            }
+          ]
+        },
+        {
+          "properties": {
+            "active": "true",
+            "facing": "east"
+          },
+          "light": 0,
+          "shape": [
+            [
+              0.0,
+              0.0,
+              0.0,
+              1.0,
+              1.0,
+              1.0
+            ]
+          ],
+          "ports": [
+            {
+              "name": "power",
+              "bus": "POWER",
+              "flow": "BOTH",
+              "side": "UP",
+              "u": 4,
+              "v": 3,
+              "grade": 1
+            }
+          ]
+        },
+        {
+          "properties": {
+            "active": "false",
+            "facing": "north"
+          },
+          "default": true,
+          "light": 0,
+          "shape": [
+            [
+              0.0,
+              0.0,
+              0.0,
+              1.0,
+              1.0,
+              1.0
+            ]
+          ],
+          "ports": [
+            {
+              "name": "power",
+              "bus": "POWER",
+              "flow": "BOTH",
+              "side": "UP",
+              "u": 3,
+              "v": 3,
+              "grade": 1
+            }
+          ]
+        },
+        {
+          "properties": {
+            "active": "false",
+            "facing": "south"
+          },
+          "light": 0,
+          "shape": [
+            [
+              0.0,
+              0.0,
+              0.0,
+              1.0,
+              1.0,
+              1.0
+            ]
+          ],
+          "ports": [
+            {
+              "name": "power",
+              "bus": "POWER",
+              "flow": "BOTH",
+              "side": "UP",
+              "u": 4,
+              "v": 4,
+              "grade": 1
+            }
+          ]
+        },
+        {
+          "properties": {
+            "active": "false",
+            "facing": "west"
+          },
+          "light": 0,
+          "shape": [
+            [
+              0.0,
+              0.0,
+              0.0,
+              1.0,
+              1.0,
+              1.0
+            ]
+          ],
+          "ports": [
+            {
+              "name": "power",
+              "bus": "POWER",
+              "flow": "BOTH",
+              "side": "UP",
+              "u": 3,
+              "v": 4,
+              "grade": 1
+            }
+          ]
+        },
+        {
+          "properties": {
+            "active": "false",
+            "facing": "east"
+          },
+          "light": 0,
+          "shape": [
+            [
+              0.0,
+              0.0,
+              0.0,
+              1.0,
+              1.0,
+              1.0
+            ]
+          ],
+          "ports": [
+            {
+              "name": "power",
+              "bus": "POWER",
+              "flow": "BOTH",
+              "side": "UP",
+              "u": 4,
+              "v": 3,
+              "grade": 1
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "subvoid:lithium_power_rig",
+      "material": {
+        "breachTier": 1,
+        "toughness": 25.0,
+        "reflectivity": 0.3,
+        "roughness": 0.5,
+        "wetness": 0.3,
+        "absorbLow": 0.08,
+        "absorbMid": 0.08,
+        "absorbHigh": 0.07,
+        "soundLoss": 22.0
+      },
+      "settings": [
+        "cells",
+        "charge"
       ],
       "states": [
         {

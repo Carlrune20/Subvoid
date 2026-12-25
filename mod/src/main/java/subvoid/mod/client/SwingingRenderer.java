@@ -27,10 +27,10 @@ final class SwingingRenderer extends EntityRenderer<Swinging> {
         // Clockwise from the front is the other way around for a turn about the axis.
         pose.mulPose(new Quaternionf().rotationAxis((float) Math.toRadians(-swinging.turned(partialTick)), swinging.axis().step()));
         pose.translate(-0.5, -0.5, -0.5);
-        swinging.eachBlock((at, state) -> {
+        swinging.eachBlock((at, state, cells) -> {
             pose.pushPose();
             pose.translate(at.getX(), at.getY(), at.getZ());
-            MachineRenderer.block(state, pose, buffers, light(swinging, at), OverlayTexture.NO_OVERLAY);
+            MachineRenderer.block(state, cells, pose, buffers, light(swinging, at), OverlayTexture.NO_OVERLAY);
             pose.popPose();
         });
         for (Wire wire : swinging.wires())

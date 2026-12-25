@@ -5,22 +5,22 @@ import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.inventory.Slot;
-import subvoid.mod.content.CrystalMenu;
+import subvoid.mod.content.CellMenu;
 
-/** The crystals in a field case or a block, and the charge that they hold together. */
-final class CrystalScreen extends AbstractContainerScreen<CrystalMenu> {
+/** The cells in a field case or a block, and the charge that they hold together. */
+final class CellScreen extends AbstractContainerScreen<CellMenu> {
     private static final int PANEL = 0xFF1E2226, EDGE = 0xFF3A4148, SLOT = 0xFF0F1214, TEXT = 0xFFC8D0D4, DIM = 0xFF7C868C, FULL = 0xFF6FCF7C, LOW = 0xFFE0705A;
     private static final int LINE = 11, BAR = 6;
 
-    CrystalScreen(CrystalMenu menu, Inventory inventory, Component title) {
+    CellScreen(CellMenu menu, Inventory inventory, Component title) {
         super(menu, inventory, title);
-        imageWidth = CrystalMenu.WIDTH;
+        imageWidth = CellMenu.WIDTH;
         imageHeight = menu.inventoryY() + 82;
-        inventoryLabelX = CrystalMenu.LEFT;
+        inventoryLabelX = CellMenu.LEFT;
         inventoryLabelY = menu.inventoryY() - 11;
     }
 
-    private int textX() { return CrystalMenu.LEFT + menu.across * CrystalMenu.PITCH + 8; }
+    private int textX() { return CellMenu.LEFT + menu.across * CellMenu.PITCH + 8; }
 
     @Override
     protected void renderBg(GuiGraphics g, float partialTick, int mouseX, int mouseY) {
@@ -31,7 +31,7 @@ final class CrystalScreen extends AbstractContainerScreen<CrystalMenu> {
             g.fill(x - 1, y - 1, x + 17, y + 17, EDGE);
             g.fill(x, y, x + 16, y + 16, SLOT);
         }
-        int x = leftPos + textX(), y = topPos + CrystalMenu.TOP + 2 * LINE, end = leftPos + imageWidth - CrystalMenu.LEFT;
+        int x = leftPos + textX(), y = topPos + CellMenu.TOP + 2 * LINE, end = leftPos + imageWidth - CellMenu.LEFT;
         g.fill(x - 1, y - 1, end + 1, y + BAR + 1, EDGE);
         g.fill(x, y, end, y + BAR, SLOT);
         if (menu.stored() > 0) g.fill(x, y, x + Math.max(1, (int) ((end - x) * menu.stored() / menu.capacity())), y + BAR, menu.stored() * 5 > menu.capacity() ? FULL : LOW);
@@ -39,12 +39,12 @@ final class CrystalScreen extends AbstractContainerScreen<CrystalMenu> {
 
     @Override
     protected void renderLabels(GuiGraphics g, int mouseX, int mouseY) {
-        g.drawString(font, title, CrystalMenu.LEFT, 6, TEXT, false);
+        g.drawString(font, title, CellMenu.LEFT, 6, TEXT, false);
         g.drawString(font, playerInventoryTitle, inventoryLabelX, inventoryLabelY, DIM, false);
-        g.drawString(font, Component.translatable("subvoid.crystal.stored", menu.charge()), textX(), CrystalMenu.TOP, TEXT, false);
-        g.drawString(font, Component.translatable("subvoid.crystal.of", menu.most()), textX(), CrystalMenu.TOP + LINE, DIM, false);
+        g.drawString(font, Component.translatable("subvoid.cell.stored", menu.charge()), textX(), CellMenu.TOP, TEXT, false);
+        g.drawString(font, Component.translatable("subvoid.cell.of", menu.most()), textX(), CellMenu.TOP + LINE, DIM, false);
         if (menu.watts() != 0)
-            g.drawString(font, Component.translatable(menu.watts() > 0 ? "subvoid.crystal.charging" : "subvoid.crystal.giving", Math.abs(menu.watts())), textX(), CrystalMenu.TOP + 3 * LINE, DIM, false);
+            g.drawString(font, Component.translatable(menu.watts() > 0 ? "subvoid.cell.charging" : "subvoid.cell.giving", Math.abs(menu.watts())), textX(), CellMenu.TOP + 3 * LINE, DIM, false);
     }
 
     @Override

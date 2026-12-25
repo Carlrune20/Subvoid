@@ -3,7 +3,6 @@ package subvoid.mod.arms;
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.List;
-import java.util.function.BiConsumer;
 import java.util.function.Function;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -17,10 +16,12 @@ import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 import net.minecraft.world.phys.shapes.CollisionContext;
 import net.neoforged.neoforge.entity.PartEntity;
+import org.apache.commons.lang3.function.TriConsumer;
 import org.jetbrains.annotations.Nullable;
 import subvoid.api.MaterialProfile;
 import subvoid.mod.content.Materials;
 import subvoid.mod.content.Moving;
+import subvoid.mod.content.PowerCell;
 import subvoid.mod.content.Swinging;
 import subvoid.sim.arms.Figure;
 import subvoid.sim.arms.Flight;
@@ -156,7 +157,7 @@ public final class Bullets {
     /** Moving doors and elevators are as strong as the strongest block in them. */
     private static @Nullable BlockState strongest(Entity entity) {
         BlockState[] strongest = {null};
-        BiConsumer<BlockPos, BlockState> look = (pos, state) -> { if (strongest[0] == null || tier(state) > tier(strongest[0])) strongest[0] = state; };
+        TriConsumer<BlockPos, BlockState, PowerCell.Shown> look = (pos, state, cells) -> { if (strongest[0] == null || tier(state) > tier(strongest[0])) strongest[0] = state; };
         if (entity instanceof Moving moving) moving.eachBlock(look);
         else if (entity instanceof Swinging swinging) swinging.eachBlock(look);
         return strongest[0];

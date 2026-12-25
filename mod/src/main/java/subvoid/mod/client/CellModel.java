@@ -18,46 +18,46 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.neoforged.neoforge.client.model.BakedModelWrapper;
 import net.neoforged.neoforge.client.model.data.ModelData;
 import org.jetbrains.annotations.Nullable;
-import subvoid.mod.content.Crystal;
-import subvoid.mod.content.CrystalBank;
-import subvoid.mod.content.CrystalCaseItem;
+import subvoid.mod.content.CellBank;
+import subvoid.mod.content.CellCaseItem;
+import subvoid.mod.content.PowerCell;
 
 /**
- * A field case or a block with the crystals that are in it. Its model has all of them, and the tint index of a face says what it belongs to:
- * {@link #CRYSTALS} and twice the place of a crystal, plus one if it is charged, or {@link #GAUGE} and a step of the gauge.
+ * A field case or a block with the cells that are in it. Its model has all of them, and the tint index of a face says what it belongs to:
+ * {@link #CELLS} and twice the place of a cell, plus one if it is charged, or {@link #GAUGE} and a step of the gauge.
  */
-final class CrystalModel extends BakedModelWrapper<BakedModel> {
-    private static final int CRYSTALS = 10, GAUGE = 40;
+final class CellModel extends BakedModelWrapper<BakedModel> {
+    private static final int CELLS = 10, GAUGE = 40;
 
     /** For an item, which has no other way to say what is in it. */
-    private final Crystal.Shown shown;
-    private final Map<Crystal.Shown, BakedModel> items = new HashMap<>();
+    private final PowerCell.Shown shown;
+    private final Map<PowerCell.Shown, BakedModel> items = new HashMap<>();
     private final ItemOverrides overrides = new ItemOverrides() {
         @Override
         public BakedModel resolve(BakedModel model, ItemStack stack, @Nullable ClientLevel level, @Nullable LivingEntity holder, int seed) {
-            Crystal.Shown now = stack.getItem() instanceof CrystalCaseItem ? CrystalCaseItem.shown(stack) : Crystal.Shown.EMPTY;
-            return now.equals(shown) ? CrystalModel.this : items.computeIfAbsent(now, s -> new CrystalModel(originalModel, s));
+            PowerCell.Shown now = stack.getItem() instanceof CellCaseItem ? CellCaseItem.shown(stack) : PowerCell.Shown.EMPTY;
+            return now.equals(shown) ? CellModel.this : items.computeIfAbsent(now, s -> new CellModel(originalModel, s));
         }
     };
 
-    CrystalModel(BakedModel whole) { this(whole, Crystal.Shown.EMPTY); }
+    CellModel(BakedModel whole) { this(whole, PowerCell.Shown.EMPTY); }
 
-    private CrystalModel(BakedModel whole, Crystal.Shown shown) {
+    private CellModel(BakedModel whole, PowerCell.Shown shown) {
         super(whole);
         this.shown = shown;
     }
 
-    private static boolean visible(BakedQuad quad, Crystal.Shown shown) {
+    private static boolean visible(BakedQuad quad, PowerCell.Shown shown) {
         int tint = quad.getTintIndex();
-        if (tint < CRYSTALS) return true;
+        if (tint < CELLS) return true;
         if (tint >= GAUGE) return tint - GAUGE < shown.steps();
-        int place = 1 << (tint - CRYSTALS) / 2;
-        return (shown.filled() & place) != 0 && ((shown.charged() & place) != 0) == ((tint - CRYSTALS) % 2 == 1);
+        int place = 1 << (tint - CELLS) / 2;
+        return (shown.filled() & place) != 0 && ((shown.charged() & place) != 0) == ((tint - CELLS) % 2 == 1);
     }
 
     @Override
     public List<BakedQuad> getQuads(@Nullable BlockState state, @Nullable Direction side, RandomSource random, ModelData data, @Nullable RenderType type) {
-        Crystal.Shown now = data.has(CrystalBank.SHOWN) ? data.get(CrystalBank.SHOWN) : shown;
+        PowerCell.Shown now = data.has(CellBank.SHOWN) ? data.get(CellBank.SHOWN) : shown;
         return super.getQuads(state, side, random, data, type).stream().filter(quad -> visible(quad, now)).toList();
     }
 

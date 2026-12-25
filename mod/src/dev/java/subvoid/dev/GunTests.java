@@ -24,6 +24,8 @@ import subvoid.mod.arms.Target;
 import subvoid.mod.body.Body;
 import subvoid.mod.content.Arms;
 import subvoid.mod.content.Content;
+import subvoid.mod.content.PowerCell;
+import subvoid.mod.content.PowerCellItem;
 
 /** Shooting, loading and what stops bullets. Shots are fired the way a client would ask for them. */
 @GameTestHolder(Subvoid.ID)
@@ -131,9 +133,25 @@ public final class GunTests {
             lane.through("kd_ar14", "ammo_5_56mm_ap", Content.CONCRETE.get(), false);
             lane.through("kd_dm11", "ammo_7_62mm_ap", Content.CONCRETE.get(), true);
             lane.through("kd_dm11", "ammo_7_62mm", Content.STEEL_PLATE.get(), false);
-            lane.through("ux_rg9", "battery_cell", Content.CONCRETE.get(), true);
-            lane.through("ux_rg9", "battery_cell", Blocks.OBSIDIAN, false);
+            lane.through("ux_rg9", "lithium_cell", Content.CONCRETE.get(), true);
+            lane.through("ux_rg9", "lithium_cell", Blocks.OBSIDIAN, false);
         }
+        BodyTests.leave(player);
+        t.succeed();
+    }
+
+    /** One cell has enough for a whole magazine, and stays when it is empty. */
+    @GameTest(template = "empty")
+    public static void railgunsLoadFromCells(GameTestHelper t) {
+        ServerPlayer player = BodyTests.player(t);
+        ItemStack gun = arm(player, "ux_rg9", "lithium_cell", 2), cell = PowerCellItem.full(item("lithium_cell"));
+        player.getInventory().setItem(10, new ItemStack(item("lithium_cell")));
+        t.assertTrue(Guns.supply(player, Guns.gun(gun)).isEmpty(), "An empty cell counts as ammo");
+        player.getInventory().setItem(11, cell);
+        Shooting.reload(player, false);
+        pass(player, 71);
+        t.assertTrue(Guns.loaded(gun).rounds() == 8, "It has " + Guns.loaded(gun).rounds() + " rounds");
+        t.assertTrue(player.getInventory().getItem(11) == cell && PowerCell.shots(cell) == 2, "The cell has " + PowerCell.shots(cell) + " shots left");
         BodyTests.leave(player);
         t.succeed();
     }
@@ -262,7 +280,7 @@ public final class GunTests {
     public static void everyGunInThePlanHasNumbers(GameTestHelper t) {
         long ready = Arms.GUNS.stream().filter(gun -> Guns.gun(gun.toStack()) != null).count();
         t.assertTrue(ready == 15, ready + " guns shoot");
-        for (var gun : Arms.GUNS) if (Guns.gun(gun.toStack()) instanceof subvoid.sim.arms.Gun numbers) t.assertTrue(Arms.AMMO.stream().anyMatch(ammo -> Guns.ammo(ammo.get()).caliber().equals(numbers.caliber())), "No ammo for " + gun.getId());
+        for (var gun : Arms.GUNS) if (Guns.gun(gun.toStack()) instanceof subvoid.sim.arms.Gun numbers) t.assertTrue(net.minecraft.core.registries.BuiltInRegistries.ITEM.stream().anyMatch(ammo -> Guns.ammo(ammo) != null && Guns.ammo(ammo).caliber().equals(numbers.caliber())), "No ammo for " + gun.getId());
         t.succeed();
     }
 }

@@ -6,7 +6,6 @@ import java.util.Map;
 import java.util.Objects;
 import java.util.Set;
 import java.util.WeakHashMap;
-import java.util.function.BiConsumer;
 import java.util.function.Consumer;
 import java.util.function.Predicate;
 import net.minecraft.core.BlockPos;
@@ -29,6 +28,7 @@ import net.minecraft.world.phys.Vec3;
 import net.neoforged.neoforge.entity.IEntityWithComplexSpawn;
 import net.neoforged.neoforge.entity.PartEntity;
 import net.neoforged.neoforge.event.tick.PlayerTickEvent;
+import org.apache.commons.lang3.function.TriConsumer;
 import org.jetbrains.annotations.Nullable;
 import subvoid.api.Wire;
 import subvoid.blueprint.Welded;
@@ -173,7 +173,7 @@ public final class Moving extends Entity implements IEntityWithComplexSpawn {
     // What it looks like, for the client
 
     /** Shows each block, with its position relative to the corner of the block that this entity stands in. */
-    public void eachBlock(BiConsumer<BlockPos, BlockState> action) { assembly.pieces().forEach(p -> action.accept(p.at(), p.state())); }
+    public void eachBlock(TriConsumer<BlockPos, BlockState, PowerCell.Shown> action) { assembly.pieces().forEach(p -> action.accept(p.at(), p.state(), p.cells())); }
 
     public List<Wire> wires() { return assembly.wires(); }
 
