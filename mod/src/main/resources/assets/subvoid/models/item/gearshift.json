@@ -1,5 +1,5 @@
 {
-  "parent": "subvoid:block/gearshift_n",
+  "parent": "subvoid:block/gearshift_item",
   "display": {
     "gui": {
       "rotation": [

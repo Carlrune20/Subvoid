@@ -15,6 +15,7 @@ import subvoid.mod.content.Arms;
 import subvoid.mod.content.Content;
 import subvoid.mod.content.Materials;
 import subvoid.mod.content.Moving;
+import subvoid.mod.content.Plugged;
 import subvoid.mod.content.Tablet;
 import subvoid.mod.content.TabletView;
 import subvoid.mod.content.TerminalInput;
@@ -25,6 +26,7 @@ import subvoid.mod.land.NoMobs;
 import subvoid.mod.land.Terrain;
 import subvoid.mod.sky.Skies;
 import subvoid.mod.wiring.LevelNetwork;
+import subvoid.mod.wiring.Tripwires;
 import subvoid.mod.wiring.WireStorage;
 
 @Mod(Subvoid.ID)
@@ -46,6 +48,7 @@ public final class Subvoid {
         bus.addListener(WeldInput::register);
         bus.addListener(WireInput::register);
         NeoForge.EVENT_BUS.register(LevelNetwork.class);
+        NeoForge.EVENT_BUS.register(Tripwires.class);
         NeoForge.EVENT_BUS.register(Body.class);
         NeoForge.EVENT_BUS.register(Movement.class);
         NeoForge.EVENT_BUS.register(OneHand.class);
@@ -57,6 +60,7 @@ public final class Subvoid {
         NeoForge.EVENT_BUS.addListener(WelderItem::onPlace);
         NeoForge.EVENT_BUS.addListener(Moving::onPlayerTick);
         NeoForge.EVENT_BUS.addListener(Tablet::onServerStopped);
+        NeoForge.EVENT_BUS.addListener(Plugged::onServerStopped);
     }
 
     public static ResourceLocation id(String path) { return ResourceLocation.fromNamespaceAndPath(ID, path); }

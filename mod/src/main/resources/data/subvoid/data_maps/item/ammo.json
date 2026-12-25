@@ -11,6 +11,6 @@
     "subvoid:ammo_7_62mm": {"caliber": "7.62mm", "damage": 1, "power": 0},
     "subvoid:ammo_7_62mm_ap": {"caliber": "7.62mm", "damage": 0.75, "power": 1},
     "subvoid:ammo_7_62mm_hp": {"caliber": "7.62mm", "damage": 1.3, "power": -1},
-    "subvoid:battery_cell": {"caliber": "battery_cell", "damage": 1, "power": 0}
+    "subvoid:lithium_cell": {"caliber": "lithium_cell", "damage": 1, "power": 0}
   }
 }

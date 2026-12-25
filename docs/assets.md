@@ -28,18 +28,19 @@ The first, rusty set is in `art/worn/`. It is for run-down places later, and is 
 | Block | Model files in `models/block/` | Notes |
 | --- | --- | --- |
 | Concrete, steel plate | `concrete.json`, `steel_plate.json` | The same picture on every side, which repeats without a seam |
-| Generator, battery, breaker, lamp, switch, motor, fan, jammer, door drive, clutch, brake, computer cases, programmer | `<name>.json`, `<name>_active.json` | The second model shows while it is on. Front faces north |
-| Junction box, gearbox, corner gearbox, gear case, EMP charge, rope pulley, keyboard | `<name>.json` | Front faces north |
+| Generator, breaker, lamp, switch, motor, fan, jammer, door drive, clutch, brake, computer cases, programmer | `<name>.json`, `<name>_active.json` | The second model shows while it is on. Front faces north |
+| Lithium power rig, energy and lapotron crystal accumulators and arrays | `lithium_power_rig.json`, `<kind>_crystal_accumulator.json`, `<kind>_crystal_array.json` | One model with every cell and every light of the gauge in it. The tint index of a face says what it belongs to: 10 plus twice the place for an empty cell, 11 plus twice the place for a charged one, 40 and up for the gauge. `CellModel` leaves out what is not there |
+| Junction box, gearbox, corner gearbox, gear case, EMP charge, rope pulley, elevator pulley, keyboard | `<name>.json` | Front faces north |
 | Terminal | `terminal.json`, `terminal_active.json` | The game writes on the glass, which is tilted. `MachineRenderer` holds the numbers. `terminal_item.json` is for the hand |
 | Screen | `screen.json`, `screen_active.json` | The glass and the back. `screen_left.json`, `_right`, `_up` and `_down` are the edges, which are left out where another screen of the same display is |
 | Ceiling light, emergency light, sensor, antenna, the four microcontrollers, elevator call panel | `<name>.json`, `<name>_active.json` | Drawn hanging on a wall behind them, facing north. The game tips them onto floors and ceilings |
 | Fan rotor | `fan_rotor.json` | Drawn separately inside the fan's housing, because it turns about the middle of the block. `fan_item.json` is the fan with its rotor, for the hand |
 | Bearing | `bearing.json`, `bearing_plate.json` | A plain test model. The plate is drawn separately, because it turns with the load about the middle of the block. Both are drawn on a wall behind them, with the plate facing north. `bearing_item.json` is both, for the hand |
 | Valve wheel, hand winch | `valve_wheel.json` and `valve_wheel_wheel.json`, `hand_winch.json` and `hand_winch_crank.json` | Plain test models. The second one is drawn separately, because it turns about the middle of the block. Both hang on a wall behind them, facing north. `<name>_item.json` is both, for the hand |
-| Drive chain | `chain_link.json` | A plain test model of one link, along x through the middle. The game lays out one every 0.2 blocks. The wheels at the ends are small basic gears |
+| Drive chain | `chain_link.json` | A plain test model of one link, along x through the middle. The game lays out one every 0.2 blocks, or smaller ones closer together if an end is in a gearbox |
 | Pipe | `pipe.json` | A plain test model, drawn upright |
 | Platform | `platform.json` | A grate on a braced frame, for elevator floors and catwalks |
-| Gearshift | `gearshift_r.json`, `gearshift_n.json`, `gearshift_1.json` to `gearshift_3.json` | One for each position of its lever |
+| Gearshift | `gearshift_f.json`, `gearshift_r.json`, `gearshift_n.json` | Forward, reverse, and waiting between two turns |
 | Gears and cogwheels | `models/obj/gear_small.obj`, `gear_medium.obj`, `gear_large.obj`, `cogwheel_small.obj`, `cogwheel_large.obj`, and `textures/item/basic_gear.png` to `advanced_gear.png` | Turning about z through the middle. One block wide between the shafts of two gears, which gearboxes draw at about a quarter of that. Cogwheels are drawn as they are: a small one reaches 0.5 blocks to where it meshes and a large one 0.91 |
 | Shafts inside gearboxes | `thin_shaft.json` | Along z, and drawn as long as they need to be |
 | Covered shaft, shaft | `covered_shaft.json`, `shaft.json` | Drawn upright |
@@ -48,6 +49,9 @@ The first, rusty set is in `art/worn/`. It is for run-down places later, and is 
 Items carried in hand are models too, in `models/item/`. Computer parts are `<tier>_<part>.json`. Basic parts are light grey and
 green, industrial ones dark with orange, military ones olive, and advanced ones white and blue. Wires in the world are plain colors
 in `textures/block/`, one for data and eight for power.
+
+Lithium cells and crystals are `<name>.json` when empty and `<name>_charged.json` with charge. Field cases, `<name>_case.json`, have all
+four in the model, marked with tint indexes like in the blocks for them.
 
 The tablet is `tablet.json` with a dark screen and `tablet_on.json` with a lit one.
 
@@ -70,7 +74,7 @@ in pixels from the west, bottom and north edges of the block.
 
 | Block | Port | Face | Pixels |
 | --- | --- | --- | --- |
-| Generator, battery, motor, jammer | Power | Top | 6-7 from west, 6-7 from north |
+| Generator, lithium power rig, blocks for crystals, motor, jammer | Power | Top | 6-7 from west, 6-7 from north |
 | Generator, motor, jammer, EMP charge | Data | Top | 12-13 from west, 12-13 from north |
 | Lamp | Power | Bottom | 2-3 from west, 12-13 from north |
 | Lamp | Data | Bottom | 12-13 from west, 12-13 from north |
@@ -80,7 +84,7 @@ in pixels from the west, bottom and north edges of the block.
 | Desktop, rack and rugged computer | Power | West | 12-13 from north, 0-1 from bottom |
 | Desktop, rack and rugged computer | Data | East | 12-13 from north, 0-1 from bottom |
 | Screen | Data | Bottom | 6-7 from west, 14-15 from north |
-| Door drive | Power, data | Front | 2-3 and 12-13 from west, 12-13 from bottom |
+| Door drive | Data | Front | 12-13 from west, 12-13 from bottom |
 | Junction box | Power | All six faces | 6-7 on both axes |
 
 `catalog/blocks.json` lists every port exactly.

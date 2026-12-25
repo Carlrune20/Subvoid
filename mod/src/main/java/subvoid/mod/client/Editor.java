@@ -6,6 +6,7 @@ import org.lwjgl.glfw.GLFW;
 import subvoid.mod.content.ComputerMachine;
 import subvoid.mod.content.ScreenView;
 import subvoid.sim.shell.Computer;
+import subvoid.sim.shell.Ink;
 
 /** Edits a file on a computer's screen. The text lives here until it is saved. */
 final class Editor {
@@ -149,7 +150,7 @@ final class Editor {
             int y = (i + 1) * TerminalScreen.LINE;
             screen.write(g, String.format(Locale.ROOT, "%" + (GUTTER - 1) + "d", top + i + 1), 0, y, dim);
             // Remarks are darker than what runs.
-            if (line.length() > left) screen.write(g, line.substring(left, Math.min(line.length(), left + wide)), GUTTER * TerminalScreen.CELL, y, line.toString().stripLeading().startsWith("#") ? dim : color);
+            if (line.length() > left) screen.write(g, Ink.shown(line.substring(left, Math.min(line.length(), left + wide))), GUTTER * TerminalScreen.CELL, y, line.toString().stripLeading().startsWith("#") ? dim : color);
         }
         String ask = question == Question.FIND ? "Find: " : "Go to line: ";
         screen.bar(g, view, view.rows() - 1, question != null ? ask + answer.text() + "_" : note.isEmpty() ? KEYS : note, color);

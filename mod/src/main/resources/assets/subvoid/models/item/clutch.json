@@ -1,5 +1,5 @@
 {
-  "parent": "subvoid:block/clutch",
+  "parent": "subvoid:block/clutch_item",
   "display": {
     "gui": {
       "rotation": [

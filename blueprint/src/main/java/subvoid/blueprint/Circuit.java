@@ -8,7 +8,6 @@ import java.util.Map;
 import java.util.Set;
 import subvoid.api.BlockKey;
 import subvoid.api.Bus;
-import subvoid.api.Chain;
 import subvoid.api.CornerShafts;
 import subvoid.api.Flow;
 import subvoid.api.Gear;
@@ -26,6 +25,7 @@ import subvoid.api.Side;
 public final class Circuit {
     /** Settings of gearboxes that people fill, and of a shaft. */
     static final String GEARS = "gears", GEAR = "gear", CHAIN = "chain";
+    static final String CORNER = "subvoid:corner_gearbox", GEARSHIFT = "subvoid:gearshift";
 
     private record Terminal(BlockKey at, Catalog.State state, Port port) {}
 
@@ -42,13 +42,19 @@ public final class Circuit {
             if (state != null && !state.ports().isEmpty()) machines.put(at, state);
         });
         Map<List<Object>, PortKey> shafts = new HashMap<>();
+        List<SiteChains.Tie> ties = SiteChains.of(site, catalog, (at, fault) -> {});
+        Map<BlockKey, Set<Integer>> chained = new HashMap<>();
+        for (SiteChains.Tie tie : ties) for (SiteChains.Wheel wheel : List.of(tie.a(), tie.b())) {
+            chained.computeIfAbsent(wheel.at(), at -> new HashSet<>()).add(wheel.number());
+            parents.put(wheel.port(), wheel.port());
+        }
         machines.forEach((at, state) -> {
             for (Port port : state.ports()) {
                 PortKey key = new PortKey(at, port.name());
                 parents.put(key, key);
                 if (port.bus() == Bus.ROTATION) shafts.put(List.of(at, port.side()), key);
             }
-            for (Join join : joins(state, site.settings(at))) unite(new PortKey(at, join.a()), new PortKey(at, join.b()));
+            for (Join join : joins(state, site.settings(at), chained.getOrDefault(at, Set.of()))) unite(new PortKey(at, join.a()), new PortKey(at, join.b()));
         });
         machines.forEach((at, state) -> {
             for (Port port : state.ports()) {
@@ -56,8 +62,8 @@ public final class Circuit {
                 if (other != null) unite(new PortKey(at, port.name()), other);
             }
             for (BlockKey way : Gear.REACH) if (mesh(site, at, way) == Gear.between(way)) unite(new PortKey(at, "a"), new PortKey(at.plus(way), "a"));
-            if (site.settings(at).containsKey(CHAIN) && chainFault(site, at).isEmpty()) unite(new PortKey(at, "a"), new PortKey(at.plus(Chain.parse(site.settings(at).get(CHAIN))), "a"));
         });
+        for (SiteChains.Tie tie : ties) unite(tie.a().port(), tie.b().port());
         SiteSpace space = new SiteSpace(site, catalog, List.of());
         for (SiteWire wire : site.wires()) if (space.fault(wire) == null) unite(wire.a(), wire.b());
 
@@ -73,7 +79,8 @@ public final class Circuit {
                 else aimed.add(List.of(group, target));
             }
         });
-        each((t, group) -> { if (t.port.bus() == Bus.DATA && t.port.flow() == Flow.IN
+        // Off is forward for a gearshift.
+        each((t, group) -> { if (t.port.bus() == Bus.DATA && t.port.flow() == Flow.IN && !t.state.ref().id().equals(GEARSHIFT)
                 && (off.contains(group) || aimed.contains(List.of(group, site.settings(t.at).getOrDefault("name", ""))))) switchedOff.add(t.at); });
         for (int before = -1; before != running.size(); ) {
             before = running.size();
@@ -83,17 +90,17 @@ public final class Circuit {
     }
 
     /** The gears in a gearbox decide what its shafts do. */
-    private static List<Join> joins(Catalog.State state, Map<String, String> settings) {
+    private static List<Join> joins(Catalog.State state, Map<String, String> settings, Set<Integer> chained) {
         if (!settings.containsKey(GEARS)) return state.joins();
         try {
             Gear[] gears = layout(state.ref(), settings.get(GEARS)).gears();
-            return (corner(state.ref()) ? CornerShafts.train(gears, CornerShafts.SIDES.stream().map(side -> state.port(side).side()).toList()) : NineShafts.train(gears)).joins();
+            return (corner(state.ref()) ? CornerShafts.train(gears, CornerShafts.SIDES.stream().map(side -> state.port(side).side()).toList()) : NineShafts.train(gears, chained::contains)).joins();
         } catch (IllegalArgumentException e) {
             return state.joins();
         }
     }
 
-    private static boolean corner(BlockRef ref) { return ref.id().equals("subvoid:corner_gearbox"); }
+    private static boolean corner(BlockRef ref) { return ref.id().equals(CORNER); }
 
     /**
      * What is in a gearbox.
@@ -117,23 +124,6 @@ public final class Circuit {
             return Gear.cogwheel(a).size().teeth + Gear.cogwheel(b).size().teeth;
         } catch (IllegalArgumentException e) {
             return 0;
-        }
-    }
-
-    /** What keeps the chain on this shaft from reaching another one, or nothing. */
-    static String chainFault(Site site, BlockKey at) {
-        try {
-            BlockKey way = Chain.parse(site.settings(at).get(CHAIN)), other = at.plus(way);
-            BlockRef here = site.get(at), there = site.contains(other) ? site.get(other) : null;
-            if (there == null || !there.id().equals(here.id()) || !here.get("axis").equals(there.get("axis"))) return "There is no parallel shaft at " + SiteEditor.text(other);
-            if (site.settings(at).containsKey(GEAR) || site.settings(other).containsKey(GEAR)) return "A shaft holds a cogwheel or a chain, not both";
-            return Chain.fits(switch (here.get("axis")) {
-                case "x" -> Side.EAST;
-                case "y" -> Side.UP;
-                default -> Side.SOUTH;
-            }, way) ? "" : "The shafts have to be side by side, at most " + Chain.REACH + " blocks apart";
-        } catch (IllegalArgumentException e) {
-            return e.getMessage();
         }
     }
 

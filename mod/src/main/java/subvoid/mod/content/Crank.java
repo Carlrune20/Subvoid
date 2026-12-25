@@ -12,11 +12,14 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.block.state.BlockState;
 import subvoid.api.RotationResult;
 import subvoid.api.RotationSpec;
+import subvoid.sim.BusNetwork;
 
 /** Turns a shaft for as long as someone holds the use button on it. It lets go as soon as a machine turns the shaft. */
 public final class Crank extends Machines.Turning {
     /** How long one push lasts. A held button pushes every four ticks. */
-    private static final int PUSH_TICKS = 8, CLICK_TICKS = 10;
+    private static final int PUSH_TICKS = 6, CLICK_TICKS = 10;
+    /** It only stops after whole parts of a turn, in degrees. So a short push turns it this far. */
+    private static final double PART = 90, CLOSE = 1e-3;
 
     private final double speed, torque;
     /** How many people can turn it together. */
@@ -25,6 +28,9 @@ public final class Crank extends Machines.Turning {
     private final Map<UUID, Integer> people = new HashMap<>();
     /** 1 if they turn it clockwise and -1 if they do not, as they see it. */
     private int way = 1;
+    /** How far it has turned since the last whole part, and how many people still finish that. */
+    private double since;
+    private int finishing;
 
     private Crank(BlockPos pos, BlockState state, double speed, double torque, int places) {
         super(pos, state);
@@ -37,12 +43,6 @@ public final class Crank extends Machines.Turning {
 
     static Crank winch(BlockPos pos, BlockState state) { return new Crank(pos, state, 20, 30, 2); }
 
-    /** What a turn clockwise is about the world's axis, for someone who looks at a shaft from this side. 1 or -1. */
-    private static int clockwise(Direction side) { return side.getAxisDirection() == Direction.AxisDirection.NEGATIVE ? 1 : -1; }
-
-    /** Which way people turn a machine with its shaft at the back: 1 if it is clockwise from behind, -1 if it is not, and 0 if they do not turn it. */
-    static int way(RotationResult turning, Direction front) { return turning.hand() ? (int) Math.signum(turning.rpm()) * clockwise(front.getOpposite()) : 0; }
-
     /** The side that people stand on. */
     public Direction front() { return Bearing.front(getBlockState()); }
 
@@ -52,7 +52,11 @@ public final class Crank extends Machines.Turning {
     @Override
     public void use(Player player) {
         int to = player.isSecondaryUseActive() ? -1 : 1;
-        if (to != way) people.clear();
+        if (to != way) {
+            people.clear();
+            finishing = 0;
+            since = (PART - since) % PART;
+        }
         way = to;
         if (people.size() < places || people.containsKey(player.getUUID())) people.put(player.getUUID(), PUSH_TICKS);
         String trouble = switch (turning().state()) {
@@ -66,13 +70,28 @@ public final class Crank extends Machines.Turning {
 
     @Override
     protected void run(Outbox outbox) {
+        int before = people.size();
         people.replaceAll((person, left) -> left - 1);
         people.values().removeIf(left -> left <= 0);
+        if (!people.isEmpty()) finishing = 0;
+        else if (before > 0) finishing = before;
+        if (finishing > 0 && (since == 0 || !turning().hand())) finishing = 0;
         active(!people.isEmpty());
         if (turning().hand() && !people.isEmpty() && level.getGameTime() % CLICK_TICKS == 0) level.playSound(null, worldPosition, SoundEvents.CHAIN_STEP, SoundSource.BLOCKS, 0.5f, 0.8f);
     }
 
-    @Override public RotationSpec rotation(String port) { return people.isEmpty() ? RotationSpec.NONE : RotationSpec.byHand(speed * way * clockwise(front()), torque * people.size()); }
-    @Override public void rotated(String port, RotationResult result) { turning(result); }
+    @Override
+    public RotationSpec rotation(String port) {
+        if (people.isEmpty() && finishing == 0) return RotationSpec.NONE;
+        double rpm = finishing == 0 ? speed : Math.min(speed, (PART - since) / BusNetwork.DEGREES);
+        return RotationSpec.byHand(-rpm * way * Machines.clockwise(front()), torque * Math.max(people.size(), finishing));
+    }
+
+    @Override
+    public void rotated(String port, RotationResult result) {
+        turning(result);
+        since = result.hand() ? (since + Math.abs(result.rpm()) * BusNetwork.DEGREES) % PART : 0;
+        if (since < CLOSE || since > PART - CLOSE) since = 0;
+    }
     @Override public String reading() { return (people.isEmpty() ? "let go, " : people.size() == 1 ? "turned by hand, " : "turned by " + people.size() + " people, ") + super.reading(); }
 }

@@ -15,6 +15,8 @@ import net.minecraft.nbt.NbtOps;
 import net.minecraft.nbt.StringTag;
 import net.minecraft.world.ContainerHelper;
 import net.minecraft.world.InteractionHand;
+import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.MoverType;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.context.UseOnContext;
@@ -28,6 +30,7 @@ import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.neoforge.gametest.GameTestHolder;
 import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
+import subvoid.api.Bus;
 import subvoid.api.Frame;
 import subvoid.api.Gear;
 import subvoid.api.Join;
@@ -37,6 +40,7 @@ import subvoid.api.Wire;
 import subvoid.blueprint.Area;
 import subvoid.mod.Convert;
 import subvoid.mod.Subvoid;
+import subvoid.mod.content.CellBank;
 import subvoid.mod.content.ComputerMachine;
 import subvoid.mod.content.Content;
 import subvoid.mod.content.Disks;
@@ -44,6 +48,8 @@ import subvoid.mod.content.GearCase;
 import subvoid.mod.content.GearedShaft;
 import subvoid.mod.content.MachineBlock;
 import subvoid.mod.content.MachineBlockEntity;
+import subvoid.mod.content.Pulleys;
+import subvoid.mod.content.PowerCell;
 import subvoid.mod.content.Terminal;
 import subvoid.mod.wiring.Welds;
 import subvoid.mod.wiring.WireStorage;
@@ -94,10 +100,10 @@ public final class BusTests {
         }).thenIdle(3).thenExecute(() -> active(t, LAMP, false)).thenSucceed();
     }
 
-    /** Orders that come at any moment, faster than the door can follow. It must always end where it belongs. */
+    /** Orders to its gearshift that come at any moment, faster than the door can follow. It must always end where it belongs. */
     @GameTest(template = "empty", timeoutTicks = 1000)
     public static void doorEndsWhereItShould(GameTestHelper t) {
-        BlockPos drive = new BlockPos(8, 5, 8);
+        BlockPos drive = new BlockPos(8, 5, 8), shift = drive.north(), motor = shift.north();
         floor(t);
         generator(t);
         // Four blocks wide, with the drive above the second. It opens to the west, seen from the south.
@@ -106,18 +112,56 @@ public final class BusTests {
         // The wall above, and beside the space that the door needs. The wire may run along the door at first, and then has to move.
         for (int x = 0; x < 16; x++) for (int y = 2; y <= 6; y++) if (y >= 5 || x < 2 || x > 10) t.setBlock(x, y, 8, Content.CONCRETE.get());
         t.setBlock(drive, Content.DOOR_DRIVE.get().defaultBlockState().setValue(MachineBlock.Facing.FACING, Direction.SOUTH));
-        connect(t, SOURCE, "power", drive, "power", 2_000_000);
+        machine(t, drive).configure("slide", "left");
+        for (int y = 2; y < motor.getY(); y++) t.setBlock(motor.atY(y), Content.CONCRETE.get());
+        t.setBlock(shift, Content.GEARSHIFT.get().defaultBlockState().setValue(MachineBlock.Facing.FACING, Direction.SOUTH));
+        t.setBlock(motor, Content.MOTOR.get().defaultBlockState().setValue(MachineBlock.Facing.FACING, Direction.SOUTH));
+        connect(t, SOURCE, "power", motor, "power", 2_000_000);
         Random random = new Random(4);
         GameTestSequence s = t.startSequence().thenIdle(15);
         for (int i = 0; i < 40; i++) {
-            String on = String.valueOf(random.nextInt(2));
-            s.thenExecute(() -> machine(t, drive).receive("data", new Frame("test", "door", Frame.SET, on))).thenIdle(1 + random.nextInt(12));
+            String way = List.of("0", "1", "turn 0").get(random.nextInt(3));
+            s.thenExecute(() -> machine(t, shift).receive("data", new Frame("test", "shift", Frame.SET, way))).thenIdle(1 + random.nextInt(12));
         }
-        for (String on : List.of("1", "0", "1")) s.thenExecute(() -> machine(t, drive).receive("data", new Frame("test", "door", Frame.SET, on))).thenIdle(80).thenExecute(() -> {
-            t.assertTrue(machine(t, drive).reading().equals(on.equals("1") ? "open" : "closed"), "The door is " + machine(t, drive).reading());
+        for (String on : List.of("1", "0", "1")) s.thenExecute(() -> machine(t, shift).receive("data", new Frame("test", "shift", Frame.SET, on))).thenIdle(80).thenExecute(() -> {
+            t.assertTrue(machine(t, drive).reading().startsWith(on.equals("1") ? "open" : "closed"), "The door is " + machine(t, drive).reading());
             for (int x = 1; x < 15; x++) t.assertTrue(t.getBlockState(new BlockPos(x, 3, 8)).is(Content.STEEL_PLATE.get()) == (on.equals("1") ? x >= 3 && x <= 6 : x >= 7 && x <= 10), "Order " + on + ", wrong at " + x);
         });
         s.thenSucceed();
+    }
+
+    /** It takes its load up and down exactly as far as the shaft at its end turns, and passes the turning on. */
+    @GameTest(template = "empty", timeoutTicks = 200)
+    public static void aRopePulleyFollowsItsShaft(GameTestHelper t) {
+        BlockPos pulley = new BlockPos(8, 6, 8), motor = pulley.west(3), beyond = pulley.east(), generator = motor.south(), load = pulley.atY(2);
+        floor(t);
+        t.setBlock(load, Content.STEEL_PLATE.get());
+        // Its right end is in the west.
+        t.setBlock(pulley, Content.ROPE_PULLEY.get().defaultBlockState().setValue(MachineBlock.Facing.FACING, Direction.NORTH));
+        t.setBlock(beyond, Content.SHAFT.get().defaultBlockState().setValue(MachineBlock.Shaft.AXIS, Direction.Axis.X));
+        t.assertTrue(machine(t, pulley).ports().stream().allMatch(port -> port.bus() == Bus.ROTATION && port.side().dx != 0), "Its ports are " + machine(t, pulley).ports());
+        t.setBlock(motor, Content.MOTOR.get().defaultBlockState().setValue(MachineBlock.Facing.FACING, Direction.EAST));
+        t.setBlock(motor.east(), Content.GEAR_CASE.get().defaultBlockState().setValue(MachineBlock.Facing.FACING, Direction.EAST));
+        // A quarter of the speed of the motor.
+        machine(t, motor.east()).configure("gears", "5b:basic_small 2b:basic_large 2f:basic_small 5f:basic_large");
+        t.setBlock(motor.east(2), Content.GEARSHIFT.get().defaultBlockState().setValue(MachineBlock.Facing.FACING, Direction.EAST));
+        t.setBlock(generator, Content.GENERATOR.get().defaultBlockState().setValue(MachineBlock.Facing.FACING, Direction.WEST));
+        machine(t, generator).use();
+        connect(t, generator, "power", motor, "power", 2_000_000);
+        double[] at = new double[2];
+        t.startSequence().thenWaitUntil(() -> t.assertTrue(rope(t, pulley) > 0.5, "It does not move: " + machine(t, pulley).reading())).thenExecute(() -> at[0] = rope(t, pulley))
+                .thenIdle(40).thenExecute(() -> {
+                    t.assertTrue(Math.abs(rope(t, pulley) - at[0] - 40 * 45 / 1200.0) < 0.01, "It went " + (rope(t, pulley) - at[0]) + " blocks up in two seconds");
+                    t.assertTrue(machine(t, beyond).reading().startsWith("45 rpm"), "The shaft beyond is at " + machine(t, beyond).reading());
+                    machine(t, motor.east(2)).use(t.makeMockPlayer(GameType.SURVIVAL));
+                }).thenIdle(3).thenExecute(() -> at[1] = rope(t, pulley)).thenIdle(20)
+                .thenExecute(() -> t.assertTrue(Math.abs(at[1] - rope(t, pulley) - 20 * 45 / 1200.0) < 0.01, "It went " + (at[1] - rope(t, pulley)) + " blocks down in a second")).thenSucceed();
+    }
+
+    /** Where the rope of a pulley ends, in blocks above the floor. */
+    private static double rope(GameTestHelper t, BlockPos pulley) {
+        Double end = ((Pulleys.Pulley) machine(t, pulley)).ropeEnd(1);
+        return end == null ? 0 : end - t.absolutePos(new BlockPos(0, 3, 0)).getY();
     }
 
     @GameTest(template = "empty")
@@ -130,11 +174,18 @@ public final class BusTests {
                 .thenExecute(() -> machine(t, button).use()).thenIdle(3).thenExecute(() -> active(t, LAMP, true)).thenSucceed();
     }
 
+    /** Puts four empty lithium cells in a power rig. */
+    private static void fill(GameTestHelper t, BlockPos rig) {
+        var cells = ((CellBank) machine(t, rig)).cells();
+        for (int i = 0; i < cells.getContainerSize(); i++) cells.setItem(i, Content.cell(PowerCell.LITHIUM));
+    }
+
     @GameTest(template = "empty")
     public static void batteryKeepsLampLit(GameTestHelper t) {
         BlockPos battery = new BlockPos(6, 2, 2);
         lampAndGenerator(t);
-        t.setBlock(battery, Content.BATTERY.get().defaultBlockState());
+        t.setBlock(battery, Content.POWER_RIG.get().defaultBlockState());
+        fill(t, battery);
         connect(t, SOURCE, "power", battery, "power", 2_000_000);
         t.startSequence().thenIdle(20).thenExecute(() -> machine(t, SOURCE).use())
                 .thenIdle(20).thenExecute(() -> active(t, LAMP, true)).thenSucceed();
@@ -328,21 +379,22 @@ public final class BusTests {
     public static void batteryMakesUpForUnloadedTime(GameTestHelper t) {
         BlockPos battery = new BlockPos(6, 2, 2);
         lampAndGenerator(t);
-        t.setBlock(battery, Content.BATTERY.get().defaultBlockState());
+        t.setBlock(battery, Content.POWER_RIG.get().defaultBlockState());
+        machine(t, battery).configure("cells", "4");
         machine(t, battery).configure("charge", "50");
         MachineBlockEntity[] loaded = {machine(t, battery)};
         connect(t, battery, "power", LAMP, "power", 2_000_000);
         t.startSequence().thenExecute(() -> machine(t, SOURCE).use()).thenIdle(2).thenExecute(() -> {
             // Loads the battery as if its chunk had been gone for 2,000 ticks.
             var saved = loaded[0].saveWithFullMetadata(t.getLevel().registryAccess());
-            saved.remove("stored");
+            saved.remove("Items");
             saved.putLong("seen", t.getLevel().getGameTime() - 2000);
             loaded[0].loadWithComponents(saved, t.getLevel().registryAccess());
             loaded[0].onLoad();
         }).thenIdle(60).thenExecute(() -> {
-            // The lamp takes 60 W for 100 seconds, which is 6 kJ of the 100 kJ.
+            // The lamp takes 60 W for 100 seconds, which is 139 of the 4,000 mAh.
             String reading = loaded[0].reading();
-            t.assertTrue(reading.startsWith("93 of 200 kJ"), reading);
+            t.assertTrue(reading.startsWith("3,85") && reading.contains(" of 8,000 mAh"), reading);
         }).thenSucceed();
     }
 
@@ -475,6 +527,52 @@ public final class BusTests {
         t.setBlock(at.south(), Content.CONCRETE.get());
         t.setBlock(at.south().below(), Content.CONCRETE.get());
         t.setBlock(at, block);
+    }
+
+    private static final BlockPos LEFT = new BlockPos(3, 3, 8), RIGHT = new BlockPos(11, 3, 8);
+
+    /** Hangs a wire between two junctions that nothing else connects. */
+    private static void hang(GameTestHelper t) {
+        floor(t);
+        for (BlockPos at : List.of(LEFT, RIGHT)) t.setBlock(at, Content.JUNCTION.get());
+        Wiring.Outcome outcome = Wiring.connect(t.getLevel(), new PortKey(Convert.key(t.absolutePos(LEFT)), "right"), new PortKey(Convert.key(t.absolutePos(RIGHT)), "left"), List.of(), true, "subvoid:red_wire", 1_000_000);
+        t.assertTrue(outcome == Wiring.Outcome.CONNECTED && hung(t).spans().size() == 1, "The wire does not hang: " + outcome);
+    }
+
+    private static Wire hung(GameTestHelper t) { return t.getLevel().getChunkAt(t.absolutePos(LEFT.east())).getData(WireStorage.WIRES).stream().filter(w -> w.a().block().equals(Convert.key(t.absolutePos(LEFT)))).findFirst().orElseThrow(); }
+
+    @GameTest(template = "empty")
+    public static void aHangingWireStopsSomeoneWhoWalksIntoIt(GameTestHelper t) {
+        hang(t);
+        Player player = t.makeMockPlayer(GameType.SURVIVAL);
+        Vec3 start = t.absoluteVec(new Vec3(7.5, 2, 6.5));
+        player.setPos(start);
+        for (int i = 0; i < 20; i++) player.move(MoverType.SELF, new Vec3(0, 0, 0.15));
+        double way = player.getZ() - start.z;
+        t.assertTrue(player.horizontalCollision && way > 1.4 && way < 1.8, "They got " + way + " blocks far");
+        t.assertTrue(hung(t).spans().size() == 1, "The wire broke");
+        t.succeed();
+    }
+
+    @GameTest(template = "empty")
+    public static void aHangingWireBreaksUnderSomeoneWhoFalls(GameTestHelper t) {
+        hang(t);
+        var pig = t.spawnWithNoFreeWill(EntityType.PIG, new Vec3(7.5, 5.8, 8.5));
+        t.startSequence().thenWaitUntil(() -> t.assertTrue(hung(t).spans().isEmpty() && hung(t).b().port().isEmpty(), "The wire still hangs")).thenIdle(10)
+                .thenExecute(() -> t.assertTrue(pig.getY() < t.absoluteVec(new Vec3(0, 2.1, 0)).y, "The pig did not fall on")).thenSucceed();
+    }
+
+    /** It gives way to a block as long as it can, and is cut when it cannot. */
+    @GameTest(template = "empty")
+    public static void aHangingWireMakesRoom(GameTestHelper t) {
+        hang(t);
+        int sag = hung(t).spans().getFirst().sag();
+        t.setBlock(new BlockPos(7, 2, 8), Content.CONCRETE.get());
+        t.startSequence().thenIdle(3).thenExecute(() -> {
+            Wire wire = hung(t);
+            t.assertTrue(wire.spans().size() == 1 && wire.spans().getFirst().sag() < sag, "It did not get tighter: " + wire.spans());
+            for (int y = 3; y < 7; y++) for (int z = 0; z < 16; z++) t.setBlock(new BlockPos(7, y, z), Content.CONCRETE.get());
+        }).thenIdle(3).thenExecute(() -> t.assertTrue(hung(t).spans().isEmpty(), "It still hangs: " + hung(t).spans())).thenSucceed();
     }
 
     static void floor(GameTestHelper t) {

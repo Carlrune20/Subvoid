@@ -15,7 +15,11 @@ public final class Convert {
 
     public static BlockPos pos(BlockKey key) { return new BlockPos(key.x(), key.y(), key.z()); }
 
+    public static Direction direction(Side side) { return Direction.from3DDataValue(side.ordinal()); }
+
     public static Side side(Direction direction) { return Side.of(direction.ordinal()); }
+
+    public static Direction.Axis axis(Side side) { return Direction.from3DDataValue(side.ordinal()).getAxis(); }
 
     /** The cells that fill one block. */
     public static CellBox cells(BlockPos pos) {

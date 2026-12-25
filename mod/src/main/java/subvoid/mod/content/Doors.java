@@ -11,6 +11,7 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.context.BlockPlaceContext;
 import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.block.Block;
@@ -22,13 +23,11 @@ import net.minecraft.world.level.block.state.properties.EnumProperty;
 import net.minecraft.world.phys.shapes.CollisionContext;
 import net.minecraft.world.phys.shapes.VoxelShape;
 import org.jetbrains.annotations.Nullable;
-import subvoid.api.Frame;
-import subvoid.api.PowerResult;
-import subvoid.api.PowerSpec;
 import subvoid.api.RotationResult;
 import subvoid.api.RotationSpec;
 import subvoid.blueprint.Welded;
 import subvoid.mod.Convert;
+import subvoid.mod.arms.MeleeItem;
 import subvoid.mod.wiring.Welds;
 
 /** Sliding doors. A drive above the doorway slides whatever is welded together below it sideways, out of the way. */
@@ -61,19 +60,22 @@ public final class Doors {
         }
     }
 
-    /** Slides the door below it to one side, by the door's own width. Without power the door stays where it is, unless a shaft at the back turns it. */
-    public static final class Drive extends MachineBlockEntity implements Moving.Mover {
-        private static final int LOOK_TICKS = 10, TICKS_PER_BLOCK = 8;
-        private static final long MOVING = 300_000, RESTING = 5_000;
+    /**
+     * Slides the door below it sideways, the way the bottom of its wheel goes when its shaft turns, and back when the shaft turns the other way.
+     * It goes as far as the door is wide.
+     */
+    public static final class Drive extends Machines.Turning implements Moving.Mover {
+        private static final int LOOK_TICKS = 10;
         private static final double BLOCKS_PER_TURN = 1, LOAD_EMPTY = 2, LOAD_PER_BLOCK = 0.1, LOAD_RESTING = 0.5;
-        private static final String SLIDE = "slide", RIGHT = "right";
+        private static final String SLIDE = "slide", RIGHT = "right", LEFT = "left", SIDE = "side";
 
-        private boolean open;
+        /** The way that it first opened, if nobody chose one. */
+        private @Nullable Direction side;
         /** How far the door stands from where it closes, in blocks. */
         private int out;
         private int width;
-        private double share;
-        private RotationResult turning = RotationResult.IDLE;
+        /** The way it slides now, or null. */
+        private @Nullable Direction way;
         private @Nullable Moving moving;
         private String trouble = "";
 
@@ -81,68 +83,84 @@ public final class Doors {
 
         @Override public Set<String> settingNames() { return Set.of(NAME, SLIDE); }
         @Override protected String kind() { return "door"; }
-        @Override protected String state() { return open ? "1" : "0"; }
-        @Override public boolean usable() { return true; }
+        @Override protected String state() { return out != 0 || moving != null ? "1" : "0"; }
+        @Override public boolean accepts(ItemStack stack) { return MeleeItem.wrench(stack); }
 
+        /** A wrench chooses which way it opens. */
         @Override
-        public void use(Player player) {
+        public void insert(Player player, ItemStack stack) {
             if (out != 0 || moving != null) {
                 player.displayClientMessage(Component.translatable("subvoid.door.close_first"), true);
                 return;
             }
-            configure(SLIDE, setting(SLIDE).equals(RIGHT) ? "" : RIGHT);
-            player.displayClientMessage(Component.translatable("subvoid.door." + (setting(SLIDE).equals(RIGHT) ? RIGHT : "left")), true);
+            Direction opens = opens();
+            configure(SLIDE, opens == left() ? RIGHT : LEFT);
+            player.displayClientMessage(Component.translatable("subvoid.door." + setting(SLIDE)), true);
         }
 
-        /** The way it opens. Left and right are those of someone who looks at the drive's front. */
-        private Direction way() {
-            Direction facing = getBlockState().getValue(MachineBlock.Facing.FACING);
-            return setting(SLIDE).equals(RIGHT) ? facing.getCounterClockWise() : facing.getClockWise();
+        /** Left and right are those of someone who looks at the drive's front. */
+        private Direction left() { return getBlockState().getValue(MachineBlock.Facing.FACING).getClockWise(); }
+
+        /** The way it opens, or null if it can still go either way. */
+        private @Nullable Direction opens() {
+            return switch (setting(SLIDE)) {
+                case LEFT -> left();
+                case RIGHT -> left().getOpposite();
+                default -> side;
+            };
         }
 
-        private int home() { return worldPosition.get(way().getAxis()); }
+        /** The way its shaft pushes the door, or null while it stands still. */
+        private @Nullable Direction pushes() {
+            if (turning().rpm() == 0) return null;
+            Direction front = getBlockState().getValue(MachineBlock.Facing.FACING);
+            return Machines.clockwise(turning(), front) > 0 ? front.getCounterClockWise() : front.getClockWise();
+        }
 
-        private long wants() { return moving == null ? RESTING : MOVING; }
-
-        @Override public PowerSpec power(String port) { return port.equals("power") ? PowerSpec.load(wants(), 0) : PowerSpec.NONE; }
-        @Override public void powered(String port, PowerResult result) { if (port.equals("power")) share = (double) result.received() / wants(); }
+        private int home() { return worldPosition.get(left().getAxis()); }
 
         @Override public RotationSpec rotation(String port) { return new RotationSpec(0, 0, moving == null ? LOAD_RESTING : LOAD_EMPTY + LOAD_PER_BLOCK * moving.size()); }
-        @Override public void rotated(String port, RotationResult result) { turning = result; }
 
         @Override
-        public void receive(String port, Frame frame) {
-            if (!frame.topic().equals(Frame.SET) || Machines.isOn(frame) == open) return;
-            open = !open;
-            changed();
+        public void rotated(String port, RotationResult result) {
+            turning(result);
+            active(result.rpm() != 0);
         }
 
         @Override
         protected void run(Outbox outbox) {
-            active(share >= 0.5);
-            // Someone turns it by hand. Clockwise from behind opens it.
-            int way = Crank.way(turning, getBlockState().getValue(MachineBlock.Facing.FACING));
-            if (way != 0 && open != way > 0) {
-                open = !open;
+            Direction before = way;
+            // One that is too heavy hangs where it is.
+            if (turning().state() != RotationResult.State.STALLED) way = pushes();
+            if (moving != null && moving.isRemoved()) moving = null;
+            if (moving != null || way == before && level.getGameTime() % LOOK_TICKS != 0) return;
+            Direction opens = opens(), from = opens == null ? left() : opens;
+            Welded load = Welds.welded(level, worldPosition.below().relative(from, out));
+            trouble = Moving.fault((ServerLevel) level, load, worldPosition);
+            if (!trouble.isEmpty() || way == null) return;
+            IntSummaryStatistics reach = load.blocks().stream().mapToInt(b -> Convert.pos(b).get(way.getAxis())).summaryStatistics();
+            if (out == 0) width = reach.getMax() - reach.getMin() + 1;
+            int at = home() + out * from.getAxisDirection().getStep(), step = way.getAxisDirection().getStep();
+            if (opens == null) {
+                if (Moving.reach(this, null, way.getAxis(), load, at, step, at + step) == at) {
+                    trouble = "something is in the way";
+                    return;
+                }
+                side = way;
                 changed();
             }
-            if (moving != null && moving.isRemoved()) moving = null;
-            if (moving != null) return;
-            boolean there = open == (out != 0);
-            if (there && level.getGameTime() % LOOK_TICKS != 0) return;
-            Direction side = way();
-            Welded load = Welds.welded(level, worldPosition.below().relative(side, out));
-            trouble = Moving.fault((ServerLevel) level, load, worldPosition);
-            if (!trouble.isEmpty()) return;
-            IntSummaryStatistics reach = load.blocks().stream().mapToInt(b -> Convert.pos(b).get(side.getAxis())).summaryStatistics();
-            if (out == 0) width = reach.getMax() - reach.getMin() + 1;
-            if (there || speed() == 0) return;
-            moving = Moving.start(this, side.getAxis(), load, home() + out * side.getAxisDirection().getStep(), 0);
+            if (out == (way == opens() ? width : 0)) return;
+            moving = Moving.start(this, way.getAxis(), load, at, 0);
             level.playSound(null, worldPosition, SoundEvents.PISTON_EXTEND, SoundSource.BLOCKS, 0.4f, 0.6f);
         }
 
-        @Override public Integer goal() { return home() + (open ? width * way().getAxisDirection().getStep() : 0); }
-        @Override public double speed() { return Math.max(share >= 0.5 ? Math.min(share, 1) / TICKS_PER_BLOCK : 0, Math.abs(turning.rpm()) * BLOCKS_PER_TURN / 1200); }
+        @Override
+        public @Nullable Integer goal() {
+            if (way == null) return null;
+            return home() + (way == opens() ? width * way.getAxisDirection().getStep() : 0);
+        }
+
+        @Override public double speed() { return way == null ? Pulleys.Pulley.SETTLE : Math.abs(turning().rpm()) * BLOCKS_PER_TURN / 1200; }
         @Override public void adopt(Moving found) { if (moving == null) moving = found; }
         @Override public void trouble(String what) { trouble = what; }
 
@@ -155,13 +173,13 @@ public final class Doors {
 
         @Override
         public String reading() {
-            return (moving != null ? "moving" : out == 0 ? "closed" : "open") + (trouble.isEmpty() ? "" : ", " + trouble) + (share < 0.5 ? ", no power" : "") + (turning.hand() ? ", turned by hand" : "");
+            return (moving != null ? "moving" : out == 0 ? "closed" : out == width ? "open" : "partly open") + (trouble.isEmpty() ? "" : ", " + trouble) + ", " + super.reading();
         }
 
         @Override
         protected void saveAdditional(CompoundTag tag, HolderLookup.Provider registries) {
             super.saveAdditional(tag, registries);
-            tag.putBoolean("open", open);
+            if (side != null) tag.putString(SIDE, side.getName());
             tag.putInt("out", out);
             tag.putInt("width", width);
         }
@@ -169,7 +187,7 @@ public final class Doors {
         @Override
         protected void loadAdditional(CompoundTag tag, HolderLookup.Provider registries) {
             super.loadAdditional(tag, registries);
-            open = tag.getBoolean("open");
+            side = Direction.byName(tag.getString(SIDE));
             out = tag.getInt("out");
             width = tag.getInt("width");
         }

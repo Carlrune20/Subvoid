@@ -42,14 +42,24 @@ public interface Machine {
 
     default void rotated(String port, RotationResult result) {}
 
+    /**
+     * How a port stands after this tick, right after {@link #rotated}. Shafts that touch and wheels that mesh stand so that they fit together.
+     *
+     * @param angle in degrees, by the right hand about the positive axis. It counts on past a full turn
+     */
+    default void turned(String port, double rpm, double angle) {}
+
     /** Teeth of a cogwheel on the shaft of its first rotation port, or 0. Must stay the same until the machine is added again. */
     default int teeth() { return 0; }
 
-    /** The way to the block whose first rotation port a chain ties to this one's, or null. The other has to agree. Must stay the same until the machine is added again. */
-    default BlockKey chained() { return null; }
+    /** Shafts inside this machine that nothing outside touches, but chains and joins reach. They work like rotation ports. Must stay the same until the machine is added again. */
+    default List<Port> inner() { return List.of(); }
 
-    /** The most torque that its shaft trades with one cogwheel near it, this tick. */
-    default void meshed(double torque) {}
+    /** The chains on its wheels. Must stay the same until the machine is added again. */
+    default List<Chain.Link> links() { return List.of(); }
+
+    /** The most torque that the shaft of this port trades with one cogwheel or chain near it, this tick. */
+    default void meshed(String port, double torque) {}
 
     /** Sends frames from one of the machine's data ports. */
     interface Outbox {

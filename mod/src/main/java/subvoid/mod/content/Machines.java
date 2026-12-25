@@ -4,6 +4,7 @@ import java.util.List;
 import java.util.Locale;
 import java.util.Set;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.sounds.SoundEvents;
@@ -18,14 +19,20 @@ import subvoid.api.PowerSpec;
 import subvoid.api.RotationResult;
 import subvoid.api.RotationSpec;
 
-/** Machines for power, rotation and light. Power is in milliwatts and stored energy in millijoules. */
+/** Machines for power, rotation and light. Power is in milliwatts and stored energy in millijoules, which people see in mAh. */
 final class Machines {
-    private static final int TICKS = 20;
+    static final int TICKS = 20;
 
     private Machines() {}
 
     /** Whether a frame asks for on rather than off. */
     static boolean isOn(Frame frame) { return !frame.body().equals("0") && !frame.body().isEmpty(); }
+
+    /** 1 if a positive speed is clockwise for someone behind something that faces this way, and -1 if it is not. */
+    static int clockwise(Direction front) { return front.getAxisDirection().getStep(); }
+
+    /** The speed of a shaft, above 0 if it turns clockwise for someone behind a machine with this front. */
+    static double clockwise(RotationResult turning, Direction front) { return turning.rpm() * clockwise(front); }
 
     static String watts(long milliwatts) { return String.format(Locale.ROOT, "%.0f W", milliwatts / 1000.0); }
 
@@ -120,42 +127,6 @@ final class Machines {
         protected void loadAdditional(CompoundTag tag, HolderLookup.Provider registries) {
             super.loadAdditional(tag, registries);
             fuel = tag.contains("fuel") ? Math.clamp(tag.getInt("fuel"), 0, TANK) : Math.clamp(setting("fuel", 100), 0, 100) * TANK / 100;
-        }
-    }
-
-    static final class Battery extends Lasting {
-        private static final long CAPACITY = 200_000_000, RATE = 1_000_000;
-        private long stored, flow;
-
-        Battery(BlockPos pos, BlockState state) { super(pos, state); }
-
-        @Override public Set<String> settingNames() { return Set.of("charge"); }
-
-        @Override
-        public PowerSpec power(String port) { return PowerSpec.battery(Math.min(RATE, stored * TICKS), Math.min(RATE, (CAPACITY - stored) * TICKS)); }
-
-        @Override
-        public void powered(String port, PowerResult result) {
-            flow = result.charged();
-            if (flow == 0) return;
-            // Rounds down both ways, so rounding never creates energy.
-            stored = Math.clamp(stored + Math.floorDiv(flow, TICKS), 0, CAPACITY);
-            changed();
-            active(stored > 0);
-        }
-
-        @Override public String reading() { return stored / 1_000_000 + " of " + CAPACITY / 1_000_000 + " kJ, " + watts(flow); }
-
-        @Override
-        protected void saveAdditional(CompoundTag tag, HolderLookup.Provider registries) {
-            super.saveAdditional(tag, registries);
-            tag.putLong("stored", stored);
-        }
-
-        @Override
-        protected void loadAdditional(CompoundTag tag, HolderLookup.Provider registries) {
-            super.loadAdditional(tag, registries);
-            stored = tag.contains("stored") ? Math.clamp(tag.getLong("stored"), 0, CAPACITY) : Math.clamp(setting("charge", 0), 0, 100) * (CAPACITY / 100);
         }
     }
 
@@ -309,37 +280,30 @@ final class Machines {
         }
     }
 
-    /** A machine that turns, which clients draw turning. */
-    abstract static class Turning extends MachineBlockEntity implements Spinning {
+    /** A machine that one shaft turns. */
+    abstract static class Turning extends MachineBlockEntity {
         private RotationResult turning = RotationResult.IDLE;
-        private double shown;
 
         Turning(BlockPos pos, BlockState state) { super(pos, state); }
 
-        /** Call each tick with the result for the port whose speed is drawn. */
-        final void turning(RotationResult result) {
-            turning = result;
-            if (result.rpm() == shown) return;
-            shown = result.rpm();
-            sync();
-        }
+        /** Call each tick with the result for the shaft that counts. */
+        final void turning(RotationResult result) { turning = result; }
 
         final RotationResult turning() { return turning; }
 
-        @Override public final double rpm() { return shown; }
-        @Override protected void writeClient(CompoundTag tag) { tag.putDouble("rpm", shown); }
-        @Override protected void readClient(CompoundTag tag) { shown = tag.getDouble("rpm"); }
+        /** The sign gives the direction. */
+        public final double rpm() { return turning.rpm(); }
         @Override public String reading() { return turn(turning); }
     }
 
-    /** Turns power into rotation. Short of power, it loses torque before it stops. */
+    /** Turns power into rotation, clockwise from behind. Short of power, it loses torque before it stops. */
     static final class Motor extends Load {
         private static final double RPM = 180, TORQUE = 20;
         private RotationResult turning = RotationResult.IDLE;
 
         Motor(BlockPos pos, BlockState state) { super(pos, state, 400_000); }
 
-        @Override public RotationSpec rotation(String port) { return share() > 0 ? new RotationSpec(RPM, TORQUE * share(), 0) : RotationSpec.NONE; }
+        @Override public RotationSpec rotation(String port) { return share() > 0 ? new RotationSpec(RPM * clockwise(getBlockState().getValue(MachineBlock.Facing.FACING)), TORQUE * share(), 0) : RotationSpec.NONE; }
         @Override public void rotated(String port, RotationResult result) { turning = result; }
         @Override public String reading() { return super.reading() + ", " + turn(turning); }
     }
@@ -404,6 +368,9 @@ final class Machines {
     }
 
     static String turn(RotationResult r) {
-        return String.format(Locale.ROOT, "%.0f rpm, %.0f%% load, %s", r.rpm(), r.effort() * 100, r.state().name().toLowerCase(Locale.ROOT));
+        return String.format(Locale.ROOT, "%.0f rpm, %s%s", r.rpm(), stress(r), r.state().name().toLowerCase(Locale.ROOT));
     }
+
+    /** What the shafts take and what they could have, in stress units, or nothing if nothing drives them. */
+    static String stress(RotationResult r) { return r.capacity() == 0 ? "" : String.format(Locale.ROOT, "%,.0f of %,.0f su, ", r.stress(), r.capacity()); }
 }

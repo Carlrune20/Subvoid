@@ -11,7 +11,6 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.inventory.InventoryMenu;
 import org.joml.Quaternionf;
-import subvoid.api.CellBox;
 import subvoid.api.Wire;
 import subvoid.mod.content.Swinging;
 
@@ -27,14 +26,13 @@ final class SwingingRenderer extends EntityRenderer<Swinging> {
         // Clockwise from the front is the other way around for a turn about the axis.
         pose.mulPose(new Quaternionf().rotationAxis((float) Math.toRadians(-swinging.turned(partialTick)), swinging.axis().step()));
         pose.translate(-0.5, -0.5, -0.5);
-        swinging.eachBlock((at, state) -> {
+        swinging.eachBlock((at, state, cells) -> {
             pose.pushPose();
             pose.translate(at.getX(), at.getY(), at.getZ());
-            MachineRenderer.block(state, pose, buffers, light(swinging, at), OverlayTexture.NO_OVERLAY);
+            MachineRenderer.block(state, cells, pose, buffers, light(swinging, at), OverlayTexture.NO_OVERLAY);
             pose.popPose();
         });
-        for (Wire wire : swinging.wires())
-            for (CellBox box : wire.boxes()) SubvoidClient.wire(wire, box, buffers.getBuffer(RenderType.cutout()), pose.last(), at -> light(swinging, at));
+        for (Wire wire : swinging.wires()) SubvoidClient.wire(wire, buffers.getBuffer(RenderType.cutout()), pose.last(), at -> light(swinging, at));
         pose.popPose();
     }
 

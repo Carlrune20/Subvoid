@@ -23,6 +23,7 @@ import subvoid.mod.content.ScreenView;
 import subvoid.mod.content.TabletView;
 import subvoid.mod.content.TerminalInput;
 import subvoid.sim.shell.Computer;
+import subvoid.sim.shell.Ink;
 
 /** A computer's screen up close. The line being typed and the file being edited live here until they are sent. */
 final class TerminalScreen extends Screen {
@@ -79,24 +80,30 @@ final class TerminalScreen extends Screen {
     private ScreenView view() { return source.view(); }
 
     interface Pen {
-        void draw(Component letter, float x);
+        void draw(Component letter, float x, int color);
     }
 
-    /** Draws letters in the middle of equally wide cells, so that columns line up. */
-    static void write(Font font, String text, Pen pen) {
+    /** Draws letters in the middle of equally wide cells, so that columns line up. @param color where the text has none of its own */
+    static void write(Font font, String text, int color, Pen pen) {
+        int column = -1, ink = color;
         for (int i = 0; i < text.length(); i++) {
+            if (Ink.marks(text.charAt(i))) {
+                ink = 0xFF000000 | Ink.after(text.charAt(i), color);
+                continue;
+            }
+            column++;
             if (text.charAt(i) == ' ') continue;
             Letter letter = LETTERS.computeIfAbsent(text.charAt(i), c -> {
                 Component one = Component.literal(String.valueOf(c)).setStyle(FONT);
                 // A letter's width counts the gap after it.
                 return new Letter(one, (CELL - font.width(one)) / 2f);
             });
-            pen.draw(letter.text, i * CELL + letter.gap);
+            pen.draw(letter.text, column * CELL + letter.gap, ink);
         }
     }
 
     void write(GuiGraphics g, String text, int x, int y, int color) {
-        write(font, text, (letter, at) -> g.drawString(font, letter.getVisualOrderText(), x + at, y, color, false));
+        write(font, text, color, (letter, at, ink) -> g.drawString(font, letter.getVisualOrderText(), x + at, y, ink, false));
     }
 
     /** The last lines on screen, with the prompt and what is typed after it. */
@@ -104,7 +111,7 @@ final class TerminalScreen extends Screen {
         List<String> lines = new ArrayList<>(view.lines());
         if (view.prompt() != null) {
             String line = view.prompt() + (view.secret() ? "*".repeat(typed.length()) : typed);
-            lines.add(line.length() < view.columns() ? line : line.substring(line.length() - view.columns() + 1));
+            lines.add(Ink.skip(line, Ink.length(line) - view.columns() + 1));
         }
         return lines.subList(Math.max(0, lines.size() - view.rows()), lines.size());
     }
@@ -225,7 +232,7 @@ final class TerminalScreen extends Screen {
             List<String> lines = lines(view, typing.text());
             for (int i = 0; i < lines.size(); i++) write(g, lines.get(i), 0, i * LINE, color);
             int behind = typing.text().length() - typing.column;
-            if (view.prompt() != null) cursor(g, Math.max(0, lines.getLast().length() - behind), lines.size() - 1, color);
+            if (view.prompt() != null) cursor(g, Math.max(0, Ink.length(lines.getLast()) - behind), lines.size() - 1, color);
         }
         g.pose().popPose();
     }

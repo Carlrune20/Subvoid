@@ -1,8 +1,10 @@
 package subvoid.mod.content;
 
+import java.util.EnumSet;
 import java.util.List;
 import java.util.Set;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
@@ -12,6 +14,7 @@ import subvoid.api.Gear;
 import subvoid.api.GearTrain;
 import subvoid.api.Port;
 import subvoid.api.Side;
+import subvoid.mod.Convert;
 
 /** A gearbox that is open at the front and back. A gear on each of its other four sides turns those next to it, around the corner. */
 public final class CornerGearbox extends Gearbox {
@@ -27,10 +30,26 @@ public final class CornerGearbox extends Gearbox {
         ways = CornerShafts.SIDES.stream().map(name -> ports().stream().filter(port -> port.name().equals(name)).map(Port::side).findFirst().orElseThrow()).toList();
     }
 
+    @Override Set<Direction> built() { return EnumSet.complementOf(EnumSet.of(Direction.NORTH, Direction.SOUTH)); }
     @Override GearTrain train(Gear[] gears) { return CornerShafts.train(gears, ways); }
     @Override GearTrain.Layout parse(String text) { return CornerShafts.parse(text); }
     @Override boolean room(Gear[] gears, int at, Gear.Size size) { return CornerShafts.room(gears, at, size); }
     @Override public int place(int gear) { return gear; }
+    @Override int turns(int gear) { return gear; }
+    @Override public String port(int number) { return CornerShafts.SIDES.get(number); }
+    @Override public int named(String name) { return CornerShafts.SIDES.indexOf(name); }
+    @Override public Direction.Axis axle(int number) { return Convert.axis(way(number)); }
+
+    @Override
+    Vec3 middle(int gear) {
+        double depth = depth(gear);
+        return switch (gear) {
+            case 0 -> new Vec3(8, 8 + depth, 8);
+            case 1 -> new Vec3(8 - depth, 8, 8);
+            case 2 -> new Vec3(8, 8 - depth, 8);
+            default -> new Vec3(8 + depth, 8, 8);
+        };
+    }
 
     /** Where this side really is. */
     public Side way(int place) { return ways.get(place); }
@@ -67,5 +86,5 @@ public final class CornerGearbox extends Gearbox {
         };
     }
 
-    @Override public Set<String> settingNames() { return Set.of("gears"); }
+    @Override public Set<String> settingNames() { return Set.of("gears", OPEN, Chains.SETTING); }
 }

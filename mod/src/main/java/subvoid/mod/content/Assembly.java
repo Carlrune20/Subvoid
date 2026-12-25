@@ -29,8 +29,10 @@ import net.minecraft.world.phys.shapes.Shapes;
 import net.minecraft.world.phys.shapes.VoxelShape;
 import org.jetbrains.annotations.Nullable;
 import subvoid.api.BlockKey;
+import subvoid.api.Cell;
 import subvoid.api.PortKey;
 import subvoid.api.Side;
+import subvoid.api.Span;
 import subvoid.api.Wire;
 import subvoid.blueprint.Area;
 import subvoid.blueprint.Welded;
@@ -45,12 +47,14 @@ record Assembly(List<Piece> pieces, List<Area> welds, List<Wire> wires) {
     /** Tells clients, but wakes no neighbours and drops nothing. */
     private static final int QUIET = Block.UPDATE_CLIENTS | Block.UPDATE_KNOWN_SHAPE | Block.UPDATE_SUPPRESS_DROPS;
 
-    /** One block. Its position is relative to the assembly's origin. */
-    record Piece(BlockPos at, BlockState state, @Nullable CompoundTag data) {}
+    /** One block. Its position is relative to the assembly's origin, and clients see the cells in it. */
+    record Piece(BlockPos at, BlockState state, @Nullable CompoundTag data, PowerCell.Shown cells) {}
+
+    private static PowerCell.Shown cells(@Nullable BlockEntity entity) { return entity instanceof CellBank bank ? bank.shown() : PowerCell.Shown.EMPTY; }
 
     /** Looks at the blocks without touching them. */
     static Assembly look(Level level, Welded welded, BlockPos origin) {
-        return new Assembly(welded.blocks().stream().map(at -> new Piece(Convert.pos(at).subtract(origin), level.getBlockState(Convert.pos(at)), null)).toList(), List.of(), List.of());
+        return new Assembly(welded.blocks().stream().map(at -> new Piece(Convert.pos(at).subtract(origin), level.getBlockState(Convert.pos(at)), null, cells(level.getBlockEntity(Convert.pos(at))))).toList(), List.of(), List.of());
     }
 
     /** Whether the same blocks still stand there. Lights may have gone on or off. */
@@ -66,7 +70,7 @@ record Assembly(List<Piece> pieces, List<Area> welds, List<Wire> wires) {
         for (Piece piece : pieces) {
             BlockPos at = origin.offset(piece.at);
             BlockEntity entity = level.getBlockEntity(at);
-            taken.add(new Piece(piece.at, level.getBlockState(at), entity == null ? null : entity.saveWithFullMetadata(level.registryAccess())));
+            taken.add(new Piece(piece.at, level.getBlockState(at), entity == null ? null : entity.saveWithFullMetadata(level.registryAccess()), cells(entity)));
             // Without its contents a block has nothing to drop.
             if (entity != null) level.removeBlockEntity(at);
         }
@@ -103,11 +107,19 @@ record Assembly(List<Piece> pieces, List<Area> welds, List<Wire> wires) {
         for (Piece piece : pieces) {
             BlockState state = states.computeIfAbsent(piece.state, s -> Optional.ofNullable(Turn.state(level, s, axis, quarters))).orElse(null);
             if (state == null) return null;
-            turned.add(new Piece(Turn.block(piece.at, axis, quarters), state, piece.data == null ? null : GearedShaft.turned(piece.data, axis, quarters)));
+            turned.add(new Piece(Turn.block(piece.at, axis, quarters), state, piece.data == null ? null : Chains.turned(piece.data, axis, quarters), piece.cells));
         }
         return new Assembly(List.copyOf(turned), welds.stream().map(area -> Area.between(area.min().about(front, quarters), area.max().about(front, quarters))).toList(),
-                wires.stream().map(wire -> new Wire(UUID.randomUUID(), wire.type(), wire.bus(), turned(wire.a(), front, quarters), turned(wire.b(), front, quarters), wire.capacity(),
-                        wire.corners().stream().map(c -> c.about(front, quarters)).toList())).toList());
+                wires.stream().map(wire -> {
+                    List<Span> spans = wire.spans().stream().map(span -> new Span(span.from().about(front, quarters), span.to().about(front, quarters), span.sag())).toList();
+                    List<Cell> corners = wire.corners().stream().map(c -> c.about(front, quarters)).toList();
+                    // One that tips over hangs another way than before.
+                    if (axis.getAxis() != Direction.Axis.Y && !spans.isEmpty()) {
+                        spans = spans.stream().map(span -> Span.loose(span.from(), span.to())).toList();
+                        corners = Wire.hung(corners, spans);
+                    }
+                    return new Wire(UUID.randomUUID(), wire.type(), wire.bus(), turned(wire.a(), front, quarters), turned(wire.b(), front, quarters), wire.capacity(), corners, spans);
+                }).toList());
     }
 
     private static PortKey turned(PortKey port, Side axis, int quarters) { return port.port().isEmpty() ? port : new PortKey(port.block().about(axis, quarters), port.port()); }
@@ -115,7 +127,8 @@ record Assembly(List<Piece> pieces, List<Area> welds, List<Wire> wires) {
     private static Area moved(Area area, BlockKey by) { return new Area(area.min().plus(by), area.max().plus(by)); }
 
     private static Wire moved(Wire wire, BlockKey by) {
-        return new Wire(UUID.randomUUID(), wire.type(), wire.bus(), moved(wire.a(), by), moved(wire.b(), by), wire.capacity(), wire.corners().stream().map(c -> c.plus(by)).toList());
+        return new Wire(UUID.randomUUID(), wire.type(), wire.bus(), moved(wire.a(), by), moved(wire.b(), by), wire.capacity(), wire.corners().stream().map(c -> c.plus(by)).toList(),
+                wire.spans().stream().map(span -> new Span(span.from().plus(by), span.to().plus(by), span.sag())).toList());
     }
 
     /** A loose end belongs to no block, so it does not move. */
@@ -137,6 +150,7 @@ record Assembly(List<Piece> pieces, List<Area> welds, List<Wire> wires) {
             tag.putLong("at", piece.at.asLong());
             tag.put("state", NbtUtils.writeBlockState(piece.state));
             if (piece.data != null) tag.put("data", piece.data);
+            if (!piece.cells.equals(PowerCell.Shown.EMPTY)) tag.putIntArray("cells", piece.cells.numbers());
             list.add(tag);
         }
         CompoundTag tag = new CompoundTag();
@@ -151,7 +165,7 @@ record Assembly(List<Piece> pieces, List<Area> welds, List<Wire> wires) {
         List<Piece> pieces = new ArrayList<>();
         for (Tag each : tag.getList("blocks", Tag.TAG_COMPOUND)) {
             CompoundTag piece = (CompoundTag) each;
-            pieces.add(new Piece(BlockPos.of(piece.getLong("at")), NbtUtils.readBlockState(blocks, piece.getCompound("state")), piece.contains("data") ? piece.getCompound("data") : null));
+            pieces.add(new Piece(BlockPos.of(piece.getLong("at")), NbtUtils.readBlockState(blocks, piece.getCompound("state")), piece.contains("data") ? piece.getCompound("data") : null, PowerCell.Shown.of(piece.getIntArray("cells"))));
         }
         return new Assembly(List.copyOf(pieces), Welds.CODEC.parse(NbtOps.INSTANCE, tag.get("welds")).result().orElse(List.of()),
                 WireStorage.CODEC.parse(NbtOps.INSTANCE, tag.get("wires")).result().orElse(List.of()));
@@ -163,13 +177,14 @@ record Assembly(List<Piece> pieces, List<Area> welds, List<Wire> wires) {
         for (Piece piece : pieces) {
             buffer.writeBlockPos(piece.at);
             buffer.writeVarInt(Block.getId(piece.state));
+            buffer.writeVarIntArray(piece.cells.equals(PowerCell.Shown.EMPTY) ? new int[0] : piece.cells.numbers());
         }
         ByteBufCodecs.fromCodecWithRegistries(WireStorage.CODEC).encode(buffer, wires);
     }
 
     static Assembly read(RegistryFriendlyByteBuf buffer) {
         List<Piece> pieces = new ArrayList<>();
-        for (int left = buffer.readVarInt(); left > 0; left--) pieces.add(new Piece(buffer.readBlockPos(), Block.stateById(buffer.readVarInt()), null));
+        for (int left = buffer.readVarInt(); left > 0; left--) pieces.add(new Piece(buffer.readBlockPos(), Block.stateById(buffer.readVarInt()), null, PowerCell.Shown.of(buffer.readVarIntArray())));
         return new Assembly(List.copyOf(pieces), List.of(), ByteBufCodecs.fromCodecWithRegistries(WireStorage.CODEC).decode(buffer));
     }
 }

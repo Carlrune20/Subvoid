@@ -123,6 +123,8 @@ class SiteTest {
         assertTrue(problems().stream().anyMatch(p -> p.contains("nothing welded below")), problems()::toString);
         editor.weld(new Area(door, door));
         editor.set(new BlockKey(13, 2, 12), BlockRef.parse("concrete"));
+        assertTrue(problems().stream().noneMatch(p -> p.contains("cannot open its door")), problems()::toString);
+        editor.configure(drive, "slide", "left");
         assertTrue(problems().stream().anyMatch(p -> p.contains("cannot open its door")), problems()::toString);
         editor.configure(drive, "slide", "right");
         assertTrue(problems().stream().noneMatch(p -> p.contains("cannot open its door")), problems()::toString);
@@ -131,19 +133,15 @@ class SiteTest {
     }
 
     @Test
-    void checkFindsBearingsWithoutRoom() {
+    void checkFindsBearingsWithoutALoad() {
         BlockKey bearing = new BlockKey(12, 3, 12), last = new BlockKey(14, 4, 12);
         editor.set(bearing, BlockRef.parse("bearing[face=floor,facing=north]"));
         assertTrue(problems().stream().anyMatch(p -> p.contains("nothing in front of it")), problems()::toString);
         editor.fill(Area.between(new BlockKey(12, 4, 12), last), BlockRef.parse("concrete"));
         editor.weld(Area.between(new BlockKey(12, 4, 12), last));
-        // Right beside the hinge a block is no problem, but halfway to where it opens it is.
-        editor.set(new BlockKey(11, 4, 12), BlockRef.parse("concrete"));
-        assertTrue(problems().stream().noneMatch(p -> p.contains("cannot turn")), problems()::toString);
-        editor.set(new BlockKey(13, 4, 13), BlockRef.parse("concrete"));
-        assertTrue(problems().stream().anyMatch(p -> p.contains("cannot turn")), problems()::toString);
-        editor.configure(bearing, "open", "-90");
-        assertTrue(problems().stream().noneMatch(p -> p.contains("cannot turn")), problems()::toString);
+        assertTrue(problems().stream().noneMatch(p -> p.contains("The bearing")), problems()::toString);
+        editor.weld(Area.between(bearing, new BlockKey(12, 4, 12)));
+        assertTrue(problems().stream().anyMatch(p -> p.contains("welded to its own load")), problems()::toString);
     }
 
     @Test
@@ -285,12 +283,25 @@ class SiteTest {
         for (BlockKey at : List.of(shaft, far)) editor.set(at, BlockRef.parse("shaft[axis=z]"));
         editor.set(fan, BlockRef.parse("fan[facing=south]"));
         editor.configure(shaft, "chain", "3 2 0");
+        assertFalse(new Circuit(site, catalog).running(fan));
+        assertTrue(problems().contains("The chain at 4 1 5 is left out. There is no cogwheel at 4 1 5"));
+        editor.configure(shaft, "gear", "basic_small_cogwheel");
+        editor.configure(far, "gear", "basic_large_cogwheel");
         assertTrue(new Circuit(site, catalog).running(fan));
         editor.copy(Area.between(shaft, far), new BlockKey(12, 1, 12), 1, false);
         assertTrue(site.settings.values().stream().anyMatch(settings -> "0 2 3".equals(settings.get("chain"))));
         editor.configure(shaft, "chain", "3 1 0");
         assertFalse(new Circuit(site, catalog).running(fan));
-        assertTrue(problems().contains("The chain at 4 1 5 is left out. There is no parallel shaft at 7 2 5"));
+        assertTrue(problems().contains("The chain at 4 1 5 is left out. There is no cogwheel at 7 2 5"));
+        // Into a gearbox, over a second chain inside it, and out at the front.
+        editor.set(far, BlockRef.parse("gear_case[facing=south]"));
+        editor.configure(far, "gears", "1b:basic_large 1f:basic_medium 5f:basic_medium");
+        editor.configure(shaft, "chain", "3 2 0 1b");
+        assertFalse(new Circuit(site, catalog).running(fan));
+        editor.configure(far, "chain", "1f 0 0 0 5f");
+        assertTrue(new Circuit(site, catalog).running(fan));
+        editor.configure(far, "chain", "1f 0 0 0 5f; 1f 0 0 0 5f");
+        assertTrue(problems().contains("The chain at 7 3 5 is left out. A wheel at 7 3 5 already has a chain"));
     }
 
     @Test

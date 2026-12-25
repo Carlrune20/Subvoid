@@ -1,33 +1,33 @@
 {
   "variants": {
     "active=false,facing=north": {
-      "model": "subvoid:block/battery"
+      "model": "subvoid:block/elevator_pulley"
     },
     "active=true,facing=north": {
-      "model": "subvoid:block/battery_active"
+      "model": "subvoid:block/elevator_pulley"
     },
     "active=false,facing=east": {
-      "model": "subvoid:block/battery",
+      "model": "subvoid:block/elevator_pulley",
       "y": 90
     },
     "active=true,facing=east": {
-      "model": "subvoid:block/battery_active",
+      "model": "subvoid:block/elevator_pulley",
       "y": 90
     },
     "active=false,facing=south": {
-      "model": "subvoid:block/battery",
+      "model": "subvoid:block/elevator_pulley",
       "y": 180
     },
     "active=true,facing=south": {
-      "model": "subvoid:block/battery_active",
+      "model": "subvoid:block/elevator_pulley",
       "y": 180
     },
     "active=false,facing=west": {
-      "model": "subvoid:block/battery",
+      "model": "subvoid:block/elevator_pulley",
       "y": 270
     },
     "active=true,facing=west": {
-      "model": "subvoid:block/battery_active",
+      "model": "subvoid:block/elevator_pulley",
       "y": 270
     }
   }

@@ -142,9 +142,9 @@ public final class SiteEditor {
     private static Map<String, String> turned(Map<String, String> settings, int quarters, boolean mirror) {
         if (!settings.containsKey(Circuit.CHAIN)) return settings;
         try {
-            BlockKey way = Chain.parse(settings.get(Circuit.CHAIN)), to = new BlockKey(mirror ? -way.x() : way.x(), way.y(), way.z()).turned(quarters);
             Map<String, String> changed = new TreeMap<>(settings);
-            changed.put(Circuit.CHAIN, to.x() + " " + to.y() + " " + to.z());
+            changed.put(Circuit.CHAIN, Chain.write(Chain.parse(settings.get(Circuit.CHAIN)).stream()
+                    .map(plan -> new Chain.Plan(plan.from(), new BlockKey(mirror ? -plan.way().x() : plan.way().x(), plan.way().y(), plan.way().z()).turned(quarters), plan.to())).toList()));
             return Collections.unmodifiableMap(changed);
         } catch (IllegalArgumentException e) {
             // The check warns about it.

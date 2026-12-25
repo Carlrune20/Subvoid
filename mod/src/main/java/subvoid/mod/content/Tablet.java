@@ -46,8 +46,8 @@ import subvoid.sim.shell.Programmer;
  * machine. In a chest or on the ground it sleeps, and only its disk is kept.
  */
 public final class Tablet implements Machine {
-    /** What the battery holds, in milliwatts times ticks. That is 20 minutes of work without a radio. */
-    static final int FULL = 96_000_000;
+    /** What the battery holds, in milliwatts times ticks: 120 mAh. That is more than 20 minutes of work without a radio. */
+    static final int FULL = (int) (120 * PowerCell.MAH * Machines.TICKS);
     private static final int CHARGE_POWER = 60_000, IDLE = 8;
     /** How often it looks at its parts and its surroundings, and how often its owner sees changes. */
     private static final int LOOK_TICKS = 10, SYNC_TICKS = 2;
@@ -134,7 +134,7 @@ public final class Tablet implements Machine {
     /** Whether there is something on this machine for the cable to go in. */
     static boolean plugs(MachineBlockEntity machine) { return machine instanceof Programmer || port(machine, Bus.DATA) != null || port(machine, Bus.POWER) != null; }
 
-    private static @Nullable Port port(MachineBlockEntity machine, Bus bus) { return machine.ports().stream().filter(port -> port.bus() == bus && (bus == Bus.DATA || port.grade() == PORTS.getLast().grade())).findFirst().orElse(null); }
+    static @Nullable Port port(MachineBlockEntity machine, Bus bus) { return machine.ports().stream().filter(port -> port.bus() == bus && (bus == Bus.DATA || port.grade() == PORTS.getLast().grade())).findFirst().orElse(null); }
 
     private int now() { return owner.server.getTickCount(); }
 
@@ -261,7 +261,7 @@ public final class Tablet implements Machine {
             if (computer.ready()) computer.type(next);
             next = null;
         }
-        if (TabletItem.percent(charge) != TabletItem.percent(TabletItem.charge(stack))) stack.set(Content.CHARGE, charge);
+        if (!TabletItem.shown(charge).equals(TabletItem.shown(TabletItem.charge(stack)))) stack.set(Content.CHARGE, charge);
         show();
     }
 
@@ -316,7 +316,7 @@ public final class Tablet implements Machine {
     }
 
     private String describe() {
-        StringBuilder out = new StringBuilder("battery " + TabletItem.percent(charge) + "%\n");
+        StringBuilder out = new StringBuilder("battery " + TabletItem.shown(charge) + "\n");
         for (ItemStack part : parts) if (!part.isEmpty()) out.append(part.getItem() instanceof PartItem item ? item.part.id() : ((DiskItem) part.getItem()).kind.title).append('\n');
         return out.append(build.steps()).append(" steps a tick, ").append(build.memory()).append(" bytes of memory\n").toString();
     }

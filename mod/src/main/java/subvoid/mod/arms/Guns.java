@@ -24,6 +24,8 @@ import net.neoforged.neoforge.registries.datamaps.DataMapType;
 import net.neoforged.neoforge.registries.datamaps.RegisterDataMapTypesEvent;
 import org.jetbrains.annotations.Nullable;
 import subvoid.mod.Subvoid;
+import subvoid.mod.content.PowerCell;
+import subvoid.mod.content.PowerCellItem;
 import subvoid.sim.arms.Ammo;
 import subvoid.sim.arms.Gun;
 
@@ -97,6 +99,9 @@ public final class Guns {
 
     public static SoundEvent sound(String name) { return SOUNDS.get(SOUNDS.containsKey(name) ? name : "gun.pistol").get(); }
 
+    /** How often something can be shot. A cell has as many rounds as its charge is enough for. */
+    static int rounds(ItemStack stack) { return stack.getItem() instanceof PowerCellItem ? PowerCell.shots(stack) : stack.getCount(); }
+
     /** All ammo that fits a gun and that a player has, and how much of it. In creative mode they have everything. */
     public static Map<Item, Integer> supply(Player player, Gun gun) {
         Map<Item, Integer> supply = new LinkedHashMap<>();
@@ -107,7 +112,10 @@ public final class Guns {
         }
         for (ItemStack stack : player.getInventory().items) {
             Ammo ammo = stack.isEmpty() ? null : ammo(stack.getItem());
-            if (ammo != null && ammo.caliber().equals(gun.caliber())) supply.merge(stack.getItem(), stack.getCount(), Integer::sum);
+            if (ammo != null && ammo.caliber().equals(gun.caliber())) {
+                int rounds = rounds(stack);
+                if (rounds > 0) supply.merge(stack.getItem(), rounds, Integer::sum);
+            }
         }
         return supply;
     }

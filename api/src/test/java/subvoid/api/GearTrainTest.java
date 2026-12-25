@@ -15,6 +15,18 @@ class GearTrainTest {
     /** The sides of a corner gearbox that faces north: its left is the east. */
     private static final List<Side> NORTH = List.of(Side.UP, Side.WEST, Side.DOWN, Side.EAST);
 
+    @Test
+    void aChainedShaftJoinsIn() {
+        Gear[] gears = NineShafts.parse("1b:basic_small 2b:basic_large 5f:basic_small 9f:basic_medium").gears();
+        GearTrain train = NineShafts.train(gears, gear -> gear == NineShafts.named("2b") || gear == NineShafts.named("5f"));
+        // The second shaft is reached by its chain alone, and turns the first.
+        assertTrue(train.joins().isEmpty());
+        double[] speeds = train.speeds(port -> port.equals("shaft2") ? 60 : 0);
+        assertEquals(-120, speeds[0], 1e-9);
+        assertEquals(0, speeds[8]);
+        assertEquals("front", NineShafts.port(NineShafts.named("5f")));
+    }
+
     private static GearTrain nine(String gears) { return NineShafts.train(NineShafts.parse(gears).gears()); }
 
     private static Map<String, Double> ratios(GearTrain train) { return train.joins().stream().collect(Collectors.toMap(j -> j.a() + " " + j.b(), Join::ratio)); }

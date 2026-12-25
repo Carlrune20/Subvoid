@@ -22,6 +22,7 @@ import subvoid.api.BlockKey;
 import subvoid.api.Bus;
 import subvoid.api.Cell;
 import subvoid.api.PortKey;
+import subvoid.api.Span;
 import subvoid.api.Wire;
 import subvoid.mod.Subvoid;
 
@@ -32,11 +33,12 @@ public final class WireStorage {
     private static final Codec<Cell> CELL = triple(Cell::new, Cell::x, Cell::y, Cell::z);
     private static final Codec<PortKey> PORT = RecordCodecBuilder.create(i -> i.group(
             BLOCK.fieldOf("block").forGetter(PortKey::block), Codec.STRING.fieldOf("port").forGetter(PortKey::port)).apply(i, PortKey::new));
+    private static final Codec<Span> SPAN = RecordCodecBuilder.create(i -> i.group(CELL.fieldOf("from").forGetter(Span::from), CELL.fieldOf("to").forGetter(Span::to), Codec.INT.fieldOf("sag").forGetter(Span::sag)).apply(i, Span::new));
     private static final Codec<Wire> WIRE = RecordCodecBuilder.create(i -> i.group(
             UUIDUtil.CODEC.fieldOf("id").forGetter(Wire::id), Codec.STRING.optionalFieldOf("type", "").forGetter(Wire::type), BUS.fieldOf("bus").forGetter(Wire::bus),
             PORT.fieldOf("a").forGetter(Wire::a), PORT.fieldOf("b").forGetter(Wire::b),
             Codec.LONG.fieldOf("capacity").forGetter(Wire::capacity),
-            ExtraCodecs.nonEmptyList(CELL.listOf()).fieldOf("corners").forGetter(Wire::corners)).apply(i, WireStorage::wire));
+            ExtraCodecs.nonEmptyList(CELL.listOf()).fieldOf("corners").forGetter(Wire::corners), SPAN.listOf().optionalFieldOf("spans", List.of()).forGetter(Wire::spans)).apply(i, WireStorage::wire));
     public static final Codec<List<Wire>> CODEC = WIRE.listOf();
 
     /** Told about a chunk and its wires when they change on a client. Set by client code only. */
@@ -51,8 +53,8 @@ public final class WireStorage {
     private WireStorage() {}
 
     /** Wires saved before they had colors get the usual one. */
-    private static Wire wire(UUID id, String type, Bus bus, PortKey a, PortKey b, long capacity, List<Cell> corners) {
-        return new Wire(id, !type.isEmpty() ? type : bus == Bus.DATA ? "subvoid:data_wire" : "subvoid:red_wire", bus, a, b, capacity, corners);
+    private static Wire wire(UUID id, String type, Bus bus, PortKey a, PortKey b, long capacity, List<Cell> corners, List<Span> spans) {
+        return new Wire(id, !type.isEmpty() ? type : bus == Bus.DATA ? "subvoid:data_wire" : "subvoid:red_wire", bus, a, b, capacity, corners, spans);
     }
 
     private interface Three<T> {

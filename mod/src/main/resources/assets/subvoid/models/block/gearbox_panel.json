@@ -1,0 +1,14 @@
+{
+  "parent": "minecraft:block/block",
+  "textures": {"particle": "subvoid:block/gearbox_panel", "t": "subvoid:block/gearbox_panel"},
+  "elements": [
+    { "from": [0.8, 0.8, 0], "to": [15.2, 15.2, 0.5], "faces": {
+      "down": {"texture": "#t", "uv": [1.0, 8.0, 8.25, 8.25]},
+      "up": {"texture": "#t", "uv": [1.0, 8.0, 8.25, 8.25]},
+      "north": {"texture": "#t", "uv": [0.25, 0.25, 7.5, 7.5], "cullface": "north"},
+      "south": {"texture": "#t", "uv": [8.0, 0.25, 15.25, 7.5]},
+      "west": {"texture": "#t", "uv": [0.25, 8.0, 0.5, 15.25]},
+      "east": {"texture": "#t", "uv": [0.25, 8.0, 0.5, 15.25]}
+    } }
+  ]
+}

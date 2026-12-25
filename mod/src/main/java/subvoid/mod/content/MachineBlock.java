@@ -206,7 +206,11 @@ public abstract class MachineBlock extends Block implements EntityBlock {
 
     /** A full block that turns its front to whoever places it, also up or down. Its state says that like a {@link Mounted} machine. */
     public static final class Aimed extends Mounted {
-        public Aimed(Properties properties, Factory factory, Port... ports) { super(properties, factory, new AABB(0, 0, 0, 16, 16, 16), ports); }
+        public Aimed(Properties properties, Factory factory, Port... ports) { super(properties.dynamicShape(), factory, new AABB(0, 0, 0, 16, 16, 16), ports); }
+
+        /** It is hollow, so its inside gets the light of its own place instead of that behind the walls. Without a dynamic shape the game never asks. */
+        @Override
+        protected boolean isCollisionShapeFullBlock(BlockState state, BlockGetter level, BlockPos pos) { return false; }
 
         @Override
         public BlockState getStateForPlacement(BlockPlaceContext context) {

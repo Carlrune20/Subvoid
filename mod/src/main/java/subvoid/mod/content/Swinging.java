@@ -5,8 +5,8 @@ import java.util.List;
 import java.util.Map;
 import java.util.Objects;
 import java.util.Set;
-import java.util.function.BiConsumer;
 import java.util.function.Consumer;
+import java.util.stream.Collectors;
 import java.util.stream.IntStream;
 import java.util.stream.Stream;
 import net.minecraft.core.BlockPos;
@@ -27,6 +27,7 @@ import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.neoforge.entity.IEntityWithComplexSpawn;
 import net.neoforged.neoforge.entity.PartEntity;
+import org.apache.commons.lang3.function.TriConsumer;
 import org.jetbrains.annotations.Nullable;
 import subvoid.api.Wire;
 import subvoid.blueprint.Welded;
@@ -38,17 +39,20 @@ import subvoid.blueprint.Welded;
  * <p>It stands in the block of its bearing. Angles are in degrees, clockwise for someone who looks at the bearing's front.
  */
 public final class Swinging extends Entity implements IEntityWithComplexSpawn {
-    /** An angle to go to for something that never stops. */
-    static final double FOREVER = 1e6;
     private static final EntityDataAccessor<Float> SPEED = SynchedEntityData.defineId(Swinging.class, EntityDataSerializers.FLOAT);
-    private static final EntityDataAccessor<Float> END = SynchedEntityData.defineId(Swinging.class, EntityDataSerializers.FLOAT);
     private static final EntityDataAccessor<Float> ANGLE = SynchedEntityData.defineId(Swinging.class, EntityDataSerializers.FLOAT);
-    /** How long blocks and entity overlap, so that nobody falls through while one replaces the other. */
-    private static final int HANDOVER = 4;
-    /** How often clients hear the exact angle, in ticks, and how many steps they may be off before they correct it. */
-    private static final int REPORT_TICKS = 10, DRIFT = 4;
-    /** Its far end moves at most this far in a tick, in blocks. Otherwise it could jump over someone. */
+    /** The moment of the world's clock when it had that angle. Clients turn it on from there, like the shafts. */
+    private static final EntityDataAccessor<Long> WHEN = SynchedEntityData.defineId(Swinging.class, EntityDataSerializers.LONG);
+    /** How long blocks and entity overlap when it starts and when it ends, so that nobody falls through while one replaces the other. */
+    private static final int LIFT = 2, HANDOVER = 4;
+    /** How often clients hear the exact angle, in ticks. */
+    private static final int REPORT_TICKS = 10;
+    /** It looks for something in its way each time its far end has moved this far, in blocks. Otherwise it could jump over someone. */
     private static final double MAX_STEP = 0.25;
+    /** The most boxes that it looks at in a tick, which matters for something large and fast. */
+    private static final int MAX_LOOKS = 5000;
+    /** How far before a quarter turn something can stop it, and it still goes there if the blocks have room. A thick wall that leans on another does not get all the way. */
+    private static final double CLOSE_TO_STOP = 20;
     /** The longest edge of a solid box while it turns, and the same for something large. */
     private static final double FINE = 0.5, COARSE = 1;
     private static final int MANY = 600;
@@ -106,7 +110,7 @@ public final class Swinging extends Entity implements IEntityWithComplexSpawn {
         bounds = new AABB(wide.reverse().with(axis.getAxis(), all.min(axis.getAxis())), wide.with(axis.getAxis(), all.max(axis.getAxis()))).move(CENTER);
         parts = bits.stream().map(bit -> new Solid(this, box(bit, angle))).toArray(Solid[]::new);
         setPos(position());
-        if (!level().isClientSide) entityData.set(ANGLE, (float) angle);
+        if (!level().isClientSide) report();
     }
 
     /** The part of a way that is at right angles to the axis. */
@@ -139,7 +143,7 @@ public final class Swinging extends Entity implements IEntityWithComplexSpawn {
         return new AABB(middle.subtract(now), middle.add(now));
     }
 
-    @Override protected void defineSynchedData(SynchedEntityData.Builder builder) { builder.define(SPEED, 0f).define(END, 0f).define(ANGLE, 0f); }
+    @Override protected void defineSynchedData(SynchedEntityData.Builder builder) { builder.define(SPEED, 0f).define(ANGLE, 0f).define(WHEN, 0L); }
 
     @Override
     public void setPos(double x, double y, double z) {
@@ -177,7 +181,7 @@ public final class Swinging extends Entity implements IEntityWithComplexSpawn {
     public double turned(float partialTick) { return angle(partialTick) - base; }
 
     /** Shows each block, with its position relative to the bearing, before it is turned. */
-    public void eachBlock(BiConsumer<BlockPos, BlockState> action) { assembly.pieces().forEach(p -> action.accept(p.at(), p.state())); }
+    public void eachBlock(TriConsumer<BlockPos, BlockState, PowerCell.Shown> action) { assembly.pieces().forEach(p -> action.accept(p.at(), p.state(), p.cells())); }
 
     public List<Wire> wires() { return assembly.wires(); }
 
@@ -196,9 +200,10 @@ public final class Swinging extends Entity implements IEntityWithComplexSpawn {
         before = angle;
         age++;
         if (level() instanceof ServerLevel server) tickServer(server);
-        else {
-            double speed = entityData.get(SPEED), left = entityData.get(END) - angle;
-            if (speed * left > 0) turn(Math.copySign(Math.min(Math.abs(speed), Math.abs(left)), speed));
+        else if (entityData.get(WHEN) != 0) {
+            // A client's clock moves on after its entities.
+            double off = Mth.wrapDegrees(entityData.get(ANGLE) + entityData.get(SPEED) * (level().getGameTime() + 1.0 - entityData.get(WHEN)) - angle);
+            if (Math.abs(off) > CLOSE) turn(off);
         }
     }
 
@@ -210,8 +215,8 @@ public final class Swinging extends Entity implements IEntityWithComplexSpawn {
         if (!server.isLoaded(bearing())) return;
         Bearing bearing = server.getBlockEntity(bearing()) instanceof Bearing found && found.front() == axis ? found : null;
         if (bearing != null) bearing.adopt(this);
-        if (age < HANDOVER) return;
-        if (age == HANDOVER) {
+        if (age < LIFT) return;
+        if (age == LIFT) {
             if (!assembly.stands(server, bearing())) {
                 // Someone broke a block at the last moment, so it has to be looked at again.
                 discard();
@@ -224,21 +229,48 @@ public final class Swinging extends Entity implements IEntityWithComplexSpawn {
             return;
         }
         double to = bearing.goal(), left = to - angle;
-        boolean there = Math.abs(left) < CLOSE;
-        double step = there ? 0 : Math.copySign(Math.min(Math.abs(left), Math.min(bearing.speed(), Math.toDegrees(MAX_STEP / radius))), left);
-        Assembly stood = step != 0 && Math.abs(left - step) < CLOSE ? standing(to) : null;
-        boolean blocked = step != 0 && (blocked(server, step) || stood != null && !room(server, stood));
-        bearing.trouble(blocked ? "something is in the way" : "");
-        if (blocked) step = 0;
+        double way = Math.abs(left) < CLOSE ? 0 : Math.copySign(Math.min(Math.abs(left), bearing.speed()), left), step = 0;
+        // Only at rest do its blocks go back into the world.
+        Assembly stood = bearing.resting() && Math.abs(left - way) < CLOSE ? standing(to) : null;
+        int looks = Mth.clamp(Mth.ceil(Math.toRadians(Math.abs(way)) * radius / MAX_STEP), 1, Math.max(1, MAX_LOOKS / Math.max(1, bits.size())));
+        boolean wall = false, blocked = false;
+        for (int i = 1; i <= looks && way != 0 && !blocked; i++) {
+            List<AABB> next = boxes(way * i / looks);
+            wall = walls(server, next);
+            blocked = wall || people(server, next);
+            if (!blocked) step = way * i / looks;
+        }
+        if (!blocked && stood != null && !room(server, stood)) wall = blocked = true;
         if (step != 0) turn(step);
-        boolean arrived = !blocked && Math.abs(to - angle) < CLOSE;
-        if (arrived) angle = to;
-        float speed = arrived ? 0 : (float) step;
-        if (speed != entityData.get(SPEED) || age % REPORT_TICKS == 0) entityData.set(ANGLE, (float) angle);
-        entityData.set(END, (float) to);
+        bearing.trouble(blocked ? "something is in the way" : "");
+        if (blocked) {
+            double stop = base + Math.rint((angle - base) / 90) * 90;
+            stood = wall && Math.abs(stop - angle) < CLOSE_TO_STOP && !people(server, boxes(stop - angle)) ? standing(stop) : null;
+            if (stood != null && !room(server, stood)) stood = null;
+            if (stood != null) turn(stop - angle);
+            to = angle;
+            bearing.stopped(angle, wall ? left : 0);
+        }
+        boolean arrived = Math.abs(to - angle) < CLOSE;
+        if (arrived && !blocked) angle = to;
+        float speed = blocked || way == 0 ? 0 : (float) step;
+        if (speed != entityData.get(SPEED) || age % REPORT_TICKS == 0) report();
         entityData.set(SPEED, speed);
-        if (stood != null && arrived) land(server, stood);
-        if (arrived) bearing.arrived(stood != null);
+        if (stood != null && arrived) {
+            land(server, stood);
+            bearing.arrived();
+        }
+        double turns = Math.floor(Math.abs(angle) / 360) * Math.copySign(360, angle);
+        if (turns != 0 && leaving == 0) {
+            before -= turns;
+            angle -= turns;
+            bearing.unwind(turns);
+        }
+    }
+
+    private void report() {
+        entityData.set(ANGLE, (float) angle);
+        entityData.set(WHEN, level().getGameTime());
     }
 
     /** The blocks as they would stand at an angle, or null if they cannot. */
@@ -247,11 +279,35 @@ public final class Swinging extends Entity implements IEntityWithComplexSpawn {
         return Math.abs(quarters - Math.rint(quarters)) * 90 < CLOSE ? assembly.turned(level(), axis, (int) Math.rint(quarters)) : null;
     }
 
+    /** Whether blocks that stand in the world would run into others if they turned a little this way. */
+    static boolean pressed(Bearing bearing, Welded load, double way) {
+        Level level = bearing.getLevel();
+        Swinging probe = new Swinging(Content.SWINGING.get(), level);
+        probe.setPos(bearing.getBlockPos().getBottomCenter());
+        probe.build(Assembly.look(level, load, bearing.getBlockPos()), bearing.front(), 0, 0);
+        Set<BlockPos> own = probe.assembly.pieces().stream().map(p -> bearing.getBlockPos().offset(p.at())).collect(Collectors.toSet());
+        for (double degrees = 5; degrees <= CLOSE_TO_STOP; degrees += 5) for (Bit bit : probe.bits) {
+            AABB core = probe.core(probe.box(bit, Math.copySign(degrees, way)).move(probe.position()));
+            for (BlockPos at : BlockPos.betweenClosed(BlockPos.containing(core.getMinPosition()), BlockPos.containing(core.getMaxPosition())))
+                if (!own.contains(at) && level.getBlockState(at).getCollisionShape(level, at).toAabbs().stream().anyMatch(box -> box.move(at).intersects(core))) return true;
+        }
+        return false;
+    }
+
     private boolean room(ServerLevel server, Assembly stood) { return stood.pieces().stream().allMatch(p -> server.getBlockState(bearing().offset(p.at())).canBeReplaced()); }
 
-    private boolean blocked(ServerLevel server, double step) {
-        List<AABB> next = bits.stream().map(bit -> box(bit, angle + step).move(position())).toList();
-        for (AABB box : next) if (!server.noBlockCollision(null, AABB.ofSize(box.getCenter(), 2 * CORE, 2 * CORE, 2 * CORE))) return true;
+    /** Its boxes in the world after a step. */
+    private List<AABB> boxes(double step) { return bits.stream().map(bit -> box(bit, angle + step).move(position())).toList(); }
+
+    private boolean walls(ServerLevel server, List<AABB> next) { return next.stream().anyMatch(box -> !server.noBlockCollision(null, core(box))); }
+
+    /** The part of a box that must not touch other blocks. A box can be several blocks long, but only along the axis. */
+    private AABB core(AABB box) {
+        Vec3 half = new Vec3(CORE, CORE, CORE).with(axis.getAxis(), (box.max(axis.getAxis()) - box.min(axis.getAxis())) / 2 - CORE);
+        return new AABB(box.getCenter().subtract(half), box.getCenter().add(half));
+    }
+
+    private boolean people(ServerLevel server, List<AABB> next) {
         // Whoever goes around with it is not in its way. For others it may move out of someone, but not farther in.
         Set<Entity> riders = riders().keySet();
         for (Entity entity : server.getEntities(this, getBoundingBox(), e -> e.isPickable() && !e.isSpectator() && !e.isMultipartEntity() && !(e instanceof PartEntity) && !riders.contains(e))) {
@@ -274,7 +330,7 @@ public final class Swinging extends Entity implements IEntityWithComplexSpawn {
     private void turn(double step) {
         Set<Entity> riders = riders().keySet();
         angle += step;
-        if (Math.abs(angle) >= 360 && Math.abs(entityData.get(END)) >= FOREVER) {
+        if (level().isClientSide && Math.abs(angle) >= 720) {
             before -= Math.copySign(360, angle);
             angle -= Math.copySign(360, angle);
         }
@@ -293,7 +349,7 @@ public final class Swinging extends Entity implements IEntityWithComplexSpawn {
 
     private void land(ServerLevel server, Assembly stood) {
         entityData.set(SPEED, 0f);
-        entityData.set(ANGLE, (float) angle);
+        report();
         stood.place(server, bearing());
         leaving = HANDOVER;
     }
@@ -313,20 +369,11 @@ public final class Swinging extends Entity implements IEntityWithComplexSpawn {
     /** Its blocks must not vanish with it. */
     @Override
     public void kill() {
-        if (level() instanceof ServerLevel server && age >= HANDOVER && leaving == 0) {
+        if (level() instanceof ServerLevel server && age >= LIFT && leaving == 0) {
             settle(server);
-            if (server.getBlockEntity(bearing()) instanceof Bearing bearing) bearing.arrived(true);
+            if (server.getBlockEntity(bearing()) instanceof Bearing bearing) bearing.arrived();
         }
         super.kill();
-    }
-
-    /** A client turns it by itself, and only corrects large mistakes and the end. */
-    @Override
-    public void onSyncedDataUpdated(List<SynchedEntityData.DataValue<?>> values) {
-        super.onSyncedDataUpdated(values);
-        if (!level().isClientSide || values.stream().noneMatch(v -> v.id() == ANGLE.id())) return;
-        double speed = entityData.get(SPEED), off = Mth.wrapDegrees(entityData.get(ANGLE) - angle);
-        if (off != 0 && (speed == 0 || Math.abs(off) > DRIFT * Math.abs(speed))) turn(off);
     }
 
     @Override
