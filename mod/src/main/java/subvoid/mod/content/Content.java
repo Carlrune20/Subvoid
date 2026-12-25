@@ -59,7 +59,7 @@ public final class Content {
     /** Voltage class of all machines so far. */
     private static final int LOW_VOLTAGE = 1;
     private static final AABB FULL = new AABB(0, 0, 0, 16, 16, 16);
-    /** Where the wires of most lights end, at the wall behind them. */
+    /** Where the wires of most lights end unless someone chooses a side, at the wall behind them. */
     private static final Port LEFT_POWER = power("power", Flow.IN, Side.WEST, 7, 3), RIGHT_DATA = data(Flow.IN, Side.EAST, 7, 3);
 
     public static final DeferredBlock<Block> CONCRETE = block("concrete", stone());
@@ -86,11 +86,11 @@ public final class Content {
     public static final DeferredBlock<MachineBlock> BREAKER = facing("breaker", machinery(), Machines.Breaker::new,
             power("in", Flow.BOTH, Side.WEST), power("out", Flow.BOTH, Side.EAST), data(Flow.IN, Side.DOWN, 3, 6));
 
-    // Electric lights. Every one can have any color
+    // Electric lights. Every one can have any color. The ports given here are for those that no one put down by hand. See Outlets
 
-    public static final DeferredBlock<MachineBlock> LAMP = standing("lamp", Lights.Light::new, new Lights.Kind(60_000, 14, "white"), FULL, power("power", Flow.IN, Side.DOWN, 1, 6), data(Flow.IN, Side.DOWN, 6, 6));
+    public static final DeferredBlock<MachineBlock> LAMP = standing("lamp", Lights.Light::new, new Lights.Kind(60_000, 14, "white", Outlets.CUBE), FULL, power("power", Flow.IN, Side.DOWN, 1, 6), data(Flow.IN, Side.DOWN, 6, 6));
     public static final DeferredBlock<MachineBlock> CEILING_LIGHT = light("ceiling_light", 40_000, 13, plate(1, 6, 15, 10, 2));
-    public static final DeferredBlock<MachineBlock> EMERGENCY_LIGHT = light("emergency_light", Lights.Emergency::new, new Lights.Kind(10_000, 9, "red"), plate(3, 5, 13, 11, 4),
+    public static final DeferredBlock<MachineBlock> EMERGENCY_LIGHT = light("emergency_light", Lights.Emergency::new, new Lights.Kind(10_000, 9, "red", Outlets.WALL), plate(3, 5, 13, 11, 4),
             power("power", Flow.IN, Side.DOWN, 3, 7), data(Flow.IN, Side.DOWN, 6, 7));
     public static final DeferredBlock<MachineBlock> FROSTED_CUBE = light("frosted_industrial_cube", 60_000, 14, FULL), CAGE_LIGHT = light("reinforced_cage_light_block", 60_000, 14, FULL);
     public static final DeferredBlock<MachineBlock> THIN_ROD = light("thin_light_rod", 15_000, 9, plate(0, 6, 16, 10, 5)), STANDARD_ROD = light("standard_light_rod", 30_000, 12, plate(0, 5, 16, 11, 7));
@@ -98,9 +98,9 @@ public final class Content {
     public static final DeferredBlock<MachineBlock> SIGNAL_BAR = light("indicator_signal_bar", 10_000, 6, plate(1, 5, 15, 11, 6)), GROUND_MARKER = light("flush_ground_marker", 15_000, 8, plate(1, 1, 15, 15, 3));
     /** Its light comes out sideways, toward whoever puts it on the floor, and down when it hangs on a wall. */
     public static final DeferredBlock<MachineBlock> FLOODLIGHT = light("industrial_floodlight", 150_000, 14, plate(1, 3, 15, 13, 16));
-    public static final DeferredBlock<MachineBlock> HAZARD_BEACON = light("rotating_hazard_beacon", Lights.Light::new, new Lights.Kind(40_000, 11, "white"), plate(3, 3, 13, 13, 13), LEFT_POWER, RIGHT_DATA);
+    public static final DeferredBlock<MachineBlock> HAZARD_BEACON = light("rotating_hazard_beacon", Lights.Light::new, new Lights.Kind(40_000, 11, "white", Outlets.WALL), plate(3, 3, 13, 13, 13), LEFT_POWER, RIGHT_DATA);
     public static final DeferredBlock<MachineBlock> PENDANT = light("caged_hanging_pendant", 50_000, 13, plate(4, 4, 12, 12, 16));
-    public static final DeferredBlock<MachineBlock> WORK_LANTERN = standing("portable_work_lantern", Lights.Lantern::new, new Lights.Kind(60_000, 13, "white"), new AABB(4, 0, 4, 12, 16, 12),
+    public static final DeferredBlock<MachineBlock> WORK_LANTERN = standing("portable_work_lantern", Lights.Lantern::new, new Lights.Kind(60_000, 13, "white", Outlets.STANDING), new AABB(4, 0, 4, 12, 16, 12),
             power("power", Flow.IN, Side.SOUTH, 2, 0), data(Flow.IN, Side.SOUTH, 5, 0));
     /** All of them. */
     public static final List<DeferredBlock<MachineBlock>> LIGHTS = List.of(LAMP, CEILING_LIGHT, STRIP_FIXTURE, THIN_ROD, STANDARD_ROD, FROSTED_CUBE, CAGE_LIGHT, FLOODLIGHT, BULKHEAD_LAMP, PENDANT, GROUND_MARKER, SIGNAL_BAR,
@@ -288,9 +288,9 @@ public final class Content {
 
     private static Port power(String name, Flow flow, Side side) { return power(name, flow, side, 3, 3); }
 
-    private static Port power(String name, Flow flow, Side side, int u, int v) { return new Port(name, Bus.POWER, flow, side, u, v, LOW_VOLTAGE); }
+    static Port power(String name, Flow flow, Side side, int u, int v) { return new Port(name, Bus.POWER, flow, side, u, v, LOW_VOLTAGE); }
 
-    private static Port data(Flow flow, Side side, int u, int v) { return new Port("data", Bus.DATA, flow, side, u, v, 0); }
+    static Port data(Flow flow, Side side, int u, int v) { return new Port("data", Bus.DATA, flow, side, u, v, 0); }
 
     private static Port shaft(String name, Flow flow, Side side) { return new Port(name, Bus.ROTATION, flow, side, 3, 3, 0); }
 
@@ -374,7 +374,7 @@ public final class Content {
     }
 
     /** A light on a wall, a floor or a ceiling. */
-    private static DeferredBlock<MachineBlock> light(String name, long demand, int reach, AABB shape) { return light(name, Lights.Light::new, new Lights.Kind(demand, reach, "white"), shape, LEFT_POWER, RIGHT_DATA); }
+    private static DeferredBlock<MachineBlock> light(String name, long demand, int reach, AABB shape) { return light(name, Lights.Light::new, new Lights.Kind(demand, reach, "white", shape == FULL ? Outlets.WALL_CUBE : Outlets.WALL), shape, LEFT_POWER, RIGHT_DATA); }
 
     private static DeferredBlock<MachineBlock> light(String name, LightMaker maker, Lights.Kind kind, AABB shape, Port... ports) {
         return machine(name, () -> new MachineBlock.Mounted(machinery(), (pos, state) -> maker.create(pos, state, kind), shape, ports).dimmed(kind.reach()));

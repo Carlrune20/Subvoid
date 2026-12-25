@@ -35,6 +35,19 @@ done
 
 In a [site](editor.md), the settings `color` and `brightness` say how a light starts out. The editor itself shows all lights white.
 
+## Where the wires end
+
+The power port and the data port of a light are right next to each other. When you put a light down, they are on the side that faces you. A flat light has
+them at its edge closest to you, on the surface that it is on. If a block is in the way there, they are on the next best side.
+
+Hold a wire and look at the light to see its port. To move both ports, click the light with a wrench. They go to the side you click, or to the edge of a
+flat light that is closest to where you click, and two small frames show the place before you do, yellow for power and blue for data. Click the same side again to send them to the opposite
+one. That way they can also go behind the light, for wires inside a wall. Wires that are already there follow. They take the shortest way, so bends that you made
+are lost. If one of them does not reach the new place, everything stays as it is.
+
+Lights from a [site](editor.md), and those from before this was possible, have their ports in fixed places: under a lamp and an emergency light, behind a
+work lantern, and on the left and right of all others. A wrench moves those too.
+
 ## Kinds of lights
 
 | Light | Power | Light level | Good for |

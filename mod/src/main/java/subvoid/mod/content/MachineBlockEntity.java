@@ -14,6 +14,7 @@ import net.minecraft.network.protocol.Packet;
 import net.minecraft.network.protocol.game.ClientGamePacketListener;
 import net.minecraft.network.protocol.game.ClientboundBlockEntityDataPacket;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.Block;
@@ -35,7 +36,7 @@ public abstract class MachineBlockEntity extends BlockEntity implements Machine 
     public static final String NAME = "name";
     private static final int REPORT_TICKS = 20;
 
-    private final List<Port> ports;
+    private List<Port> ports;
     private final String dataPort;
     /** Chosen by whoever built the place, such as a name or a radio channel. */
     private final Map<String, String> settings = new TreeMap<>();
@@ -57,6 +58,12 @@ public abstract class MachineBlockEntity extends BlockEntity implements Machine 
 
     @Override
     public final List<Port> ports() { return ports; }
+
+    /** Moves its ports. They keep their names. */
+    protected final void ports(List<Port> moved) {
+        ports = moved;
+        rejoin();
+    }
 
     @Override
     public String address() {
@@ -137,6 +144,9 @@ public abstract class MachineBlockEntity extends BlockEntity implements Machine 
     public boolean accepts(ItemStack stack, Player player, Vec3 point) { return accepts(stack); }
 
     public void insert(Player player, ItemStack stack, Vec3 point) { insert(player, stack); }
+
+    /** Someone has put it down. */
+    protected void placed(LivingEntity placer) {}
 
     /** Its block was broken. */
     protected void broken() {}

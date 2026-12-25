@@ -11,6 +11,7 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.ItemInteractionResult;
+import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.context.BlockPlaceContext;
@@ -40,6 +41,7 @@ import net.minecraft.world.phys.shapes.CollisionContext;
 import net.minecraft.world.phys.shapes.Shapes;
 import net.minecraft.world.phys.shapes.VoxelShape;
 import net.neoforged.neoforge.common.world.AuxiliaryLightManager;
+import org.jetbrains.annotations.Nullable;
 import subvoid.api.Bus;
 import subvoid.api.Flow;
 import subvoid.api.Gear;
@@ -70,6 +72,9 @@ public abstract class MachineBlock extends Block implements EntityBlock {
 
     public abstract List<Port> ports(BlockState state);
 
+    /** Where a port is in this state, if it is given for a machine that faces north. */
+    Port stand(Port port, BlockState state) { return port; }
+
     /** For a machine that says itself how much light it gives. @param most how much that is at most */
     final MachineBlock dimmed(int most) {
         this.most = most;
@@ -88,6 +93,12 @@ public abstract class MachineBlock extends Block implements EntityBlock {
 
     @Override
     public BlockEntity newBlockEntity(BlockPos pos, BlockState state) { return factory.create(pos, state); }
+
+    @Override
+    public void setPlacedBy(Level level, BlockPos pos, BlockState state, @Nullable LivingEntity placer, ItemStack stack) {
+        super.setPlacedBy(level, pos, state, placer, stack);
+        if (placer != null && level.getBlockEntity(pos) instanceof MachineBlockEntity machine) machine.placed(placer);
+    }
 
     @Override
     protected InteractionResult useWithoutItem(BlockState state, Level level, BlockPos pos, Player player, BlockHitResult hit) {
@@ -141,10 +152,10 @@ public abstract class MachineBlock extends Block implements EntityBlock {
         }
 
         @Override
-        public List<Port> ports(BlockState state) {
-            Side facing = Convert.side(state.getValue(FACING));
-            return ports.stream().map(port -> port.turned(facing)).toList();
-        }
+        public List<Port> ports(BlockState state) { return ports.stream().map(port -> stand(port, state)).toList(); }
+
+        @Override
+        Port stand(Port port, BlockState state) { return port.turned(Convert.side(state.getValue(FACING))); }
 
         @Override
         protected VoxelShape getShape(BlockState state, BlockGetter level, BlockPos pos, CollisionContext context) { return shapes[state.getValue(FACING).get2DDataValue()]; }
@@ -194,10 +205,10 @@ public abstract class MachineBlock extends Block implements EntityBlock {
         }
 
         @Override
-        public List<Port> ports(BlockState state) {
-            Side facing = Convert.side(state.getValue(Facing.FACING));
-            return ports.stream().map(port -> port.tipped(tip(state)).turned(facing)).toList();
-        }
+        public List<Port> ports(BlockState state) { return ports.stream().map(port -> stand(port, state)).toList(); }
+
+        @Override
+        Port stand(Port port, BlockState state) { return port.tipped(tip(state)).turned(Convert.side(state.getValue(Facing.FACING))); }
 
         @Override
         protected VoxelShape getShape(BlockState state, BlockGetter level, BlockPos pos, CollisionContext context) {

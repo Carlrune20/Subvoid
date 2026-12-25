@@ -29,7 +29,7 @@ walls stop them, and the same zones count as for bullets.
 | Weapon | Damage | Reach | Blows in a second | What else |
 | --- | --- | --- | --- | --- |
 | Steel pipe | 26 | 3 | 1.1 | Staggers: pushes back, and slows for a moment |
-| Wrench | 22 | 2.5 | 1.3 | Sneak and hold the right mouse button to take a machine off, with its item |
+| Wrench | 22 | 2.5 | 1.3 | Sneak and hold the right mouse button to take a machine off, with its item. Click a [light](lights.md) to move its ports |
 | Crowbar | 24 | 2.8 | 1.3 | Hold the right mouse button to force a door |
 | Combat knife | 18 | 2.4 | 2.5 | Quiet. Causes bleeding |
 | Machete | 30 | 3 | 1.3 | Causes bleeding |

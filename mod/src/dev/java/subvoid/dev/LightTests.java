@@ -1,22 +1,43 @@
 package subvoid.dev;
 
+import java.util.EnumSet;
+import java.util.List;
+import java.util.Set;
+import net.minecraft.commands.arguments.EntityAnchorArgument;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.gametest.framework.GameTest;
+import net.minecraft.gametest.framework.GameTestAssertException;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.nbt.CompoundTag;
+import net.minecraft.world.InteractionHand;
+import net.minecraft.world.InteractionResult;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.context.UseOnContext;
+import net.minecraft.world.level.GameType;
 import net.minecraft.world.level.LightLayer;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.phys.BlockHitResult;
+import net.minecraft.world.phys.Vec3;
 import net.neoforged.neoforge.gametest.GameTestHolder;
 import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
+import net.neoforged.neoforge.registries.DeferredItem;
+import subvoid.api.BlockKey;
 import subvoid.api.Frame;
+import subvoid.api.Port;
+import subvoid.api.Wire;
+import subvoid.mod.Convert;
 import subvoid.mod.Subvoid;
+import subvoid.mod.arms.MeleeItem;
+import subvoid.mod.content.Arms;
 import subvoid.mod.content.Content;
 import subvoid.mod.content.Lights;
 import subvoid.mod.content.MachineBlock;
 import subvoid.mod.content.Terminal;
+import subvoid.mod.wiring.Wiring;
 import subvoid.sim.light.Glow;
 
 /** Lights and the orders that change them. */
@@ -105,5 +126,131 @@ public final class LightTests {
         BusTests.connect(t, GENERATOR, "power", LIGHT, "power", WIRE);
         t.startSequence().thenIdle(5).thenExecute(() -> t.assertTrue(!lit(t), "It shines although there is power")).thenExecute(() -> BusTests.machine(t, GENERATOR).use())
                 .thenIdle(5).thenExecute(() -> shines(t, "red", 100)).thenExecute(() -> tell(t, "0")).thenIdle(6).thenExecute(() -> t.assertTrue(!lit(t), "It does not listen")).thenSucceed();
+    }
+
+    private static ItemStack wrench() { return Arms.MELEE.stream().map(DeferredItem::toStack).filter(MeleeItem::wrench).findFirst().orElseThrow(); }
+
+    /** The side of both ports in the world, which have to be next to each other. */
+    private static Direction side(Lights.Light light, List<Port> ports) {
+        BlockKey at = Convert.key(light.getBlockPos());
+        Port power = ports.getFirst(), data = ports.getLast();
+        if (!power.name().equals("power") || !data.name().equals("data") || power.side() != data.side() || power.cell(at).distance(data.cell(at)) != 1) throw new GameTestAssertException("The ports of " + light.getBlockState() + " are " + ports);
+        return Convert.direction(power.side());
+    }
+
+    private static void ends(GameTestHelper t, BlockPos at, Direction side) {
+        Lights.Light light = (Lights.Light) BusTests.machine(t, at);
+        Direction found = side(light, light.ports());
+        t.assertTrue(found == side, "The wires of " + light.getBlockState() + " end " + found + ", not " + side);
+    }
+
+    /** Someone stands there and puts a light on this side of a block. */
+    private static void place(GameTestHelper t, Player player, Vec3 eye, BlockPos on, Direction face, Block light) {
+        Vec3 point = t.absolutePos(on).getCenter().add(Vec3.atLowerCornerOf(face.getNormal()).scale(0.5)), from = t.absoluteVec(eye);
+        player.setPos(from.x, from.y - player.getEyeHeight(), from.z);
+        player.lookAt(EntityAnchorArgument.Anchor.EYES, point);
+        ItemStack stack = new ItemStack(light);
+        player.setItemInHand(InteractionHand.MAIN_HAND, stack);
+        InteractionResult result = stack.useOn(new UseOnContext(player, InteractionHand.MAIN_HAND, new BlockHitResult(point, face, t.absolutePos(on), false)));
+        t.assertTrue(result.consumesAction() && t.getBlockState(on.relative(face)).is(light), "It cannot be put there: " + result);
+    }
+
+    /** Both wires end next to each other, on the side that people see when they put a light down. */
+    @GameTest(template = "empty")
+    public static void theWiresOfANewLightEndWherePeopleLook(GameTestHelper t) {
+        BusTests.floor(t);
+        BusTests.generator(t);
+        Player player = t.makeMockPlayer(GameType.SURVIVAL);
+        for (int y = 2; y < 6; y++) for (int x = 4; x < 16; x++) t.setBlock(x, y, 0, Content.CONCRETE.get());
+        // On the floor, from the south, and from right above
+        place(t, player, new Vec3(5.5, 3.6, 9), new BlockPos(5, 1, 5), Direction.UP, Content.LAMP.get());
+        ends(t, new BlockPos(5, 2, 5), Direction.SOUTH);
+        place(t, player, new Vec3(9.5, 4.5, 5.6), new BlockPos(9, 1, 5), Direction.UP, Content.LAMP.get());
+        ends(t, new BlockPos(9, 2, 5), Direction.UP);
+        // On the floor, a flat light has its ports at the edge toward them however steeply they look
+        place(t, player, new Vec3(12, 4.5, 5.5), new BlockPos(12, 1, 5), Direction.UP, Content.GROUND_MARKER.get());
+        ends(t, new BlockPos(12, 2, 5), Direction.WEST);
+        // On a wall, straight ahead, from below, and from below with something in the way
+        place(t, player, new Vec3(5.5, 3.6, 4), new BlockPos(5, 3, 0), Direction.SOUTH, Content.CAGE_LIGHT.get());
+        ends(t, new BlockPos(5, 3, 1), Direction.SOUTH);
+        place(t, player, new Vec3(8.3, 3, 4), new BlockPos(8, 4, 0), Direction.SOUTH, Content.STANDARD_ROD.get());
+        ends(t, new BlockPos(8, 4, 1), Direction.DOWN);
+        t.setBlock(11, 3, 1, Content.CONCRETE.get());
+        place(t, player, new Vec3(12, 3, 4), new BlockPos(11, 4, 0), Direction.SOUTH, Content.STANDARD_ROD.get());
+        ends(t, new BlockPos(11, 4, 1), Direction.EAST);
+        BusTests.connect(t, GENERATOR, "power", new BlockPos(5, 2, 5), "power", WIRE);
+        BusTests.connect(t, new BlockPos(5, 2, 5), "power", new BlockPos(8, 4, 1), "power", WIRE);
+        t.startSequence().thenIdle(3).thenExecute(() -> {
+            BusTests.active(t, new BlockPos(5, 2, 5), true);
+            BusTests.active(t, new BlockPos(8, 4, 1), true);
+        }).thenSucceed();
+    }
+
+    /** Lights that no one put down by hand stay as they were, until a wrench moves their ports and the wires with them. */
+    @GameTest(template = "empty")
+    public static void aWrenchMovesThePortsOfALight(GameTestHelper t) {
+        put(t, Content.LAMP.get());
+        BusTests.generator(t);
+        BusTests.connect(t, GENERATOR, "power", LIGHT, "power", WIRE);
+        BusTests.terminal(t, TERMINAL, new CompoundTag());
+        BusTests.connect(t, TERMINAL, "data", LIGHT, "data", 256);
+        Player player = t.makeMockPlayer(GameType.SURVIVAL);
+        Vec3 east = t.absolutePos(LIGHT).getCenter().add(0.5, 0, 0);
+        t.startSequence().thenIdle(3).thenExecute(() -> {
+            t.assertTrue(light(t).ports().equals(Content.LAMP.get().ports(t.getBlockState(LIGHT))), "The ports have moved by themselves: " + light(t).ports());
+            BusTests.click(t, player, LIGHT, east, Direction.EAST, wrench());
+            ends(t, LIGHT, Direction.EAST);
+            wired(t, 2);
+            BusTests.click(t, player, LIGHT, east, Direction.EAST, wrench());
+            ends(t, LIGHT, Direction.WEST);
+            wired(t, 2);
+        }).thenIdle(5).thenExecute(() -> {
+            t.assertTrue(lit(t), "The power is gone");
+            // It has its back to a wall, so there is no way for the wires.
+            BusTests.click(t, player, LIGHT, t.absolutePos(LIGHT).getCenter().add(0, 0, 0.5), Direction.SOUTH, wrench());
+            ends(t, LIGHT, Direction.WEST);
+            wired(t, 2);
+            CompoundTag saved = light(t).saveWithFullMetadata(t.getLevel().registryAccess()), shown = light(t).getUpdateTag(t.getLevel().registryAccess());
+            for (CompoundTag tag : List.of(saved, shown)) {
+                Lights.Light copy = (Lights.Light) Content.LAMP.get().newBlockEntity(light(t).getBlockPos(), t.getBlockState(LIGHT));
+                if (tag == saved) copy.loadWithComponents(tag, t.getLevel().registryAccess());
+                else copy.handleUpdateTag(tag, t.getLevel().registryAccess());
+                t.assertTrue(copy.ports().equals(light(t).ports()), "It forgets where its wires end: " + copy.ports());
+            }
+        }).thenIdle(5).thenExecute(() -> t.assertTrue(lit(t), "The power is gone")).thenSucceed();
+    }
+
+    /** Every wire on the light reaches its port, and none of them runs over the other port. */
+    private static void wired(GameTestHelper t, int count) {
+        BlockKey at = Convert.key(t.absolutePos(LIGHT));
+        List<Wire> wires = Wiring.take(t.getLevel(), List.of(t.absolutePos(LIGHT)));
+        wires.forEach(wire -> Wiring.add(t.getLevel(), wire));
+        t.assertTrue(wires.size() == count, "There are " + wires.size() + " wires");
+        for (Wire wire : wires) for (Port port : light(t).ports()) {
+            boolean mine = wire.a().block().equals(at) && wire.a().port().equals(port.name()) || wire.b().block().equals(at) && wire.b().port().equals(port.name());
+            boolean end = wire.cells().getFirst().equals(port.cell(at)) || wire.cells().getLast().equals(port.cell(at));
+            t.assertTrue(mine ? end : !wire.cells().contains(port.cell(at)), "The wire " + wire + " does not fit the ports " + light(t).ports());
+        }
+    }
+
+    /** In every way that any light can stand, each side that a wrench offers has room for both wires. */
+    @GameTest(template = "empty")
+    public static void everySideOfEveryLightHasRoomForWires(GameTestHelper t) {
+        BlockPos at = new BlockPos(8, 5, 8);
+        for (var block : Content.LIGHTS) for (BlockState state : block.get().getStateDefinition().getPossibleStates()) {
+            if (state.getValue(MachineBlock.ACTIVE)) continue;
+            t.setBlock(at, Blocks.AIR);
+            t.setBlock(at, state);
+            Lights.Light light = (Lights.Light) BusTests.machine(t, at);
+            Set<Direction> sides = EnumSet.noneOf(Direction.class);
+            for (Direction look : Direction.values()) {
+                List<Port> ports = light.preview(light.getBlockPos().getCenter().add(Vec3.atLowerCornerOf(look.getNormal()).scale(0.4)));
+                sides.add(side(light, ports));
+                for (Port port : ports) t.assertTrue(Wiring.free(t.getLevel(), port.cell(Convert.key(light.getBlockPos()))), "A port of " + state + " is inside: " + port);
+            }
+            boolean full = state.getShape(t.getLevel(), t.absolutePos(at)).bounds().getSize() == 1;
+            t.assertTrue(sides.size() == (full ? 6 : 4), state + " has room at " + sides);
+        }
+        t.succeed();
     }
 }
