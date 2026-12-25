@@ -1,16 +1,21 @@
 package subvoid.mod.content;
 
 import com.mojang.serialization.Codec;
+import java.util.Arrays;
 import java.util.EnumMap;
+import java.util.LinkedHashMap;
+import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 import java.util.function.Supplier;
+import java.util.stream.Stream;
 import net.minecraft.core.component.DataComponentType;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.codec.ByteBufCodecs;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.MobCategory;
+import net.minecraft.world.inventory.MenuType;
 import net.minecraft.world.item.CreativeModeTab;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
@@ -20,15 +25,25 @@ import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockBehaviour;
 import net.minecraft.world.phys.AABB;
 import net.neoforged.bus.api.IEventBus;
+import net.neoforged.neoforge.common.extensions.IMenuTypeExtension;
 import net.neoforged.neoforge.registries.DeferredBlock;
 import net.neoforged.neoforge.registries.DeferredItem;
 import net.neoforged.neoforge.registries.DeferredRegister;
+import org.jetbrains.annotations.Nullable;
 import subvoid.api.Bus;
 import subvoid.api.Flow;
+import subvoid.api.Gear;
 import subvoid.api.Port;
 import subvoid.api.Side;
 import subvoid.mod.Subvoid;
+import subvoid.mod.body.LootBag;
+import subvoid.mod.body.SupplyItem;
+import subvoid.sim.hardware.Chip;
+import subvoid.sim.hardware.Housing;
+import subvoid.sim.hardware.Part;
 import subvoid.sim.shell.Disk;
+import subvoid.sim.shell.Firmware;
+import subvoid.sim.shell.Software;
 
 /** Every block and item. */
 public final class Content {
@@ -37,6 +52,7 @@ public final class Content {
     private static final DeferredRegister<BlockEntityType<?>> ENTITIES = DeferredRegister.create(Registries.BLOCK_ENTITY_TYPE, Subvoid.ID);
     private static final DeferredRegister<EntityType<?>> ENTITY_TYPES = DeferredRegister.create(Registries.ENTITY_TYPE, Subvoid.ID);
     private static final DeferredRegister.DataComponents COMPONENTS = DeferredRegister.createDataComponents(Registries.DATA_COMPONENT_TYPE, Subvoid.ID);
+    private static final DeferredRegister<MenuType<?>> MENUS = DeferredRegister.create(Registries.MENU, Subvoid.ID);
     private static final DeferredRegister<CreativeModeTab> TABS = DeferredRegister.create(Registries.CREATIVE_MODE_TAB, Subvoid.ID);
 
     /** Voltage class of all machines so far. */
@@ -47,6 +63,9 @@ public final class Content {
     public static final DeferredBlock<Block> STEEL_PLATE = block("steel_plate", metal());
     /** A grating on a frame, for elevators and walkways. */
     public static final DeferredBlock<Block> PLATFORM = block("platform", machinery());
+
+    /** People can climb it when it is upright. */
+    public static final DeferredBlock<Pipe> PIPE = block("pipe", () -> new Pipe(metal().noOcclusion()));
 
     public static final DeferredBlock<MachineBlock> GENERATOR = facing("generator", machinery(), Machines.Generator::new, power("power", Flow.OUT, Side.UP), data(Flow.IN, Side.UP, 6, 6));
     public static final DeferredBlock<MachineBlock> BATTERY = facing("battery", machinery(), Machines.Battery::new, power("power", Flow.BOTH, Side.UP));
@@ -70,35 +89,81 @@ public final class Content {
             power("power", Flow.IN, Side.DOWN, 2, 7), data(Flow.BOTH, Side.DOWN, 5, 7));
     public static final DeferredBlock<MachineBlock> JAMMER = facing("jammer", machinery(), Devices.Jammer::new, power("power", Flow.IN, Side.UP), data(Flow.IN, Side.UP, 6, 6));
     public static final DeferredBlock<MachineBlock> EMP_CHARGE = facing("emp_charge", machinery(), Devices.EmpCharge::new, data(Flow.IN, Side.UP, 6, 6));
-    public static final DeferredBlock<MachineBlock> MICROCONTROLLER = mounted("microcontroller", machinery(), Devices.Microcontroller::new, plate(4, 5, 12, 11, 3),
-            power("power", Flow.IN, Side.DOWN, 2, 7), data(Flow.BOTH, Side.DOWN, 5, 7));
+    private static final Map<Chip, DeferredBlock<MachineBlock>> MICROCONTROLLERS = new EnumMap<>(Chip.class);
+    static {
+        for (Housing housing : Housing.values()) if (housing.chip != null) MICROCONTROLLERS.put(housing.chip, microcontroller(housing));
+        // There was only one kind before.
+        for (DeferredRegister<?> register : List.of(BLOCKS, ITEMS)) register.addAlias(Subvoid.id("microcontroller"), Subvoid.id("industrial_microcontroller"));
+    }
+    /** Holds a microcontroller while a computer flashes it. */
+    public static final DeferredBlock<MachineBlock> PROGRAMMER = machine("programmer", () -> new MachineBlock.Facing(machinery(), ChipSocket::new, new AABB(3, 0, 3, 13, 5, 13), usb(Side.SOUTH)));
     public static final DeferredBlock<MachineBlock> TERMINAL = machine("terminal", () -> new Terminal.TerminalBlock(light(machinery(), 5), Terminal::new, FULL,
-            power("power", Flow.IN, Side.WEST, 6, 0), data(Flow.BOTH, Side.EAST, 6, 0)));
+            power("power", Flow.IN, Side.WEST, 6, 0), data(Flow.BOTH, Side.EAST, 6, 0), usb(Side.EAST)));
+
+    /** Computer cases. They come empty. */
+    public static final DeferredBlock<MachineBlock> DESKTOP_CASE = computer("desktop_case", Housing.DESKTOP, new AABB(1, 0, 1, 15, 6, 16)),
+            RACK_CASE = computer("rack_case", Housing.RACK, FULL), RUGGED_CASE = computer("rugged_case", Housing.RUGGED, new AABB(1, 0, 2, 15, 11, 16));
+    /** Drives for disks that people carry around, outside the computer. */
+    public static final List<DeferredBlock<MachineBlock>> EXTERNAL_DRIVES = Stream.of(Part.FLOPPY_DRIVE, Part.CD_DRIVE, Part.BLURAY_DRIVE, Part.TAPE_DRIVE).map(Content::drive).toList();
+    public static final DeferredBlock<MachineBlock> SCREEN = machine("screen", () -> new Peripherals.PanelBlock(light(machinery(), 6), Peripherals.Panel::new,
+            new AABB(0, 0, 12, 16, 16, 16), data(Flow.BOTH, Side.DOWN, 3, 7)));
+    public static final DeferredBlock<MachineBlock> KEYBOARD = machine("keyboard", () -> new MachineBlock.Facing(machinery(), Peripherals.Keyboard::new,
+            new AABB(1, 0, 5, 15, 2, 12), data(Flow.BOTH, Side.SOUTH, 3, 0)));
 
     public static final DeferredBlock<MachineBlock> MOTOR = facing("motor", machinery(), Machines.Motor::new,
             power("power", Flow.IN, Side.UP), data(Flow.IN, Side.UP, 6, 6), shaft("shaft", Flow.OUT, Side.NORTH));
     public static final DeferredBlock<MachineBlock> GEARBOX = facing("gearbox", machinery(), Machines.Gears::gearbox,
             shaft("back", Flow.BOTH, Side.SOUTH), shaft("front", Flow.BOTH, Side.NORTH));
-    public static final DeferredBlock<MachineBlock> CORNER_GEARBOX = facing("corner_gearbox", machinery(), Machines.CornerGears::new,
-            shaft("up", Flow.BOTH, Side.UP), shaft("down", Flow.BOTH, Side.DOWN), shaft("front", Flow.BOTH, Side.NORTH),
-            shaft("back", Flow.BOTH, Side.SOUTH), shaft("left", Flow.BOTH, Side.WEST), shaft("right", Flow.BOTH, Side.EAST));
+    /** Open at the front and back. Its left and right are as seen from the front. */
+    public static final DeferredBlock<MachineBlock> CORNER_GEARBOX = machine("corner_gearbox", () -> new MachineBlock.Aimed(machinery(), CornerGearbox::new,
+            shaft("up", Flow.BOTH, Side.UP), shaft("right", Flow.BOTH, Side.WEST), shaft("down", Flow.BOTH, Side.DOWN), shaft("left", Flow.BOTH, Side.EAST)));
     public static final DeferredBlock<MachineBlock> FAN = facing("fan", machinery(), Machines.Fan::new, shaft("shaft", Flow.IN, Side.SOUTH));
-    public static final DeferredBlock<MachineBlock> SHAFT = machine("shaft", () -> new MachineBlock.Shaft(machinery(), Machines.Gears::shaft, false));
+    public static final DeferredBlock<MachineBlock> SHAFT = machine("shaft", () -> new MachineBlock.Shaft(machinery(), GearedShaft::new, false));
     public static final DeferredBlock<MachineBlock> COVERED_SHAFT = machine("covered_shaft", () -> new MachineBlock.Shaft(machinery(), Machines.Gears::shaft, true));
+
+    /** People turn these. One person turns the valve wheel, and two can turn the winch together. */
+    public static final DeferredBlock<MachineBlock> VALVE_WHEEL = mounted("valve_wheel", machinery(), Crank::valve, plate(2, 2, 14, 14, 9), shaft("shaft", Flow.OUT, Side.SOUTH)),
+            HAND_WINCH = mounted("hand_winch", machinery(), Crank::winch, plate(1, 1, 15, 15, 12), shaft("shaft", Flow.OUT, Side.SOUTH));
+
+    /** The nine-shaft gearbox. */
+    public static final DeferredBlock<MachineBlock> GEAR_CASE = machine("gear_case", () -> new MachineBlock.Aimed(machinery(), GearCase::new,
+            shaft("back", Flow.BOTH, Side.SOUTH), shaft("front", Flow.BOTH, Side.NORTH), data(Flow.BOTH, Side.UP, 6, 6)));
+    public static final DeferredBlock<MachineBlock> CLUTCH = facing("clutch", machinery(), Shifting.Clutch::new,
+            shaft("back", Flow.BOTH, Side.SOUTH), shaft("front", Flow.BOTH, Side.NORTH), data(Flow.IN, Side.UP, 6, 6));
+    public static final DeferredBlock<MachineBlock> GEARSHIFT = machine("gearshift", () -> new Shifting.GearshiftBlock(machinery(), Shifting.Gearshift::new, FULL,
+            shaft("back", Flow.BOTH, Side.SOUTH), shaft("front", Flow.BOTH, Side.NORTH), data(Flow.IN, Side.UP, 6, 6)));
+    public static final DeferredBlock<MachineBlock> BRAKE = facing("brake", machinery(), Shifting.Brake::new,
+            shaft("back", Flow.BOTH, Side.SOUTH), shaft("front", Flow.BOTH, Side.NORTH), data(Flow.IN, Side.UP, 6, 6));
 
     public static final DeferredBlock<Doors.Panel> DOOR_PANEL = block("door_panel", () -> new Doors.Panel(metal().noOcclusion()));
     public static final DeferredBlock<MachineBlock> DOOR_DRIVE = facing("door_drive", machinery(), Doors.Drive::new,
-            power("power", Flow.IN, Side.NORTH, 1, 6), data(Flow.IN, Side.NORTH, 6, 6));
+            power("power", Flow.IN, Side.NORTH, 1, 6), data(Flow.IN, Side.NORTH, 6, 6), shaft("shaft", Flow.BOTH, Side.SOUTH));
     public static final DeferredBlock<MachineBlock> ROPE_PULLEY = facing("rope_pulley", machinery(), Pulleys.Pulley::new,
             shaft("shaft", Flow.IN, Side.SOUTH), data(Flow.IN, Side.NORTH, 6, 6));
+    public static final DeferredBlock<MachineBlock> BEARING = mounted("bearing", machinery(), Bearing::new, FULL,
+            shaft("shaft", Flow.IN, Side.SOUTH), data(Flow.BOTH, Side.UP, 6, 6));
     public static final DeferredBlock<MachineBlock> CALL_PANEL = mounted("call_panel", machinery(), Devices.CallPanel::new, plate(5, 4, 11, 12, 2), data(Flow.BOTH, Side.DOWN, 3, 7));
 
-    public static final DeferredItem<WireSpoolItem> POWER_WIRE = ITEMS.registerItem("power_wire", p -> new WireSpoolItem(p, Bus.POWER, 2_000_000));
-    /** Cheap, and burns through if more than three lamps hang on it. */
-    public static final DeferredItem<WireSpoolItem> THIN_POWER_WIRE = ITEMS.registerItem("thin_power_wire", p -> new WireSpoolItem(p, Bus.POWER, 200_000));
+    /** Power wires differ only in color. The first is the one the block editor uses unless told otherwise. */
+    public static final List<DeferredItem<WireSpoolItem>> POWER_WIRES = Stream.of("red", "orange", "yellow", "green", "blue", "purple", "white", "black")
+            .map(color -> ITEMS.registerItem(color + "_wire", p -> new WireSpoolItem(p, Bus.POWER, 2_000_000))).toList();
     public static final DeferredItem<WireSpoolItem> DATA_WIRE = ITEMS.registerItem("data_wire", p -> new WireSpoolItem(p, Bus.DATA, 256));
+    public static final DeferredItem<WireSpoolItem> USB_CABLE = ITEMS.registerItem("usb_cable", p -> new WireSpoolItem(p, Bus.USB, 1));
     public static final DeferredItem<WelderItem> WELDER = ITEMS.registerItem("welder", WelderItem::new, new Item.Properties().stacksTo(1).durability(99));
     public static final DeferredItem<MeterItem> METER = ITEMS.registerItem("meter", MeterItem::new, new Item.Properties().stacksTo(1));
+
+    public static final DeferredItem<TabletItem> TABLET = ITEMS.registerItem("tablet", TabletItem::new);
+
+    private static final Map<Gear, DeferredItem<? extends Item>> GEARS = new LinkedHashMap<>();
+    static {
+        for (Gear.Grade grade : Gear.Grade.values()) for (Gear.Size size : Gear.Size.values()) {
+            Gear gear = new Gear(grade, size);
+            GEARS.put(gear, size.cogwheel ? ITEMS.registerItem(gear.id(), p -> new CogwheelItem(SHAFT.get(), p, gear)) : ITEMS.registerItem(gear.id() + "_gear", p -> new GearItem(p, gear)));
+        }
+    }
+
+    /** Ties two shafts together. */
+    public static final DeferredItem<ChainItem> CHAIN = ITEMS.registerItem("drive_chain", ChainItem::new);
 
     public static final DeferredItem<Item> FUEL_CAN = ITEMS.registerSimpleItem("fuel_can", new Item.Properties().stacksTo(8));
     private static final Map<Disk.Kind, DeferredItem<DiskItem>> DISKS = new EnumMap<>(Disk.Kind.class);
@@ -106,11 +171,47 @@ public final class Content {
         for (Disk.Kind kind : Disk.Kind.values()) DISKS.put(kind, ITEMS.registerItem(kind.name().toLowerCase(Locale.ROOT) + "_disk", p -> new DiskItem(p, kind)));
     }
 
+    private static final Map<Part, DeferredItem<PartItem>> PARTS = new EnumMap<>(Part.class);
+    static {
+        for (Part part : Part.values()) PARTS.put(part, ITEMS.registerItem(part.id(), p -> new PartItem(p, part)));
+    }
+
+    private static final Map<SupplyItem.Supply, DeferredItem<SupplyItem>> SUPPLIES = new EnumMap<>(SupplyItem.Supply.class);
+    static {
+        for (SupplyItem.Supply supply : SupplyItem.Supply.values()) SUPPLIES.put(supply, ITEMS.registerItem(supply.id(), p -> new SupplyItem(p, supply)));
+    }
+
+    public static final Supplier<MenuType<PartsMenu>> PARTS_MENU = MENUS.register("parts", () -> IMenuTypeExtension.create(PartsMenu::new));
+
     /** Which stored disk an item stands for. */
     public static final Supplier<DataComponentType<Integer>> DISK_ID = COMPONENTS.registerComponentType("disk", b -> b.persistent(Codec.INT).networkSynchronized(ByteBufCodecs.VAR_INT));
 
+    /** What is written on it, so that people who carry it can read that. */
+    public static final Supplier<DataComponentType<String>> DISK_LABEL = COMPONENTS.registerComponentType("disk_label", b -> b.persistent(Codec.STRING).networkSynchronized(ByteBufCodecs.STRING_UTF8));
+    /** Its tab protects it from changes. */
+    public static final Supplier<DataComponentType<Boolean>> DISK_LOCKED = COMPONENTS.registerComponentType("disk_locked", b -> b.persistent(Codec.BOOL).networkSynchronized(ByteBufCodecs.BOOL));
+    /** A new disk that will install the system. */
+    public static final Supplier<DataComponentType<Boolean>> INSTALL_DISK = COMPONENTS.registerComponentType("install_disk", b -> b.persistent(Codec.BOOL).networkSynchronized(ByteBufCodecs.BOOL));
+
+    /** A new disk with the software of this name. */
+    public static final Supplier<DataComponentType<String>> SOFTWARE = COMPONENTS.registerComponentType("software", b -> b.persistent(Codec.STRING).networkSynchronized(ByteBufCodecs.STRING_UTF8));
+
+    /** What a microcontroller was flashed with. */
+    public static final Supplier<DataComponentType<Firmware>> FIRMWARE = COMPONENTS.registerComponentType("firmware", b -> b.persistent(MicrocontrollerItem.CODEC).networkSynchronized(MicrocontrollerItem.STREAM_CODEC));
+
+    /** What is left in the battery of a tablet. A new one is full. */
+    public static final Supplier<DataComponentType<Integer>> CHARGE = COMPONENTS.registerComponentType("charge", b -> b.persistent(Codec.INT).networkSynchronized(ByteBufCodecs.VAR_INT));
+    /** Whether a tablet is on. */
+    public static final Supplier<DataComponentType<Boolean>> SWITCHED_ON = COMPONENTS.registerComponentType("switched_on", b -> b.persistent(Codec.BOOL).networkSynchronized(ByteBufCodecs.BOOL));
+
     public static final Supplier<EntityType<Moving>> MOVING = ENTITY_TYPES.register("moving_blocks",
             () -> EntityType.Builder.<Moving>of(Moving::new, MobCategory.MISC).sized(1, 1).clientTrackingRange(10).updateInterval(2).fireImmune().build("moving_blocks"));
+
+    public static final Supplier<EntityType<Swinging>> SWINGING = ENTITY_TYPES.register("turning_blocks",
+            () -> EntityType.Builder.<Swinging>of(Swinging::new, MobCategory.MISC).sized(1, 1).clientTrackingRange(10).updateInterval(2).fireImmune().build("turning_blocks"));
+
+    public static final Supplier<EntityType<LootBag>> LOOT_BAG = ENTITY_TYPES.register("loot_bag",
+            () -> EntityType.Builder.<LootBag>of(LootBag::new, MobCategory.MISC).sized(0.8f, 0.45f).clientTrackingRange(8).updateInterval(5).fireImmune().build("loot_bag"));
 
     public static final Supplier<BlockEntityType<MachineBlockEntity>> MACHINE = ENTITIES.register("machine", () -> {
         Block[] machines = BLOCKS.getEntries().stream().map(Supplier::get).filter(MachineBlock.class::isInstance).toArray(Block[]::new);
@@ -121,10 +222,18 @@ public final class Content {
     static {
         TABS.register("main", () -> CreativeModeTab.builder().title(Component.translatable("itemGroup.subvoid"))
                 .icon(() -> GENERATOR.toStack())
-                .displayItems((parameters, output) -> ITEMS.getEntries().forEach(item -> output.accept(item.get()))).build());
+                .displayItems((parameters, output) -> {
+                    // All disks are together at the end.
+                    ITEMS.getEntries().stream().filter(item -> !(item.get() instanceof DiskItem)).forEach(item -> output.accept(item.get()));
+                    DISKS.values().forEach(output::accept);
+                    for (Disk.Kind kind : List.of(Disk.Kind.FLOPPY, Disk.Kind.CD, Disk.Kind.FLASH)) output.accept(installDisk(kind));
+                    for (Software software : Software.values()) output.accept(softwareDisk(software.kind, software));
+                }).build());
     }
 
     private Content() {}
+
+    public static SupplyItem supply(SupplyItem.Supply supply) { return SUPPLIES.get(supply).get(); }
 
     public static void register(IEventBus bus) {
         BLOCKS.register(bus);
@@ -132,6 +241,7 @@ public final class Content {
         ENTITIES.register(bus);
         ENTITY_TYPES.register(bus);
         COMPONENTS.register(bus);
+        MENUS.register(bus);
         TABS.register(bus);
     }
 
@@ -164,7 +274,59 @@ public final class Content {
     }
 
     /** A new disk of the kind with this name. */
-    static ItemStack disk(String kind) { return DISKS.get(Disk.Kind.valueOf(kind)).toStack(); }
+    static ItemStack disk(String kind) { return disk(Disk.Kind.valueOf(kind.toUpperCase(Locale.ROOT))); }
+
+    public static ItemStack disk(Disk.Kind kind) { return DISKS.get(kind).toStack(); }
+
+    /** A disk that installs the system on a computer. */
+    public static ItemStack installDisk(Disk.Kind kind) {
+        ItemStack stack = disk(kind);
+        stack.set(INSTALL_DISK, true);
+        stack.set(DISK_LABEL, Disks.INSTALL_LABEL);
+        return stack;
+    }
+
+    /** A disk with software to install. */
+    public static ItemStack softwareDisk(Disk.Kind kind, Software software) {
+        ItemStack stack = disk(kind);
+        stack.set(SOFTWARE, software.id());
+        stack.set(DISK_LABEL, software.id());
+        return stack;
+    }
+
+    /** The software that a new disk will have, or null. */
+    static @Nullable Software software(ItemStack stack) {
+        String id = stack.get(SOFTWARE);
+        return Arrays.stream(Software.values()).filter(software -> software.id().equals(id)).findFirst().orElse(null);
+    }
+
+    public static ItemStack gear(Gear gear) { return GEARS.get(gear).toStack(); }
+
+    /** A new part with this name. */
+    static ItemStack part(String id) { return part(Part.valueOf(id.toUpperCase(Locale.ROOT))); }
+
+    public static ItemStack part(Part part) { return PARTS.get(part).toStack(); }
+
+    private static DeferredBlock<MachineBlock> computer(String name, Housing housing, AABB shape) {
+        return machine(name, () -> new MachineBlock.Facing(machinery(), (pos, state) -> new Peripherals.Case(pos, state, housing), shape,
+                power("power", Flow.IN, Side.WEST, 6, 0), data(Flow.BOTH, Side.EAST, 6, 0), usb(Side.EAST)));
+    }
+
+    private static DeferredBlock<MachineBlock> microcontroller(Housing housing) {
+        DeferredBlock<MachineBlock> block = BLOCKS.register(housing.chip.id() + "_microcontroller", () -> new MachineBlock.Mounted(machinery(), (pos, state) -> new Microcontroller(pos, state, housing), plate(4, 5, 12, 11, 3),
+                power("power", Flow.IN, Side.DOWN, 2, 7), data(Flow.BOTH, Side.DOWN, 5, 7)));
+        ITEMS.registerItem(block.getId().getPath(), p -> new MicrocontrollerItem(block.get(), p, housing.chip));
+        return block;
+    }
+
+    /** A blank microcontroller. */
+    public static ItemStack microcontroller(Chip chip) { return MICROCONTROLLERS.get(chip).toStack(); }
+
+    private static DeferredBlock<MachineBlock> drive(Part part) {
+        return machine("external_" + part.id(), () -> new MachineBlock.Facing(machinery(), (pos, state) -> new ExternalDrive(pos, state, part), new AABB(1, 0, 3, 15, 5, 16), usb(Side.WEST)));
+    }
+
+    private static Port usb(Side side) { return new Port("usb", Bus.USB, Flow.BOTH, side, 3, 0, 0); }
 
     private static DeferredBlock<MachineBlock> facing(String name, BlockBehaviour.Properties properties, MachineBlock.Factory factory, Port... ports) {
         return machine(name, () -> new MachineBlock.Facing(properties, factory, FULL, ports));

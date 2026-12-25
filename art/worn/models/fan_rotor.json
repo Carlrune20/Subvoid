@@ -1,0 +1,46 @@
+{
+  "parent": "minecraft:block/block",
+  "textures": {"particle": "subvoid:block/metal", "blade": "subvoid:block/blade", "hub": "subvoid:block/hub", "metal": "subvoid:block/metal"},
+  "elements": [
+    { "from": [6.8, 6.8, 1.0], "to": [9.2, 9.2, 2.6], "faces": {
+      "down": {"texture": "#metal"},
+      "up": {"texture": "#metal"},
+      "north": {"texture": "#hub", "uv": [0, 0, 16, 16]},
+      "south": {"texture": "#hub", "uv": [0, 0, 16, 16]},
+      "west": {"texture": "#metal"},
+      "east": {"texture": "#metal"}
+    } },
+    { "from": [6.4, 9, 1.6], "to": [9.6, 13.6, 2.0], "rotation": {"axis": "y", "angle": 22.5, "origin": [8, 8, 1.8]}, "faces": {
+      "down": {"texture": "#blade", "uv": [0, 0, 16, 16]},
+      "up": {"texture": "#blade", "uv": [0, 0, 16, 16]},
+      "north": {"texture": "#blade", "uv": [0, 0, 16, 16]},
+      "south": {"texture": "#blade", "uv": [0, 0, 16, 16]},
+      "west": {"texture": "#blade", "uv": [0, 0, 16, 16]},
+      "east": {"texture": "#blade", "uv": [0, 0, 16, 16]}
+    } },
+    { "from": [6.4, 2.4, 1.6], "to": [9.6, 7, 2.0], "rotation": {"axis": "y", "angle": -22.5, "origin": [8, 8, 1.8]}, "faces": {
+      "down": {"texture": "#blade", "uv": [0, 0, 16, 16]},
+      "up": {"texture": "#blade", "uv": [0, 0, 16, 16]},
+      "north": {"texture": "#blade", "uv": [0, 0, 16, 16]},
+      "south": {"texture": "#blade", "uv": [0, 0, 16, 16]},
+      "west": {"texture": "#blade", "uv": [0, 0, 16, 16]},
+      "east": {"texture": "#blade", "uv": [0, 0, 16, 16]}
+    } },
+    { "from": [9, 6.4, 1.6], "to": [13.6, 9.6, 2.0], "rotation": {"axis": "x", "angle": 22.5, "origin": [8, 8, 1.8]}, "faces": {
+      "down": {"texture": "#blade", "uv": [0, 0, 16, 16]},
+      "up": {"texture": "#blade", "uv": [0, 0, 16, 16]},
+      "north": {"texture": "#blade", "uv": [0, 0, 16, 16]},
+      "south": {"texture": "#blade", "uv": [0, 0, 16, 16]},
+      "west": {"texture": "#blade", "uv": [0, 0, 16, 16]},
+      "east": {"texture": "#blade", "uv": [0, 0, 16, 16]}
+    } },
+    { "from": [2.4, 6.4, 1.6], "to": [7, 9.6, 2.0], "rotation": {"axis": "x", "angle": -22.5, "origin": [8, 8, 1.8]}, "faces": {
+      "down": {"texture": "#blade", "uv": [0, 0, 16, 16]},
+      "up": {"texture": "#blade", "uv": [0, 0, 16, 16]},
+      "north": {"texture": "#blade", "uv": [0, 0, 16, 16]},
+      "south": {"texture": "#blade", "uv": [0, 0, 16, 16]},
+      "west": {"texture": "#blade", "uv": [0, 0, 16, 16]},
+      "east": {"texture": "#blade", "uv": [0, 0, 16, 16]}
+    } }
+  ]
+}

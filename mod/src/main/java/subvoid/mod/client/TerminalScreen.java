@@ -1,41 +1,82 @@
 package subvoid.mod.client;
 
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
+import java.util.Optional;
+import java.util.function.Predicate;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.screens.Screen;
+import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.Style;
+import net.minecraft.world.entity.player.Player;
 import net.neoforged.neoforge.network.PacketDistributor;
 import org.lwjgl.glfw.GLFW;
-import subvoid.mod.content.Terminal;
+import subvoid.mod.content.ComputerMachine;
+import subvoid.mod.content.Content;
+import subvoid.mod.content.MachineBlockEntity;
+import subvoid.mod.content.ScreenView;
+import subvoid.mod.content.TabletView;
 import subvoid.mod.content.TerminalInput;
 import subvoid.sim.shell.Computer;
 
-/** A terminal up close. The line being typed and the file being edited live here until they are sent. */
+/** A computer's screen up close. The line being typed and the file being edited live here until they are sent. */
 final class TerminalScreen extends Screen {
-    static final int CELL = 5, LINE = 10, WIDTH = Computer.COLUMNS * CELL, HEIGHT = Computer.ROWS * LINE;
-    private static final int MARGIN = 8, GLASS = 0xFF0A0D0B, MAX_LINE = 400, HISTORY = 50;
+    static final int CELL = 5, LINE = 10;
+    private static final int MARGIN = 8, GLASS = 0xFF000000, MAX_LINE = 400;
     /** Its letters all fit in one cell. */
     private static final Style FONT = Style.EMPTY.withFont(Minecraft.UNIFORM_FONT);
-    /** Lines typed at any terminal, oldest first. */
-    private static final List<String> TYPED = new ArrayList<>();
+    /** Keys that a program knows by name. */
+    private static final Map<Integer, String> NAMES = Map.ofEntries(Map.entry(GLFW.GLFW_KEY_ENTER, "enter"), Map.entry(GLFW.GLFW_KEY_KP_ENTER, "enter"), Map.entry(GLFW.GLFW_KEY_BACKSPACE, "backspace"),
+            Map.entry(GLFW.GLFW_KEY_DELETE, "delete"), Map.entry(GLFW.GLFW_KEY_TAB, "tab"), Map.entry(GLFW.GLFW_KEY_LEFT, "left"), Map.entry(GLFW.GLFW_KEY_RIGHT, "right"), Map.entry(GLFW.GLFW_KEY_UP, "up"),
+            Map.entry(GLFW.GLFW_KEY_DOWN, "down"), Map.entry(GLFW.GLFW_KEY_HOME, "home"), Map.entry(GLFW.GLFW_KEY_END, "end"), Map.entry(GLFW.GLFW_KEY_PAGE_UP, "pageup"), Map.entry(GLFW.GLFW_KEY_PAGE_DOWN, "pagedown"));
+    /** Every letter drawn so far, because a wall of screens draws thousands in each frame. */
+    private static final Map<Character, Letter> LETTERS = new HashMap<>();
 
-    private final Terminal terminal;
+    private record Letter(Component text, float gap) {}
+
+    private final ScreenView.Source source;
+    /** Where the computer is, or nothing for the tablet in the player's hand. */
+    private final Optional<BlockPos> pos;
+    /** Whether the player can still see it. */
+    private final Predicate<Player> near;
     private TextBuffer typing = new TextBuffer("", MAX_LINE);
-    private int recalled = TYPED.size();
-    /** The file that is open here, and its text. */
+    /** How often the computer had put text on the line being typed when this last looked, and whether it was asked to. */
+    private int fills;
+    private boolean asked;
+    /** The file that is open here, and where it is being edited. */
     private Computer.Edit opened;
-    private TextBuffer editing;
-    private int top;
-    private String saved = "";
+    private Editor editor;
 
-    TerminalScreen(Terminal terminal) {
-        super(terminal.getBlockState().getBlock().getName());
-        this.terminal = terminal;
+    <T extends MachineBlockEntity & ScreenView.Source> TerminalScreen(T machine) {
+        this(machine.getBlockState().getBlock().getName(), machine, Optional.of(machine.getBlockPos()), player -> !machine.isRemoved() && player.canInteractWithBlock(machine.getBlockPos(), 2));
     }
+
+    private TerminalScreen(Component title, ScreenView.Source source, Optional<BlockPos> pos, Predicate<Player> near) {
+        super(title);
+        this.source = source;
+        this.pos = pos;
+        this.near = near;
+        fills = view().fills();
+    }
+
+    /** The screen of the tablet that the player holds. */
+    static TerminalScreen tablet() {
+        TabletView.latest = ScreenView.OFF;
+        return new TerminalScreen(Content.TABLET.get().getDescription(), () -> TabletView.latest, Optional.empty(), player -> player.isHolding(Content.TABLET.get()));
+    }
+
+    @Override
+    public void removed() {
+        super.removed();
+        if (pos.isEmpty()) send(ComputerMachine.Action.CLOSE, "");
+    }
+
+    private ScreenView view() { return source.view(); }
 
     interface Pen {
         void draw(Component letter, float x);
@@ -45,162 +86,156 @@ final class TerminalScreen extends Screen {
     static void write(Font font, String text, Pen pen) {
         for (int i = 0; i < text.length(); i++) {
             if (text.charAt(i) == ' ') continue;
-            Component letter = Component.literal(text.substring(i, i + 1)).setStyle(FONT);
-            // A letter's width counts the gap after it.
-            pen.draw(letter, i * CELL + (CELL - font.width(letter)) / 2f);
+            Letter letter = LETTERS.computeIfAbsent(text.charAt(i), c -> {
+                Component one = Component.literal(String.valueOf(c)).setStyle(FONT);
+                // A letter's width counts the gap after it.
+                return new Letter(one, (CELL - font.width(one)) / 2f);
+            });
+            pen.draw(letter.text, i * CELL + letter.gap);
         }
     }
 
-    private void write(GuiGraphics g, String text, int x, int y, int color) {
+    void write(GuiGraphics g, String text, int x, int y, int color) {
         write(font, text, (letter, at) -> g.drawString(font, letter.getVisualOrderText(), x + at, y, color, false));
     }
 
     /** The last lines on screen, with the prompt and what is typed after it. */
-    static List<String> lines(Terminal.View view, String typed) {
+    static List<String> lines(ScreenView view, String typed) {
         List<String> lines = new ArrayList<>(view.lines());
         if (view.prompt() != null) {
-            String line = view.prompt() + typed;
-            lines.add(line.length() < Computer.COLUMNS ? line : line.substring(line.length() - Computer.COLUMNS + 1));
+            String line = view.prompt() + (view.secret() ? "*".repeat(typed.length()) : typed);
+            lines.add(line.length() < view.columns() ? line : line.substring(line.length() - view.columns() + 1));
         }
-        return lines.subList(Math.max(0, lines.size() - Computer.ROWS), lines.size());
+        return lines.subList(Math.max(0, lines.size() - view.rows()), lines.size());
     }
 
     @Override public boolean isPauseScreen() { return false; }
 
     @Override
     public void tick() {
-        if (terminal.isRemoved() || minecraft.player == null || !minecraft.player.canInteractWithBlock(terminal.getBlockPos(), 2)) {
+        if (minecraft.player == null || !near.test(minecraft.player)) {
             onClose();
             return;
         }
-        Computer.Edit edit = terminal.view().edit();
+        Computer.Edit edit = view().edit();
         if (edit == null) {
-            editing = null;
+            editor = null;
             opened = null;
         } else if (opened == null || !opened.path().equals(edit.path())) {
             opened = edit;
-            editing = new TextBuffer(edit.text(), Computer.MAX_EDIT);
-            saved = edit.text();
-            top = 0;
+            editor = new Editor(this, edit);
         }
+        if (view().fills() == fills) return;
+        fills = view().fills();
+        if (!asked) return;
+        asked = false;
+        typing = new TextBuffer(view().fill(), MAX_LINE);
+        typing.end();
     }
 
-    private void send(Terminal.Action action, String text) { PacketDistributor.sendToServer(new TerminalInput(terminal.getBlockPos(), action, text)); }
+    void send(ComputerMachine.Action action, String text) { PacketDistributor.sendToServer(new TerminalInput(pos, action, text)); }
+
+    private void ask(ComputerMachine.Action action, String text) {
+        asked = true;
+        send(action, text);
+    }
 
     @Override
     public boolean charTyped(char c, int modifiers) {
-        (editing != null ? editing : typing).insert(String.valueOf(c));
+        if (editor != null) editor.type(String.valueOf(c));
+        else if (view().keys()) send(ComputerMachine.Action.KEY, String.valueOf(c));
+        else typing.insert(String.valueOf(c));
         return true;
     }
 
     @Override
     public boolean keyPressed(int key, int scan, int modifiers) {
-        TextBuffer buffer = editing != null ? editing : typing;
-        if (Screen.isPaste(key)) {
+        if (key == GLFW.GLFW_KEY_ESCAPE) onClose();
+        else if (Screen.isPaste(key)) {
             String text = minecraft.keyboardHandler.getClipboard().replace("\r", "");
-            buffer.insert(editing != null ? text : text.replace("\n", " "));
-            return true;
-        }
-        if (hasControlDown()) switch (key) {
-            case GLFW.GLFW_KEY_C -> {
-                if (editing == null) {
-                    typing = new TextBuffer("", MAX_LINE);
-                    send(Terminal.Action.INTERRUPT, "");
-                }
-            }
-            case GLFW.GLFW_KEY_S, GLFW.GLFW_KEY_O -> {
-                if (editing != null) {
-                    saved = editing.text();
-                    send(Terminal.Action.SAVE, saved);
-                }
-            }
-            case GLFW.GLFW_KEY_X -> { if (editing != null) send(Terminal.Action.CLOSE_EDITOR, ""); }
-            default -> {}
-        }
-        switch (key) {
-            case GLFW.GLFW_KEY_ESCAPE -> onClose();
+            if (editor != null) editor.type(text);
+            else if (!view().keys()) typing.insert(text.replace("\n", " "));
+        } else if (editor != null) editor.press(key, hasControlDown());
+        else if (hasControlDown() && key == GLFW.GLFW_KEY_C) {
+            typing = new TextBuffer("", MAX_LINE);
+            send(ComputerMachine.Action.INTERRUPT, "");
+        } else if (view().keys()) {
+            if (NAMES.containsKey(key)) send(ComputerMachine.Action.KEY, NAMES.get(key));
+        } else switch (key) {
             case GLFW.GLFW_KEY_ENTER, GLFW.GLFW_KEY_KP_ENTER -> {
-                if (editing != null) editing.insert("\n");
-                else if (terminal.view().prompt() != null) enter();
+                if (view().prompt() == null) return true;
+                send(ComputerMachine.Action.TYPE, typing.text());
+                typing = new TextBuffer("", MAX_LINE);
             }
-            case GLFW.GLFW_KEY_BACKSPACE -> buffer.delete(false);
-            case GLFW.GLFW_KEY_DELETE -> buffer.delete(true);
-            case GLFW.GLFW_KEY_TAB -> buffer.insert("\t");
-            case GLFW.GLFW_KEY_LEFT -> buffer.move(0, -1);
-            case GLFW.GLFW_KEY_RIGHT -> buffer.move(0, 1);
-            case GLFW.GLFW_KEY_HOME -> buffer.home();
-            case GLFW.GLFW_KEY_END -> buffer.end();
-            case GLFW.GLFW_KEY_UP -> vertical(-1);
-            case GLFW.GLFW_KEY_DOWN -> vertical(1);
-            case GLFW.GLFW_KEY_PAGE_UP -> vertical(-Computer.ROWS / 2);
-            case GLFW.GLFW_KEY_PAGE_DOWN -> vertical(Computer.ROWS / 2);
-            default -> {}
+            case GLFW.GLFW_KEY_TAB -> { if (!view().secret() && typing.column == typing.text().length()) ask(ComputerMachine.Action.COMPLETE, typing.text()); }
+            case GLFW.GLFW_KEY_UP -> ask(ComputerMachine.Action.RECALL, "older");
+            case GLFW.GLFW_KEY_DOWN -> ask(ComputerMachine.Action.RECALL, "newer");
+            default -> typing.press(key);
         }
         return true;
     }
 
-    private void enter() {
-        String line = typing.text();
-        send(Terminal.Action.TYPE, line);
-        if (!line.isBlank() && (TYPED.isEmpty() || !TYPED.getLast().equals(line))) TYPED.add(line);
-        if (TYPED.size() > HISTORY) TYPED.removeFirst();
-        recalled = TYPED.size();
-        typing = new TextBuffer("", MAX_LINE);
-    }
-
-    /** Moves in the file, or through earlier lines at the prompt. */
-    private void vertical(int down) {
-        if (editing != null) {
-            editing.move(down, 0);
-            return;
-        }
-        recalled = Math.clamp(recalled + Integer.signum(down), 0, TYPED.size());
-        typing = new TextBuffer(recalled < TYPED.size() ? TYPED.get(recalled) : "", MAX_LINE);
-        typing.end();
+    /** Where the mouse is, in letters from the top left of the screen. */
+    private int[] cell(double mouseX, double mouseY) {
+        ScreenView view = view();
+        double x = (mouseX - width / 2f) / scale(view) + view.columns() * CELL / 2, y = (mouseY - height / 2f) / scale(view) + view.rows() * LINE / 2;
+        return new int[] {(int) Math.floor(x / CELL), (int) Math.floor(y / LINE)};
     }
 
     @Override
-    public void renderBackground(GuiGraphics g, int mouseX, int mouseY, float partialTick) {
-        renderTransparentBackground(g);
-        int x = (width - WIDTH) / 2 - MARGIN, y = (height - HEIGHT) / 2 - MARGIN;
-        g.fill(x - 2, y - 2, x + WIDTH + 2 * MARGIN + 2, y + HEIGHT + 2 * MARGIN + 2, 0xFF000000 | terminal.phosphor().color >> 2 & 0x3F3F3F);
-        g.fill(x, y, x + WIDTH + 2 * MARGIN, y + HEIGHT + 2 * MARGIN, GLASS);
+    public boolean mouseClicked(double mouseX, double mouseY, int button) {
+        if (editor == null || !view().on()) return super.mouseClicked(mouseX, mouseY, button);
+        int[] at = cell(mouseX, mouseY);
+        editor.click(at[0], at[1], view());
+        return true;
     }
+
+    @Override
+    public boolean mouseScrolled(double mouseX, double mouseY, double scrollX, double scrollY) {
+        if (editor != null) editor.scroll(scrollY > 0 ? -3 : 3);
+        else if (view().keys()) send(ComputerMachine.Action.KEY, scrollY > 0 ? "up" : "down");
+        return true;
+    }
+
+    /** How much it has to shrink to fit in the window. */
+    private float scale(ScreenView view) {
+        return Math.min(1, Math.min((float) width / (view.columns() * CELL + 4 * MARGIN), (float) height / (view.rows() * LINE + 4 * MARGIN)));
+    }
+
+    @Override
+    public void renderBackground(GuiGraphics g, int mouseX, int mouseY, float partialTick) { renderTransparentBackground(g); }
 
     @Override
     public void render(GuiGraphics g, int mouseX, int mouseY, float partialTick) {
         super.render(g, mouseX, mouseY, partialTick);
-        int x = (width - WIDTH) / 2, y = (height - HEIGHT) / 2, color = 0xFF000000 | terminal.phosphor().color;
-        if (editing != null) {
-            drawEditor(g, x, y, color);
+        ScreenView view = view();
+        if (!view.on()) {
+            g.drawCenteredString(font, Component.translatable("subvoid.computer.off"), width / 2, height / 2, 0xFFAAAAAA);
             return;
         }
-        List<String> lines = lines(terminal.view(), typing.text());
-        for (int i = 0; i < lines.size(); i++) write(g, lines.get(i), x, y + i * LINE, color);
-        if (terminal.view().prompt() == null) return;
-        int behind = typing.text().length() - typing.column;
-        cursor(g, x, y, Math.max(0, lines.getLast().length() - behind), lines.size() - 1, color);
-    }
-
-    private void drawEditor(GuiGraphics g, int x, int y, int color) {
-        int rows = Computer.ROWS - 2, left = Math.max(0, editing.column - Computer.COLUMNS + 1);
-        top = Math.clamp(top, Math.max(0, editing.row - rows + 1), editing.row);
-        bar(g, x, y, "/" + opened.path() + (editing.text().equals(saved) ? "" : " *"), color);
-        for (int i = 0; i < rows && top + i < editing.lines().size(); i++) {
-            StringBuilder line = editing.lines().get(top + i);
-            if (line.length() > left) write(g, line.substring(left, Math.min(line.length(), left + Computer.COLUMNS)), x, y + (i + 1) * LINE, color);
+        int wide = view.columns() * CELL, high = view.rows() * LINE, color = 0xFF000000 | view.color();
+        g.pose().pushPose();
+        g.pose().translate(width / 2f, height / 2f, 0);
+        g.pose().scale(scale(view), scale(view), 1);
+        g.pose().translate(-wide / 2, -high / 2, 0);
+        g.fill(-MARGIN - 2, -MARGIN - 2, wide + MARGIN + 2, high + MARGIN + 2, 0xFF000000 | color >> 2 & 0x3F3F3F);
+        g.fill(-MARGIN, -MARGIN, wide + MARGIN, high + MARGIN, GLASS);
+        if (editor != null) editor.draw(g, view, color);
+        else {
+            List<String> lines = lines(view, typing.text());
+            for (int i = 0; i < lines.size(); i++) write(g, lines.get(i), 0, i * LINE, color);
+            int behind = typing.text().length() - typing.column;
+            if (view.prompt() != null) cursor(g, Math.max(0, lines.getLast().length() - behind), lines.size() - 1, color);
         }
-        cursor(g, x, y, editing.column - left, editing.row - top + 1, color);
-        bar(g, x, y + (Computer.ROWS - 1) * LINE, "^S Save   ^X Exit", color);
+        g.pose().popPose();
     }
 
-    private void bar(GuiGraphics g, int x, int y, String text, int color) {
-        g.fill(x, y, x + WIDTH, y + LINE, color);
-        write(g, text, x + CELL, y, GLASS);
+    void bar(GuiGraphics g, ScreenView view, int row, String text, int color) {
+        g.fill(0, row * LINE, view.columns() * CELL, (row + 1) * LINE, color);
+        write(g, text, CELL, row * LINE, GLASS);
     }
 
-    private static void cursor(GuiGraphics g, int x, int y, int column, int row, int color) {
-        if (System.currentTimeMillis() / 500 % 2 == 0) g.fill(x + column * CELL, y + row * LINE + LINE - 2, x + (column + 1) * CELL, y + row * LINE + LINE - 1, color);
+    static void cursor(GuiGraphics g, int column, int row, int color) {
+        if (System.currentTimeMillis() / 500 % 2 == 0) g.fill(column * CELL, row * LINE + LINE - 2, (column + 1) * CELL, row * LINE + LINE - 1, color);
     }
-
 }

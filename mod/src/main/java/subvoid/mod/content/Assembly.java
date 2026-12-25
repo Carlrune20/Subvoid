@@ -1,9 +1,13 @@
 package subvoid.mod.content;
 
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
+import java.util.Optional;
 import java.util.UUID;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
 import net.minecraft.core.HolderGetter;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.nbt.CompoundTag;
@@ -26,6 +30,7 @@ import net.minecraft.world.phys.shapes.VoxelShape;
 import org.jetbrains.annotations.Nullable;
 import subvoid.api.BlockKey;
 import subvoid.api.PortKey;
+import subvoid.api.Side;
 import subvoid.api.Wire;
 import subvoid.blueprint.Area;
 import subvoid.blueprint.Welded;
@@ -67,7 +72,7 @@ record Assembly(List<Piece> pieces, List<Area> welds, List<Wire> wires) {
         }
         welded.welds().forEach(area -> Welds.remove(level, area));
         for (BlockPos at : places) level.setBlock(at, Blocks.AIR.defaultBlockState(), QUIET);
-        Wiring.cutUnsupported(level, places);
+        Wiring.adapt(level, places);
         return new Assembly(List.copyOf(taken), welded.trimmed().stream().map(area -> moved(area, back)).toList(), wires.stream().map(wire -> moved(wire, back)).toList());
     }
 
@@ -87,13 +92,30 @@ record Assembly(List<Piece> pieces, List<Area> welds, List<Wire> wires) {
         }
         welds.forEach(area -> Welds.add(level, moved(area, shift)));
         wires.forEach(wire -> Wiring.add(level, moved(wire, shift)));
-        Wiring.cutUnsupported(level, pieces.stream().map(p -> origin.offset(p.at)).toList());
+        Wiring.adapt(level, pieces.stream().map(p -> origin.offset(p.at)).toList());
     }
+
+    /** The same blocks after a turn about the assembly's origin, or null if one of them cannot stand that way. See {@link Turn}. */
+    @Nullable Assembly turned(Level level, Direction axis, int quarters) {
+        Side front = Convert.side(axis);
+        Map<BlockState, Optional<BlockState>> states = new HashMap<>();
+        List<Piece> turned = new ArrayList<>();
+        for (Piece piece : pieces) {
+            BlockState state = states.computeIfAbsent(piece.state, s -> Optional.ofNullable(Turn.state(level, s, axis, quarters))).orElse(null);
+            if (state == null) return null;
+            turned.add(new Piece(Turn.block(piece.at, axis, quarters), state, piece.data == null ? null : GearedShaft.turned(piece.data, axis, quarters)));
+        }
+        return new Assembly(List.copyOf(turned), welds.stream().map(area -> Area.between(area.min().about(front, quarters), area.max().about(front, quarters))).toList(),
+                wires.stream().map(wire -> new Wire(UUID.randomUUID(), wire.type(), wire.bus(), turned(wire.a(), front, quarters), turned(wire.b(), front, quarters), wire.capacity(),
+                        wire.corners().stream().map(c -> c.about(front, quarters)).toList())).toList());
+    }
+
+    private static PortKey turned(PortKey port, Side axis, int quarters) { return port.port().isEmpty() ? port : new PortKey(port.block().about(axis, quarters), port.port()); }
 
     private static Area moved(Area area, BlockKey by) { return new Area(area.min().plus(by), area.max().plus(by)); }
 
     private static Wire moved(Wire wire, BlockKey by) {
-        return new Wire(UUID.randomUUID(), wire.bus(), moved(wire.a(), by), moved(wire.b(), by), wire.capacity(), wire.corners().stream().map(c -> c.plus(by)).toList());
+        return new Wire(UUID.randomUUID(), wire.type(), wire.bus(), moved(wire.a(), by), moved(wire.b(), by), wire.capacity(), wire.corners().stream().map(c -> c.plus(by)).toList());
     }
 
     /** A loose end belongs to no block, so it does not move. */

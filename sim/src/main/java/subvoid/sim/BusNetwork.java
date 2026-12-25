@@ -7,6 +7,7 @@ import java.util.Collections;
 import java.util.HashMap;
 import java.util.IdentityHashMap;
 import java.util.LinkedHashMap;
+import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
@@ -14,7 +15,9 @@ import java.util.Set;
 import java.util.UUID;
 import subvoid.api.BlockKey;
 import subvoid.api.Bus;
+import subvoid.api.Chain;
 import subvoid.api.Frame;
+import subvoid.api.Gear;
 import subvoid.api.Join;
 import subvoid.api.Machine;
 import subvoid.api.Port;
@@ -30,8 +33,8 @@ import subvoid.api.Wire;
 /**
  * Every loaded machine and wire in one world. A wire whose machine is missing or unloaded does nothing until it returns.
  *
- * <p>Machines may change the network while it ticks. The change takes effect on the next tick, and frames still waiting on
- * a data network that changed are lost.
+ * <p>Machines may change the network while it ticks. The change takes effect on the next tick. Frames still waiting on a data
+ * network that changed go on from the machine that sent them, and are lost only if that machine is gone.
  */
 public final class BusNetwork {
     /** How long a wire can be overloaded before it burns through. */
@@ -42,8 +45,11 @@ public final class BusNetwork {
 
     private record Terminal(Machine machine, Port port, String address) {}
 
-    /** @param wire the wire it stands for, or null if it is a join or a radio link */
-    private record Edge(int a, int b, long capacity, double ratio, Wire wire, Join join) {}
+    /** @param wire the wire it stands for, or null if it is a join, a radio link, or shafts or gears that touch */
+    private record Edge(int a, int b, long capacity, double ratio, Wire wire, Join join) {
+        /** Whether two loose gears turn each other the other way around here. */
+        boolean mesh() { return join == null && ratio < 0; }
+    }
 
     /** Ports that are connected to each other, and how. */
     private static final class Group {
@@ -55,6 +61,7 @@ public final class BusNetwork {
         boolean[] overloaded;
         RotationSpec[] lastRotation;
         RotationResult[] rotation;
+        double[] meshed;
         DataRouter data;
 
         Group(Bus bus) { this.bus = bus; }
@@ -103,6 +110,14 @@ public final class BusNetwork {
         List<Wire> taken = List.copyOf(burnt);
         burnt.clear();
         return taken;
+    }
+
+    /** Every machine on the same wires as this port, by the last tick. */
+    public Set<BlockKey> connected(PortKey port) {
+        int[] place = places.get(port);
+        Set<BlockKey> found = new LinkedHashSet<>();
+        if (place != null) for (Terminal t : groups.get(place[0]).terminals) if (positions.containsKey(t.machine)) found.add(positions.get(t.machine));
+        return found;
     }
 
     public void tick() {
@@ -163,10 +178,28 @@ public final class BusNetwork {
     private static void tickRotation(Group g) {
         RotationSpec[] specs = g.terminals.stream().map(t -> t.machine.rotation(t.port.name())).toArray(RotationSpec[]::new);
         if (!Arrays.equals(specs, g.lastRotation)) {
-            g.rotation = RotationSolver.solve(specs, g.edges.stream().map(e -> new RotationSolver.Link(e.a, e.b, e.ratio)).toList());
+            RotationSolver.Solution solution = RotationSolver.solve(specs, g.edges.stream().map(e -> new RotationSolver.Link(e.a, e.b, e.ratio)).toList());
+            double[] entering = new double[specs.length];
+            g.meshed = new double[specs.length];
+            for (int i = 0; i < g.edges.size(); i++) {
+                Edge edge = g.edges.get(i);
+                if (edge.join != null) continue;
+                double torque = solution.torques()[i], there = torque / Math.abs(edge.ratio);
+                entering[edge.a] -= torque;
+                entering[edge.b] += there;
+                if (!edge.mesh()) continue;
+                g.meshed[edge.a] = Math.max(g.meshed[edge.a], Math.abs(torque));
+                g.meshed[edge.b] = Math.max(g.meshed[edge.b], Math.abs(there));
+            }
+            g.rotation = solution.results();
+            for (int i = 0; i < specs.length; i++) g.rotation[i] = new RotationResult(g.rotation[i].rpm(), g.rotation[i].effort(), g.rotation[i].state(), entering[i], g.rotation[i].hand());
             g.lastRotation = specs;
         }
-        for (int i = 0; i < specs.length; i++) g.terminals.get(i).machine.rotated(g.terminals.get(i).port.name(), g.rotation[i]);
+        for (int i = 0; i < specs.length; i++) {
+            Terminal t = g.terminals.get(i);
+            t.machine.rotated(t.port.name(), g.rotation[i]);
+            if (g.meshed[i] > 0) t.machine.meshed(g.meshed[i]);
+        }
     }
 
     private void rebuild() {
@@ -228,6 +261,12 @@ public final class BusNetwork {
         for (Group group : built) if (group.bus == Bus.DATA && group.data == null) group.data = new DataRouter(
                 group.terminals.stream().map(Terminal::address).toArray(String[]::new),
                 group.edges.stream().map(e -> new DataRouter.Link(e.a, e.b, e.capacity)).toList());
+        places.forEach((key, at) -> {
+            Group old = groups.get(at[0]);
+            int[] now = placed.get(key);
+            if (old.bus != Bus.DATA || now == null || built.get(now[0]) == old) return;
+            for (Frame frame : old.data.takeFrom(at[1])) built.get(now[0]).data.send(now[1], frame);
+        });
         groups = built;
         places = placed;
     }
@@ -259,7 +298,7 @@ public final class BusNetwork {
 
     private record Face(BlockKey block, Side side) {}
 
-    /** Joins shafts that touch: rotation ports on two faces that meet. A face holds one shaft, at its centre. */
+    /** Joins shafts that touch: rotation ports on two faces that meet. A face holds one shaft, at its centre. Cogwheels beside each other or at a diagonal mesh if their shafts are parallel, and a chain ties two parallel shafts together. */
     private static void addContacts(List<PortKey> keys, List<Terminal> terminals, List<Edge> edges) {
         Map<Face, Integer> shafts = new HashMap<>();
         for (int i = 0; i < keys.size(); i++) {
@@ -270,5 +309,28 @@ public final class BusNetwork {
             if (other != null) edges.add(new Edge(other, i, 0, 1, null, null));
             shafts.put(new Face(block, port.side()), i);
         }
+        Map<BlockKey, Integer> gears = new HashMap<>();
+        for (int i = 0; i < keys.size(); i++) if (terminals.get(i).port.bus() == Bus.ROTATION && terminals.get(i).machine.teeth() > 0) gears.putIfAbsent(keys.get(i).block(), i);
+        Map<BlockKey, Integer> chained = new HashMap<>();
+        for (int i = 0; i < keys.size(); i++) {
+            BlockKey at = keys.get(i).block(), way = terminals.get(i).machine.chained();
+            if (terminals.get(i).port.bus() != Bus.ROTATION || way == null || chained.putIfAbsent(at, i) != null) continue;
+            Integer other = chained.get(at.plus(way));
+            if (other == null || !at.equals(at.plus(way).plus(terminals.get(other).machine.chained())) || !Chain.fits(terminals.get(i).port.side(), way) || !along(terminals.get(other).port, terminals.get(i).port.side())) continue;
+            edges.add(new Edge(other, i, 0, 1, null, null));
+        }
+        gears.forEach((at, i) -> {
+            for (BlockKey way : Gear.REACH) {
+                Integer other = gears.get(at.plus(way));
+                if (other == null || !across(terminals.get(i).port, way) || !across(terminals.get(other).port, way) || !along(terminals.get(other).port, terminals.get(i).port.side())) continue;
+                int mine = terminals.get(i).machine.teeth(), theirs = terminals.get(other).machine.teeth();
+                if (mine + theirs == Gear.between(way)) edges.add(new Edge(i, other, 0, -(double) mine / theirs, null, null));
+            }
+        });
     }
+
+    /** Whether this way is square to the shaft of a port. */
+    private static boolean across(Port port, BlockKey way) { return port.side().dx * way.x() + port.side().dy * way.y() + port.side().dz * way.z() == 0; }
+
+    private static boolean along(Port port, Side side) { return port.side() == side || port.side() == side.opposite(); }
 }

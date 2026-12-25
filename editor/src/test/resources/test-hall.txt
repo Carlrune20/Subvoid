@@ -52,27 +52,29 @@ wire 11 2 1 power 14 4 1 in
 wire 14 4 1 out 12 4 1 power
 wire 12 4 1 power 11 4 1 power
 
-# Four lamps on a wire that is too thin for them: it burns through
+# Four lamps, each on a wire of another color
 set 17 4 1 lamp[facing=south]
 set 18 4 1 lamp[facing=south]
 set 19 4 1 lamp[facing=south]
 set 20 4 1 lamp[facing=south]
-wire 11 2 1 power 17 4 1 power type thin_power_wire
-wire 17 4 1 power 18 4 1 power
-wire 18 4 1 power 19 4 1 power
-wire 19 4 1 power 20 4 1 power
+wire 11 2 1 power 17 4 1 power type yellow_wire
+wire 17 4 1 power 18 4 1 power type green_wire
+wire 18 4 1 power 19 4 1 power type purple_wire
+wire 19 4 1 power 20 4 1 power type white_wire
 
 # A motor turns a fan around a corner. The next one has three fans to turn and stalls. Together they brown out the generator
 set 2 2 10 generator[facing=north,active=true]
 set 4 2 9 motor[facing=east]
 set 5 2 9 shaft[axis=x]
-set 6 2 9 corner_gearbox
+set 6 2 9 corner_gearbox[face=floor,facing=north]
+setting 6 2 9 gears right:basic_large down:basic_large
 set 6 2 8 covered_shaft[axis=z]
 set 6 2 7 fan[facing=north]
 wire 2 2 10 power 4 2 9 power
 set 12 2 9 motor[facing=east]
 set 13 2 9 shaft[axis=x]
-set 14 2 9 corner_gearbox
+set 14 2 9 corner_gearbox[face=floor,facing=north]
+setting 14 2 9 gears right:basic_large down:basic_large left:basic_large up:basic_large
 set 14 2 8 fan[facing=north]
 set 15 2 9 fan[facing=east]
 set 14 2 10 fan[facing=south]
@@ -91,7 +93,7 @@ set 25 6 5 sensor[face=ceiling,facing=east]
 setting 25 6 5 name sensor_b
 wire 23 5 5 power 20 6 5 power
 wire 23 5 5 power 25 6 5 power
-set 21 4 7 microcontroller[facing=west]
+set 21 4 7 industrial_microcontroller[facing=west]
 setting 21 4 7 name door_control
 load 21 4 7 /boot src/test/resources/test-hall/door.sh
 wire 20 6 5 power 21 4 7 power
@@ -101,9 +103,12 @@ wire 23 5 5 data 25 6 5 data
 fill 22 2 9 22 3 10 air
 fill 21 2 9 21 3 10 door_panel[axis=z]
 weld 21 2 9 21 3 10
-set 21 4 9 door_drive[facing=west]
-setting 21 4 9 name stuck_door
-wire 21 4 7 data 21 4 9 data
+set 21 4 10 door_drive[facing=west]
+setting 21 4 10 name stuck_door
+# A valve wheel on the other side of the wall opens it by hand
+set 22 4 10 covered_shaft[axis=x]
+set 23 4 10 valve_wheel[face=wall,facing=east]
+wire 21 4 7 data 21 4 10 data
 
 # Terminals: abandoned, military, Usurpation, and one without power
 fill 24 2 1 32 2 1 steel_plate
@@ -112,30 +117,97 @@ set 27 3 1 terminal[facing=south,phosphor=green]
 set 29 3 1 terminal[facing=south,phosphor=cyan]
 set 31 3 1 terminal[facing=south]
 setting 25 3 1 name terminal_a
-setting 25 3 1 disk hdd
+setting 25 3 1 disk hdd floppy:watchman
 setting 27 3 1 name terminal_b
-setting 27 3 1 disk tape
+setting 27 3 1 disk hdd tape
 setting 29 3 1 name terminal_c
-setting 29 3 1 disk ssd
-load 25 3 1 /motd src/test/resources/test-hall/welcome.txt
-load 27 3 1 /motd src/test/resources/test-hall/welcome.txt
-load 29 3 1 /motd src/test/resources/test-hall/welcome.txt
-load 25 3 1 /disk/notes src/test/resources/test-hall/notes.txt
-load 27 3 1 /disk/notes src/test/resources/test-hall/notes.txt
-load 29 3 1 /disk/notes src/test/resources/test-hall/notes.txt
+setting 29 3 1 disk ssd cd:radar
+load 25 3 1 /etc/motd src/test/resources/test-hall/welcome.txt
+load 27 3 1 /etc/motd src/test/resources/test-hall/welcome.txt
+load 29 3 1 /etc/motd src/test/resources/test-hall/welcome.txt
+load 25 3 1 /home/notes src/test/resources/test-hall/notes.txt
+load 27 3 1 /media/tape/notes src/test/resources/test-hall/notes.txt
+load 29 3 1 /home/notes src/test/resources/test-hall/notes.txt
+# One with an empty hard disk and an install floppy
+fill 23 2 1 24 2 1 steel_plate
+set 23 3 1 terminal[facing=south]
+setting 23 3 1 system none
+setting 23 3 1 disk hdd floppy:install
 set 32 3 1 emp_charge[facing=south]
 setting 32 3 1 name emp
 load 25 3 1 /bin/status src/test/resources/test-hall/status.sh
 load 27 3 1 /bin/status src/test/resources/test-hall/status.sh
+load 27 3 1 /usr/bin/patrol src/test/resources/test-hall/patrol.sh
 load 29 3 1 /bin/status src/test/resources/test-hall/status.sh
 set 33 2 1 generator[facing=south,active=true]
 wire 33 2 1 power 29 3 1 power
 wire 29 3 1 power 27 3 1 power
 wire 27 3 1 power 25 3 1 power
+wire 25 3 1 power 23 3 1 power
 wire 25 3 1 data 27 3 1 data
 wire 27 3 1 data 29 3 1 data
 wire 25 6 5 data 25 3 1 data
 wire 29 3 1 data 32 3 1 data
+
+# Microcontrollers above the terminals: a blank one, one with locked firmware, and one that listens to a lamp by radio
+set 24 4 1 basic_microcontroller[facing=south]
+set 26 4 1 military_microcontroller[facing=south]
+setting 26 4 1 name guard
+setting 26 4 1 locked true
+load 26 4 1 /boot src/test/resources/test-hall/guard.sh
+set 28 4 1 advanced_microcontroller[facing=south]
+setting 28 4 1 name listener
+setting 28 4 1 channel 7
+load 28 4 1 /boot src/test/resources/test-hall/listen.sh
+wire 25 3 1 power 24 4 1 power
+wire 27 3 1 power 26 4 1 power
+wire 29 3 1 power 28 4 1 power
+
+# Computers made of parts, across from the terminals. A desktop on a desk, a rack with nine joined screens, and a rugged one
+fill 24 2 9 26 2 10 steel_plate
+set 25 3 10 desktop_case[facing=north]
+setting 25 3 10 name desktop
+setting 25 3 10 parts basic_board basic_supply basic_processor basic_memory basic_graphics basic_network floppy_drive
+setting 25 3 10 disk hdd floppy:safe
+load 25 3 10 /etc/motd src/test/resources/test-hall/welcome.txt
+load 25 3 10 /home/patrol.sh src/test/resources/test-hall/guard.sh
+set 25 4 10 screen[facing=north]
+# A programmer beside it, with a microcontroller to flash
+set 26 3 10 programmer[facing=north]
+setting 26 3 10 chip military
+set 25 3 9 keyboard[facing=north]
+set 31 2 10 rack_case[facing=north]
+setting 31 2 10 name rack
+setting 31 2 10 phosphor cyan
+setting 31 2 10 parts advanced_board advanced_supply advanced_processor advanced_processor advanced_memory advanced_memory advanced_graphics basic_network basic_control military_radio advanced_cooler advanced_cooler
+setting 31 2 10 disk nvme ssd flash
+load 31 2 10 /etc/motd src/test/resources/test-hall/welcome.txt
+load 31 2 10 /etc/dashboard src/test/resources/test-hall/dashboard.txt
+load 31 2 10 /etc/startup src/test/resources/test-hall/boot.sh
+fill 28 3 10 30 5 10 screen[facing=north]
+set 29 2 9 steel_plate
+set 29 3 9 keyboard[facing=north]
+# A drive on top of the rack, with a scratched CD
+set 31 3 10 external_cd_drive[facing=north]
+setting 31 3 10 disk cd
+setting 31 3 10 label archive
+setting 31 3 10 scratches 25
+load 31 3 10 /log src/test/resources/test-hall/log.txt
+set 33 3 10 rugged_case[facing=north]
+setting 33 3 10 name rugged
+setting 33 3 10 phosphor green
+setting 33 3 10 parts military_board military_supply military_processor military_memory industrial_graphics industrial_control military_radio
+load 33 3 10 /etc/motd src/test/resources/test-hall/welcome.txt
+fill 33 2 9 34 2 10 steel_plate
+set 33 4 10 screen[facing=north]
+set 33 3 9 keyboard[facing=north]
+set 27 2 10 generator[facing=north,active=true]
+wire 27 2 10 power 25 3 10 power
+wire 27 2 10 power 31 2 10 power
+wire 31 2 10 power 33 3 10 power
+wire 25 3 10 data 31 2 10 data
+wire 29 3 1 data 31 2 10 data
+wire 31 2 10 data 30 3 10 data
 
 # A switch that reaches its lamp by radio, and a jammer that stops it
 set 36 3 1 switch[facing=south,active=true]
@@ -172,13 +244,18 @@ setting 44 3 5 name car_light
 wire 44 2 4 power 44 3 5 power
 weld 43 1 4 45 4 6
 fill 42 12 5 43 12 5 steel_plate
-fill 44 12 8 44 12 10 steel_plate
+fill 44 12 9 44 12 10 steel_plate
 set 44 12 5 rope_pulley[facing=north]
 setting 44 12 5 name elevator
 set 44 12 6 shaft[axis=z]
-set 44 12 7 motor[facing=north]
+set 44 12 7 shaft[axis=z]
+set 44 12 8 motor[facing=north]
+# A winch for power cuts, on a chain that leads up to the pulley
+set 44 10 7 shaft[axis=z]
+setting 44 10 7 chain 0 2 0
+set 44 10 8 hand_winch[face=wall,facing=south]
 set 46 9 10 generator[facing=north,active=true]
-wire 46 9 10 power 44 12 7 power
+wire 46 9 10 power 44 12 8 power
 set 42 3 1 call_panel[facing=south]
 set 43 10 1 call_panel[facing=south]
 wire 43 10 1 data 44 12 5 data
@@ -204,4 +281,123 @@ set 51 5 1 ceiling_light[face=wall,facing=south]
 wire 54 2 10 power 48 12 7 power
 wire 54 2 10 power 51 5 1 power
 wire 52 3 10 data 48 12 5 data
+
+# The gear room, beside the upper stop of the elevator
+room 22 8 0 41 13 11 concrete
+fill 23 8 1 40 8 10 steel_plate
+fill 41 9 4 41 10 6 air
+
+# Cogwheels on bare shafts. The small ones turn twice as fast as the large ones that they touch at a diagonal
+set 24 10 1 motor[facing=south]
+set 25 9 1 generator[facing=south,active=true]
+wire 25 9 1 power 24 10 1 power
+set 24 10 2 shaft[axis=z]
+setting 24 10 2 gear basic_large_cogwheel
+set 25 11 2 shaft[axis=z]
+setting 25 11 2 gear industrial_small_cogwheel
+set 26 11 2 shaft[axis=z]
+setting 26 11 2 gear military_small_cogwheel
+set 27 10 2 shaft[axis=z]
+setting 27 10 2 gear advanced_large_cogwheel
+set 27 10 3 fan[facing=south]
+# A chain passes over them to another fan
+set 24 10 3 shaft[axis=z]
+setting 24 10 3 chain 4 2 0
+set 28 12 3 shaft[axis=z]
+set 28 12 4 fan[facing=south]
+
+# A nine-shaft gearbox. Its front turns at half the speed of the motor. One more shaft is there without a use
+set 31 10 1 motor[facing=south]
+set 32 9 1 generator[facing=south,active=true]
+wire 32 9 1 power 31 10 1 power
+set 31 10 2 gear_case[face=wall,facing=south]
+setting 31 10 2 name gears
+setting 31 10 2 gears 5b:basic_medium 6b:industrial_medium 6f:military_small 5f:advanced_large 1:shaft
+set 31 10 3 shaft[axis=z]
+set 31 10 4 shaft[axis=z]
+set 31 10 5 shaft[axis=z]
+set 31 10 6 fan[facing=south]
+
+# Cogwheels that slow a motor down twice, against a brake. That is too much for the second small one, which loses its teeth
+set 35 10 1 motor[facing=south]
+set 36 9 1 generator[facing=south,active=true]
+wire 36 9 1 power 35 10 1 power
+set 35 10 2 shaft[axis=z]
+setting 35 10 2 gear basic_small_cogwheel
+set 36 11 2 shaft[axis=z]
+setting 36 11 2 gear basic_large_cogwheel
+set 36 11 3 shaft[axis=z]
+setting 36 11 3 gear basic_small_cogwheel
+set 37 10 3 shaft[axis=z]
+setting 37 10 3 gear industrial_large_cogwheel
+set 37 10 4 brake[facing=south,active=true]
+
+# A gearshift, a clutch and a brake between a motor and a fan. The switches on the wall and the terminals downstairs work them
+set 39 10 1 motor[facing=south]
+set 40 9 1 generator[facing=south,active=true]
+wire 40 9 1 power 39 10 1 power
+set 39 10 2 gearshift[facing=south,position=2]
+setting 39 10 2 name gearshift
+set 39 10 3 clutch[facing=south,active=true]
+setting 39 10 3 name clutch
+set 39 10 4 brake[facing=south]
+setting 39 10 4 name brake
+set 39 10 5 fan[facing=south]
+wire 43 10 1 data 39 10 2 data
+wire 39 10 2 data 39 10 3 data
+wire 39 10 2 data 31 10 2 data
+wire 39 10 3 data 39 10 4 data
+set 31 12 5 ceiling_light[face=ceiling,facing=south]
+set 37 12 5 ceiling_light[face=ceiling,facing=south]
+wire 32 9 1 power 31 12 5 power
+wire 40 9 1 power 37 12 5 power
+# The bearing room, behind the gear room. Its door hangs on a bearing in the frame, with the motor on the roof
+room 0 8 0 22 13 11 concrete
+fill 1 8 1 21 8 10 steel_plate
+fill 22 9 4 22 11 6 steel_plate
+weld 22 9 4 22 11 6
+set 22 12 4 bearing[face=ceiling,facing=west]
+setting 22 12 4 name swing_door
+setting 22 12 4 open -90
+set 22 13 4 corner_gearbox[face=wall,facing=north]
+setting 22 13 4 gears right:basic_large down:basic_large
+set 21 13 4 motor[facing=east]
+set 18 9 1 generator[facing=south,active=true]
+# A gap in the roof for the cable
+set 19 13 1 air
+fill 19 14 1 21 14 4 air
+wire 18 9 1 power 21 13 4 power
+set 21 10 8 switch[facing=west]
+wire 21 10 8 data 22 12 4 data
+
+# A dish on a bearing in the floor, which a microcontroller turns from side to side
+set 10 9 5 bearing[face=floor,facing=south]
+setting 10 9 5 name dish
+set 10 8 5 corner_gearbox[face=wall,facing=north]
+setting 10 8 5 gears left:basic_large up:basic_large
+set 11 8 5 motor[facing=west]
+set 10 10 5 concrete
+fill 9 10 4 11 11 4 steel_plate
+set 8 11 5 steel_plate
+set 12 11 5 steel_plate
+set 9 11 5 steel_plate
+set 11 11 5 steel_plate
+weld 8 10 4 12 11 5
+set 13 9 1 generator[facing=south,active=true]
+wire 13 9 1 power 11 8 5 power
+set 11 10 1 industrial_microcontroller[facing=south]
+setting 11 10 1 name sweeper
+load 11 10 1 /boot src/test/resources/test-hall/sweep.sh
+wire 13 9 1 power 11 10 1 power
+wire 11 10 1 data 10 9 5 data
+set 16 12 5 ceiling_light[face=ceiling,facing=south]
+set 5 12 5 ceiling_light[face=ceiling,facing=south]
+wire 13 9 1 power 16 12 5 power
+wire 13 9 1 power 5 12 5 power
+
+# A barrier that people push up by hand. It has no shaft
+set 4 10 10 bearing[facing=north]
+setting 4 10 10 name barrier
+fill 4 10 9 6 10 9 steel_plate
+weld 4 10 9 6 10 9
 check

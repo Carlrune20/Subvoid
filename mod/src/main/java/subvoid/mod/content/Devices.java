@@ -19,40 +19,21 @@ import subvoid.api.PowerResult;
 import subvoid.api.PowerSpec;
 import subvoid.api.Radio;
 import subvoid.mod.wiring.LevelNetwork;
-import subvoid.sim.shell.Computer;
 
 /** Small machines on the data network. */
 final class Devices {
     private Devices() {}
 
-    /** Runs its {@code /boot} script without a screen. Writing to it over the network replaces that script. */
-    static final class Microcontroller extends ComputerMachine {
-        private static final int STEPS_PER_TICK = 40;
+    private static final int CHANNELS = 16;
 
-        Microcontroller(BlockPos pos, BlockState state) { super(pos, state, 5_000, STEPS_PER_TICK); }
+    /** The radio channel that a machine is set to. */
+    static int channel(MachineBlockEntity machine) { return channel(machine.setting("channel", 1)); }
 
-        @Override protected String kind() { return "micro"; }
-        @Override protected String state() { return computer.busy() ? "1" : "0"; }
-        @Override public boolean usable() { return true; }
-        @Override public void use(Player player) { if (player.isSecondaryUseActive()) eject(player); }
+    static int channel(int wanted) { return Math.clamp(wanted, 1, CHANNELS); }
 
-        @Override
-        public void receive(String port, Frame frame) {
-            super.receive(port, frame);
-            // Switches talk to every machine at once, and a script is always for one machine.
-            if (!frame.topic().equals(Frame.SET) || !frame.to().equals(address())) return;
-            var files = computer.files();
-            files.put(Computer.BOOT, frame.body());
-            computer.files(files);
-            changed();
-            if (computer.on()) computer.start();
-        }
-
-        @Override
-        public String reading() {
-            var screen = computer.screen();
-            return super.reading() + (screen.isEmpty() ? "" : ": " + screen.getLast());
-        }
+    /** Whether a jammer drowns out radios here. */
+    static boolean jammed(ServerLevel level, BlockPos at) {
+        return LevelNetwork.of(level).bus.machines().stream().anyMatch(m -> m instanceof Jammer j && j.active() && j.getBlockPos().closerThan(at, Jammer.RANGE));
     }
 
     /** Sees people and creatures in front of it. */
@@ -88,7 +69,7 @@ final class Devices {
 
     /** Joins data networks by radio. Antennas on the same channel hear each other. */
     static final class Antenna extends MachineBlockEntity {
-        private static final int RANGE = 64, CHANNELS = 16, CHECK_TICKS = 10, REPAIR_TICKS = 200;
+        private static final int RANGE = 64, CHECK_TICKS = 10, REPAIR_TICKS = 200;
         private static final long DEMAND = 10_000;
         private boolean powered, clear = true;
         private int damaged;
@@ -101,7 +82,7 @@ final class Devices {
         @Override public PowerSpec power(String port) { return port.equals("power") ? PowerSpec.load(DEMAND, 1) : PowerSpec.NONE; }
         @Override public boolean usable() { return true; }
 
-        private int channel() { return Math.clamp(setting("channel", 1), 1, CHANNELS); }
+        private int channel() { return Devices.channel(this); }
 
         /** Moves to the next channel. */
         @Override
@@ -124,8 +105,7 @@ final class Devices {
         protected void run(Outbox outbox) {
             if (damaged > 0) damaged--;
             if (level.getGameTime() % CHECK_TICKS != 0) return;
-            clear = LevelNetwork.of((ServerLevel) level).bus.machines().stream()
-                    .noneMatch(m -> m instanceof Jammer j && j.active() && j.getBlockPos().closerThan(worldPosition, Jammer.RANGE));
+            clear = !jammed((ServerLevel) level, worldPosition);
         }
 
         @Override public void pulse(double strength) { damaged = REPAIR_TICKS; }
@@ -157,6 +137,7 @@ final class Devices {
             server.sendParticles(ParticleTypes.ELECTRIC_SPARK, center.x, center.y, center.z, 120, 1.5, 1.5, 1.5, 0.4);
             server.playSound(null, worldPosition, SoundEvents.BEACON_DEACTIVATE, SoundSource.BLOCKS, 1.5f, 1.8f);
             Disks.near(server, center, RANGE, (disk, strength) -> disk.pulse(strength, ThreadLocalRandom.current()));
+            Tablet.near(server, center, RANGE);
             LevelNetwork.of(server).near(center, RANGE, MachineBlockEntity::pulse);
         }
 

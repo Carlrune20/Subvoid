@@ -1,0 +1,15 @@
+{
+  "values": [
+    "minecraft:mob_attack",
+    "minecraft:mob_attack_no_aggro",
+    "minecraft:player_attack",
+    "minecraft:mob_projectile",
+    "minecraft:arrow",
+    "minecraft:trident",
+    "minecraft:explosion",
+    "minecraft:player_explosion",
+    "minecraft:fireworks",
+    "subvoid:bullet",
+    "subvoid:blade"
+  ]
+}

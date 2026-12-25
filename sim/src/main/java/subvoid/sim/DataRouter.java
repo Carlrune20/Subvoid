@@ -3,18 +3,21 @@ package subvoid.sim;
 import java.util.ArrayDeque;
 import java.util.ArrayList;
 import java.util.Arrays;
+import java.util.HashSet;
 import java.util.List;
+import java.util.Set;
 import java.util.function.BiConsumer;
 import subvoid.api.Frame;
 
 /**
- * Moves frames across one data network. Each link carries a limited number of bytes per tick. Frames to one address wait
- * for room. Frames to everyone skip links that are full.
+ * Moves frames across one data network. Each link carries a limited number of bytes per tick. Frames that
+ * find a link full wait for room. Frames to everyone reach the machines on this side of it first.
  */
 final class DataRouter {
     record Link(int a, int b, long capacity) {}
 
-    private record Waiting(int from, Frame frame) {}
+    /** @param reached who already has a frame to everyone, or null if it has not left yet */
+    private record Waiting(int from, Frame frame, boolean[] reached) {}
 
     static final int QUEUE_LIMIT = 64;
 
@@ -38,8 +41,15 @@ final class DataRouter {
     }
 
     void send(int from, Frame frame) {
-        if (queue.size() < QUEUE_LIMIT) queue.add(new Waiting(from, frame));
+        if (queue.size() < QUEUE_LIMIT) queue.add(new Waiting(from, frame, null));
         else dropped++;
+    }
+
+    /** Takes out the frames that one sender still has waiting, oldest first. */
+    List<Frame> takeFrom(int sender) {
+        List<Frame> taken = queue.stream().filter(w -> w.from == sender).map(Waiting::frame).toList();
+        queue.removeIf(w -> w.from == sender);
+        return taken;
     }
 
     long dropped() { return dropped; }
@@ -56,18 +66,27 @@ final class DataRouter {
 
     private void broadcast(Waiting sent, BiConsumer<Integer, Frame> deliver) {
         int size = sent.frame.size();
-        boolean[] seen = new boolean[addresses.length];
-        seen[sent.from] = true;
-        ArrayDeque<Integer> open = new ArrayDeque<>(List.of(sent.from));
+        boolean[] reached = sent.reached == null ? new boolean[addresses.length] : sent.reached;
+        reached[sent.from] = true;
+        ArrayDeque<Integer> open = new ArrayDeque<>();
+        for (int i = 0; i < reached.length; i++) if (reached[i]) open.add(i);
+        Set<Integer> held = new HashSet<>();
         while (!open.isEmpty()) {
             for (int[] edge : edges.get(open.poll())) {
-                if (seen[edge[0]] || left[edge[1]] < size) continue;
-                seen[edge[0]] = true;
+                if (reached[edge[0]] || capacity[edge[1]] < size) continue;
+                if (left[edge[1]] < size) {
+                    held.add(edge[0]);
+                    continue;
+                }
+                reached[edge[0]] = true;
                 left[edge[1]] -= size;
                 open.add(edge[0]);
                 deliver.accept(edge[0], sent.frame);
             }
         }
+        if (held.stream().allMatch(node -> reached[node])) return;
+        if (queue.size() < QUEUE_LIMIT) queue.add(new Waiting(sent.from, sent.frame, reached));
+        else dropped++;
     }
 
     /** Returns false if the frame should wait for the next tick. */

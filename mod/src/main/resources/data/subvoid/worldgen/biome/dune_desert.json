@@ -1,0 +1,61 @@
+{
+  "carvers": {
+    "air": [
+      "minecraft:cave"
+    ]
+  },
+  "downfall": 0,
+  "effects": {
+    "fog_color": 12638463,
+    "mood_sound": {
+      "block_search_extent": 8,
+      "offset": 2.0,
+      "sound": "minecraft:ambient.cave",
+      "tick_delay": 6000
+    },
+    "sky_color": 7907327,
+    "water_color": 3828340,
+    "water_fog_color": 794154,
+    "grass_color": 8227956,
+    "foliage_color": 7241576
+  },
+  "features": [
+    [],
+    [],
+    [
+      "subvoid:desert_boulders"
+    ],
+    [],
+    [],
+    [],
+    "#subvoid:rocks",
+    [
+      "minecraft:underwater_magma"
+    ],
+    [
+      "minecraft:spring_water",
+      "minecraft:spring_lava"
+    ],
+    [
+      "minecraft:glow_lichen",
+      "subvoid:few_twigs",
+      "subvoid:dry_shrubs"
+    ],
+    [
+      "minecraft:freeze_top_layer"
+    ]
+  ],
+  "has_precipitation": false,
+  "spawn_costs": {},
+  "spawners": {
+    "ambient": [],
+    "axolotls": [],
+    "creature": [],
+    "misc": [],
+    "monster": [],
+    "underground_water_creature": [],
+    "water_ambient": [],
+    "water_creature": []
+  },
+  "temperature": 2.0
+}

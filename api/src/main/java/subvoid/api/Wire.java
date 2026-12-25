@@ -7,10 +7,11 @@ import java.util.UUID;
 /**
  * A wire between two ports.
  *
+ * @param type id of the item it was made from, which decides its look
  * @param capacity milliwatts for power, bytes per tick for data
  * @param corners the first cell, every cell where the wire turns, and the last cell
  */
-public record Wire(UUID id, Bus bus, PortKey a, PortKey b, long capacity, List<Cell> corners) {
+public record Wire(UUID id, String type, Bus bus, PortKey a, PortKey b, long capacity, List<Cell> corners) {
     public Wire {
         corners = List.copyOf(corners);
         if (corners.isEmpty()) throw new IllegalArgumentException("A wire needs at least one cell");

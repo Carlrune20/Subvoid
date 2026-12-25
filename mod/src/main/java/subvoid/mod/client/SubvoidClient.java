@@ -7,16 +7,23 @@ import java.util.List;
 import java.util.function.ToIntFunction;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.ClientLevel;
+import net.minecraft.client.renderer.BiomeColors;
 import net.minecraft.client.renderer.LevelRenderer;
 import net.minecraft.client.renderer.RenderType;
+import net.minecraft.client.renderer.item.ItemProperties;
 import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.client.renderer.texture.TextureAtlasSprite;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.SectionPos;
+import net.minecraft.resources.ResourceLocation;
+import net.minecraft.world.entity.Entity;
 import net.minecraft.world.inventory.InventoryMenu;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.level.FoliageColor;
+import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.chunk.LevelChunk;
+import net.minecraft.world.level.dimension.BuiltinDimensionTypes;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.bus.api.SubscribeEvent;
@@ -26,7 +33,14 @@ import net.neoforged.neoforge.attachment.IAttachmentHolder;
 import net.neoforged.neoforge.client.event.AddSectionGeometryEvent;
 import net.neoforged.neoforge.client.event.EntityRenderersEvent;
 import net.neoforged.neoforge.client.event.ModelEvent;
+import net.neoforged.neoforge.client.event.RegisterClientReloadListenersEvent;
+import net.neoforged.neoforge.client.event.RegisterColorHandlersEvent;
+import net.neoforged.neoforge.client.event.RegisterDimensionSpecialEffectsEvent;
+import net.neoforged.neoforge.client.event.RegisterMenuScreensEvent;
+import net.neoforged.neoforge.client.event.RegisterShadersEvent;
 import net.neoforged.neoforge.client.event.RenderHighlightEvent;
+import net.neoforged.neoforge.client.extensions.common.RegisterClientExtensionsEvent;
+import net.neoforged.neoforge.common.NeoForge;
 import net.neoforged.neoforge.entity.PartEntity;
 import subvoid.api.Bus;
 import subvoid.api.Cell;
@@ -35,9 +49,14 @@ import subvoid.api.Port;
 import subvoid.api.Wire;
 import subvoid.mod.Convert;
 import subvoid.mod.Subvoid;
+import subvoid.mod.arms.Guns;
+import subvoid.mod.content.Arms;
 import subvoid.mod.content.Content;
 import subvoid.mod.content.MachineBlock;
 import subvoid.mod.content.Moving;
+import subvoid.mod.content.Peripherals;
+import subvoid.mod.content.Swinging;
+import subvoid.mod.content.TabletItem;
 import subvoid.mod.content.Terminal;
 import subvoid.mod.content.WireSpoolItem;
 import subvoid.mod.wiring.WireStorage;
@@ -65,15 +84,27 @@ public final class SubvoidClient {
 
     @EventBusSubscriber(modid = Subvoid.ID, value = Dist.CLIENT)
     static final class Events {
+        private static final ArmorModels ARMOR = new ArmorModels();
+
         private record Piece(String texture, CellBox box) {}
 
         @SubscribeEvent
         static void onSetup(FMLClientSetupEvent event) {
             WireStorage.clientListener = SubvoidClient::redraw;
-            Moving.partsListener = moving -> { for (PartEntity<?> part : moving.getParts()) ((ClientLevel) moving.level()).partEntities.put(part.getId(), part); };
+            Moving.partsListener = Events::addParts;
+            Swinging.partsListener = Events::addParts;
+            TabletItem.OPENER = () -> Minecraft.getInstance().setScreen(TerminalScreen.tablet());
+            event.enqueueWork(SkyShaders::loadPictures);
+            event.enqueueWork(() -> ItemProperties.register(Content.TABLET.get(), Subvoid.id("on"), (stack, level, holder, seed) -> stack.has(Content.SWITCHED_ON) ? 1 : 0));
             MachineBlock.OPENER = machine -> {
                 Minecraft minecraft = Minecraft.getInstance();
-                if (machine instanceof Terminal terminal && minecraft.player != null && !minecraft.player.isSecondaryUseActive()) minecraft.setScreen(new TerminalScreen(terminal));
+                if (minecraft.player == null || minecraft.player.isSecondaryUseActive()) return;
+                switch (machine) {
+                    case Terminal terminal -> minecraft.setScreen(new TerminalScreen(terminal));
+                    case Peripherals.Panel panel -> minecraft.setScreen(new TerminalScreen(panel));
+                    case Peripherals.Keyboard keyboard -> minecraft.setScreen(new TerminalScreen(keyboard));
+                    default -> {}
+                }
             };
         }
 
@@ -81,10 +112,52 @@ public final class SubvoidClient {
         static void onRenderers(EntityRenderersEvent.RegisterRenderers event) {
             event.registerBlockEntityRenderer(Content.MACHINE.get(), MachineRenderer::new);
             event.registerEntityRenderer(Content.MOVING.get(), MovingRenderer::new);
+            event.registerEntityRenderer(Content.SWINGING.get(), SwingingRenderer::new);
+            event.registerEntityRenderer(Content.LOOT_BAG.get(), LootBagRenderer::new);
+            event.registerEntityRenderer(Guns.TARGET.get(), TargetRenderer::new);
         }
 
         @SubscribeEvent
-        static void onModels(ModelEvent.RegisterAdditional event) { event.register(MachineRenderer.FAN_ROTOR); }
+        static void onSky(RegisterDimensionSpecialEffectsEvent event) {
+            event.register(BuiltinDimensionTypes.OVERWORLD_EFFECTS, SkyView.OVERWORLD);
+            NeoForge.EVENT_BUS.register(SkyView.class);
+            NeoForge.EVENT_BUS.register(Mist.class);
+            NeoForge.EVENT_BUS.register(WorldLight.class);
+        }
+
+        @SubscribeEvent
+        static void onBlockColors(RegisterColorHandlersEvent.Block event) {
+            // Spruce has one green for every biome otherwise, and our forests are blue
+            event.register((state, level, pos, layer) -> level == null || pos == null ? FoliageColor.getEvergreenColor() : BiomeColors.getAverageFoliageColor(level, pos), Blocks.SPRUCE_LEAVES);
+        }
+
+        @SubscribeEvent
+        static void onShaders(RegisterShadersEvent event) { SkyShaders.register(event); }
+
+        @SubscribeEvent
+        static void onMenus(RegisterMenuScreensEvent event) { event.register(Content.PARTS_MENU.get(), PartsScreen::new); }
+
+        @SubscribeEvent
+        static void onReloadListeners(RegisterClientReloadListenersEvent event) { event.registerReloadListener(ARMOR); }
+
+        @SubscribeEvent
+        static void onItemExtensions(RegisterClientExtensionsEvent event) {
+            for (var piece : Arms.ARMOR) event.registerItem(ARMOR, piece.get());
+            for (var item : Arms.GUNS) event.registerItem(GunView.EXTENSIONS, item.get());
+        }
+
+        private static void addParts(Entity entity) { for (PartEntity<?> part : entity.getParts()) ((ClientLevel) entity.level()).partEntities.put(part.getId(), part); }
+
+        @SubscribeEvent
+        static void onModels(ModelEvent.RegisterAdditional event) {
+            event.register(MachineRenderer.FAN_ROTOR);
+            event.register(MachineRenderer.BEARING_PLATE);
+            event.register(MachineRenderer.THIN_SHAFT);
+            event.register(MachineRenderer.VALVE_WHEEL);
+            event.register(MachineRenderer.WINCH_CRANK);
+            event.register(MachineRenderer.CHAIN_LINK);
+            event.register(LootBagRenderer.MODEL);
+        }
 
         @SubscribeEvent
         static void onSection(AddSectionGeometryEvent event) {
@@ -111,10 +184,7 @@ public final class SubvoidClient {
             });
         }
 
-        private static String texture(Wire wire) {
-            if (wire.bus() == Bus.DATA) return "data_wire";
-            return wire.capacity() > Content.THIN_POWER_WIRE.get().capacity ? "power_wire" : "thin_power_wire";
-        }
+        private static String texture(Wire wire) { return ResourceLocation.parse(wire.type()).getPath(); }
 
         /** Draws a run of wire in one piece per block, so each piece takes the light of its own block. */
         private static void draw(VertexConsumer buffer, PoseStack.Pose pose, CellBox box, TextureAtlasSprite sprite, ToIntFunction<BlockPos> light) {

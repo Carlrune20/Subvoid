@@ -18,7 +18,7 @@ import subvoid.api.Frame;
 
 class ComputerTest {
     private final List<Frame> sent = new ArrayList<>();
-    private final Computer computer = new Computer(200, sent::add);
+    private final Computer computer = new Computer(32_768, 200, 65_536, sent::add, () -> "a processor\n");
 
     ComputerTest() {
         computer.address("me");
@@ -30,7 +30,7 @@ class ComputerTest {
         computer.type(command);
         for (int i = 0; i < 400 && (i < 2 || computer.busy()); i++) computer.tick();
         List<String> screen = computer.screen();
-        return screen.isEmpty() ? "" : String.join("|", screen.subList((command.length() + 2) / Computer.COLUMNS + 1, screen.size()));
+        return screen.isEmpty() ? "" : String.join("|", screen.subList(("admin@me:/$ ".length() + command.length() - 1) / Computer.COLUMNS + 1, screen.size()));
     }
 
     private String script(String text) {
@@ -56,9 +56,8 @@ class ComputerTest {
         "echo a | ~ syntax error near the end",
         "echo $((1 / 0)) ~ division by zero",
         "if true; then echo ~ syntax error: expected fi after then, not the end",
-        "echo a & ~ background jobs are not supported",
         "echo # not shown ~ ``",
-        "echo 1 2 3 | { ~ {: not found. Type help for a list"})
+        "echo 1 2 3 | { ~ syntax error: expected } after {, not the end"})
     void commands(String command, String expected) { assertEquals(expected, run(command)); }
 
     @Test
@@ -103,7 +102,7 @@ class ComputerTest {
         computer.type("it");
         computer.tick();
         assertEquals("got it", computer.screen().getLast());
-        assertEquals("/$ ", computer.prompt());
+        assertEquals("admin@me:/$ ", computer.prompt());
     }
 
     @Test
@@ -145,31 +144,32 @@ class ComputerTest {
     @Test
     void slowDisksTakeTime() {
         computer.files(Map.of("f", "x".repeat(3200)));
-        computer.disk(new Disk(Disk.Kind.TAPE, Map.of()));
-        computer.type("cp f /disk/f; echo done");
+        computer.drives(List.of(Drive.fixed(new Disk(Disk.Kind.TAPE, Map.of()))));
+        computer.type("cp f /media/tape/f; echo done");
         for (int i = 0; i < 90; i++) computer.tick();
         assertTrue(computer.busy());
         for (int i = 0; i < 20; i++) computer.tick();
         assertEquals("done", computer.screen().getLast());
-        computer.disk(null);
-        assertEquals("cat: disk/f: no such file", run("cat /disk/f"));
+        computer.drives(List.of());
+        assertEquals("cat: /media/tape/f: no such file", run("cat /media/tape/f"));
     }
 
     @Test
     void eachDiskFailsInItsOwnWay() {
         for (Disk.Kind kind : Disk.Kind.values()) {
-            String text = "0123456789\n".repeat(200);
+            String text = "0123456789\n".repeat(100);
             Disk shocked = new Disk(kind, Map.of("f", text)), pulsed = new Disk(kind, Map.of("f", text)), cut = new Disk(kind, Map.of("old", text));
             shocked.shock(1, new Random(1));
             pulsed.pulse(1, new Random(1));
-            computer.disk(cut);
-            run("cp /disk/old /disk/f");
+            computer.drives(List.of(Drive.fixed(cut)));
+            String folder = "/media/" + computer.list("media").getFirst();
+            run("cp " + folder + "/old " + folder + "/f");
             cut.powerLost(new Random(1));
             assertEquals(kind == Disk.Kind.HDD, damaged(shocked, "f"), kind + " shock");
-            assertEquals(kind == Disk.Kind.HDD || kind == Disk.Kind.SSD, damaged(pulsed, "f"), kind + " pulse");
+            assertEquals(kind == Disk.Kind.HDD || kind == Disk.Kind.SSD || kind == Disk.Kind.FLOPPY, damaged(pulsed, "f"), kind + " pulse");
             assertEquals(kind == Disk.Kind.SSD, damaged(cut, "f"), kind + " power cut");
             assertFalse(damaged(cut, "old"), kind + " old file");
-            run("cp /disk/old /disk/g; sync");
+            run("cp " + folder + "/old " + folder + "/g; sync");
             cut.powerLost(new Random(1));
             assertFalse(damaged(cut, "g"), kind + " after sync");
         }
@@ -185,5 +185,31 @@ class ComputerTest {
         assertEquals(List.of("hello", "booted /boot"), computer.screen());
         computer.stop();
         assertNull(computer.prompt());
+    }
+
+    @Test
+    void hardwareSetsTheLimits() {
+        computer.limits(200, 1000);
+        assertTrue(run("x=$(seq 400)").contains("too much output"));
+        assertTrue(script("x=$(seq 200)\ny=$(seq 200)\necho no $#").contains("out of memory"));
+        assertEquals("a processor", run("parts"));
+
+        computer.resize(20, 4);
+        assertEquals("7|8|9", run("clear; seq 9").replaceAll(".*?(7\\|8\\|9)", "$1"));
+        run("echo " + "x".repeat(30));
+        assertTrue(computer.screen().contains("x".repeat(20)));
+    }
+
+    @Test
+    void onlyWorkCountsAsUse() {
+        computer.tick();
+        assertEquals(0, computer.used());
+        computer.type("read x");
+        for (int i = 0; i < 5; i++) computer.tick();
+        assertTrue(computer.used() < 0.05, "Waiting uses " + computer.used());
+        computer.interrupt();
+        computer.type("while true; do x=1; done");
+        for (int i = 0; i < 5; i++) computer.tick();
+        assertEquals(1, computer.used(), 0.01);
     }
 }

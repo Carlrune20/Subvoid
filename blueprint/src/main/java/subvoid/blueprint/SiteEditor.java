@@ -13,6 +13,7 @@ import java.util.TreeMap;
 import java.util.stream.Stream;
 import subvoid.api.Bus;
 import subvoid.api.BlockKey;
+import subvoid.api.Chain;
 import subvoid.api.Cell;
 import subvoid.api.Port;
 import subvoid.api.PortKey;
@@ -100,7 +101,7 @@ public final class SiteEditor {
             BlockRef turned = block.turned(quarters, mirror);
             BlockKey target = moved(at.minus(from.min()), size, quarters, mirror).plus(shift);
             copies.put(target, catalog.state(turned) == null ? block : turned);
-            settings.put(target, mirror ? mirrored(block, site.settings(at)) : site.settings(at));
+            settings.put(target, turned(mirror ? mirrored(block, site.settings(at)) : site.settings(at), quarters, mirror));
         });
         List<SiteWire> wires = new ArrayList<>();
         for (SiteWire wire : site.wires) {
@@ -135,6 +136,20 @@ public final class SiteEditor {
         if ("right".equals(changed.remove("slide"))) return Collections.unmodifiableMap(changed);
         changed.put("slide", "right");
         return Collections.unmodifiableMap(changed);
+    }
+
+    /** A chain goes the other way when its shaft is turned. */
+    private static Map<String, String> turned(Map<String, String> settings, int quarters, boolean mirror) {
+        if (!settings.containsKey(Circuit.CHAIN)) return settings;
+        try {
+            BlockKey way = Chain.parse(settings.get(Circuit.CHAIN)), to = new BlockKey(mirror ? -way.x() : way.x(), way.y(), way.z()).turned(quarters);
+            Map<String, String> changed = new TreeMap<>(settings);
+            changed.put(Circuit.CHAIN, to.x() + " " + to.y() + " " + to.z());
+            return Collections.unmodifiableMap(changed);
+        } catch (IllegalArgumentException e) {
+            // The check warns about it.
+            return settings;
+        }
     }
 
     /** Turns one block in place. */

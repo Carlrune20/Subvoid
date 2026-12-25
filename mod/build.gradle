@@ -60,6 +60,11 @@ neoForge {
             gameDirectory = file('run/showcase')
             systemProperty 'subvoid.shots', findProperty('shots') ?: file('build/shots').path
             systemProperty 'subvoid.views', findProperty('views') ?: ''
+            // How far the pictures of the real world reach, in chunks: -Pviews=land:... -Pdistance=16
+            systemProperty 'subvoid.distance', findProperty('distance') ?: '12'
+            systemProperty 'subvoid.vanilla', findProperty('vanilla') ?: 'false'
+            // Milliseconds that everything takes each way between client and server: -Plag=100
+            systemProperty 'subvoid.lag', findProperty('lag') ?: '0'
             programArguments.addAll '--width', '1280', '--height', '720'
         }
         // Runs the in-game tests and writes the block catalog that the editor reads.

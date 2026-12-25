@@ -1,0 +1,110 @@
+{
+  "variants": {
+    "active=false,face=wall,facing=north": {
+      "model": "subvoid:block/gear_case"
+    },
+    "active=true,face=wall,facing=north": {
+      "model": "subvoid:block/gear_case"
+    },
+    "active=false,face=wall,facing=east": {
+      "model": "subvoid:block/gear_case",
+      "y": 90
+    },
+    "active=true,face=wall,facing=east": {
+      "model": "subvoid:block/gear_case",
+      "y": 90
+    },
+    "active=false,face=wall,facing=south": {
+      "model": "subvoid:block/gear_case",
+      "y": 180
+    },
+    "active=true,face=wall,facing=south": {
+      "model": "subvoid:block/gear_case",
+      "y": 180
+    },
+    "active=false,face=wall,facing=west": {
+      "model": "subvoid:block/gear_case",
+      "y": 270
+    },
+    "active=true,face=wall,facing=west": {
+      "model": "subvoid:block/gear_case",
+      "y": 270
+    },
+    "active=false,face=ceiling,facing=north": {
+      "model": "subvoid:block/gear_case",
+      "x": 90
+    },
+    "active=true,face=ceiling,facing=north": {
+      "model": "subvoid:block/gear_case",
+      "x": 90
+    },
+    "active=false,face=ceiling,facing=east": {
+      "model": "subvoid:block/gear_case",
+      "x": 90,
+      "y": 90
+    },
+    "active=true,face=ceiling,facing=east": {
+      "model": "subvoid:block/gear_case",
+      "x": 90,
+      "y": 90
+    },
+    "active=false,face=ceiling,facing=south": {
+      "model": "subvoid:block/gear_case",
+      "x": 90,
+      "y": 180
+    },
+    "active=true,face=ceiling,facing=south": {
+      "model": "subvoid:block/gear_case",
+      "x": 90,
+      "y": 180
+    },
+    "active=false,face=ceiling,facing=west": {
+      "model": "subvoid:block/gear_case",
+      "x": 90,
+      "y": 270
+    },
+    "active=true,face=ceiling,facing=west": {
+      "model": "subvoid:block/gear_case",
+      "x": 90,
+      "y": 270
+    },
+    "active=false,face=floor,facing=north": {
+      "model": "subvoid:block/gear_case",
+      "x": 270
+    },
+    "active=true,face=floor,facing=north": {
+      "model": "subvoid:block/gear_case",
+      "x": 270
+    },
+    "active=false,face=floor,facing=east": {
+      "model": "subvoid:block/gear_case",
+      "x": 270,
+      "y": 90
+    },
+    "active=true,face=floor,facing=east": {
+      "model": "subvoid:block/gear_case",
+      "x": 270,
+      "y": 90
+    },
+    "active=false,face=floor,facing=south": {
+      "model": "subvoid:block/gear_case",
+      "x": 270,
+      "y": 180
+    },
+    "active=true,face=floor,facing=south": {
+      "model": "subvoid:block/gear_case",
+      "x": 270,
+      "y": 180
+    },
+    "active=false,face=floor,facing=west": {
+      "model": "subvoid:block/gear_case",
+      "x": 270,
+      "y": 270
+    },
+    "active=true,face=floor,facing=west": {
+      "model": "subvoid:block/gear_case",
+      "x": 270,
+      "y": 270
+    }
+  }
+}

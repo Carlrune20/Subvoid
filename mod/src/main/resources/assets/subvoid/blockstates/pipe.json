@@ -1,0 +1,16 @@
+{
+  "variants": {
+    "axis=y": {
+      "model": "subvoid:block/pipe"
+    },
+    "axis=z": {
+      "model": "subvoid:block/pipe",
+      "x": 90
+    },
+    "axis=x": {
+      "model": "subvoid:block/pipe",
+      "x": 90,
+      "y": 90
+    }
+  }
+}

@@ -1,0 +1,16 @@
+{
+  "values": {
+    "subvoid:ammo_9mm": {"caliber": "9mm", "damage": 1, "power": 0},
+    "subvoid:ammo_9mm_ap": {"caliber": "9mm", "damage": 0.75, "power": 1},
+    "subvoid:ammo_9mm_hp": {"caliber": "9mm", "damage": 1.3, "power": -1},
+    "subvoid:ammo_buckshot": {"caliber": "12_gauge", "damage": 1, "power": 0, "pellets": 9, "scatter": 2.8},
+    "subvoid:ammo_slug": {"caliber": "12_gauge", "damage": 6, "power": 1},
+    "subvoid:ammo_5_56mm": {"caliber": "5.56mm", "damage": 1, "power": 0},
+    "subvoid:ammo_5_56mm_ap": {"caliber": "5.56mm", "damage": 0.75, "power": 1},
+    "subvoid:ammo_5_56mm_hp": {"caliber": "5.56mm", "damage": 1.3, "power": -1},
+    "subvoid:ammo_7_62mm": {"caliber": "7.62mm", "damage": 1, "power": 0},
+    "subvoid:ammo_7_62mm_ap": {"caliber": "7.62mm", "damage": 0.75, "power": 1},
+    "subvoid:ammo_7_62mm_hp": {"caliber": "7.62mm", "damage": 1.3, "power": -1},
+    "subvoid:battery_cell": {"caliber": "battery_cell", "damage": 1, "power": 0}
+  }
+}

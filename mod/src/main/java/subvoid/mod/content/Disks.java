@@ -13,8 +13,11 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.saveddata.SavedData;
 import net.minecraft.world.phys.Vec3;
+import org.jetbrains.annotations.Nullable;
 import subvoid.mod.Subvoid;
 import subvoid.sim.shell.Disk;
+import subvoid.sim.shell.Lodestar;
+import subvoid.sim.shell.Software;
 
 /**
  * Keeps the contents of disks on the server, one file per disk, the way Minecraft keeps maps. A disk item holds only a number,
@@ -22,6 +25,7 @@ import subvoid.sim.shell.Disk;
  */
 public final class Disks {
     private static final String COUNTER = Subvoid.ID + "_disks";
+    static final String INSTALL_LABEL = "lodestar";
 
     private Disks() {}
 
@@ -50,20 +54,25 @@ public final class Disks {
         }
 
         static Stored load(CompoundTag tag, HolderLookup.Provider registries) {
-            return new Stored(new Disk(Disk.Kind.valueOf(tag.getString("kind")), readFiles(tag.getCompound("files"))));
+            Disk disk = new Disk(Disk.Kind.valueOf(tag.getString("kind")), readFiles(tag.getCompound("files")));
+            disk.label(tag.getString("label"));
+            disk.scratch(tag.getInt("scratches"));
+            return new Stored(disk);
         }
 
         @Override
         public CompoundTag save(CompoundTag tag, HolderLookup.Provider registries) {
             tag.putString("kind", disk.kind.name());
             tag.put("files", writeFiles(disk.contents()));
+            if (!disk.label().isEmpty()) tag.putString("label", disk.label());
+            if (disk.scratches() > 0) tag.putInt("scratches", disk.scratches());
             return tag;
         }
     }
 
-    /** The disk that an item stands for. A new item gets an empty disk. */
+    /** The disk that an item stands for. A new item gets an empty disk, or one with the system or the software that the item names. */
     public static Disk of(ServerLevel level, ItemStack stack) {
-        Disk.Kind kind = ((DiskItem) stack.getItem()).kind;
+        Disk.Kind kind = kind(stack);
         var storage = level.getServer().overworld().getDataStorage();
         Integer id = stack.get(Content.DISK_ID);
         if (id == null) {
@@ -72,11 +81,35 @@ public final class Disks {
             counter.setDirty();
             stack.set(Content.DISK_ID, id);
         }
-        return storage.computeIfAbsent(new SavedData.Factory<>(() -> {
+        Disk disk = storage.computeIfAbsent(new SavedData.Factory<>(() -> {
             Stored stored = new Stored(new Disk(kind, Map.of()));
             stored.setDirty();
             return stored;
         }, Stored::load), Subvoid.ID + "_disk_" + id).disk;
+        if (stack.has(Content.INSTALL_DISK)) {
+            Lodestar.install(disk, "");
+            disk.label(INSTALL_LABEL);
+            stack.remove(Content.INSTALL_DISK);
+        }
+        Software software = Content.software(stack);
+        if (software != null) {
+            disk.fill(software.contents());
+            disk.label(software.id());
+            stack.remove(Content.SOFTWARE);
+        }
+        disk.locked(stack.has(Content.DISK_LOCKED));
+        mark(stack, disk);
+        return disk;
+    }
+
+    /** The kind of disk that an item is or has inside, or null. */
+    private static Disk.@Nullable Kind kind(ItemStack stack) { return stack.getItem() instanceof DiskItem item ? item.kind : stack.getItem() instanceof TabletItem ? TabletItem.DRIVE : null; }
+
+    /** Writes the label of a disk on its item. */
+    static void mark(ItemStack stack, Disk disk) {
+        if (disk.label().equals(stack.getOrDefault(Content.DISK_LABEL, ""))) return;
+        if (disk.label().isEmpty()) stack.remove(Content.DISK_LABEL);
+        else stack.set(Content.DISK_LABEL, disk.label());
     }
 
     /** Visits the disks that players within reach carry. Strength falls with distance, from 1 to 0. */
@@ -86,7 +119,7 @@ public final class Disks {
             if (strength <= 0) continue;
             for (int i = 0; i < player.getInventory().getContainerSize(); i++) {
                 ItemStack stack = player.getInventory().getItem(i);
-                if (stack.getItem() instanceof DiskItem && stack.has(Content.DISK_ID)) action.accept(of(level, stack), strength);
+                if (kind(stack) != null && stack.has(Content.DISK_ID)) action.accept(of(level, stack), strength);
             }
         }
     }

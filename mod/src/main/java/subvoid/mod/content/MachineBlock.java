@@ -16,6 +16,7 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.context.BlockPlaceContext;
 import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.level.LevelReader;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.EntityBlock;
 import net.minecraft.world.level.block.Mirror;
@@ -30,13 +31,17 @@ import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import net.minecraft.world.level.block.state.properties.BooleanProperty;
 import net.minecraft.world.level.block.state.properties.DirectionProperty;
 import net.minecraft.world.level.block.state.properties.EnumProperty;
+import net.minecraft.world.level.storage.loot.LootParams;
+import net.minecraft.world.level.storage.loot.parameters.LootContextParams;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.BlockHitResult;
+import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.shapes.CollisionContext;
 import net.minecraft.world.phys.shapes.Shapes;
 import net.minecraft.world.phys.shapes.VoxelShape;
 import subvoid.api.Bus;
 import subvoid.api.Flow;
+import subvoid.api.Gear;
 import subvoid.api.Port;
 import subvoid.api.Side;
 import subvoid.mod.Convert;
@@ -68,16 +73,16 @@ public abstract class MachineBlock extends Block implements EntityBlock {
 
     @Override
     protected InteractionResult useWithoutItem(BlockState state, Level level, BlockPos pos, Player player, BlockHitResult hit) {
-        if (!(level.getBlockEntity(pos) instanceof MachineBlockEntity machine) || !machine.usable()) return InteractionResult.PASS;
+        if (!(level.getBlockEntity(pos) instanceof MachineBlockEntity machine) || !machine.usable(player, hit.getLocation())) return InteractionResult.PASS;
         if (level.isClientSide) OPENER.accept(machine);
-        else machine.use(player);
+        else machine.use(player, hit.getLocation());
         return InteractionResult.sidedSuccess(level.isClientSide);
     }
 
     @Override
     protected ItemInteractionResult useItemOn(ItemStack stack, BlockState state, Level level, BlockPos pos, Player player, InteractionHand hand, BlockHitResult hit) {
-        if (!(level.getBlockEntity(pos) instanceof MachineBlockEntity machine) || !machine.accepts(stack)) return ItemInteractionResult.PASS_TO_DEFAULT_BLOCK_INTERACTION;
-        if (!level.isClientSide) machine.insert(player, stack);
+        if (!(level.getBlockEntity(pos) instanceof MachineBlockEntity machine) || !machine.accepts(stack, player, hit.getLocation())) return ItemInteractionResult.PASS_TO_DEFAULT_BLOCK_INTERACTION;
+        if (!level.isClientSide) machine.insert(player, stack, hit.getLocation());
         return ItemInteractionResult.sidedSuccess(level.isClientSide);
     }
 
@@ -88,6 +93,14 @@ public abstract class MachineBlock extends Block implements EntityBlock {
             if (level.getBlockEntity(pos) instanceof MachineBlockEntity machine) machine.broken();
         }
         super.onRemove(state, level, pos, next, moved);
+    }
+
+    /** It drops itself, with what it remembers. */
+    @Override
+    protected List<ItemStack> getDrops(BlockState state, LootParams.Builder params) {
+        ItemStack stack = new ItemStack(this);
+        if (params.getOptionalParameter(LootContextParams.BLOCK_ENTITY) instanceof MachineBlockEntity machine) stack.applyComponents(machine.collectComponents());
+        return List.of(stack);
     }
 
     /** A machine that faces one of four ways and can be on or off. */
@@ -134,7 +147,7 @@ public abstract class MachineBlock extends Block implements EntityBlock {
     }
 
     /** A small machine on a floor, wall or ceiling. On a wall it stands like a {@link Facing} machine. */
-    public static final class Mounted extends MachineBlock {
+    public static class Mounted extends MachineBlock {
         public static final EnumProperty<AttachFace> FACE = BlockStateProperties.ATTACH_FACE;
 
         private final List<Port> ports;
@@ -145,6 +158,7 @@ public abstract class MachineBlock extends Block implements EntityBlock {
          * @param shape its size on a wall when it faces north, in pixels
          * @param ports where the ports are then
          */
+        @SuppressWarnings("this-escape")
         public Mounted(Properties properties, Factory factory, AABB shape, Port... ports) {
             super(properties, factory);
             this.ports = List.of(ports);
@@ -190,6 +204,18 @@ public abstract class MachineBlock extends Block implements EntityBlock {
         protected BlockState mirror(BlockState state, Mirror mirror) { return state.setValue(Facing.FACING, mirror.mirror(state.getValue(Facing.FACING))); }
     }
 
+    /** A full block that turns its front to whoever places it, also up or down. Its state says that like a {@link Mounted} machine. */
+    public static final class Aimed extends Mounted {
+        public Aimed(Properties properties, Factory factory, Port... ports) { super(properties, factory, new AABB(0, 0, 0, 16, 16, 16), ports); }
+
+        @Override
+        public BlockState getStateForPlacement(BlockPlaceContext context) {
+            Direction front = context.getNearestLookingDirection().getOpposite();
+            if (front.getAxis().isHorizontal()) return defaultBlockState().setValue(Facing.FACING, front);
+            return defaultBlockState().setValue(FACE, front == Direction.UP ? AttachFace.FLOOR : AttachFace.CEILING).setValue(Facing.FACING, context.getHorizontalDirection().getOpposite());
+        }
+    }
+
     /** Tips a box from facing north, and then turns it. */
     private static VoxelShape turned(AABB box, Direction facing, int tip) {
         AABB b = box;
@@ -219,10 +245,32 @@ public abstract class MachineBlock extends Block implements EntityBlock {
         @Override
         protected VoxelShape getShape(BlockState state, BlockGetter level, BlockPos pos, CollisionContext context) {
             if (covered) return Shapes.block();
+            VoxelShape shape = along(state, 6, 0);
+            if (!(level.getBlockEntity(pos) instanceof GearedShaft shaft) || shaft.gear() == null) return shape;
+            return Shapes.or(shape, along(state, Math.max(0, 8 - 16.0 * shaft.gear().gear.size().teeth / Gear.BESIDE), 5.5));
+        }
+
+        /** A wheel on its own axle is all there is. */
+        @Override
+        protected List<ItemStack> getDrops(BlockState state, LootParams.Builder params) {
+            return params.getOptionalParameter(LootContextParams.BLOCK_ENTITY) instanceof GearedShaft shaft && shaft.own() ? List.of() : super.getDrops(state, params);
+        }
+
+        @Override
+        public ItemStack getCloneItemStack(BlockState state, HitResult hit, LevelReader level, BlockPos pos, Player player) {
+            return level.getBlockEntity(pos) instanceof GearedShaft shaft && shaft.own() && shaft.gear() != null ? new ItemStack(shaft.gear().item()) : super.getCloneItemStack(state, hit, level, pos, player);
+        }
+
+        /** People walk through a cogwheel, but not through the shaft. */
+        @Override
+        protected VoxelShape getCollisionShape(BlockState state, BlockGetter level, BlockPos pos, CollisionContext context) { return covered ? Shapes.block() : along(state, 6, 0); }
+
+        /** A box in the middle, this far from the sides and the ends of the block. */
+        private static VoxelShape along(BlockState state, double side, double end) {
             return switch (state.getValue(AXIS)) {
-                case X -> box(0, 6, 6, 16, 10, 10);
-                case Y -> box(6, 0, 6, 10, 16, 10);
-                case Z -> box(6, 6, 0, 10, 10, 16);
+                case X -> box(end, side, side, 16 - end, 16 - side, 16 - side);
+                case Y -> box(side, end, side, 16 - side, 16 - end, 16 - side);
+                case Z -> box(side, side, end, 16 - side, 16 - side, 16 - end);
             };
         }
 

@@ -1,0 +1,7 @@
+{
+  "parent": "subvoid:item/gear_medium",
+  "textures": {
+    "t": "subvoid:item/basic_gear",
+    "particle": "subvoid:item/basic_gear"
+  }
+}

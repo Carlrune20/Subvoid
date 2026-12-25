@@ -1,0 +1,54 @@
+{
+  "parent": "minecraft:block/block",
+  "textures": {"particle": "subvoid:block/metal", "breaker": "subvoid:block/breaker", "coil": "subvoid:block/coil", "lights": "subvoid:block/lights", "machine": "subvoid:block/machine", "metal": "subvoid:block/metal"},
+  "elements": [
+    { "from": [0, 0, 2], "to": [16, 16, 16], "faces": {
+      "down": {"texture": "#machine", "cullface": "down"},
+      "up": {"texture": "#machine", "cullface": "up"},
+      "north": {"texture": "#machine"},
+      "south": {"texture": "#machine", "cullface": "south"},
+      "west": {"texture": "#machine", "cullface": "west"},
+      "east": {"texture": "#machine", "cullface": "east"}
+    } },
+    { "from": [1, 1, 1], "to": [15, 15, 2], "faces": {
+      "down": {"texture": "#metal"},
+      "up": {"texture": "#metal"},
+      "north": {"texture": "#breaker", "uv": [0, 0, 16, 16]},
+      "south": {"texture": "#metal"},
+      "west": {"texture": "#metal"},
+      "east": {"texture": "#metal"}
+    } },
+    { "from": [14.4, 3, 0.5], "to": [15.2, 5, 2], "faces": {
+      "down": {"texture": "#metal"},
+      "up": {"texture": "#metal"},
+      "north": {"texture": "#metal"},
+      "south": {"texture": "#metal"},
+      "west": {"texture": "#metal"},
+      "east": {"texture": "#metal"}
+    } },
+    { "from": [14.4, 11, 0.5], "to": [15.2, 13, 2], "faces": {
+      "down": {"texture": "#metal"},
+      "up": {"texture": "#metal"},
+      "north": {"texture": "#metal"},
+      "south": {"texture": "#metal"},
+      "west": {"texture": "#metal"},
+      "east": {"texture": "#metal"}
+    } },
+    { "from": [9.3, 5, -0.2], "to": [10.9, 6.6, 1.6], "rotation": {"axis": "x", "angle": -22.5, "origin": [10, 5.8, 1.5]}, "faces": {
+      "down": {"texture": "#coil"},
+      "up": {"texture": "#coil"},
+      "north": {"texture": "#coil"},
+      "south": {"texture": "#coil"},
+      "west": {"texture": "#coil"},
+      "east": {"texture": "#coil"}
+    } },
+    { "from": [4.4, 4.2, 0.8], "to": [5.6, 5.4, 1], "neoforge_data": {"block_light": 15, "sky_light": 15}, "shade": false, "faces": {
+      "down": {"texture": "#lights", "uv": [5, 1, 7, 3]},
+      "up": {"texture": "#lights", "uv": [5, 1, 7, 3]},
+      "north": {"texture": "#lights", "uv": [5, 1, 7, 3]},
+      "south": {"texture": "#lights", "uv": [5, 1, 7, 3]},
+      "west": {"texture": "#lights", "uv": [5, 1, 7, 3]},
+      "east": {"texture": "#lights", "uv": [5, 1, 7, 3]}
+    } }
+  ]
+}

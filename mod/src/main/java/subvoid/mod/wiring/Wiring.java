@@ -14,6 +14,7 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.level.ChunkPos;
+import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.chunk.LevelChunk;
 import net.minecraft.world.phys.AABB;
@@ -35,6 +36,8 @@ public final class Wiring {
     private static final int BURN = 2;
     /** Where a cut wire ends. No machine has a port without a name. */
     private static final PortKey LOOSE = new PortKey(new BlockKey(0, 0, 0), "");
+    /** Places to look at for each part of a new wire, and for a look ahead, which happens many times a second. */
+    private static final int EFFORT = 120_000, LOOK_EFFORT = 12_000;
     private static final int CHUNK = 16 * Cell.PER_BLOCK;
 
     public enum Outcome {
@@ -48,28 +51,61 @@ public final class Wiring {
 
     private Wiring() {}
 
-    /** Routes a wire between two ports, by way of any stops. */
-    public static Outcome connect(ServerLevel level, PortKey a, PortKey b, List<Cell> stops, long capacity) {
-        if (a.equals(b)) return Outcome.SAME_PORT;
+    /**
+     * What would come of a new wire.
+     *
+     * @param route its ends and turns, if it can be made
+     * @param loose ends left over from a cut wire, which give way to the new one
+     */
+    public record Plan(Outcome outcome, List<Cell> route, List<Wire> loose) {
+        private Plan(Outcome outcome) { this(outcome, List.of(), List.of()); }
+    }
+
+    /** Routes a wire between two ports, by way of any stops. The type is the id of the wire item. */
+    public static Outcome connect(ServerLevel level, PortKey a, PortKey b, List<Cell> stops, String type, long capacity) {
+        Plan plan = plan(level, a, b, stops, EFFORT);
+        if (plan.outcome != Outcome.CONNECTED) return plan.outcome;
+        plan.loose.forEach(wire -> remove(level, wire));
+        add(level, new Wire(UUID.randomUUID(), type, port(level, a).bus(), a, b, capacity, plan.route));
+        return Outcome.CONNECTED;
+    }
+
+    /** Works on a client too, for a look ahead. It then takes less effort than the real thing. */
+    public static Plan plan(Level level, PortKey a, PortKey b, List<Cell> stops) { return plan(level, a, b, stops, LOOK_EFFORT); }
+
+    private static Plan plan(Level level, PortKey a, PortKey b, List<Cell> stops, int effort) {
+        if (a.equals(b)) return new Plan(Outcome.SAME_PORT);
         Port from = port(level, a), to = port(level, b);
-        if (from == null || to == null || !from.fits(to)) return Outcome.MISMATCH;
+        if (from == null || to == null || !from.fits(to)) return new Plan(Outcome.MISMATCH);
         Cell start = from.cell(a.block()), end = to.cell(b.block());
-        if (start.distance(end) > WireRouter.MAX_LENGTH) return Outcome.NO_ROUTE;
+        if (start.distance(end) > WireRouter.MAX_LENGTH) return new Plan(Outcome.NO_ROUTE);
         List<Wire> near = wiresNear(level, CellBox.between(start, end).grow(CHUNK));
         Set<PortKey> ends = Set.of(a, b);
-        if (near.stream().anyMatch(w -> ends.equals(new HashSet<>(List.of(w.a(), w.b()))))) return Outcome.DUPLICATE;
+        if (near.stream().anyMatch(w -> ends.equals(new HashSet<>(List.of(w.a(), w.b()))))) return new Plan(Outcome.DUPLICATE);
 
-        // Ends left over from a cut wire give way to the new one.
         List<Wire> loose = near.stream().filter(w -> loose(w) && (ends.contains(w.a()) || ends.contains(w.b()))).toList();
         near = near.stream().filter(w -> !loose.contains(w)).toList();
         List<Cell> path = new ArrayList<>(List.of(start));
         path.addAll(stops);
         path.add(end);
-        Optional<List<Cell>> route = WireRouter.route(new WorldSpace(level, near), path, WireRouter.MAX_LENGTH);
-        if (route.isEmpty()) return Outcome.NO_ROUTE;
-        loose.forEach(wire -> remove(level, wire));
-        add(level, new Wire(UUID.randomUUID(), from.bus(), a, b, capacity, route.get()));
-        return Outcome.CONNECTED;
+        Optional<List<Cell>> route = WireRouter.route(new WorldSpace(level, near), path, WireRouter.MAX_LENGTH, effort);
+        return route.map(cells -> new Plan(Outcome.CONNECTED, cells, loose)).orElseGet(() -> new Plan(Outcome.NO_ROUTE));
+    }
+
+    /** The way of an unfinished wire from a port to a place on a surface, or nothing if there is none. */
+    public static List<Cell> look(Level level, PortKey a, List<Cell> stops) {
+        Port from = port(level, a);
+        if (from == null || stops.isEmpty()) return List.of();
+        List<Cell> path = new ArrayList<>(List.of(from.cell(a.block())));
+        path.addAll(stops);
+        return WireRouter.route(new WorldSpace(level, wiresNear(level, CellBox.between(path.getFirst(), path.getLast()).grow(Cell.PER_BLOCK))), path, WireRouter.MAX_LENGTH, LOOK_EFFORT).orElse(List.of());
+    }
+
+    /** Removes one wire. Returns whether it was there. */
+    public static boolean remove(ServerLevel level, BlockPos near, UUID id) {
+        Optional<Wire> wire = wiresNear(level, Convert.cells(near)).stream().filter(w -> w.id().equals(id)).findFirst();
+        wire.ifPresent(w -> remove(level, w));
+        return wire.isPresent();
     }
 
     /** Removes the wires on one port of a block, or on all of them if no port is given. Returns how many were removed. */
@@ -80,8 +116,8 @@ public final class Wiring {
         return cut.size();
     }
 
-    /** Cuts wires next to these blocks where they no longer have a surface to hold them, or have a block in their way. */
-    public static void cutUnsupported(ServerLevel level, List<BlockPos> blocks) {
+    /** Leads wires next to these blocks around what is now in their way, or cuts them if there is no way around. */
+    public static void adapt(ServerLevel level, List<BlockPos> blocks) {
         Set<Wire> suspects = new HashSet<>();
         for (BlockPos pos : blocks) {
             CellBox around = Convert.cells(pos).grow(1);
@@ -89,7 +125,16 @@ public final class Wiring {
                 if (wire.boxes().stream().anyMatch(box -> !box.clip(around).isEmpty())) suspects.add(wire);
         }
         WorldSpace space = new WorldSpace(level, List.of());
-        for (Wire wire : suspects) cut(level, wire, cell -> !WireRouter.supported(space, cell));
+        for (Wire wire : suspects) {
+            List<Cell> cells = wire.cells();
+            if (cells.stream().allMatch(cell -> WireRouter.supported(space, cell))) continue;
+            Optional<List<Cell>> way = loose(wire) ? Optional.empty() : WireRouter.mend(new WorldSpace(level, wiresNear(level, CellBox.between(cells.getFirst(), cells.getLast())).stream().filter(w -> !w.equals(wire)).toList()), cells);
+            if (way.isEmpty()) cut(level, wire, cell -> !WireRouter.supported(space, cell));
+            else {
+                remove(level, wire);
+                add(level, new Wire(UUID.randomUUID(), wire.type(), wire.bus(), wire.a(), wire.b(), wire.capacity(), way.get()));
+            }
+        }
     }
 
     /** Whether a wire runs from these blocks to something else. */
@@ -136,9 +181,9 @@ public final class Wiring {
         if (first == cells.size()) return;
         while (!gone.test(cells.get(last))) last--;
         remove(level, wire);
-        if (first > 0 && !wire.a().port().isEmpty()) add(level, new Wire(UUID.randomUUID(), wire.bus(), wire.a(), LOOSE, wire.capacity(), Wire.corners(cells.subList(0, first))));
+        if (first > 0 && !wire.a().port().isEmpty()) add(level, new Wire(UUID.randomUUID(), wire.type(), wire.bus(), wire.a(), LOOSE, wire.capacity(), Wire.corners(cells.subList(0, first))));
         if (last < cells.size() - 1 && !wire.b().port().isEmpty())
-            add(level, new Wire(UUID.randomUUID(), wire.bus(), LOOSE, wire.b(), wire.capacity(), Wire.corners(cells.subList(last + 1, cells.size()))));
+            add(level, new Wire(UUID.randomUUID(), wire.type(), wire.bus(), LOOSE, wire.b(), wire.capacity(), Wire.corners(cells.subList(last + 1, cells.size()))));
     }
 
     private static boolean loose(Wire wire) { return wire.a().port().isEmpty() || wire.b().port().isEmpty(); }
@@ -147,7 +192,7 @@ public final class Wiring {
         return end.block().equals(block) && (port == null || end.port().equals(port));
     }
 
-    private static @Nullable Port port(ServerLevel level, PortKey key) {
+    private static @Nullable Port port(Level level, PortKey key) {
         if (!(level.getBlockEntity(Convert.pos(key.block())) instanceof MachineBlockEntity machine)) return null;
         return machine.ports().stream().filter(p -> p.name().equals(key.port())).findFirst().orElse(null);
     }
@@ -186,20 +231,19 @@ public final class Wiring {
     }
 
     /** Wires in the loaded chunks that a box touches. */
-    private static List<Wire> wiresNear(ServerLevel level, CellBox box) {
+    private static List<Wire> wiresNear(Level level, CellBox box) {
         Set<Wire> wires = new HashSet<>();
         for (ChunkPos at : chunks(box)) {
-            LevelChunk chunk = level.getChunkSource().getChunkNow(at.x, at.z);
-            if (chunk != null) wires.addAll(chunk.getExistingData(WireStorage.WIRES).orElse(List.of()));
+            if (level.hasChunk(at.x, at.z)) wires.addAll(level.getChunk(at.x, at.z).getExistingData(WireStorage.WIRES).orElse(List.of()));
         }
         return List.copyOf(wires);
     }
 
     private static final class WorldSpace implements WireRouter.Space {
-        private final ServerLevel level;
+        private final Level level;
         private final Set<Cell> wires = new HashSet<>();
 
-        WorldSpace(ServerLevel level, List<Wire> near) {
+        WorldSpace(Level level, List<Wire> near) {
             this.level = level;
             near.forEach(wire -> wires.addAll(wire.cells()));
         }

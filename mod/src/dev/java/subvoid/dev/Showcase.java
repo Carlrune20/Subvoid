@@ -1,16 +1,24 @@
 package subvoid.dev;
 
+import com.mojang.authlib.GameProfile;
 import com.mojang.logging.LogUtils;
 import java.io.File;
 import java.io.IOException;
 import java.util.Arrays;
 import java.util.List;
+import java.util.UUID;
 import java.util.function.Consumer;
 import java.util.stream.Stream;
+import net.minecraft.client.CloudStatus;
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.MouseHandler;
+import net.minecraft.client.PrioritizeChunkUpdates;
 import net.minecraft.client.Screenshot;
 import net.minecraft.client.gui.screens.TitleScreen;
+import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
+import net.minecraft.client.gui.screens.inventory.CreativeModeInventoryScreen;
 import net.minecraft.client.gui.screens.inventory.InventoryScreen;
+import net.minecraft.client.player.RemotePlayer;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.registries.BuiltInRegistries;
@@ -18,10 +26,18 @@ import net.minecraft.core.registries.Registries;
 import net.minecraft.server.TickTask;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.util.Mth;
 import net.minecraft.world.Difficulty;
+import net.minecraft.world.InteractionHand;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.effect.MobEffects;
+import net.minecraft.world.entity.EquipmentSlot;
+import net.minecraft.world.entity.Pose;
+import net.minecraft.world.item.CreativeModeTab;
+import net.minecraft.world.item.CreativeModeTabs;
+import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
 import net.minecraft.world.level.GameRules;
 import net.minecraft.world.level.GameType;
 import net.minecraft.world.level.LevelSettings;
@@ -34,30 +50,45 @@ import net.minecraft.world.level.block.state.properties.AttachFace;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import net.minecraft.world.level.levelgen.WorldOptions;
 import net.minecraft.world.level.levelgen.presets.WorldPresets;
+import net.minecraft.world.phys.AABB;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.client.event.ClientTickEvent;
+import net.neoforged.neoforge.registries.DeferredItem;
+import org.lwjgl.glfw.GLFW;
 import org.slf4j.Logger;
+import subvoid.api.Frame;
 import subvoid.api.PortKey;
 import subvoid.mod.Convert;
 import subvoid.mod.Subvoid;
+import subvoid.mod.arms.Guns;
+import subvoid.mod.arms.Loaded;
+import subvoid.mod.body.Body;
+import subvoid.mod.body.LootBag;
+import subvoid.mod.body.SupplyItem;
+import subvoid.mod.content.Arms;
 import subvoid.mod.content.Content;
 import subvoid.mod.content.MachineBlock;
 import subvoid.mod.content.MachineBlockEntity;
 import subvoid.mod.content.Terminal;
+import subvoid.mod.content.WireSpoolItem;
+import subvoid.mod.sky.Skies;
 import subvoid.mod.wiring.SitePlacer;
 import subvoid.mod.wiring.Welds;
 import subvoid.mod.wiring.WireStorage;
 import subvoid.mod.wiring.Wiring;
+import subvoid.sim.body.Vitals;
 
 /** Builds a room with every test machine, takes pictures of it, and quits. The room is kept, so a second run tests loading. */
 @EventBusSubscriber(modid = Subvoid.ID, value = Dist.CLIENT)
 public final class Showcase {
     private static final Logger LOG = LogUtils.getLogger();
-    private static final String SHOTS = System.getProperty("subvoid.shots"), WORLD = "showcase";
+    static final String SHOTS = System.getProperty("subvoid.shots"), WORLD = "showcase";
     /** Minimum corner of the air inside the room, which spans two chunks. */
     private static final BlockPos ROOM = new BlockPos(8, 100, 2);
+    private static final BlockPos COURSE = ROOM.offset(30, 110, 0);
+    private static final BlockPos RANGE = ROOM.offset(-40, 110, 0);
     /** The editor's test room, relative to the showcase room. */
     private static final BlockPos SITE = new BlockPos(2, 20, 0);
     /** Free space above the hall, for a player who welds. */
@@ -78,19 +109,67 @@ public final class Showcase {
             new View("room", 13.6, 2.6, 8, 122, 4), new View("lamps", 8.5, 2.4, 7, 158, -4), new View("motor", 7.6, 2.4, 4.6, 58, 22),
             // The same view of the editor's test room as this preview: picture x.png from 9.3 2.7 7.3 to 2.5 2 1.5
             // The Phase 3 hall, from its way in to the elevator
-            hall("power", 3.5, 2.8, 6.5, 6, 2.6, 1), hall("faults", 15, 2.8, 6.5, 15.5, 2.6, 1), hall("rotation", 9, 3.2, 4.5, 10, 1.6, 9.5),
+            hall("power", 3.5, 2.8, 6.5, 6, 2.6, 1), hall("colors", 18.6, 3.4, 5.5, 18.3, 3, 1), hall("faults", 15, 2.8, 6.5, 15.5, 2.6, 1), hall("rotation", 9, 3.2, 4.5, 10, 1.6, 9.5),
             hall("door-closed", 30, 3, 8.5, 23, 2.6, 6.5), hall("door-moving", 26.5, 3, 4, 23, 2.6, 7).after(22, level -> {}),
             hall("terminals", 28, 3, 4.6, 28, 2.3, 1),
-            hall("terminal", 27.5, 2.8, 4, 27.5, 2.55, 2).after(WAIT, level -> terminal(level).act(Terminal.Action.TYPE, "status; grep EMP /disk/notes")),
-            hall("screen", 27.5, 2.8, 4, 27.5, 2.55, 2), hall("radio", 32.5, 2.8, 6, 38, 2.4, 1),
+            hall("terminal", 27.5, 2.8, 4, 27.5, 2.55, 2).after(WAIT, level -> terminal(level).act(Terminal.Action.TYPE, "clear; df; grep EMP /media/tape/notes; ls -l /dev")),
+            hall("install", 23.5, 2.8, 4, 23.5, 2.55, 2), hall("installing", 23.5, 2.8, 4, 23.5, 2.55, 2).after(140, level -> { for (String answer : List.of("", "lab", "pass")) install(level, answer); }),
+            hall("password", 23.5, 2.8, 4, 23.5, 2.55, 2).after(60, level -> install(level, "reboot")),
+            hall("screen", 27.5, 2.8, 4, 27.5, 2.55, 2), system("shell", "clear; ls /; hello() { echo Hello $1.; }; hello Gordon; sleep 90 &"), system("files", "files /media/tape"), system("editor", "nano /usr/bin/patrol"),
+            system("top", "sleep 90 & sleep 99 & top"), system("ssh", "ssh desktop"), hall("computers", 29, 3.3, 5, 29, 3, 10), hall("desktop", 26.2, 4, 8, 25.4, 3.6, 10.5), hall("rack", 31.4, 3.6, 7.2, 30.3, 3.3, 10.5), hall("rugged", 34.4, 4.2, 8, 33.5, 3.7, 10.5),
+            hall("parts", 31.5, 3.2, 8.5, 31.5, 2.6, 10), hall("typing", 25.5, 3.8, 8, 25.5, 3.6, 10), hall("wall", 29.5, 4.2, 7.9, 29.5, 4.4, 10.5),
+            hall("chips", 27, 3.6, 4.2, 26.7, 3.4, 1), hall("programmer", 27.2, 4.2, 8.2, 26.4, 2.4, 10.4), hall("hand-tablet", 33, 3.6, 5.5, 28, 2.6, 1),
+            tablet("flash", 24.5, 3.5), tablet("ssh", 27.5, 2.5),
+            hall("hand-welder", 33, 3.6, 5.5, 28, 2.6, 1), hall("hand-meter", 33, 3.6, 5.5, 28, 2.6, 1), hall("hand-advanced_board", 33, 3.6, 5.5, 28, 2.6, 1), hall("hand-green_wire", 33, 3.6, 5.5, 28, 2.6, 1), hall("hand-fuel_can", 33, 3.6, 5.5, 28, 2.6, 1), hall("wire-start", 9, 3.6, 4, 7.5, 2.95, 1.5).after(60, level -> {}), hall("wire-preview", 9, 3.6, 4, 10.5, 4.3, 1.5), hall("wire-bend", 9, 3.6, 4, 9.2, 2, 2.5),
+            hall("wire-unbent", 9, 3.6, 4, 9.2, 2, 2.5), hall("wire-cancelled", 9, 3.6, 4, 9.2, 2, 2.5), hall("wire-select", 9, 3.6, 4, 7.93, 2.45, 1.06), hall("wire-removed", 9, 3.6, 4, 7.93, 2.45, 1.06), hall("radio", 32.5, 2.8, 6, 38, 2.4, 1),
             hall("elevator-moving", 41.3, 3.2, 9.6, 44.5, 4, 4).after(35, level -> terminal(level).act(Terminal.Action.TYPE, "echo 2 > /dev/elevator")),
             // Stands on the platform upstairs, and rides it down and up again like any other player.
             hall("ride-down", 44.5, 9.65, 5.5, 44.5, 9, 0).after(120, level -> ride(level, 1)), hall("ride-up", 44.5, 2.65, 5.5, 44.5, 2, 0).after(120, level -> ride(level, 2)),
             hall("gate-closed", 53.5, 3.6, 8.5, 48, 5, 4), hall("gate-moving", 53.5, 3.6, 8.5, 48, 5, 4).after(24, level -> bigDoor(level)),
+            hall("chain", 25.4, 10.9, 8.2, 26.6, 10.3, 3.5), hall("valve", 25.6, 4.2, 9.7, 23.3, 3.5, 10.5), hall("winch", 42.4, 10.7, 10.4, 44.5, 10, 7.6), hall("hand-drive_chain", 26.4, 10.6, 5.6, 28.5, 11.5, 3.5),
+            hall("gears", 34, 10.6, 9.4, 31.5, 9.6, 2), hall("gears-heavy", 34.6, 10.4, 5.8, 36.4, 10, 2.8), hall("gears-loose", 24.8, 10.2, 5.6, 25.9, 9.9, 2), hall("gears-case", 32.2, 9.9, 4, 31.55, 9.5, 2.6), hall("gears-shifting", 37.6, 11.1, 6.6, 39.6, 9.7, 3.3),
+            hall("gears-pin", 32.2, 9.9, 4, 31.68, 9.5, 2.6), hall("hand-basic_large_gear", 32.2, 9.9, 4, 31.3, 9.74, 2.6), hall("hand-shaft", 32.2, 9.9, 4, 31.5, 9.22, 2.3),
+            hall("hand-basic_large_cogwheel", 26.6, 10.4, 5.6, 26.3, 10.75, 2.65), hall("hand-basic_small_cogwheel", 25.4, 10, 5.4, 24.85, 9.2, 2.65),
+            hall("gears-corner", 6.9, 4.7, 10.4, 6.45, 2.6, 9.4), hall("gears-ring", 13.9, 4.7, 10.4, 14.45, 2.6, 9.4),
+            hall("bearing-dish", 13.4, 9.7, 8.4, 10.4, 9, 5).after(110, level -> {}), hall("bearing-door", 16.6, 10.2, 7.4, 21.6, 9.4, 4.6).after(45, level -> use(level, new BlockPos(21, 10, 8))),
+            hall("bearing-ajar", 16.6, 10.2, 7.4, 21.6, 9.4, 4.6).after(140, level -> ajar(level)),
+            hall("bearing-barrier", 3, 9.6, 5.9, 4.8, 9.6, 10).after(35, level -> use(level, new BlockPos(4, 10, 10))),
+            hall("hand-cs_p04", 33, 3.6, 5.5, 28, 2.6, 1), hall("hand-vx_sm2", 33, 3.6, 5.5, 28, 2.6, 1), hall("hand-cs_pd9", 33, 3.6, 5.5, 28, 2.6, 1), hall("hand-kd_ar14", 33, 3.6, 5.5, 28, 2.6, 1),
+            hall("hand-br_sg12", 33, 3.6, 5.5, 28, 2.6, 1), hall("hand-kd_sr40", 33, 3.6, 5.5, 28, 2.6, 1), hall("hand-br_mg6", 33, 3.6, 5.5, 28, 2.6, 1), hall("hand-br_rl2", 33, 3.6, 5.5, 28, 2.6, 1),
+            hall("hand-ux_rg9", 33, 3.6, 5.5, 28, 2.6, 1), hall("hand-crowbar", 33, 3.6, 5.5, 28, 2.6, 1), hall("hand-combat_knife", 33, 3.6, 5.5, 28, 2.6, 1), hall("hand-scrap_machete", 33, 3.6, 5.5, 28, 2.6, 1),
+            hall("hand-wrench", 33, 3.6, 5.5, 28, 2.6, 1), hall("hand-steel_pipe", 33, 3.6, 5.5, 28, 2.6, 1), hall("hand-kevlar_helmet", 33, 3.6, 5.5, 28, 2.6, 1), hall("hand-scrap_chest", 33, 3.6, 5.5, 28, 2.6, 1),
             hall("car", 42.3, 10.9, 9.2, 44.6, 9.6, 5),
-            weld("start", 0.5).after(60, Showcase::weldBlocks), weld("preview", 3.5), weld("done", 3.5), weld("selected", 1.5).after(80, level -> {}), weld("removed", 1.5), weld("placed", 0.5).after(60, Showcase::takeBlocks),
-            new View("gallery-off", 14, 74, 13, 180, 8).after(60, level -> gallery(level, false)), new View("gallery-on", 14, 74, 13, 180, 8).after(60, level -> gallery(level, true)),
-            new View("inventory", 14, 72.7, 13, 180, 8).after(60, Showcase::fillInventory),
+            weld("start", 0.5).after(60, Showcase::weldBlocks), weld("preview", 3.5), weld("done", 3.5), weld("selected", 1.5).after(80, level -> {}), weld("removed", 1.5),
+            new View("gallery-off", 13, 75.2, 12.5, 180, 4).after(60, level -> gallery(level, false)), new View("gallery-on", 13, 75.2, 12.5, 180, 4).after(60, level -> gallery(level, true)),
+            new View("inventory", 14, 72.7, 13, 180, 8).after(60, level -> fillInventory(level, 0)), new View("inventory-disks", 14, 72.7, 13, 180, 8).after(60, Showcase::openCreative), new View("inventory-field", 28, 41.2, 6.5, 170, 4).after(70, Showcase::equip), new View("inventory-crafting", 14, 72.7, 13, 180, 8).after(80, Showcase::equip), new View("inventory-small", 14, 72.7, 13, 180, 8).after(80, Showcase::equip), new View("inventory-large", 14, 72.7, 13, 180, 8).after(80, Showcase::equip), new View("inventory-creative", 14, 72.7, 13, 180, 8).after(60, Showcase::openCreative), new View("inventory-hd", 14, 72.7, 13, 180, 8).after(80, Showcase::equip), new View("hotbar", 28, 41.2, 6.5, 170, 4).after(40, Showcase::equip), new View("inventory-more", 14, 72.7, 13, 180, 8).after(60, level -> fillInventory(level, 36)),
+            new View("inventory-arms", 14, 72.7, 13, 180, 8).after(60, level -> fillInventory(level, BuiltInRegistries.ITEM.stream().filter(item -> BuiltInRegistries.ITEM.getKey(item).getNamespace().equals(Subvoid.ID)).toList().indexOf(Arms.GUNS.getFirst().get()))),
+            lane("one"), lane("two"), lane("two-and-a-half"), lane("three"), lane("vent"), lane("low-vent"), lane("pipe"),
+            range("walking").after(Range.TICKS, level -> Range.build(level, RANGE, "walking")), range("spray").after(Range.TICKS, level -> Range.build(level, RANGE, "spray")),
+            range("empty").after(Range.TICKS, level -> Range.build(level, RANGE, "empty")),
+            range("melee").after(Range.TICKS, level -> Range.build(level, RANGE, "melee")), range("armored"), range("scrap"), range("lever").after(Range.TICKS, level -> Range.build(level, RANGE, "lever")), range("hip"), range("steel"), range("loading"), range("aim-cs_p04"), range("aim-br_r50"), range("aim-vx_k19"), range("aim-vx_sm2"), range("aim-cs_pd9"), range("aim-br_sg12"), range("aim-cs_sg8"), range("aim-cs_cr3"), range("aim-kd_ar14"), range("aim-cs_ar20"),
+            range("aim-kd_br7"), range("aim-kd_dm11"), range("aim-kd_sr40"), range("aim-br_mg6"), range("aim-ux_rg9"),
+            range("hip-cs_p04"), range("hip-br_sg12"), range("hip-ux_rg9"), range("hip-cs_ar20"), range("hip-ux_pr3"), range("hip-kd_br7"), range("hip-cs_hs50"), range("hip-br_rl2"), range("hip-br_mg6"),
+            new View("shoot-side", RANGE.getX() - ROOM.getX() + 9, RANGE.getY() - ROOM.getY() + 3, 10, 120, 10).after(60, level -> Range.build(level, RANGE, "side")),
+            new View("lying", COURSE.getX() - ROOM.getX() + 18.2, COURSE.getY() - ROOM.getY() + 2.1, 9.2, 138, 22).after(60, level -> Course.build(level, COURSE)),
+            body("fine", player -> Body.set(player, new Vitals(82, 55, 0, 0)), 100), body("bad", player -> Body.set(player, new Vitals(15, 6, 2, 3000)), 19),
+            body("supplies", player -> {
+                for (int i = 0; i < SupplyItem.Supply.values().length; i++) player.getInventory().setItem(i, new ItemStack(Content.supply(SupplyItem.Supply.values()[i]), 3));
+            }, 64),
+            new View("body-dead", 13, 92.7, 12.6, 180, 10).after(60, level -> level.players().getFirst().kill()),
+            new View("body-bag", 14, 92.4, 14.6, 160, 22).after(110, level -> {}), new View("body-bag-open", 14, 92.4, 14.6, 160, 22).after(60, level -> bag(level).interact(level.players().getFirst(), InteractionHand.MAIN_HAND)),
+            new View("arms-front", 13, 92.7, 12.6, 180, 10).after(60, level -> stage(level)), new View("arms-back", 13, 92.7, 5.4, 0, 10), new View("arms-side", 9, 92.7, 12, 215, 10),
+            new View("arms-row0", 13, 92.7, 24, 180, 10), new View("arms-row1", 13, 92.7, 34, 180, 10), new View("arms-row2", 13, 92.7, 44, 180, 10), new View("arms-row3", 13, 92.7, 54, 180, 10),
+            sky("hills", 6000), new View("sky-shadows", Scenery.LOOKOUT.getX() - ROOM.getX() - 3, Scenery.LOOKOUT.getY() - ROOM.getY() + 4, -12, 210, 28).after(60, level -> { level.setDayTime(8500); Skies.set(level, "clear_haze"); }),
+            new View("sky-indoors", Scenery.LOOKOUT.getX() - ROOM.getX() + 24, Scenery.LOOKOUT.getY() - ROOM.getY() - 11, 11, 70, 8).after(60, level -> { level.setDayTime(10300); Skies.set(level, "low_sun"); }), sky("sulphur_dawn", 23700), sky("rust_dawn", 23600), sky("pale_fog", 23900), sky("cold_blue_dawn", 23600), sky("violet_dawn", 23600),
+            sky("overcast_ash", 1700), sky("clear_haze", 9000), sky("toxic_noon", 9500), sky("rain_front", 7000), sky("low_sun", 11200),
+            sky("ionic_storm", 12050), sky("dust_strata", 12200), sky("blood_dusk", 12100), sky("green_dusk", 12100), sky("ember_dusk", 11900),
+            sky("nebula_night", 18000), sky("aurora_night", 17000), sky("crimson_veil", 19000), sky("broken_night", 18600), sky("black_storm_night", 18000),
+            sky("hand", 18000).after(Scenery.NEXT, level -> {
+                equip(level);
+                Scenery.build(level);
+                level.setDayTime(18000);
+                Skies.set(level, "nebula_night");
+            }),
             new View("site", SITE.getX() + 9.3, SITE.getY() + 2.7, SITE.getZ() + 7.3, 130.46f, 4.48f)).filter(v -> Arrays.stream(System.getProperty("subvoid.views", "").split(",")).anyMatch(v.name::contains)).toList();
     private static int ticks, view, due, inventoryAt = -1;
     /** The test hall, relative to the showcase room. */
@@ -98,11 +177,14 @@ public final class Showcase {
 
     private static final BlockPos TERMINAL = ROOM.offset(HALL).offset(27, 3, 1);
 
+    private static void install(ServerLevel level, String answer) { ((Terminal) level.getBlockEntity(TERMINAL.west(4))).act(Terminal.Action.TYPE, answer); }
+
     private static Terminal terminal(ServerLevel level) { return (Terminal) level.getBlockEntity(TERMINAL); }
 
     /** Every block side by side, with the small devices on a wall. Time stands still, so that nothing switches itself on or off. */
     private static void gallery(ServerLevel level, boolean active) {
         level.getServer().tickRateManager().setFrozen(true);
+        level.setDayTime(6000);
         BlockPos at = ROOM.offset(4, 71, 6);
         for (BlockPos floor : BlockPos.betweenClosed(at.offset(-1, -1, -1), at.offset(21, -1, 9))) level.setBlock(floor, Content.CONCRETE.get().defaultBlockState(), Block.UPDATE_CLIENTS);
         int i = 0;
@@ -112,19 +194,168 @@ public final class Showcase {
             if (state.hasProperty(BlockStateProperties.HORIZONTAL_FACING)) state = state.setValue(BlockStateProperties.HORIZONTAL_FACING, Direction.SOUTH);
             if (state.hasProperty(BlockStateProperties.ATTACH_FACE)) state = state.setValue(BlockStateProperties.ATTACH_FACE, AttachFace.WALL);
             if (state.hasProperty(MachineBlock.ACTIVE)) state = state.setValue(MachineBlock.ACTIVE, active);
-            BlockPos place = at.offset(i % 9 * 2 + 2, i / 9 * 2, 0);
+            BlockPos place = at.offset(i % 8 * 2 + 2, i / 8 * 2, 0);
             if (state.hasProperty(BlockStateProperties.ATTACH_FACE)) level.setBlock(place.north(), Content.CONCRETE.get().defaultBlockState(), Block.UPDATE_CLIENTS);
             level.setBlock(place, state, Block.UPDATE_CLIENTS);
             i++;
         }
     }
 
-    private static void fillInventory(ServerLevel level) {
+    /** An outpost in the hills under one of the skies, looking a little past the sun or the moon. The view called hills comes first and waits until they are there. */
+    private static View sky(String name, int time) {
+        double part = Mth.frac(time / 24000.0 - 0.25), angle = (part * 2 + 0.5 - Math.cos(part * Math.PI) / 2) / 3 * 2 * Math.PI, side = time > 13500 && time < 22500 ? -1 : 1;
+        float yaw = (float) Math.toDegrees(Math.atan2(Math.sin(angle) * side, Math.cos(angle) * 0.62 * side)) + 14;
+        BlockPos at = Scenery.LOOKOUT.subtract(ROOM);
+        return new View("sky-" + name, at.getX() + 0.5, at.getY() + 1.7, at.getZ() + 0.5, yaw, -9).after(name.equals("hills") ? Scenery.ARRIVES : Scenery.NEXT, level -> {
+            Scenery.build(level);
+            level.setDayTime(time);
+            Skies.set(level, name.equals("hills") ? "" : name);
+        });
+    }
+
+    /** Someone who tries to get over or through something. See {@link Course}. */
+    private static View lane(String name) {
+        BlockPos at = COURSE.subtract(ROOM);
+        return new View("move-" + name, at.getX() + Course.x(name), at.getY() + 1.62, at.getZ() + Course.startZ(), 180, 0).after(Course.TICKS, level -> Course.build(level, COURSE));
+    }
+
+    /** A player who is hurt or hungry. */
+    private static View body(String name, Consumer<ServerPlayer> change, float health) {
+        return new View("body-" + name, 13, 92.7, 12.6, 180, 10).after(60, level -> {
+            stage(level);
+            ServerPlayer player = level.players().getFirst();
+            level.getServer().tickRateManager().setFrozen(false);
+            player.setGameMode(GameType.SURVIVAL);
+            player.setHealth(health);
+            change.accept(player);
+        });
+    }
+
+    /** The place of a shooter who looks at a target. */
+    private static View range(String name) {
+        BlockPos at = RANGE.subtract(ROOM);
+        return new View("shoot-" + name, at.getX() + 4.5, at.getY() + 1.62, at.getZ() + 1.5, 0, 0).after(50, level -> Range.build(level, RANGE, name));
+    }
+
+    private static LootBag bag(ServerLevel level) { return level.getEntitiesOfClass(LootBag.class, AABB.ofSize(level.players().getFirst().position(), 40, 40, 40)).getFirst(); }
+
+    /** A floor in daylight for people who carry and wear everything in {@link Arms}. */
+    private static void stage(ServerLevel level) {
+        level.getServer().tickRateManager().setFrozen(true);
+        level.setDayTime(6000);
+        BlockPos at = ROOM.offset(5, 90, 1);
+        for (BlockPos floor : BlockPos.betweenClosed(at, at.offset(16, 0, 56))) level.setBlock(floor, Content.CONCRETE.get().defaultBlockState(), Block.UPDATE_CLIENTS);
+    }
+
+    /** One person for every set of armor, and behind them one for every weapon. They exist on the client only. */
+    private static void people(Minecraft mc) {
+        for (int set = 0; set < 4; set++) {
+            RemotePlayer person = person(mc, set, 10.4 + 1.7 * set, 9, 20);
+            for (Arms.Armor piece : Arms.ARMOR.subList(4 * set, 4 * set + 4).stream().map(DeferredItem::get).toList()) person.setItemSlot(piece.getEquipmentSlot(), new ItemStack(piece));
+        }
+        List<ItemStack> weapons = Stream.concat(Arms.GUNS.stream(), Arms.MELEE.stream()).map(DeferredItem::toStack).toList();
+        for (int i = 0; i < weapons.size(); i++) person(mc, 4 + i, 9 + i % 6 * 1.6, 20 + i / 6 * 10, 50).setItemSlot(EquipmentSlot.MAINHAND, weapons.get(i));
+    }
+
+    private static RemotePlayer person(Minecraft mc, int number, double x, double z, float turn) {
+        RemotePlayer person = new RemotePlayer(mc.level, new GameProfile(new UUID(7, number), "Person" + number));
+        person.setId(-1000 - number);
+        person.moveTo(ROOM.getX() + x, ROOM.getY() + 91, ROOM.getZ() + z, turn, 0);
+        person.yBodyRot = person.yBodyRotO = person.yHeadRot = person.yHeadRotO = turn;
+        mc.level.addEntity(person);
+        return person;
+    }
+
+    /** Someone on their way somewhere, with a bit of everything. */
+    private static void equip(ServerLevel level) {
         level.getServer().tickRateManager().setFrozen(false);
         ServerPlayer player = level.players().getFirst();
         player.setGameMode(GameType.SURVIVAL);
-        int slot = 0;
-        for (var item : BuiltInRegistries.ITEM.entrySet()) if (item.getKey().location().getNamespace().equals(Subvoid.ID) && slot < 36) player.getInventory().setItem(slot++, new ItemStack(item.getValue()));
+        player.removeAllEffects();
+        player.getInventory().clearContent();
+        for (var piece : Arms.ARMOR) if (piece.get().set.equals("composite")) player.setItemSlot(piece.get().getEquipmentSlot(), piece.toStack());
+        Body.set(player, new Vitals(84, 70, 1, 2000));
+        player.setHealth(96);
+        ItemStack gun = item("kd_ar14", 1);
+        Guns.load(gun, new Loaded(30, BuiltInRegistries.ITEM.get(Subvoid.id("ammo_5_56mm")), 0));
+        List<ItemStack> hotbar = List.of(item("combat_knife", 1), gun, item("welder", 1), item("data_wire", 1), item("meter", 1), item("tablet", 1), new ItemStack(Items.OAK_LOG, 3));
+        List<ItemStack> rest = List.of(item("ammo_5_56mm", 64), item("ammo_7_62mm", 30), item("ammo_9mm", 48), item("ammo_buckshot", 16), item("ammo_slug", 8), item("battery_cell", 2), item("canned_food", 12), item("water", 3), item("ration", 4),
+                item("bandage", 16), item("medkit", 2), item("painkillers", 5), item("fuel_can", 4), item("hdd_disk", 1), item("cd_disk", 1), item("bluray_disk", 1), item("red_wire", 24),
+                item("ammo_5_56mm_ap", 12), item("ammo_7_62mm_hp", 12), item("ammo_9mm_ap", 36), item("crowbar", 1), item("cs_p04", 1));
+        for (int i = 0; i < hotbar.size(); i++) player.getInventory().setItem(i, hotbar.get(i));
+        for (int i = 0; i < rest.size(); i++) player.getInventory().setItem(9 + i, rest.get(i));
+        player.getInventory().selected = 1;
+        player.setItemInHand(InteractionHand.OFF_HAND, new ItemStack(Items.TORCH, 7)); // Moves to the inventory at once
+    }
+
+    private static ItemStack item(String name, int count) {
+        if (!BuiltInRegistries.ITEM.containsKey(Subvoid.id(name))) LogUtils.getLogger().error("FIELD no item {}", name);
+        return new ItemStack(BuiltInRegistries.ITEM.get(Subvoid.id(name)), count);
+    }
+
+    /** Clicks on a slot with the real mouse handling of the open screen. */
+    private static void clickSlot(AbstractContainerScreen<?> screen, int slot, int button) {
+        var at = screen.getMenu().slots.get(slot);
+        click(screen, at.x + 8, at.y + 8, button);
+    }
+
+    private static void click(AbstractContainerScreen<?> screen, int x, int y, int button) {
+        screen.mouseClicked(screen.getGuiLeft() + x, screen.getGuiTop() + y, button);
+        screen.mouseReleased(screen.getGuiLeft() + x, screen.getGuiTop() + y, button);
+    }
+
+    /** Opens the tab for crafting, makes planks from a log, and lays them on an empty slot. */
+    private static void craft(Minecraft mc, ServerPlayer player, int since) {
+        if (!(mc.screen instanceof AbstractContainerScreen<?> screen)) return;
+        switch (since) {
+            case 2 -> click(screen, 346, 45, 0);
+            // Over the numbers for the whole body, to see what they say
+            case 22 -> point(mc, screen.getGuiLeft() + 100, screen.getGuiTop() + 120);
+            case 5 -> clickSlot(screen, 42, 0);
+            case 8 -> clickSlot(screen, 1, 1);
+            case 11 -> clickSlot(screen, 42, 0);
+            case 20 -> LogUtils.getLogger().info("FIELD {} offers {}, server holds {} logs", screen.getClass().getSimpleName(), screen.getMenu().slots.getFirst().getItem(), player.getInventory().getItem(6).getCount());
+            default -> {}
+        }
+    }
+
+    /** Moves the mouse. */
+    private static void point(Minecraft mc, int x, int y) {
+        try {
+            var move = MouseHandler.class.getDeclaredMethod("onMove", long.class, double.class, double.class);
+            move.setAccessible(true);
+            move.invoke(mc.mouseHandler, mc.getWindow().getWindow(), x * mc.getWindow().getGuiScale(), y * mc.getWindow().getGuiScale());
+        } catch (ReflectiveOperationException e) {
+            throw new IllegalStateException(e);
+        }
+    }
+
+    /** Changes the size of everything while the inventory is open. It does not fit on a very small screen. */
+    private static void resize(Minecraft mc, String name, int since) {
+        if (name.equals("inventory-small") && since == 25 && mc.screen instanceof AbstractContainerScreen<?> screen) LogUtils.getLogger().info("FIELD later at {} wide it is {}, the first slot is at {}", screen.width, screen.getClass().getSimpleName(), screen.getMenu().slots.get(9).x);
+        if (!List.of("inventory-small", "inventory-large", "inventory-hd").contains(name) || since != 5 && since != 60) return;
+        if (name.equals("inventory-small")) mc.getWindow().setWindowed(since == 5 ? 960 : 1280, 720);
+        else if (name.equals("inventory-hd")) mc.getWindow().setWindowed(since == 5 ? 1920 : 1280, since == 5 ? 1080 : 720);
+        else {
+            mc.options.guiScale().set(since == 5 ? 2 : 0);
+            mc.resizeDisplay();
+        }
+        if (mc.screen instanceof AbstractContainerScreen<?> screen) LogUtils.getLogger().info("FIELD {} at {} wide is {}, the first slot is at {}", name, screen.width, screen.getClass().getSimpleName(), screen.getMenu().slots.get(9).x);
+    }
+
+    /** The creative menu needs a player in creative mode. */
+    private static void openCreative(ServerLevel level) {
+        level.getServer().tickRateManager().setFrozen(false);
+        level.players().getFirst().setGameMode(GameType.CREATIVE);
+    }
+
+    private static void fillInventory(ServerLevel level, int from) {
+        level.getServer().tickRateManager().setFrozen(false);
+        ServerPlayer player = level.players().getFirst();
+        player.setGameMode(GameType.SURVIVAL);
+        player.getInventory().clearContent();
+        List<Item> items = BuiltInRegistries.ITEM.stream().filter(item -> BuiltInRegistries.ITEM.getKey(item).getNamespace().equals(Subvoid.ID)).skip(from).limit(36).toList();
+        for (int i = 0; i < items.size(); i++) player.getInventory().setItem(i, new ItemStack(items.get(i)));
     }
 
     /** Looks at a row of blocks in the yard from the front. */
@@ -139,25 +370,55 @@ public final class Showcase {
         level.players().getFirst().getInventory().setItem(1, ItemStack.EMPTY);
     }
 
-    /** Blocks in one hand and the tool in the other. */
-    private static void takeBlocks(ServerLevel level) {
-        level.players().getFirst().getInventory().setItem(0, Content.CONCRETE.toStack());
-        level.players().getFirst().getInventory().offhand.set(0, Content.WELDER.toStack());
-    }
-
     /** Clicks the way a player would, some time before the picture. */
     private static void clickWelds(Minecraft mc, String name) {
-        mc.player.getInventory().selected = name.startsWith("weld-") ? 0 : 1;
-        mc.options.hideGui = !name.startsWith("weld-");
+        mc.player.getInventory().selected = name.startsWith("weld-") || name.startsWith("shoot-") ? 0 : 1;
+        mc.options.hideGui = !name.startsWith("body-") && !name.startsWith("shoot-") && !name.equals("sky-hand") && !name.startsWith("weld-") && !name.startsWith("hall-hand-") && !name.equals("hall-gears-pin") && !name.startsWith("hall-wire-");
         var key = switch (name) {
-            case "weld-start", "weld-done", "weld-placed" -> mc.options.keyUse;
-            case "weld-removed" -> mc.options.keyAttack;
+            case "weld-start", "weld-done", "hall-wire-start", "hall-wire-bend", "hall-wire-unbent" -> mc.options.keyUse;
+            case "weld-removed", "hall-wire-cancelled", "hall-wire-removed" -> mc.options.keyAttack;
             default -> null;
         };
         if (key != null) net.minecraft.client.KeyMapping.click(key.getKey());
     }
 
-    private static void bigDoor(ServerLevel level) { ((MachineBlockEntity) level.getBlockEntity(ROOM.offset(HALL).offset(52, 3, 10))).use(); }
+    /** The screen of a terminal up close, after typing this. */
+    private static View system(String name, String line) {
+        return hall("system-" + name, 27.5, 2.8, 4, 27.5, 2.55, 2).after(60, level -> {
+            terminal(level).act(Terminal.Action.INTERRUPT, "");
+            terminal(level).act(Terminal.Action.TYPE, line);
+        });
+    }
+
+    /** Clicks a machine at the wall with a tablet, and looks at what the tablet does then. */
+    private static View tablet(String name, double x, double y) {
+        return hall("tablet-" + name, x, y, 3.6, x, y, 1).after(120, level -> {
+            ItemStack stack = Content.TABLET.toStack();
+            stack.set(Content.CHARGE, 60_000_000);
+            level.players().getFirst().getInventory().setItem(1, stack);
+        });
+    }
+
+    /** Presses keys on the open screen, the way a player would. */
+    private static void press(Minecraft mc, String name) {
+        if (mc.screen == null) return;
+        switch (name) {
+            case "hall-system-shell" -> {
+                "cat /etc/".chars().forEach(c -> mc.screen.charTyped((char) c, 0));
+                mc.screen.keyPressed(GLFW.GLFW_KEY_TAB, 0, 0);
+            }
+            case "hall-system-files" -> List.of(GLFW.GLFW_KEY_TAB, GLFW.GLFW_KEY_DOWN, GLFW.GLFW_KEY_DOWN).forEach(key -> mc.screen.keyPressed(key, 0, 0));
+            case "hall-system-editor" -> {
+                List.of(GLFW.GLFW_KEY_DOWN, GLFW.GLFW_KEY_END, GLFW.GLFW_KEY_ENTER).forEach(key -> mc.screen.keyPressed(key, 0, 0));
+                "# new".chars().forEach(c -> mc.screen.charTyped((char) c, 0));
+            }
+            case "hall-tablet-flash" -> mc.screen.keyPressed(GLFW.GLFW_KEY_ENTER, 0, 0);
+            case "hall-system-top" -> mc.screen.keyPressed(GLFW.GLFW_KEY_DOWN, 0, 0);
+            default -> {}
+        }
+    }
+
+    private static void bigDoor(ServerLevel level) { use(level, new BlockPos(52, 3, 10)); }
 
     private static void ride(ServerLevel level, int floor) {
         ServerPlayer player = level.players().getFirst();
@@ -166,11 +427,15 @@ public final class Showcase {
     }
 
     /** Looks from one point of the hall to another. */
+    private static void use(ServerLevel level, BlockPos at) { ((MachineBlockEntity) level.getBlockEntity(ROOM.offset(HALL).offset(at))).use(level.players().getFirst()); }
+
+    /** Leaves the swinging door open by a third. */
+    private static void ajar(ServerLevel level) { ((MachineBlockEntity) level.getBlockEntity(ROOM.offset(HALL).offset(22, 12, 4))).receive("data", new Frame("test", "swing_door", Frame.SET, "-30")); }
+
     private static View hall(String name, double x, double y, double z, double toX, double toY, double toZ) {
         double dx = toX - x, dy = toY - y, dz = toZ - z;
         return new View("hall-" + name, x, 40 + y, z, (float) Math.toDegrees(Math.atan2(-dx, dz)), (float) -Math.toDegrees(Math.atan2(dy, Math.hypot(dx, dz))));
     }
-
 
     private Showcase() {}
 
@@ -179,24 +444,68 @@ public final class Showcase {
         if (SHOTS == null) return;
         Minecraft mc = Minecraft.getInstance();
         if (mc.level == null || mc.player == null || mc.getSingleplayerServer() == null) {
-            if (mc.screen instanceof TitleScreen && ++ticks == 20) open(mc);
+            if (mc.screen instanceof TitleScreen && ++ticks == 20) {
+                if (Landscape.asked()) Landscape.open(mc);
+                else open(mc);
+            }
             return;
         }
-        if (mc.screen != null && !List.of("hall-screen", "inventory").contains(VIEWS.get(Math.max(view - 1, 0)).name)) mc.setScreen(null);
+        if (Landscape.asked()) {
+            mc.setScreen(null);
+            mc.getSingleplayerServer().getPlayerList().getPlayers().stream().findFirst().ifPresent(player -> Landscape.tick(mc, player));
+            return;
+        }
+        if (mc.screen != null && !VIEWS.get(Math.max(view - 1, 0)).name.startsWith("hall-system-") && !VIEWS.get(Math.max(view - 1, 0)).name.startsWith("hall-tablet-") && !List.of("hall-screen", "hall-install", "hall-installing", "hall-password", "hall-parts", "hall-typing", "inventory", "inventory-more", "inventory-field", "inventory-crafting", "inventory-small", "inventory-large", "inventory-hd", "inventory-creative", "inventory-disks", "inventory-arms", "body-dead", "body-bag", "body-bag-open").contains(VIEWS.get(Math.max(view - 1, 0)).name)) mc.setScreen(null);
         ServerPlayer player = mc.getSingleplayerServer().getPlayerList().getPlayer(mc.player.getUUID());
         if (player == null) return;
         ticks++;
+        if (view > 0 && VIEWS.get(view - 1).name.equals("body-bag") && ticks == due - 100) mc.player.respawn();
+        if (view > 0 && VIEWS.get(view - 1).name.equals("body-bag") && ticks == due - 70) player.connection.teleport(ROOM.getX() + 14, ROOM.getY() + 91, ROOM.getZ() + 14.6, 160, 22);
+        if (view > 0 && VIEWS.get(view - 1).name.startsWith("move-")) {
+            Course.slowDown(mc);
+            Course.run(mc, player, VIEWS.get(view - 1).name.substring(5), due - ticks, COURSE);
+        }
+        if (view > 0 && VIEWS.get(view - 1).name.startsWith("shoot-")) {
+            Course.slowDown(mc);
+            Range.run(mc, player, VIEWS.get(view - 1).name.substring(6), due - ticks);
+        }
         if (ticks == 40) mc.getSingleplayerServer().execute(() -> prepare(player));
-        if (ticks == inventoryAt) mc.setScreen(new InventoryScreen(mc.player));
+        if (inventoryAt > 0 && view > 0 && VIEWS.get(view - 1).name.equals("inventory-field")) point(mc, 1, 1);
+        if (inventoryAt > 0 && view > 0 && VIEWS.get(view - 1).name.equals("inventory-crafting")) craft(mc, player, ticks - inventoryAt);
+        if (inventoryAt > 0 && view > 0) resize(mc, VIEWS.get(view - 1).name, ticks - inventoryAt);
+        if (ticks == inventoryAt && List.of("inventory-disks", "inventory-creative").contains(VIEWS.get(Math.max(view - 1, 0)).name)) {
+            // Opening the creative menu fills its search.
+            var menu = new CreativeModeInventoryScreen(mc.player, mc.player.connection.enabledFeatures(), true);
+            mc.setScreen(menu);
+            for (String words : List.of("disk", "disc", "bluray"))
+                LogUtils.getLogger().info("SEARCH {}: {}", words, mc.player.connection.searchTrees().creativeNameSearch().search(words).stream().map(stack -> stack.getHoverName().getString()).toList());
+            try {
+                var select = CreativeModeInventoryScreen.class.getDeclaredMethod("selectTab", CreativeModeTab.class);
+                select.setAccessible(true);
+                select.invoke(menu, BuiltInRegistries.CREATIVE_MODE_TAB.get(VIEWS.get(Math.max(view - 1, 0)).name.equals("inventory-creative") ? CreativeModeTabs.INVENTORY.location() : Subvoid.id("main")));
+            } catch (ReflectiveOperationException e) {
+                throw new IllegalStateException(e);
+            }
+            // To the end, where the disks are.
+            for (int i = 0; i < 200; i++) menu.mouseScrolled(0, 0, 0, -1);
+        } else if (ticks == inventoryAt) mc.setScreen(new InventoryScreen(mc.player));
+        if (view > 0) mc.options.keyShift.setDown(VIEWS.get(view - 1).name.equals("hall-wire-unbent") && due - ticks < 35);
         if (view > 0 && ticks == due - 25) clickWelds(mc, VIEWS.get(view - 1).name);
+        if (view > 0 && ticks == due - 80 && VIEWS.get(view - 1).name.startsWith("hall-tablet-")) {
+            mc.player.getInventory().selected = 1;
+            net.minecraft.client.KeyMapping.click(mc.options.keyUse.getKey());
+        }
+        if (view > 0 && ticks == due - 20) press(mc, VIEWS.get(view - 1).name);
         // A computer that hangs for a moment must not lose its player off the elevator.
         if (view > 0 && due - ticks > 30 && (due - ticks) % 12 == 0 && VIEWS.get(view - 1).name.startsWith("hall-ride")) hang();
+        // Drawing takes the whole processor here, and the hills need some of it to get ready
+        if (view > 0 && due - ticks > 30 && ticks % 10 == 0 && VIEWS.get(view - 1).name.startsWith("sky-")) pause(300);
         if (ticks < FIRST || ticks < due) return;
         if (view > 0) {
             new File(SHOTS).mkdirs();
             Screenshot.grab(new File(SHOTS), VIEWS.get(view - 1).name + ".png", mc.getMainRenderTarget(), message -> {});
             mc.setScreen(null);
-            LOG.info("SHOWCASE {}: the player stands at {} here and at {} on the server", VIEWS.get(view - 1).name, mc.player.getY() - ROOM.getY() - HALL.getY(), player.getY() - ROOM.getY() - HALL.getY());
+            LOG.info("SHOWCASE {} at {} pictures a second: the player stands at {} here and at {} on the server", VIEWS.get(view - 1).name, mc.getFps(), mc.player.getY() - ROOM.getY() - HALL.getY(), player.getY() - ROOM.getY() - HALL.getY());
             if (VIEWS.get(view - 1).name.startsWith("weld-")) LOG.info("SHOWCASE {}: {} welded, welds {}, tool used {}", VIEWS.get(view - 1).name, Welds.welded(player.level(), ROOM.offset(YARD)).blocks().size(),
                     Welds.at(player.level(), Convert.key(ROOM.offset(YARD))), player.getMainHandItem().getDamageValue());
             if (view == VIEWS.size()) {
@@ -211,13 +520,34 @@ public final class Showcase {
         player.onUpdateAbilities();
         player.connection.teleport(ROOM.getX() + next.x, ROOM.getY() + next.y - player.getEyeHeight(), ROOM.getZ() + next.z, next.yaw, next.pitch);
         mc.getSingleplayerServer().execute(() -> next.action.accept(player.serverLevel()));
-        if (next.name.equals("inventory")) inventoryAt = ticks + 30;
-        if (next.name.equals("hall-screen")) MachineBlock.OPENER.accept((MachineBlockEntity) mc.level.getBlockEntity(TERMINAL));
+        if (next.name.startsWith("inventory")) inventoryAt = ticks + 30;
+        if (next.name.equals("hall-screen") || next.name.startsWith("hall-system-")) MachineBlock.OPENER.accept((MachineBlockEntity) mc.level.getBlockEntity(TERMINAL));
+        if (List.of("hall-install", "hall-installing", "hall-password").contains(next.name)) MachineBlock.OPENER.accept((MachineBlockEntity) mc.level.getBlockEntity(TERMINAL.west(4)));
+        if (next.name.equals("hall-typing")) MachineBlock.OPENER.accept((MachineBlockEntity) mc.level.getBlockEntity(ROOM.offset(HALL).offset(25, 3, 9)));
+        if (next.name.equals("hall-parts")) mc.getSingleplayerServer().execute(() -> ((MachineBlockEntity) player.level().getBlockEntity(ROOM.offset(HALL).offset(31, 2, 10))).use(player));
+        if (next.name.startsWith("arms-")) people(mc);
+        if (next.name.equals("lying")) for (int i = 0; i < 3; i++) {
+            RemotePlayer person = person(mc, 40 + i, COURSE.getX() - ROOM.getX() + (i == 1 ? 13.5 : 17.5), 0, 180);
+            person.moveTo(person.getX(), COURSE.getY() + (i == 1 ? 1.5 : 0), COURSE.getZ() + (i == 0 ? 6.5 : 4.4), 180, 0);
+            if (i == 2) person.moveTo(person.getX() - 2.3, COURSE.getY(), COURSE.getZ() + 7.2, 200, 0);
+            person.setPose(Pose.SWIMMING);
+            for (Arms.Armor piece : Arms.ARMOR.subList(4 * i, 4 * i + 4).stream().map(DeferredItem::get).toList()) person.setItemSlot(piece.getEquipmentSlot(), new ItemStack(piece));
+            person.setItemSlot(EquipmentSlot.MAINHAND, Arms.GUNS.get(8 + i).toStack());
+        }
+        String hand = "hall-hand-";
+        if (next.name.equals("hall-wire-start")) mc.getSingleplayerServer().execute(() -> player.getInventory().setItem(1, Content.POWER_WIRES.get(3).toStack()));
+        if (next.name.startsWith(hand)) mc.getSingleplayerServer().execute(() -> {
+            player.getInventory().setItem(1, new ItemStack(BuiltInRegistries.ITEM.get(Subvoid.id(next.name.substring(hand.length())))));
+            // An invisible player has invisible hands.
+            player.removeAllEffects();
+        });
     }
 
-    private static void hang() {
+    private static void hang() { pause(1000); }
+
+    private static void pause(int millis) {
         try {
-            Thread.sleep(1000);
+            Thread.sleep(millis);
         } catch (InterruptedException e) {
             Thread.currentThread().interrupt();
         }
@@ -227,7 +557,9 @@ public final class Showcase {
         ticks = 0;
         mc.options.pauseOnLostFocus = false;
         mc.options.hideGui = true;
-        mc.options.renderDistance().set(5);
+        mc.options.renderDistance().set(System.getProperty("subvoid.views", "").contains("sky-") ? 9 : 5);
+        mc.options.cloudStatus().set(CloudStatus.OFF);
+        mc.options.prioritizeChunkUpdates().set(PrioritizeChunkUpdates.NEARBY);
         // The placeholder lights are weak, and these pictures are for checking shapes.
         mc.options.gamma().set(1.0);
         if (mc.getLevelSource().levelExists(WORLD)) {
@@ -301,8 +633,8 @@ public final class Showcase {
 
     private static void wire(ServerLevel level, BlockPos a, String portA, BlockPos b, String portB) {
         long start = System.nanoTime();
-        long capacity = portA.equals("data") ? Content.DATA_WIRE.get().capacity : Content.POWER_WIRE.get().capacity;
-        var outcome = Wiring.connect(level, new PortKey(Convert.key(a), portA), new PortKey(Convert.key(b), portB), List.of(), capacity);
+        WireSpoolItem wire = (portA.equals("data") ? Content.DATA_WIRE : Content.POWER_WIRES.getFirst()).get();
+        var outcome = Wiring.connect(level, new PortKey(Convert.key(a), portA), new PortKey(Convert.key(b), portB), List.of(), BuiltInRegistries.ITEM.getKey(wire).toString(), wire.capacity);
         LOG.info("SHOWCASE wire {} to {}: {} in {} ms", portA, portB, outcome, (System.nanoTime() - start) / 1_000_000);
     }
 }

@@ -8,16 +8,25 @@ import java.util.Map;
 import java.util.Set;
 import subvoid.api.BlockKey;
 import subvoid.api.Bus;
+import subvoid.api.Chain;
+import subvoid.api.CornerShafts;
 import subvoid.api.Flow;
+import subvoid.api.Gear;
+import subvoid.api.GearTrain;
 import subvoid.api.Join;
+import subvoid.api.NineShafts;
 import subvoid.api.Port;
 import subvoid.api.PortKey;
+import subvoid.api.Side;
 
 /**
  * Works out which machines will run when the game loads a site. It follows connections only. It does not add up watts, so a
  * machine it calls running can still be short of power.
  */
 public final class Circuit {
+    /** Settings of gearboxes that people fill, and of a shaft. */
+    static final String GEARS = "gears", GEAR = "gear", CHAIN = "chain";
+
     private record Terminal(BlockKey at, Catalog.State state, Port port) {}
 
     private final Map<PortKey, PortKey> parents = new HashMap<>();
@@ -39,13 +48,15 @@ public final class Circuit {
                 parents.put(key, key);
                 if (port.bus() == Bus.ROTATION) shafts.put(List.of(at, port.side()), key);
             }
-            for (Join join : state.joins()) unite(new PortKey(at, join.a()), new PortKey(at, join.b()));
+            for (Join join : joins(state, site.settings(at))) unite(new PortKey(at, join.a()), new PortKey(at, join.b()));
         });
         machines.forEach((at, state) -> {
             for (Port port : state.ports()) {
                 PortKey other = port.bus() == Bus.ROTATION ? shafts.get(List.of(at.next(port.side()), port.side().opposite())) : null;
                 if (other != null) unite(new PortKey(at, port.name()), other);
             }
+            for (BlockKey way : Gear.REACH) if (mesh(site, at, way) == Gear.between(way)) unite(new PortKey(at, "a"), new PortKey(at.plus(way), "a"));
+            if (site.settings(at).containsKey(CHAIN) && chainFault(site, at).isEmpty()) unite(new PortKey(at, "a"), new PortKey(at.plus(Chain.parse(site.settings(at).get(CHAIN))), "a"));
         });
         SiteSpace space = new SiteSpace(site, catalog, List.of());
         for (SiteWire wire : site.wires()) if (space.fault(wire) == null) unite(wire.a(), wire.b());
@@ -68,6 +79,61 @@ public final class Circuit {
             before = running.size();
             machines.forEach((at, state) -> { if (runs(at, state, live)) running.add(at); });
             each((t, group) -> { if (t.port.bus() != Bus.DATA && feeds(site, t) && running.contains(t.at)) live.add(group); });
+        }
+    }
+
+    /** The gears in a gearbox decide what its shafts do. */
+    private static List<Join> joins(Catalog.State state, Map<String, String> settings) {
+        if (!settings.containsKey(GEARS)) return state.joins();
+        try {
+            Gear[] gears = layout(state.ref(), settings.get(GEARS)).gears();
+            return (corner(state.ref()) ? CornerShafts.train(gears, CornerShafts.SIDES.stream().map(side -> state.port(side).side()).toList()) : NineShafts.train(gears)).joins();
+        } catch (IllegalArgumentException e) {
+            return state.joins();
+        }
+    }
+
+    private static boolean corner(BlockRef ref) { return ref.id().equals("subvoid:corner_gearbox"); }
+
+    /**
+     * What is in a gearbox.
+     *
+     * @throws IllegalArgumentException if a gear does not exist or does not fit
+     */
+    static GearTrain.Layout layout(BlockRef ref, String gears) { return corner(ref) ? CornerShafts.parse(gears) : NineShafts.parse(gears); }
+
+    /** Teeth of the cogwheels on this shaft and on the parallel one over there, together. 0 if there are no two such cogwheels. */
+    static int mesh(Site site, BlockKey at, BlockKey way) {
+        BlockKey other = at.plus(way);
+        BlockRef here = site.get(at), there = site.contains(other) ? site.get(other) : null;
+        String a = site.settings(at).get(GEAR), b = site.settings(other).get(GEAR);
+        if (a == null || b == null || here == null || there == null || here.get("axis") == null || !here.get("axis").equals(there.get("axis"))) return 0;
+        if ((switch (here.get("axis")) {
+            case "x" -> way.x();
+            case "y" -> way.y();
+            default -> way.z();
+        }) != 0) return 0;
+        try {
+            return Gear.cogwheel(a).size().teeth + Gear.cogwheel(b).size().teeth;
+        } catch (IllegalArgumentException e) {
+            return 0;
+        }
+    }
+
+    /** What keeps the chain on this shaft from reaching another one, or nothing. */
+    static String chainFault(Site site, BlockKey at) {
+        try {
+            BlockKey way = Chain.parse(site.settings(at).get(CHAIN)), other = at.plus(way);
+            BlockRef here = site.get(at), there = site.contains(other) ? site.get(other) : null;
+            if (there == null || !there.id().equals(here.id()) || !here.get("axis").equals(there.get("axis"))) return "There is no parallel shaft at " + SiteEditor.text(other);
+            if (site.settings(at).containsKey(GEAR) || site.settings(other).containsKey(GEAR)) return "A shaft holds a cogwheel or a chain, not both";
+            return Chain.fits(switch (here.get("axis")) {
+                case "x" -> Side.EAST;
+                case "y" -> Side.UP;
+                default -> Side.SOUTH;
+            }, way) ? "" : "The shafts have to be side by side, at most " + Chain.REACH + " blocks apart";
+        } catch (IllegalArgumentException e) {
+            return e.getMessage();
         }
     }
 

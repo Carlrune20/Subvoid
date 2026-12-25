@@ -1,0 +1,14 @@
+{
+  "parent": "minecraft:block/block",
+  "textures": {"particle": "subvoid:block/screen", "t": "subvoid:block/screen"},
+  "elements": [
+    { "from": [0, 0, 12], "to": [16, 1.2, 13], "faces": {
+      "down": {"texture": "#t", "uv": [0.125, 8.625, 4.125, 8.875], "cullface": "down"},
+      "up": {"texture": "#t", "uv": [0.125, 8.625, 4.125, 8.875]},
+      "north": {"texture": "#t", "uv": [0.125, 8.625, 4.125, 8.875]},
+      "south": {"texture": "#t", "uv": [0.125, 8.625, 4.125, 8.875]},
+      "west": {"texture": "#t", "uv": [4.375, 8.625, 4.625, 8.875], "cullface": "west"},
+      "east": {"texture": "#t", "uv": [4.375, 8.625, 4.625, 8.875], "cullface": "east"}
+    } }
+  ]
+}

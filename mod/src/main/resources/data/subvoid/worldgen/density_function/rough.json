@@ -1,0 +1,8 @@
+{
+  "type": "minecraft:flat_cache",
+  "argument": {
+    "type": "subvoid:land",
+    "part": "rough",
+    "noise": "subvoid:land"
+  }
+}

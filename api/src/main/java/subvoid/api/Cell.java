@@ -11,17 +11,17 @@ public record Cell(int x, int y, int z) {
     }
 
     /** Turns along with its block. See {@link BlockKey#turned}. */
-    public Cell turned(int quarters) {
-        Cell at = this;
-        for (int i = Math.floorMod(quarters, 4); i > 0; i--) at = new Cell(PER_BLOCK - 1 - at.z, at.y, at.x);
-        return at;
-    }
+    public Cell turned(int quarters) { return about(Side.UP, quarters); }
 
     /** Tips along with the block at 0, 0, 0. See {@link Side#tipped}. */
-    public Cell tipped(int quarters) {
-        Cell at = this;
-        for (int i = Math.floorMod(quarters, 4); i > 0; i--) at = new Cell(at.x, at.z, PER_BLOCK - 1 - at.y);
-        return at;
+    public Cell tipped(int quarters) { return about(Side.EAST, quarters); }
+
+    /** Turns along with the block at 0, 0, 0. See {@link Side#about}. */
+    public Cell about(Side axis, int quarters) {
+        // Counted in half cells from the middle of the block, so that the middle stays where it is.
+        int middle = PER_BLOCK - 1;
+        BlockKey at = new BlockKey(2 * x - middle, 2 * y - middle, 2 * z - middle).about(axis, quarters);
+        return new Cell((at.x() + middle) / 2, (at.y() + middle) / 2, (at.z() + middle) / 2);
     }
 
     /** The same cell, a number of whole blocks away. */

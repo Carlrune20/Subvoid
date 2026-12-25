@@ -1,6 +1,6 @@
 package subvoid.mod.content;
 
-import java.util.HashMap;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
@@ -8,6 +8,7 @@ import java.util.Set;
 import java.util.WeakHashMap;
 import java.util.function.BiConsumer;
 import java.util.function.Consumer;
+import java.util.function.Predicate;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.nbt.CompoundTag;
@@ -20,7 +21,6 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
-import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.material.PushReaction;
@@ -41,6 +41,8 @@ import subvoid.mod.wiring.Wiring;
  */
 public final class Moving extends Entity implements IEntityWithComplexSpawn {
     private static final EntityDataAccessor<Float> SPEED = SynchedEntityData.defineId(Moving.class, EntityDataSerializers.FLOAT);
+    /** Where it is going, along its axis. */
+    private static final EntityDataAccessor<Float> END = SynchedEntityData.defineId(Moving.class, EntityDataSerializers.FLOAT);
     /** How long blocks and entity overlap, so that nobody falls through while one replaces the other. */
     private static final int HANDOVER = 4;
     /** How far a client lets its own reckoning drift from the server's. */
@@ -52,8 +54,6 @@ public final class Moving extends Entity implements IEntityWithComplexSpawn {
     /** A player on an elevator, and the space it has passed through. */
     private record Ride(Moving on, AABB around, long until) {}
 
-    /** How far above or below a surface someone still counts as standing on it. */
-    private static final double REACH = 0.3;
     /** Lets a client's world know the parts, which arrive after the entity. Set by client code only. */
     public static Consumer<Moving> partsListener = moving -> {};
 
@@ -96,10 +96,13 @@ public final class Moving extends Entity implements IEntityWithComplexSpawn {
     /** What keeps blocks from moving, or nothing. */
     static String fault(ServerLevel level, Welded load, BlockPos mover) {
         List<BlockPos> blocks = load.blocks().stream().map(Convert::pos).toList();
-        if (blocks.isEmpty()) return "nothing below to move";
+        if (blocks.isEmpty()) return "nothing to move";
         if (blocks.size() > Welded.MAX_BLOCKS) return "more than " + Welded.MAX_BLOCKS + " blocks";
         if (blocks.contains(mover)) return "welded to its own load";
         if (blocks.stream().anyMatch(b -> level.getBlockState(b).getDestroySpeed(level, b) < 0)) return "welded to something that cannot move";
+        if (blocks.stream().anyMatch(b -> level.getBlockEntity(b) instanceof Bearing bearing && bearing.busy())) return "welded to a bearing that holds something at an angle";
+        Set<BlockPos> own = new HashSet<>(blocks);
+        if (blocks.stream().anyMatch(b -> GearedShaft.tied(level, b, own))) return "held back by a chain";
         return Wiring.tied(level, blocks) ? "held back by a wire" : "";
     }
 
@@ -109,12 +112,28 @@ public final class Moving extends Entity implements IEntityWithComplexSpawn {
 
     int size() { return assembly.pieces().size(); }
 
+    /**
+     * The last place along the axis that a mover's blocks can get to in one direction, before something is in their way.
+     *
+     * @param moving the blocks if they are on the move already
+     * @param from where they stand, if they do not
+     */
+    static int reach(Mover machine, @Nullable Moving moving, Direction.Axis axis, Welded load, int from, int way, int most) {
+        Level level = machine.getLevel();
+        List<BlockPos> blocks = moving == null ? load.blocks().stream().map(Convert::pos).toList() : moving.assembly.pieces().stream().map(p -> moving.origin(0).offset(p.at())).toList();
+        Set<BlockPos> own = moving == null ? new HashSet<>(blocks) : Set.of();
+        int start = moving == null ? from : way > 0 ? Mth.floor(moving.along()) : Mth.ceil(moving.along()), at = start;
+        Predicate<Integer> free = to -> blocks.stream().map(b -> b.relative(axis, moving == null ? to - start : to)).allMatch(b -> own.contains(b) || level.getBlockState(b).canBeReplaced());
+        while (at != most && free.test(at + way)) at += way;
+        return at;
+    }
+
     private static BlockPos with(BlockPos pos, Direction.Axis axis, int at) { return pos.relative(axis, at - pos.get(axis)); }
 
     private BlockPos origin(int at) { return with(mover, axis, at); }
 
     /** How far along its axis it is. */
-    private double along() { return axis == Direction.Axis.Y ? getY() : position().get(axis) - 0.5; }
+    double along() { return axis == Direction.Axis.Y ? getY() : position().get(axis) - 0.5; }
 
     private int nearest() { return Mth.floor(along() + 0.5); }
 
@@ -134,7 +153,7 @@ public final class Moving extends Entity implements IEntityWithComplexSpawn {
         setPos(position());
     }
 
-    @Override protected void defineSynchedData(SynchedEntityData.Builder builder) { builder.define(SPEED, 0f); }
+    @Override protected void defineSynchedData(SynchedEntityData.Builder builder) { builder.define(SPEED, 0f).define(END, 0f); }
 
     @Override
     public void setPos(double x, double y, double z) {
@@ -164,17 +183,7 @@ public final class Moving extends Entity implements IEntityWithComplexSpawn {
     }
 
     /** Everyone who stands on it, with the height of the surface under them. */
-    Map<Entity, Double> riders() {
-        Map<Entity, Double> riders = new HashMap<>();
-        for (Solid part : parts) {
-            AABB box = part.getBoundingBox();
-            double top = box.maxY;
-            for (Entity rider : level().getEntities(this, new AABB(box.minX, top - REACH, box.minZ, box.maxX, top + REACH, box.maxZ),
-                    e -> !(e instanceof PartEntity) && !(e instanceof Moving) && !e.isSpectator() && (!e.noPhysics || e instanceof Player) && !e.isPassenger() && Math.abs(e.getY() - top) < REACH
-                            && !(e instanceof Player p && p.getAbilities().flying))) riders.merge(rider, top, Math::max);
-        }
-        return riders;
-    }
+    Map<Entity, Double> riders() { return Solid.riders(this, parts); }
 
     @Override
     public void tick() {
@@ -183,7 +192,11 @@ public final class Moving extends Entity implements IEntityWithComplexSpawn {
         zo = zOld = getZ();
         age++;
         if (level() instanceof ServerLevel server) tickServer(server);
-        else if (entityData.get(SPEED) != 0) move(entityData.get(SPEED));
+        else {
+            // A client runs ahead when the server is slow, but it must not show the blocks beyond their end.
+            double speed = entityData.get(SPEED), left = entityData.get(END) - along();
+            if (speed * left > 0) move(Math.copySign(Math.min(Math.abs(speed), Math.abs(left)), speed));
+        }
     }
 
     private void tickServer(ServerLevel server) {
@@ -212,6 +225,7 @@ public final class Moving extends Entity implements IEntityWithComplexSpawn {
         boolean blocked = step != 0 && blocked(server, step);
         if (machine != null) machine.trouble(blocked ? "something is in the way" : "");
         if (blocked) step = 0;
+        entityData.set(END, (float) to);
         entityData.set(SPEED, (float) step);
         if (step != 0) move(step);
         if (Math.abs(to - along()) < 1e-4 || machine == null) land(server, machine);
@@ -275,9 +289,7 @@ public final class Moving extends Entity implements IEntityWithComplexSpawn {
         Map<Entity, Double> riders = axis == Direction.Axis.Y ? riders() : Map.of();
         setPos(position(along() + step));
         riders.forEach((rider, top) -> {
-            // Each player's own client moves that player.
-            boolean mine = level().isClientSide ? rider.isControlledByLocalInstance() : !(rider instanceof Player);
-            if (!mine || rider.getDeltaMovement().y > 0.1) return;
+            if (!Solid.moves(rider) || rider.getDeltaMovement().y > 0.1) return;
             rider.setPos(rider.getX(), top + step, rider.getZ());
             rider.setDeltaMovement(rider.getDeltaMovement().multiply(1, 0, 1));
             rider.setOnGround(true);
@@ -377,24 +389,5 @@ public final class Moving extends Entity implements IEntityWithComplexSpawn {
 
         /** They stand somewhere, and are ordinary blocks again. */
         void arrived(int at);
-    }
-
-    /** One solid box of what moves. An entity has only one box of its own, and people must be able to walk into an elevator. */
-    private static final class Solid extends PartEntity<Moving> {
-        private final AABB box;
-
-        Solid(Moving parent, AABB box) {
-            super(parent);
-            this.box = box;
-            noPhysics = true;
-            blocksBuilding = true;
-        }
-
-        @Override protected AABB makeBoundingBox() { return box == null ? super.makeBoundingBox() : box.move(position()); }
-        @Override public boolean canBeCollidedWith() { return getParent().isAlive(); }
-        @Override public boolean isPickable() { return false; }
-        @Override protected void defineSynchedData(SynchedEntityData.Builder builder) {}
-        @Override protected void readAdditionalSaveData(CompoundTag tag) {}
-        @Override protected void addAdditionalSaveData(CompoundTag tag) {}
     }
 }

@@ -1,0 +1,62 @@
+# Guns
+
+Fifteen guns shoot. Lasers, rockets and the heavy sniper can only be carried for now.
+
+| Control | What it does |
+| --- | --- |
+| Left mouse button | Shoot. The gun loads by itself when you click with an empty one |
+| Right mouse button, held | Aim. One click still opens doors and presses buttons in reach |
+| R | Reload |
+| V | Load another kind of ammo. The old rounds come back |
+
+## Hits
+
+Damage counts out of 100, like the health of players. Minecraft's own creatures have a fifth of that health and take a fifth of the damage.
+The head takes double, arms, legs and feet take 70%. [Armor](armor-and-melee.md) stops the bullets of its class. All pellets of one shell count as one hit. Bullets cause bleeding.
+
+Bullets drop, and past their full range they lose damage, down to 35%. Power decides which walls they get through, on the same scale as the
+`breach_tier` in `data/subvoid/data_maps/block/material.json`. Minecraft's blocks are judged by the tools they need.
+
+| Power | Gets through |
+| --- | --- |
+| 1 | Machines, glass |
+| 2 | Wood, soil, shafts, and people |
+| 3 | Concrete, stone |
+| 4 | Steel |
+
+A wall of the same tier as the bullet only lets it through when it is thinner than about 70 cm. One tier more is enough for a whole block, with
+part of the damage. Bullets do not break blocks yet.
+
+## Loading
+
+Loose rounds go straight from the inventory into the gun. The pump shotgun takes them one by one, and shooting interrupts that.
+Armor-piercing rounds have 1 more power and 25% less damage. Hollow-point rounds have 1 less power and 30% more damage.
+
+Guns do not wear out or jam.
+
+## Numbers
+
+All numbers of guns are in `data/subvoid/data_maps/item/gun.json`, and those of ammo in `ammo.json` next to it. Data packs can change them.
+A gun without an entry does not shoot. The rules are in `sim/src/main/java/subvoid/sim/arms`.
+
+## Muzzle flash
+
+The flashes are in `textures/entity/muzzle_flash.png`: four rows for small guns, rifles, heavy guns and coil guns, with four pictures each.
+Every shot takes another picture, turned at random. The picture can have any size, as long as it keeps four rows and four columns.
+
+## Sounds
+
+The files in `assets/subvoid/sounds.json` are Minecraft's own for now. To replace one, put an `.ogg` file in `assets/subvoid/sounds` and name it
+there. Use mono and dry recordings, because the game places them in the world.
+
+## Lag
+
+Your own shots show at once. The client tells the server which moment it saw, and the server checks the shot against where everyone was then,
+up to 0.6 seconds back. Others are drawn four ticks behind the server, which is measured by the range in `mod/src/dev/java/subvoid/dev/Range.java`.
+The server also checks the rate of fire, the rounds, and where the shooter stands.
+
+## Test target
+
+The test target in the Weapons tab walks to and fro, has 100 health, and shows what hit it. Click it to make it stop or go,
+or click it with a piece of armor to dress it in a copy.
+Sneak and click to take it away.

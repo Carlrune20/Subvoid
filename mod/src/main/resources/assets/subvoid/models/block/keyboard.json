@@ -1,0 +1,30 @@
+{
+  "parent": "minecraft:block/block",
+  "textures": {"particle": "subvoid:block/keyboard", "t": "subvoid:block/keyboard"},
+  "elements": [
+    { "from": [1, 0, 5], "to": [15, 1, 12], "faces": {
+      "down": {"texture": "#t", "uv": [0.25, 0.5, 7.25, 7.5], "cullface": "down"},
+      "up": {"texture": "#t", "uv": [7.75, 0.5, 14.75, 7.5]},
+      "north": {"texture": "#t", "uv": [1.5, 8.5, 8.5, 9.5]},
+      "south": {"texture": "#t", "uv": [1.5, 8.5, 8.5, 9.5]},
+      "west": {"texture": "#t", "uv": [9.0, 8.5, 12.5, 9.5]},
+      "east": {"texture": "#t", "uv": [9.0, 8.5, 12.5, 9.5]}
+    } },
+    { "from": [1, 1, 11], "to": [15, 1.6, 12], "faces": {
+      "down": {"texture": "#t", "uv": [1.5, 8.5, 8.5, 9.5]},
+      "up": {"texture": "#t", "uv": [1.5, 8.5, 8.5, 9.5]},
+      "north": {"texture": "#t", "uv": [0.25, 13.5, 7.25, 14.0]},
+      "south": {"texture": "#t", "uv": [0.25, 13.5, 7.25, 14.0]},
+      "west": {"texture": "#t", "uv": [11.5, 13.5, 12.0, 14.0]},
+      "east": {"texture": "#t", "uv": [11.5, 13.5, 12.0, 14.0]}
+    } },
+    { "from": [7, 0.2, 12], "to": [8.6, 0.9, 16], "faces": {
+      "down": {"texture": "#t", "uv": [0.25, 8.5, 1.0, 12.5]},
+      "up": {"texture": "#t", "uv": [0.25, 8.5, 1.0, 12.5]},
+      "north": {"texture": "#t", "uv": [10.25, 13.5, 11.0, 14.0]},
+      "south": {"texture": "#t", "uv": [10.25, 13.5, 11.0, 14.0], "cullface": "south"},
+      "west": {"texture": "#t", "uv": [7.75, 13.5, 9.75, 14.0]},
+      "east": {"texture": "#t", "uv": [7.75, 13.5, 9.75, 14.0]}
+    } }
+  ]
+}

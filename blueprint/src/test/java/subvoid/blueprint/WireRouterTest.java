@@ -76,10 +76,29 @@ class WireRouterTest {
         assertFalse(WireRouter.route(room, List.of(new Cell(0, 0, 0), new Cell(63, 0, 0)), 30).isPresent());
     }
 
+    @Test
+    void mendsAroundANewBlock() {
+        List<Cell> old = cells(route(new Cell(0, 0, 4), new Cell(63, 0, 4)));
+        assertEquals(old, cells(WireRouter.mend(room, old).orElseThrow()));
+        room.blocks.add(old.get(old.size() / 2).block());
+        List<Cell> mended = cells(WireRouter.mend(room, old).orElseThrow());
+        assertEquals(old.getFirst(), mended.getFirst());
+        assertEquals(old.getLast(), mended.getLast());
+        assertEquals(mended.size(), new HashSet<>(mended).size());
+        for (Cell c : mended) assertTrue(WireRouter.supported(room, c), () -> c + " in " + mended);
+    }
+
+    @Test
+    void cannotMendABuriedEnd() {
+        List<Cell> old = cells(route(new Cell(0, 0, 4), new Cell(63, 0, 4)));
+        room.blocks.add(new BlockKey(0, 0, 0));
+        assertFalse(WireRouter.mend(room, old).isPresent());
+    }
+
     private List<Cell> route(Cell from, Cell to) { return WireRouter.route(room, List.of(from, to), 400).orElseThrow(); }
 
     private static List<Cell> cells(List<Cell> corners) {
         PortKey end = new PortKey(new BlockKey(0, 0, 0), "p");
-        return new Wire(UUID.randomUUID(), Bus.POWER, end, end, 1, corners).cells();
+        return new Wire(UUID.randomUUID(), "wire", Bus.POWER, end, end, 1, corners).cells();
     }
 }

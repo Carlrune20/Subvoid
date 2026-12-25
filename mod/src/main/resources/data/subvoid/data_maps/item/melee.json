@@ -1,0 +1,9 @@
+{
+  "values": {
+    "subvoid:steel_pipe": {"damage": 26, "reach": 3, "ticks": 18, "breath": 9, "stagger": 1},
+    "subvoid:wrench": {"damage": 22, "reach": 2.5, "ticks": 15, "breath": 7, "stagger": 0.6},
+    "subvoid:crowbar": {"damage": 24, "reach": 2.8, "ticks": 16, "breath": 8, "stagger": 0.4},
+    "subvoid:combat_knife": {"damage": 18, "reach": 2.4, "ticks": 8, "breath": 3, "blade": true, "loudness": 0.25},
+    "subvoid:scrap_machete": {"damage": 30, "reach": 3, "ticks": 15, "breath": 7, "blade": true, "loudness": 0.8}
+  }
+}

@@ -34,7 +34,9 @@ class BusNetworkTest {
         PowerSpec power = PowerSpec.NONE;
         PowerResult powered = PowerResult.NONE;
         RotationSpec rotation = RotationSpec.NONE;
-        double rpm;
+        double rpm, torque, meshed;
+        int teeth;
+        BlockKey chained;
         Radio radio;
         List<Join> joins = List.of();
         int overloads, owed, steps;
@@ -56,7 +58,13 @@ class BusNetworkTest {
         @Override public int owed() { return owed; }
         @Override public void repaid(int ticks) { owed -= ticks; }
         @Override public RotationSpec rotation(String port) { return rotation; }
-        @Override public void rotated(String port, RotationResult result) { rpm = result.rpm(); }
+        @Override public int teeth() { return teeth; }
+        @Override public BlockKey chained() { return chained; }
+        @Override public void meshed(double torque) { meshed = torque; }
+        @Override public void rotated(String port, RotationResult result) {
+            rpm = result.rpm();
+            torque += result.torque();
+        }
 
         @Override public void control(Outbox out) {
             outbox.forEach(f -> out.send("p", f));
@@ -124,6 +132,51 @@ class BusNetworkTest {
     }
 
     @Test
+    void gearsBesideEachOtherMesh() {
+        Box small = shaft(0, 0, 8), large = shaft(0, 1, 16), apart = shaft(0, 2, 16), other = shaft(1, 0, 0);
+        other.rotation = new RotationSpec(120, 5, 0);
+        large.rotation = new RotationSpec(0, 0, 2); // On each of its two ports.
+        network.tick();
+        assertEquals(120, small.rpm);
+        assertEquals(-60, large.rpm);
+        assertEquals(0, apart.rpm);
+        assertEquals(2, small.meshed);
+        assertEquals(4, large.meshed);
+        assertEquals(0, small.torque);
+        assertEquals(4, large.torque);
+    }
+
+    @Test
+    void aSmallCogwheelMeshesWithALargeOneAtADiagonal() {
+        Box small = shaft(0, 0, 0, 12), large = shaft(0, 1, 1, 24), back = shaft(0, 0, 2, 12), beside = shaft(0, 1, 2, 24), ahead = shaft(1, -1, 0, 24);
+        small.rotation = new RotationSpec(120, 5, 0);
+        network.tick();
+        assertEquals(-60, large.rpm);
+        assertEquals(120, back.rpm);
+        // Side by side, a small and a large one do not mesh, and neither do two that are not in one plane.
+        assertEquals(0, beside.rpm);
+        assertEquals(0, ahead.rpm);
+    }
+
+    @Test
+    void aChainTiesShaftsTogether() {
+        Box motor = shaft(0, 0, 0, 0), far = shaft(0, 6, 5, 0), oneSided = shaft(0, 3, 0, 0), tooFar = shaft(0, 0, 17, 0);
+        motor.rotation = new RotationSpec(120, 5, 0);
+        motor.chained = new BlockKey(0, 6, 5);
+        far.chained = new BlockKey(0, -6, -5);
+        oneSided.chained = new BlockKey(0, -3, 0);
+        network.tick();
+        assertEquals(120, far.rpm);
+        assertEquals(0, oneSided.rpm);
+        motor.chained = new BlockKey(0, 0, 17);
+        tooFar.chained = new BlockKey(0, 0, -17);
+        network.add(new BlockKey(0, 0, 0), motor);
+        network.tick();
+        assertEquals(0, far.rpm);
+        assertEquals(0, tooFar.rpm);
+    }
+
+    @Test
     void framesReachTheirAddressOneTickLater() {
         Box a = data(0, "a"), b = data(5, "b"), c = data(9, "c");
         network.add(wire(Bus.DATA, 0, 5, 1000));
@@ -149,6 +202,26 @@ class BusNetworkTest {
     }
 
     @Test
+    void framesOutliveChangesToTheirNetwork() {
+        Box a = data(0, "a"), b = data(5, "b");
+        network.add(wire(Bus.DATA, 0, 5, 1000));
+        a.outbox.add(new Frame("a", "b", "first", ""));
+        a.outbox.add(new Frame("a", Frame.EVERYONE, "second", ""));
+        network.tick();
+        Box c = data(9, "c");
+        network.add(wire(Bus.DATA, 5, 9, 1000));
+        network.tick();
+        assertEquals(List.of("first", "second"), b.inbox.stream().map(Frame::topic).toList());
+        assertEquals(List.of("second"), c.inbox.stream().map(Frame::topic).toList());
+
+        a.outbox.add(new Frame("a", "b", "third", ""));
+        network.tick();
+        network.remove(new BlockKey(0, 0, 0), a);
+        network.tick();
+        assertEquals(2, b.inbox.size());
+    }
+
+    @Test
     void slowLinksMakeFramesWait() {
         Box a = data(0, "a"), b = data(5, "b");
         network.add(wire(Bus.DATA, 0, 5, 12));
@@ -158,6 +231,21 @@ class BusNetworkTest {
             network.tick();
             assertEquals(i, b.inbox.size());
         }
+    }
+
+    @Test
+    void framesToEveryoneWaitForRoomToo() {
+        Box a = data(0, "a"), b = data(5, "b"), c = data(9, "c");
+        network.add(wire(Bus.DATA, 0, 5, 1000));
+        network.add(wire(Bus.DATA, 5, 9, 12));
+        for (int i = 0; i < 3; i++) a.outbox.add(new Frame("a", Frame.EVERYONE, "012345" + i, ""));
+        network.tick();
+        for (int i = 1; i <= 3; i++) {
+            network.tick();
+            assertEquals(3, b.inbox.size());
+            assertEquals(i, c.inbox.size());
+        }
+        assertEquals(List.of("0123450", "0123451", "0123452"), c.inbox.stream().map(Frame::topic).toList());
     }
 
     @Test
@@ -178,7 +266,7 @@ class BusNetworkTest {
         breaker.joins = List.of(Join.limited("p", "q", 400));
         network.add(new BlockKey(2, 0, 0), breaker);
         network.add(wire(Bus.POWER, 0, 2, 500));
-        network.add(new Wire(UUID.randomUUID(), Bus.POWER, new PortKey(new BlockKey(2, 0, 0), "q"), new PortKey(new BlockKey(5, 0, 0), "p"), 500, List.of(new Cell(0, 0, 0))));
+        network.add(new Wire(UUID.randomUUID(), "wire", Bus.POWER, new PortKey(new BlockKey(2, 0, 0), "q"), new PortKey(new BlockKey(5, 0, 0), "p"), 500, List.of(new Cell(0, 0, 0))));
         for (int i = 0; i < 2 * BusNetwork.BURN_TICKS; i++) network.tick();
         assertEquals(2 * BusNetwork.BURN_TICKS, breaker.overloads);
         assertEquals(List.of(), network.takeBurnt());
@@ -210,6 +298,17 @@ class BusNetworkTest {
         assertEquals(0, far.inbox.size() + other.inbox.size());
     }
 
+    /** A shaft along x. */
+    private Box shaft(int x, int y, int teeth) { return shaft(x, y, 0, teeth); }
+
+    private Box shaft(int x, int y, int z, int teeth) {
+        Box box = new Box(new Port("a", Bus.ROTATION, Flow.BOTH, Side.WEST, 3, 3, 0), new Port("b", Bus.ROTATION, Flow.BOTH, Side.EAST, 3, 3, 0));
+        box.joins = List.of(Join.gear("a", "b", 1));
+        box.teeth = teeth;
+        network.add(new BlockKey(x, y, z), box);
+        return box;
+    }
+
     private Box power(int x, int grade) {
         Box box = new Box(new Port("p", Bus.POWER, Flow.BOTH, Side.UP, 3, 3, grade));
         network.add(new BlockKey(x, 0, 0), box);
@@ -224,7 +323,7 @@ class BusNetworkTest {
     }
 
     private static Wire wire(Bus bus, int fromX, int toX, long capacity) {
-        return new Wire(UUID.randomUUID(), bus, new PortKey(new BlockKey(fromX, 0, 0), "p"), new PortKey(new BlockKey(toX, 0, 0), "p"),
+        return new Wire(UUID.randomUUID(), "wire", bus, new PortKey(new BlockKey(fromX, 0, 0), "p"), new PortKey(new BlockKey(toX, 0, 0), "p"),
                 capacity, List.of(new Cell(fromX * 8 + 3, 8, 3), new Cell(toX * 8 + 3, 8, 3)));
     }
 }

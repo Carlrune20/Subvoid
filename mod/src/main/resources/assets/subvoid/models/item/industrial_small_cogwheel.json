@@ -1,0 +1,7 @@
+{
+  "parent": "subvoid:item/cogwheel_small",
+  "textures": {
+    "t": "subvoid:item/industrial_gear",
+    "particle": "subvoid:item/industrial_gear"
+  }
+}

@@ -16,9 +16,13 @@ This mod is GPL-3.0. It adapts open source code from the projects below.
 | --- | --- | --- | --- |
 | [Create](https://github.com/Creators-of-Create/Create) | The Create Team / The Creators of Create | MIT (code only, assets are all rights reserved) | The welding tool is adapted from super glue, with the rules for which blocks move together. The idea of a rope pulley |
 
+No code is taken from [OpenComputers](https://github.com/MightyPirates/OpenComputers) or [OpenComputers II](https://github.com/fnuecke/oc2). The idea of
+computers built from parts, with joined screens and a keyboard, comes from them.
+
 ## Assets
 
-CJizzy supplied the item textures and the pictures, made with Gemini, that the block textures are cut from. The block models were built for this mod after those pictures.
+CJizzy supplied the concept art, made with Gemini. The models and textures were made for this mod after it. The textures in `art/worn/` are cut from an
+earlier set of those pictures.
 
 ## Libraries
 

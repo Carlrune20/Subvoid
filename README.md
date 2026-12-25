@@ -13,9 +13,17 @@ A sci-fi total conversion for Minecraft 1.21.1 on NeoForge.
 | `sites` | Sites made in the block editor | |
 
 Build with `./gradlew build`. Run the in-game tests with `./gradlew :mod:runGameTest`. See [CREDITS.md](CREDITS.md) for reused
-code and [docs/assets.md](docs/assets.md) for the textures and models still to come.
+code and [docs/assets.md](docs/assets.md) for the models and textures.
 
-[docs/terminals.md](docs/terminals.md) explains the shell that terminals and microcontrollers run.
-[docs/moving-blocks.md](docs/moving-blocks.md) explains elevators and doors, which are welded from ordinary blocks.
+[docs/hardware.md](docs/hardware.md) explains computers made of parts, [docs/terminals.md](docs/terminals.md) the shell they run, and [docs/microcontrollers.md](docs/microcontrollers.md) microcontrollers and tablets.
+[docs/wires.md](docs/wires.md) explains wires, and [docs/moving-blocks.md](docs/moving-blocks.md) elevators, doors and things that turn, which are welded from ordinary blocks.
+[docs/gears.md](docs/gears.md) explains gears, clutches, gearshifts and brakes.
+
+[docs/player.md](docs/player.md) explains health, hunger, medicine, loot bags, lying down and climbing.
+[docs/skies.md](docs/skies.md) explains the skies and the light on the world.
+[docs/terrain.md](docs/terrain.md) explains the land and how to change it.
+[docs/guns.md](docs/guns.md) explains the guns, their ammo, and what stops a bullet, and [docs/armor-and-melee.md](docs/armor-and-melee.md) armor, pipes and knives.
 
 Open the block editor with `./gradlew :editor:run`. [docs/editor.md](docs/editor.md) explains how to use it.
+
+Vehicles are not part of version 1.

@@ -16,6 +16,7 @@ import org.junit.jupiter.api.Test;
 import subvoid.api.BlockKey;
 import subvoid.api.Cell;
 import subvoid.api.PortKey;
+import subvoid.api.Side;
 
 class SiteTest {
     private static Catalog catalog;
@@ -130,6 +131,22 @@ class SiteTest {
     }
 
     @Test
+    void checkFindsBearingsWithoutRoom() {
+        BlockKey bearing = new BlockKey(12, 3, 12), last = new BlockKey(14, 4, 12);
+        editor.set(bearing, BlockRef.parse("bearing[face=floor,facing=north]"));
+        assertTrue(problems().stream().anyMatch(p -> p.contains("nothing in front of it")), problems()::toString);
+        editor.fill(Area.between(new BlockKey(12, 4, 12), last), BlockRef.parse("concrete"));
+        editor.weld(Area.between(new BlockKey(12, 4, 12), last));
+        // Right beside the hinge a block is no problem, but halfway to where it opens it is.
+        editor.set(new BlockKey(11, 4, 12), BlockRef.parse("concrete"));
+        assertTrue(problems().stream().noneMatch(p -> p.contains("cannot turn")), problems()::toString);
+        editor.set(new BlockKey(13, 4, 13), BlockRef.parse("concrete"));
+        assertTrue(problems().stream().anyMatch(p -> p.contains("cannot turn")), problems()::toString);
+        editor.configure(bearing, "open", "-90");
+        assertTrue(problems().stream().noneMatch(p -> p.contains("cannot turn")), problems()::toString);
+    }
+
+    @Test
     void savesAndLoadsWithoutLoss() throws IOException {
         editor.mark(new Marker(Marker.Kind.LOOT, "crate", new BlockKey(3, 1, 3)));
         String text = SiteFile.print(site);
@@ -237,13 +254,71 @@ class SiteTest {
     }
 
     @Test
+    void gearsPassTurningOn() {
+        BlockKey motor = new BlockKey(4, 1, 4), shaft = new BlockKey(4, 1, 5), beside = new BlockKey(5, 1, 5), fan = new BlockKey(5, 1, 6);
+        editor.set(motor, BlockRef.parse("motor[facing=south]"));
+        editor.connect(new PortKey(GENERATOR, "power"), new PortKey(motor, "power"), "red_wire", List.of());
+        for (BlockKey at : List.of(shaft, beside)) editor.set(at, BlockRef.parse("shaft[axis=z]"));
+        editor.set(fan, BlockRef.parse("fan[facing=south]"));
+        assertFalse(new Circuit(site, catalog).running(fan));
+        editor.configure(shaft, "gear", "basic_small_cogwheel");
+        editor.configure(beside, "gear", "basic_small_cogwheel");
+        assertTrue(new Circuit(site, catalog).running(fan));
+        editor.configure(beside, "gear", "basic_large_cogwheel");
+        assertFalse(new Circuit(site, catalog).running(fan));
+        assertTrue(problems().contains("The cogwheels at 4 1 5 and 5 1 5 are too big to sit so close"));
+        editor.configure(beside, "gear", "wooden_large");
+        assertTrue(problems().contains("The gears at 5 1 5 are left out. There is no gear called wooden_large"));
+        // A small one at a diagonal fits a large one.
+        BlockKey above = new BlockKey(3, 2, 5), end = new BlockKey(3, 2, 6);
+        editor.set(above, BlockRef.parse("shaft[axis=z]"));
+        editor.set(end, BlockRef.parse("fan[facing=south]"));
+        editor.configure(above, "gear", "basic_large_cogwheel");
+        assertTrue(new Circuit(site, catalog).running(end));
+    }
+
+    @Test
+    void chainsPassTurningOn() {
+        BlockKey motor = new BlockKey(4, 1, 4), shaft = new BlockKey(4, 1, 5), far = new BlockKey(7, 3, 5), fan = new BlockKey(7, 3, 6);
+        editor.set(motor, BlockRef.parse("motor[facing=south]"));
+        editor.connect(new PortKey(GENERATOR, "power"), new PortKey(motor, "power"), "red_wire", List.of());
+        for (BlockKey at : List.of(shaft, far)) editor.set(at, BlockRef.parse("shaft[axis=z]"));
+        editor.set(fan, BlockRef.parse("fan[facing=south]"));
+        editor.configure(shaft, "chain", "3 2 0");
+        assertTrue(new Circuit(site, catalog).running(fan));
+        editor.copy(Area.between(shaft, far), new BlockKey(12, 1, 12), 1, false);
+        assertTrue(site.settings.values().stream().anyMatch(settings -> "0 2 3".equals(settings.get("chain"))));
+        editor.configure(shaft, "chain", "3 1 0");
+        assertFalse(new Circuit(site, catalog).running(fan));
+        assertTrue(problems().contains("The chain at 4 1 5 is left out. There is no parallel shaft at 7 2 5"));
+    }
+
+    @Test
+    void gearsInAGearboxPassTurningOn() {
+        BlockKey motor = new BlockKey(4, 1, 4), box = new BlockKey(4, 1, 5), corner = new BlockKey(4, 1, 6), fan = new BlockKey(5, 1, 6);
+        editor.set(motor, BlockRef.parse("motor[facing=south]"));
+        editor.connect(new PortKey(GENERATOR, "power"), new PortKey(motor, "power"), "red_wire", List.of());
+        editor.set(box, BlockRef.parse("gear_case[facing=south]"));
+        editor.set(corner, BlockRef.parse("corner_gearbox[face=floor]"));
+        editor.set(fan, BlockRef.parse("fan[facing=east]"));
+        assertFalse(new Circuit(site, catalog).running(fan));
+        editor.configure(box, "gears", "5b:basic_small 2b:basic_large 2f:basic_small 5f:basic_large");
+        // Open at the top and seen from there, with the north below: its left is the east.
+        editor.configure(corner, "gears", "%s:basic_large left:basic_large".formatted(catalog.state(site.get(corner)).ports().stream().filter(port -> port.side() == Side.NORTH).findFirst().orElseThrow().name()));
+        assertTrue(new Circuit(site, catalog).running(fan));
+        editor.configure(corner, "gears", "left:basic_small right:basic_large");
+        assertFalse(new Circuit(site, catalog).running(fan));
+        assertTrue(problems().stream().anyMatch(problem -> problem.startsWith("The gears at 4 1 6 are left out")));
+    }
+
+    @Test
     void switchesAndShaftsDecideWhatRuns() {
         BlockKey motor = new BlockKey(4, 1, 4), button = new BlockKey(3, 3, 1);
         editor.set(motor, BlockRef.parse("motor[facing=south]"));
         editor.set(new BlockKey(4, 1, 5), BlockRef.parse("shaft[axis=z]"));
         editor.set(new BlockKey(4, 1, 6), BlockRef.parse("fan[facing=south]"));
         assertFalse(new Circuit(site, catalog).running(new BlockKey(4, 1, 6)));
-        editor.connect(new PortKey(GENERATOR, "power"), new PortKey(motor, "power"), "power_wire", List.of());
+        editor.connect(new PortKey(GENERATOR, "power"), new PortKey(motor, "power"), "yellow_wire", List.of());
         assertTrue(new Circuit(site, catalog).running(new BlockKey(4, 1, 6)));
         editor.set(button, BlockRef.parse("switch[facing=south]"));
         editor.connect(new PortKey(button, "data"), new PortKey(LAMP, "data"), null, List.of());

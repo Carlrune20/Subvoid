@@ -1,36 +1,67 @@
-# Assets to replace
+# Models and textures
 
-Textures are in `mod/src/main/resources/assets/subvoid/textures/`. To replace one, save the new file under the same name. It must be
-square, and 16, 32, 64, 128 or 256 pixels wide. No code changes are needed. The game and the block editor use the same files.
+Models are in `mod/src/main/resources/assets/subvoid/models/`, textures in `textures/` next to it. The game and the block editor use
+the same files. They follow CJizzy's concept art: light grey shells, dark frames, blue, cyan, green and amber accents, and 32 pixels
+to a block.
 
-The block textures are 32 pixels wide, cut from the pictures CJizzy supplied. The models are built after the same pictures and share
-textures: `steel_plate.png`, `machine.png`, `metal.png` and `casing.png` are on most machines, so replacing one changes them all.
-Each model lists the textures it uses, and opens in [Blockbench](https://www.blockbench.net) as a "Java Block/Item" model.
+All blocks share a few materials, so that they fit next to each other. Each has seven tones from dark to light, with bluish shadows and
+warm lights, and its own grain, worn edges and scratches:
 
-- Parts that glow have two textures, such as `lens.png` and `lens_off.png`, or are a small box with its own light in the model.
-- Items carried in hand are flat pictures, `item/<name>.png`, 16 pixels wide.
+| Material | Where |
+| --- | --- |
+| Painted shell, light grey | Power, computers, lights and small devices |
+| Cast steel, mid grey | Everything that turns or moves: shafts, gearboxes, clutch, brake, gearshift, fan, bearing, pulley, door drive, door panel, platform, pipe |
+| Dark frame, bare metal | Frames, vents and feet, and shafts, sockets and bolts on both kinds |
+| Blue, red, copper, olive, amber | Small parts only, in quiet tones. Bright colors are for things that glow |
 
-Still from before: the items in hand and the three wires in the world, which were not in the pictures.
+Ground blocks keep Minecraft's 16 pixels, because they stand next to its plants. Their tones are close together and have no large light
+or dark areas, which would show as a grid on a hillside.
+
+Every block and item has one texture sheet with its own name, which holds all its sides, and a model that says where each side is on
+the sheet. The states of a block share its sheet. To repaint something, change the sheet and keep its size. To change its shape, open
+the model in [Blockbench](https://www.blockbench.net) as a "Java Block/Item" model.
+
+Lights, screens and other parts that glow are thin boxes of their own in the model, with their own light.
+
+The first, rusty set is in `art/worn/`. It is for run-down places later, and is not part of the mod yet.
 
 | Block | Model files in `models/block/` | Notes |
 | --- | --- | --- |
-| Concrete, steel plate | `concrete.json`, `steel_plate.json` | Textures `concrete.png` and `steel_plate.png` |
-| Generator, battery, breaker, lamp, switch, motor, fan, jammer, door drive | `<name>.json`, `<name>_active.json` | The second model shows while it is on. Front faces north |
-| Junction box, gearbox, corner gearbox, EMP charge, rope pulley | `<name>.json` | Front faces north |
-| Terminal | `terminal.json` | The game writes on the front, on the glass, 11.6 pixels wide, starting 2.2 pixels from the side and from the top. `MachineRenderer` holds these numbers |
-| Ceiling light, emergency light, sensor, antenna, microcontroller, elevator call panel | `<name>.json`, `<name>_active.json` | Drawn hanging on a wall behind them, facing north. The game tips them onto floors and ceilings |
+| Concrete, steel plate | `concrete.json`, `steel_plate.json` | The same picture on every side, which repeats without a seam |
+| Generator, battery, breaker, lamp, switch, motor, fan, jammer, door drive, clutch, brake, computer cases, programmer | `<name>.json`, `<name>_active.json` | The second model shows while it is on. Front faces north |
+| Junction box, gearbox, corner gearbox, gear case, EMP charge, rope pulley, keyboard | `<name>.json` | Front faces north |
+| Terminal | `terminal.json`, `terminal_active.json` | The game writes on the glass, which is tilted. `MachineRenderer` holds the numbers. `terminal_item.json` is for the hand |
+| Screen | `screen.json`, `screen_active.json` | The glass and the back. `screen_left.json`, `_right`, `_up` and `_down` are the edges, which are left out where another screen of the same display is |
+| Ceiling light, emergency light, sensor, antenna, the four microcontrollers, elevator call panel | `<name>.json`, `<name>_active.json` | Drawn hanging on a wall behind them, facing north. The game tips them onto floors and ceilings |
 | Fan rotor | `fan_rotor.json` | Drawn separately inside the fan's housing, because it turns about the middle of the block. `fan_item.json` is the fan with its rotor, for the hand |
+| Bearing | `bearing.json`, `bearing_plate.json` | A plain test model. The plate is drawn separately, because it turns with the load about the middle of the block. Both are drawn on a wall behind them, with the plate facing north. `bearing_item.json` is both, for the hand |
+| Valve wheel, hand winch | `valve_wheel.json` and `valve_wheel_wheel.json`, `hand_winch.json` and `hand_winch_crank.json` | Plain test models. The second one is drawn separately, because it turns about the middle of the block. Both hang on a wall behind them, facing north. `<name>_item.json` is both, for the hand |
+| Drive chain | `chain_link.json` | A plain test model of one link, along x through the middle. The game lays out one every 0.2 blocks. The wheels at the ends are small basic gears |
+| Pipe | `pipe.json` | A plain test model, drawn upright |
 | Platform | `platform.json` | A grate on a braced frame, for elevator floors and catwalks |
-| Covered shaft | `covered_shaft.json` | Drawn upright |
+| Gearshift | `gearshift_r.json`, `gearshift_n.json`, `gearshift_1.json` to `gearshift_3.json` | One for each position of its lever |
+| Gears and cogwheels | `models/obj/gear_small.obj`, `gear_medium.obj`, `gear_large.obj`, `cogwheel_small.obj`, `cogwheel_large.obj`, and `textures/item/basic_gear.png` to `advanced_gear.png` | Turning about z through the middle. One block wide between the shafts of two gears, which gearboxes draw at about a quarter of that. Cogwheels are drawn as they are: a small one reaches 0.5 blocks to where it meshes and a large one 0.91 |
+| Shafts inside gearboxes | `thin_shaft.json` | Along z, and drawn as long as they need to be |
+| Covered shaft, shaft | `covered_shaft.json`, `shaft.json` | Drawn upright |
 | Door panel | `door_panel.json` | A thin wall that runs from west to east, for sliding doors. Doors can be made of any other block too |
-| Shaft | `shaft.json` | 4 pixels thick, drawn upright |
 
-| Other | File |
-| --- | --- |
-| Wires in the world | `textures/block/power_wire.png`, `textures/block/thin_power_wire.png`, `textures/block/data_wire.png` |
-| Wire spools and meter in hand | `models/item/power_wire.json`, `thin_power_wire.json`, `data_wire.json`, `meter.json` |
-| Welding tool in hand | `models/item/welder.json` |
-| Fuel can and disks | `models/item/fuel_can.json`, `tape_disk.json`, `hdd_disk.json`, `ssd_disk.json`, `flash_disk.json` |
+Items carried in hand are models too, in `models/item/`. Computer parts are `<tier>_<part>.json`. Basic parts are light grey and
+green, industrial ones dark with orange, military ones olive, and advanced ones white and blue. Wires in the world are plain colors
+in `textures/block/`, one for data and eight for power.
+
+The tablet is `tablet.json` with a dark screen and `tablet_on.json` with a lit one.
+
+## Weapons and armor
+
+They follow CJizzy's concept art too. They can be carried and worn, but do nothing yet.
+
+Guns point north and share one style: hulls with cut corners, slanted vents, dark grips. Parts that will glow later are boxes of their
+own, named `glow` in the model. Melee weapons stand upright with the edge to the north.
+
+Each set of armor has one texture, `textures/item/<set>_armor.png`, for the items and for the people who wear it. The items are
+`models/item/<set>_helmet.json`, `_chest`, `_legs` and `_boots`. The worn shapes are in `armor/<set>.json`, as boxes on the parts of
+Minecraft's player model: `at` is the corner of a box, `size` its size, `grow` how much it is widened on each side without changing its
+place on the texture, and `uv` that place. The texture has two pixels for each of these units.
 
 ## Where wires attach
 
@@ -46,7 +77,20 @@ in pixels from the west, bottom and north edges of the block.
 | Switch | Data | Bottom | 6-7 from west, 12-13 from north |
 | Terminal | Power | West | 12-13 from north, 0-1 from bottom |
 | Terminal | Data | East | 12-13 from north, 0-1 from bottom |
+| Desktop, rack and rugged computer | Power | West | 12-13 from north, 0-1 from bottom |
+| Desktop, rack and rugged computer | Data | East | 12-13 from north, 0-1 from bottom |
+| Screen | Data | Bottom | 6-7 from west, 14-15 from north |
 | Door drive | Power, data | Front | 2-3 and 12-13 from west, 12-13 from bottom |
 | Junction box | Power | All six faces | 6-7 on both axes |
 
 `catalog/blocks.json` lists every port exactly.
+
+## Interface
+
+The inventory, the hotbar and the corners of the screen are on one sheet, after CJizzy's concept art. It exists four times,
+`textures/gui/tactical_2.png` to `tactical_6.png`: the number says how many pixels of the screen one pixel of the interface has. The game
+takes the one that fits the interface size of the player, so that everything is sharp. The places on it are in `Tactical.java`,
+`FieldInventory.java` and `Hotbar.java`. Icons are white and get their color in the game.
+
+Letters and numbers are our own too, in `textures/gui/tactical_text_2.png` to `tactical_text_6.png`, with corners that are cut a little.
+`Lettering.java` writes them. Text with letters that they lack comes from Minecraft's font.

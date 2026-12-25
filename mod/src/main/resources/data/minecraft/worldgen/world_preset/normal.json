@@ -1,0 +1,337 @@
+{
+  "dimensions": {
+    "minecraft:overworld": {
+      "type": "subvoid:planet",
+      "generator": {
+        "type": "minecraft:noise",
+        "biome_source": {
+          "type": "minecraft:multi_noise",
+          "biomes": [
+            {
+              "biome": "subvoid:high_peaks",
+              "parameters": {
+                "temperature": [
+                  -2,
+                  2
+                ],
+                "humidity": [
+                  -2,
+                  2
+                ],
+                "continentalness": [
+                  0.875,
+                  2
+                ],
+                "erosion": [
+                  -2,
+                  2
+                ],
+                "weirdness": [
+                  -2,
+                  2
+                ],
+                "depth": [
+                  -2,
+                  2
+                ],
+                "offset": 0
+              }
+            },
+            {
+              "biome": "subvoid:highlands",
+              "parameters": {
+                "temperature": [
+                  -2,
+                  2
+                ],
+                "humidity": [
+                  -2,
+                  2
+                ],
+                "continentalness": [
+                  0.375,
+                  0.875
+                ],
+                "erosion": [
+                  -2,
+                  0.5
+                ],
+                "weirdness": [
+                  -2,
+                  2
+                ],
+                "depth": [
+                  -2,
+                  2
+                ],
+                "offset": 0
+              }
+            },
+            {
+              "biome": "subvoid:highlands",
+              "parameters": {
+                "temperature": [
+                  -2,
+                  2
+                ],
+                "humidity": [
+                  -2,
+                  2
+                ],
+                "continentalness": [
+                  0.55,
+                  0.875
+                ],
+                "erosion": [
+                  0.5,
+                  2
+                ],
+                "weirdness": [
+                  -2,
+                  2
+                ],
+                "depth": [
+                  -2,
+                  2
+                ],
+                "offset": 0
+              }
+            },
+            {
+              "biome": "subvoid:rocky_desert",
+              "parameters": {
+                "temperature": [
+                  -2,
+                  2
+                ],
+                "humidity": [
+                  -2,
+                  2
+                ],
+                "continentalness": [
+                  0.375,
+                  0.55
+                ],
+                "erosion": [
+                  0.5,
+                  2
+                ],
+                "weirdness": [
+                  -2,
+                  2
+                ],
+                "depth": [
+                  -2,
+                  2
+                ],
+                "offset": 0
+              }
+            },
+            {
+              "biome": "subvoid:rocky_desert",
+              "parameters": {
+                "temperature": [
+                  -2,
+                  2
+                ],
+                "humidity": [
+                  -2,
+                  2
+                ],
+                "continentalness": [
+                  -2,
+                  0.375
+                ],
+                "erosion": [
+                  0.5,
+                  2
+                ],
+                "weirdness": [
+                  -2,
+                  0.5
+                ],
+                "depth": [
+                  -2,
+                  2
+                ],
+                "offset": 0
+              }
+            },
+            {
+              "biome": "subvoid:lakeshore",
+              "parameters": {
+                "temperature": [
+                  -2,
+                  2
+                ],
+                "humidity": [
+                  -2,
+                  2
+                ],
+                "continentalness": [
+                  -2,
+                  0.375
+                ],
+                "erosion": [
+                  -2,
+                  2
+                ],
+                "weirdness": [
+                  0.5,
+                  2
+                ],
+                "depth": [
+                  -2,
+                  2
+                ],
+                "offset": 0
+              }
+            },
+            {
+              "biome": "subvoid:dune_desert",
+              "parameters": {
+                "temperature": [
+                  -2,
+                  2
+                ],
+                "humidity": [
+                  -2,
+                  -0.3
+                ],
+                "continentalness": [
+                  -2,
+                  0.375
+                ],
+                "erosion": [
+                  -2,
+                  0.5
+                ],
+                "weirdness": [
+                  -2,
+                  0.5
+                ],
+                "depth": [
+                  -2,
+                  2
+                ],
+                "offset": 0
+              }
+            },
+            {
+              "biome": "subvoid:teal_scrub",
+              "parameters": {
+                "temperature": [
+                  -2,
+                  2
+                ],
+                "humidity": [
+                  -0.3,
+                  -0.05
+                ],
+                "continentalness": [
+                  -2,
+                  0.375
+                ],
+                "erosion": [
+                  -2,
+                  0.5
+                ],
+                "weirdness": [
+                  -2,
+                  0.5
+                ],
+                "depth": [
+                  -2,
+                  2
+                ],
+                "offset": 0
+              }
+            },
+            {
+              "biome": "subvoid:blue_steppe",
+              "parameters": {
+                "temperature": [
+                  -2,
+                  2
+                ],
+                "humidity": [
+                  -0.05,
+                  0.3
+                ],
+                "continentalness": [
+                  -2,
+                  0.375
+                ],
+                "erosion": [
+                  -2,
+                  0.5
+                ],
+                "weirdness": [
+                  -2,
+                  0.5
+                ],
+                "depth": [
+                  -2,
+                  2
+                ],
+                "offset": 0
+              }
+            },
+            {
+              "biome": "subvoid:blue_forest",
+              "parameters": {
+                "temperature": [
+                  -2,
+                  2
+                ],
+                "humidity": [
+                  0.3,
+                  2
+                ],
+                "continentalness": [
+                  -2,
+                  0.375
+                ],
+                "erosion": [
+                  -2,
+                  0.5
+                ],
+                "weirdness": [
+                  -2,
+                  0.5
+                ],
+                "depth": [
+                  -2,
+                  2
+                ],
+                "offset": 0
+              }
+            }
+          ]
+        },
+        "settings": "subvoid:planet"
+      }
+    },
+    "minecraft:the_end": {
+      "type": "minecraft:the_end",
+      "generator": {
+        "type": "minecraft:noise",
+        "biome_source": {
+          "type": "minecraft:the_end"
+        },
+        "settings": "minecraft:end"
+      }
+    },
+    "minecraft:the_nether": {
+      "type": "minecraft:the_nether",
+      "generator": {
+        "type": "minecraft:noise",
+        "biome_source": {
+          "type": "minecraft:multi_noise",
+          "preset": "minecraft:nether"
+        },
+        "settings": "minecraft:nether"
+      }
+    }
+  }
+}

@@ -1,0 +1,30 @@
+{
+  "parent": "minecraft:block/block",
+  "textures": {"particle": "subvoid:block/thin_shaft", "t": "subvoid:block/thin_shaft"},
+  "elements": [
+    { "from": [7.45, 7.772, 0.0], "to": [8.55, 8.228, 16.0], "faces": {
+      "north": {"texture": "#t", "uv": [10.25, 0.25, 10.75, 0.5]},
+      "south": {"texture": "#t", "uv": [10.25, 0.25, 10.75, 0.5]},
+      "west": {"texture": "#t", "uv": [1.75, 0.25, 9.75, 0.5]},
+      "east": {"texture": "#t", "uv": [1.75, 0.25, 9.75, 0.5]}
+    } },
+    { "from": [7.772, 7.45, 0.012], "to": [8.228, 8.55, 15.988], "faces": {
+      "down": {"texture": "#t", "uv": [0.25, 0.25, 0.5, 8.25]},
+      "up": {"texture": "#t", "uv": [0.25, 0.25, 0.5, 8.25]},
+      "north": {"texture": "#t", "uv": [1.0, 0.25, 1.25, 0.75]},
+      "south": {"texture": "#t", "uv": [1.0, 0.25, 1.25, 0.75]}
+    } },
+    { "from": [7.45, 7.772, 0.024], "to": [8.55, 8.228, 15.976], "rotation": {"axis": "z", "angle": 45, "origin": [8, 8, 8]}, "faces": {
+      "north": {"texture": "#t", "uv": [10.25, 0.25, 10.75, 0.5]},
+      "south": {"texture": "#t", "uv": [10.25, 0.25, 10.75, 0.5]},
+      "west": {"texture": "#t", "uv": [1.75, 0.25, 9.75, 0.5]},
+      "east": {"texture": "#t", "uv": [1.75, 0.25, 9.75, 0.5]}
+    } },
+    { "from": [7.772, 7.45, 0.036], "to": [8.228, 8.55, 15.964], "rotation": {"axis": "z", "angle": 45, "origin": [8, 8, 8]}, "faces": {
+      "down": {"texture": "#t", "uv": [0.25, 0.25, 0.5, 8.25]},
+      "up": {"texture": "#t", "uv": [0.25, 0.25, 0.5, 8.25]},
+      "north": {"texture": "#t", "uv": [1.0, 0.25, 1.25, 0.75]},
+      "south": {"texture": "#t", "uv": [1.0, 0.25, 1.25, 0.75]}
+    } }
+  ]
+}

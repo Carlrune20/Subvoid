@@ -60,6 +60,23 @@ class GeometryTest {
 
     private static Wire wire(Cell... corners) {
         PortKey end = new PortKey(new BlockKey(0, 0, 0), "p");
-        return new Wire(UUID.randomUUID(), Bus.POWER, end, end, 1, List.of(corners));
+        return new Wire(UUID.randomUUID(), "wire", Bus.POWER, end, end, 1, List.of(corners));
+    }
+
+    @Test
+    void turnsAboutEveryAxis() {
+        assertEquals(Side.EAST, Side.NORTH.about(Side.UP, 1));
+        assertEquals(Side.WEST, Side.NORTH.about(Side.DOWN, 1));
+        for (Side axis : Side.values()) {
+            assertEquals(axis, axis.about(axis, 1));
+            for (Side side : Side.values()) {
+                assertEquals(side, side.about(axis, 1).about(axis, 3));
+                assertEquals(side.about(axis, 3), side.about(axis.opposite(), 1));
+                // A cell on one side of a block ends up on the side that this one turned to.
+                Cell middle = new Cell(3, 4, 3), turned = middle.next(side).next(side).next(side).about(axis, 1), still = middle.about(axis, 1);
+                Side to = side.about(axis, 1);
+                assertEquals(still.next(to).next(to).next(to), turned);
+            }
+        }
     }
 }

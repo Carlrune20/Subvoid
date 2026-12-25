@@ -1,0 +1,98 @@
+package subvoid.sim.shell;
+
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Set;
+import java.util.TreeMap;
+import java.util.concurrent.ThreadLocalRandom;
+import java.util.function.Consumer;
+import subvoid.api.Frame;
+
+/** What a computer has to do with other computers on its network: who is there, and connections in both directions. */
+final class Wire {
+    private static final String PING = "ping", PONG = "pong";
+    static final Set<String> TOPICS = Set.of(PING, PONG, Stream.TOPIC);
+    private static final int MAX_VISITS = 4, MAX_ANSWERS = 64;
+
+    /** @param ticks how long it took */
+    record Answer(String system, long ticks) {}
+
+    private final Computer computer;
+    private final Consumer<Frame> network;
+    private final List<Stream> streams = new ArrayList<>();
+    private final List<Visit> visits = new ArrayList<>();
+    /** Who answered the last ping. */
+    private final TreeMap<String, Answer> answers = new TreeMap<>();
+    private long asked;
+
+    Wire(Computer computer, Consumer<Frame> network) {
+        this.computer = computer;
+        this.network = network;
+    }
+
+    void reset() {
+        streams.clear();
+        visits.clear();
+        answers.clear();
+    }
+
+    /** Asks a computer whether it is there. */
+    void ping(String to) {
+        answers.clear();
+        asked = computer.uptime();
+        network.accept(new Frame(computer.address(), to, PING, "?"));
+    }
+
+    TreeMap<String, Answer> answers() { return answers; }
+
+    /** Connects to another computer. */
+    Stream connect(String name) throws ShellError {
+        String address = computer.devices().address(name);
+        if (address.equals(computer.address())) throw new ShellError("that is this computer");
+        Stream stream = new Stream(address, Integer.toString(ThreadLocalRandom.current().nextInt(46_656, 1_679_616), 36), network, computer::address);
+        streams.add(stream);
+        return stream;
+    }
+
+    void disconnect(Stream stream) {
+        stream.close();
+        streams.remove(stream);
+    }
+
+    private boolean open() {
+        return !computer.simple() && computer.system() != null && !Lodestar.installer(computer.system()) && !Lodestar.setting(computer.settings(), "remote", "on").equals("off");
+    }
+
+    void heard(Frame frame) {
+        boolean mine = frame.to().equals(computer.address());
+        if (!mine && !frame.to().equals(Frame.EVERYONE)) return;
+        switch (frame.topic()) {
+            case PING -> { if (computer.root() != null) network.accept(new Frame(computer.address(), frame.from(), PONG, computer.simple() ? "microcontroller" : "Lodestar " + Lodestar.VERSION)); }
+            case PONG -> { if (answers.size() < MAX_ANSWERS) answers.put(frame.from(), new Answer(frame.body(), computer.uptime() - asked)); }
+            default -> {
+                int space = frame.body().indexOf(' ');
+                if (!mine || space < 0) return;
+                String id = frame.body().substring(0, space), text = frame.body().substring(space + 1);
+                Stream stream = find(frame.from(), id);
+                if (stream == null && Stream.opens(text) && open() && visits.size() < MAX_VISITS) {
+                    stream = new Stream(frame.from(), id, network, computer::address);
+                    visits.add(new Visit(computer, stream));
+                }
+                if (stream != null) stream.heard(text);
+                // One that has heard nothing yet only lost its first frame, and sends it again.
+                else if (!text.startsWith("x") && !text.matches("(?s)(\\d+|-) 0( .*)?")) network.accept(new Frame(computer.address(), frame.from(), Stream.TOPIC, id + " x"));
+            }
+        }
+    }
+
+    private Stream find(String peer, String id) {
+        for (Stream stream : streams) if (stream.peer.equals(peer) && stream.id.equals(id)) return stream;
+        for (Visit visit : visits) if (visit.stream.peer.equals(peer) && visit.stream.id.equals(id)) return visit.stream;
+        return null;
+    }
+
+    void tick() {
+        streams.forEach(Stream::tick);
+        for (Visit visit : List.copyOf(visits)) if (visit.tick()) visits.remove(visit);
+    }
+}

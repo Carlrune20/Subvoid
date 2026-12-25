@@ -1,0 +1,33 @@
+{
+  "parent": "minecraft:block/block",
+  "textures": {"particle": "subvoid:block/external_tape_drive", "t": "subvoid:block/external_tape_drive"},
+  "elements": [
+    { "from": [1, 0.6, 3], "to": [15, 5, 16], "faces": {
+      "down": {"texture": "#t", "uv": [0.25, 0.25, 7.25, 6.75]},
+      "up": {"texture": "#t", "uv": [0.25, 0.25, 7.25, 6.75]},
+      "north": {"texture": "#t", "uv": [0.25, 7.25, 7.25, 9.5]},
+      "south": {"texture": "#t", "uv": [0.25, 7.25, 7.25, 9.5], "cullface": "south"},
+      "west": {"texture": "#t", "uv": [7.75, 7.25, 14.25, 9.5]},
+      "east": {"texture": "#t", "uv": [7.75, 7.25, 14.25, 9.5]}
+    } },
+    { "from": [1.6, 0, 3.6], "to": [14.4, 0.6, 15.4], "faces": {
+      "down": {"texture": "#t", "uv": [7.75, 0.25, 14.25, 6.25], "cullface": "down"},
+      "up": {"texture": "#t", "uv": [7.75, 0.25, 14.25, 6.25]},
+      "north": {"texture": "#t", "uv": [5.0, 10.0, 11.5, 10.25]},
+      "south": {"texture": "#t", "uv": [5.0, 10.0, 11.5, 10.25]},
+      "west": {"texture": "#t", "uv": [0.25, 12.0, 6.25, 12.25]},
+      "east": {"texture": "#t", "uv": [0.25, 12.0, 6.25, 12.25]}
+    } },
+    { "from": [4.5, 1.6, 2.9], "to": [11.5, 4.6, 3.2], "faces": {
+      "down": {"texture": "#t", "uv": [6.75, 12.0, 10.25, 12.25]},
+      "up": {"texture": "#t", "uv": [6.75, 12.0, 10.25, 12.25]},
+      "north": {"texture": "#t", "uv": [0.25, 10.0, 3.75, 11.5]},
+      "south": {"texture": "#t", "uv": [0.25, 10.0, 3.75, 11.5]},
+      "west": {"texture": "#t", "uv": [4.25, 10.0, 4.5, 11.5]},
+      "east": {"texture": "#t", "uv": [4.25, 10.0, 4.5, 11.5]}
+    } },
+    { "from": [13.4, 1.2, 2.92], "to": [14.4, 1.7, 3.02], "faces": {
+      "north": {"texture": "#t", "uv": [10.75, 12.0, 11.25, 12.25]}
+    } }
+  ]
+}

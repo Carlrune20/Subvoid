@@ -13,6 +13,7 @@ import subvoid.api.BlockKey;
 import subvoid.api.Bus;
 import subvoid.api.Cell;
 import subvoid.api.Flow;
+import subvoid.api.Gear;
 import subvoid.api.Port;
 import subvoid.api.PortKey;
 import subvoid.api.Side;
@@ -20,7 +21,7 @@ import subvoid.api.Wire;
 
 /** Looks for mistakes in a site. Errors stop an export. Warnings may be intended. */
 public final class SiteCheck {
-    private static final String PULLEY = "subvoid:rope_pulley", DOOR_DRIVE = "subvoid:door_drive";
+    private static final String PULLEY = "subvoid:rope_pulley", DOOR_DRIVE = "subvoid:door_drive", BEARING = "subvoid:bearing";
     /** How far a person can climb up and drop down in one step. */
     private static final int CLIMB = 1, DROP = 3;
 
@@ -39,35 +40,71 @@ public final class SiteCheck {
         checkMovers(site, moving, doors, issues);
         checkWires(site, catalog, moving, issues);
         checkMachines(site, catalog, issues);
+        checkGears(site, issues);
         checkMarkers(site, catalog, issues);
         checkRooms(site, catalog, moving, doors, issues);
         return issues;
     }
 
-    /** Collects every block that a pulley or door drive moves, and those among them that are part of a door. */
+    /** Collects every block that a pulley, door drive or bearing moves, and those among them that are part of a door. */
     private static void checkMovers(Site site, Set<BlockKey> moving, Set<BlockKey> doors, List<Issue> issues) {
         Area.of(site.size()).each(at -> {
             BlockRef ref = site.get(at);
-            boolean pulley = ref != null && ref.id().equals(PULLEY);
-            if (!pulley && (ref == null || !ref.id().equals(DOOR_DRIVE))) return;
-            BlockKey below = at.next(Side.DOWN);
-            while (pulley && site.contains(below) && (site.get(below) == null || site.get(below).air())) below = below.next(Side.DOWN);
-            BlockKey first = below;
+            boolean pulley = ref != null && ref.id().equals(PULLEY), bearing = ref != null && ref.id().equals(BEARING);
+            if (!pulley && !bearing && (ref == null || !ref.id().equals(DOOR_DRIVE))) return;
+            Side way = bearing ? front(ref) : Side.DOWN;
+            BlockKey next = at.next(way);
+            while (pulley && site.contains(next) && (site.get(next) == null || site.get(next).air())) next = next.next(Side.DOWN);
+            BlockKey first = next;
+            String there = bearing ? "in front of it" : "below it";
             Set<BlockKey> load = site.welded(first).blocks();
             String name = "The " + SiteEditor.name(ref) + " at " + SiteEditor.text(at);
-            if (load.isEmpty()) issues.add(new Issue(false, name + " has nothing below it to move", at));
+            if (load.isEmpty()) issues.add(new Issue(false, name + " has nothing " + there + " to move", at));
             else if (load.contains(at)) issues.add(new Issue(false, name + " is welded to its own load", at));
             else if (load.size() > Welded.MAX_BLOCKS) issues.add(new Issue(false, name + " can move at most " + Welded.MAX_BLOCKS + " blocks", at));
             else {
-                if (site.welds().stream().noneMatch(weld -> weld.contains(first))) issues.add(new Issue(false, name + " has nothing welded below it, so it moves a single block", at));
+                if (site.welds().stream().noneMatch(weld -> weld.contains(first))) issues.add(new Issue(false, name + " has nothing welded " + there + ", so it moves a single block", at));
                 moving.addAll(load);
-                boolean door = !pulley || "door".equals(site.settings(at).get("mode"));
+                boolean door = bearing || !pulley || "door".equals(site.settings(at).get("mode"));
                 if (!door) return;
                 doors.addAll(load);
-                BlockKey blocked = blocked(site, load, pulley ? Side.UP : slide(ref, site.settings(at)));
-                if (blocked != null) issues.add(new Issue(false, name + " cannot open its door, because of the block at " + SiteEditor.text(blocked), at));
+                BlockKey blocked = bearing ? swept(site, load, at, way, site.settings(at)) : blocked(site, load, pulley ? Side.UP : slide(ref, site.settings(at)));
+                if (blocked != null) issues.add(new Issue(false, name + (bearing ? " cannot turn its load" : " cannot open its door") + ", because of the block at " + SiteEditor.text(blocked), at));
             }
         });
+    }
+
+    /** The way that the front of a block on a floor, wall or ceiling points. */
+    private static Side front(BlockRef ref) {
+        if ("floor".equals(ref.get("face"))) return Side.UP;
+        return "ceiling".equals(ref.get("face")) ? Side.DOWN : Side.valueOf(ref.get("facing").toUpperCase(java.util.Locale.ROOT));
+    }
+
+    /** The first block in the way of something that a bearing opens, or null. */
+    private static BlockKey swept(Site site, Set<BlockKey> load, BlockKey bearing, Side front, Map<String, String> settings) {
+        int open;
+        try {
+            open = Integer.parseInt(settings.getOrDefault("open", "90"));
+        } catch (NumberFormatException e) {
+            open = 90;
+        }
+        // Two directions at right angles to the axis. A turn clockwise leads from the first to the second.
+        Side a = front.dy != 0 ? Side.EAST : Side.UP, b = a.about(front, 1);
+        for (int degrees = 0; degrees <= Math.abs(open); degrees += 5) {
+            double angle = Math.toRadians(Math.copySign(degrees, open)), cos = Math.cos(angle), sin = Math.sin(angle);
+            for (BlockKey block : load) {
+                BlockKey from = block.minus(bearing);
+                int along = from.x() * front.dx + from.y() * front.dy + from.z() * front.dz;
+                // The middle of each quarter of the block. Its corners may clip a door frame.
+                for (int corner = 0; corner < 4; corner++) {
+                    double u = from.x() * a.dx + from.y() * a.dy + from.z() * a.dz + (corner % 2 - 0.5) / 2, v = from.x() * b.dx + from.y() * b.dy + from.z() * b.dz + (corner / 2 - 0.5) / 2;
+                    int x = (int) Math.round(u * cos - v * sin), y = (int) Math.round(u * sin + v * cos);
+                    BlockKey at = bearing.plus(new BlockKey(x * a.dx + y * b.dx + along * front.dx, x * a.dy + y * b.dy + along * front.dy, x * a.dz + y * b.dz + along * front.dz));
+                    if (site.contains(at) && !load.contains(at) && site.get(at) != null && !site.get(at).air()) return at;
+                }
+            }
+        }
+        return null;
     }
 
     /** The way a door drive opens, for someone who looks at its front. */
@@ -141,6 +178,22 @@ public final class SiteCheck {
             boolean source = state.ports().stream().anyMatch(p -> p.bus() == Bus.POWER && p.flow() == Flow.OUT);
             if (circuit.switchedOff(at)) issues.add(new Issue(false, "The " + name + " starts switched off", at));
             else if (source) issues.add(new Issue(false, "The " + name + " starts off, so what it feeds does too", at));
+        });
+    }
+
+    private static void checkGears(Site site, List<Issue> issues) {
+        Area.of(site.size()).each(at -> {
+            Map<String, String> settings = site.settings(at);
+            try {
+                if (settings.containsKey(Circuit.GEARS)) Circuit.layout(site.get(at), settings.get(Circuit.GEARS));
+                if (settings.containsKey(Circuit.GEAR)) Gear.cogwheel(settings.get(Circuit.GEAR));
+            } catch (IllegalArgumentException e) {
+                issues.add(new Issue(false, "The gears at " + SiteEditor.text(at) + " are left out. " + e.getMessage(), at));
+            }
+            String fault = settings.containsKey(Circuit.CHAIN) ? Circuit.chainFault(site, at) : "";
+            if (!fault.isEmpty()) issues.add(new Issue(false, "The chain at " + SiteEditor.text(at) + " is left out. " + fault, at));
+            for (BlockKey way : Gear.REACH)
+                if (Circuit.mesh(site, at, way) > Gear.between(way)) issues.add(new Issue(false, "The cogwheels at " + SiteEditor.text(at) + " and " + SiteEditor.text(at.plus(way)) + " are too big to sit so close", at));
         });
     }
 

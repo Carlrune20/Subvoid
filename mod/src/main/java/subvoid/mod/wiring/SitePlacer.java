@@ -6,19 +6,23 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.nbt.CompoundTag;
+import net.minecraft.nbt.ListTag;
 import net.minecraft.nbt.NbtOps;
+import net.minecraft.nbt.Tag;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Rotation;
 import net.minecraft.world.level.levelgen.structure.templatesystem.StructurePlaceSettings;
 import net.minecraft.world.level.levelgen.structure.templatesystem.StructureTemplate;
 import subvoid.api.BlockKey;
+import subvoid.api.Chain;
 import subvoid.api.PortKey;
 import subvoid.api.Wire;
 import subvoid.blueprint.Area;
 import subvoid.blueprint.StructureFile;
 import subvoid.mod.Convert;
 import subvoid.mod.Subvoid;
+import subvoid.mod.content.GearedShaft;
 
 /** Builds a site from the block editor in a world, with its wires and welds. */
 public final class SitePlacer {
@@ -42,9 +46,24 @@ public final class SitePlacer {
 
         int quarters = rotation.ordinal();
         BlockKey at = Convert.key(origin);
-        for (Wire wire : wires) Wiring.add(level, new Wire(UUID.randomUUID(), wire.bus(), moved(wire.a(), quarters, at), moved(wire.b(), quarters, at),
+        for (Wire wire : wires) Wiring.add(level, new Wire(UUID.randomUUID(), wire.type(), wire.bus(), moved(wire.a(), quarters, at), moved(wire.b(), quarters, at),
                 wire.capacity(), wire.corners().stream().map(cell -> cell.turned(quarters).plus(at)).toList()));
+        for (Tag each : site.getList("blocks", Tag.TAG_COMPOUND)) {
+            CompoundTag block = (CompoundTag) each;
+            String chain = block.getCompound("nbt").getCompound("settings").getString("chain");
+            if (!chain.isEmpty()) chain(level, block.getList("pos", Tag.TAG_INT), chain, quarters, at);
+        }
         for (Area area : welds) Welds.add(level, Area.between(area.min().turned(quarters).plus(at), area.max().turned(quarters).plus(at)));
+    }
+
+    private static void chain(ServerLevel level, ListTag pos, String way, int quarters, BlockKey origin) {
+        BlockKey from = new BlockKey(pos.getInt(0), pos.getInt(1), pos.getInt(2));
+        try {
+            BlockPos a = Convert.pos(from.turned(quarters).plus(origin)), b = Convert.pos(from.plus(Chain.parse(way)).turned(quarters).plus(origin));
+            if (GearedShaft.fault(level, a, b).isEmpty()) GearedShaft.tie(level, a, b);
+        } catch (IllegalArgumentException e) {
+            // The block editor warns about these.
+        }
     }
 
     private static PortKey moved(PortKey port, int quarters, BlockKey origin) { return new PortKey(port.block().turned(quarters).plus(origin), port.port()); }
