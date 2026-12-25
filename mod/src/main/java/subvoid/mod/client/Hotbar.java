@@ -35,7 +35,7 @@ final class Hotbar {
 
     private static void draw(GuiGraphics g, DeltaTracker delta) {
         Player player = player();
-        if (player == null) return;
+        if (player == null || Minecraft.getInstance().options.hideGui) return;
         int left = g.guiWidth() / 2 - HALF, top = g.guiHeight() - HEIGHT;
         RenderSystem.enableBlend();
         Tactical.sheet(g, left, top - LIGHTS, 0, V, 2 * HALF, HEIGHT + LIGHTS);

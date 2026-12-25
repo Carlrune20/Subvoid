@@ -53,7 +53,7 @@ final class GunDisplay {
     private static void drawAim(GuiGraphics g, DeltaTracker delta) {
         Minecraft minecraft = Minecraft.getInstance();
         LocalPlayer player = minecraft.player;
-        if (player == null || GunControls.gun() == null || !minecraft.options.getCameraType().isFirstPerson()) return;
+        if (player == null || minecraft.options.hideGui || GunControls.gun() == null || !minecraft.options.getCameraType().isFirstPerson()) return;
         int x = g.guiWidth() / 2, y = g.guiHeight() / 2;
         if (GunControls.scoped()) {
             int size = Math.min(g.guiWidth(), g.guiHeight()), left = x - size / 2, top = y - size / 2;
@@ -84,7 +84,7 @@ final class GunDisplay {
         Minecraft minecraft = Minecraft.getInstance();
         LocalPlayer player = minecraft.player;
         Gun gun = GunControls.gun();
-        if (player == null || gun == null || player.isSpectator()) return;
+        if (player == null || minecraft.options.hideGui || gun == null || player.isSpectator()) return;
         ItemStack held = player.getMainHandItem();
         Loaded loaded = Guns.loaded(held);
         boolean narrow = MARGIN + WIDTH > g.guiWidth() / 2 - Hotbar.HALF;

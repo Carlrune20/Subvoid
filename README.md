@@ -20,6 +20,7 @@ code and [docs/assets.md](docs/assets.md) for the models and textures.
 [docs/gears.md](docs/gears.md) explains gears, clutches, gearshifts and brakes.
 
 [docs/player.md](docs/player.md) explains health, hunger, medicine, loot bags, lying down and climbing.
+[docs/skies.md](docs/skies.md) explains the skies and the light on the world.
 [docs/guns.md](docs/guns.md) explains the guns, their ammo, and what stops a bullet, and [docs/armor-and-melee.md](docs/armor-and-melee.md) armor, pipes and knives.
 
 Open the block editor with `./gradlew :editor:run`. [docs/editor.md](docs/editor.md) explains how to use it.

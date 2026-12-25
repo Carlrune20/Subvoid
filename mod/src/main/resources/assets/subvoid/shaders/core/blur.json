@@ -1,0 +1,10 @@
+{
+  "vertex": "subvoid:screen",
+  "fragment": "subvoid:blur",
+  "samplers": [
+    {"name": "Color"}
+  ],
+  "uniforms": [
+    {"name": "Step", "type": "float", "count": 2, "values": [1, 1]}
+  ]
+}

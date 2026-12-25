@@ -49,7 +49,7 @@ final class BodyDisplay {
     private static void draw(GuiGraphics g, DeltaTracker delta) {
         Minecraft minecraft = Minecraft.getInstance();
         LocalPlayer player = minecraft.player;
-        if (player == null || minecraft.gameMode == null || !minecraft.gameMode.canHurtPlayer() || minecraft.getCameraEntity() != player) return;
+        if (player == null || minecraft.options.hideGui || minecraft.gameMode == null || !minecraft.gameMode.canHurtPlayer() || minecraft.getCameraEntity() != player) return;
         Vitals vitals = Body.vitals(player);
         boolean narrow = MARGIN + WIDTH > g.guiWidth() / 2 - Hotbar.HALF;
         int x = MARGIN, y = g.guiHeight() - MARGIN - HEIGHT - (narrow ? ABOVE_HOTBAR : 0);

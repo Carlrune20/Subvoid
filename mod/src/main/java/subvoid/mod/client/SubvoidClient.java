@@ -20,6 +20,7 @@ import net.minecraft.world.entity.Entity;
 import net.minecraft.world.inventory.InventoryMenu;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.chunk.LevelChunk;
+import net.minecraft.world.level.dimension.BuiltinDimensionTypes;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.bus.api.SubscribeEvent;
@@ -30,9 +31,12 @@ import net.neoforged.neoforge.client.event.AddSectionGeometryEvent;
 import net.neoforged.neoforge.client.event.EntityRenderersEvent;
 import net.neoforged.neoforge.client.event.ModelEvent;
 import net.neoforged.neoforge.client.event.RegisterClientReloadListenersEvent;
+import net.neoforged.neoforge.client.event.RegisterDimensionSpecialEffectsEvent;
 import net.neoforged.neoforge.client.event.RegisterMenuScreensEvent;
+import net.neoforged.neoforge.client.event.RegisterShadersEvent;
 import net.neoforged.neoforge.client.event.RenderHighlightEvent;
 import net.neoforged.neoforge.client.extensions.common.RegisterClientExtensionsEvent;
+import net.neoforged.neoforge.common.NeoForge;
 import net.neoforged.neoforge.entity.PartEntity;
 import subvoid.api.Bus;
 import subvoid.api.Cell;
@@ -86,6 +90,7 @@ public final class SubvoidClient {
             Moving.partsListener = Events::addParts;
             Swinging.partsListener = Events::addParts;
             TabletItem.OPENER = () -> Minecraft.getInstance().setScreen(TerminalScreen.tablet());
+            event.enqueueWork(SkyShaders::loadPictures);
             event.enqueueWork(() -> ItemProperties.register(Content.TABLET.get(), Subvoid.id("on"), (stack, level, holder, seed) -> stack.has(Content.SWITCHED_ON) ? 1 : 0));
             MachineBlock.OPENER = machine -> {
                 Minecraft minecraft = Minecraft.getInstance();
@@ -107,6 +112,16 @@ public final class SubvoidClient {
             event.registerEntityRenderer(Content.LOOT_BAG.get(), LootBagRenderer::new);
             event.registerEntityRenderer(Guns.TARGET.get(), TargetRenderer::new);
         }
+
+        @SubscribeEvent
+        static void onSky(RegisterDimensionSpecialEffectsEvent event) {
+            event.register(BuiltinDimensionTypes.OVERWORLD_EFFECTS, SkyView.OVERWORLD);
+            NeoForge.EVENT_BUS.register(SkyView.class);
+            NeoForge.EVENT_BUS.register(WorldLight.class);
+        }
+
+        @SubscribeEvent
+        static void onShaders(RegisterShadersEvent event) { SkyShaders.register(event); }
 
         @SubscribeEvent
         static void onMenus(RegisterMenuScreensEvent event) { event.register(Content.PARTS_MENU.get(), PartsScreen::new); }

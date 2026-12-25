@@ -21,6 +21,7 @@ import subvoid.mod.content.TerminalInput;
 import subvoid.mod.content.WeldInput;
 import subvoid.mod.content.WireInput;
 import subvoid.mod.content.WelderItem;
+import subvoid.mod.sky.Skies;
 import subvoid.mod.wiring.LevelNetwork;
 import subvoid.mod.wiring.WireStorage;
 
@@ -34,6 +35,7 @@ public final class Subvoid {
         Guns.register(bus);
         Body.register(bus);
         Movement.register(bus);
+        Skies.register(bus);
         WireStorage.ATTACHMENTS.register(bus);
         bus.addListener(Materials::register);
         bus.addListener(TerminalInput::register);

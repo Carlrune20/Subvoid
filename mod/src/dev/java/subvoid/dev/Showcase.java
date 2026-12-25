@@ -12,6 +12,7 @@ import java.util.stream.Stream;
 import net.minecraft.client.CloudStatus;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.MouseHandler;
+import net.minecraft.client.PrioritizeChunkUpdates;
 import net.minecraft.client.Screenshot;
 import net.minecraft.client.gui.screens.TitleScreen;
 import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
@@ -25,6 +26,7 @@ import net.minecraft.core.registries.Registries;
 import net.minecraft.server.TickTask;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.util.Mth;
 import net.minecraft.world.Difficulty;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.effect.MobEffectInstance;
@@ -71,6 +73,7 @@ import subvoid.mod.content.MachineBlock;
 import subvoid.mod.content.MachineBlockEntity;
 import subvoid.mod.content.Terminal;
 import subvoid.mod.content.WireSpoolItem;
+import subvoid.mod.sky.Skies;
 import subvoid.mod.wiring.SitePlacer;
 import subvoid.mod.wiring.Welds;
 import subvoid.mod.wiring.WireStorage;
@@ -153,6 +156,17 @@ public final class Showcase {
             new View("body-bag", 14, 92.4, 14.6, 160, 22).after(110, level -> {}), new View("body-bag-open", 14, 92.4, 14.6, 160, 22).after(60, level -> bag(level).interact(level.players().getFirst(), InteractionHand.MAIN_HAND)),
             new View("arms-front", 13, 92.7, 12.6, 180, 10).after(60, level -> stage(level)), new View("arms-back", 13, 92.7, 5.4, 0, 10), new View("arms-side", 9, 92.7, 12, 215, 10),
             new View("arms-row0", 13, 92.7, 24, 180, 10), new View("arms-row1", 13, 92.7, 34, 180, 10), new View("arms-row2", 13, 92.7, 44, 180, 10), new View("arms-row3", 13, 92.7, 54, 180, 10),
+            sky("hills", 6000), new View("sky-shadows", Scenery.LOOKOUT.getX() - ROOM.getX() - 3, Scenery.LOOKOUT.getY() - ROOM.getY() + 4, -12, 210, 28).after(60, level -> { level.setDayTime(8500); Skies.set(level, "clear_haze"); }),
+            new View("sky-indoors", Scenery.LOOKOUT.getX() - ROOM.getX() + 24, Scenery.LOOKOUT.getY() - ROOM.getY() - 11, 11, 70, 8).after(60, level -> { level.setDayTime(10300); Skies.set(level, "low_sun"); }), sky("sulphur_dawn", 23700), sky("rust_dawn", 23600), sky("pale_fog", 23900), sky("cold_blue_dawn", 23600), sky("violet_dawn", 23600),
+            sky("overcast_ash", 1700), sky("clear_haze", 9000), sky("toxic_noon", 9500), sky("rain_front", 7000), sky("low_sun", 11200),
+            sky("ionic_storm", 12050), sky("dust_strata", 12200), sky("blood_dusk", 12100), sky("green_dusk", 12100), sky("ember_dusk", 11900),
+            sky("nebula_night", 18000), sky("aurora_night", 17000), sky("crimson_veil", 19000), sky("broken_night", 18600), sky("black_storm_night", 18000),
+            sky("hand", 18000).after(Scenery.NEXT, level -> {
+                equip(level);
+                Scenery.build(level);
+                level.setDayTime(18000);
+                Skies.set(level, "nebula_night");
+            }),
             new View("site", SITE.getX() + 9.3, SITE.getY() + 2.7, SITE.getZ() + 7.3, 130.46f, 4.48f)).filter(v -> Arrays.stream(System.getProperty("subvoid.views", "").split(",")).anyMatch(v.name::contains)).toList();
     private static int ticks, view, due, inventoryAt = -1;
     /** The test hall, relative to the showcase room. */
@@ -182,6 +196,18 @@ public final class Showcase {
             level.setBlock(place, state, Block.UPDATE_CLIENTS);
             i++;
         }
+    }
+
+    /** An outpost in the hills under one of the skies, looking a little past the sun or the moon. The view called hills comes first and waits until they are there. */
+    private static View sky(String name, int time) {
+        double part = Mth.frac(time / 24000.0 - 0.25), angle = (part * 2 + 0.5 - Math.cos(part * Math.PI) / 2) / 3 * 2 * Math.PI, side = time > 13500 && time < 22500 ? -1 : 1;
+        float yaw = (float) Math.toDegrees(Math.atan2(Math.sin(angle) * side, Math.cos(angle) * 0.62 * side)) + 14;
+        BlockPos at = Scenery.LOOKOUT.subtract(ROOM);
+        return new View("sky-" + name, at.getX() + 0.5, at.getY() + 1.7, at.getZ() + 0.5, yaw, -9).after(name.equals("hills") ? Scenery.ARRIVES : Scenery.NEXT, level -> {
+            Scenery.build(level);
+            level.setDayTime(time);
+            Skies.set(level, name.equals("hills") ? "" : name);
+        });
     }
 
     /** Someone who tries to get over or through something. See {@link Course}. */
@@ -344,7 +370,7 @@ public final class Showcase {
     /** Clicks the way a player would, some time before the picture. */
     private static void clickWelds(Minecraft mc, String name) {
         mc.player.getInventory().selected = name.startsWith("weld-") || name.startsWith("shoot-") ? 0 : 1;
-        mc.options.hideGui = !name.startsWith("body-") && !name.startsWith("shoot-") && !name.startsWith("weld-") && !name.startsWith("hall-hand-") && !name.equals("hall-gears-pin") && !name.startsWith("hall-wire-");
+        mc.options.hideGui = !name.startsWith("body-") && !name.startsWith("shoot-") && !name.equals("sky-hand") && !name.startsWith("weld-") && !name.startsWith("hall-hand-") && !name.equals("hall-gears-pin") && !name.startsWith("hall-wire-");
         var key = switch (name) {
             case "weld-start", "weld-done", "hall-wire-start", "hall-wire-bend", "hall-wire-unbent" -> mc.options.keyUse;
             case "weld-removed", "hall-wire-cancelled", "hall-wire-removed" -> mc.options.keyAttack;
@@ -461,12 +487,14 @@ public final class Showcase {
         if (view > 0 && ticks == due - 20) press(mc, VIEWS.get(view - 1).name);
         // A computer that hangs for a moment must not lose its player off the elevator.
         if (view > 0 && due - ticks > 30 && (due - ticks) % 12 == 0 && VIEWS.get(view - 1).name.startsWith("hall-ride")) hang();
+        // Drawing takes the whole processor here, and the hills need some of it to get ready
+        if (view > 0 && due - ticks > 30 && ticks % 10 == 0 && VIEWS.get(view - 1).name.startsWith("sky-")) pause(300);
         if (ticks < FIRST || ticks < due) return;
         if (view > 0) {
             new File(SHOTS).mkdirs();
             Screenshot.grab(new File(SHOTS), VIEWS.get(view - 1).name + ".png", mc.getMainRenderTarget(), message -> {});
             mc.setScreen(null);
-            LOG.info("SHOWCASE {}: the player stands at {} here and at {} on the server", VIEWS.get(view - 1).name, mc.player.getY() - ROOM.getY() - HALL.getY(), player.getY() - ROOM.getY() - HALL.getY());
+            LOG.info("SHOWCASE {} at {} pictures a second: the player stands at {} here and at {} on the server", VIEWS.get(view - 1).name, mc.getFps(), mc.player.getY() - ROOM.getY() - HALL.getY(), player.getY() - ROOM.getY() - HALL.getY());
             if (VIEWS.get(view - 1).name.startsWith("weld-")) LOG.info("SHOWCASE {}: {} welded, welds {}, tool used {}", VIEWS.get(view - 1).name, Welds.welded(player.level(), ROOM.offset(YARD)).blocks().size(),
                     Welds.at(player.level(), Convert.key(ROOM.offset(YARD))), player.getMainHandItem().getDamageValue());
             if (view == VIEWS.size()) {
@@ -504,9 +532,11 @@ public final class Showcase {
         });
     }
 
-    private static void hang() {
+    private static void hang() { pause(1000); }
+
+    private static void pause(int millis) {
         try {
-            Thread.sleep(1000);
+            Thread.sleep(millis);
         } catch (InterruptedException e) {
             Thread.currentThread().interrupt();
         }
@@ -516,8 +546,9 @@ public final class Showcase {
         ticks = 0;
         mc.options.pauseOnLostFocus = false;
         mc.options.hideGui = true;
-        mc.options.renderDistance().set(5);
+        mc.options.renderDistance().set(System.getProperty("subvoid.views", "").contains("sky-") ? 9 : 5);
         mc.options.cloudStatus().set(CloudStatus.OFF);
+        mc.options.prioritizeChunkUpdates().set(PrioritizeChunkUpdates.NEARBY);
         // The placeholder lights are weak, and these pictures are for checking shapes.
         mc.options.gamma().set(1.0);
         if (mc.getLevelSource().levelExists(WORLD)) {
