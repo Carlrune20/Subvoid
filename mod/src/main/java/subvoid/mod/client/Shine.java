@@ -24,6 +24,7 @@ import net.minecraft.world.inventory.InventoryMenu;
 import net.minecraft.world.phys.Vec3;
 import org.joml.Matrix4f;
 import org.lwjgl.opengl.GL11;
+import org.lwjgl.opengl.GL30;
 
 /**
  * Everything that glows by itself is drawn a second time into a picture of its own. That picture says what is bright whatever the light
@@ -33,7 +34,7 @@ final class Shine {
     /** Where a corner of a surface keeps its light, and what stands there if the surface glows. */
     static final int LIGHT = 6, OWN_LIGHT = LightTexture.FULL_BRIGHT;
     /** The blurred copies are this much smaller than the screen. */
-    private static final int[] SMALLER = {4, 8, 16};
+    private static final int[] SMALLER = {4, 8, 16, 32};
 
     private static final RenderTarget[] BLURRED = new RenderTarget[SMALLER.length], SPARE = new RenderTarget[SMALLER.length];
     private static final Map<RenderType, RenderType> INTO = new IdentityHashMap<>();
@@ -93,6 +94,16 @@ final class Shine {
         return fitted;
     }
 
+    /** The same with finer steps of brightness, because the glow is made much stronger after it is blurred and would show them as squares. */
+    private static RenderTarget fine(RenderTarget target, int width, int height) {
+        RenderTarget fine = fitted(target, width, height, false);
+        if (fine == target) return fine;
+        RenderSystem.bindTexture(fine.getColorTextureId());
+        GL11.glTexImage2D(GL11.GL_TEXTURE_2D, 0, GL30.GL_RGBA16F, width, height, 0, GL11.GL_RGBA, GL11.GL_FLOAT, (java.nio.ByteBuffer) null);
+        RenderSystem.bindTexture(0);
+        return fine;
+    }
+
     /** Starts over, for the world, the hands or a screen. */
     static void clear() {
         RenderTarget main = Minecraft.getInstance().getMainRenderTarget();
@@ -141,6 +152,7 @@ final class Shine {
     static void set(ShaderInstance shader) {
         shader.setSampler("Bright", glow.getColorTextureId());
         shader.setSampler("BrightDepth", glow.getDepthTextureId());
+        shader.safeGetUniform("Bloom").set(WorldLight.GLOW.get() / 100f);
         for (int i = 0; i < BLURRED.length; i++) shader.setSampler("Halo" + i, BLURRED[i].getColorTextureId());
     }
 
@@ -153,8 +165,8 @@ final class Shine {
     static void blur(boolean hidden, float haze) {
         RenderTarget main = Minecraft.getInstance().getMainRenderTarget();
         for (int i = 0; i < SMALLER.length; i++) {
-            BLURRED[i] = fitted(BLURRED[i], Math.max(main.width / SMALLER[i], 1), Math.max(main.height / SMALLER[i], 1), false);
-            SPARE[i] = fitted(SPARE[i], BLURRED[i].width, BLURRED[i].height, false);
+            BLURRED[i] = fine(BLURRED[i], Math.max(main.width / SMALLER[i], 1), Math.max(main.height / SMALLER[i], 1));
+            SPARE[i] = fine(SPARE[i], BLURRED[i].width, BLURRED[i].height);
         }
         ShaderInstance gather = SkyShaders.gather;
         gather.setSampler("Bright", glow.getColorTextureId());

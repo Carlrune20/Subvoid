@@ -30,6 +30,7 @@ import subvoid.sim.sky.SkyPart;
 public final class WorldLight {
     private static final ModConfigSpec.Builder OPTIONS = new ModConfigSpec.Builder();
     private static final ModConfigSpec.BooleanValue ON = OPTIONS.comment("Sunlight with shadows, light shafts, haze, lamps in color and glow. Turn it off on a slow computer or with a shader pack.").define("world_light", true);
+    static final ModConfigSpec.IntValue GLOW = OPTIONS.comment("How strongly lamps, screens and crystals glow, in percent.").defineInRange("glow_strength", 100, 0, 300);
     private static final ModConfigSpec.IntValue DISTANCE = OPTIONS.comment("How many blocks away shadows are drawn.").defineInRange("shadow_distance", 80, 32, 128);
     private static final ModConfigSpec.IntValue PIXELS = OPTIONS.comment("How sharp shadows are: the width of their two pictures in pixels. 2048 is quicker, 8192 is sharper.").defineInRange("shadow_pixels", 4096, 1024, 8192);
     public static final ModConfigSpec CONFIG = OPTIONS.build();

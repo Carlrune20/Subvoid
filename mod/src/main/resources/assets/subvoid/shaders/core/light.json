@@ -12,9 +12,11 @@
     {"name": "BrightDepth"},
     {"name": "Halo0"},
     {"name": "Halo1"},
-    {"name": "Halo2"}
+    {"name": "Halo2"},
+    {"name": "Halo3"}
   ],
   "uniforms": [
+    {"name": "Bloom", "type": "float", "count": 1, "values": [1]},
     {"name": "Lamps", "type": "int", "count": 1, "values": [12]},
     {"name": "Room", "type": "int", "count": 1, "values": [13]},
     {"name": "Eye", "type": "float", "count": 3, "values": [0, 0, 0]},

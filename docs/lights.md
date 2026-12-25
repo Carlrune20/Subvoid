@@ -59,7 +59,7 @@ All but the lamp and the lantern can stand on a floor or hang on a wall or a cei
 ## Colored light
 
 The light on walls, floors, people and things has the color of the lamps near it, and mixes where they overlap. Screens and charged crystals color their
-surroundings too. Lamps, status lights, letters on screens, crystals and the glowing parts of guns have a glow around them.
+surroundings too. Lamps, status lights, letters on screens, crystals and the glowing parts of guns have a glow around them. "Glow strength" in the settings below makes it weaker or stronger, from 0 to 300 percent.
 
 This is part of the world light, which has its switch in the list of mods, under Subvoid, Config. Without it lamps light everything in the same warm white, as in
 plain Minecraft, although their glass still has its color.

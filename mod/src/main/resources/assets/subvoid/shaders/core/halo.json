@@ -4,7 +4,10 @@
   "samplers": [
     {"name": "Halo0"},
     {"name": "Halo1"},
-    {"name": "Halo2"}
+    {"name": "Halo2"},
+    {"name": "Halo3"}
   ],
-  "uniforms": []
+  "uniforms": [
+    {"name": "Bloom", "type": "float", "count": 1, "values": [1]}
+  ]
 }

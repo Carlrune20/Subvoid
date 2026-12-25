@@ -128,6 +128,8 @@
   "subvoid.configuration.section.subvoid.client.toml.title": "Your screen",
   "subvoid.configuration.world_light": "World light",
   "subvoid.configuration.world_light.tooltip": "Sunlight with shadows, light shafts, haze and glow. Turn it off on a slow computer or with a shader pack.",
+  "subvoid.configuration.glow_strength": "Glow strength",
+  "subvoid.configuration.glow_strength.tooltip": "How strongly lamps, screens and crystals glow, in percent",
   "subvoid.configuration.shadow_distance": "Shadow distance",
   "subvoid.configuration.shadow_distance.tooltip": "How many blocks away shadows are drawn",
   "subvoid.configuration.shadow_pixels": "Shadow sharpness",
