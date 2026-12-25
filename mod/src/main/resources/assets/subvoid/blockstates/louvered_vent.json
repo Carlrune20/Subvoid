@@ -1,0 +1,11 @@
+{
+  "variants": {
+    "axis=z": {
+      "model": "subvoid:block/louvered_vent"
+    },
+    "axis=x": {
+      "model": "subvoid:block/louvered_vent",
+      "y": 90
+    }
+  }
+}

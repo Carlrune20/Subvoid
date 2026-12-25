@@ -80,6 +80,27 @@ public final class Building {
     public static final DeferredBlock<Conduit> VENT_DUCT = block("vent_duct", () -> new Conduit(gaps(), 2, 1)), HEAVY_PIPE = block("heavy_pipe", () -> new Conduit(gaps(), 2.4, 0.4));
     public static final DeferredBlock<Structures.Along> CABLE_TRAY = block("cable_tray", () -> new Structures.Along(gaps(), Direction.Axis.Z, Shapes.or(box(0, 0, 0, 16, 2.7, 16), box(0, 2.7, 0, 1.4, 7.4, 16), box(14.6, 2.7, 0, 16, 7.4, 16))));
 
+    // Laboratories, workshops and tunnels. Most are plain cubes, which nothing else needs to know by name
+
+    static {
+        for (String name : List.of("lab_tile", "lab_tile_small", "lab_panel_bolted", "lab_panel_clamped", "lab_panel_raised", "lab_tile_grip", "lab_tile_hazard", "lab_tile_vent")) cube(name, Building::stone);
+        cube("lab_service_wall", Building::gaps);
+        for (String name : List.of("alloy_tile", "alloy_deck")) cube(name, Building::armor);
+        for (String name : List.of("blue_steel_plates", "blue_steel_floor", "blue_steel_hazard", "blue_steel_ribbed")) cube(name, Building::metal);
+        cube("blue_framed_concrete", Building::stone);
+        cube("braced_bulkhead", Building::armor);
+        cube("tie_hole_concrete", Building::stone);
+        cube("teal_panel", Building::metal);
+        for (String name : List.of("cream_tile", "cream_tile_skirting", "quarry_tile")) cube(name, Building::stone);
+        cube("orange_blast_panel", Building::armor);
+        // Their lines run the way that people look who put them down
+        for (String name : List.of("lane_concrete", "drain_concrete")) block(name, () -> new Structures.Along(stone(), Direction.Axis.Z, Shapes.block()));
+        block("cable_channel_floor", () -> new Structures.Along(metal(), Direction.Axis.Z, Shapes.block()));
+        cube("keep_clear_tile", Building::stone);
+    }
+    public static final DeferredBlock<Structures.Along> LOUVERED_VENT = block("louvered_vent", () -> new Structures.Along(gaps(), Direction.Axis.Z, Shapes.block())),
+            FRAMED_WINDOW = block("framed_window", () -> new Structures.Along(gaps(), Direction.Axis.Z, box(0, 0, 2, 16, 16, 14)));
+
     private Building() {}
 
     /** All of them, in the order of the creative menu. */

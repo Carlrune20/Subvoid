@@ -1,0 +1,11 @@
+{
+  "variants": {
+    "axis=z": {
+      "model": "subvoid:block/cable_channel_floor"
+    },
+    "axis=x": {
+      "model": "subvoid:block/cable_channel_floor",
+      "y": 90
+    }
+  }
+}

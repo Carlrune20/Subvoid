@@ -1,0 +1,38 @@
+{
+  "multipart": [
+    {
+      "when": {
+        "axis": "z"
+      },
+      "apply": {
+        "model": "subvoid:block/framed_window"
+      }
+    },
+    {
+      "when": {
+        "axis": "z"
+      },
+      "apply": {
+        "model": "subvoid:block/framed_window_glass"
+      }
+    },
+    {
+      "when": {
+        "axis": "x"
+      },
+      "apply": {
+        "model": "subvoid:block/framed_window",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "axis": "x"
+      },
+      "apply": {
+        "model": "subvoid:block/framed_window_glass",
+        "y": 90
+      }
+    }
+  ]
+}

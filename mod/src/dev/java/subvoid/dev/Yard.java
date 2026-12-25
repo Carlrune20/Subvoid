@@ -1,5 +1,8 @@
 package subvoid.dev;
 
+import com.mojang.logging.LogUtils;
+import java.util.List;
+import java.util.stream.Stream;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.server.level.ServerLevel;
@@ -11,10 +14,18 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import net.minecraft.world.level.block.state.properties.DoorHingeSide;
 import net.minecraft.world.level.block.state.properties.Property;
+import net.minecraft.nbt.CompoundTag;
+import net.minecraft.core.registries.BuiltInRegistries;
 import net.neoforged.neoforge.registries.DeferredBlock;
+import subvoid.api.Frame;
+import subvoid.api.PortKey;
+import subvoid.mod.Convert;
+import subvoid.mod.Subvoid;
 import subvoid.mod.content.Building;
 import subvoid.mod.content.Content;
+import subvoid.mod.content.MachineBlockEntity;
 import subvoid.mod.sky.Skies;
+import subvoid.mod.wiring.Wiring;
 
 /** Building blocks for pictures: all of them in rows, and a small outpost that uses them. */
 final class Yard {
@@ -41,7 +52,7 @@ final class Yard {
         level.getServer().tickRateManager().setFrozen(false);
         level.setDayTime(1700);
         Skies.set(level, "overcast_ash");
-        fill(-2, 0, -2, LONG + 1, 9, deep, Blocks.AIR);
+        fill(-2, 0, -2, LONG + 1, 14, deep, Blocks.AIR);
         fill(-2, -1, -2, LONG + 1, -1, deep, Content.CONCRETE.get());
     }
 
@@ -50,10 +61,10 @@ final class Yard {
         Yard yard = new Yard(level, at);
         yard.clear(16);
         int i = 0;
-        for (var block : Building.all()) {
+        for (var block : Stream.concat(Building.all().stream(), Content.LIT_BLOCKS.stream()).toList()) {
             BlockState state = block.get().defaultBlockState();
             if (state.hasProperty(BlockStateProperties.HORIZONTAL_FACING)) state = state.setValue(BlockStateProperties.HORIZONTAL_FACING, Direction.SOUTH);
-            yard.set(i % 12 * 2 + 1, 2 * (4 - i / 12), 0, state);
+            yard.set(i % 12 * 2 + 1, 2 * (6 - i / 12), 0, state);
             i++;
         }
     }
@@ -139,5 +150,63 @@ final class Yard {
         set(25, 0, 6, Building.CONTAINER_POST);
         for (int x = 8; x < 12; x++) set(x, 4, 5, with(Building.CABLE_TRAY, BlockStateProperties.HORIZONTAL_AXIS, Direction.Axis.X));
         for (int x = 0; x < 26; x++) for (int y = 0; y < 7; y++) set(x, y, -1, x < 4 ? Building.CINDERBLOCK : x < 8 ? Building.CORRUGATED_STEEL : x < 12 ? Building.OLIVE_SIDING : x < 16 ? Building.FORMWORK : x < 20 ? Building.OCHRE_SIDING : x < 23 ? Building.SLATE_SIDING : Building.BOLTED_PLATE);
+    }
+
+    private static BlockState named(String name) { return BuiltInRegistries.BLOCK.get(Subvoid.id(name)).defaultBlockState(); }
+
+    /** A light in one of the colors, with its wire out of sight: behind it, on the roof or below the floor. */
+    private void lit(int x, int y, int z, String name, Direction facing, String color, Direction hidden) {
+        set(x, y, z, named(name).setValue(BlockStateProperties.HORIZONTAL_FACING, facing));
+        BlockPos pos = at.offset(x, y, z);
+        MachineBlockEntity light = (MachineBlockEntity) level.getBlockEntity(pos);
+        light.receive("data", new Frame("test", "light", Frame.SET, color));
+        // As if a wrench had moved its ports there
+        CompoundTag saved = light.saveWithFullMetadata(level.registryAccess());
+        saved.putString("wires", hidden == Direction.UP ? "up" : hidden == Direction.DOWN ? "down" : "south");
+        light.loadWithComponents(saved, level.registryAccess());
+        var wire = Content.POWER_WIRES.getFirst();
+        List<BlockPos> places = hidden == Direction.UP ? List.of(pos.offset(1, 1, 0)) : hidden == Direction.DOWN ? List.of(pos.offset(0, -3, 0), pos.offset(1, -3, 0), pos.offset(1, -4, 1))
+                : List.of(pos.offset(0, 0, -2), pos.offset(0, -1, -2), pos.offset(0, -2, -2), pos.offset(1, -2, -3));
+        for (BlockPos generator : places) {
+            if (!level.getBlockState(generator).isAir()) continue;
+            level.setBlockAndUpdate(generator, Content.GENERATOR.get().defaultBlockState());
+            ((MachineBlockEntity) level.getBlockEntity(generator)).use();
+            PortKey from = new PortKey(Convert.key(generator), "power"), to = new PortKey(Convert.key(pos), "power");
+            for (boolean hang : new boolean[] {false, true})
+                if (Wiring.connect(level, from, to, List.of(), hang, wire.getId().toString(), wire.get().capacity) == Wiring.Outcome.CONNECTED) return;
+            level.removeBlock(generator, false);
+        }
+        LogUtils.getLogger().warn("No wire to {} at {}", name, pos);
+    }
+
+    /** Four rooms side by side: a laboratory, a workshop, a tunnel and an old corridor, all lit only by the lights in their walls and floors. */
+    static void rooms(ServerLevel level, BlockPos at) {
+        Yard yard = new Yard(level, at);
+        yard.clear(16);
+        String[][] rooms = {
+            {"lab_tile", "lab_panel_raised", "lab_tile_grip", "lab_tile_hazard", "lab_skirting_light", "lab_pinlight_wall", "cyan", "keep_clear_tile"},
+            {"blue_steel_plates", "blue_steel_ribbed", "blue_steel_floor", "blue_steel_hazard", "blue_steel_slot_light", "status_light_wall", "amber", "cable_channel_floor"},
+            {"tie_hole_concrete", "blue_framed_concrete", "quarry_tile", "orange_blast_panel", "concrete_step_light", "status_light_wall", "red", "drain_concrete"},
+            {"cream_tile", "teal_panel", "alloy_deck", "cream_tile_skirting", "concrete_step_light", "status_light_wall", "green", "lane_concrete"}};
+        for (int r = 0; r < rooms.length; r++) {
+            String[] room = rooms[r];
+            int x0 = r * 7;
+            for (int x = 0; x < 7; x++) for (int z = 1; z < 8; z++) for (int y = -1; y < 5; y++) {
+                boolean side = x == 0 || x == 6, back = z == 1;
+                if (y == -1) yard.set(x0 + x - 1, y, z, named(x == 3 ? room[7] : room[2]));
+                else if (y == 4) yard.set(x0 + x - 1, y, z, named(room[0]));
+                else if (side || back) yard.set(x0 + x - 1, y, z, named(y == 0 ? room[3] : y == 3 ? room[1] : room[0]));
+            }
+            for (int x : new int[] {2, 4}) yard.lit(x0 + x - 1, 0, 1, room[4], Direction.SOUTH, "white", Direction.NORTH);
+            yard.lit(x0 + 2, 2, 1, room[5], Direction.SOUTH, room[6], Direction.NORTH);
+            for (int z : new int[] {3, 6}) yard.lit(x0 + 2, 4, z, "lab_ceiling_panel", Direction.SOUTH, "warm 60%", Direction.UP);
+            for (int z : new int[] {4, 6}) yard.lit(x0 + 1, -1, z, r % 2 == 0 ? "alloy_stud_floor" : "edge_light_floor", Direction.EAST, room[6], Direction.DOWN);
+        }
+        yard.set(1, 1, 1, named("louvered_vent"));
+        yard.set(8, 1, 1, named("louvered_vent"));
+        yard.set(15, 1, 1, named("braced_bulkhead"));
+        yard.set(24, 1, 1, named("framed_window"));
+        level.setDayTime(18000);
+        level.getServer().tickRateManager().setFrozen(false);
     }
 }

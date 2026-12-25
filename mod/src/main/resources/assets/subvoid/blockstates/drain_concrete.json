@@ -1,0 +1,11 @@
+{
+  "variants": {
+    "axis=z": {
+      "model": "subvoid:block/drain_concrete"
+    },
+    "axis=x": {
+      "model": "subvoid:block/drain_concrete",
+      "y": 90
+    }
+  }
+}

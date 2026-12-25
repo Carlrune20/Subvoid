@@ -172,9 +172,11 @@ public final class Showcase {
             new View("monitors-same", 28.5, 113.1, 8.3, 180, 3).after(60, level -> { panel(level, 30).interrupt(); panel(level, 30).type("tty1"); }),
             hall("hand-lithium_cell_case", 33, 3.6, 5.5, 28, 2.6, 1), hall("hand-lithium_cell", 33, 3.6, 5.5, 28, 2.6, 1), hall("hand-energy_crystal_case", 33, 3.6, 5.5, 28, 2.6, 1), hall("hand-lapotron_crystal", 33, 3.6, 5.5, 28, 2.6, 1),
             new View("inventory-arms", 14, 72.7, 13, 180, 8).after(60, level -> fillInventory(level, BuiltInRegistries.ITEM.stream().filter(item -> BuiltInRegistries.ITEM.getKey(item).getNamespace().equals(Subvoid.ID)).toList().indexOf(Arms.GUNS.getFirst().get()))),
-            new View("building-rows", YARDS.getX() + 13, YARDS.getY() + 5.5, YARDS.getZ() + 14, 180, 4).after(110, level -> Yard.rows(level, ROOM.offset(YARDS))),
+            new View("building-rows", YARDS.getX() + 13, YARDS.getY() + 7, YARDS.getZ() + 16, 180, 2).after(110, level -> Yard.rows(level, ROOM.offset(YARDS))),
             new View("building-outpost", YARDS.getX() + 13, YARDS.getY() + 7, YARDS.getZ() + 18, 180, 20).after(110, level -> Yard.outpost(level, ROOM.offset(YARDS))),
             new View("building-left", YARDS.getX() + 5, YARDS.getY() + 3, YARDS.getZ() + 11, 170, 12), new View("building-middle", YARDS.getX() + 12, YARDS.getY() + 3.4, YARDS.getZ() + 11, 185, 10), new View("building-right", YARDS.getX() + 19, YARDS.getY() + 3.6, YARDS.getZ() + 12, 190, 14),
+            new View("building-rooms", YARDS.getX() + 13, YARDS.getY() + 1.6, YARDS.getZ() + 16, 180, 0).after(130, level -> Yard.rooms(level, ROOM.offset(YARDS))),
+            room("lab", 0), room("workshop", 1), room("tunnel", 2), room("corridor", 3),
             lane("one"), lane("two"), lane("two-and-a-half"), lane("three"), lane("vent"), lane("low-vent"), lane("pipe"),
             range("walking").after(Range.TICKS, level -> Range.build(level, RANGE, "walking")), range("spray").after(Range.TICKS, level -> Range.build(level, RANGE, "spray")),
             range("empty").after(Range.TICKS, level -> Range.build(level, RANGE, "empty")),
@@ -270,6 +272,9 @@ public final class Showcase {
     }
 
     /** One section of the creative menu. */
+    /** One of the rooms of {@link Yard}, from its open side. */
+    private static View room(String name, int number) { return new View("building-room-" + name, YARDS.getX() + number * 7 + 2.5, YARDS.getY() + 1.9, YARDS.getZ() + 8.6, 180, 6); }
+
     private static View tab(String name) { return new View(TAB + name, 14, 72.7, 13, 180, 8).after(60, Showcase::openCreative); }
 
     private static LootBag bag(ServerLevel level) { return level.getEntitiesOfClass(LootBag.class, AABB.ofSize(level.players().getFirst().position(), 40, 40, 40)).getFirst(); }

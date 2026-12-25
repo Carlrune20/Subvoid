@@ -1,0 +1,26 @@
+{
+  "parent": "minecraft:block/block",
+  "textures": {"particle": "subvoid:block/alloy_stud_floor", "t": "subvoid:block/alloy_stud_floor"},
+  "elements": [
+    { "from": [0, 0, 0], "to": [16, 16, 16], "faces": {
+      "down": {"texture": "#t", "uv": [0.125, 0.25, 4.125, 8.25], "cullface": "down"},
+      "up": {"texture": "#t", "uv": [4.375, 0.25, 8.375, 8.25], "cullface": "up"},
+      "north": {"texture": "#t", "uv": [0.125, 0.25, 4.125, 8.25], "cullface": "north"},
+      "south": {"texture": "#t", "uv": [0.125, 0.25, 4.125, 8.25], "cullface": "south"},
+      "west": {"texture": "#t", "uv": [0.125, 0.25, 4.125, 8.25], "cullface": "west"},
+      "east": {"texture": "#t", "uv": [0.125, 0.25, 4.125, 8.25], "cullface": "east"}
+    } },
+    { "from": [3.25, 15.8, 3.25], "to": [4.75, 16.06, 4.75], "shade": false, "ambient_occlusion": false, "faces": {
+      "up": {"texture": "#t", "uv": [12.875, 0.25, 13.25, 1.0], "tintindex": 0}
+    } },
+    { "from": [3.25, 15.8, 11.25], "to": [4.75, 16.06, 12.75], "shade": false, "ambient_occlusion": false, "faces": {
+      "up": {"texture": "#t", "uv": [12.875, 0.25, 13.25, 1.0], "tintindex": 0}
+    } },
+    { "from": [11.25, 15.8, 3.25], "to": [12.75, 16.06, 4.75], "shade": false, "ambient_occlusion": false, "faces": {
+      "up": {"texture": "#t", "uv": [12.875, 0.25, 13.25, 1.0], "tintindex": 0}
+    } },
+    { "from": [11.25, 15.8, 11.25], "to": [12.75, 16.06, 12.75], "shade": false, "ambient_occlusion": false, "faces": {
+      "up": {"texture": "#t", "uv": [12.875, 0.25, 13.25, 1.0], "tintindex": 0}
+    } }
+  ]
+}

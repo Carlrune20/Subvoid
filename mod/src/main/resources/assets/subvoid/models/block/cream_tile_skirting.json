@@ -1,0 +1,7 @@
+{
+  "parent": "minecraft:block/cube_column",
+  "textures": {
+    "side": "subvoid:block/cream_tile_skirting",
+    "end": "subvoid:block/cream_tile"
+  }
+}

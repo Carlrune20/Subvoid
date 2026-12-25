@@ -1,0 +1,7 @@
+{
+  "parent": "minecraft:block/cube_column",
+  "textures": {
+    "side": "subvoid:block/blue_steel_hazard",
+    "end": "subvoid:block/blue_steel_floor"
+  }
+}

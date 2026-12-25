@@ -19,6 +19,15 @@ Some do more than fill space:
 | Silo segment | A quarter of a round tank two blocks wide. It bulges toward whoever puts it down |
 | Exhaust fan | Turns all the time without power. For a fan on a shaft there is the other one |
 
+## Laboratories, workshops and tunnels
+
+A second set has our own designs for laboratories, workshops, tunnels and old corridors: white panels, blue steel, framed and tied concrete, glazed tiles, floors and vents.
+Lane concrete, drain concrete, the cable channel floor, the louvered vent and the framed window run the way that people look who put them down.
+
+Eight of the blocks have small lights in them: the pinlight wall, slot light, skirting light, step light, status light wall, stud floor, edge light floor and the ceiling panel.
+They are lights like all others ([lights.md](lights.md)): they need a power wire, and a computer can change their color and brightness. Click one with a wrench to move its wires to the back, the
+top or the underside, where nobody sees them. The lists of both are `Building.java` and `LIT_BLOCKS` in `Content.java`.
+
 How strong each is against bullets and blasts is in `data_maps/block/material.json`. Armor and bunker walls are the strongest, then steel and reinforced concrete, then
 plain concrete and containers. Glass and gratings are weak.
 

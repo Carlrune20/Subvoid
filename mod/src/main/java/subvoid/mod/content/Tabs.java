@@ -61,8 +61,10 @@ final class Tabs {
         Map<Section, List<Item>> all = new EnumMap<>(Section.class);
         for (Section section : Section.values()) all.put(section, new ArrayList<>());
         // These stand in the order of the list, the others in the order they were made in
-        Content.LIGHTS.forEach(light -> all.get(Section.LIGHTS).add(light.asItem()));
+        Content.everyLight().forEach(light -> all.get(Section.LIGHTS).add(light.asItem()));
         Content.items().filter(item -> !(item instanceof DiskItem) && section(item) != Section.LIGHTS).forEach(item -> all.get(section(item)).add(item));
+        // These are walls and floors too
+        Content.LIT_BLOCKS.forEach(block -> all.get(Section.BUILDING).add(block.asItem()));
         return all;
     }
 
@@ -84,7 +86,7 @@ final class Tabs {
 
     private static Section section(Block block) {
         if (block == Content.CONCRETE.get() || block == Content.STEEL_PLATE.get() || block == Content.PLATFORM.get() || block == Content.PIPE.get() || Building.all().stream().anyMatch(each -> each.get() == block)) return Section.BUILDING;
-        if (Content.LIGHTS.stream().anyMatch(light -> light.get() == block)) return Section.LIGHTS;
+        if (Content.everyLight().anyMatch(light -> light.get() == block)) return Section.LIGHTS;
         if (Content.CELL_BANKS.stream().anyMatch(bank -> bank.get() == block)) return Section.ELECTRICITY;
         if (Content.EXTERNAL_DRIVES.stream().anyMatch(drive -> drive.get() == block)) return Section.COMPUTERS;
         Item item = block.asItem();
