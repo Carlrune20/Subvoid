@@ -14,6 +14,7 @@ import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.inventory.AbstractContainerMenu;
 import net.minecraft.world.inventory.ChestMenu;
+import net.minecraft.world.inventory.MenuType;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.EntityBlock;
@@ -21,13 +22,18 @@ import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.entity.RandomizableContainerBlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.BlockHitResult;
-import net.minecraft.world.phys.shapes.Shapes;
+import net.minecraft.world.phys.shapes.VoxelShape;
 
-/** Holds 27 stacks of items, and may start with random loot. */
+/** Holds rows of nine stacks of items, and may start with random loot. */
 public final class StorageCrate extends RandomizableContainerBlockEntity {
-    private NonNullList<ItemStack> items = NonNullList.withSize(27, ItemStack.EMPTY);
+    private final int rows;
+    private NonNullList<ItemStack> items;
 
-    public StorageCrate(BlockPos pos, BlockState state) { super(Content.CRATE.get(), pos, state); }
+    public StorageCrate(BlockPos pos, BlockState state) {
+        super(Content.CRATE.get(), pos, state);
+        rows = ((CrateBlock) state.getBlock()).rows;
+        items = NonNullList.withSize(rows * 9, ItemStack.EMPTY);
+    }
 
     @Override public int getContainerSize() { return items.size(); }
 
@@ -37,7 +43,7 @@ public final class StorageCrate extends RandomizableContainerBlockEntity {
 
     @Override protected Component getDefaultName() { return getBlockState().getBlock().getName(); }
 
-    @Override protected AbstractContainerMenu createMenu(int id, Inventory inventory) { return ChestMenu.threeRows(id, inventory, this); }
+    @Override protected AbstractContainerMenu createMenu(int id, Inventory inventory) { return new ChestMenu(rows == 2 ? MenuType.GENERIC_9x2 : MenuType.GENERIC_9x3, id, inventory, this, rows); }
 
     @Override
     protected void saveAdditional(CompoundTag tag, HolderLookup.Provider registries) {
@@ -61,7 +67,13 @@ public final class StorageCrate extends RandomizableContainerBlockEntity {
     }
 
     public static final class CrateBlock extends Structures.Turned implements EntityBlock {
-        public CrateBlock(Properties properties) { super(properties, true, Shapes.block()); }
+        private final int rows;
+
+        /** @param rows two or three */
+        public CrateBlock(Properties properties, int rows, VoxelShape shape) {
+            super(properties, true, shape);
+            this.rows = rows;
+        }
 
         @Override public BlockEntity newBlockEntity(BlockPos pos, BlockState state) { return new StorageCrate(pos, state); }
 

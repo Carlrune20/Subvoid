@@ -15,7 +15,7 @@ Some do more than fill space:
 | Steel ladder, caged ladder | People climb them. The cage has no way in from the front, so use the plain ladder for the lowest part |
 | Grate stairs | Go up one block for each block forward, away from whoever puts them down |
 | Container door | One leaf, as high as you stack it, up to eight. Two side by side are a double door. A click opens all of it. Sneak to put a block against it |
-| Storage crate | Holds 27 stacks. It drops them when it breaks. A site or a loot table can fill it |
+| Crates, cases, lockers, racks and safes | Hold things, and some can be locked. See [containers.md](containers.md) |
 | Silo segment | A quarter of a round tank two blocks wide. It bulges toward whoever puts it down |
 | Exhaust fan | Turns all the time without power. For a fan on a shaft there is the other one |
 

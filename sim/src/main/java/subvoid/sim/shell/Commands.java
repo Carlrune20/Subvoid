@@ -20,7 +20,7 @@ final class Commands {
             Text      echo printf grep head tail wc sort uniq cut tr seq read
             Scripts   sh . test [ sleep exit return local alias history which
             Running   ps top jobs fg wait kill service log
-            Machines  devices dash ping ssh scp
+            Machines  devices dash tap ping ssh scp
             Chips     flash channel
             Disks     df mount unmount label format eject sync recover fsck
                       install pkg

@@ -45,6 +45,7 @@ public final class Subvoid {
         Terrain.register(bus);
         WireStorage.ATTACHMENTS.register(bus);
         bus.addListener(Materials::register);
+        bus.addListener(Content::capabilities);
         bus.addListener(TerminalInput::register);
         bus.addListener(TabletView::register);
         bus.addListener(MeterView::register);

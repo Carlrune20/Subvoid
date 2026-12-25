@@ -53,6 +53,7 @@ import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import net.minecraft.world.level.levelgen.WorldOptions;
 import net.minecraft.world.level.levelgen.presets.WorldPresets;
 import net.minecraft.world.phys.AABB;
+import net.minecraft.world.phys.Vec3;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
@@ -204,6 +205,14 @@ public final class Showcase {
                 level.setDayTime(18000);
                 Skies.set(level, "nebula_night");
             }),
+            container("all", 7.5, 2.3, 7.6, 180, 16).after(130, level -> Yard.containers(level, ROOM.offset(YARDS))),
+            container("open", 7.5, 2.3, 7.6, 180, 16).after(30, level -> { for (String name : List.of("rack", "fridge")) Yard.locker(level, ROOM.offset(YARDS), name.equals("rack") ? Yard.RACK : Yard.FRIDGE).receive("data", new Frame("lab", name, Frame.SET, "4821")); }),
+            container("crates", 3.7, 1.7, 5, 180, 14), container("locker", 6.5, 1.4, 4.9, 180, 8), container("weapons", 9.3, 1.3, 4.5, 180, 6), container("cage", 8.3, 1.2, 4.3, 178, 8), container("safe", 12, 1.2, 4.6, 180, 16),
+            container("keys", 12.5, 1.2, 5, 180, 12).after(30, level -> {
+                ServerPlayer player = level.players().getFirst();
+                Yard.locker(level, ROOM.offset(YARDS), Yard.SAFE).use(player, Vec3.ZERO);
+                for (int number : new int[] {4, 8, 2}) player.containerMenu.clickMenuButton(player, number);
+            }),
             new View("site", SITE.getX() + 9.3, SITE.getY() + 2.7, SITE.getZ() + 7.3, 130.46f, 4.48f)).filter(v -> Arrays.stream(System.getProperty("subvoid.views", "").split(",")).anyMatch(v.name::contains)).toList();
     private static int ticks, view, due, inventoryAt = -1;
     /** The test hall, relative to the showcase room. */
@@ -274,6 +283,8 @@ public final class Showcase {
     /** One section of the creative menu. */
     /** One of the rooms of {@link Yard}, from its open side. */
     private static View room(String name, int number) { return new View("building-room-" + name, YARDS.getX() + number * 7 + 2.5, YARDS.getY() + 1.9, YARDS.getZ() + 8.6, 180, 6); }
+
+    private static View container(String name, double x, double y, double z, float yaw, float pitch) { return new View("containers-" + name, YARDS.getX() + x, YARDS.getY() + y, YARDS.getZ() + z, yaw, pitch); }
 
     private static View tab(String name) { return new View(TAB + name, 14, 72.7, 13, 180, 8).after(60, Showcase::openCreative); }
 
@@ -555,7 +566,7 @@ public final class Showcase {
             mc.getSingleplayerServer().getPlayerList().getPlayers().stream().findFirst().ifPresent(player -> Landscape.tick(mc, player));
             return;
         }
-        if (mc.screen != null && !VIEWS.get(Math.max(view - 1, 0)).name.startsWith(TAB) && !VIEWS.get(Math.max(view - 1, 0)).name.startsWith("hall-system-") && !VIEWS.get(Math.max(view - 1, 0)).name.startsWith("hall-tablet-") && !List.of("hall-screen", "hall-install", "hall-installing", "hall-password", "hall-parts", "hall-typing", "inventory", "inventory-more", "inventory-field", "inventory-crafting", "inventory-small", "inventory-large", "inventory-hd", "inventory-creative", "inventory-disks", "inventory-arms", "body-dead", "body-bag", "body-bag-open", "cell-inventory", "cell-case", "cell-menu").contains(VIEWS.get(Math.max(view - 1, 0)).name)) mc.setScreen(null);
+        if (mc.screen != null && !VIEWS.get(Math.max(view - 1, 0)).name.startsWith(TAB) && !VIEWS.get(Math.max(view - 1, 0)).name.startsWith("hall-system-") && !VIEWS.get(Math.max(view - 1, 0)).name.startsWith("hall-tablet-") && !List.of("hall-screen", "hall-install", "hall-installing", "hall-password", "hall-parts", "hall-typing", "inventory", "inventory-more", "inventory-field", "inventory-crafting", "inventory-small", "inventory-large", "inventory-hd", "inventory-creative", "inventory-disks", "inventory-arms", "body-dead", "body-bag", "body-bag-open", "cell-inventory", "cell-case", "cell-menu", "containers-keys").contains(VIEWS.get(Math.max(view - 1, 0)).name)) mc.setScreen(null);
         ServerPlayer player = mc.getSingleplayerServer().getPlayerList().getPlayer(mc.player.getUUID());
         if (player == null) return;
         ticks++;

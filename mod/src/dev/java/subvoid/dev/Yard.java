@@ -6,6 +6,8 @@ import java.util.stream.Stream;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.world.entity.item.ItemEntity;
+import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.PipeBlock;
@@ -14,6 +16,7 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import net.minecraft.world.level.block.state.properties.DoorHingeSide;
 import net.minecraft.world.level.block.state.properties.Property;
+import net.minecraft.world.phys.AABB;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.neoforged.neoforge.registries.DeferredBlock;
@@ -21,8 +24,10 @@ import subvoid.api.Frame;
 import subvoid.api.PortKey;
 import subvoid.mod.Convert;
 import subvoid.mod.Subvoid;
+import subvoid.mod.content.Arms;
 import subvoid.mod.content.Building;
 import subvoid.mod.content.Content;
+import subvoid.mod.content.Locker;
 import subvoid.mod.content.MachineBlockEntity;
 import subvoid.mod.sky.Skies;
 import subvoid.mod.wiring.Wiring;
@@ -209,4 +214,52 @@ final class Yard {
         level.setDayTime(18000);
         level.getServer().tickRateManager().setFrozen(false);
     }
+
+    /** What is in the containers of {@link #containers}, by their places in the row. */
+    static final int CRATES = 2, LOCKER = 6, CAGE = 8, RACK = 9, FRIDGE = 11, SAFE = 12;
+
+    /** A storeroom with every container. The generators for the locks are below the floor. */
+    static void containers(ServerLevel level, BlockPos at) {
+        Yard yard = new Yard(level, at);
+        yard.clear(16);
+        // From the last time
+        level.getEntitiesOfClass(ItemEntity.class, new AABB(at).inflate(LONG)).forEach(ItemEntity::discard);
+        yard.fill(-1, -1, 0, 14, -1, 9, Building.INDUSTRIAL_FLOOR.get());
+        for (int x = -1; x < 15; x++) for (int y = 0; y < 4; y++) yard.set(x, y, 0, named(y == 0 ? "blue_steel_hazard" : y == 3 ? "blue_steel_ribbed" : "blue_steel_plates"));
+        for (int x : new int[] {2, 7, 12}) yard.lit(x, 3, 0, "blue_steel_slot_light", Direction.SOUTH, "warm", Direction.NORTH);
+        level.setDayTime(5000);
+        yard.set(CRATES, 0, 2, facing(Building.STORAGE_CRATE, Direction.SOUTH));
+        yard.set(CRATES, 1, 2, facing(Building.OLIVE_CRATE, Direction.SOUTH));
+        yard.set(CRATES + 1, 0, 2, facing(Building.RUSTY_CRATE, Direction.SOUTH));
+        yard.set(CRATES + 1, 1, 2, facing(Building.MEDICAL_CASE, Direction.SOUTH));
+        yard.set(CRATES + 2, 0, 2, facing(Building.AMMO_CASE, Direction.SOUTH));
+        yard.locker(LOCKER, 0, Content.BOLTED_LOCKER, List.of(), "locked", "true");
+        yard.locker(LOCKER, 1, Content.BOLTED_LOCKER, List.of());
+        yard.locker(CAGE, 0, Content.CAGE_LOCKER, List.of("medkit", "ammo_5_56mm", "crowbar", "lithium_cell", "water", "hdd_disk"), "code", "4821");
+        yard.locker(CAGE, 1, Content.CAGE_LOCKER, List.of("canned_food", "fuel_can", "bandage", "ration"));
+        yard.locker(RACK, 0, Content.WEAPON_RACK, Arms.GUNS.stream().limit(4).map(gun -> gun.getId().getPath()).toList(), "code", "4821", "name", "rack");
+        yard.locker(RACK, 1, Content.WEAPON_RACK, java.util.stream.Stream.concat(Arms.GUNS.stream().skip(4).limit(3), Arms.MELEE.stream().limit(2)).map(gun -> gun.getId().getPath()).toList(), "code", "4821");
+        yard.locker(FRIDGE, 0, Content.LAB_FRIDGE, java.util.Collections.nCopies(14, "water"), "code", "4821", "name", "fridge");
+        yard.locker(SAFE, 0, Content.ARMORY_SAFE, List.of("lapotron_crystal"), "code", "4821");
+    }
+
+    private void locker(int x, int y, DeferredBlock<?> block, List<String> items, String... settings) {
+        set(x, y, 2, facing(block, Direction.SOUTH));
+        Locker locker = (Locker) level.getBlockEntity(at.offset(x, y, 2));
+        for (int i = 0; i < settings.length; i += 2) locker.configure(settings[i], settings[i + 1]);
+        for (int i = 0; i < items.size(); i++) locker.setItem(i, new ItemStack(BuiltInRegistries.ITEM.get(Subvoid.id(items.get(i)))));
+        if (block == Content.BOLTED_LOCKER) return;
+        var wire = Content.POWER_WIRES.getFirst();
+        BlockPos generator = at.offset(x, -3, 1);
+        set(x, -1, 1, Blocks.AIR.defaultBlockState());
+        if (y == 0) {
+            set(x, -3, 1, Blocks.AIR.defaultBlockState());
+            set(x, -3, 1, Content.GENERATOR.get().defaultBlockState());
+            ((MachineBlockEntity) level.getBlockEntity(generator)).use();
+        }
+        var outcome = Wiring.connect(level, new PortKey(Convert.key(generator), "power"), new PortKey(Convert.key(locker.getBlockPos()), "power"), List.of(), false, wire.getId().toString(), wire.get().capacity);
+        if (outcome != Wiring.Outcome.CONNECTED) LogUtils.getLogger().warn("No wire to {}: {}", block.getId(), outcome);
+    }
+
+    static Locker locker(ServerLevel level, BlockPos at, int x) { return (Locker) level.getBlockEntity(at.offset(x, 0, 2)); }
 }

@@ -150,6 +150,9 @@ public final class BusNetwork {
         for (Group g : current) if (g.bus == Bus.DATA) g.data.tick((node, frame) -> {
             Terminal t = g.terminals.get(node);
             t.machine.receive(t.port.name(), frame);
+        }, (node, frame) -> {
+            Terminal t = g.terminals.get(node);
+            t.machine.overhear(t.port.name(), frame);
         });
         for (Machine machine : ticking) {
             BlockKey at = positions.get(machine);
@@ -324,7 +327,7 @@ public final class BusNetwork {
         }
         for (Group group : built) if (group.bus == Bus.DATA && group.data == null) group.data = new DataRouter(
                 group.terminals.stream().map(Terminal::address).toArray(String[]::new),
-                group.edges.stream().map(e -> new DataRouter.Link(e.a, e.b, e.capacity)).toList());
+                group.edges.stream().map(e -> new DataRouter.Link(e.a, e.b, e.capacity, e.join != null)).toList());
         places.forEach((key, at) -> {
             Group old = groups.get(at[0]);
             int[] now = placed.get(key);

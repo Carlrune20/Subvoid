@@ -68,6 +68,26 @@ class WireTest {
     }
 
     @Test
+    void tapShowsOrdersThatPassBy() {
+        here.type("tap 2");
+        tick(5);
+        here.overheard(new Frame("guard", "safe", Frame.SET, "4821"));
+        here.overheard(new Frame("guard", "lab", "ssh", "secret"));
+        tick(5);
+        assertTrue(String.join("|", here.screen()).contains("guard to safe: 4821"));
+        here.overheard(new Frame("guard", "door", Frame.SET, "1"));
+        here.overheard(new Frame("guard", "door", Frame.SET, "0"));
+        tick(5);
+        String screen = String.join("|", here.screen());
+        assertTrue(screen.contains("guard to door: 1") && !screen.contains("secret") && !screen.contains("door: 0"), screen);
+        assertTrue(here.taps.isEmpty());
+        run("tap", 5);
+        here.interrupt();
+        tick(3);
+        assertTrue(here.taps.isEmpty());
+    }
+
+    @Test
     void pingFindsComputers() {
         assertTrue(run("ping", 50).contains("far-away-laboratory-0007 Lodestar " + Lodestar.VERSION));
         cut = true;

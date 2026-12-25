@@ -27,6 +27,8 @@ The first, rusty set is in `art/worn/`. It is for run-down places later, and is 
 
 | Block | Model files in `models/block/` | Notes |
 | --- | --- | --- |
+| Crates, cases | `*_cargo_crate.json`, `ammo_case.json`, `medical_case.json` | The sign for medicine is ours, because the red cross belongs to someone |
+| Lockers, rack, fridge, safe | `bolted_locker*.json`, `cage_locker*.json`, `weapon_rack*.json`, `lab_fridge*.json`, `armory_safe*.json` | Made of parts: the box, the bolts or the open door, and the lock. `electronic_lock_*.json` is the lock of the cage and the fridge, in dark, amber and green |
 | Concrete, steel plate | `concrete.json`, `steel_plate.json` | The same picture on every side, which repeats without a seam |
 | Generator, breaker, lamp, switch, motor, fan, jammer, door drive, clutch, brake, computer cases, programmer | `<name>.json`, `<name>_active.json` | The second model shows while it is on. Front faces north |
 | Lithium power rig, energy and lapotron crystal accumulators and arrays | `lithium_power_rig.json`, `<kind>_crystal_accumulator.json`, `<kind>_crystal_array.json` | One model with every cell and every light of the gauge in it. The tint index of a face says what it belongs to: 10 plus twice the place for an empty cell, 11 plus twice the place for a charged one, 40 and up for the gauge. `CellModel` leaves out what is not there |

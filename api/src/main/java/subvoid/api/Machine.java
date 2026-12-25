@@ -22,6 +22,9 @@ public interface Machine {
     /** Data has arrived. */
     default void receive(String port, Frame frame) {}
 
+    /** A frame for someone else went past, on a wire that this machine is on too. */
+    default void overhear(String port, Frame frame) {}
+
     /** Decide what to do this tick, and send any data. Sent frames travel next tick. */
     default void control(Outbox outbox) {}
 
