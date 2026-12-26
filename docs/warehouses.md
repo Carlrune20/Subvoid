@@ -41,7 +41,7 @@ about 60 files that nobody wants to read one by one:
 The computer on the ground floor has the code of the vault with the weapons, and the one upstairs that of the safe. They also reach the locks:
 `echo 4821 > /dev/cage`. [containers.md](containers.md) has the other ways in.
 
-**The vault** has walls, a floor and a roof of armor. Cables get in through trays that nobody fits through. Its door has a lock beside it, and does not
+**The vault** has walls, a floor and a roof of armor. Cables get in along the channels of beams, where nobody fits through. Its door has a lock beside it, and does not
 move or break until that opens.
 
 **Goods** depend on the kind of crate. No crate is empty, and there are no advanced computer parts in any of them.

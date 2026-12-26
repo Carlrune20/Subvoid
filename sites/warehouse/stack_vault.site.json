@@ -19,9 +19,9 @@
     "m": "subvoid:armored_viewport[axis=z]",
     "d": "subvoid:door_lock[active=false,facing=south,lock=none]",
     "u": "subvoid:rusty_cargo_crate[facing=north]",
-    "_": "subvoid:cable_tray[axis=x]",
+    "_": "subvoid:steel_i_beam[axis=x,turned=false]",
     "g": "subvoid:ceiling_light[active=false,face=ceiling,facing=north,glass=whole]",
-    "y": "subvoid:cable_tray[axis=z]",
+    "S": "subvoid:steel_i_beam[axis=z,turned=false]",
     "f": "subvoid:industrial_floodlight[active=false,face=floor,facing=south,glass=whole]"
   },
   "layers": [
@@ -82,7 +82,7 @@
       "e      e",
       "_  g   e",
       "e      e",
-      "eeeeeeye",
+      "eeeeeeSe",
       "        ",
       "        ",
       "        ",
@@ -197,7 +197,7 @@
     ]
   ],
   "wires": [
-    {"type":"subvoid:red_wire","from":"6 5 4 power","to":"5 1 2 power","stops":[],"path":[[56,40,36],[55,40,36],[55,40,48],[55,31,48],[55,31,15],[55,8,15],[44,8,15]]},
+    {"type":"subvoid:red_wire","from":"6 5 4 power","to":"5 1 2 power","stops":[],"path":[[56,40,36],[55,40,36],[55,40,48],[55,30,48],[55,30,39],[55,31,39],[55,31,15],[55,8,15],[44,8,15]]},
     {"type":"subvoid:red_wire","from":"5 1 2 power","to":"3 1 2 power","stops":[],"path":[[44,8,15],[28,8,15]]},
     {"type":"subvoid:red_wire","from":"3 1 2 power","to":"2 1 2 power","stops":[],"path":[[28,8,15],[20,8,15]]},
     {"type":"subvoid:red_wire","from":"2 1 2 power","to":"3 3 3 power","stops":[],"path":[[20,8,15],[20,8,8],[23,8,8],[23,31,8],[23,31,28]]},
@@ -205,7 +205,7 @@
     {"type":"subvoid:data_wire","from":"5 1 2 data","to":"3 1 2 data","stops":[],"path":[[43,8,15],[43,9,15],[27,9,15],[27,8,15]]},
     {"type":"subvoid:data_wire","from":"3 1 2 data","to":"2 1 2 data","stops":[],"path":[[27,8,15],[27,9,15],[19,9,15],[19,8,15]]},
     {"type":"subvoid:data_wire","from":"2 1 2 data","to":"3 2 5 data","stops":[],"path":[[19,8,15],[15,8,15],[15,8,39],[27,8,39],[27,16,39]]},
-    {"type":"subvoid:data_wire","from":"6 5 4 data","to":"5 1 2 data","stops":[],"path":[[47,40,36],[47,40,48],[47,31,48],[48,31,48],[48,31,8],[43,31,8],[43,8,8],[43,8,15]]}
+    {"type":"subvoid:data_wire","from":"6 5 4 data","to":"5 1 2 data","stops":[],"path":[[47,40,36],[47,40,48],[47,30,48],[48,30,48],[48,30,39],[48,31,39],[43,31,39],[43,31,8],[43,8,8],[43,8,15]]}
   ],
   "markers": {
     "data": {"kind":"link","at":[6,5,4]},

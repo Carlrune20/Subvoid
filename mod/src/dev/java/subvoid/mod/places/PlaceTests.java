@@ -1,6 +1,8 @@
 package subvoid.mod.places;
 
+import java.util.ArrayDeque;
 import java.util.ArrayList;
+import java.util.Deque;
 import java.util.HashMap;
 import java.util.HashSet;
 import java.util.List;
@@ -10,6 +12,7 @@ import java.util.TreeMap;
 import java.util.UUID;
 import java.util.regex.Pattern;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.gametest.framework.GameTest;
 import net.minecraft.gametest.framework.GameTestHelper;
@@ -19,6 +22,7 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.RandomizableContainer;
 import net.minecraft.world.level.ChunkPos;
+import net.minecraft.world.level.EmptyBlockGetter;
 import net.minecraft.world.level.LevelHeightAccessor;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.dimension.LevelStem;
@@ -32,11 +36,13 @@ import net.minecraft.world.level.levelgen.structure.StructureStart;
 import net.minecraft.world.level.levelgen.structure.placement.RandomSpreadStructurePlacement;
 import net.minecraft.world.level.storage.loot.LootTable;
 import net.minecraft.world.phys.AABB;
+import net.minecraft.world.phys.Vec3;
 import net.neoforged.neoforge.gametest.GameTestHolder;
 import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
 import org.jetbrains.annotations.Nullable;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import subvoid.api.BlockKey;
 import subvoid.api.Bus;
 import subvoid.api.Wire;
 import subvoid.dev.BusTests;
@@ -151,6 +157,37 @@ public final class PlaceTests {
             terminal.act(ComputerMachine.Action.TYPE, story.puzzle().password(Puzzle.CAGE));
         }).thenIdle(20).thenExecute(() -> terminal.act(ComputerMachine.Action.TYPE, "cat /home/log/* | grep 'the cage'"))
                 .thenWaitUntil(() -> t.assertTrue(terminal.current().lines().stream().anyMatch(line -> line.contains(story.fill("{code:armory}"))), "It shows " + terminal.current().lines())).thenSucceed();
+    }
+
+    /** Someone who crawls is as small as people get, and still does not fit through any opening of a vault. */
+    @GameTest(template = "empty")
+    public static void nobodyCrawlsOutOfAVault(GameTestHelper t) {
+        for (Plan.Kind kind : Plan.Kind.values()) {
+            String part = Plan.warehouse(kind, Plan.MOST, RandomSource.create(1)).spots().stream().map(Plan.Spot::part).filter(name -> name.endsWith("_vault")).findFirst().orElseThrow();
+            Vec3 out = wayOut(Part.get(part), new Vec3(3.5, 1, 3.7), new AABB(0, 0, 0, 8, 5, 6));
+            t.assertTrue(out == null, "Someone gets out of " + part + " at " + out);
+        }
+        t.succeed();
+    }
+
+    /** Where someone who crawls gets out of a room, or null if they do not. It looks at all places that they can float to, a sixteenth of a block apart. */
+    private static @Nullable Vec3 wayOut(Part part, Vec3 from, AABB room) {
+        double step = 1 / 16.0, half = 0.3, high = 0.6;
+        Map<BlockKey, List<AABB>> shapes = new HashMap<>();
+        part.states().forEach((at, state) -> shapes.put(at, state.getCollisionShape(EmptyBlockGetter.INSTANCE, BlockPos.ZERO).move(at.x(), at.y(), at.z()).toAabbs()));
+        Deque<BlockPos> open = new ArrayDeque<>(List.of(BlockPos.ZERO));
+        Set<BlockPos> seen = new HashSet<>(open);
+        while (!open.isEmpty()) {
+            BlockPos at = open.poll();
+            Vec3 feet = from.add(at.getX() * step, at.getY() * step, at.getZ() * step);
+            AABB body = new AABB(feet.x - half, feet.y, feet.z - half, feet.x + half, feet.y + high, feet.z + half).deflate(1e-6);
+            boolean fits = BlockPos.betweenClosedStream(body).noneMatch(pos -> shapes.getOrDefault(Convert.key(pos), List.of()).stream().anyMatch(body::intersects));
+            if (at.equals(BlockPos.ZERO) && !fits) throw new IllegalArgumentException("There is no room at " + from);
+            if (!fits) continue;
+            if (!room.contains(feet)) return feet;
+            for (Direction way : Direction.values()) if (seen.add(at.relative(way))) open.add(at.relative(way));
+        }
+        return null;
     }
 
     @GameTest(template = "empty", batch = "warehouse_north", timeoutTicks = 400)
