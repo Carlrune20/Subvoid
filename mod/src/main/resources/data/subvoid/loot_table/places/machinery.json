@@ -17,8 +17,23 @@
               "function": "minecraft:set_count",
               "count": {
                 "type": "minecraft:uniform",
-                "min": 3,
-                "max": 10
+                "min": 4,
+                "max": 16
+              }
+            }
+          ]
+        },
+        {
+          "type": "minecraft:item",
+          "name": "subvoid:basic_small_gear",
+          "weight": 4,
+          "functions": [
+            {
+              "function": "minecraft:set_count",
+              "count": {
+                "type": "minecraft:uniform",
+                "min": 2,
+                "max": 6
               }
             }
           ]
@@ -40,22 +55,22 @@
         },
         {
           "type": "minecraft:item",
-          "name": "subvoid:basic_large_gear",
-          "weight": 2,
+          "name": "subvoid:basic_small_cogwheel",
+          "weight": 4,
           "functions": [
             {
               "function": "minecraft:set_count",
               "count": {
                 "type": "minecraft:uniform",
-                "min": 1,
-                "max": 2
+                "min": 2,
+                "max": 6
               }
             }
           ]
         },
         {
           "type": "minecraft:item",
-          "name": "subvoid:industrial_small_gear",
+          "name": "subvoid:basic_large_cogwheel",
           "weight": 3,
           "functions": [
             {
@@ -70,7 +85,37 @@
         },
         {
           "type": "minecraft:item",
-          "name": "subvoid:industrial_medium_gear",
+          "name": "subvoid:bearing",
+          "weight": 4,
+          "functions": [
+            {
+              "function": "minecraft:set_count",
+              "count": {
+                "type": "minecraft:uniform",
+                "min": 2,
+                "max": 6
+              }
+            }
+          ]
+        },
+        {
+          "type": "minecraft:item",
+          "name": "subvoid:drive_chain",
+          "weight": 3,
+          "functions": [
+            {
+              "function": "minecraft:set_count",
+              "count": {
+                "type": "minecraft:uniform",
+                "min": 2,
+                "max": 6
+              }
+            }
+          ]
+        },
+        {
+          "type": "minecraft:item",
+          "name": "subvoid:gearbox",
           "weight": 2,
           "functions": [
             {
@@ -85,13 +130,18 @@
         },
         {
           "type": "minecraft:item",
-          "name": "subvoid:industrial_large_gear",
-          "weight": 1
-        },
-        {
-          "type": "minecraft:item",
-          "name": "subvoid:gearbox",
-          "weight": 2
+          "name": "subvoid:corner_gearbox",
+          "weight": 2,
+          "functions": [
+            {
+              "function": "minecraft:set_count",
+              "count": {
+                "type": "minecraft:uniform",
+                "min": 1,
+                "max": 2
+              }
+            }
+          ]
         },
         {
           "type": "minecraft:item",
@@ -105,33 +155,18 @@
         },
         {
           "type": "minecraft:item",
-          "name": "subvoid:bearing",
-          "weight": 3,
+          "name": "subvoid:pipe",
+          "weight": 6,
           "functions": [
             {
               "function": "minecraft:set_count",
               "count": {
                 "type": "minecraft:uniform",
-                "min": 1,
-                "max": 3
+                "min": 8,
+                "max": 24
               }
             }
           ]
-        },
-        {
-          "type": "minecraft:item",
-          "name": "subvoid:motor",
-          "weight": 3
-        },
-        {
-          "type": "minecraft:item",
-          "name": "subvoid:fan",
-          "weight": 2
-        },
-        {
-          "type": "minecraft:item",
-          "name": "subvoid:valve_wheel",
-          "weight": 2
         },
         {
           "type": "minecraft:item",
@@ -150,8 +185,23 @@
         },
         {
           "type": "minecraft:item",
-          "name": "subvoid:pipe",
-          "weight": 5,
+          "name": "subvoid:valve_wheel",
+          "weight": 2,
+          "functions": [
+            {
+              "function": "minecraft:set_count",
+              "count": {
+                "type": "minecraft:uniform",
+                "min": 1,
+                "max": 2
+              }
+            }
+          ]
+        },
+        {
+          "type": "minecraft:item",
+          "name": "subvoid:vent_duct",
+          "weight": 3,
           "functions": [
             {
               "function": "minecraft:set_count",
@@ -162,25 +212,59 @@
               }
             }
           ]
+        }
+      ]
+    },
+    {
+      "rolls": {
+        "type": "minecraft:uniform",
+        "min": 0,
+        "max": 1
+      },
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "name": "subvoid:motor",
+          "weight": 1
         },
         {
           "type": "minecraft:item",
-          "name": "subvoid:drive_chain",
-          "weight": 3,
+          "name": "subvoid:fan",
+          "weight": 2,
           "functions": [
             {
               "function": "minecraft:set_count",
               "count": {
                 "type": "minecraft:uniform",
                 "min": 1,
-                "max": 3
+                "max": 2
               }
             }
           ]
         },
         {
           "type": "minecraft:item",
-          "name": "subvoid:industrial_large_cogwheel",
+          "name": "subvoid:industrial_exhaust_fan",
+          "weight": 2,
+          "functions": [
+            {
+              "function": "minecraft:set_count",
+              "count": {
+                "type": "minecraft:uniform",
+                "min": 1,
+                "max": 2
+              }
+            }
+          ]
+        },
+        {
+          "type": "minecraft:item",
+          "name": "subvoid:fuel_can",
+          "weight": 2
+        },
+        {
+          "type": "minecraft:item",
+          "name": "subvoid:hand_winch",
           "weight": 1
         }
       ]

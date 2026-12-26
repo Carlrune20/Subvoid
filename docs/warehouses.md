@@ -14,7 +14,7 @@ land that nobody has seen yet. With cheats on:
 | Depot | Two sections of a hall, with its generator inside, and no fence |
 
 The order of the rooms is always the same, so you can learn your way around. What is in each of them is random: racks, containers, a workshop, a deck, a
-weapon cage, a guardroom, a canteen and so on. The walls of a building are ochre, olive, slate or bare steel, it can face any of four directions, and no two
+guardroom, a canteen and so on. The walls of a building are ochre, olive, slate or bare steel, it can face any of four directions, and no two
 stacks of crates are the same.
 
 **Power and data** run through the whole building. It comes from two lithium power rigs in a locked-off room of the
@@ -23,10 +23,34 @@ on the same wires. From then on they last for about ten minutes. The generator n
 open breaker makes the building dark at once. All lights are on that wire,
 and the upper switch at the door to the hall turns off the lights in the hall.
 
-**Codes** belong to one building. The code of its weapon cage and that of its safe are in the notes on its computers, which also reach the locks:
-`echo 4821 > /dev/armory`. [containers.md](containers.md) has the other ways in.
+**Codes** belong to one building, and finding them is a puzzle that gets harder with the strength of the building. They are always somewhere on its computers, in
+about 60 files that nobody wants to read one by one:
 
-**Guards** are at the gate, in the hall and in the office, but not always at every place. The leader is upstairs, next to the safe. It has the only energy crystals of the building, one or two. The guardroom has an `alarm` script that turns
+    cat /home/log/* | grep cage
+
+| Strength | Where | What it takes |
+| --- | --- | --- |
+| 1 | Depot | The computer is open, and one line has the code of the locked container |
+| 2 | Warehouse with two sections | A note in a locker near the computer has its password. The code changed a few times, and only the last one works |
+| 3 | Larger warehouses | The password is on two notes in two lockers. The password of the computer upstairs is in the files of the one downstairs. A code is written backwards, or half of it is in the log and half in the mail |
+| 4 | | The same, with codes that are both |
+
+The computer on the ground floor has the code of the vault with the weapons, and the one upstairs that of the safe. They also reach the locks:
+`echo 4821 > /dev/cage`. [containers.md](containers.md) has the other ways in.
+
+**The vault** has walls, a floor and a roof of armor. Cables get in through trays that nobody fits through. Its door has a lock beside it, and does not
+move or break until that opens.
+
+**Goods** depend on the kind of crate. No crate is empty, and there are no advanced computer parts in any of them.
+
+| Container | What is in it |
+| --- | --- |
+| Olive cargo crate | Building materials: concrete, siding, plates, beams, glass |
+| Steel storage crate | Wires, cable trays, switches, breakers and lights |
+| Rusty cargo crate | Shafts, gears, bearings, chains and pipes |
+| Ammunition and medical cases, refrigerators, lockers | What you would expect |
+
+**Guards** are at the gate, in the hall and in the office, but not always at every place. The leader is upstairs, next to the safe. The safe has the only energy crystals of the building, one or two. The guardroom has an `alarm` script that turns
 the lights red when a fight starts. No other guards appear in the world by themselves. See [guards.md](guards.md).
 
 ## Where they stand
@@ -55,9 +79,13 @@ Markers tell the game the rest. A number at the end of a name, as in `parts_2`, 
 | `link` | `power`, `data` | The machine that gets a wire from the next piece |
 | `link` | `front`, `east` | A cable tray in the wall that those wires go through |
 | `loot` | `parts`, `tools`, `fuel`, `food`, `locker`, `safe` | What is in the container here, from `data/subvoid/loot_table/places`. Others get what fits their kind |
+| `loot` | `note_cage`, `note_safe`, ... | A locker that can have a note with the password of the computer with that archive. Mark at least two |
 | `spawn` | `guard`, `gate`, `leader` | Someone stands here |
+
+A computer with the setting `archive` gets all of its files and its password from the mod. The setting is what its codes open: `cage`, `safe`, `store` or `vault`. The
+lock of a cage has `code {code:armory}`, and the others the code of their own name.
 
 Walls of `ochre_siding` get the color of the building. In texts and settings, `{code:armory}` is a code, `{name:a}` a name and `{site}` the name of the building.
 The same word gives the same code or name in all of its rooms.
 
-How often they appear is in `data/subvoid/worldgen/structure_set/warehouses.json`, in chunks, and in which biomes in the tag `has_structure/warehouse`.
+How often they appear is in `data/subvoid/worldgen/structure_set/places.json`, in chunks, together with [all other places](places.md), and in which biomes in the tag `has_structure/warehouse`.

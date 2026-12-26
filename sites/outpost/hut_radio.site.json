@@ -194,6 +194,6 @@
   "settings": {
     "2 1 3": {"cells":"4","charge":"80","sealed":"true"},
     "7 1 4": {"code":"{code:armory}","name":"cage"},
-    "5 2 3": {"/etc/motd":"Outpost {mark}. Listening post.\nWrite down every contact. Yes, also the birds.\n","name":"radio"}
+    "5 2 3": {"/etc/motd":"Outpost {mark}. Listening post.\nWrite down every contact. Yes, also the birds.\n","archive":"cage","name":"radio"}
   }
 }

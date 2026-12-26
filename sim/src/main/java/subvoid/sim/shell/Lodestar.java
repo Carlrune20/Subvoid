@@ -125,6 +125,9 @@ public final class Lodestar {
         return settings.lines().filter(line -> line.startsWith(name + "=")).map(line -> line.substring(name.length() + 1).strip()).findFirst().orElse(otherwise);
     }
 
+    /** Sets the password of the owner. */
+    public static void lock(Disk disk, String password) { disk.fill(Map.of(PASSWORD, scramble(password) + "\n")); }
+
     /** What is saved instead of a password. */
     static String scramble(String password) {
         try {

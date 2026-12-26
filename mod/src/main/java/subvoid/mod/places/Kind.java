@@ -15,7 +15,7 @@ import subvoid.api.BlockKey;
  */
 enum Kind implements StringRepresentable {
     /** Three small things beside each other in any order: a hut with a battery, a tower, and a yard. */
-    OUTPOST(1, 1, 9, 0) {
+    OUTPOST(Puzzle.EASIEST, 1, 1, 9, 0) {
         @Override BlockKey size(int columns) { return new BlockKey(3 * POST, HEIGHT, POST_DEPTH); }
 
         @Override
@@ -26,13 +26,15 @@ enum Kind implements StringRepresentable {
                 b.add(parts.get(i), i * POST, 0, 0);
                 if (i > 0) b.join(i - 1, i, null);
             }
-            return b.plan(size(columns));
+            return b.plan(strength, size(columns));
         }
     };
 
     static final Codec<Kind> CODEC = StringRepresentable.fromEnum(Kind::values);
     private static final int HEIGHT = 24, POST = 10, POST_DEPTH = 14;
 
+    /** How hard it is to find its codes, see {@link Puzzle}. */
+    final int strength;
     /** How many columns of lots it can have. */
     final int smallest, largest;
     /** How many blocks the ground under it may rise. */
@@ -40,7 +42,8 @@ enum Kind implements StringRepresentable {
     /** How many blocks from the middle of the world the first ones are. */
     final int away;
 
-    Kind(int smallest, int largest, int uneven, int away) {
+    Kind(int strength, int smallest, int largest, int uneven, int away) {
+        this.strength = strength;
         this.smallest = smallest;
         this.largest = largest;
         this.uneven = uneven;

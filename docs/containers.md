@@ -38,6 +38,11 @@ the lock waits three seconds, for the network too, so trying every code takes ho
 
 The code is a line in the script on the microcontroller, `code 4821`. You can also flash it with that line before you put it in, and other lines stay on it.
 
+## The door lock
+
+A door lock holds nothing. It goes in the wall beside a container door, and touches any part of it. While it is locked, the door does not open or break. The
+right code opens the door and leaves you five seconds before the lock is ready again. The ways in below work on it like on any other lock.
+
 ## From the network
 
 With a data wire, a computer sees the lock as a device, which says 1 while it is open and 0 while it is locked. A lock without power says nothing.

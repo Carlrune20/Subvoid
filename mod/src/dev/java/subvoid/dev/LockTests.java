@@ -17,6 +17,7 @@ import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.Rotation;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.Vec3;
@@ -331,6 +332,31 @@ public final class LockTests {
             t.assertTrue(rack.getItem(4).is(GunTests.item("kd_ar14")) && rack.getItem(3).is(GunTests.item("combat_knife")) && rack.shown().size() == 5, "It holds " + rack.shown());
             click(t, player, ItemStack.EMPTY, 0.9, false);
             t.assertTrue(player.getMainHandItem().is(GunTests.item("kd_ar14")) && rack.getItem(4).isEmpty(), "Nobody can take it");
+            BodyTests.leave(player);
+        }).thenSucceed();
+    }
+
+    /** A door with a lock beside it stays shut until the lock opens, and nobody gets around that by digging. */
+    @GameTest(template = "empty")
+    public static void aLockKeepsADoorShut(GameTestHelper t) {
+        ServerPlayer player = BodyTests.player(t);
+        t.setBlock(AT.west(), Building.CONTAINER_DOOR.get().defaultBlockState().setValue(BlockStateProperties.HORIZONTAL_FACING, Direction.SOUTH));
+        Locker lock = powered(t, Content.DOOR_LOCK.get(), "code", "4821");
+        BlockPos door = t.absolutePos(AT.west());
+        var level = t.getLevel();
+        Runnable push = () -> level.getBlockState(door).useWithoutItem(level, player, new BlockHitResult(door.getCenter(), Direction.SOUTH, door, false));
+        t.startSequence().thenIdle(3).thenExecute(() -> {
+            shut(t, lock, true);
+            push.run();
+            t.assertBlockProperty(AT.west(), BlockStateProperties.OPEN, false);
+            t.assertTrue(level.getBlockState(door).getDestroyProgress(player, level, door) == 0, "Someone can dig up the door");
+            click(t, player, ItemStack.EMPTY);
+            type(player, "1111");
+            shut(t, lock, true);
+        }).thenIdle(KeyLock.WAIT + 1).thenExecute(() -> {
+            type(player, "4821");
+            shut(t, lock, false);
+            t.assertBlockProperty(AT.west(), BlockStateProperties.OPEN, true);
             BodyTests.leave(player);
         }).thenSucceed();
     }

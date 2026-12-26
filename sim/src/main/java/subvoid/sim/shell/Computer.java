@@ -644,6 +644,21 @@ public final class Computer extends Seat {
         }
     }
 
+    /** Runs a line of a script for someone who knows the password. It runs in the background while the screen asks for that. */
+    public void order(String text) {
+        if (!on) return;
+        if (simple() || console.user() != null) {
+            type(text);
+            return;
+        }
+        try {
+            Shell shell = add(null, output -> {}, "order", User.OWNER);
+            shell.script(text, List.of("order"), Shell.Io.SCREEN);
+        } catch (ShellError e) {
+            log.add("order: " + e.getMessage());
+        }
+    }
+
     // Files.
 
     private record Place(Volume volume, String path) {}

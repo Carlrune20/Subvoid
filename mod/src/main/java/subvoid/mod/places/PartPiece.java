@@ -1,6 +1,9 @@
 package subvoid.mod.places;
 
 import it.unimi.dsi.fastutil.HashCommon;
+import java.util.ArrayList;
+import java.util.Collections;
+import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Random;
@@ -25,10 +28,12 @@ import net.minecraft.world.level.levelgen.structure.BoundingBox;
 import net.minecraft.world.level.levelgen.structure.StructurePiece;
 import net.minecraft.world.level.levelgen.structure.pieces.StructurePieceSerializationContext;
 import net.neoforged.neoforge.registries.DeferredBlock;
+import org.jetbrains.annotations.Nullable;
 import subvoid.api.BlockKey;
 import subvoid.mod.Convert;
 import subvoid.mod.Subvoid;
 import subvoid.mod.content.Building;
+import subvoid.mod.content.Locker;
 import subvoid.mod.guard.Guard;
 import subvoid.mod.wiring.Welds;
 import subvoid.mod.wiring.Wiring;
@@ -44,8 +49,9 @@ final class PartPiece extends StructurePiece {
     /** How many of a hundred places for a guard have one. A leader is always there. */
     private static final int GUARDED = 65;
     /** What is in a container if its site does not say. */
-    private static final Map<String, String> CONTENTS = Map.of("ammo_case", "ammo", "medical_case", "medical", "bolted_locker", "locker", "lab_fridge", "food", "weapon_rack", "guns", "cage_locker", "armory", "armory_safe", "safe");
-    private static final String GOODS = "goods", LEADER = "leader";
+    private static final Map<String, String> CONTENTS = Map.of("ammo_case", "ammo", "medical_case", "medical", "bolted_locker", "locker", "lab_fridge", "food", "weapon_rack", "guns", "cage_locker", "armory", "armory_safe", "safe",
+            "steel_storage_crate", "fittings", "rusty_cargo_crate", "machinery");
+    private static final String GOODS = "goods", NOTES = "locker", LEADER = "leader";
 
     private final String name;
     /** Where the lowest corner of the piece goes. It turns about this block. */
@@ -53,14 +59,16 @@ final class PartPiece extends StructurePiece {
     private final int quarters, wall;
     /** The same for all pieces of a building. */
     private final long seed;
+    private final int strength;
 
-    PartPiece(String name, BlockPos origin, int quarters, int wall, long seed) {
+    PartPiece(String name, BlockPos origin, int quarters, int wall, long seed, int strength) {
         super(Places.PART.get(), 0, box(origin, Part.get(name).size(), quarters));
         this.name = name;
         this.origin = origin;
         this.quarters = quarters;
         this.wall = wall;
         this.seed = seed;
+        this.strength = strength;
     }
 
     PartPiece(StructurePieceSerializationContext context, CompoundTag tag) {
@@ -70,6 +78,7 @@ final class PartPiece extends StructurePiece {
         quarters = tag.getInt("quarters");
         wall = Math.floorMod(tag.getInt("wall"), WALLS.size());
         seed = tag.getLong("seed");
+        strength = Math.clamp(tag.getInt("strength"), Puzzle.EASIEST, Puzzle.HARDEST);
     }
 
     @Override
@@ -79,6 +88,7 @@ final class PartPiece extends StructurePiece {
         tag.putInt("quarters", quarters);
         tag.putInt("wall", wall);
         tag.putLong("seed", seed);
+        tag.putInt("strength", strength);
     }
 
     /** What something of this size fills after it turns about its lowest corner. */
@@ -95,13 +105,14 @@ final class PartPiece extends StructurePiece {
     public void postProcess(WorldGenLevel level, StructureManager structures, ChunkGenerator generator, RandomSource random, BoundingBox reach, ChunkPos chunk, BlockPos middle) {
         Part part = Part.get(name);
         Rotation rotation = Rotation.values()[quarters];
-        Story story = new Story(seed);
+        Story story = new Story(seed, strength);
+        Map<BlockKey, String> notes = notes(part, story);
         for (Part.Placed block : part.blocks()) {
             BlockPos pos = world(block.at());
             if (!reach.isInside(pos)) continue;
             BlockState state = chosen(part, block, new Random(luck(pos)));
             level.setBlock(pos, state.rotate(level, pos, rotation), Block.UPDATE_CLIENTS);
-            if (state.hasBlockEntity()) fill(level, pos, part, block, state, story);
+            if (state.hasBlockEntity()) fill(level, pos, part, block, state, story, notes.get(block.at()));
         }
         Wiring.generate(level, chunk, part.wires().stream().map(wire -> Wiring.moved(wire, new UUID(wire.id().getMostSignificantBits() ^ luck(origin), wire.id().getLeastSignificantBits()), quarters, Convert.key(origin))).toList());
         Welds.generate(level, chunk, part.welds().stream().map(weld -> Welds.moved(weld, quarters, Convert.key(origin))).toList());
@@ -125,19 +136,29 @@ final class PartPiece extends StructurePiece {
 
     private static BlockState like(BlockState state, DeferredBlock<?> other) { return other.get().withPropertiesOf(state); }
 
+    /** Which of the lockers that can have a note about a computer have one. */
+    private Map<BlockKey, String> notes(Part part, Story story) {
+        Map<BlockKey, String> all = new HashMap<>();
+        for (String computer : part.loot().stream().map(Part.Mark::name).filter(name -> name.startsWith(Puzzle.NOTE)).distinct().toList()) {
+            List<BlockKey> lockers = new ArrayList<>(part.loot().stream().filter(mark -> mark.name().equals(computer)).map(Part.Mark::at).toList());
+            Collections.shuffle(lockers, new Random(luck(origin)));
+            List<String> texts = story.puzzle().notes(computer.substring(Puzzle.NOTE.length()));
+            for (int i = 0; i < texts.size(); i++) all.merge(lockers.get(i % lockers.size()), texts.get(i), (a, b) -> a + "\n\n" + b);
+        }
+        return all;
+    }
+
     /** Gives a machine its settings and a container its loot. */
-    private void fill(WorldGenLevel level, BlockPos pos, Part part, Part.Placed block, BlockState state, Story story) {
+    private void fill(WorldGenLevel level, BlockPos pos, Part part, Part.Placed block, BlockState state, Story story, @Nullable String note) {
         BlockEntity entity = level.getBlockEntity(pos);
         if (entity == null) return;
         CompoundTag tag = new CompoundTag();
-        if (block.settings() != null) {
-            CompoundTag settings = new CompoundTag();
-            for (String key : block.settings().getAllKeys()) settings.putString(key, story.fill(block.settings().getString(key)));
-            tag.put("settings", settings);
-        }
-        if (entity instanceof RandomizableContainer) {
+        CompoundTag settings = block.settings() == null ? new CompoundTag() : story.settings(block.settings());
+        if (note != null) settings.putString(Locker.NOTE, note);
+        if (!settings.isEmpty()) tag.put("settings", settings);
+        if (entity instanceof RandomizableContainer container && container.getContainerSize() > 0) {
             String usual = CONTENTS.getOrDefault(BuiltInRegistries.BLOCK.getKey(state.getBlock()).getPath(), GOODS);
-            String loot = part.loot().stream().filter(mark -> mark.at().equals(block.at())).map(Part.Mark::name).findFirst().orElse(usual);
+            String loot = part.loot().stream().filter(mark -> mark.at().equals(block.at())).map(mark -> mark.name().startsWith(Puzzle.NOTE) ? NOTES : mark.name()).findFirst().orElse(usual);
             tag.putString(RandomizableContainer.LOOT_TABLE_TAG, ResourceKey.create(Registries.LOOT_TABLE, Subvoid.id("places/" + loot)).location().toString());
             tag.putLong(RandomizableContainer.LOOT_TABLE_SEED_TAG, luck(pos) | 1);
         }

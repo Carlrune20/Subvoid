@@ -66,6 +66,7 @@ import subvoid.mod.content.MachineBlock;
 import subvoid.mod.content.MachineBlockEntity;
 import subvoid.mod.content.MeterItem;
 import subvoid.mod.content.Moving;
+import subvoid.mod.content.NoteItem;
 import subvoid.mod.content.Peripherals;
 import subvoid.mod.content.PowerCellItem;
 import subvoid.mod.content.Swinging;
@@ -117,6 +118,7 @@ public final class SubvoidClient {
             Lights.clientListener = LampLight::changed;
             Moving.partsListener = Events::addParts;
             Swinging.partsListener = Events::addParts;
+            NoteItem.OPENER = text -> Minecraft.getInstance().setScreen(new NoteScreen(text));
             TabletItem.OPENER = () -> Minecraft.getInstance().setScreen(TerminalScreen.tablet());
             event.enqueueWork(SkyShaders::loadPictures);
             event.enqueueWork(() -> ItemProperties.register(Content.TABLET.get(), Subvoid.id("on"), (stack, level, holder, seed) -> stack.has(Content.SWITCHED_ON) ? 1 : 0));

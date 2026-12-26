@@ -2,11 +2,16 @@ package subvoid.dev;
 
 import java.io.File;
 import java.util.Arrays;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.Screenshot;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.HolderSet;
+import net.minecraft.core.SectionPos;
 import net.minecraft.core.registries.Registries;
+import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.Difficulty;
@@ -22,21 +27,28 @@ import net.minecraft.world.level.chunk.status.ChunkStatus;
 import net.minecraft.world.level.levelgen.Heightmap;
 import net.minecraft.world.level.levelgen.WorldOptions;
 import net.minecraft.world.level.levelgen.presets.WorldPresets;
+import net.minecraft.world.level.levelgen.structure.pieces.StructurePieceSerializationContext;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import subvoid.mod.Subvoid;
 import subvoid.mod.sky.Skies;
 
-/** Pictures of the real world instead of the {@link Showcase}: {@code -Pviews=land:x,z,up,yaw,pitch,sky,time;...} */
+/**
+ * Pictures of the real world instead of the {@link Showcase}: {@code -Pviews=land:x,z,up,yaw,pitch,sky,time;...}. With the name of a structure and an @ before it, as in
+ * {@code outpost@20,20,10,...}, the first three count from the floor in the middle of the closest one.
+ */
 final class Landscape {
     private static final Logger LOG = LoggerFactory.getLogger(Landscape.class);
     private static final String PREFIX = "land:", WORLD = "landscape";
     private static final long SEED = 1;
     private static final int DISTANCE = Integer.getInteger("subvoid.distance", 12), DRAWING = Integer.getInteger("subvoid.drawing", 35) * 1000, LONGEST = Integer.getInteger("subvoid.wait", 150) * 1000;
 
-    private record View(double x, double z, double up, float yaw, float pitch, String sky, int time) {
+    /** @param near a structure that x and z count from, or nothing for the middle of the world */
+    private record View(String near, double x, double z, double up, float yaw, float pitch, String sky, int time) {
         static View read(String text) {
-            String[] parts = text.split(",");
-            return new View(Double.parseDouble(parts[0]), Double.parseDouble(parts[1]), Double.parseDouble(parts[2]), Float.parseFloat(parts[3]), Float.parseFloat(parts[4]), parts[5], Integer.parseInt(parts[6]));
+            String near = text.contains("@") ? text.substring(0, text.indexOf('@')) : "";
+            String[] parts = text.substring(text.indexOf('@') + 1).split(",");
+            return new View(near, Double.parseDouble(parts[0]), Double.parseDouble(parts[1]), Double.parseDouble(parts[2]), Float.parseFloat(parts[3]), Float.parseFloat(parts[4]), parts[5], Integer.parseInt(parts[6]));
         }
     }
 
@@ -44,6 +56,7 @@ final class Landscape {
     private static final List<View> VIEWS = asked() ? Arrays.stream((ASKED.substring(PREFIX.length()).split(";")[0] + ";" + ASKED.substring(PREFIX.length())).split(";")).map(View::read).toList() : List.of();
     /** The first picture always comes out empty, so the first view is taken twice. */
     private static final int EMPTY = 1_000;
+    private static final Map<String, BlockPos> MIDDLES = new HashMap<>();
     private static int view = -1;
     private static long since, drawnSince, paused;
 
@@ -95,10 +108,26 @@ final class Landscape {
             Skies.set(level, next.sky);
             player.getAbilities().flying = true;
             player.onUpdateAbilities();
-            int ground = level.getChunk((int) next.x >> 4, (int) next.z >> 4).getHeight(Heightmap.Types.MOTION_BLOCKING, (int) next.x & 15, (int) next.z & 15);
-            player.teleportTo(level, next.x, ground + next.up, next.z, next.yaw, next.pitch);
+            BlockPos middle = next.near.isEmpty() ? BlockPos.ZERO : MIDDLES.computeIfAbsent(next.near, name -> find(level, name));
+            double x = middle.getX() + next.x, z = middle.getZ() + next.z;
+            // Beside a structure, heights count from its floor
+            int ground = next.near.isEmpty() ? level.getChunk((int) x >> 4, (int) z >> 4).getHeight(Heightmap.Types.MOTION_BLOCKING, (int) x & 15, (int) z & 15) : middle.getY() + 1;
+            player.teleportTo(level, x, ground + next.up, z, next.yaw, next.pitch);
             player.addEffect(new MobEffectInstance(MobEffects.LEVITATION, -1, 255, false, false));
         });
+    }
+
+    /** The middle of the closest structure of this kind, on its floor. */
+    private static BlockPos find(ServerLevel level, String name) {
+        var structure = level.registryAccess().registryOrThrow(Registries.STRUCTURE).getHolderOrThrow(ResourceKey.create(Registries.STRUCTURE, Subvoid.id(name)));
+        var found = level.getChunkSource().getGenerator().findNearestMapStructure(level, HolderSet.direct(structure), BlockPos.ZERO, 100, false);
+        if (found == null) throw new IllegalStateException("There is no " + name + " nearby");
+        var start = level.structureManager().getStartForStructure(SectionPos.of(found.getFirst()), structure.value(), level.getChunk(found.getFirst()));
+        var ground = start.getPieces().getFirst().getBoundingBox();
+        var part = start.getPieces().get(1).getBoundingBox();
+        BlockPos middle = ground.getCenter().atY(part.minY());
+        LOG.info("LANDSCAPE the closest {} is at {}, {} by {}, with {}", name, middle, ground.getXSpan(), ground.getZSpan(), start.getPieces().stream().skip(1).map(piece -> piece.createTag(StructurePieceSerializationContext.fromLevel(level)).getString("part")).toList());
+        return middle;
     }
 
     private static boolean whole(Minecraft mc) {

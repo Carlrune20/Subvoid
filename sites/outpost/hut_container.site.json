@@ -202,6 +202,6 @@
   "settings": {
     "3 1 4": {"code":"{code:armory}","name":"cage"},
     "7 1 4": {"cells":"4","charge":"80","sealed":"true"},
-    "2 2 4": {"/etc/motd":"Outpost {mark}\nThe door sticks. Kick it at the bottom.\n","name":"box"}
+    "2 2 4": {"/etc/motd":"Outpost {mark}\nThe door sticks. Kick it at the bottom.\n","archive":"cage","name":"box"}
   }
 }

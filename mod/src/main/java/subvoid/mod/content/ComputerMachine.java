@@ -54,6 +54,9 @@ import subvoid.sim.shell.Software;
 public abstract class ComputerMachine extends MachineBlockEntity {
     /** Settings that start with this hold the text of a file, such as {@code /etc/startup} or {@code /media/tape/notes}. */
     static final String FILE = "/";
+    public static final String PASSWORD = "password";
+    /** What people look for in the files of a computer. Buildings that the world makes turn it into those files. */
+    public static final String ARCHIVE = "archive";
     /** How often it checks its radio and its USB cables. */
     private static final int LOOK_TICKS = 10;
     /** Goes up when the places in a housing change. Computers saved without it kept their own files. */
@@ -279,7 +282,7 @@ public abstract class ComputerMachine extends MachineBlockEntity {
 
     // Settings and sites
 
-    @Override public Set<String> settingNames() { return Set.of(NAME, "channel", "disk", "parts", "system", "scratches", FILE); }
+    @Override public Set<String> settingNames() { return Set.of(NAME, "channel", "disk", "parts", "system", "scratches", PASSWORD, ARCHIVE, FILE); }
 
     @Override
     public void onLoad() {
@@ -336,7 +339,7 @@ public abstract class ComputerMachine extends MachineBlockEntity {
             if (computer.simple()) computer.files(before != null ? Lodestar.rename(files, disks, null) : files);
             else installSystem(disks, files);
             before = null;
-            for (String done : List.of("parts", "disk", "system", "scratches")) if (!setting(done).isEmpty()) configure(done, "");
+            for (String done : List.of("parts", "disk", "system", "scratches", PASSWORD, ARCHIVE)) if (!setting(done).isEmpty()) configure(done, "");
             ready();
         }
         refit();
@@ -374,6 +377,7 @@ public abstract class ComputerMachine extends MachineBlockEntity {
             else own.put(path, text);
         });
         if (boot != null) Lodestar.fill(boot, own);
+        if (boot != null && !setting(PASSWORD).isEmpty()) Lodestar.lock(boot, setting(PASSWORD));
     }
 
     private List<String> words(String setting) { return Arrays.stream(setting(setting).split("[\\s,]+")).filter(word -> !word.isEmpty()).toList(); }
@@ -447,6 +451,9 @@ public abstract class ComputerMachine extends MachineBlockEntity {
     public final boolean waits() { return computer.ready(); }
 
     public final void act(Action action, String text) { act(computer, action, text); }
+
+    /** Runs a line of a script for someone who knows the password. */
+    public final void order(String script) { computer.order(script); }
 
     static void act(Seat seat, Action action, String text) {
         switch (action) {

@@ -57,7 +57,7 @@ public final class Warehouse extends Structure {
         pieces.add(new GroundPiece(box, origin.getY(), wires));
         int wall = random.nextInt(PartPiece.WALLS.size());
         long seed = random.nextLong();
-        for (Plan.Spot spot : plan.spots()) pieces.add(new PartPiece(spot.part(), Convert.pos(spot.at().turned(quarters).plus(corner)), (quarters + spot.quarters()) % 4, wall, seed));
+        for (Plan.Spot spot : plan.spots()) pieces.add(new PartPiece(spot.part(), Convert.pos(spot.at().turned(quarters).plus(corner)), (quarters + spot.quarters()) % 4, wall, seed, plan.strength()));
         return pieces;
     }
 }
