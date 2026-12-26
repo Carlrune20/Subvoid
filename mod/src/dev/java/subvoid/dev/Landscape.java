@@ -70,6 +70,9 @@ final class Landscape {
 
     static boolean asked() { return ASKED.startsWith(PREFIX); }
 
+    /** Whether a note belongs on the screen now. */
+    static boolean reading() { return view >= 0 && view < VIEWS.size() && VIEWS.get(view).near.equals(NOTE); }
+
     static void open(Minecraft mc) {
         mc.options.pauseOnLostFocus = false;
         mc.options.hideGui = true;

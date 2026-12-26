@@ -591,7 +591,7 @@ public final class Showcase {
             return;
         }
         if (Landscape.asked()) {
-            mc.setScreen(null);
+            if (!Landscape.reading()) mc.setScreen(null);
             mc.getSingleplayerServer().getPlayerList().getPlayers().stream().findFirst().ifPresent(player -> Landscape.tick(mc, player));
             return;
         }
