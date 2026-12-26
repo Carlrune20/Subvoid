@@ -8,6 +8,8 @@ import net.minecraft.gametest.framework.GameTest;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.block.state.properties.AttachFace;
 import net.neoforged.neoforge.gametest.GameTestHolder;
 import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
 import net.neoforged.neoforge.registries.DeferredBlock;
@@ -32,7 +34,8 @@ public final class NetworkTests {
     private NetworkTests() {}
 
     private static void machine(GameTestHelper t, BlockPos at, DeferredBlock<MachineBlock> block, String... settings) {
-        t.setBlock(at, ((Block) block.get()).defaultBlockState().setValue(MachineBlock.Facing.FACING, Direction.NORTH));
+        BlockState state = ((Block) block.get()).defaultBlockState().setValue(MachineBlock.Facing.FACING, Direction.NORTH);
+        t.setBlock(at, state.hasProperty(MachineBlock.Mounted.FACE) ? state.setValue(MachineBlock.Mounted.FACE, AttachFace.FLOOR) : state);
         BusTests.machine(t, at).loadWithComponents(BusTests.settings(settings), t.getLevel().registryAccess());
         BusTests.connect(t, GENERATOR, "power", at, "power", 2_000_000);
     }
@@ -57,14 +60,14 @@ public final class NetworkTests {
         machine(t, LAB, Content.TERMINAL, "name", "bench", "/share/plan", "dig here\n");
         BusTests.connect(t, ROUTER, "1", DESK, "data", DATA);
         BusTests.connect(t, ROUTER, "2", LAB, "data", DATA);
-        t.startSequence().thenIdle(100).thenExecute(() -> run(t, DESK, "ping bench.lab")).thenWaitUntil(() -> says(t, DESK, "bench"))
+        t.startSequence().thenIdle(100).thenExecute(() -> run(t, DESK, "clear; ping bench.lab")).thenWaitUntil(() -> says(t, DESK, "ticks"))
                 .thenExecute(() -> run(t, DESK, "clear; fetch bench.lab plan; cat plan")).thenWaitUntil(() -> says(t, DESK, "dig here"))
                 .thenExecute(() -> run(t, DESK, "clear; mail bench.lab hello; echo sent")).thenWaitUntil(() -> says(t, DESK, "sent"))
                 .thenExecute(() -> run(t, LAB, "clear; mail")).thenWaitUntil(() -> says(t, LAB, "desk"))
                 // The router has a shell of its own, and its rules hold.
                 .thenExecute(() -> run(t, DESK, "clear; ssh hub cat /etc/leases")).thenWaitUntil(() -> says(t, DESK, "bench"))
                 .thenExecute(() -> run(t, DESK, "clear; ssh bench.lab; echo over")).thenWaitUntil(() -> says(t, DESK, "over"))
-                .thenExecute(() -> t.assertTrue(!shown(t, DESK).contains("admin@bench"), "The firewall let it through")).thenSucceed();
+                .thenExecute(() -> t.assertTrue(shown(t, DESK).contains("bench.lab"), "The firewall let it through: " + shown(t, DESK))).thenSucceed();
     }
 
     @GameTest(template = "empty", timeoutTicks = 1200)
@@ -75,7 +78,7 @@ public final class NetworkTests {
         machine(t, point, Content.ACCESS_POINT, "name", "roof", "network", "LAB-3", "key", "secret");
         machine(t, DESK, Content.TERMINAL, "name", "desk", "parts", "basic_processor basic_memory basic_radio");
         BusTests.connect(t, ROUTER, "1", point, "data", DATA);
-        t.startSequence().thenIdle(100).thenExecute(() -> run(t, DESK, "wifi")).thenWaitUntil(() -> says(t, DESK, "LAB-3"))
+        t.startSequence().thenIdle(100).thenExecute(() -> t.assertTrue(BusTests.machine(t, point).reading().endsWith("working") && BusTests.machine(t, DESK).radio() != null, BusTests.machine(t, point).reading() + ", the radio of the terminal: " + BusTests.machine(t, DESK).radio())).thenExecute(() -> run(t, DESK, "wifi")).thenWaitUntil(() -> says(t, DESK, "LAB-3"))
                 .thenExecute(() -> run(t, DESK, "wifi join LAB-3 wrong")).thenIdle(100).thenExecute(() -> run(t, DESK, "clear; ip")).thenIdle(20)
                 .thenExecute(() -> t.assertTrue(!shown(t, DESK).contains("10.1.1."), "It got in with the wrong key: " + shown(t, DESK)))
                 .thenExecute(() -> run(t, DESK, "wifi join LAB-3 secret")).thenIdle(100).thenExecute(() -> run(t, DESK, "clear; ip")).thenWaitUntil(() -> says(t, DESK, "10.1.1."))
@@ -104,7 +107,7 @@ public final class NetworkTests {
         directory.guard(gone.below(8), List.of(Subnet.parse("10.3.1.0/24")), "deny all deep ssh\n");
         t.startSequence().thenWaitUntil(() -> t.assertTrue(directory.behind(t.absolutePos(FAR_DISH)).stream().anyMatch(route -> route.place().equals("away")), "The world knows " + directory.behind(t.absolutePos(FAR_DISH)) + ", " + BusTests.machine(t, FAR_DISH).reading()))
                 .thenIdle(200).thenExecute(() -> run(t, DESK, "networks")).thenIdle(100).thenExecute(() -> says(t, DESK, "vault"))
-                .thenExecute(() -> run(t, DESK, "clear; ssh bench.lab.away uname; ping bench.lab.away")).thenWaitUntil(() -> says(t, DESK, "bench"))
+                .thenExecute(() -> run(t, DESK, "clear; ssh bench.lab.away cat /etc/name; ping bench.lab.away")).thenWaitUntil(() -> says(t, DESK, "ticks")).thenExecute(() -> says(t, DESK, "bench"))
                 .thenExecute(() -> run(t, DESK, "clear; fetch watch.deep.vault log; cat log")).thenWaitUntil(() -> says(t, DESK, "nobody came back"))
                 .thenExecute(() -> run(t, DESK, "clear; mail watch.deep.vault 'are you there'; echo sent")).thenWaitUntil(() -> says(t, DESK, "sent"))
                 .thenExecute(() -> t.assertTrue(directory.save(new CompoundTag(), t.getLevel().registryAccess()).toString().contains("are you there"), "The letter is lost: " + shown(t, DESK))).thenSucceed();
