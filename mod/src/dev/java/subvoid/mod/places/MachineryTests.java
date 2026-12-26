@@ -1,8 +1,11 @@
 package subvoid.mod.places;
 
 import java.util.ArrayList;
+import java.util.Comparator;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
+import java.util.function.BiPredicate;
 import java.util.function.Predicate;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.registries.BuiltInRegistries;
@@ -39,7 +42,7 @@ public final class MachineryTests {
     private static final int APART = 48;
     private static final List<String> FOLDERS = List.of("plant_deep", "base_deep", "lab_deep");
     /** For each piece with something on a rope, how far the lowest block of that is under the pulley when it is up, and when it is down. */
-    private static final Map<String, int[]> ROPES = Map.of("gate_armor", new int[] {3, 6}, "gate_steel", new int[] {3, 6}, "gate_slim_armor", new int[] {3, 6}, "gate_slim_steel", new int[] {3, 6}, "hoist", new int[] {2, 7}, "gearworks", new int[] {2, 4});
+    private static final Map<String, int[]> ROPES = Map.of("gate_armor", new int[] {3, 6}, "gate_steel", new int[] {3, 6}, "gate_slim_armor", new int[] {3, 6}, "gate_slim_steel", new int[] {3, 6}, "hoist", new int[] {2, 7}, "gearworks", new int[] {2, 4}, "hall", new int[] {4, 15}, "turbine", new int[] {3, 9});
 
     private MachineryTests() {}
 
@@ -63,6 +66,8 @@ public final class MachineryTests {
         int y = t.absolutePos(BlockPos.ZERO).getY() + 4;
         for (String folder : FOLDERS) for (String name : List.of("door_armor_left", "door_armor_right", "door_glass_left", "door_glass_right", "door_steel_left", "door_steel_right", "door_shutter_left", "door_shutter_right", "gate_armor", "gate_steel", "gate_slim_armor", "gate_slim_steel", "hoist", "gearworks", "cage", "lift", "fans"))
             if (which.test(name)) stands.add(new Stand(folder + "/" + name, new BlockPos(40000 + APART * stands.size(), y, z), stands.size() % 4));
+        // Only the power plant has cranes
+        for (String crane : List.of("plant_deep/hall", "plant/turbine")) if (which.test(crane.substring(crane.indexOf('/') + 1))) stands.add(new Stand(crane, new BlockPos(40000 + APART * stands.size(), y, z), stands.size() % 4));
         for (Stand stand : stands) {
             PartPiece piece = new PartPiece(stand.part, stand.origin, stand.quarters, 0, 9000 + z + stands.indexOf(stand), 3, 1, 0);
             BoundingBox box = piece.getBoundingBox();
@@ -86,7 +91,7 @@ public final class MachineryTests {
         }
     }
 
-    private static void check(GameTestHelper t, List<Stand> stands, Block block, String want, java.util.function.BiPredicate<Stand, MachineBlockEntity> right) {
+    private static void check(GameTestHelper t, List<Stand> stands, Block block, String want, BiPredicate<Stand, MachineBlockEntity> right) {
         List<String> wrong = new ArrayList<>();
         for (Stand stand : stands) {
             List<MachineBlockEntity> machines = stand.machines(t.getLevel(), block);
@@ -126,8 +131,8 @@ public final class MachineryTests {
 
     /** One switch raises what hangs on a rope, and the other lets it down. */
     @GameTest(template = "empty", batch = "machinery_ropes", timeoutTicks = 3000)
-    public static void switchesWorkBlastDoorsAndHoists(GameTestHelper t) {
-        List<Stand> stands = stands(t, 41000, name -> name.startsWith("gate_") || name.equals("hoist"));
+    public static void switchesWorkBlastDoorsHoistsAndCranes(GameTestHelper t) {
+        List<Stand> stands = stands(t, 41000, name -> name.startsWith("gate_") || Set.of("hoist", "hall", "turbine").contains(name));
         // Someone under a platform would keep it from coming down
         t.startSequence().thenIdle(100).thenWaitUntil(() -> stands.forEach(stand -> Builder.awaitPeople(t, chunks(stand)))).thenExecute(() -> stands.forEach(stand -> guards(t, stand).forEach(Guard::discard)))
                 .thenIdle(100).thenWaitUntil(() -> check(t, stands, Content.ROPE_PULLEY.get(), "down", (stand, pulley) -> hangs(stand, pulley, false)))
@@ -167,7 +172,7 @@ public final class MachineryTests {
     @GameTest(template = "empty", batch = "machinery_lifts", timeoutTicks = 3000)
     public static void liftsGoToBothFloors(GameTestHelper t) {
         List<Stand> stands = stands(t, 44000, name -> name.equals("cage") || name.equals("lift"));
-        Runnable call = () -> stands.forEach(stand -> stand.machines(t.getLevel(), Content.CALL_PANEL.get()).stream().max(java.util.Comparator.comparingInt(panel -> panel.getBlockPos().getY())).orElseThrow().use());
+        Runnable call = () -> stands.forEach(stand -> stand.machines(t.getLevel(), Content.CALL_PANEL.get()).stream().max(Comparator.comparingInt(panel -> panel.getBlockPos().getY())).orElseThrow().use());
         t.startSequence().thenIdle(60).thenExecute(call).thenWaitUntil(() -> check(t, stands, Content.ELEVATOR_PULLEY.get(), "up", (stand, lift) -> lift.reading().startsWith("at height " + (stand.origin.getY() + Deep.LEVEL) + ",")))
                 .thenExecute(call).thenWaitUntil(() -> check(t, stands, Content.ELEVATOR_PULLEY.get(), "down", (stand, lift) -> lift.reading().startsWith("at height " + stand.origin.getY() + ","))).thenExecute(() -> clear(t, stands)).thenSucceed();
     }

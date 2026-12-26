@@ -196,7 +196,7 @@
     [
       "uuuuuuuuuuuuuuuu",
       "u    w         u",
-      "u    w         u",
+      "u    w   n     u",
       "u    w         u",
       "u    w         u",
       "uwwwwe         u",
@@ -323,7 +323,7 @@
       "uuuuuuuuuuuuuuuu",
       "u              u",
       "uSSS           u",
-      "u              u",
+      "u          n   u",
       "u      TTT     u",
       "u    e         u",
       "u              u",
@@ -361,6 +361,8 @@
     {"type":"subvoid:data_wire","from":"10 16 10 data","to":"9 9 9 data","stops":[],"path":[[88,135,84],[119,135,84],[119,135,80],[119,88,80],[78,88,80],[78,79,80],[80,79,80],[80,79,76]]},
     {"type":"subvoid:red_wire","from":"10 16 10 power","to":"4 16 9 power","stops":[],"path":[[79,135,84],[79,135,77],[31,135,77],[31,135,76]]},
     {"type":"subvoid:red_wire","from":"9 9 9 power","to":"3 9 9 power","stops":[],"path":[[71,79,76],[32,79,76],[32,79,77],[23,79,77],[23,79,76]]},
+    {"type":"subvoid:red_wire","from":"10 16 10 power","to":"11 16 3 power","stops":[],"path":[[79,135,84],[78,135,84],[78,135,81],[87,135,81],[87,135,28]]},
+    {"type":"subvoid:red_wire","from":"9 9 9 power","to":"9 9 2 power","stops":[],"path":[[71,79,76],[71,79,20]]},
     {"type":"subvoid:red_wire","from":"14 11 1 power","to":"8 15 5 power","stops":[],"path":[[116,96,12],[119,96,12],[119,96,8],[119,135,8],[80,135,8],[80,135,36],[80,128,36],[80,128,40],[67,128,40],[67,128,43]]},
     {"type":"subvoid:data_wire","from":"6 12 4 data","to":"2 15 2 data","stops":[],"path":[[51,95,39],[47,95,39],[47,135,39],[24,135,39],[24,135,24],[24,126,24],[24,126,22]]},
     {"type":"subvoid:data_wire","from":"6 12 4 data","to":"6 2 4 data","stops":[],"path":[[51,95,39],[51,88,39],[57,88,39],[57,88,40],[57,79,40],[48,79,40],[48,32,40],[48,32,39],[48,15,39],[51,15,39]]}
@@ -376,6 +378,7 @@
     "power": {"kind":"link","at":[10,16,10]}
   },
   "settings": {
+    "9 9 2": {"color":"amber"},
     "3 9 9": {"color":"amber"},
     "9 9 9": {"color":"amber"},
     "14 11 1": {"cells":"4","charge":"80","sealed":"true"},
@@ -383,6 +386,7 @@
     "2 15 3": {"chain":"6 0 0","gear":"basic_small_cogwheel"},
     "8 15 3": {"gear":"basic_small_cogwheel"},
     "8 15 4": {"gears":"4b:basic_medium 5b:basic_medium 4f:basic_small 5f:basic_large"},
+    "11 16 3": {"color":"warm"},
     "4 16 9": {"color":"warm"},
     "10 16 10": {"color":"warm"}
   },
