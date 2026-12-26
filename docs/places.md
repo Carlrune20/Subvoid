@@ -24,17 +24,21 @@ The first level is where people arrived and rested: a reception, a cafeteria, a 
 - The last room, on the lowest level, has the best loot of the place and its second energy crystal. The computer in the watch room one level above knows the code, and its password is
   hidden in the files of the computer that knows the code of the weapon cage.
 - Each level has its own room with batteries and generators, and the hall has its own batteries too. All of one level hangs on one wire, which burns above 2000 W.
+- The reactor under a power plant works. It is cold, with its water channels in place and gaps for eight fuel rods, which lie in the cask room, the steam room and the hall. Its pumps
+  stand still, so that they do not empty the batteries. `cat /home/start` on the computer in the hall says how to start it. Then its two rows of turbines give about 1,380 W, and nobody
+  has to watch it. See [power plants](power-plants.md#reactor).
 
 ## Computers
 
 Every room where someone worked has a computer with about 40 files: mail, a log for each day, and papers that fit the room. `Desk.java` writes them, from the job in the `archive`
 setting: `work_office`, `work_front`, `work_kitchen`, `work_science`, `work_machines`, `work_guards`, `work_medical` or `work_gate`. Files that the site has itself stay.
 
-Each level has its own data wires. Every minute or so its computers send a report to the one named `gate-` and the number of the level, in the room with the batteries, which puts
+Each level has its own data wires, and a [router](networks.md) at every way down joins it to the next one. The house with the first stairs also has the router of the ground, with a dish on
+its roof for other places. What a computer has in `/share` can be fetched from anywhere, and some of it helps with the codes. Every minute or so its computers send a report to the one named `gate-` and the number of the level, in the room with the batteries, which puts
 them together in `/home/reports`. The info screens in the reception and the control room get theirs from there. All names are different in one place: `{level}` in a name or a text is
 the number of the level.
 
-Info screens are `screen` blocks over a `rack_case` with a script in `/etc/startup`.
+Info screens are `screen` blocks over a `rack_case` with a script in `/etc/startup`. `letters` at 2 or 3 makes them easy to read from far away.
 
 ## Changing them
 
