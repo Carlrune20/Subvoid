@@ -29,7 +29,10 @@ enum CompoundKind implements StringRepresentable {
             List.of("garage", "pad", "canteen", "signals"), List.of(), List.of("gate"), 4, List.of("wall_plain", "wall_plain", "wall_post"))),
     /** A small freight station. The tracks end on both sides, because no line goes on from there. */
     STATION(2, 3, 4, 11, 300, new Street("station", List.of("track_open", "track_freight", "track_containers", "track_tanks", "track_engine"), 12, List.of("hall", "signal_box", "goods_shed"),
-            List.of("crane", "fuel", "workshop"), List.of("hall"), List.of("end_buffers", "end_broken"), 8, List.of()));
+            List.of("crane", "fuel", "workshop"), List.of("hall"), List.of("end_buffers", "end_broken"), 8, List.of())),
+    /** A power plant that stands still behind a fence. */
+    PLANT(3, 3, 4, 12, 600, new Street("plant", List.of("street_pipes", "street_crates", "street_valve"), 8, List.of("turbine", "cooling", "control", "stores"),
+            List.of("boiler", "switchyard", "tanks"), List.of("turbine"), List.of("gate"), 2, List.of("fence_mesh", "fence_mesh", "fence_solid")));
 
     static final Codec<CompoundKind> CODEC = StringRepresentable.fromEnum(CompoundKind::values);
     private static final int HEIGHT = 24, POST = 10, POST_DEPTH = 14;

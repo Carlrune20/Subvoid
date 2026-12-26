@@ -1,0 +1,82 @@
+{
+  "format": 1,
+  "size": [8,9,4],
+  "palette": {
+    "l": "subvoid:lab_tile_hazard",
+    "s": "subvoid:steel_i_beam[axis=y]",
+    "t": "subvoid:steel_grating_slab[type=top,waterlogged=false]",
+    "a": "subvoid:lab_service_wall",
+    "b": "subvoid:blue_steel_slot_light[active=false,facing=south,glass=whole]",
+    "_": "subvoid:lab_panel_raised",
+    "r": "subvoid:rotating_hazard_beacon[active=false,face=ceiling,facing=south,glass=whole]",
+    "p": "subvoid:lab_panel_clamped"
+  },
+  "layers": [
+    [
+      "llllllll",
+      "llllllsl",
+      "llllll l",
+      "lttttttl"
+    ],
+    [
+      "aa    aa",
+      "aa    sa",
+      "      b ",
+      "        "
+    ],
+    [
+      "__    __",
+      "__    s_",
+      "        ",
+      "        "
+    ],
+    [
+      "__    __",
+      "__    s_",
+      "        ",
+      "        "
+    ],
+    [
+      "__    __",
+      "__    s_",
+      "        ",
+      "        "
+    ],
+    [
+      "__    __",
+      "__  r  _",
+      "        ",
+      "        "
+    ],
+    [
+      "pppppppp",
+      "pppppppp",
+      "        ",
+      "        "
+    ],
+    [
+      "pppppppp",
+      "pppppppp",
+      "        ",
+      "        "
+    ],
+    [
+      "        ",
+      "        ",
+      "        ",
+      "        "
+    ]
+  ],
+  "wires": [
+    {"type":"subvoid:red_wire","from":"6 1 2 power","to":"4 5 1 power","stops":[],"path":[[54,7,17],[54,7,13],[54,40,13],[55,40,13],[55,40,11],[55,47,11],[40,47,11]]},
+    {"type":"subvoid:data_wire","from":"6 1 2 data","to":"4 5 1 data","stops":[],"path":[[49,7,17],[49,7,13],[49,40,13],[49,40,8],[49,47,8],[31,47,8],[31,47,11]]}
+  ],
+  "markers": {
+    "data": {"kind":"link","at":[6,1,2]},
+    "gate_1": {"kind":"spawn","at":[3,1,2]},
+    "power": {"kind":"link","at":[6,1,2]}
+  },
+  "settings": {
+    "4 5 1": {"color":"red"}
+  }
+}

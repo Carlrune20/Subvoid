@@ -269,6 +269,6 @@
   "settings": {
     "4 1 5": {"cells":"4","charge":"80","sealed":"true"},
     "5 7 4": {"/etc/motd":"Points and signals\nPoint 3 does not answer. Point 3 has never answered.\n","name":"points"},
-    "6 7 10": {"name":"signals"}
+    "6 7 10": {"archive":"cage","name":"signals"}
   }
 }

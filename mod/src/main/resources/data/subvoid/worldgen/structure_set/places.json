@@ -15,6 +15,10 @@
     {
       "structure": "subvoid:station",
       "weight": 3
+    },
+    {
+      "structure": "subvoid:plant",
+      "weight": 2
     }
   ],
   "placement": {

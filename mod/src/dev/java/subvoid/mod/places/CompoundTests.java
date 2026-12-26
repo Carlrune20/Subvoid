@@ -7,6 +7,7 @@ import java.util.Map;
 import java.util.Set;
 import java.util.TreeMap;
 import java.util.UUID;
+import java.util.stream.Collectors;
 import net.minecraft.core.BlockPos;
 import net.minecraft.gametest.framework.GameTest;
 import net.minecraft.gametest.framework.GameTestHelper;
@@ -56,6 +57,13 @@ public final class CompoundTests {
                     expected += shared.size();
                 }
                 t.assertValueEqual(Joiner.join(plan, RandomSource.create(seed)).size(), expected, "wires in the compound " + plan.spots());
+                String settings = plan.spots().stream().flatMap(spot -> Part.get(spot.part()).blocks().stream()).filter(block -> block.settings() != null).map(block -> block.settings().toString()).collect(Collectors.joining());
+                for (String computer : List.of(Puzzle.CAGE, Puzzle.SAFE, Puzzle.STORE, Puzzle.VAULT)) {
+                    String code = "{code:" + (computer.equals(Puzzle.CAGE) ? "armory" : computer) + "}";
+                    t.assertTrue(!settings.contains(code) || settings.contains(ComputerMachine.ARCHIVE + ":\"" + computer), "No computer knows " + code + " in " + plan.spots());
+                    boolean paper = plan.spots().stream().flatMap(spot -> Part.get(spot.part()).loot().stream()).anyMatch(mark -> mark.name().equals(Puzzle.NOTE + computer));
+                    t.assertTrue(!settings.contains(code) || paper || kind.strength == Puzzle.EASIEST || computer.equals(Puzzle.SAFE), "No paper has the password for " + code + " in " + plan.spots());
+                }
                 for (Plan.Spot spot : plan.spots()) {
                     used.add(spot.part());
                     BoundingBox box = PartPiece.box(Convert.pos(spot.at()), Part.get(spot.part()).size(), spot.quarters());
@@ -75,6 +83,9 @@ public final class CompoundTests {
 
     @GameTest(template = "empty", batch = "station", timeoutTicks = 400)
     public static void stationWorks(GameTestHelper t) { build(t, CompoundKind.STATION, 3, new BlockPos(3000, 0, 15000), 3); }
+
+    @GameTest(template = "empty", batch = "plant", timeoutTicks = 400)
+    public static void plantWorks(GameTestHelper t) { build(t, CompoundKind.PLANT, 2, new BlockPos(3000, 0, 18000), 4); }
 
     private static void build(GameTestHelper t, CompoundKind kind, int quarters, BlockPos corner, long seed) {
         ServerLevel level = t.getLevel();

@@ -166,8 +166,8 @@
   "markers": {
     "data": {"kind":"link","at":[2,1,10]},
     "food_1": {"kind":"loot","at":[7,1,9]},
-    "guard_1": {"kind":"spawn","at":[4,1,6]},
-    "guard_2": {"kind":"spawn","at":[7,1,12]},
+    "guard_1": {"kind":"spawn","at":[7,1,12]},
+    "leader_1": {"kind":"spawn","at":[4,1,6]},
     "note_cage_1": {"kind":"loot","at":[6,1,8]},
     "outpost_cage_1": {"kind":"loot","at":[4,1,4]},
     "power": {"kind":"link","at":[2,1,10]}

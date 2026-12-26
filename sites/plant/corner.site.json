@@ -1,0 +1,41 @@
+{
+  "format": 1,
+  "size": [2,7,2],
+  "palette": {
+    "c": "subvoid:concrete",
+    "s": "subvoid:steel_h_column[axis=y]",
+    "w": "subvoid:wire_mesh_glass"
+  },
+  "layers": [
+    [
+      "cc",
+      "cc"
+    ],
+    [
+      "sw",
+      "w "
+    ],
+    [
+      "sw",
+      "w "
+    ],
+    [
+      "sw",
+      "w "
+    ],
+    [
+      "sw",
+      "w "
+    ],
+    [
+      "s ",
+      "  "
+    ],
+    [
+      "s ",
+      "  "
+    ]
+  ],
+  "wires": [],
+  "markers": {}
+}

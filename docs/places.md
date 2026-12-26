@@ -7,6 +7,7 @@ blocks. New ones appear only in land that nobody has seen yet.
 | --- | --- | --- | --- |
 | `outpost` | 1 | A hut, a tower and a yard in any order, with two or three guards | Anywhere |
 | `station` | 2 | A freight station: a hall, a signal box, a goods shed with a strong room, and trains between them | 300 blocks |
+| `plant` | 3 | A power plant that was switched off: turbine hall, cooling tower, control building and a locked store, behind a fence | 600 blocks |
 | `base` | 4 | An army behind a wall with towers: command, armory, barracks and a power house, and two to four others. About 20 guards | 900 blocks |
 
 With cheats on, `/locate structure subvoid:outpost` finds one, and `/place structure subvoid:outpost` makes one.

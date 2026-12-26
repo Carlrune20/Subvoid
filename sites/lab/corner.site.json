@@ -1,0 +1,48 @@
+{
+  "format": 1,
+  "size": [2,9,2],
+  "palette": {
+    "r": "subvoid:reinforced_concrete",
+    "l": "subvoid:lab_panel_raised"
+  },
+  "layers": [
+    [
+      "rr",
+      "rr"
+    ],
+    [
+      "ll",
+      "ll"
+    ],
+    [
+      "ll",
+      "ll"
+    ],
+    [
+      "ll",
+      "ll"
+    ],
+    [
+      "ll",
+      "ll"
+    ],
+    [
+      "ll",
+      "ll"
+    ],
+    [
+      "ll",
+      "ll"
+    ],
+    [
+      "ll",
+      "ll"
+    ],
+    [
+      "  ",
+      "  "
+    ]
+  ],
+  "wires": [],
+  "markers": {}
+}
