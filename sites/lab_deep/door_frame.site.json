@@ -1,0 +1,21 @@
+{
+  "format": 1,
+  "size": [2,3,1],
+  "palette": {
+    "l": "subvoid:lab_tile_hazard",
+    "c": "subvoid:cable_port[axis=z]"
+  },
+  "layers": [
+    [
+      "  "
+    ],
+    [
+      "  "
+    ],
+    [
+      "lc"
+    ]
+  ],
+  "wires": [],
+  "markers": {}
+}

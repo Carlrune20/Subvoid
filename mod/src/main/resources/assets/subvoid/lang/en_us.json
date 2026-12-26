@@ -526,6 +526,7 @@
   "block.subvoid.industrial_exhaust_fan": "Industrial Exhaust Fan",
   "block.subvoid.vent_duct": "Sheet Metal Vent Duct",
   "block.subvoid.heavy_pipe": "Heavy Flanged Pipe",
+  "block.subvoid.cable_port": "Cable Port",
   "block.subvoid.cable_tray": "Overhead Cable Tray",
   "itemGroup.subvoid.building": "Subvoid: Building Blocks",
   "block.subvoid.lab_tile": "Lab Tile",

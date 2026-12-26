@@ -30,6 +30,7 @@ import net.minecraft.world.level.levelgen.structure.pieces.StructurePieceSeriali
 import net.neoforged.neoforge.registries.DeferredBlock;
 import org.jetbrains.annotations.Nullable;
 import subvoid.api.BlockKey;
+import subvoid.api.Chain;
 import subvoid.mod.Convert;
 import subvoid.mod.Subvoid;
 import subvoid.mod.content.Building;
@@ -52,7 +53,7 @@ final class PartPiece extends StructurePiece {
     /** What is in a container if its site does not say. */
     private static final Map<String, String> CONTENTS = Map.of("ammo_case", "ammo", "medical_case", "medical", "bolted_locker", "locker", "lab_fridge", "food", "weapon_rack", "guns", "cage_locker", "armory", "armory_safe", "safe",
             "steel_storage_crate", "fittings", "rusty_cargo_crate", "machinery");
-    private static final String GOODS = "goods", NOTES = "locker", LEADER = "leader";
+    private static final String GOODS = "goods", NOTES = "locker", LEADER = "leader", CHAIN = "chain";
 
     private final String name;
     /** Where the lowest corner of the piece goes. It turns about this block. */
@@ -181,6 +182,8 @@ final class PartPiece extends StructurePiece {
         if (entity == null) return;
         CompoundTag tag = new CompoundTag();
         CompoundTag settings = block.settings() == null ? new CompoundTag() : story.settings(block.settings());
+        // Where the other end of a chain is
+        if (settings.contains(CHAIN)) settings.putString(CHAIN, Chain.write(Chain.parse(settings.getString(CHAIN)).stream().map(plan -> new Chain.Plan(plan.from(), plan.way().turned(quarters), plan.to())).toList()));
         if (note != null) settings.putString(Locker.NOTE, note);
         if (!settings.isEmpty()) tag.put("settings", settings);
         if (entity instanceof RandomizableContainer container && container.getContainerSize() > 0) {

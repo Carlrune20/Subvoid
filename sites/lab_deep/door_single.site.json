@@ -3,18 +3,20 @@
   "size": [2,3,1],
   "palette": {
     "c": "subvoid:container_door[facing=south,hinge=right,open=false]",
-    "o": "subvoid:container_door[facing=south,hinge=left,open=false]",
-    "a": "subvoid:cable_tray[axis=z]"
+    "l": "subvoid:lab_service_wall",
+    "a": "subvoid:armored_viewport[axis=z]",
+    "b": "subvoid:bolted_steel_plate",
+    "e": "subvoid:cable_port[axis=z]"
   },
   "layers": [
     [
-      "co"
+      "cl"
     ],
     [
-      "co"
+      "ca"
     ],
     [
-      "aa"
+      "be"
     ]
   ],
   "wires": [],

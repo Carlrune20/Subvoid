@@ -17,6 +17,7 @@ Some do more than fill space:
 | Container door | One leaf, as high as you stack it, up to eight. Two side by side are a double door. A click opens all of it. Sneak to put a block against it |
 | Crates, cases, lockers, racks and safes | Hold things, and some can be locked. See [containers.md](containers.md) |
 | Silo segment | A quarter of a round tank two blocks wide. It bulges toward whoever puts it down |
+| Cable port | A steel plate with an opening in the middle for a few wires. Nothing bigger fits through |
 | Exhaust fan | Turns all the time without power. For a fan on a shaft there is the other one |
 
 ## Laboratories, workshops and tunnels

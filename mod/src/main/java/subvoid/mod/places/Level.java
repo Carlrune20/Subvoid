@@ -67,7 +67,7 @@ final class Level {
      * @param before the lamp that it gets its power from, or -1 */
     record Lamp(Spot at, String color, int turn, int before) {}
 
-    /** Something in a widening of a corridor, or in the middle of a square. */
+    /** Something in a widening of a corridor, across one, or in the middle of a square. */
     record Prop(String part, int x, int z, int turn) {}
 
     static final class Room {
@@ -98,6 +98,8 @@ final class Level {
             }
         }
 
+        boolean has(Spot at) { return at.x >= x && at.z >= z && at.x < x + wide && at.z < z + deep; }
+
         Spot middle() { return new Spot(x + wide / 2, z + deep / 2); }
     }
 
@@ -115,6 +117,12 @@ final class Level {
     /** Of a hundred. */
     private static final int BEHIND = 35, SECOND_DOOR = 40, LOOPS = 60;
     private static final int SQUARES = 2, ALCOVES = 7, ALCOVE_WIDE = 4, ALCOVE_DEEP = 2;
+    /** Blast doors on each level in corridors of one width, how long a piece with one is, and how far apart they are. */
+    private static final int GATES = 2, GATE_LONG = 6, GATES_APART = 16;
+    /** The height of a room that leaves space for what is over a gate. */
+    private static final int LOW = 7;
+    private static final String GATE = "gate_";
+    private static final List<String> GATE_KINDS = List.of("armor", "steel");
     /** Walking distance that a lamp is for. */
     private static final int LIT = 7;
 
@@ -130,7 +138,7 @@ final class Level {
     final List<Lamp> lamps = new ArrayList<>();
     final List<Prop> props = new ArrayList<>();
     /** Blocks of the floor that keep their shape. */
-    private final Set<Spot> kept = new HashSet<>(), widened = new HashSet<>();
+    private final Set<Spot> kept = new HashSet<>(), widened = new HashSet<>(), gated = new HashSet<>();
     private final Map<Spot, String> lights = new HashMap<>();
     private Spot start;
 
@@ -212,6 +220,9 @@ final class Level {
         for (String part : Plan.shuffled(design.small, random)) room(part, middles.get(random.nextInt(middles.size())));
         for (int i = 0; i < design.zones.size(); i++) lights.put(middles.get(i), design.zones.get(i).light);
         doors();
+        gates("gate_", BROAD, WIDE);
+        gates("gate_slim_", SLIM, NARROW);
+        kept.addAll(gated);
         alcoves();
         round();
         lamps();
@@ -431,6 +442,33 @@ final class Level {
 
     // --- what makes a corridor look less like a box
 
+    /** Puts blast doors across straight stretches of the corridors that are this wide, with room to walk up to them. */
+    private void gates(String name, int size, byte kind) {
+        for (int i = 0, made = 0; i < 50 * TRIES && made < GATES; i++) {
+            Spot at = new Spot(west + random.nextInt(wide), north + random.nextInt(deep));
+            boolean flat = random.nextBoolean();
+            if (!straight(at, flat, size, kind) || props.stream().anyMatch(prop -> prop.part.startsWith(GATE) && at.far(new Spot(prop.x, prop.z)) < GATES_APART)) continue;
+            for (int along = 0; along < GATE_LONG; along++) for (int across = 0; across < size; across++) gated.add(across(at, flat, along, across));
+            Spot corner = across(at, flat, 0, -1);
+            props.add(new Prop(name + GATE_KINDS.get(random.nextInt(GATE_KINDS.size())), corner.x, corner.z, (flat ? 1 : 0) + 2 * random.nextInt(2)));
+            made++;
+        }
+        kept.addAll(gated);
+    }
+
+    /** If only a corridor is here, with a wall on both sides and no doors. What pulls a gate up needs the space over the walls, where a hall would be too high. */
+    private boolean straight(Spot at, boolean flat, int size, byte kind) {
+        for (int along = -1; along <= GATE_LONG; along++) for (int across = -1; across <= size; across++) {
+            Spot spot = across(at, flat, along, across);
+            boolean wall = across < 0 || across == size;
+            if (wall ? floor(spot) || rooms.stream().anyMatch(room -> room.has(spot) && (room.there || Part.get(room.part).size().y() > LOW)) : kind(spot.x, spot.z) != kind || kept.contains(spot)) return false;
+        }
+        return true;
+    }
+
+    /** A place in a corridor that goes east if it is flat, and south if not. */
+    private static Spot across(Spot at, boolean flat, int along, int across) { return new Spot(at.x + (flat ? along : across), at.z + (flat ? across : along)); }
+
     private void alcoves() {
         List<Spot> all = new ArrayList<>();
         for (int z = north; z < north + deep; z++) for (int x = west; x < west + wide; x++) if (floor(new Spot(x, z))) all.add(new Spot(x, z));
@@ -479,8 +517,8 @@ final class Level {
 
     /** Lamps so that no place is far from one. Each is close to the one that it gets its power from. */
     private void lamps() {
-        // What stands in a square, and beside it, where wires could not come out of a lamp
-        Set<Spot> middles = new HashSet<>();
+        // Gates, and what stands in a square, and beside that, where wires could not come out of a lamp
+        Set<Spot> middles = new HashSet<>(gated);
         for (Prop prop : props) if (prop.part.startsWith("square")) for (int x = -1; x <= MIDDLE; x++) for (int z = -1; z <= MIDDLE; z++) middles.add(new Spot(prop.x + x, prop.z + z));
         Map<Spot, Integer> all = walk(start, Integer.MAX_VALUE);
         // Light reaches into the widenings, and what stands there would be in the way of a lamp
@@ -499,7 +537,7 @@ final class Level {
             }
             lit.add(dark);
             Spot found = best;
-            if (!lamps.isEmpty() && (room(found) == 0 || lamps.stream().anyMatch(lamp -> lamp.at.far(found) < LIT))) continue;
+            if (!lamps.isEmpty() && (middles.contains(found) || room(found) == 0 || lamps.stream().anyMatch(lamp -> lamp.at.far(found) < LIT))) continue;
             int before = -1;
             Map<Spot, Integer> near = walk(best, 4 * LIT);
             for (int i = 0, least = Integer.MAX_VALUE; i < lamps.size(); i++) {

@@ -133,11 +133,13 @@ public final class CompoundTests {
                 Plan plan = kind.plan(size, RandomSource.create(seed));
                 Set<BlockKey> taken = new HashSet<>();
                 for (Plan.Spot spot : plan.spots()) t.assertTrue(taken.add(new BlockKey(spot.at().x() * 4 + spot.quarters(), spot.at().y(), spot.at().z())), "Two pieces are at " + spot);
-                // Later pieces replace earlier ones, so what closes a doorway has to come after its room
+                // Later pieces replace earlier ones, so what closes a doorway has to come after its room, and no lamp may stand in a blast door
                 List<BoundingBox> boxes = plan.spots().stream().map(spot -> PartPiece.box(Convert.pos(spot.at()), Part.get(spot.part()).size(), spot.quarters())).toList();
                 for (int i = 0; i < boxes.size(); i++) if (plan.spots().get(i).part().contains("/plug_"))
                     for (int j = i + 1; j < boxes.size(); j++) t.assertFalse(boxes.get(i).intersects(boxes.get(j)), plan.spots().get(j) + " opens " + plan.spots().get(i));
-                int rooms = (int) plan.spots().stream().filter(spot -> Deep.under(spot.part()) && Part.get(spot.part()).size().x() > 1 && !Passage.is(spot.part()) && Stream.of("/lamp_", "/plug_", "/door", "/alcove_", "/square_").noneMatch(spot.part()::contains)).count();
+                for (int i = 0; i < boxes.size(); i++) if (plan.spots().get(i).part().contains("/gate_"))
+                    for (int j = i + 1; j < boxes.size(); j++) t.assertFalse(boxes.get(i).intersects(boxes.get(j)) && Stream.of("/lamp_", "/alcove_", "/square_", "/gate_").anyMatch(plan.spots().get(j).part()::contains), plan.spots().get(j) + " is in " + plan.spots().get(i));
+                int rooms = (int) plan.spots().stream().filter(spot -> Deep.under(spot.part()) && Part.get(spot.part()).size().x() > 1 && !Passage.is(spot.part()) && Stream.of("/lamp_", "/plug_", "/door", "/alcove_", "/square_", "/gate_").noneMatch(spot.part()::contains)).count();
                 fewest = Math.min(fewest, rooms);
                 most = Math.max(most, rooms);
             }
@@ -154,8 +156,10 @@ public final class CompoundTests {
         Set<BlockKey> full = new HashSet<>();
         for (Plan.Spot spot : plan.spots()) {
             if (spot.at().y() >= 0) continue;
+            // Blast doors and sliding ones are welded
+            boolean moves = spot.part().contains("/door_") || spot.part().contains("/gate_");
             for (Part.Placed block : Part.get(spot.part()).blocks()) {
-                if (block.state().getBlock() instanceof Structures.ContainerDoor || block.state().is(Content.DOOR_PANEL.get()) || block.state().getCollisionShape(EmptyBlockGetter.INSTANCE, BlockPos.ZERO).isEmpty()) full.remove(spot.in(block.at()));
+                if (moves && Part.get(spot.part()).welds().stream().anyMatch(weld -> weld.contains(block.at())) || block.state().getBlock() instanceof Structures.ContainerDoor || block.state().is(Content.DOOR_PANEL.get()) || block.state().getCollisionShape(EmptyBlockGetter.INSTANCE, BlockPos.ZERO).isEmpty()) full.remove(spot.in(block.at()));
                 else full.add(spot.in(block.at()));
             }
         }
@@ -289,10 +293,10 @@ public final class CompoundTests {
             List<MachineBlockEntity> machines = machines(level, chunks);
             t.assertTrue(only(machines, Content.ELEVATOR_PULLEY.get()).count() > 0 && only(machines, Content.DOOR_DRIVE.get()).count() > 0, "Nothing moves here");
             panels(machines, true).forEach(MachineBlockEntity::use);
-            for (MachineBlockEntity shift : only(machines, Content.GEARSHIFT.get()).toList()) {
+            for (MachineBlockEntity shift : only(machines, Content.GEARSHIFT.get()).filter(shift -> only(machines, Content.DOOR_DRIVE.get()).anyMatch(door -> door.getBlockPos().distManhattan(shift.getBlockPos()) == 1)).toList()) {
                 Pig pig = EntityType.PIG.create(level);
                 pig.setNoAi(true);
-                pig.moveTo(Vec3.atBottomCenterOf(shift.getBlockPos().below(3)));
+                pig.moveTo(Vec3.atBottomCenterOf(shift.getBlockPos().below(2)));
                 level.addFreshEntity(pig);
             }
         }).thenWaitUntil(() -> {
@@ -303,6 +307,8 @@ public final class CompoundTests {
         }).thenExecute(() -> {
             if (kind == CompoundKind.PLANT || !kind.deep()) return;
             level.getEntitiesOfClass(Pig.class, AABB.of(whole)).forEach(Pig::discard);
+            // Doors stay open for guards too
+            level.getEntitiesOfClass(Guard.class, AABB.of(whole).inflate(30)).forEach(Guard::discard);
             // The same panel again sends it on
             panels(machines(level, chunks), true).forEach(MachineBlockEntity::use);
         }).thenWaitUntil(() -> {

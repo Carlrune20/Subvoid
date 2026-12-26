@@ -81,6 +81,8 @@ public final class Building {
     /** Its blades always turn, and need no power. */
     public static final DeferredBlock<Structures.Turned> EXHAUST_FAN = block("industrial_exhaust_fan", () -> new Structures.Turned(metal(), true, Shapes.block()));
     public static final DeferredBlock<Conduit> VENT_DUCT = block("vent_duct", () -> new Conduit(gaps(), 2, 1)), HEAVY_PIPE = block("heavy_pipe", () -> new Conduit(gaps(), 2.4, 0.4));
+    /** A plate with an opening that wires fit through, for walls and over doors. */
+    public static final DeferredBlock<Structures.Along> CABLE_PORT = block("cable_port", () -> new Structures.Along(gaps(), Direction.Axis.Z, Shapes.or(box(0, 0, 0, 16, 5, 16), box(0, 11, 0, 16, 16, 16), box(0, 5, 0, 4, 11, 16), box(12, 5, 0, 16, 11, 16))));
     public static final DeferredBlock<Structures.Along> CABLE_TRAY = block("cable_tray", () -> new Structures.Along(gaps(), Direction.Axis.Z, Shapes.or(box(0, 0, 0, 16, 2.7, 16), box(0, 2.7, 0, 1.4, 7.4, 16), box(14.6, 2.7, 0, 16, 7.4, 16))));
 
     // Laboratories, workshops and tunnels. Most are plain cubes, which nothing else needs to know by name
