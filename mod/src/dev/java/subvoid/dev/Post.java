@@ -69,7 +69,7 @@ final class Post {
                 ItemStack gun = new ItemStack(BuiltInRegistries.ITEM.get(Subvoid.id("cs_cr3")));
                 Guns.fit(gun, new Mods(Set.of(Mod.LASER, Mod.SIGHT, Mod.GRIP), Mods.GREEN));
                 player.getInventory().setItem(player.getInventory().selected, gun);
-                guard(level, at.offset(0, 0, -3), "breach", false, 0);
+                guard(level, at.offset(0, 0, -3), "vanguard", false, -40);
             }
             default -> { for (int i = 0; i < 5; i++) guard(level, at.offset(2 * i - 4, 0, 0), OUTFITS.get(i % 4), i == 4, 0); }
         }

@@ -1,0 +1,7 @@
+{
+  "parent": "subvoid:block/ceiling_strip_fixture",
+  "textures": {
+    "particle": "subvoid:block/ceiling_strip_fixture_cracked",
+    "t": "subvoid:block/ceiling_strip_fixture_cracked"
+  }
+}

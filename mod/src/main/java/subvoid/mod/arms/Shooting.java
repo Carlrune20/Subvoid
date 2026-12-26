@@ -128,7 +128,10 @@ public final class Shooting {
             Bullets.Path path = Bullets.fly(level, shooter, gun, ammo.power(gun), aimed.from(), direction, body -> mayHit.test(body) ? then(body, time) : null);
             end = path.end();
             for (Bullets.Struck struck : path.struck()) {
-                if (struck.body() == null) continue;
+                if (struck.body() == null) {
+                    Bullets.damage(level, struck, ammo.power(gun), ammo.damage(gun));
+                    continue;
+                }
                 boolean stopped = Protection.stops(struck.body(), struck.zone(), ammo.power(gun));
                 double bare = ammo.damage(gun) * struck.left() * struck.zone().damage, left = Protection.bullet(struck.body(), struck.zone(), ammo.power(gun), bare);
                 if (!stopped) bleed(level, struck);

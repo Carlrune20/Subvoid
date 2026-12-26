@@ -42,7 +42,8 @@ final class Lasers {
             if (!mods.has(Mod.LASER) || !(own ? GunControls.aim() > 0.5 : Shooting.stance(holder).aiming())) continue;
             boolean firstPerson = own && minecraft.options.getCameraType().isFirstPerson();
             if (firstPerson && GunControls.scoped()) continue;
-            Vec3 from = holder.getEyePosition(part), way = holder.getViewVector(part), start = firstPerson ? Shots.muzzle(minecraft) : Shots.barrel(from, holder.getViewYRot(part), holder.getViewXRot(part)).subtract(0, 0.12, 0), end = end(holder, from, way);
+            Held.Gun held = Held.of(holder);
+            Vec3 from = holder.getEyePosition(part), way = holder.getViewVector(part), start = firstPerson ? Shots.muzzle(minecraft) : held == null ? Shots.barrel(from, holder.getViewYRot(part), holder.getViewXRot(part)) : held.laser(), end = end(holder, from, way);
             line(source.getBuffer(RenderType.lightning()), start.subtract(eye), end.subtract(eye), mods.laser());
             if (Shine.collecting()) dot(Shine.into(Shine.BUFFERS).getBuffer(RenderType.lightning()), end.subtract(eye), mods.laser());
         }

@@ -69,7 +69,10 @@ public final class Building {
     public static final DeferredBlock<Structures.TurnedStack> OLIVE_CONTAINER = block("olive_container_wall", Building::container), SLATE_CONTAINER = block("slate_container_wall", Building::container);
     public static final DeferredBlock<Structures.ContainerDoor> CONTAINER_DOOR = block("container_door", () -> new Structures.ContainerDoor(gaps()));
     public static final DeferredBlock<Block> CONTAINER_POST = cube("container_corner_post", Building::gaps);
-    public static final DeferredBlock<StorageCrate.CrateBlock> STORAGE_CRATE = block("steel_storage_crate", () -> new StorageCrate.CrateBlock(metal()));
+    /** Without a lock. The crates hold 27 stacks and the cases 18. */
+    public static final DeferredBlock<StorageCrate.CrateBlock> STORAGE_CRATE = crate("steel_storage_crate"), OLIVE_CRATE = crate("olive_cargo_crate"), RUSTY_CRATE = crate("rusty_cargo_crate"),
+            AMMO_CASE = block("ammo_case", () -> new StorageCrate.CrateBlock(gaps(), 2, box(1, 0, 3, 15, 12, 13))), MEDICAL_CASE = block("medical_case", () -> new StorageCrate.CrateBlock(gaps(), 2, box(1, 0, 2, 15, 12, 14)));
+    public static final List<DeferredBlock<StorageCrate.CrateBlock>> CRATES = List.of(STORAGE_CRATE, OLIVE_CRATE, RUSTY_CRATE, AMMO_CASE, MEDICAL_CASE);
 
     // Pipes and tanks
 
@@ -127,6 +130,8 @@ public final class Building {
         ALL.add(block);
         return block;
     }
+
+    private static DeferredBlock<StorageCrate.CrateBlock> crate(String name) { return block(name, () -> new StorageCrate.CrateBlock(metal(), 3, Shapes.block())); }
 
     private static DeferredBlock<Block> cube(String name, Supplier<BlockBehaviour.Properties> properties) { return block(name, () -> new Block(properties.get())); }
 

@@ -10,6 +10,7 @@ import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.context.BlockPlaceContext;
 import net.minecraft.world.level.BlockGetter;
@@ -26,10 +27,12 @@ import net.minecraft.world.level.block.state.properties.BooleanProperty;
 import net.minecraft.world.level.block.state.properties.DirectionProperty;
 import net.minecraft.world.level.block.state.properties.DoorHingeSide;
 import net.minecraft.world.level.block.state.properties.EnumProperty;
+import net.minecraft.world.level.pathfinder.PathType;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.shapes.CollisionContext;
 import net.minecraft.world.phys.shapes.Shapes;
 import net.minecraft.world.phys.shapes.VoxelShape;
+import org.jetbrains.annotations.Nullable;
 
 /** The ways in which building blocks stand, and those that open. Shapes are given for a block that faces north. */
 public final class Structures {
@@ -355,10 +358,17 @@ public final class Structures {
         @Override
         protected InteractionResult useWithoutItem(BlockState state, Level level, BlockPos pos, Player player, BlockHitResult hit) {
             if (level.isClientSide) return InteractionResult.SUCCESS;
-            boolean open = !state.getValue(OPEN);
-            for (BlockPos at : leaves(level, pos, state)) level.setBlock(at, level.getBlockState(at).setValue(OPEN, open), UPDATE_CLIENTS | UPDATE_NEIGHBORS);
-            level.playSound(null, pos, open ? SoundEvents.IRON_DOOR_OPEN : SoundEvents.IRON_DOOR_CLOSE, SoundSource.BLOCKS, 1, 0.7f);
+            open(level, pos, state, !state.getValue(OPEN));
             return InteractionResult.CONSUME;
         }
+
+        /** Opens or closes all of a door, which can be several blocks high and have two leaves. */
+        public void open(Level level, BlockPos pos, BlockState state, boolean open) {
+            for (BlockPos at : leaves(level, pos, state)) level.setBlock(at, level.getBlockState(at).setValue(OPEN, open), UPDATE_CLIENTS | UPDATE_NEIGHBORS);
+            level.playSound(null, pos, open ? SoundEvents.IRON_DOOR_OPEN : SoundEvents.IRON_DOOR_CLOSE, SoundSource.BLOCKS, 1, 0.7f);
+        }
+
+        /** Those who can open doors can plan a way through. */
+        @Override public PathType getBlockPathType(BlockState state, BlockGetter level, BlockPos pos, @Nullable Mob mob) { return state.getValue(OPEN) ? PathType.DOOR_OPEN : PathType.DOOR_WOOD_CLOSED; }
     }
 }

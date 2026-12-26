@@ -1,0 +1,19 @@
+{
+  "variants": {
+    "facing=north": {
+      "model": "subvoid:block/medical_case"
+    },
+    "facing=east": {
+      "model": "subvoid:block/medical_case",
+      "y": 90
+    },
+    "facing=south": {
+      "model": "subvoid:block/medical_case",
+      "y": 180
+    },
+    "facing=west": {
+      "model": "subvoid:block/medical_case",
+      "y": 270
+    }
+  }
+}

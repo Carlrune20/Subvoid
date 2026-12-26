@@ -31,6 +31,7 @@ import net.neoforged.neoforge.registries.datamaps.DataMapType;
 import org.jetbrains.annotations.Nullable;
 import subvoid.api.MaterialProfile;
 import subvoid.mod.Subvoid;
+import subvoid.mod.content.Locker;
 import subvoid.mod.content.Materials;
 import subvoid.sim.arms.Melee;
 
@@ -53,11 +54,13 @@ public final class MeleeItem extends Item {
 
         Tool(int ticks) { this.ticks = ticks; }
 
-        private boolean works(BlockState state) {
+        private boolean works(Level level, BlockPos pos, Player player) {
+            BlockState state = level.getBlockState(pos);
+            Locker locker = level.getBlockEntity(pos) instanceof Locker found ? found : null;
             return switch (this) {
                 case NONE -> false;
-                case CROWBAR -> state.is(WEAK_DOORS) && state.getOptionalValue(BlockStateProperties.OPEN).filter(open -> !open).isPresent();
-                case WRENCH -> Materials.of(state.getBlock()) instanceof MaterialProfile material && material.breachTier() <= LOOSE;
+                case CROWBAR -> locker != null ? locker.pries(player.isSecondaryUseActive()) : state.is(WEAK_DOORS) && state.getOptionalValue(BlockStateProperties.OPEN).filter(open -> !open).isPresent();
+                case WRENCH -> (locker == null || !locker.shut()) && Materials.of(state.getBlock()) instanceof MaterialProfile material && material.breachTier() <= LOOSE;
             };
         }
     }
@@ -80,14 +83,14 @@ public final class MeleeItem extends Item {
     @Override
     public InteractionResult onItemUseFirst(ItemStack stack, UseOnContext context) {
         Player player = context.getPlayer();
-        if (player == null || tool == Tool.NONE || tool == Tool.WRENCH && !player.isSecondaryUseActive() || !player.mayBuild() || !tool.works(context.getLevel().getBlockState(context.getClickedPos()))) return InteractionResult.PASS;
+        if (player == null || tool == Tool.NONE || tool == Tool.WRENCH && !player.isSecondaryUseActive() || !player.mayBuild() || !tool.works(context.getLevel(), context.getClickedPos(), player)) return InteractionResult.PASS;
         player.startUsingItem(context.getHand());
         return InteractionResult.CONSUME;
     }
 
     private @Nullable BlockPos aimedAt(Level level, Player player) {
         BlockHitResult hit = getPlayerPOVHitResult(level, player, ClipContext.Fluid.NONE);
-        return tool.works(level.getBlockState(hit.getBlockPos())) ? hit.getBlockPos() : null;
+        return tool.works(level, hit.getBlockPos(), player) ? hit.getBlockPos() : null;
     }
 
     @Override
@@ -107,7 +110,8 @@ public final class MeleeItem extends Item {
             if (!NeoForge.EVENT_BUS.post(new BlockEvent.BreakEvent(level, pos, state, (Player) user)).isCanceled()) level.destroyBlock(pos, true, user);
             return stack;
         }
-        if (state.getBlock() instanceof DoorBlock door) door.setOpen(user, level, state, pos, true);
+        if (level.getBlockEntity(pos) instanceof Locker locker) locker.pried((Player) user);
+        else if (state.getBlock() instanceof DoorBlock door) door.setOpen(user, level, state, pos, true);
         else level.setBlockAndUpdate(pos, state.setValue(BlockStateProperties.OPEN, true));
         level.gameEvent(user, GameEvent.BLOCK_OPEN, pos);
         level.playSound(null, pos, Guns.sound("melee.forced"), SoundSource.BLOCKS, 1, 1);

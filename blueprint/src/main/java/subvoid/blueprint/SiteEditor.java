@@ -43,6 +43,7 @@ public final class SiteEditor {
     public SiteEditor(Site site, Catalog catalog) {
         this.site = site;
         this.catalog = catalog;
+        site.replace(catalog::renew);
     }
 
     public Site site() { return site; }

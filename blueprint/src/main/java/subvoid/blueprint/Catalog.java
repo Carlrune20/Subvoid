@@ -102,6 +102,12 @@ public final class Catalog {
         return type == null ? null : type.states.get(ref);
     }
 
+    /** A block from a file that may be older than one of its properties. It gets the usual value of those. What nobody knows stays as it is. */
+    BlockRef renew(BlockRef ref) {
+        BlockType type = blocks.get(ref.id());
+        return type == null || type.states.containsKey(ref) || !ref.properties().entrySet().stream().allMatch(p -> type.choices.getOrDefault(p.getKey(), List.of()).contains(p.getValue())) ? ref : complete(ref);
+    }
+
     /** Fills in the properties that were left out. */
     public BlockRef complete(BlockRef ref) {
         if (ref.air()) return BlockRef.AIR;

@@ -40,7 +40,7 @@ walls stop them, and the same zones count as for bullets.
 | Combat knife | 18 | 2.4 | 2.5 | Quiet. Causes bleeding |
 | Machete | 30 | 3 | 1.3 | Causes bleeding |
 
-The crowbar opens the doors in the tag `subvoid:weak_doors`, which are Minecraft's doors and trapdoors, with iron ones.
+The crowbar opens the doors in the tag `subvoid:weak_doors`, which are Minecraft's doors and trapdoors, with iron ones, and works on [locked containers](containers.md).
 
 ## Numbers and lag
 

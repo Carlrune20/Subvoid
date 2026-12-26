@@ -312,7 +312,7 @@ public final class LightTests {
         }
         t.assertTrue(movable.containsAll(Content.everyLight().map(DeferredBlock::get).toList())
                 && movable.containsAll(List.of(Content.SWITCH.get(), Content.BREAKER.get(), Content.SENSOR.get(), Content.ANTENNA.get(), Content.CALL_PANEL.get()))
-                && movable.size() == Content.everyLight().count() + 5 + Chip.values().length, "A wrench moves the ports of " + movable);
+                && movable.size() == Content.everyLight().count() + 5 + Chip.values().length + Content.LOCKERS.size() - 1, "A wrench moves the ports of " + movable);
         t.succeed();
     }
 }

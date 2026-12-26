@@ -1,5 +1,6 @@
 package subvoid.mod.client;
 
+import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.math.Transformation;
 import java.util.ArrayList;
 import java.util.EnumMap;
@@ -15,6 +16,7 @@ import net.minecraft.client.resources.model.ModelResourceLocation;
 import net.minecraft.core.Direction;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.item.ItemDisplayContext;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.state.BlockState;
 import net.neoforged.neoforge.client.model.BakedModelWrapper;
@@ -59,6 +61,13 @@ final class GunModel extends BakedModelWrapper<BakedModel> {
 
     @Override public ItemOverrides getOverrides() { return overrides; }
 
+    @Override
+    public BakedModel applyTransform(ItemDisplayContext context, PoseStack pose, boolean leftHand) {
+        super.applyTransform(context, pose, leftHand);
+        Held.drawn(context, pose, mounts);
+        return this;
+    }
+
     private final class Fitted extends BakedModelWrapper<BakedModel> {
         /** What belongs to no side of a block, which is everything on a gun. */
         private final List<BakedQuad> quads;
@@ -77,6 +86,13 @@ final class GunModel extends BakedModelWrapper<BakedModel> {
         public List<BakedQuad> getQuads(@Nullable BlockState state, @Nullable Direction side, RandomSource random, ModelData data, @Nullable RenderType type) { return side == null ? quads : super.getQuads(state, side, random, data, type); }
 
         @Override public List<BakedQuad> getQuads(@Nullable BlockState state, @Nullable Direction side, RandomSource random) { return getQuads(state, side, random, ModelData.EMPTY, null); }
+        @Override
+        public BakedModel applyTransform(ItemDisplayContext context, PoseStack pose, boolean leftHand) {
+            super.applyTransform(context, pose, leftHand);
+            Held.drawn(context, pose, mounts);
+            return this;
+        }
+
         @Override public List<BakedModel> getRenderPasses(ItemStack stack, boolean fabulous) { return List.of(this); }
     }
 }

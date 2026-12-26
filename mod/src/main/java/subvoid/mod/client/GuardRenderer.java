@@ -20,7 +20,7 @@ import subvoid.mod.guard.Guard;
 final class GuardRenderer extends HumanoidMobRenderer<Guard, GuardRenderer.Model> {
     private static final ResourceLocation TEXTURE = Subvoid.id("textures/entity/guard.png");
     private static final float SHADOW = 0.5f, SIZE = 0.9375f, LETTER = 0.022f;
-    private static final int WORDS = 0xFF55FF6E, NAME = 0xFF2FA845;
+    private static final int WORDS = 0xFF55FF6E, NAME = 0xFF2FA845, EDGE = 0xFF051A0A;
     /** How close one has to be to read a name, and what they say, in blocks. */
     private static final double NAMES = 10, SPEECH = 40;
 
@@ -48,10 +48,10 @@ final class GuardRenderer extends HumanoidMobRenderer<Guard, GuardRenderer.Model
         pose.popPose();
     }
 
-    /** Walls hide it, or it would give everyone away. */
+    /** Walls hide it, or it would give everyone away. The dark edge keeps it readable before a bright sky. */
     private void write(Component words, float y, int color, PoseStack pose, MultiBufferSource buffers) {
         Font font = getFont();
-        font.drawInBatch(words, -font.width(words) / 2f, y, color, false, pose.last().pose(), buffers, Font.DisplayMode.NORMAL, 0x50000000, LightTexture.FULL_BRIGHT);
+        font.drawInBatch8xOutline(words.getVisualOrderText(), -font.width(words) / 2f, y, color, EDGE, pose.last().pose(), buffers, LightTexture.FULL_BRIGHT);
     }
 
     /** A person who carries a gun across the chest until it is needed, and can crouch low behind a wall. */

@@ -85,13 +85,13 @@ final class Tabs {
     }
 
     private static Section section(Block block) {
-        if (block == Content.CONCRETE.get() || block == Content.STEEL_PLATE.get() || block == Content.PLATFORM.get() || block == Content.PIPE.get() || Building.all().stream().anyMatch(each -> each.get() == block)) return Section.BUILDING;
+        if (block == Content.CONCRETE.get() || block == Content.STEEL_PLATE.get() || block == Content.PLATFORM.get() || block == Content.PIPE.get() || Building.all().stream().anyMatch(each -> each.get() == block) || Content.LOCKERS.stream().anyMatch(each -> each.get() == block)) return Section.BUILDING;
         if (Content.everyLight().anyMatch(light -> light.get() == block)) return Section.LIGHTS;
         if (Content.CELL_BANKS.stream().anyMatch(bank -> bank.get() == block)) return Section.ELECTRICITY;
         if (Content.EXTERNAL_DRIVES.stream().anyMatch(drive -> drive.get() == block)) return Section.COMPUTERS;
         Item item = block.asItem();
         if (is(item, Content.GENERATOR, Content.JUNCTION, Content.BREAKER, Content.SWITCH, Content.JAMMER, Content.EMP_CHARGE)) return Section.ELECTRICITY;
-        if (is(item, Content.TERMINAL, Content.DESKTOP_CASE, Content.RACK_CASE, Content.RUGGED_CASE, Content.SCREEN, Content.KEYBOARD, Content.PROGRAMMER, Content.SENSOR, Content.ANTENNA, Content.CALL_PANEL, Content.DATA_SWITCH)) return Section.COMPUTERS;
+        if (is(item, Content.TERMINAL, Content.DESKTOP_CASE, Content.RACK_CASE, Content.RUGGED_CASE, Content.SCREEN, Content.ARMORED_SCREEN, Content.KEYBOARD, Content.PROGRAMMER, Content.SENSOR, Content.ANTENNA, Content.CALL_PANEL, Content.DATA_SWITCH)) return Section.COMPUTERS;
         if (is(item, Content.MOTOR, Content.GEARBOX, Content.CORNER_GEARBOX, Content.GEAR_CASE, Content.FAN, Content.SHAFT, Content.COVERED_SHAFT, Content.VALVE_WHEEL, Content.HAND_WINCH, Content.CLUTCH, Content.GEARSHIFT, Content.BRAKE,
                 Content.DOOR_PANEL, Content.DOOR_DRIVE, Content.ROPE_PULLEY, Content.ELEVATOR_PULLEY, Content.BEARING)) return Section.MECHANICAL;
         return Section.MAIN;

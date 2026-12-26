@@ -44,10 +44,11 @@ public final class Terminal extends ComputerMachine implements ScreenView.Source
         @Override
         protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> builder) {
             super.createBlockStateDefinition(builder);
-            builder.add(PHOSPHOR);
+            builder.add(PHOSPHOR, Glass.STATE);
         }
     }
 
+    private final Glass glass = new Glass(this, Glass.THIN, 0, face -> face == getBlockState().getValue(MachineBlock.Facing.FACING));
     /** Clients hear about changes at most this often, in ticks. */
     static final int SYNC_TICKS = 2;
     private long sent = -1;
@@ -55,6 +56,9 @@ public final class Terminal extends ComputerMachine implements ScreenView.Source
     private ScreenView view = ScreenView.OFF;
 
     Terminal(BlockPos pos, BlockState state) { super(pos, state, Housing.TERMINAL, Part.BASIC_PROCESSOR, Part.BASIC_MEMORY); }
+
+    /** The computer behind it keeps running when it breaks. */
+    @Override Glass glass() { return glass; }
 
     /** A click opens the screen, on the client. */
     @Override public void use(Player player) { if (player.isSecondaryUseActive()) super.use(player); }
@@ -70,7 +74,7 @@ public final class Terminal extends ComputerMachine implements ScreenView.Source
     @Override public ScreenView view() { return view; }
 
     /** What it shows, as the server has it. */
-    public ScreenView current() { return computer.on() ? ScreenView.of(computer, getBlockState().getValue(TerminalBlock.PHOSPHOR).color) : ScreenView.OFF; }
+    public ScreenView current() { return computer.on() && !shattered() ? ScreenView.of(computer, getBlockState().getValue(TerminalBlock.PHOSPHOR).color) : ScreenView.OFF; }
 
     @Override protected void writeClient(CompoundTag tag) { current().write(tag); }
 

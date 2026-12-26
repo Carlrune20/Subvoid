@@ -11,7 +11,7 @@
     "f": "subvoid:fan[active=false,facing=south]",
     "w": "subvoid:switch[active=true,facing=south]",
     "j": "subvoid:junction[active=false,facing=south]",
-    "l": "subvoid:lamp[active=false,facing=south]"
+    "l": "subvoid:lamp[active=false,facing=south,glass=whole]"
   },
   "layers": [
     [

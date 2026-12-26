@@ -10,6 +10,7 @@ import java.util.Map;
 import java.util.function.Supplier;
 import java.util.stream.Stream;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
 import net.minecraft.core.component.DataComponentType;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.network.codec.ByteBufCodecs;
@@ -26,7 +27,11 @@ import net.minecraft.world.level.block.state.BlockBehaviour;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.AABB;
 import net.neoforged.bus.api.IEventBus;
+import net.neoforged.neoforge.capabilities.Capabilities;
+import net.neoforged.neoforge.capabilities.RegisterCapabilitiesEvent;
 import net.neoforged.neoforge.common.extensions.IMenuTypeExtension;
+import net.neoforged.neoforge.items.wrapper.InvWrapper;
+import net.neoforged.neoforge.items.wrapper.SidedInvWrapper;
 import net.neoforged.neoforge.registries.DeferredBlock;
 import net.neoforged.neoforge.registries.DeferredItem;
 import net.neoforged.neoforge.registries.DeferredRegister;
@@ -94,22 +99,22 @@ public final class Content {
     public static final DeferredBlock<MachineBlock> CEILING_LIGHT = light("ceiling_light", 40_000, 13, plate(1, 6, 15, 10, 2));
     public static final DeferredBlock<MachineBlock> EMERGENCY_LIGHT = light("emergency_light", Lights.Emergency::new, new Lights.Kind(10_000, 9, "red"), plate(3, 5, 13, 11, 4),
             power("power", Flow.IN, Side.DOWN, 3, 7), data(Flow.IN, Side.DOWN, 6, 7));
-    public static final DeferredBlock<MachineBlock> FROSTED_CUBE = light("frosted_industrial_cube", 60_000, 14, FULL), CAGE_LIGHT = light("reinforced_cage_light_block", 60_000, 14, FULL);
+    public static final DeferredBlock<MachineBlock> FROSTED_CUBE = light("frosted_industrial_cube", 60_000, 14, FULL), CAGE_LIGHT = guarded("reinforced_cage_light_block", 60_000, 14, FULL);
     public static final DeferredBlock<MachineBlock> THIN_ROD = light("thin_light_rod", 15_000, 9, plate(0, 6, 16, 10, 5)), STANDARD_ROD = light("standard_light_rod", 30_000, 12, plate(0, 5, 16, 11, 7));
-    public static final DeferredBlock<MachineBlock> STRIP_FIXTURE = light("ceiling_strip_fixture", 50_000, 14, plate(0, 5, 16, 11, 6)), BULKHEAD_LAMP = light("bulkhead_wall_lamp", 40_000, 12, plate(2, 3, 14, 13, 8));
-    public static final DeferredBlock<MachineBlock> SIGNAL_BAR = light("indicator_signal_bar", 10_000, 6, plate(1, 5, 15, 11, 6)), GROUND_MARKER = light("flush_ground_marker", 15_000, 8, plate(1, 1, 15, 15, 3));
+    public static final DeferredBlock<MachineBlock> STRIP_FIXTURE = light("ceiling_strip_fixture", 50_000, 14, plate(0, 5, 16, 11, 6)), BULKHEAD_LAMP = guarded("bulkhead_wall_lamp", 40_000, 12, plate(2, 3, 14, 13, 8));
+    public static final DeferredBlock<MachineBlock> SIGNAL_BAR = light("indicator_signal_bar", 10_000, 6, plate(1, 5, 15, 11, 6)), GROUND_MARKER = guarded("flush_ground_marker", 15_000, 8, plate(1, 1, 15, 15, 3));
     /** Its light comes out sideways, toward whoever puts it on the floor, and down when it hangs on a wall. */
-    public static final DeferredBlock<MachineBlock> FLOODLIGHT = light("industrial_floodlight", 150_000, 14, plate(1, 3, 15, 13, 16));
+    public static final DeferredBlock<MachineBlock> FLOODLIGHT = guarded("industrial_floodlight", 150_000, 14, plate(1, 3, 15, 13, 16));
     public static final DeferredBlock<MachineBlock> HAZARD_BEACON = light("rotating_hazard_beacon", Lights.Light::new, new Lights.Kind(40_000, 11, "white"), plate(3, 3, 13, 13, 13), LEFT_POWER, RIGHT_DATA);
-    public static final DeferredBlock<MachineBlock> PENDANT = light("caged_hanging_pendant", 50_000, 13, plate(4, 4, 12, 12, 16));
-    public static final DeferredBlock<MachineBlock> WORK_LANTERN = standing("portable_work_lantern", Lights.Lantern::new, new Lights.Kind(60_000, 13, "white"), new AABB(4, 0, 4, 12, 16, 12),
+    public static final DeferredBlock<MachineBlock> PENDANT = guarded("caged_hanging_pendant", 50_000, 13, plate(4, 4, 12, 12, 16));
+    public static final DeferredBlock<MachineBlock> WORK_LANTERN = standing("portable_work_lantern", Lights.Lantern::new, new Lights.Kind(60_000, 13, "white").guarded(), new AABB(4, 0, 4, 12, 16, 12),
             power("power", Flow.IN, Side.SOUTH, 2, 0), data(Flow.IN, Side.SOUTH, 5, 0));
     /** All of them. */
     public static final List<DeferredBlock<MachineBlock>> LIGHTS = List.of(LAMP, CEILING_LIGHT, STRIP_FIXTURE, THIN_ROD, STANDARD_ROD, FROSTED_CUBE, CAGE_LIGHT, FLOODLIGHT, BULKHEAD_LAMP, PENDANT, GROUND_MARKER, SIGNAL_BAR,
             HAZARD_BEACON, EMERGENCY_LIGHT, WORK_LANTERN);
     /** Walls, floors and a ceiling with small lights in them. They stand like any wall, with the lights toward whoever puts them down, or on top, or below. */
-    public static final List<DeferredBlock<MachineBlock>> LIT_BLOCKS = List.of(litBlock("lab_pinlight_wall", 6_000, 7), litBlock("blue_steel_slot_light", 10_000, 9), litBlock("lab_skirting_light", 12_000, 9), litBlock("concrete_step_light", 10_000, 9),
-            litBlock("status_light_wall", 3_000, 5), litBlock("alloy_stud_floor", 6_000, 7), litBlock("edge_light_floor", 6_000, 7), litBlock("lab_ceiling_panel", 40_000, 13));
+    public static final List<DeferredBlock<MachineBlock>> LIT_BLOCKS = List.of(litBlock("lab_pinlight_wall", 6_000, 7, Direction.NORTH), litBlock("blue_steel_slot_light", 10_000, 9, Direction.NORTH), litBlock("lab_skirting_light", 12_000, 9, Direction.NORTH), litBlock("concrete_step_light", 10_000, 9, Direction.NORTH),
+            litBlock("status_light_wall", 3_000, 5, Direction.NORTH), litBlock("alloy_stud_floor", 6_000, 7, Direction.UP), litBlock("edge_light_floor", 6_000, 7, Direction.UP), litBlock("lab_ceiling_panel", 40_000, 13, Direction.DOWN));
 
     public static final DeferredBlock<MachineBlock> SWITCH = machine("switch", () -> new MachineBlock.Facing(machinery(), Machines.Switch::new, FULL, data(Flow.OUT, Side.DOWN, 3, 6)).leads(Outlets.CUBE, "data"));
     public static final DeferredBlock<MachineBlock> SENSOR = machine("sensor", () -> new MachineBlock.Mounted(machinery(), Devices.Sensor::new, plate(5, 5, 11, 11, 4),
@@ -134,8 +139,9 @@ public final class Content {
             RACK_CASE = computer("rack_case", Housing.RACK, FULL), RUGGED_CASE = computer("rugged_case", Housing.RUGGED, new AABB(1, 0, 2, 15, 11, 16));
     /** Drives for disks that people carry around, outside the computer. */
     public static final List<DeferredBlock<MachineBlock>> EXTERNAL_DRIVES = Stream.of(Part.FLOPPY_DRIVE, Part.CD_DRIVE, Part.BLURAY_DRIVE, Part.TAPE_DRIVE).map(Content::drive).toList();
-    public static final DeferredBlock<MachineBlock> SCREEN = machine("screen", () -> new Peripherals.PanelBlock(light(machinery(), 6), Peripherals.Panel::new,
-            new AABB(0, 0, 12, 16, 16, 16), data(Flow.BOTH, Side.DOWN, 3, 7)));
+    public static final DeferredBlock<MachineBlock> SCREEN = machine("screen", () -> screen(Glass.THIN, 0));
+    /** Only bullets that get through steel do anything to it, and it takes a few of them. */
+    public static final DeferredBlock<MachineBlock> ARMORED_SCREEN = machine("armored_screen", () -> screen(150, 4));
     public static final DeferredBlock<MachineBlock> KEYBOARD = machine("keyboard", () -> new MachineBlock.Facing(machinery(), Peripherals.Keyboard::new,
             new AABB(1, 0, 5, 15, 2, 12), data(Flow.BOTH, Side.SOUTH, 3, 0)));
 
@@ -173,6 +179,12 @@ public final class Content {
     public static final DeferredBlock<MachineBlock> BEARING = mounted("bearing", machinery(), Bearing::new, FULL,
             shaft("shaft", Flow.IN, Side.SOUTH), data(Flow.OUT, Side.UP, 6, 6));
     public static final DeferredBlock<MachineBlock> CALL_PANEL = machine("call_panel", () -> new MachineBlock.Mounted(machinery(), Devices.CallPanel::new, plate(5, 4, 11, 12, 2), data(Flow.BOTH, Side.DOWN, 3, 7)).leads(Outlets.WALL, "data"));
+
+    /** Containers that people can lock. */
+    public static final DeferredBlock<MachineBlock> BOLTED_LOCKER = machine("bolted_locker", () -> new LockedBlock(machinery(), Locker.Kind.BOLTED)), CAGE_LOCKER = locker("cage_locker", Locker.Kind.CAGE), WEAPON_RACK = locker("weapon_rack", Locker.Kind.RACK),
+            LAB_FRIDGE = machine("lab_fridge", () -> new LockedBlock.Fridge(machinery(), power("power", Flow.IN, Side.SOUTH, 3, 0), data(Flow.BOTH, Side.SOUTH, 4, 0)).dimmed(Locker.BRIGHTNESS).leads(Outlets.CUBE, "power", "data")),
+            ARMORY_SAFE = locker("armory_safe", machinery().strength(8, 40), Locker.Kind.SAFE);
+    public static final List<DeferredBlock<MachineBlock>> LOCKERS = List.of(BOLTED_LOCKER, CAGE_LOCKER, WEAPON_RACK, LAB_FRIDGE, ARMORY_SAFE);
 
     /** Power wires differ only in color. The first is the one the block editor uses unless told otherwise. */
     public static final List<DeferredItem<WireSpoolItem>> POWER_WIRES = Stream.of("red", "orange", "yellow", "green", "blue", "purple", "white", "black")
@@ -219,6 +231,7 @@ public final class Content {
 
     public static final Supplier<MenuType<PartsMenu>> PARTS_MENU = MENUS.register("parts", () -> IMenuTypeExtension.create(PartsMenu::new));
     public static final Supplier<MenuType<CellMenu>> CELL_MENU = MENUS.register("cells", () -> IMenuTypeExtension.create(CellMenu::new));
+    public static final Supplier<MenuType<LockMenu>> LOCK_MENU = MENUS.register("lock", () -> IMenuTypeExtension.create(LockMenu::new));
 
     /** Which stored disk an item stands for. */
     public static final Supplier<DataComponentType<Integer>> DISK_ID = COMPONENTS.registerComponentType("disk", b -> b.persistent(Codec.INT).networkSynchronized(ByteBufCodecs.VAR_INT));
@@ -238,6 +251,8 @@ public final class Content {
 
     /** What is left in the battery of a tablet. A new one is full. */
     public static final Supplier<DataComponentType<Integer>> CHARGE = COMPONENTS.registerComponentType("charge", b -> b.persistent(Codec.INT).networkSynchronized(ByteBufCodecs.VAR_INT));
+    /** A safe that lost its lock, or whose lock fell out when it broke. New ones come with one. */
+    public static final Supplier<DataComponentType<Boolean>> NO_LOCK = COMPONENTS.registerComponentType("no_lock", b -> b.persistent(Codec.BOOL).networkSynchronized(ByteBufCodecs.BOOL));
     /** What a cell holds, in millijoules. Empty ones do not have it. */
     public static final Supplier<DataComponentType<Long>> ENERGY = COMPONENTS.registerComponentType("energy", b -> b.persistent(Codec.LONG).networkSynchronized(ByteBufCodecs.VAR_LONG));
     /** Whether a tablet is on. */
@@ -258,7 +273,7 @@ public final class Content {
                 (pos, state) -> (MachineBlockEntity) ((MachineBlock) state.getBlock()).newBlockEntity(pos, state), machines).build(null);
     });
 
-    public static final Supplier<BlockEntityType<StorageCrate>> CRATE = ENTITIES.register("storage_crate", () -> BlockEntityType.Builder.of(StorageCrate::new, Building.STORAGE_CRATE.get()).build(null));
+    public static final Supplier<BlockEntityType<StorageCrate>> CRATE = ENTITIES.register("storage_crate", () -> BlockEntityType.Builder.of(StorageCrate::new, Building.CRATES.stream().map(Supplier::get).toArray(Block[]::new)).build(null));
 
     static { Tabs.register(TABS); }
 
@@ -288,7 +303,7 @@ public final class Content {
     private static BlockBehaviour.Properties metal() { return BlockBehaviour.Properties.of().strength(4, 12).sound(SoundType.METAL); }
 
     private static BlockBehaviour.Properties light(BlockBehaviour.Properties properties, int level) {
-        return properties.lightLevel(state -> state.getValue(MachineBlock.ACTIVE) ? level : 0);
+        return properties.lightLevel(state -> state.getValue(MachineBlock.ACTIVE) && Glass.works(state) ? level : 0);
     }
 
     /** A flat box on the wall behind it, in pixels. */
@@ -357,6 +372,10 @@ public final class Content {
                 power("power", Flow.IN, Side.WEST, 6, 0), data(Flow.BOTH, Side.EAST, 6, 0), usb(Side.EAST)));
     }
 
+    private static MachineBlock screen(double strength, int tier) {
+        return new Peripherals.PanelBlock(light(machinery(), 6), (pos, state) -> new Peripherals.Panel(pos, state, strength, tier), new AABB(0, 0, 12, 16, 16, 16), data(Flow.BOTH, Side.DOWN, 3, 7));
+    }
+
     private static DeferredBlock<MachineBlock> bank(String name, PowerCell kind, int places) {
         return machine(name, () -> new MachineBlock.Facing(machinery(), (pos, state) -> new CellBank(pos, state, kind, places), FULL, power("power", Flow.BOTH, Side.UP)).dimmed(CellBank.BRIGHTEST));
     }
@@ -384,13 +403,16 @@ public final class Content {
     /** A light on a wall, a floor or a ceiling. */
     private static DeferredBlock<MachineBlock> light(String name, long demand, int reach, AABB shape) { return light(name, Lights.Light::new, new Lights.Kind(demand, reach, "white"), shape, LEFT_POWER, RIGHT_DATA); }
 
+    /** The same with bars in front of its glass, which take the first bullets. */
+    private static DeferredBlock<MachineBlock> guarded(String name, long demand, int reach, AABB shape) { return light(name, Lights.Light::new, new Lights.Kind(demand, reach, "white").guarded(), shape, LEFT_POWER, RIGHT_DATA); }
+
     private static DeferredBlock<MachineBlock> light(String name, LightMaker maker, Lights.Kind kind, AABB shape, Port... ports) {
-        return machine(name, () -> new MachineBlock.Mounted(machinery(), (pos, state) -> maker.create(pos, state, kind), shape, ports).dimmed(kind.reach()).leads(shape == FULL ? Outlets.WALL_CUBE : Outlets.WALL, "power", "data"));
+        return machine(name, () -> new Lights.Hanging(machinery(), (pos, state) -> maker.create(pos, state, kind), shape, ports).dimmed(kind.reach()).leads(shape == FULL ? Outlets.WALL_CUBE : Outlets.WALL, "power", "data"));
     }
 
-    /** A full block with lights in it. */
-    private static DeferredBlock<MachineBlock> litBlock(String name, long demand, int reach) {
-        return standing(name, Lights.Light::new, new Lights.Kind(demand, reach, "white"), FULL, power("power", Flow.IN, Side.DOWN, 1, 6), data(Flow.IN, Side.DOWN, 6, 6));
+    /** A full block with lights in it. @param side where they are when it faces north */
+    private static DeferredBlock<MachineBlock> litBlock(String name, long demand, int reach, Direction side) {
+        return standing(name, Lights.Light::new, new Lights.Kind(demand, reach, "white", Glass.THIN, side), FULL, power("power", Flow.IN, Side.DOWN, 1, 6), data(Flow.IN, Side.DOWN, 6, 6));
     }
 
     /** All lights and all blocks with lights in them. */
@@ -398,7 +420,7 @@ public final class Content {
 
     /** A light that stands on the floor. */
     private static DeferredBlock<MachineBlock> standing(String name, LightMaker maker, Lights.Kind kind, AABB shape, Port... ports) {
-        return machine(name, () -> new MachineBlock.Facing(machinery(), (pos, state) -> maker.create(pos, state, kind), shape, ports).dimmed(kind.reach()).leads(shape == FULL ? Outlets.CUBE : Outlets.STANDING, "power", "data"));
+        return machine(name, () -> new Lights.Standing(machinery(), (pos, state) -> maker.create(pos, state, kind), shape, ports).dimmed(kind.reach()).leads(shape == FULL ? Outlets.CUBE : Outlets.STANDING, "power", "data"));
     }
 
     private static DeferredBlock<MachineBlock> facing(String name, BlockBehaviour.Properties properties, MachineBlock.Factory factory, Port... ports) {
@@ -407,6 +429,18 @@ public final class Content {
 
     private static DeferredBlock<MachineBlock> mounted(String name, BlockBehaviour.Properties properties, MachineBlock.Factory factory, AABB shape, Port... ports) {
         return machine(name, () -> new MachineBlock.Mounted(properties, factory, shape, ports));
+    }
+
+    private static DeferredBlock<MachineBlock> locker(String name, Locker.Kind kind) { return locker(name, machinery(), kind); }
+
+    private static DeferredBlock<MachineBlock> locker(String name, BlockBehaviour.Properties properties, Locker.Kind kind) {
+        return machine(name, () -> new LockedBlock(properties, kind, power("power", Flow.IN, Side.SOUTH, 3, 0), data(Flow.BOTH, Side.SOUTH, 4, 0)).leads(Outlets.CUBE, "power", "data"));
+    }
+
+    /** Lets pipes of other mods reach what is in a container that is not locked. */
+    public static void capabilities(RegisterCapabilitiesEvent event) {
+        event.registerBlockEntity(Capabilities.ItemHandler.BLOCK, CRATE.get(), (crate, side) -> new InvWrapper(crate));
+        event.registerBlockEntity(Capabilities.ItemHandler.BLOCK, MACHINE.get(), (machine, side) -> machine instanceof Locker locker ? new SidedInvWrapper(locker, side == null ? Direction.UP : side) : null);
     }
 
     private static DeferredBlock<MachineBlock> machine(String name, Supplier<MachineBlock> maker) { return block(name, maker); }

@@ -104,7 +104,7 @@ public abstract class MachineBlockEntity extends BlockEntity implements Machine 
     final boolean leads() { return block().outlets() != null; }
 
     /** The ports that a click with a wrench would move, in their new places. */
-    public final List<Port> preview(Vec3 point) { return leads() ? moved(chosen(point)) : List.of(); }
+    public final List<Port> preview(Vec3 point) { return leads() && !damaged() ? moved(chosen(point)) : List.of(); }
 
     /** Moves the ports as {@link #preview} shows, and their wires follow. */
     final void lead(Player player, Vec3 point) {
@@ -213,6 +213,26 @@ public abstract class MachineBlockEntity extends BlockEntity implements Machine 
     /** Takes an electromagnetic pulse, measured like {@link #shock}. */
     public void pulse(double strength) {}
 
+    // Glass
+
+    /** Its glass, if bullets can break it. */
+    @Nullable Glass glass() { return null; }
+
+    /** Whether its glass is broken, so that nobody can see or use what is behind it. */
+    public final boolean shattered() { return glass() != null && glass().broken(); }
+
+    /** Whether a wrench has to repair its glass. */
+    final boolean damaged() { return glass() != null && glass().damaged(); }
+
+    /**
+     * A bullet hits it. Only the server calls this.
+     *
+     * @param face the side of the block where the bullet goes in
+     * @param power what the bullet gets through, like the breach tier of materials
+     * @param damage what it would do to a person
+     */
+    public final void shot(Direction face, int power, double damage) { if (glass() != null) glass().shot(face, power, damage); }
+
     // Block state
 
     protected final boolean active() {
@@ -288,6 +308,7 @@ public abstract class MachineBlockEntity extends BlockEntity implements Machine 
         settings.forEach(saved::putString);
         if (!saved.isEmpty()) tag.put("settings", saved);
         writeSide(tag);
+        if (glass() != null) glass().save(tag);
     }
 
     @Override
@@ -297,6 +318,7 @@ public abstract class MachineBlockEntity extends BlockEntity implements Machine 
         CompoundTag saved = tag.getCompound("settings");
         for (String name : saved.getAllKeys()) settings.put(name, saved.getString(name));
         readSide(tag);
+        if (glass() != null) glass().load(tag);
         rejoin();
     }
 

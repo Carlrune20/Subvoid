@@ -16,7 +16,7 @@ import java.util.TreeSet;
 public final class Lodestar {
     static final String FILE = "boot/lodestar.sys", SETTINGS = "boot/settings", NAME = "etc/name", GREETING = "etc/motd", STARTUP = "etc/startup",
             PASSWORD = "etc/password", USERS = "etc/users", TRUSTED = "etc/trusted", PROFILE = "etc/profile", SERVICES = "etc/service", FOUND = "var/log/boot", LOG = "var/log/system", CHANNEL = "etc/channel", COLOR = "etc/color", TEMPORARY = "tmp",
-            VERSION_FILE = "boot/version", VERSION = "5";
+            VERSION_FILE = "boot/version", VERSION = "6";
     /** Files that only administrators can read. */
     static final Set<String> SECRET = Set.of(PASSWORD, USERS);
     /** What the name of a service ends in if it does not start with the computer. */
@@ -26,11 +26,11 @@ public final class Lodestar {
     /** A file that starts with this and a name runs that program. */
     private static final String PROGRAM = "#!program ";
     private static final List<String> FOLDERS = List.of("bin", "boot", "etc", "etc/service", "home", "tmp", "usr", "usr/bin", "usr/pkg", "var", "var/log");
-    /** Programs that came with the second version, the third and the fourth. */
+    /** Programs that came with the second version, the third, the fourth and the sixth. */
     private static final List<String> SECOND = List.of("ps", "top", "fsck", "log", "ping", "mount", "unmount", "files", "dash", "ssh", "scp", "pkg", "service", "user", "whoami", "date", "cut", "tr", "uniq",
-            "printf", "less", "tree", "devices"), THIRD = List.of("flash", "channel"), FOURTH = List.of("color");
+            "printf", "less", "tree", "devices"), THIRD = List.of("flash", "channel"), FOURTH = List.of("color"), SIXTH = List.of("tap");
     /** What each version added, from the second on. */
-    private static final List<List<String>> ADDED = List.of(SECOND, THIRD, FOURTH);
+    private static final List<List<String>> ADDED = List.of(SECOND, THIRD, FOURTH, List.of(), SIXTH);
     /** Programs that come with it. Without its file in /bin, a program cannot be used. */
     static final TreeSet<String> PROGRAMS = new TreeSet<>(List.of("ls", "cat", "nano", "journal", "cp", "mv", "rm", "mkdir", "grep", "head", "tail", "wc", "sort", "seq", "sh", "sleep",
             "clear", "name", "passwd", "uptime", "parts", "df", "label", "format", "eject", "sync", "recover", "install"));
@@ -103,7 +103,7 @@ public final class Lodestar {
             List<String> programs = new ArrayList<>();
             for (int i = 0; i < ADDED.size(); i++) {
                 // Before version 5, a system from an older install disk claimed to be new although all the programs of a version were missing.
-                if (had < i + 2 || had < 5 && ADDED.get(i).stream().noneMatch(program -> files.kind("bin/" + program) != null)) programs.addAll(ADDED.get(i));
+                if (had < i + 2 || had < 5 && !ADDED.get(i).isEmpty() && ADDED.get(i).stream().noneMatch(program -> files.kind("bin/" + program) != null)) programs.addAll(ADDED.get(i));
             }
             for (String folder : FOLDERS) if (files.kind(folder) == null) files.makeFolder(folder);
             for (String program : programs) if (files.kind("bin/" + program) == null) files.write("bin/" + program, PROGRAM + program + "\n");

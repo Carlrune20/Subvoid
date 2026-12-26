@@ -18,6 +18,7 @@ import net.minecraft.sounds.SoundSource;
 import net.minecraft.util.Mth;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.bus.api.SubscribeEvent;
@@ -98,7 +99,8 @@ final class Shots {
         Entity shooter = level.getEntity(shot.shooter());
         boolean own = shooter == minecraft.player;
         GunInput.Aimed aimed = shot.aimed();
-        Vec3 muzzle = own && minecraft.options.getCameraType().isFirstPerson() ? muzzle(minecraft) : barrel(aimed.from(), aimed.yaw(), aimed.pitch());
+        Held.Gun held = shooter instanceof LivingEntity holder ? Held.of(holder) : null;
+        Vec3 muzzle = own && minecraft.options.getCameraType().isFirstPerson() ? muzzle(minecraft) : held == null ? barrel(aimed.from(), aimed.yaw(), aimed.pitch()) : held.muzzle();
         int color = gun.sound().equals("coil") ? COIL : BRASS;
         play(level, muzzle, Guns.sound("gun." + gun.sound()), shot.quiet() ? HUSHED : LOUD, shot.quiet() ? HIGHER : 1, own);
         // Never the same picture twice in a row.

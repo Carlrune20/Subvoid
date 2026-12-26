@@ -19,6 +19,7 @@ import net.minecraft.client.resources.model.ModelResourceLocation;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.SectionPos;
+import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.inventory.InventoryMenu;
@@ -123,6 +124,10 @@ public final class SubvoidClient {
             MachineBlock.OPENER = machine -> {
                 Minecraft minecraft = Minecraft.getInstance();
                 if (minecraft.player == null || minecraft.player.isSecondaryUseActive()) return;
+                if (machine.shattered()) {
+                    minecraft.player.displayClientMessage(Component.translatable("subvoid.glass.broken"), true);
+                    return;
+                }
                 switch (machine) {
                     case Terminal terminal -> minecraft.setScreen(new TerminalScreen(terminal));
                     case Peripherals.Panel panel -> minecraft.setScreen(new TerminalScreen(panel));
@@ -182,6 +187,7 @@ public final class SubvoidClient {
         static void onMenus(RegisterMenuScreensEvent event) { 
             event.register(Content.PARTS_MENU.get(), PartsScreen::new);
             event.register(Content.CELL_MENU.get(), CellScreen::new);
+            event.register(Content.LOCK_MENU.get(), LockScreen::new);
         }
 
         @SubscribeEvent

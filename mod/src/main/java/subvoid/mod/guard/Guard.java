@@ -94,6 +94,7 @@ public final class Guard extends PathfinderMob {
     protected void registerGoals() {
         goalSelector.addGoal(0, new FloatGoal(this));
         goalSelector.addGoal(1, new OpenDoorGoal(this, true));
+        goalSelector.addGoal(1, new HeavyDoorGoal(this));
     }
 
     @Override

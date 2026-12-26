@@ -29,6 +29,7 @@ put that in, and with an empty hand to take it out.
 | Read what is on one | `cat /dev/prog0` |
 | Erase it | `flash -e /dev/prog0` |
 | Choose its radio channel | Put `channel 7` in the script |
+| Make it a [lock](containers.md) | Put `code 4821` in the script |
 
 Without a name, `flash` takes the first programmer with something in it. A script with a mistake in it, or one that is too long, stays
 off the chip. Flashing replaces everything, and a lock goes with what it protected.

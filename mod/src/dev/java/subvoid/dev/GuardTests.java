@@ -15,6 +15,7 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.ButtonBlock;
 import net.minecraft.world.level.block.DoorBlock;
+import net.minecraft.world.level.block.state.properties.DoorHingeSide;
 import net.minecraft.world.level.block.state.properties.DoubleBlockHalf;
 import net.neoforged.neoforge.gametest.GameTestHolder;
 import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
@@ -24,6 +25,8 @@ import subvoid.mod.arms.Mods;
 import subvoid.mod.content.Arms;
 import subvoid.mod.content.Content;
 import subvoid.mod.content.Terminal;
+import subvoid.mod.content.Building;
+import subvoid.mod.content.Structures.ContainerDoor;
 import subvoid.mod.guard.Guard;
 import subvoid.mod.guard.Guards;
 import subvoid.sim.arms.Mod;
@@ -196,6 +199,36 @@ public final class GuardTests {
         Guard guard = guard(t, new BlockPos(6, 2, 13), false);
         guard.route(List.of(t.absolutePos(new BlockPos(6, 2, 3))));
         t.succeedWhen(() -> t.assertTrue(t.relativePos(guard.blockPosition()).getZ() < 7, "It is still at " + t.relativePos(guard.blockPosition()).toShortString()));
+    }
+
+    /** The two leaves of a steel door open for a guard and shut again behind them. */
+    @GameTest(template = "empty", batch = "guard_heavy_door", timeoutTicks = 900)
+    public static void guardsUseContainerDoors(GameTestHelper t) {
+        BusTests.floor(t);
+        for (int x = 0; x < 16; x++) for (int y = 2; y < 6; y++) t.setBlock(x, y, 8, Content.CONCRETE.get());
+        BlockPos door = new BlockPos(6, 2, 8);
+        var leaf = Building.CONTAINER_DOOR.get().defaultBlockState();
+        for (int y = 0; y < 2; y++) {
+            t.setBlock(door.above(y), leaf.setValue(ContainerDoor.HINGE, DoorHingeSide.RIGHT));
+            t.setBlock(door.offset(1, y, 0), leaf.setValue(ContainerDoor.HINGE, DoorHingeSide.LEFT));
+        }
+        Guard guard = guard(t, new BlockPos(6, 2, 13), false);
+        guard.route(List.of(t.absolutePos(new BlockPos(6, 2, 3))));
+        t.startSequence().thenWaitUntil(() -> t.assertTrue(t.getBlockState(door.above()).getValue(ContainerDoor.OPEN), "The door is shut"))
+                .thenWaitUntil(() -> t.assertTrue(t.relativePos(guard.blockPosition()).getZ() < 7, "It is still at " + t.relativePos(guard.blockPosition()).toShortString()))
+                .thenWaitUntil(() -> t.assertTrue(!t.getBlockState(door.above()).getValue(ContainerDoor.OPEN), "The door is still open")).thenSucceed();
+    }
+
+    /** Guards who come with a building are dressed and armed, and only one of them leads. */
+    @GameTest(template = "empty", batch = "guard_post")
+    public static void guardsComeWithBuildings(GameTestHelper t) {
+        BusTests.floor(t);
+        for (int i = 0; i < 5; i++) Guard.post(t.getLevel(), t.absolutePos(new BlockPos(3 + 2 * i, 2, 8)), i == 2);
+        t.startSequence().thenIdle(10).thenExecute(() -> {
+            List<Guard> all = t.getEntities(Guards.GUARD.get());
+            t.assertTrue(all.size() == 5 && all.stream().filter(Guard::leader).count() == 1, "There are " + all.size() + " with " + all.stream().filter(Guard::leader).count() + " leaders");
+            t.assertTrue(all.stream().allMatch(guard -> Guns.gun(guard.getMainHandItem()) != null && !guard.getItemBySlot(EquipmentSlot.HEAD).isEmpty()), "Someone has no gun or no helmet");
+        }).thenSucceed();
     }
 
     /** Whoever hears the alarm runs to the terminal, which has a script for it. */
