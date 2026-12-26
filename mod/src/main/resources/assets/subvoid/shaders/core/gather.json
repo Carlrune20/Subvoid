@@ -7,6 +7,7 @@
     {"name": "Depth"}
   ],
   "uniforms": [
+    {"name": "FarReach", "type": "float", "count": 1, "values": [0]},
     {"name": "Hidden", "type": "float", "count": 1, "values": [0]},
     {"name": "Haze", "type": "float", "count": 1, "values": [0]}
   ]

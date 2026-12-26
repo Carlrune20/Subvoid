@@ -128,6 +128,12 @@ public final class Terrain {
         public KeyDispatchDataCodec<? extends DensityFunction> codec() { return CODEC; }
     }
 
+    /** A place that knows itself how steep it is. */
+    public interface Sloped {
+        /** Blocks up for each block to the side. */
+        double slope();
+    }
+
     /** Whether the ground rises at least this many blocks for each block to the side. */
     record Slope(double atLeast) implements SurfaceRules.ConditionSource {
         static final KeyDispatchDataCodec<Slope> CODEC = KeyDispatchDataCodec.of(Codec.DOUBLE.fieldOf("at_least").xmap(Slope::new, Slope::atLeast));
@@ -137,6 +143,7 @@ public final class Terrain {
 
         @Override
         public SurfaceRules.Condition apply(SurfaceRules.Context place) {
+            if (place instanceof Sloped sloped) return () -> sloped.slope() >= atLeast;
             Slopes slopes = new Slopes(landOf(place.randomState.getOrCreateNoise(SEED)), place.blockX & -Slopes.CHUNK, place.blockZ & -Slopes.CHUNK);
             return () -> slopes.at(place.blockX, place.blockZ) >= atLeast;
         }

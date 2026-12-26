@@ -151,6 +151,15 @@ final class PartPiece extends StructurePiece {
         }
     }
 
+    void outline(Outline.Drawer drawer) {
+        if (depth > 0) return;
+        Part part = Part.get(name);
+        for (Part.Placed block : part.blocks()) {
+            BlockPos pos = world(block.at());
+            drawer.block(pos, chosen(part, block, new Random(luck(pos))));
+        }
+    }
+
     /** The walls of a building have one color, and no two stacks of crates look the same. */
     private BlockState chosen(Part part, Part.Placed block, Random random) {
         BlockState state = block.state();

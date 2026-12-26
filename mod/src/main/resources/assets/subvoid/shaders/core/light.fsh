@@ -3,6 +3,7 @@
 // Light and air on the finished picture of the world, before the hands are drawn over it
 #moj_import <subvoid:sky.glsl>
 #moj_import <subvoid:shadow.glsl>
+#moj_import <subvoid:haze.glsl>
 #moj_import <subvoid:lamps.glsl>
 #moj_import <subvoid:bright.glsl>
 #moj_import <subvoid:halo.glsl>
@@ -54,11 +55,24 @@ void main() {
     vec4 bright = texture(Bright, at);
     float glows = bright.a * seen(texture(BrightDepth, at).r, depth);
 
-    if (depth < 1.0) {
+    // Far land has the wrong depth in the main picture or none at all, and says itself which way it looks
+    float farDepth = FarReach > 0.0 ? texture(FarDepth, at).r : 1.0;
+    bool distant = false;
+    if (farDepth < 1.0) {
+        vec3 there = farPlace(at, farDepth);
+        distant = depth >= 1.0 || abs(length(there) - far) < 0.5 + far * 0.02;
+        if (distant) {
+            here = there;
+            far = length(here);
+        }
+    }
+
+    if (depth < 1.0 || distant) {
         vec3 normal = normalize(cross(side(here, vec2(Pixel.x, 0.0)), side(here, vec2(0.0, Pixel.y))));
         // Nearly everything is made of blocks, so small errors of the depth are corrected to a straight side
         vec3 straight = step(0.96, abs(normal)) * sign(normal);
         if (dot(straight, straight) > 0.5) normal = straight;
+        if (distant) normal = farSide(found.a);
         // The light of a green lamp is green, but a white lamp stays white in it
         color *= mix(lampTint(here, normal), vec3(1.0), glows);
         // The middle of a lamp is so bright that it looks nearly white
@@ -67,16 +81,15 @@ void main() {
             float facing = max(dot(normal, LightDirection), 0.0);
             if (LightAmount > 0.0 && facing > 0.0) {
                 float light = 1.0;
-                if (Reach > 0.0 && far < Reach) {
+                // The shapes of far land and of its shadows would not fit
+                if (!distant && Reach > 0.0 && far < Reach) {
                     float close = 1.0 - smoothstep(0.8, 1.0, far / max(NearReach, 0.1));
                     if (close < 1.0) light = mix(softShadow(Shadow, ToShadow, here + normal * (0.04 + far * 0.0015), 0.0002), 1.0, smoothstep(0.8, 1.0, far / Reach));
                     if (close > 0.0) light = mix(light, softShadow(NearShadow, ToNearShadow, here + normal * (0.012 + far * 0.0015), 0.00005), close);
                 }
                 color *= 1.0 + Sunlight.rgb * Sunlight.a * LightAmount * light * (0.25 + 0.75 * facing);
             }
-            // Dusty air swallows what is far away, a little more of it low above the ground
-            float thick = 1.0 - exp(-pow(far * (0.0016 + Air.x * 0.0085), 1.35));
-            color = mix(color, clearSky(vec3(dir.x, max(dir.y, 0.0) * 0.5, dir.z)), clamp(thick, 0.0, 1.0));
+            color = mix(color, hazeColor(dir), haze(far, Air.x));
         }
     }
 

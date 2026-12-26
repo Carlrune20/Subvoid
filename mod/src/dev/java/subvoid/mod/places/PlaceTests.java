@@ -25,6 +25,7 @@ import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.EmptyBlockGetter;
 import net.minecraft.world.level.LevelHeightAccessor;
 import net.minecraft.world.level.block.entity.BlockEntity;
+import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.dimension.LevelStem;
 import net.minecraft.world.level.levelgen.Heightmap;
 import net.minecraft.world.level.levelgen.NoiseBasedChunkGenerator;
@@ -295,6 +296,37 @@ public final class PlaceTests {
         LOG.info("PLACES {} of {} places have a building, {} of them depots, in {} ms. The ground rises {}. Near the middle: {}", stands, tried, depots, spent / 1_000_000, uneven, where);
         t.assertTrue(stands * 2 > tried, "Only " + stands + " of " + tried + " places have a building");
         t.assertTrue(uneven.get(uneven.size() / 2) <= 5, "The ground rises " + uneven);
+        t.succeed();
+    }
+
+    /** What people see from far away is the building that they find there. */
+    @GameTest(template = "empty")
+    public static void outlinesAreThoseOfTheRealBuildings(GameTestHelper t) {
+        var registries = t.getLevel().registryAccess();
+        var generator = (NoiseBasedChunkGenerator) registries.registryOrThrow(Registries.WORLD_PRESET).getOrThrow(WorldPresets.NORMAL).createWorldDimensions().get(LevelStem.OVERWORLD).orElseThrow().generator();
+        RandomState random = RandomState.create(generator.generatorSettings().value(), registries.lookupOrThrow(Registries.NOISE), 1);
+        LevelHeightAccessor whole = LevelHeightAccessor.create(-128, 448);
+        Structure warehouse = registries.registryOrThrow(Registries.STRUCTURE).getOrThrow(WAREHOUSE);
+        var placement = (RandomSpreadStructurePlacement) registries.registryOrThrow(Registries.STRUCTURE_SET).getOrThrow(ResourceKey.create(Registries.STRUCTURE_SET, Subvoid.id("places"))).placement();
+        int stands = 0;
+        for (int i = 0; i < 4; i++) {
+            ChunkPos chunk = placement.getPotentialStructureChunk(1, i * placement.spacing(), 0);
+            List<Map<BlockPos, String>> seen = new ArrayList<>();
+            for (boolean real : new boolean[] {true, false}) {
+                Map<BlockPos, String> blocks = new HashMap<>();
+                Runnable plan = () -> Outline.draw(warehouse.generate(registries, generator, generator.getBiomeSource(), random, t.getLevel().getServer().getStructureManager(), 1, chunk, 0, whole, warehouse.biomes()::contains).getPieces(), new Outline.Drawer() {
+                    @Override public void ground(BoundingBox building, int floor, boolean gravel, int slope, double steepness) { blocks.put(building.getCenter().atY(floor), building.toString()); }
+
+                    @Override public void block(BlockPos pos, BlockState state) { blocks.put(pos.immutable(), state.toString()); }
+                });
+                if (real) plan.run();
+                else Outline.plan(plan);
+                seen.add(blocks);
+            }
+            t.assertTrue(seen.getFirst().equals(seen.getLast()), "The building at " + chunk + " looks different from far away");
+            if (!seen.getFirst().isEmpty()) stands++;
+        }
+        t.assertTrue(stands > 0, "There are no buildings");
         t.succeed();
     }
 }
