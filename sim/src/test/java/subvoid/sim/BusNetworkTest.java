@@ -17,6 +17,7 @@ import subvoid.api.Flow;
 import subvoid.api.Frame;
 import subvoid.api.Join;
 import subvoid.api.Machine;
+import subvoid.api.Pipe;
 import subvoid.api.Port;
 import subvoid.api.PortKey;
 import subvoid.api.PowerResult;
@@ -421,5 +422,58 @@ class BusNetworkTest {
     private static Wire wire(Bus bus, int fromX, int toX, long capacity) {
         return new Wire(UUID.randomUUID(), "wire", bus, new PortKey(new BlockKey(fromX, 0, 0), "p"), new PortKey(new BlockKey(toX, 0, 0), "p"),
                 capacity, List.of(new Cell(fromX * 8 + 3, 8, 3), new Cell(toX * 8 + 3, 8, 3)));
+    }
+
+    /** A box that holds and wants water or steam. */
+    private static class Vessel extends Box {
+        PowerSpec flow = PowerSpec.NONE;
+        PowerResult flowed = PowerResult.NONE;
+        Pipe pipe;
+
+        Vessel(Pipe pipe, Port... ports) {
+            super(ports);
+            this.pipe = pipe;
+        }
+
+        @Override public Pipe pipe(Bus bus) { return pipe; }
+        @Override public PowerSpec flow(String port) { return flow; }
+        @Override public void flowed(String port, PowerResult result) { flowed = result; }
+    }
+
+    private static Port[] around(Bus bus) { return java.util.Arrays.stream(Side.values()).map(side -> new Port(side.name(), bus, Flow.BOTH, side, 3, 3, 0)).toArray(Port[]::new); }
+
+    /** Pipes along x from 1 on, with a source at 0, a sink at the end and another one on a branch in the middle. */
+    @Test
+    void pipesShareWhatTheirNarrowestPartLetsThrough() {
+        Vessel end = new Vessel(Pipe.vessel(), around(Bus.WATER)), branch = new Vessel(Pipe.vessel(), around(Bus.WATER)), steam = new Vessel(Pipe.vessel(), around(Bus.STEAM));
+        end.flow = branch.flow = steam.flow = PowerSpec.load(3000, 0);
+        network.add(new BlockKey(0, 0, 0), new Vessel(null, new Port("out", Bus.WATER, Flow.OUT, Side.EAST, 3, 3, 0)) {
+            { flow = PowerSpec.source(5000); }
+        });
+        for (int x = 1; x < 9; x++) network.add(new BlockKey(x, 0, 0), new Vessel(new Pipe(x == 2 ? 1000 : 2000, false), around(Bus.WATER)));
+        network.add(new BlockKey(9, 0, 0), end);
+        network.add(new BlockKey(5, 1, 0), branch);
+        network.add(new BlockKey(5, -1, 0), steam);
+        network.tick();
+        assertEquals(500, end.flowed.received(), 5);
+        assertEquals(1000, end.flowed.received() + branch.flowed.received());
+        assertEquals(0, steam.flowed.received());
+    }
+
+    @Test
+    void aBoilerOnlyTakesWaterUnderPressure() {
+        Vessel tank = new Vessel(Pipe.vessel(), around(Bus.WATER)), boiler = new Vessel(Pipe.vessel(), around(Bus.WATER)), pump = new Vessel(null, new Port("out", Bus.WATER, Flow.OUT, Side.WEST, 3, 3, 0));
+        tank.flow = PowerSpec.battery(500, 500);
+        boiler.flow = PowerSpec.load(100, 0).underPressure();
+        network.add(new BlockKey(0, 0, 0), tank);
+        network.add(new BlockKey(1, 0, 0), new Vessel(new Pipe(2000, false), around(Bus.WATER)));
+        network.add(new BlockKey(2, 0, 0), boiler);
+        network.tick();
+        assertEquals(0, boiler.flowed.received());
+        pump.flow = PowerSpec.source(300).underPressure();
+        network.add(new BlockKey(3, 0, 0), pump);
+        network.tick();
+        assertEquals(100, boiler.flowed.received());
+        assertEquals(200, tank.flowed.charged());
     }
 }
