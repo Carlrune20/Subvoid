@@ -1,0 +1,14 @@
+{
+  "parent": "minecraft:block/block",
+  "textures": {"particle": "subvoid:block/solar_panel", "t": "subvoid:block/solar_panel"},
+  "elements": [
+    { "from": [0.6, 8.6, 0.6], "to": [15.4, 9.7, 15.4], "faces": {
+      "down": {"texture": "#t", "uv": [0.25, 0.25, 7.75, 7.75]},
+      "up": {"texture": "#t", "uv": [8.25, 0.25, 15.75, 7.75]},
+      "north": {"texture": "#t", "uv": [0.25, 8.25, 7.75, 8.75]},
+      "south": {"texture": "#t", "uv": [0.25, 8.25, 7.75, 8.75]},
+      "west": {"texture": "#t", "uv": [0.25, 8.25, 7.75, 8.75]},
+      "east": {"texture": "#t", "uv": [0.25, 8.25, 7.75, 8.75]}
+    } }
+  ]
+}
