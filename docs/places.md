@@ -9,6 +9,8 @@ blocks. New ones appear only in land that nobody has seen yet.
 | `station` | 2 | A freight station: a hall, a signal box, a goods shed with a strong room, and trains between them | 300 blocks |
 | `plant` | 3 | A power plant that was switched off: turbine hall, cooling tower, control building and a locked store, behind a fence | 600 blocks |
 | `base` | 4 | An army behind a wall with towers: command, armory, barracks and a power house, and two to four others. About 20 guards | 900 blocks |
+| `lab` | 4 | A white research complex: reception, servers, a bunker with cells and its own energy, and two to four of clean room, greenhouse, quarters and a big dish. The only place on this planet that can have advanced computer parts, and most have none | 1200 blocks |
+| `airfield` | 3 | A runway with planes that do not fly: a control tower, a hangar with a locked store, a waiting hall and fuel, and sometimes a radar and a cargo yard | 700 blocks |
 
 With cheats on, `/locate structure subvoid:outpost` finds one, and `/place structure subvoid:outpost` makes one.
 

@@ -321,8 +321,8 @@
     "note_cage_2": {"kind":"loot","at":[13,1,5]},
     "note_cage_3": {"kind":"loot","at":[13,1,10]},
     "parts_1": {"kind":"loot","at":[2,6,4]},
-    "power": {"kind":"link","at":[8,1,13]},
-    "safe_1": {"kind":"loot","at":[12,6,3]}
+    "plant_safe_1": {"kind":"loot","at":[12,6,3]},
+    "power": {"kind":"link","at":[8,1,13]}
   },
   "settings": {
     "11 1 2": {"cells":"4","charge":"80","sealed":"true"},

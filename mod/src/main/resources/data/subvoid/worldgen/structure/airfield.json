@@ -1,0 +1,8 @@
+{
+  "type": "subvoid:compound",
+  "kind": "airfield",
+  "biomes": "#subvoid:has_structure/airfield",
+  "step": "surface_structures",
+  "spawn_overrides": {},
+  "terrain_adaptation": "none"
+}

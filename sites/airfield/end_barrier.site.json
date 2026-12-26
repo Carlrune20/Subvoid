@@ -1,0 +1,96 @@
+{
+  "format": 1,
+  "size": [16,6,8],
+  "palette": {
+    "b": "subvoid:blue_steel_hazard",
+    "a": "subvoid:anti_slip_rubber",
+    "l": "subvoid:lab_tile",
+    "s": "subvoid:steel_grating_slab[type=top,waterlogged=false]",
+    "t": "subvoid:steel_i_beam[axis=y]",
+    "c": "subvoid:concrete",
+    "f": "subvoid:flush_ground_marker[active=false,face=floor,facing=south,glass=whole]",
+    "e": "subvoid:steel_storage_crate[facing=south]",
+    "o": "subvoid:concrete_step_light[active=false,facing=south,glass=whole]",
+    "w": "subvoid:wire_mesh_glass"
+  },
+  "layers": [
+    [
+      "................",
+      "bbbbbbbbbbbbbbbb",
+      "aaaaaaaaaaaaaaaa",
+      "alalalalslalalaa",
+      "alalalaltlalalaa",
+      "alalalal lalalaa",
+      "aaaaaaaasaaaaaaa",
+      "aaaaaaassaaaaaaa"
+    ],
+    [
+      "                ",
+      "cccccccccccccccc",
+      "  f     f    f  ",
+      "                ",
+      "            e   ",
+      "        o       ",
+      "                ",
+      "                "
+    ],
+    [
+      "                ",
+      "cccccccccccccccc",
+      "                ",
+      "                ",
+      "                ",
+      "                ",
+      "                ",
+      "                "
+    ],
+    [
+      "                ",
+      "wwwwwwwwwwwwwwww",
+      "                ",
+      "                ",
+      "                ",
+      "                ",
+      "                ",
+      "                "
+    ],
+    [
+      "                ",
+      "                ",
+      "                ",
+      "                ",
+      "                ",
+      "                ",
+      "                ",
+      "                "
+    ],
+    [
+      "                ",
+      "                ",
+      "                ",
+      "                ",
+      "                ",
+      "                ",
+      "                ",
+      "                "
+    ]
+  ],
+  "wires": [
+    {"type":"subvoid:red_wire","from":"8 1 5 power","to":"8 1 2 power","stops":[],"path":[[70,7,41],[70,7,39],[70,8,39],[72,8,39],[72,8,20]]},
+    {"type":"subvoid:data_wire","from":"8 1 5 data","to":"8 1 2 data","stops":[],"path":[[65,7,41],[65,7,39],[65,8,39],[63,8,39],[63,8,20]]},
+    {"type":"subvoid:red_wire","from":"8 1 2 power","to":"2 1 2 power","stops":[],"path":[[72,8,20],[72,8,16],[72,9,16],[62,9,16],[62,8,16],[24,8,16],[24,8,20]]},
+    {"type":"subvoid:data_wire","from":"8 1 2 data","to":"2 1 2 data","stops":[],"path":[[63,8,20],[25,8,20],[25,8,23],[15,8,23],[15,8,20]]},
+    {"type":"subvoid:red_wire","from":"8 1 2 power","to":"13 1 2 power","stops":[],"path":[[72,8,20],[103,8,20],[103,8,23],[112,8,23],[112,8,20]]},
+    {"type":"subvoid:data_wire","from":"8 1 2 data","to":"13 1 2 data","stops":[],"path":[[63,8,20],[63,9,20],[71,9,20],[71,8,20],[71,8,16],[103,8,16],[103,8,20]]}
+  ],
+  "markers": {
+    "data": {"kind":"link","at":[8,1,5]},
+    "guard_1": {"kind":"spawn","at":[5,1,4]},
+    "power": {"kind":"link","at":[8,1,5]}
+  },
+  "settings": {
+    "2 1 2": {"color":"red"},
+    "8 1 2": {"color":"red"},
+    "13 1 2": {"color":"red"}
+  }
+}

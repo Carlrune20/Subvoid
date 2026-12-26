@@ -227,6 +227,11 @@
               }
             }
           ]
+        },
+        {
+          "type": "minecraft:item",
+          "name": "subvoid:heavy_rucksack",
+          "weight": 1
         }
       ]
     }

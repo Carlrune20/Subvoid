@@ -207,23 +207,44 @@ public final class Structures {
         @Override protected BlockState updateShape(BlockState state, Direction side, BlockState neighbor, LevelAccessor level, BlockPos pos, BlockPos at) { return Ends.changed(state, side, neighbor); }
     }
 
-    /** Lies with its flanges at the top and the bottom. */
+    /** Lies with its flanges at the top and the bottom. An upright one is open to the north and the south, or to the east and the west if it is turned. */
     public static final class Beam extends RotatedPillarBlock {
-        private final VoxelShape upright;
-        private final Map<Direction, VoxelShape> lying;
+        public static final BooleanProperty TURNED = BooleanProperty.create("turned");
+
+        private final Map<Direction, VoxelShape> upright, lying;
 
         /** @param lying along z */
         public Beam(Properties properties, VoxelShape upright, VoxelShape lying) {
             super(properties);
-            this.upright = upright;
+            this.upright = around(upright);
             this.lying = around(lying);
+            registerDefaultState(defaultBlockState().setValue(TURNED, false));
+        }
+
+        @Override
+        protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> builder) {
+            super.createBlockStateDefinition(builder);
+            builder.add(TURNED);
+        }
+
+        /** An upright one is open to whoever puts it down. */
+        @Override
+        public BlockState getStateForPlacement(BlockPlaceContext context) {
+            BlockState state = super.getStateForPlacement(context);
+            return state.setValue(TURNED, state.getValue(AXIS) == Direction.Axis.Y && context.getHorizontalDirection().getAxis() == Direction.Axis.X);
+        }
+
+        @Override
+        protected BlockState rotate(BlockState state, Rotation rotation) {
+            boolean quarter = rotation == Rotation.CLOCKWISE_90 || rotation == Rotation.COUNTERCLOCKWISE_90;
+            return quarter && state.getValue(AXIS) == Direction.Axis.Y ? state.cycle(TURNED) : super.rotate(state, rotation);
         }
 
         @Override
         protected VoxelShape getShape(BlockState state, BlockGetter level, BlockPos pos, CollisionContext context) {
             return switch (state.getValue(AXIS)) {
                 case X -> lying.get(Direction.EAST);
-                case Y -> upright;
+                case Y -> upright.get(state.getValue(TURNED) ? Direction.EAST : Direction.NORTH);
                 case Z -> lying.get(Direction.NORTH);
             };
         }

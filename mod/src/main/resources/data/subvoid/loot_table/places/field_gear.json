@@ -215,6 +215,16 @@
           "type": "minecraft:item",
           "name": "subvoid:crowbar",
           "weight": 2
+        },
+        {
+          "type": "minecraft:item",
+          "name": "subvoid:recon_pack",
+          "weight": 2
+        },
+        {
+          "type": "minecraft:item",
+          "name": "subvoid:assault_pack",
+          "weight": 1
         }
       ]
     }

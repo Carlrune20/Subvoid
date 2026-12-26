@@ -1,24 +1,32 @@
 package subvoid.mod.places;
 
+import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
 import java.util.TreeMap;
+import java.util.TreeSet;
 import java.util.UUID;
 import java.util.stream.Collectors;
+import java.util.stream.Stream;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.gametest.framework.GameTest;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.RandomizableContainer;
 import net.minecraft.world.level.ChunkPos;
+import net.minecraft.world.level.block.Rotation;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.levelgen.structure.BoundingBox;
 import net.minecraft.world.level.storage.loot.LootTable;
 import net.minecraft.world.phys.AABB;
+import net.minecraft.world.phys.shapes.BooleanOp;
+import net.minecraft.world.phys.shapes.Shapes;
+import net.minecraft.world.phys.shapes.VoxelShape;
 import net.neoforged.neoforge.gametest.GameTestHolder;
 import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
 import org.slf4j.Logger;
@@ -75,21 +83,41 @@ public final class CompoundTests {
         t.succeed();
     }
 
+    /** The shape of every block turns with its building. Otherwise what stands beside it, like a wire in the channel of a beam, would be in its way. */
+    @GameTest(template = "empty")
+    public static void allBlocksTurn(GameTestHelper t) {
+        Set<String> stuck = new TreeSet<>();
+        BuiltInRegistries.BLOCK.stream().filter(block -> BuiltInRegistries.BLOCK.getKey(block).getNamespace().equals(Subvoid.ID)).flatMap(block -> block.getStateDefinition().getPossibleStates().stream()).forEach(state -> {
+            VoxelShape before = state.getShape(t.getLevel(), BlockPos.ZERO), after = state.rotate(t.getLevel(), BlockPos.ZERO, Rotation.CLOCKWISE_90).getShape(t.getLevel(), BlockPos.ZERO);
+            VoxelShape turned = before.toAabbs().stream().map(box -> Shapes.box(1 - box.maxZ, box.minY, box.minX, 1 - box.minZ, box.maxY, box.maxX)).reduce(Shapes.empty(), Shapes::or);
+            if (Shapes.joinIsNotEmpty(turned, after, BooleanOp.NOT_SAME)) stuck.add(state.toString());
+        });
+        t.assertTrue(stuck.isEmpty(), "These do not turn: " + stuck);
+        t.succeed();
+    }
+
     @GameTest(template = "empty", batch = "outpost", timeoutTicks = 400)
-    public static void outpostWorks(GameTestHelper t) { build(t, CompoundKind.OUTPOST, 1, new BlockPos(3000, 0, 9000), 1); }
+    public static void outpostWorks(GameTestHelper t) { build(t, CompoundKind.OUTPOST, 1, new BlockPos(3000, 0, 9000), 21); }
 
     @GameTest(template = "empty", batch = "base", timeoutTicks = 400)
-    public static void baseWorks(GameTestHelper t) { build(t, CompoundKind.BASE, 0, new BlockPos(3000, 0, 12000), 2); }
+    public static void baseWorks(GameTestHelper t) { build(t, CompoundKind.BASE, 0, new BlockPos(3000, 0, 12000), 22); }
 
     @GameTest(template = "empty", batch = "station", timeoutTicks = 400)
-    public static void stationWorks(GameTestHelper t) { build(t, CompoundKind.STATION, 3, new BlockPos(3000, 0, 15000), 3); }
+    public static void stationWorks(GameTestHelper t) { build(t, CompoundKind.STATION, 3, new BlockPos(3000, 0, 15000), 23); }
 
     @GameTest(template = "empty", batch = "plant", timeoutTicks = 400)
-    public static void plantWorks(GameTestHelper t) { build(t, CompoundKind.PLANT, 2, new BlockPos(3000, 0, 18000), 4); }
+    public static void plantWorks(GameTestHelper t) { build(t, CompoundKind.PLANT, 2, new BlockPos(3000, 0, 18000), 24); }
 
+    @GameTest(template = "empty", batch = "lab", timeoutTicks = 400)
+    public static void labWorks(GameTestHelper t) { build(t, CompoundKind.LAB, 1, new BlockPos(3000, 0, 21000), 25); }
+
+    @GameTest(template = "empty", batch = "airfield", timeoutTicks = 400)
+    public static void airfieldWorks(GameTestHelper t) { build(t, CompoundKind.AIRFIELD, 3, new BlockPos(3000, 0, 24000), 26); }
+
+    /** @param seed another one than any other test has. Wires get their ids from it, and two with the same id cannot be loaded at once */
     private static void build(GameTestHelper t, CompoundKind kind, int quarters, BlockPos corner, long seed) {
         ServerLevel level = t.getLevel();
-        // The world stays from one run to the next, and a building on top of itself would cut its own wires
+        // A building on top of another one would cut its wires
         BlockPos origin = corner.offset(level.random.nextInt(4000) * 16, 0, 0).atY(t.absolutePos(BlockPos.ZERO).getY() + 4);
         BoundingBox box = PartPiece.box(origin, kind.size(kind.largest), quarters);
         List<ChunkPos> chunks = ChunkPos.rangeClosed(new ChunkPos(box.minX() - GroundPiece.SLOPE >> 4, box.minZ() - GroundPiece.SLOPE >> 4), new ChunkPos(box.maxX() + GroundPiece.SLOPE >> 4, box.maxZ() + GroundPiece.SLOPE >> 4)).toList();
@@ -124,8 +152,12 @@ public final class CompoundTests {
                     }
                 }
             }
-            for (Wire wire : wires.values()) for (var end : List.of(wire.a(), wire.b()))
-                t.assertTrue(level.getBlockEntity(Convert.pos(end.block())) instanceof MachineBlockEntity, "A wire ends in the air at " + end);
+            List<String> torn = new ArrayList<>();
+            for (Wire wire : wires.values()) for (var end : List.of(wire.a(), wire.b())) {
+                if (level.getBlockEntity(Convert.pos(end.block())) instanceof MachineBlockEntity) continue;
+                torn.add(wire.type() + " from " + Stream.of(wire.a(), wire.b()).filter(other -> !other.port().isEmpty()).map(other -> Convert.pos(other.block()).subtract(origin).toShortString() + " " + other.port()).toList());
+            }
+            t.assertTrue(torn.isEmpty(), "Wires end in the air: " + torn);
             int guards = level.getEntitiesOfClass(Guard.class, AABB.of(box).inflate(8)).size();
             LOG.info("PLACES {}: {} wires, {} computers, {} locked, {} guards, loot {}", kind.getSerializedName(), wires.size(), computers, locked, guards, loot);
             states.forEach((state, count) -> LOG.info("PLACES   {} x {}", count, state));

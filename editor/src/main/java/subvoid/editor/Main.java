@@ -64,7 +64,8 @@ public final class Main {
         for (Path file : files) {
             String name = file.getFileName().toString();
             try {
-                Commands.export(SiteFile.read(file), catalog, target.resolve(name.substring(0, name.length() - ENDING.length()) + ".nbt"));
+                // Opening it gives older pieces the properties that blocks got since then
+                Commands.export(new SiteEditor(SiteFile.read(file), catalog).site(), catalog, target.resolve(name.substring(0, name.length() - ENDING.length()) + ".nbt"));
             } catch (IllegalArgumentException e) {
                 throw new IllegalArgumentException(name + ": " + e.getMessage(), e);
             }

@@ -32,7 +32,13 @@ enum CompoundKind implements StringRepresentable {
             List.of("crane", "fuel", "workshop"), List.of("hall"), List.of("end_buffers", "end_broken"), 8, List.of())),
     /** A power plant that stands still behind a fence. */
     PLANT(3, 3, 4, 12, 600, new Street("plant", List.of("street_pipes", "street_crates", "street_valve"), 8, List.of("turbine", "cooling", "control", "stores"),
-            List.of("boiler", "switchyard", "tanks"), List.of("turbine"), List.of("gate"), 2, List.of("fence_mesh", "fence_mesh", "fence_solid")));
+            List.of("boiler", "switchyard", "tanks"), List.of("turbine"), List.of("gate"), 2, List.of("fence_mesh", "fence_mesh", "fence_solid"))),
+    /** Where they looked into things that they should not have looked into. */
+    LAB(Puzzle.HARDEST, 3, 4, 12, 1200, new Street("lab", List.of("street_walk", "street_check", "street_crates"), 8, List.of("reception", "servers", "containment", "energy"),
+            List.of("cleanroom", "greenhouse", "quarters", "dish"), List.of(), List.of("gate"), 4, List.of("wall_plain", "wall_plain", "wall_glass"))),
+    /** A runway with a tower. The planes that are left do not fly. */
+    AIRFIELD(3, 4, 5, 12, 700, new Street("airfield", List.of("runway_open", "runway_open", "runway_plane", "runway_wreck", "runway_loading"), 16, List.of("tower", "hangar", "ready", "fuel"),
+            List.of("radar", "cargo"), List.of("hangar"), List.of("end_lights", "end_barrier"), 8, List.of()));
 
     static final Codec<CompoundKind> CODEC = StringRepresentable.fromEnum(CompoundKind::values);
     private static final int HEIGHT = 24, POST = 10, POST_DEPTH = 14;

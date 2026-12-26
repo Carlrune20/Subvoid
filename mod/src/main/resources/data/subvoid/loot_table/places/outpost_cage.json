@@ -137,6 +137,11 @@
               }
             }
           ]
+        },
+        {
+          "type": "minecraft:item",
+          "name": "subvoid:patrol_pack",
+          "weight": 2
         }
       ]
     }

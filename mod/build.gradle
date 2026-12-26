@@ -94,6 +94,9 @@ neoForge {
     }
 }
 
+// Many tests build somewhere at random. In a world that stays, they would soon build into what is left of earlier runs, and cut its wires.
+tasks.matching { it.name == 'runGameTest' }.configureEach { doFirst { delete layout.projectDirectory.dir('run/gametest/world') } }
+
 dependencies { plainModules.each { implementation it } }
 
 jar {

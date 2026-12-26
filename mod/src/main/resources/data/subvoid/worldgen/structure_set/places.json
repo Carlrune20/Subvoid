@@ -19,6 +19,14 @@
     {
       "structure": "subvoid:plant",
       "weight": 2
+    },
+    {
+      "structure": "subvoid:lab",
+      "weight": 1
+    },
+    {
+      "structure": "subvoid:airfield",
+      "weight": 2
     }
   ],
   "placement": {
