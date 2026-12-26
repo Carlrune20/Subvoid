@@ -80,10 +80,10 @@ record Deep(String folder, List<Level> levels, int locked) {
     /** If a piece is one of a level. */
     static boolean under(String part) { return part.contains("_deep/"); }
 
-    /** Whose wires a piece has, counted down from 1, or 0 above the ground. A hall fills two levels and belongs to the upper one. */
+    /** Whose wires a piece has, counted down from 1, or 0 above the ground. A hall and stairs fill two levels and belong to the upper one. */
     static int level(Plan.Spot spot) {
         if (!under(spot.part())) return 0;
-        return -spot.at().y() / LEVEL - (spot.part().endsWith("/" + HALL) ? 1 : 0);
+        return -spot.at().y() / LEVEL - (spot.part().endsWith("/" + HALL) || spot.part().contains("/stairs") ? 1 : 0);
     }
 
     /**
@@ -208,6 +208,7 @@ record Deep(String folder, List<Level> levels, int locked) {
     }
 
     private void build(Plan.Builder b, List<Sheet> sheets, BlockKey corner, RandomSource random) {
+        int above = b.last(folder.replace("_deep", "") + "/" + DESCENT);
         for (int i = 0; i < sheets.size(); i++) {
             Sheet sheet = sheets.get(i);
             Level level = levels.get(i);
@@ -235,6 +236,9 @@ record Deep(String folder, List<Level> levels, int locked) {
             doorways(b, sheet, sheet.up, corner, floor, false, random);
             for (Cell cell : sheet.hall) doorways(b, sheet, cell, corner, floor, false, random);
             for (Way way : sheet.wired) b.join(numbers.get(way.a), numbers.get(way.b), null);
+            // The way in is the first that is open
+            b.joinBelow(above, numbers.get(sheet.open.getFirst().b));
+            if (sheet.down != null) above = numbers.get(sheet.down);
         }
     }
 

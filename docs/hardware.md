@@ -2,7 +2,7 @@
 
 A computer is a case with parts in it. Click a case to open it, or click it with a part in hand to put the part in. It needs a
 mainboard, a power supply, a CPU, DRAM and a [disk with the system](terminals.md#starting-a-computer). Everything else is a choice. A terminal has its own mainboard, power supply,
-screen and network card, and comes with a basic CPU and basic DRAM. [Microcontrollers and tablets](microcontrollers.md) only take a card and a flash drive.
+screen and network card, and comes with a basic CPU and basic DRAM. [Microcontrollers and tablets](microcontrollers.md) only take a card and a flash drive, and a [router](networks.md) only a SATA disk and a flash drive.
 
 | Case | CPUs | DRAM | Cards | Coolers | SATA | M.2 | Bays | USB | Loses by itself |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |

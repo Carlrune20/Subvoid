@@ -80,6 +80,11 @@ public final class CompoundTests {
                 for (Plan.Joint joint : plan.joints()) {
                     Set<String> shared = new HashSet<>(Part.get(plan.spots().get(joint.a()).part()).links().keySet());
                     shared.retainAll(Part.get(plan.spots().get(joint.b()).part()).links().keySet());
+                    if (joint.below()) {
+                        t.assertTrue(plan.spots().get(joint.b()).part().contains("hub"), "A router leads to " + plan.spots().get(joint.b()));
+                        if (Part.get(plan.spots().get(joint.a()).part()).links().containsKey(Part.BELOW)) expected++;
+                        continue;
+                    }
                     // A hall has its own batteries
                     t.assertTrue(shared.contains(Part.POWER) || plan.spots().get(joint.b()).part().endsWith("_deep/hall"), "No power from " + plan.spots().get(joint.a()) + " to " + plan.spots().get(joint.b()));
                     expected += shared.size();
@@ -102,7 +107,7 @@ public final class CompoundTests {
                 Set<String> names = new HashSet<>();
                 for (Plan.Spot spot : plan.spots()) for (Part.Placed block : Part.get(spot.part()).blocks()) {
                     if (!(block.state().getBlock() instanceof MachineBlock) || block.settings() == null || !block.settings().contains(ComputerMachine.ARCHIVE)) continue;
-                    String name = new Story(0, 1, Deep.level(spot)).fill(block.settings().getString(MachineBlockEntity.NAME));
+                    String name = new Story(0, 1, "site", Deep.level(spot), 0).fill(block.settings().getString(MachineBlockEntity.NAME));
                     t.assertTrue(name.matches(Disk.NAME) && names.add(name), "Two computers have the name " + name + ", or it is not a name, in " + plan.spots());
                 }
                 Set<BlockKey> walked = walked(plan);

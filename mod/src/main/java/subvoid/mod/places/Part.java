@@ -46,7 +46,9 @@ record Part(BlockKey size, List<Placed> blocks, Map<BlockKey, BlockState> states
 
     /** What the wires between pieces carry. */
     static final String POWER = "power", DATA = "data";
-    private static final Set<String> WIRES = Set.of(POWER, DATA);
+    /** The router that leads to the level below. Its first port gets the wire. */
+    static final String BELOW = "below";
+    private static final Set<String> WIRES = Set.of(POWER, DATA, BELOW);
 
     /** World generation runs on many threads. */
     private static final Map<String, Part> LOADED = new ConcurrentHashMap<>();

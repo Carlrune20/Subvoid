@@ -62,8 +62,10 @@ final class PartPiece extends StructurePiece {
     private final int strength;
     /** How many levels under the ground it is, or 0. */
     private final int depth;
+    /** The second number of all addresses in the building. */
+    private final int region;
 
-    PartPiece(String name, BlockPos origin, int quarters, int wall, long seed, int strength, int depth) {
+    PartPiece(String name, BlockPos origin, int quarters, int wall, long seed, int strength, int depth, int region) {
         super(Places.PART.get(), 0, box(origin, Part.get(name).size(), quarters));
         this.name = name;
         this.origin = origin;
@@ -72,6 +74,7 @@ final class PartPiece extends StructurePiece {
         this.seed = seed;
         this.strength = strength;
         this.depth = depth;
+        this.region = region;
     }
 
     PartPiece(StructurePieceSerializationContext context, CompoundTag tag) {
@@ -83,6 +86,7 @@ final class PartPiece extends StructurePiece {
         seed = tag.getLong("seed");
         strength = Math.clamp(tag.getInt("strength"), Puzzle.EASIEST, Puzzle.HARDEST);
         depth = tag.getInt("depth");
+        region = tag.getInt("region");
     }
 
     @Override
@@ -94,9 +98,24 @@ final class PartPiece extends StructurePiece {
         tag.putLong("seed", seed);
         tag.putInt("strength", strength);
         tag.putInt("depth", depth);
+        tag.putInt("region", region);
     }
 
     String part() { return name; }
+
+    private Story story() { return new Story(seed, strength, name.substring(0, name.indexOf('/')).replace("_deep", ""), depth, region); }
+
+    /** Every machine with settings, as it will be. */
+    void machines(MachineReader reader) {
+        Part part = Part.get(name);
+        Story story = story();
+        for (Part.Placed block : part.blocks()) if (block.settings() != null) reader.read(world(block.at()), block.state(), story.settings(block.settings()), block.at().equals(part.links().get(Part.BELOW)) ? depth + 1 : depth);
+    }
+
+    interface MachineReader {
+        /** @param level which level it has its wires from, or which one a router leads to */
+        void read(BlockPos pos, BlockState state, CompoundTag settings, int level);
+    }
 
     /** What something of this size fills after it turns about its lowest corner. */
     static BoundingBox box(BlockPos origin, BlockKey size, int quarters) {
@@ -109,24 +128,24 @@ final class PartPiece extends StructurePiece {
     private long luck(BlockPos pos) { return seed ^ HashCommon.mix(pos.asLong()); }
 
     @Override
-    public void postProcess(WorldGenLevel level, StructureManager structures, ChunkGenerator generator, RandomSource random, BoundingBox reach, ChunkPos chunk, BlockPos middle) {
+    public void postProcess(WorldGenLevel world, StructureManager structures, ChunkGenerator generator, RandomSource random, BoundingBox reach, ChunkPos chunk, BlockPos middle) {
         Part part = Part.get(name);
         Rotation rotation = Rotation.values()[quarters];
-        Story story = new Story(seed, strength, depth);
+        Story story = story();
         Map<BlockKey, String> notes = notes(part, story);
         for (Part.Placed block : part.blocks()) {
             BlockPos pos = world(block.at());
             if (!reach.isInside(pos)) continue;
             BlockState state = chosen(part, block, new Random(luck(pos)));
-            level.setBlock(pos, state.rotate(level, pos, rotation), Block.UPDATE_CLIENTS);
-            if (state.hasBlockEntity()) fill(level, pos, part, block, state, story, notes.get(block.at()));
+            world.setBlock(pos, state.rotate(world, pos, rotation), Block.UPDATE_CLIENTS);
+            if (state.hasBlockEntity()) fill(world, pos, part, block, state, story, notes.get(block.at()));
         }
-        Wiring.generate(level, chunk, part.wires().stream().map(wire -> Wiring.moved(wire, new UUID(wire.id().getMostSignificantBits() ^ luck(origin), wire.id().getLeastSignificantBits()), quarters, Convert.key(origin))).toList());
-        Welds.generate(level, chunk, part.welds().stream().map(weld -> Welds.moved(weld, quarters, Convert.key(origin))).toList());
+        Wiring.generate(world, chunk, part.wires().stream().map(wire -> Wiring.moved(wire, new UUID(wire.id().getMostSignificantBits() ^ luck(origin), wire.id().getLeastSignificantBits()), quarters, Convert.key(origin))).toList());
+        Welds.generate(world, chunk, part.welds().stream().map(weld -> Welds.moved(weld, quarters, Convert.key(origin))).toList());
         for (Part.Mark spawn : part.spawns()) {
             BlockPos pos = world(spawn.at());
             boolean leader = spawn.name().equals(LEADER);
-            if (reach.isInside(pos) && (leader || new Random(luck(pos)).nextInt(100) < (Deep.under(name) ? GUARDED_DEEP : GUARDED))) Guard.post(level, pos, leader);
+            if (reach.isInside(pos) && (leader || new Random(luck(pos)).nextInt(100) < (Deep.under(name) ? GUARDED_DEEP : GUARDED))) Guard.post(world, pos, leader);
         }
     }
 

@@ -3,6 +3,7 @@ package subvoid.mod.places;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
+import java.util.Locale;
 import java.util.Random;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
@@ -12,25 +13,33 @@ import subvoid.mod.content.MachineBlockEntity;
 
 /**
  * What the pieces of one building have in common. A setting or a file in a site can say {@code {code:armory}}, {@code {name:a}} or {@code {site}}, or {@code {mark}} for
- * a letter and a number that stand behind the name of any other place, or {@code {level}} for how many levels under the ground it is, and every piece of the same building gets the same number and the same name there.
+ * a letter and a number that stand behind the name of any other place, and every piece of the same building gets the same number and the same name there.
+ * {@code {level}} is how many levels under the ground a piece is, {@code {below}} the level its stairs lead to, and {@code {region}} and {@code {place}} are for the networks.
  */
 public final class Story {
-    private static final Pattern BLANK = Pattern.compile("\\{(site|mark|level|code:[a-z]+|name:[a-z])}");
+    private static final Pattern BLANK = Pattern.compile("\\{(site|mark|place|level|below|region|code:[a-z]+|name:[a-z])}");
     private static final List<String> PEOPLE = List.of("Okafor", "Lindqvist", "Marchetti", "Tanaka", "Brandt", "Reyes", "Novak", "Iyer", "Halloran", "Sato", "Dvorak", "Adeyemi", "Kessler", "Moreau", "Petrov", "Castellan");
     private static final List<String> PLACES = List.of("Depot", "Store", "Warehouse", "Supply Point", "Yard");
     private static final int CODES = 9000, FIRST_CODE = 1000;
 
     private final long seed;
+    private final String kind;
+    private final int level, region;
     private final Puzzle puzzle;
-    private final int level;
 
     /** @param strength how hard it is to find the codes, from {@link Puzzle#EASIEST} to {@link Puzzle#HARDEST} */
-    public Story(long seed, int strength) { this(seed, strength, 0); }
+    public Story(long seed, int strength) { this(seed, strength, "site", 0, 0); }
 
-    /** @param level how many levels under the ground it is, or 0 */
-    Story(long seed, int strength, int level) {
+    /**
+     * @param kind what the name of the place starts with, for {@code {place}}
+     * @param level how many levels under the ground the machine is, for {@code {level}}
+     * @param region the second number of all addresses in the building, for {@code {region}}
+     */
+    Story(long seed, int strength, String kind, int level, int region) {
         this.seed = seed;
+        this.kind = kind;
         this.level = level;
+        this.region = region;
         puzzle = new Puzzle(this, seed, strength);
     }
 
@@ -65,6 +74,9 @@ public final class Story {
             return PLACES.get(random.nextInt(PLACES.size())) + " " + mark(random);
         }
         if (blank.equals("level")) return String.valueOf(level);
+        if (blank.equals("below")) return String.valueOf(level + 1);
+        if (blank.equals("region")) return String.valueOf(region);
+        if (blank.equals("place")) return kind + "-" + mark(random("mark")).toLowerCase(Locale.ROOT).replace("-", "");
         if (blank.equals("mark")) return mark(random("mark"));
         if (blank.startsWith("code:")) return String.valueOf(FIRST_CODE + random(blank).nextInt(CODES));
         List<String> people = new ArrayList<>(PEOPLE);

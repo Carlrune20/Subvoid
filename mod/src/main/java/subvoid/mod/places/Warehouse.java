@@ -13,6 +13,7 @@ import net.minecraft.world.level.levelgen.structure.StructureType;
 import subvoid.api.BlockKey;
 import subvoid.api.Wire;
 import subvoid.mod.Convert;
+import subvoid.mod.content.Router;
 import subvoid.mod.wiring.Wiring;
 
 /** A warehouse or a depot on the most level place nearby. There is none where all of the ground is too steep or too wet. */
@@ -54,7 +55,9 @@ public final class Warehouse extends Structure {
         List<StructurePiece> pieces = new ArrayList<>();
         int wall = random.nextInt(PartPiece.WALLS.size());
         long seed = random.nextLong();
-        for (Plan.Spot spot : plan.spots()) pieces.add(new PartPiece(spot.part(), Convert.pos(spot.at().turned(quarters).plus(corner)), (quarters + spot.quarters()) % 4, wall, seed, plan.strength(), Deep.level(spot)));
+        // The first place of a region can reach a little over its edge
+        int region = Router.region(box.getCenter().offset(16, 0, 16));
+        for (Plan.Spot spot : plan.spots()) pieces.add(new PartPiece(spot.part(), Convert.pos(spot.at().turned(quarters).plus(corner)), (quarters + spot.quarters()) % 4, wall, seed, plan.strength(), Deep.level(spot), region));
         pieces.addFirst(new GroundPiece(box, origin.getY(), plan.gravel(), wires, BoundingBox.encapsulatingBoxes(pieces.stream().map(StructurePiece::getBoundingBox)::iterator).orElse(box)));
         return pieces;
     }
