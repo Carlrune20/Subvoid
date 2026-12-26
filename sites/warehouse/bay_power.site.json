@@ -22,7 +22,7 @@
     "j": "subvoid:junction[active=false,facing=south]",
     "k": "subvoid:breaker[active=true,facing=south]",
     "f": "subvoid:framed_window[axis=z]",
-    "S": "subvoid:steel_i_beam[axis=z]",
+    "S": "subvoid:steel_i_beam[axis=z,turned=false]",
     "p": "subvoid:ceiling_strip_fixture[active=false,face=ceiling,facing=north,glass=whole]",
     "y": "subvoid:cable_tray[axis=z]",
     "u": "subvoid:corrugated_steel[axis=z]"
@@ -216,7 +216,7 @@
     "data": {"kind":"link","at":[4,7,3]},
     "front_1": {"kind":"link","at":[7,7,14]},
     "fuel_1": {"kind":"loot","at":[6,1,1]},
-    "guard_1": {"kind":"spawn","at":[4,1,8]},
+    "leader_1": {"kind":"spawn","at":[4,1,8]},
     "power": {"kind":"link","at":[4,7,3]}
   },
   "settings": {

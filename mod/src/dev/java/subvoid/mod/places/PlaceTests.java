@@ -244,8 +244,7 @@ public final class PlaceTests {
             LOG.info("PLACES {} {} bays: {} wires, {} containers, {} computers, {} locked, {} guards", kind, bays, wires.size(), containers, computers, locked, guards);
             new TreeMap<>(states).forEach((state, count) -> LOG.info("PLACES   {} x {}", count, state));
             t.assertTrue(wires.values().stream().anyMatch(wire -> wire.bus() == Bus.DATA), "There are no data wires");
-            // A depot has no leader, so nobody may be there
-            t.assertTrue(guards > 0 || kind == null, "Nobody guards it");
+            t.assertTrue(guards > 0, "Nobody guards it");
             t.assertTrue(states.keySet().stream().noneMatch(state -> state.contains("crystal")), "Crystals are too good for a warehouse: " + states.keySet());
             t.assertTrue(states.keySet().stream().filter(state -> state.startsWith("lithium_power_rig")).allMatch(state -> state.endsWith("sealed")), "The batteries are in use: " + states.keySet());
             t.assertTrue(states.keySet().stream().noneMatch(state -> state.contains(": 0 W of")), "Something has no power: " + states.keySet());

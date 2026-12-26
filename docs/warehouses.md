@@ -53,7 +53,7 @@ move or break until that opens.
 | Rusty cargo crate | Shafts, gears, bearings, chains and pipes |
 | Ammunition and medical cases, refrigerators, lockers | What you would expect |
 
-**Guards** are at the gate, in the hall and in the office, but not always at every place. A depot can even be empty. The leader is upstairs, next to the safe. The safe has the only energy crystals of the building, one or two. The guardroom has an `alarm` script that turns
+**Guards** are at the gate, in the hall and in the office, but not always at every place. A depot always has its leader. In a warehouse, the leader is upstairs, next to the safe. The safe has the only energy crystals of the building, one or two. The guardroom has an `alarm` script that turns
 the lights red when a fight starts. No other guards appear in the world by themselves. See [guards.md](guards.md).
 
 ## Where they stand
