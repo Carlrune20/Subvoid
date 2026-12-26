@@ -1,0 +1,20 @@
+# Places in the world
+
+Besides the [warehouses](warehouses.md), the world makes groups of buildings. Everything is on one grid, so nothing overlaps: about one place for every 450 by 450
+blocks. New ones appear only in land that nobody has seen yet.
+
+| Place | Strength | What it is | Closest to the middle of the world |
+| --- | --- | --- | --- |
+| `outpost` | 1 | A hut, a tower and a yard in any order, with two or three guards | Anywhere |
+
+With cheats on, `/locate structure subvoid:outpost` finds one, and `/place structure subvoid:outpost` makes one.
+
+## Changing them
+
+`CompoundKind.java` says which pieces each place has and how they stand. The pieces are in `sites/<name of the place>`, and markers, codes and loot work as in the
+warehouses. A new folder in `sites` becomes part of the mod by itself. `{mark}` in a text is a letter and a number that belong to the place, as in `Outpost {mark}`.
+
+A duct under the floor, of `steel_grating_slab` in the upper half, has the power and data wires from piece to piece. In each piece, one lit block stands over a hole in
+the duct. It has the `link` markers, because its ports are on its underside. An upright `steel_i_beam` next to the hole takes wires up from the duct.
+
+How often each appears is its weight in `data/subvoid/worldgen/structure_set/places.json`. When the ground does not fit what was chosen, the game tries another place there.

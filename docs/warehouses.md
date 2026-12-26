@@ -91,4 +91,4 @@ lock of a cage has `code {code:armory}`, and the others the code of their own na
 Walls of `ochre_siding` get the color of the building. In texts and settings, `{code:armory}` is a code, `{name:a}` a name and `{site}` the name of the building.
 The same word gives the same code or name in all of its rooms.
 
-How often they appear is in `data/subvoid/worldgen/structure_set/warehouses.json`, in chunks, and in which biomes in the tag `has_structure/warehouse`.
+How often they appear is in `data/subvoid/worldgen/structure_set/places.json`, in chunks, together with [all other places](places.md), and in which biomes in the tag `has_structure/warehouse`.

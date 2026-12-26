@@ -230,7 +230,7 @@ public final class PlaceTests {
         RandomState random = RandomState.create(generator.generatorSettings().value(), registries.lookupOrThrow(Registries.NOISE), 1);
         LevelHeightAccessor whole = LevelHeightAccessor.create(-128, 448);
         Structure warehouse = registries.registryOrThrow(Registries.STRUCTURE).getOrThrow(WAREHOUSE);
-        var placement = (RandomSpreadStructurePlacement) registries.registryOrThrow(Registries.STRUCTURE_SET).getOrThrow(ResourceKey.create(Registries.STRUCTURE_SET, Subvoid.id("warehouses"))).placement();
+        var placement = (RandomSpreadStructurePlacement) registries.registryOrThrow(Registries.STRUCTURE_SET).getOrThrow(ResourceKey.create(Registries.STRUCTURE_SET, Subvoid.id("places"))).placement();
         Land land = Terrain.of(generator, random);
         t.assertTrue(land != null, "This is not the planet");
         int side = (int) Math.sqrt(BUILDINGS), tried = 0, stands = 0, depots = 0;

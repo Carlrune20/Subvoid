@@ -17,7 +17,7 @@ public final class Main {
             subvoid-editor [site file]                 Open the editor window
             subvoid-editor <site file> -c <command>    Run a command and save. Repeat -c for more
             subvoid-editor <site file> -f <script>     Run a file of commands, one to a line, and save
-            subvoid-editor --export <folder> <folder>  Export every site of the first folder to the second
+            subvoid-editor --export <folder> <folder>  Export every site of the first folder to the second. More pairs can follow
 
             A new site file needs "new x y z" as its first command, with the size in blocks.""";
 
@@ -26,8 +26,8 @@ public final class Main {
     private Main() {}
 
     public static void main(String[] args) throws IOException {
-        if (args.length == 3 && args[0].equals("--export")) {
-            exportAll(Path.of(args[1]), Path.of(args[2]));
+        if (args.length >= 3 && args.length % 2 == 1 && args[0].equals("--export")) {
+            for (int i = 1; i < args.length; i += 2) exportAll(Path.of(args[i]), Path.of(args[i + 1]));
             return;
         }
         Path file = null;
