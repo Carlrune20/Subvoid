@@ -1,0 +1,78 @@
+{
+  "format": 1,
+  "size": [8,6,8],
+  "palette": {
+    "i": "subvoid:industrial_floor",
+    "h": "subvoid:hazard_base_concrete",
+    "s": "subvoid:steel_h_column[axis=y]",
+    "r": "subvoid:raw_cast_concrete",
+    "c": "subvoid:caged_hanging_pendant[active=false,face=ceiling,facing=north,glass=whole]"
+  },
+  "layers": [
+    [
+      "iiiiiiii",
+      "iiiiiiii",
+      "iiiiiiii",
+      "iiiiiiii",
+      "iiiiiiii",
+      "iiiiiiii",
+      "iiiiiiii",
+      "iiiiiiii"
+    ],
+    [
+      "hh    hh",
+      "hs    sh",
+      "        ",
+      "        ",
+      "        ",
+      "        ",
+      "hs    sh",
+      "hh    hh"
+    ],
+    [
+      "rr    rr",
+      "rs    sr",
+      "        ",
+      "        ",
+      "        ",
+      "        ",
+      "rs    sr",
+      "rr    rr"
+    ],
+    [
+      "rr    rr",
+      "rs    sr",
+      "        ",
+      "        ",
+      "        ",
+      "        ",
+      "rs    sr",
+      "rr    rr"
+    ],
+    [
+      "rr    rr",
+      "rs    sr",
+      "        ",
+      "        ",
+      "    c   ",
+      "        ",
+      "rs    sr",
+      "rr    rr"
+    ],
+    [
+      "rrrrrrrr",
+      "rrrrrrrr",
+      "rrrrrrrr",
+      "rrrrrrrr",
+      "rrrrrrrr",
+      "rrrrrrrr",
+      "rrrrrrrr",
+      "rrrrrrrr"
+    ]
+  ],
+  "wires": [],
+  "markers": {
+    "data": {"kind":"link","at":[4,4,4]},
+    "power": {"kind":"link","at":[4,4,4]}
+  }
+}

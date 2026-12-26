@@ -155,6 +155,6 @@
     "research_1": {"kind":"loot","at":[14,1,14]}
   },
   "settings": {
-    "13 2 12": {"/etc/motd":"Node 4 of 9. Nodes 1 to 3 do not answer.\n","/home/log/night":"02:10  someone logs in from a room that has no computer\n02:11  the same person logs in again\n02:11  and again\n02:12  cut the line to the lower levels\n02:40  they are still logged in\n","name":"node"}
+    "13 2 12": {"/etc/motd":"Node 4 of 9. Nodes 1 to 3 do not answer.\n","/home/log/night":"02:10  someone logs in from a room that has no computer\n02:11  the same person logs in again\n02:11  and again\n02:12  cut the line to the lower levels\n02:40  they are still logged in\n","archive":"work_science","name":"node-{level}"}
   }
 }

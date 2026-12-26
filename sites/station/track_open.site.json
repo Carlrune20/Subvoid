@@ -6,9 +6,9 @@
     "s": "subvoid:steel_grating_slab[type=top,waterlogged=false]",
     "a": "subvoid:alloy_deck",
     "r": "subvoid:raw_cast_concrete",
-    "t": "subvoid:steel_i_beam[axis=x]",
+    "t": "subvoid:steel_i_beam[axis=x,turned=false]",
     "d": "subvoid:diamond_plate",
-    "e": "subvoid:steel_i_beam[axis=y]",
+    "e": "subvoid:steel_i_beam[axis=y,turned=false]",
     "u": "subvoid:rusty_cargo_crate[facing=south]",
     "_": "subvoid:status_light_wall[active=false,facing=south,glass=whole]",
     "i": "subvoid:industrial_floodlight[active=false,face=floor,facing=south,glass=whole]"

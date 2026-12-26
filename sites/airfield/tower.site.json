@@ -3,7 +3,7 @@
   "size": [16,25,16],
   "palette": {
     "i": "subvoid:industrial_floor",
-    "s": "subvoid:steel_i_beam[axis=y]",
+    "s": "subvoid:steel_i_beam[axis=y,turned=false]",
     "t": "subvoid:steel_grating_slab[type=top,waterlogged=false]",
     "c": "subvoid:cinderblock_wall",
     "e": "subvoid:steel_storage_crate[facing=east]",
@@ -524,7 +524,7 @@
   "settings": {
     "13 1 9": {"cells":"4","charge":"80","sealed":"true"},
     "13 1 10": {"cells":"4","charge":"80","sealed":"true"},
-    "5 17 4": {"/etc/motd":"Radar\n1 contact\n","/home/log/contact":"0210  One contact, north, slow.\n0240  One contact, north, slower.\n0310  One contact, above us, not moving.\n0311  Went outside. There is nothing there.\n0312  The contact is still there.\n","name":"radar"},
+    "5 17 4": {"/etc/motd":"Radar\n1 contact\n","/home/log/contact":"0210  One contact, north, slow.\n0240  One contact, north, slower.\n0310  One contact, above us, not moving.\n0311  Went outside. There is nothing there.\n0312  The contact is still there.\n","archive":"work_science","name":"radar"},
     "10 17 9": {"archive":"cage","name":"tower"},
     "8 20 6": {"color":"red"}
   }

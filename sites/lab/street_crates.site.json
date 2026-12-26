@@ -4,7 +4,7 @@
   "palette": {
     "l": "subvoid:lab_tile_hazard",
     "s": "subvoid:steel_grating_slab[type=top,waterlogged=false]",
-    "t": "subvoid:steel_i_beam[axis=y]",
+    "t": "subvoid:steel_i_beam[axis=y,turned=false]",
     "a": "subvoid:lab_tile_grip",
     "b": "subvoid:lab_panel_raised",
     "e": "subvoid:steel_storage_crate[facing=south]",

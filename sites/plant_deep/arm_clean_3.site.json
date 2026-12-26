@@ -1,0 +1,55 @@
+{
+  "format": 1,
+  "size": [8,6,4],
+  "palette": {
+    "c": "subvoid:concrete",
+    "h": "subvoid:hazard_base_concrete",
+    "s": "subvoid:steel_storage_crate[facing=east]",
+    "r": "subvoid:rusty_cargo_crate[facing=east]",
+    "b": "subvoid:blue_framed_concrete",
+    "l": "subvoid:slate_siding[axis=y]",
+    "a": "subvoid:raw_cast_concrete"
+  },
+  "layers": [
+    [
+      ".cccccc.",
+      ".cccccc.",
+      ".cccccc.",
+      ".cccccc."
+    ],
+    [
+      " h    h ",
+      " hs   h ",
+      " hr   h ",
+      " h    h "
+    ],
+    [
+      " b    b ",
+      " b    b ",
+      " b    b ",
+      " b    b "
+    ],
+    [
+      " b    b ",
+      " b    b ",
+      " b    b ",
+      " b    b "
+    ],
+    [
+      " l    l ",
+      " l    l ",
+      " l    l ",
+      " l    l "
+    ],
+    [
+      " aaaaaa ",
+      " aaaaaa ",
+      " aaaaaa ",
+      " aaaaaa "
+    ]
+  ],
+  "wires": [],
+  "markers": {
+    "electrics_1": {"kind":"loot","at":[2,1,1]}
+  }
+}

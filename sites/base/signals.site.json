@@ -4,7 +4,7 @@
   "palette": {
     "c": "subvoid:concrete",
     "r": "subvoid:raised_access_floor",
-    "s": "subvoid:steel_i_beam[axis=y]",
+    "s": "subvoid:steel_i_beam[axis=y,turned=false]",
     "t": "subvoid:steel_grating_slab[type=top,waterlogged=false]",
     "h": "subvoid:hazard_base_concrete",
     "i": "subvoid:tie_hole_concrete",
@@ -481,7 +481,7 @@
     "power": {"kind":"link","at":[8,1,13]}
   },
   "settings": {
-    "3 2 8": {"/etc/motd":"Base {mark}, signals\nSay nothing you would not want repeated.\n","/home/log/intercept":"0312  Convoy {mark} asks for fuel. Again.\n0344  Someone keeps the key pressed and breathes.\n0350  It is {name:c}.\n0415  Nothing from the north relay for nine days.\n0416  Told the colonel. The colonel said not to write that down.\n","name":"signals"},
+    "3 2 8": {"/etc/motd":"Base {mark}, signals\nSay nothing you would not want repeated.\n","/home/log/intercept":"0312  Convoy {mark} asks for fuel. Again.\n0344  Someone keeps the key pressed and breathes.\n0350  It is {name:c}.\n0415  Nothing from the north relay for nine days.\n0416  Told the colonel. The colonel said not to write that down.\n","archive":"work_guards","name":"signals"},
     "12 15 6": {"color":"red"},
     "11 21 4": {"color":"red"}
   }

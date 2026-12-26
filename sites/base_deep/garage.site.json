@@ -15,6 +15,7 @@
     "i": "subvoid:tie_hole_concrete",
     "c": "subvoid:braced_bulkhead",
     "o": "subvoid:steel_storage_crate[facing=west]",
+    "m": "subvoid:terminal[active=false,facing=north,glass=whole,phosphor=green]",
     "p": "subvoid:blue_steel_plates",
     "n": "subvoid:ceiling_strip_fixture[active=false,face=ceiling,facing=north,glass=whole]",
     "f": "subvoid:reinforced_concrete"
@@ -53,7 +54,7 @@
       "h             _h",
       "hu            _h",
       "hu            bh",
-      "h              h",
+      "h          _   h",
       "hhhhhhh  hhhhhhh"
     ],
     [
@@ -71,7 +72,7 @@
       "i             oi",
       "i              i",
       "i              i",
-      "i              i",
+      "i          m   i",
       "iiiiiii  iiiiiii"
     ],
     [
@@ -147,7 +148,10 @@
       "ffffffffffffffff"
     ]
   ],
-  "wires": [],
+  "wires": [
+    {"type":"subvoid:red_wire","from":"8 5 8 power","to":"11 2 14 power","stops":[],"path":[[63,47,68],[63,47,119],[87,47,119],[87,16,119],[87,16,118]]},
+    {"type":"subvoid:data_wire","from":"8 5 8 data","to":"11 2 14 data","stops":[],"path":[[72,47,68],[72,47,71],[96,47,71],[96,47,119],[96,16,119],[96,16,118]]}
+  ],
   "markers": {
     "data": {"kind":"link","at":[8,5,8]},
     "fuel_1": {"kind":"loot","at":[1,1,13]},
@@ -159,6 +163,7 @@
     "tools_2": {"kind":"loot","at":[14,2,11]}
   },
   "settings": {
-    "14 1 13": {"locked":"true"}
+    "14 1 13": {"locked":"true"},
+    "11 2 14": {"archive":"work_machines","name":"vehicles-{level}"}
   }
 }

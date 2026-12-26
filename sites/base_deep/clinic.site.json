@@ -12,9 +12,10 @@
     "w": "subvoid:wire_mesh_glass",
     "l": "subvoid:steel_storage_crate[facing=west]",
     "a": "subvoid:lab_fridge[active=false,facing=east,lock=none,vials=0]",
+    "r": "subvoid:terminal[active=false,facing=south,glass=whole,phosphor=green]",
     "u": "subvoid:blue_steel_plates",
     "i": "subvoid:ceiling_strip_fixture[active=false,face=ceiling,facing=north,glass=whole]",
-    "r": "subvoid:reinforced_concrete"
+    "n": "subvoid:reinforced_concrete"
   },
   "layers": [
     [
@@ -56,7 +57,7 @@
     [
       "ttttttt  ttttttt",
       "t     w  w     t",
-      "t     w  w     t",
+      "t  r  w  w     t",
       "t     w  w     t",
       "t     w  w     t",
       "t              t",
@@ -126,26 +127,28 @@
       "tttttttttttttttt"
     ],
     [
-      "rrrrrrrrrrrrrrrr",
-      "rrrrrrrrrrrrrrrr",
-      "rrrrrrrrrrrrrrrr",
-      "rrrrrrrrrrrrrrrr",
-      "rrrrrrrrrrrrrrrr",
-      "rrrrrrrrrrrrrrrr",
-      "rrrrrrrrrrrrrrrr",
-      "rrrrrrrrrrrrrrrr",
-      "rrrrrrrrrrrrrrrr",
-      "rrrrrrrrrrrrrrrr",
-      "rrrrrrrrrrrrrrrr",
-      "rrrrrrrrrrrrrrrr",
-      "rrrrrrrrrrrrrrrr",
-      "rrrrrrrrrrrrrrrr",
-      "rrrrrrrrrrrrrrrr",
-      "rrrrrrrrrrrrrrrr"
+      "nnnnnnnnnnnnnnnn",
+      "nnnnnnnnnnnnnnnn",
+      "nnnnnnnnnnnnnnnn",
+      "nnnnnnnnnnnnnnnn",
+      "nnnnnnnnnnnnnnnn",
+      "nnnnnnnnnnnnnnnn",
+      "nnnnnnnnnnnnnnnn",
+      "nnnnnnnnnnnnnnnn",
+      "nnnnnnnnnnnnnnnn",
+      "nnnnnnnnnnnnnnnn",
+      "nnnnnnnnnnnnnnnn",
+      "nnnnnnnnnnnnnnnn",
+      "nnnnnnnnnnnnnnnn",
+      "nnnnnnnnnnnnnnnn",
+      "nnnnnnnnnnnnnnnn",
+      "nnnnnnnnnnnnnnnn"
     ]
   ],
   "wires": [
-    {"type":"subvoid:red_wire","from":"8 5 8 power","to":"2 1 14 power","stops":[],"path":[[63,47,68],[63,47,119],[15,47,119],[15,8,119],[15,8,115]]}
+    {"type":"subvoid:red_wire","from":"8 5 8 power","to":"2 1 14 power","stops":[],"path":[[63,47,68],[63,47,119],[15,47,119],[15,8,119],[15,8,115]]},
+    {"type":"subvoid:red_wire","from":"8 5 8 power","to":"3 2 2 power","stops":[],"path":[[63,47,68],[63,47,8],[47,47,8],[47,8,8],[32,8,8],[32,8,17],[32,16,17]]},
+    {"type":"subvoid:data_wire","from":"8 5 8 data","to":"3 2 2 data","stops":[],"path":[[72,47,68],[72,47,65],[8,47,65],[8,47,17],[8,16,17],[23,16,17]]}
   ],
   "markers": {
     "data": {"kind":"link","at":[8,5,8]},
@@ -154,5 +157,8 @@
     "medical_1": {"kind":"loot","at":[2,1,14]},
     "medical_2": {"kind":"loot","at":[14,1,13]},
     "power": {"kind":"link","at":[8,5,8]}
+  },
+  "settings": {
+    "3 2 2": {"archive":"work_medical","name":"clinic-{level}"}
   }
 }

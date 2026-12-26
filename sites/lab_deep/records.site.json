@@ -152,6 +152,6 @@
     "power": {"kind":"link","at":[8,5,8]}
   },
   "settings": {
-    "13 2 12": {"/etc/motd":"Archive\nEverything before the first night is on paper. The paper is gone.\n","/home/box/12":"Taken out by {name:b}. Not brought back.\n","/home/box/13":"Empty. It was empty when it came.\n","/home/box/14":"Do not open box 14.\n","name":"archive"}
+    "13 2 12": {"/etc/motd":"Archive\nEverything before the first night is on paper. The paper is gone.\n","/home/box/12":"Taken out by {name:b}. Not brought back.\n","/home/box/13":"Empty. It was empty when it came.\n","/home/box/14":"Do not open box 14.\n","archive":"work_office","name":"archive-{level}"}
   }
 }

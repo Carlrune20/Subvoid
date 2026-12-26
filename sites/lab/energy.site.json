@@ -3,7 +3,7 @@
   "size": [16,9,16],
   "palette": {
     "l": "subvoid:lab_tile_grip",
-    "s": "subvoid:steel_i_beam[axis=y]",
+    "s": "subvoid:steel_i_beam[axis=y,turned=false]",
     "t": "subvoid:steel_grating_slab[type=top,waterlogged=false]",
     "a": "subvoid:lab_service_wall",
     "e": "subvoid:steel_plate",

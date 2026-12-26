@@ -4,7 +4,7 @@
   "palette": {
     "c": "subvoid:concrete",
     "h": "subvoid:hazard_base_concrete",
-    "s": "subvoid:steel_i_beam[axis=y]",
+    "s": "subvoid:steel_i_beam[axis=y,turned=false]",
     "t": "subvoid:steel_grating_slab[type=top,waterlogged=false]",
     "r": "subvoid:retaining_wall[axis=x,down=false,up=false]",
     "e": "subvoid:retaining_wall[axis=z,down=false,up=false]",

@@ -159,7 +159,7 @@
     "power": {"kind":"link","at":[8,5,8]}
   },
   "settings": {
-    "2 2 3": {"/etc/motd":"Operations, base {mark}\nOrders are at the bottom of the file, as always.\n","/home/orders":"1  Hold the upper levels.\n2  If the upper levels fall, hold the lower levels.\n3  There is no third order. Stop asking.\n","name":"plan"},
-    "13 2 3": {"/etc/motd":"Lines\nNorth  dead\nEast   dead\nWest   answers, but not in words\n","name":"lines"}
+    "2 2 3": {"/etc/motd":"Operations, base {mark}\nOrders are at the bottom of the file, as always.\n","/home/orders":"1  Hold the upper levels.\n2  If the upper levels fall, hold the lower levels.\n3  There is no third order. Stop asking.\n","archive":"work_guards","name":"plan-{level}"},
+    "13 2 3": {"/etc/motd":"Lines\nNorth  dead\nEast   dead\nWest   answers, but not in words\n","archive":"work_machines","name":"lines-{level}"}
   }
 }

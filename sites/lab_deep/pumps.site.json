@@ -9,9 +9,11 @@
     "g": "subvoid:gusset_frame",
     "s": "subvoid:steel_h_column[axis=y]",
     "t": "subvoid:steel_storage_crate[facing=north]",
+    "e": "subvoid:steel_plate",
     "a": "subvoid:lab_panel_bolted",
-    "e": "subvoid:heavy_pipe[down=false,east=true,north=true,south=true,up=false,west=true]",
-    "v": "subvoid:heavy_pipe[down=false,east=false,north=true,south=true,up=false,west=false]",
+    "v": "subvoid:heavy_pipe[down=false,east=true,north=true,south=true,up=false,west=true]",
+    "y": "subvoid:heavy_pipe[down=false,east=false,north=true,south=true,up=false,west=false]",
+    "m": "subvoid:terminal[active=false,facing=north,glass=whole,phosphor=green]",
     "_": "subvoid:teal_panel",
     "c": "subvoid:ceiling_strip_fixture[active=false,face=ceiling,facing=north,glass=whole]",
     "b": "subvoid:lab_tile"
@@ -50,13 +52,13 @@
       "l              l",
       "lh g        g hl",
       "l              l",
-      "lh h t      h hl",
+      "lh h t    e h hl",
       "lllllll  lllllll"
     ],
     [
       "aaaaaaa  aaaaaaa",
-      "aheh        heha",
-      "av            va",
+      "ahvh        hvha",
+      "ay            ya",
       "ah            ha",
       "a              a",
       "a              a",
@@ -67,8 +69,8 @@
       "a              a",
       "a              a",
       "ah            ha",
-      "av            va",
-      "aheh        heha",
+      "ay            ya",
+      "ahvh      m hvha",
       "aaaaaaa  aaaaaaa"
     ],
     [
@@ -144,11 +146,17 @@
       "bbbbbbbbbbbbbbbb"
     ]
   ],
-  "wires": [],
+  "wires": [
+    {"type":"subvoid:red_wire","from":"8 5 8 power","to":"10 2 14 power","stops":[],"path":[[63,47,68],[63,47,119],[79,47,119],[79,16,119],[79,16,118]]},
+    {"type":"subvoid:data_wire","from":"8 5 8 data","to":"10 2 14 data","stops":[],"path":[[72,47,68],[72,47,71],[80,47,71],[80,47,119],[88,47,119],[88,16,119],[88,16,118]]}
+  ],
   "markers": {
     "data": {"kind":"link","at":[8,5,8]},
     "electrics_1": {"kind":"loot","at":[5,1,14]},
     "machinery_1": {"kind":"loot","at":[10,1,1]},
     "power": {"kind":"link","at":[8,5,8]}
+  },
+  "settings": {
+    "10 2 14": {"archive":"work_machines","name":"pumps-{level}"}
   }
 }

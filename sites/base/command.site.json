@@ -3,7 +3,7 @@
   "size": [16,14,16],
   "palette": {
     "q": "subvoid:quarry_tile",
-    "s": "subvoid:steel_i_beam[axis=y]",
+    "s": "subvoid:steel_i_beam[axis=y,turned=false]",
     "t": "subvoid:steel_grating_slab[type=top,waterlogged=false]",
     "h": "subvoid:heavy_bunker_wall",
     "a": "subvoid:hazard_base_concrete",
@@ -332,7 +332,7 @@
   "settings": {
     "2 1 3": {"cells":"4","charge":"80","sealed":"true"},
     "8 2 4": {"archive":"cage","name":"watch"},
-    "10 2 4": {"/etc/motd":"Base {mark}, roster\n","/home/orders":"1  Nobody goes in or out after dark.\n2  The door upstairs is not the one that matters.\n3  If the lights go red, you are already late.\n","/home/roster":"Night     {name:a}, {name:b}\nGate      {name:d}\nTowers    whoever lost at cards\nKitchen   {name:e}. We are sorry.\n","name":"roster"},
+    "10 2 4": {"/etc/motd":"Base {mark}, roster\n","/home/orders":"1  Nobody goes in or out after dark.\n2  The door upstairs is not the one that matters.\n3  If the lights go red, you are already late.\n","/home/roster":"Night     {name:a}, {name:b}\nGate      {name:d}\nTowers    whoever lost at cards\nKitchen   {name:e}. We are sorry.\n","archive":"work_office","name":"roster"},
     "12 6 3": {"chip":"military","code":"{code:safe}","name":"safe"},
     "10 7 4": {"archive":"safe","name":"colonel"}
   }

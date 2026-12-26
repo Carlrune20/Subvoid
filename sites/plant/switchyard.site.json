@@ -3,7 +3,7 @@
   "size": [16,17,16],
   "palette": {
     "i": "subvoid:industrial_floor",
-    "s": "subvoid:steel_i_beam[axis=y]",
+    "s": "subvoid:steel_i_beam[axis=y,turned=false]",
     "t": "subvoid:steel_grating_slab[type=top,waterlogged=false]",
     "e": "subvoid:steel_h_column[axis=y]",
     "w": "subvoid:wire_mesh_glass",
@@ -18,7 +18,7 @@
     "d": "subvoid:industrial_floodlight[active=false,face=floor,facing=south,glass=whole]",
     "v": "subvoid:covered_shaft[axis=y]",
     "h": "subvoid:shaft[axis=y]",
-    "a": "subvoid:steel_i_beam[axis=x]"
+    "a": "subvoid:steel_i_beam[axis=x,turned=false]"
   },
   "layers": [
     [

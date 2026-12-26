@@ -60,8 +60,10 @@ final class PartPiece extends StructurePiece {
     /** The same for all pieces of a building. */
     private final long seed;
     private final int strength;
+    /** How many levels under the ground it is, or 0. */
+    private final int depth;
 
-    PartPiece(String name, BlockPos origin, int quarters, int wall, long seed, int strength) {
+    PartPiece(String name, BlockPos origin, int quarters, int wall, long seed, int strength, int depth) {
         super(Places.PART.get(), 0, box(origin, Part.get(name).size(), quarters));
         this.name = name;
         this.origin = origin;
@@ -69,6 +71,7 @@ final class PartPiece extends StructurePiece {
         this.wall = wall;
         this.seed = seed;
         this.strength = strength;
+        this.depth = depth;
     }
 
     PartPiece(StructurePieceSerializationContext context, CompoundTag tag) {
@@ -79,6 +82,7 @@ final class PartPiece extends StructurePiece {
         wall = Math.floorMod(tag.getInt("wall"), WALLS.size());
         seed = tag.getLong("seed");
         strength = Math.clamp(tag.getInt("strength"), Puzzle.EASIEST, Puzzle.HARDEST);
+        depth = tag.getInt("depth");
     }
 
     @Override
@@ -89,6 +93,7 @@ final class PartPiece extends StructurePiece {
         tag.putInt("wall", wall);
         tag.putLong("seed", seed);
         tag.putInt("strength", strength);
+        tag.putInt("depth", depth);
     }
 
     String part() { return name; }
@@ -107,7 +112,7 @@ final class PartPiece extends StructurePiece {
     public void postProcess(WorldGenLevel level, StructureManager structures, ChunkGenerator generator, RandomSource random, BoundingBox reach, ChunkPos chunk, BlockPos middle) {
         Part part = Part.get(name);
         Rotation rotation = Rotation.values()[quarters];
-        Story story = new Story(seed, strength);
+        Story story = new Story(seed, strength, depth);
         Map<BlockKey, String> notes = notes(part, story);
         for (Part.Placed block : part.blocks()) {
             BlockPos pos = world(block.at());

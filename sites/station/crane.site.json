@@ -3,9 +3,9 @@
   "size": [16,13,16],
   "palette": {
     "c": "subvoid:concrete",
-    "s": "subvoid:steel_i_beam[axis=x]",
+    "s": "subvoid:steel_i_beam[axis=x,turned=false]",
     "t": "subvoid:steel_grating_slab[type=top,waterlogged=false]",
-    "e": "subvoid:steel_i_beam[axis=y]",
+    "e": "subvoid:steel_i_beam[axis=y,turned=false]",
     "l": "subvoid:lattice_truss[down=false,up=false]",
     "o": "subvoid:container_corner_post",
     "i": "subvoid:olive_container_wall[down=false,facing=north,up=false]",
@@ -23,7 +23,7 @@
     "d": "subvoid:corrugated_steel[axis=z]",
     "b": "subvoid:blue_steel_hazard",
     "P": "subvoid:pipe[axis=y]",
-    "m": "subvoid:steel_i_beam[axis=z]",
+    "m": "subvoid:steel_i_beam[axis=z,turned=false]",
     "B": "subvoid:blue_steel_plates",
     "f": "subvoid:industrial_floodlight[active=false,face=floor,facing=south,glass=whole]",
     "T": "subvoid:steel_grating"

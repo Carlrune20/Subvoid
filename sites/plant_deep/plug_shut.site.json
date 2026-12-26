@@ -1,0 +1,20 @@
+{
+  "format": 1,
+  "size": [2,3,1],
+  "palette": {
+    "b": "subvoid:blue_steel_ribbed"
+  },
+  "layers": [
+    [
+      "bb"
+    ],
+    [
+      "bb"
+    ],
+    [
+      "bb"
+    ]
+  ],
+  "wires": [],
+  "markers": {}
+}

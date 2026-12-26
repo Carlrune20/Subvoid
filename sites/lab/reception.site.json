@@ -3,7 +3,7 @@
   "size": [16,9,16],
   "palette": {
     "l": "subvoid:lab_tile",
-    "s": "subvoid:steel_i_beam[axis=y]",
+    "s": "subvoid:steel_i_beam[axis=y,turned=false]",
     "t": "subvoid:steel_grating_slab[type=top,waterlogged=false]",
     "a": "subvoid:lab_service_wall",
     "e": "subvoid:steel_storage_crate[facing=east]",
@@ -16,13 +16,15 @@
     "n": "subvoid:container_door[facing=south,hinge=right,open=true]",
     "g": "subvoid:steel_grating_slab[type=bottom,waterlogged=false]",
     "d": "subvoid:lab_panel_clamped",
+    "r": "subvoid:rack_case[active=false,facing=west]",
     "i": "subvoid:container_door[facing=south,hinge=left,open=false]",
-    "r": "subvoid:container_door[facing=south,hinge=right,open=false]",
+    "C": "subvoid:container_door[facing=south,hinge=right,open=false]",
     "u": "subvoid:status_light_wall[active=false,facing=south,glass=whole]",
     "L": "subvoid:lab_panel_bolted",
     "T": "subvoid:terminal[active=false,facing=south,glass=whole,phosphor=green]",
     "f": "subvoid:reinforced_glass",
     "E": "subvoid:terminal[active=false,facing=north,glass=whole,phosphor=cyan]",
+    "S": "subvoid:screen[active=false,down=false,facing=west,glass=whole,left=false,right=false,up=false]",
     "A": "subvoid:teal_panel",
     "x": "subvoid:ceiling_strip_fixture[active=false,face=ceiling,facing=north,glass=whole]",
     "y": "subvoid:cable_tray[axis=z]",
@@ -60,9 +62,9 @@
       " ag           a ",
       " ag      ddddda ",
       " ag      d    a ",
-      " a            a ",
+      " a           ra ",
       " a      s     a ",
-      " aaaairauaaaaaa ",
+      " aaaaiCauaaaaaa ",
       "                ",
       "                "
     ],
@@ -77,10 +79,10 @@
       " f            L ",
       " f            L ",
       " f          E L ",
-      " L            L ",
-      " L            L ",
-      " L      s     L ",
-      " LffLirLLLfffLL ",
+      " L           SL ",
+      " L           SL ",
+      " L      s    SL ",
+      " LffLiCLLLfffLL ",
       "                ",
       "                "
     ],
@@ -95,10 +97,10 @@
       " f            L ",
       " f            L ",
       " f            L ",
-      " L            L ",
-      " L            L ",
-      " L      s     L ",
-      " LffLirLLLfffLL ",
+      " L           SL ",
+      " L           SL ",
+      " L      s    SL ",
+      " LffLiCLLLfffLL ",
       "                ",
       "                "
     ],
@@ -203,7 +205,9 @@
     {"type":"subvoid:red_wire","from":"11 4 4 power","to":"11 2 3 power","stops":[],"path":[[87,39,36],[87,39,47],[96,39,47],[96,8,47],[96,8,32],[96,16,32],[96,16,25]]},
     {"type":"subvoid:data_wire","from":"11 4 4 data","to":"11 2 3 data","stops":[],"path":[[96,39,36],[96,39,16],[87,39,16],[87,8,16],[87,8,23],[87,16,23],[87,16,25]]},
     {"type":"subvoid:red_wire","from":"6 4 9 power","to":"12 2 9 power","stops":[],"path":[[47,39,76],[46,39,76],[46,39,56],[46,8,56],[95,8,56],[95,8,71],[95,16,71],[95,16,78]]},
-    {"type":"subvoid:data_wire","from":"6 4 9 data","to":"12 2 9 data","stops":[],"path":[[56,39,76],[56,39,78],[111,39,78],[111,16,78],[104,16,78]]}
+    {"type":"subvoid:data_wire","from":"6 4 9 data","to":"12 2 9 data","stops":[],"path":[[56,39,76],[56,39,78],[111,39,78],[111,16,78],[104,16,78]]},
+    {"type":"subvoid:red_wire","from":"6 4 9 power","to":"13 1 11 power","stops":[],"path":[[47,39,76],[47,39,77],[55,39,77],[55,39,102],[72,39,102],[72,39,103],[72,8,103],[110,8,103],[110,8,96]]},
+    {"type":"subvoid:data_wire","from":"6 4 9 data","to":"13 1 11 data","stops":[],"path":[[56,39,76],[56,39,75],[111,39,75],[111,39,79],[111,16,79],[109,16,79],[109,16,87],[109,8,87],[110,8,87]]}
   ],
   "markers": {
     "data": {"kind":"link","at":[8,1,13]},
@@ -218,7 +222,8 @@
     "power": {"kind":"link","at":[8,1,13]}
   },
   "settings": {
+    "13 1 11": {"/etc/startup":"while true; do\n  clear\n  color cyan \"Welcome\"\n  echo \"\"\n  echo \"Visitors sign in at the desk.\"\n  echo \"Badges stay visible.\"\n  echo \"\"\n  color green \"Air: good\"\n  sleep 14\n  clear\n  color cyan \"Levels\"\n  echo \"\"\n  echo \"1  Living and storage\"\n  echo \"2  Laboratories\"\n  echo \"3  Specimens\"\n  color red \"4  Closed\"\n  color red \"5  Closed\"\n  sleep 14\n  clear\n  color cyan \"Remember\"\n  echo \"\"\n  echo \"Do not answer if something\"\n  echo \"calls your name on level 4.\"\n  echo \"\"\n  color gray \"It is only the pumps.\"\n  sleep 14\ndone\n","disk":"hdd","name":"welcome","parts":"basic_board basic_supply basic_processor basic_memory basic_graphics basic_network","phosphor":"white"},
     "11 2 3": {"archive":"cage","name":"desk"},
-    "12 2 9": {"/etc/motd":"Welcome to {site}\nPlease sign in. Please do not touch the glass.\n","/home/visitors":"Two inspectors.   Left.\nOne inspector.    Left.\nNobody.           Did not leave.\n","name":"visitors"}
+    "12 2 9": {"/etc/motd":"Welcome to {site}\nPlease sign in. Please do not touch the glass.\n","/home/visitors":"Two inspectors.   Left.\nOne inspector.    Left.\nNobody.           Did not leave.\n","archive":"work_front","name":"visitors"}
   }
 }

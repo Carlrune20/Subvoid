@@ -17,9 +17,10 @@
     "a": "subvoid:braced_bulkhead",
     "w": "subvoid:wire_mesh_glass",
     "m": "subvoid:medical_case[facing=east]",
+    "n": "subvoid:terminal[active=false,facing=north,glass=whole,phosphor=green]",
     "p": "subvoid:blue_steel_plates",
     "c": "subvoid:ceiling_strip_fixture[active=false,face=ceiling,facing=north,glass=whole]",
-    "n": "subvoid:reinforced_concrete"
+    "f": "subvoid:reinforced_concrete"
   },
   "layers": [
     [
@@ -73,7 +74,7 @@
       "tl    w  w     t",
       "ty    w  w     t",
       "ty    w  w     t",
-      "tl    w  w     t",
+      "tl    w  w  n  t",
       "ttttttt  ttttttt"
     ],
     [
@@ -131,25 +132,28 @@
       "tttttttttttttttt"
     ],
     [
-      "nnnnnnnnnnnnnnnn",
-      "nnnnnnnnnnnnnnnn",
-      "nnnnnnnnnnnnnnnn",
-      "nnnnnnnnnnnnnnnn",
-      "nnnnnnnnnnnnnnnn",
-      "nnnnnnnnnnnnnnnn",
-      "nnnnnnnnnnnnnnnn",
-      "nnnnnnnnnnnnnnnn",
-      "nnnnnnnnnnnnnnnn",
-      "nnnnnnnnnnnnnnnn",
-      "nnnnnnnnnnnnnnnn",
-      "nnnnnnnnnnnnnnnn",
-      "nnnnnnnnnnnnnnnn",
-      "nnnnnnnnnnnnnnnn",
-      "nnnnnnnnnnnnnnnn",
-      "nnnnnnnnnnnnnnnn"
+      "ffffffffffffffff",
+      "ffffffffffffffff",
+      "ffffffffffffffff",
+      "ffffffffffffffff",
+      "ffffffffffffffff",
+      "ffffffffffffffff",
+      "ffffffffffffffff",
+      "ffffffffffffffff",
+      "ffffffffffffffff",
+      "ffffffffffffffff",
+      "ffffffffffffffff",
+      "ffffffffffffffff",
+      "ffffffffffffffff",
+      "ffffffffffffffff",
+      "ffffffffffffffff",
+      "ffffffffffffffff"
     ]
   ],
-  "wires": [],
+  "wires": [
+    {"type":"subvoid:red_wire","from":"8 5 8 power","to":"12 2 14 power","stops":[],"path":[[63,47,68],[63,47,119],[95,47,119],[95,16,119],[95,16,118]]},
+    {"type":"subvoid:data_wire","from":"8 5 8 data","to":"12 2 14 data","stops":[],"path":[[72,47,68],[104,47,68],[104,47,119],[104,16,119],[104,16,118]]}
+  ],
   "markers": {
     "data": {"kind":"link","at":[8,5,8]},
     "fuel_1": {"kind":"loot","at":[14,1,11]},
@@ -162,6 +166,7 @@
     "tools_2": {"kind":"loot","at":[14,1,12]}
   },
   "settings": {
-    "14 1 12": {"locked":"true"}
+    "14 1 12": {"locked":"true"},
+    "12 2 14": {"archive":"work_machines","name":"tools-{level}"}
   }
 }
