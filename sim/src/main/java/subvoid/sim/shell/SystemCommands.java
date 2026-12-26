@@ -6,6 +6,10 @@ import java.util.Comparator;
 import java.util.Deque;
 import java.util.List;
 import java.util.Locale;
+import subvoid.sim.net.Address;
+import subvoid.sim.net.Ip;
+import subvoid.sim.net.Net;
+import subvoid.sim.net.Subnet;
 import subvoid.sim.shell.Shell.Io;
 import subvoid.sim.shell.Shell.Task;
 
@@ -14,7 +18,7 @@ import static subvoid.sim.shell.Commands.need;
 /** Commands for the computer itself: what runs, who uses it, its disks and its network. */
 final class SystemCommands {
     /** Ticks to wait for an answer. */
-    private static final int PING_TICKS = 40, MAX_TAPPED = 64;
+    private static final int PING_TICKS = 40, SCAN_TICKS = 40, MAX_HOPS = 9, MAX_TAPPED = 64;
 
     private final Shell shell;
     private final Computer computer;
@@ -119,6 +123,10 @@ final class SystemCommands {
             case "files" -> shell.push(new FileManager(shell, shell.folder, args.isEmpty() ? computer.simple() ? "" : Computer.MEDIA : shell.resolve(args.getFirst())));
             case "ping" -> ping(args.isEmpty() ? null : args.getFirst(), io);
             case "tap" -> tap(args, io);
+            case "ip" -> ip(args, io);
+            case "scan" -> scan(args.isEmpty() ? null : args.getFirst(), io);
+            case "trace" -> trace(need(args, 1, "a name or an address").getFirst(), io);
+            case "networks" -> networks(io);
             case "ssh" -> {
                 String[] where = need(args, 1, "a computer").getFirst().split("@", 2);
                 String who = where.length == 1 ? User.OWNER.name() : where[0], host = where[where.length - 1];
@@ -328,7 +336,8 @@ final class SystemCommands {
     /** @param name a computer, or null to look for all of them */
     private void ping(String name, Io io) throws ShellError {
         String address = name == null ? subvoid.api.Frame.EVERYONE : computer.devices().address(name);
-        if (address.equals(computer.address())) throw new ShellError("that is this computer");
+        if (address.equals(computer.address()) || Ip.parse(address) != null && computer.net.own(Ip.parse(address))) throw new ShellError("that is this computer");
+        reach(address);
         computer.wire.ping(address);
         shell.push(new Task() {
             private int waited;
@@ -343,6 +352,120 @@ final class SystemCommands {
                 for (var answer : answers.entrySet()) shell.out(io, String.format(Locale.ROOT, "%-24s %-16s %d ticks\n", answer.getKey(), answer.getValue().system(), answer.getValue().ticks()));
                 if (answers.isEmpty()) shell.out(io, (name == null ? "Nobody" : name) + " does not answer\n");
                 shell.status = answers.isEmpty() ? 1 : 0;
+                return true;
+            }
+        });
+    }
+
+    /** Whether packets can go to a name or an address at all. */
+    private void reach(String to) throws ShellError {
+        if ((Ip.parse(to) != null || Net.far(to)) && !computer.net.router() && computer.net.address() == null) throw new ShellError("this computer has no address. Type ip");
+    }
+
+    /** Shows or changes the address. */
+    private void ip(List<String> args, Io io) throws ShellError {
+        Net net = computer.net;
+        if (net.router()) {
+            if (!args.isEmpty()) throw new ShellError("this is a router. Its subnets are in /" + Lodestar.SUBNETS);
+            for (int i = 0; i < net.ports().size(); i++) {
+                String port = net.ports().get(i);
+                shell.out(io, String.format(Locale.ROOT, "port %-4s %-19s %s\n", port, net.address(port) == null ? "no subnet" : net.address(port), net.area(i)));
+            }
+            return;
+        }
+        if (args.isEmpty()) {
+            Address address = net.address();
+            shell.out(io, address == null ? net.gate() == null ? "No address. There is no router on this network, so use names\n" : "Asking " + net.gate() + " for an address\n"
+                    : String.format(Locale.ROOT, "%-8s %s\n%-8s %s\n%-8s %s\n", "address", address, "network", net.area().isEmpty() ? address.subnet() : net.area() + ", " + address.subnet(), "router", net.gate() == null ? "none" : net.gate()));
+            return;
+        }
+        shell.administrator();
+        switch (args.getFirst()) {
+            case "set" -> {
+                Address address = Address.parse(need(args, 2, "an address, as in 10.37.1.20/24").get(1));
+                if (address == null) throw new ShellError(args.get(1) + ": use an address and the length of its subnet, as in 10.37.1.20/24");
+                shell.write(computer.addressFile(), address + "\n");
+                net.choose(address);
+            }
+            case "auto" -> {
+                if (shell.kind(computer.addressFile()) != null) shell.remove(computer.addressFile());
+                net.choose(null);
+            }
+            default -> throw new ShellError("use set and an address, or auto");
+        }
+    }
+
+    /** Finds the computers on a subnet. @param where a subnet, or null for its own */
+    private void scan(String where, Io io) throws ShellError {
+        Subnet subnet = where == null ? computer.net.address() == null ? null : computer.net.address().subnet() : Subnet.parse(where);
+        if (where != null && subnet == null) throw new ShellError(where + ": use a subnet, as in 10.37.1.0/24");
+        if (where == null && computer.net.router()) throw new ShellError("needs a subnet. Type ip for a list");
+        String to = subnet == null ? subvoid.api.Frame.EVERYONE : subnet.everyone().toString();
+        reach(to);
+        computer.wire.ping(to);
+        shell.push(new Task() {
+            private int waited;
+
+            @Override
+            boolean step() throws ShellError {
+                if (waited++ < SCAN_TICKS) {
+                    shell.rest();
+                    return false;
+                }
+                var answers = computer.wire.answers();
+                List<String> found = new ArrayList<>(answers.keySet());
+                found.sort(Comparator.comparingLong(name -> Ip.parse(name) == null ? 0 : Integer.toUnsignedLong(Ip.parse(name).bits())));
+                for (String name : found) shell.out(io, String.format(Locale.ROOT, "%-16s %-20s %s\n", name, answers.get(name).name(), answers.get(name).system()));
+                if (found.isEmpty()) shell.out(io, "Nobody answers\n");
+                shell.status = found.isEmpty() ? 1 : 0;
+                return true;
+            }
+        });
+    }
+
+    /** Shows the routers on the way, one after another. */
+    private void trace(String to, Io io) throws ShellError {
+        if (Ip.parse(to) == null && !Net.far(to)) throw new ShellError(to + ": use an address, or a name such as gate.offices");
+        reach(to);
+        computer.net.trace(to, 1);
+        shell.push(new Task() {
+            private int step = 1, waited;
+
+            @Override
+            boolean step() throws ShellError {
+                String hop = computer.net.hops().get(step);
+                if (hop == null && waited++ < PING_TICKS) {
+                    if (computer.net.unknown(to)) throw new ShellError(to + ": no such computer");
+                    // The first one can wait for the address of a name
+                    if (step == 1 && waited % 10 == 0) computer.net.trace(to, 1);
+                    shell.rest();
+                    return false;
+                }
+                boolean there = hop != null && hop.endsWith(".");
+                shell.out(io, String.format(Locale.ROOT, "%d  %s\n", step, hop == null ? "no answer" : there ? hop.substring(0, hop.length() - 1) : hop));
+                shell.status = there ? 0 : 1;
+                if (there || hop == null || step == MAX_HOPS) return true;
+                waited = 0;
+                computer.net.trace(to, ++step);
+                return false;
+            }
+        });
+    }
+
+    /** Lists the subnets that its router can reach. */
+    private void networks(Io io) throws ShellError {
+        if (!computer.net.router() && computer.net.address() == null) throw new ShellError("there is no router on this network");
+        computer.net.survey();
+        shell.push(new Task() {
+            private int waited;
+
+            @Override
+            boolean step() throws ShellError {
+                if (!computer.net.router() && waited++ < SCAN_TICKS) {
+                    shell.rest();
+                    return false;
+                }
+                for (Net.Route route : computer.net.networks()) shell.out(io, String.format(Locale.ROOT, "%-19s %-20s %s\n", route.net(), route.area().equals("-") ? "" : route.area(), route.place()));
                 return true;
             }
         });

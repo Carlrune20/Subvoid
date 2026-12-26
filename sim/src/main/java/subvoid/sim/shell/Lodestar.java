@@ -15,8 +15,8 @@ import java.util.TreeSet;
 /** The system that computers run: the files that make a disk start one, and how they get there. */
 public final class Lodestar {
     static final String FILE = "boot/lodestar.sys", SETTINGS = "boot/settings", NAME = "etc/name", GREETING = "etc/motd", STARTUP = "etc/startup",
-            PASSWORD = "etc/password", USERS = "etc/users", TRUSTED = "etc/trusted", PROFILE = "etc/profile", SERVICES = "etc/service", FOUND = "var/log/boot", LOG = "var/log/system", CHANNEL = "etc/channel", COLOR = "etc/color", TEMPORARY = "tmp",
-            VERSION_FILE = "boot/version", VERSION = "6";
+            PASSWORD = "etc/password", USERS = "etc/users", TRUSTED = "etc/trusted", PROFILE = "etc/profile", SERVICES = "etc/service", FOUND = "var/log/boot", LOG = "var/log/system", CHANNEL = "etc/channel", COLOR = "etc/color", ADDRESS = "etc/ip", SUBNETS = "etc/network", FIREWALL = "etc/firewall", LEASES = "etc/leases", TEMPORARY = "tmp",
+            VERSION_FILE = "boot/version", VERSION = "7";
     /** Files that only administrators can read. */
     static final Set<String> SECRET = Set.of(PASSWORD, USERS);
     /** What the name of a service ends in if it does not start with the computer. */
@@ -26,11 +26,11 @@ public final class Lodestar {
     /** A file that starts with this and a name runs that program. */
     private static final String PROGRAM = "#!program ";
     private static final List<String> FOLDERS = List.of("bin", "boot", "etc", "etc/service", "home", "tmp", "usr", "usr/bin", "usr/pkg", "var", "var/log");
-    /** Programs that came with the second version, the third, the fourth and the sixth. */
+    /** Programs that came with the second version, the third, the fourth, the sixth and the seventh. */
     private static final List<String> SECOND = List.of("ps", "top", "fsck", "log", "ping", "mount", "unmount", "files", "dash", "ssh", "scp", "pkg", "service", "user", "whoami", "date", "cut", "tr", "uniq",
-            "printf", "less", "tree", "devices"), THIRD = List.of("flash", "channel"), FOURTH = List.of("color"), SIXTH = List.of("tap");
+            "printf", "less", "tree", "devices"), THIRD = List.of("flash", "channel"), FOURTH = List.of("color"), SIXTH = List.of("tap"), SEVENTH = List.of("ip", "scan", "trace", "networks");
     /** What each version added, from the second on. */
-    private static final List<List<String>> ADDED = List.of(SECOND, THIRD, FOURTH, List.of(), SIXTH);
+    private static final List<List<String>> ADDED = List.of(SECOND, THIRD, FOURTH, List.of(), SIXTH, SEVENTH);
     /** Programs that come with it. Without its file in /bin, a program cannot be used. */
     static final TreeSet<String> PROGRAMS = new TreeSet<>(List.of("ls", "cat", "nano", "journal", "cp", "mv", "rm", "mkdir", "grep", "head", "tail", "wc", "sort", "seq", "sh", "sleep",
             "clear", "name", "passwd", "uptime", "parts", "df", "label", "format", "eject", "sync", "recover", "install"));

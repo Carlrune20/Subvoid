@@ -14,8 +14,8 @@ import subvoid.api.Frame;
  */
 final class Stream {
     static final String TOPIC = "link";
-    /** Bytes of text in a frame, which leaves room for two addresses. */
-    private static final int PIECE = 150;
+    /** Bytes of text in a frame, which leaves room for two names and two addresses. */
+    private static final int PIECE = 140;
     private static final int WINDOW = 8, REPEAT_TICKS = 20, BEAT_TICKS = 15, LOST_TICKS = 120, MAX_MESSAGE = 70_000;
     private static final char LAST = '.', MORE = '+';
 
