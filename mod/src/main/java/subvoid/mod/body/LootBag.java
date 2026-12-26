@@ -24,6 +24,7 @@ import net.minecraft.world.inventory.ChestMenu;
 import net.minecraft.world.inventory.CraftingContainer;
 import net.minecraft.world.inventory.Slot;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.level.GameRules;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.bus.api.EventPriority;
@@ -54,6 +55,7 @@ public final class LootBag extends Entity {
             menu.setCarried(ItemStack.EMPTY);
             for (Slot slot : menu.slots) if (slot.container instanceof CraftingContainer) all.add(slot.container.removeItemNoUpdate(slot.getContainerSlot()));
         }
+        if (!player.level().getGameRules().getBoolean(GameRules.RULE_KEEPINVENTORY)) all.add(Backpacks.pack(player).removeItemNoUpdate(0));
         all.removeIf(ItemStack::isEmpty);
         if (all.isEmpty()) return;
         event.setCanceled(true);
@@ -81,8 +83,9 @@ public final class LootBag extends Entity {
         return InteractionResult.sidedSuccess(level().isClientSide);
     }
 
-    /** Moves as much as fits to a player. */
+    /** Moves as much as fits to a player. A backpack goes on their back first, so that there is room in it. */
     private void takeAll(Player player) {
+        for (ItemStack stack : items.getItems()) Backpacks.wear(player, stack);
         for (ItemStack stack : items.getItems()) player.getInventory().add(stack);
         items.setChanged();
     }

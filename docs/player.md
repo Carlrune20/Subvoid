@@ -53,10 +53,35 @@ The bag is a very plain test model, until there is concept art.
 # Inventory
 
 The inventory of survival mode shows what you wear on the left, and what you carry on the right. The two buttons on the right side switch
-between the numbers of your armor and crafting. Below them are bleeding, the time that painkillers still work, and the weight of what you
-wear. Point at an icon to read what it means. Creative mode, and windows too small for it, have Minecraft's own inventory.
+between the numbers of your armor and crafting. Below them are bleeding, the time that painkillers still work, and the weight of your
+armor and backpacks. Point at an icon to read what it means. Creative mode, and windows too small for it, have Minecraft's own inventory.
 
 There is no off hand. Its key does nothing, and an item that gets there some other way moves to the inventory.
+
+## Backpacks
+
+A backpack goes in the slot below the rest of the inventory, which then shows what is in it. A right click with one in hand puts it on too,
+and swaps it for the one you wear. Everything stays in a backpack that is taken off, dropped or put in a container.
+
+| Backpack | Slots | Weight, empty | Weight, full |
+| --- | --- | --- | --- |
+| Patrol Pack | 9 | 1 kg | 3.25 kg |
+| Recon Pack | 15 | 1.5 kg | 5.25 kg |
+| Assault Pack | 21 | 2 kg | 7.25 kg |
+| Heavy Rucksack | 27 | 3 kg | 9.75 kg |
+
+Each full slot weighs 0.25 kg, whatever is in it. Weight works like that of [armor](armor-and-melee.md): one percent of your speed for each
+kilogram, and more breath for running, climbing and blows. A backpack that you carry in the inventory weighs as much as one that you wear, so
+nobody gets far with five full ones. A backpack does not fit in another one.
+
+What you pick up goes in the backpack when the inventory is full. So does what you take out of a container with shift and click. In the
+inventory, shift and click moves things from the storage to the backpack and back. In creative mode and in small windows the slots do not show,
+but everything else works.
+
+The dead leave their backpack in their bag. Those who empty the bag at once put the backpack on first, if they wear none.
+
+The code is in `Backpacks.java`, `Pack.java` and `BackpackItem.java` in `mod/src/main/java/subvoid/mod/body`, and the sizes and weights are in
+`Content.java`.
 
 # Movement
 

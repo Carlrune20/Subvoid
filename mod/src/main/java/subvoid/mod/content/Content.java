@@ -42,6 +42,7 @@ import subvoid.api.Gear;
 import subvoid.api.Port;
 import subvoid.api.Side;
 import subvoid.mod.Subvoid;
+import subvoid.mod.body.BackpackItem;
 import subvoid.mod.body.LootBag;
 import subvoid.mod.body.SupplyItem;
 import subvoid.sim.hardware.Chip;
@@ -231,6 +232,9 @@ public final class Content {
         for (SupplyItem.Supply supply : SupplyItem.Supply.values()) SUPPLIES.put(supply, ITEMS.registerItem(supply.id(), p -> new SupplyItem(p, supply)));
     }
 
+    /** Backpacks, from small to large. */
+    public static final List<DeferredItem<BackpackItem>> BACKPACKS = List.of(backpack("patrol_pack", 9, 1), backpack("recon_pack", 15, 1.5), backpack("assault_pack", 21, 2), backpack("heavy_rucksack", 27, 3));
+
     public static final Supplier<MenuType<PartsMenu>> PARTS_MENU = MENUS.register("parts", () -> IMenuTypeExtension.create(PartsMenu::new));
     public static final Supplier<MenuType<CellMenu>> CELL_MENU = MENUS.register("cells", () -> IMenuTypeExtension.create(CellMenu::new));
     public static final Supplier<MenuType<LockMenu>> LOCK_MENU = MENUS.register("lock", () -> IMenuTypeExtension.create(LockMenu::new));
@@ -285,6 +289,8 @@ public final class Content {
 
     /** All items of this class, in the order they were made in. */
     static Stream<Item> items() { return ITEMS.getEntries().stream().map(Supplier::get); }
+
+    private static DeferredItem<BackpackItem> backpack(String name, int slots, double weight) { return ITEMS.registerItem(name, p -> new BackpackItem(p, slots, weight)); }
 
     public static SupplyItem supply(SupplyItem.Supply supply) { return SUPPLIES.get(supply).get(); }
 

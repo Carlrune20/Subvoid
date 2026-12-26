@@ -55,6 +55,10 @@ Items carried in hand are models too, in `models/item/`. Computer parts are `<ti
 green, industrial ones dark with orange, military ones olive, and advanced ones white and blue. Wires in the world are plain colors
 in `textures/block/`, one for data and eight for power.
 
+Backpacks are `patrol_pack.json`, `recon_pack.json`, `assault_pack.json` and `heavy_rucksack.json`, after the concept art of 26 December, with
+hard shells, clamps and green lights. The same model is on the back of whoever wears it: its outer side faces north, the shoulders are 13 pixels
+up, and the back is 10 pixels from the north side. `BackpackLayer` holds these numbers.
+
 Lithium cells and crystals are `<name>.json` when empty and `<name>_charged.json` with charge. Field cases, `<name>_case.json`, have all
 four in the model, marked with tint indexes like in the blocks for them.
 
