@@ -383,7 +383,7 @@ final class Window {
             Port start = wireStart == null ? null : port(wireStart);
             float best = Float.MAX_VALUE;
             for (Port port : ports(hover.block())) {
-                if (port.bus() == subvoid.api.Bus.ROTATION || start != null && !start.fits(port)) continue;
+                if (port.bus().touches() || start != null && !start.fits(port)) continue;
                 Vector3f middle = middle(port.cell(hover.block()));
                 float distance = middle.distance(hover.point());
                 PortKey key = new PortKey(hover.block(), port.name());

@@ -21,8 +21,8 @@ import subvoid.mod.content.MachineBlock;
 
 /** The parts of machines that turn with their shafts, which their own models leave out. */
 final class Rotors {
-    private static final ModelResourceLocation END = model("shaft_end"), AXLE = model("motor_axle"), HALF = model("clutch_half"), DRUM = model("brake_drum"), PULLEY = model("pulley_drum"), WHEEL = model("door_wheel"), PINION = model("door_pinion");
-    static final List<ModelResourceLocation> MODELS = List.of(END, AXLE, HALF, DRUM, PULLEY, WHEEL, PINION);
+    private static final ModelResourceLocation END = model("shaft_end"), AXLE = model("motor_axle"), HALF = model("clutch_half"), DRUM = model("brake_drum"), PULLEY = model("pulley_drum"), WHEEL = model("door_wheel"), PINION = model("door_pinion"), BLADES = model("steam_turbine_rotor");
+    static final List<ModelResourceLocation> MODELS = List.of(END, AXLE, HALF, DRUM, PULLEY, WHEEL, PINION, BLADES);
 
     /**
      * @param port the shaft that it turns with
@@ -36,6 +36,7 @@ final class Rotors {
     }
 
     private static final Map<Block, List<Part>> PARTS = Map.of(
+            Content.STEAM_TURBINE.get(), List.of(new Part(BLADES, "front", Direction.NORTH)),
             Content.MOTOR.get(), List.of(new Part(AXLE, "shaft", Direction.NORTH)),
             Content.CLUTCH.get(), List.of(new Part(HALF, "front", Direction.NORTH), new Part(HALF, "back", Direction.SOUTH)),
             Content.BRAKE.get(), List.of(new Part(DRUM, "front", Direction.NORTH)),

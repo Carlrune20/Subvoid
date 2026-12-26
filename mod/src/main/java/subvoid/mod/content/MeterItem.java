@@ -90,7 +90,7 @@ public final class MeterItem extends Item {
         double best = Double.MAX_VALUE;
         Vec3 end = hit.add(hit.subtract(eye).normalize().scale(Wiring.MARGIN));
         for (Port port : machine.ports()) {
-            if (port.bus() == Bus.ROTATION) continue;
+            if (port.bus().touches()) continue;
             Cell cell = port.cell(Convert.key(machine.getBlockPos()));
             Vec3 point = Wiring.blocks(CellBox.between(cell, cell)).inflate(NEAR).clip(eye, end).orElse(null);
             if (point == null || point.distanceTo(eye) >= best) continue;
@@ -132,6 +132,8 @@ public final class MeterItem extends Item {
             case DATA -> "Data";
             case USB -> "USB";
             case ROTATION -> "Shaft";
+            case WATER -> "Water";
+            case STEAM -> "Steam";
         };
     }
 

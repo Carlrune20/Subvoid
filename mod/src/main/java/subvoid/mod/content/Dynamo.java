@@ -19,8 +19,8 @@ import subvoid.api.RotationSpec;
  * The shaft goes right through, and several can stand in a line.
  */
 final class Dynamo extends Machines.Turning {
-    /** Most load at any speed, and what it takes to turn it alone, in stress units for each turn a minute. */
-    static final double TORQUE = 80, DRAG = 1;
+    /** Most load from its best speed on, in proportion to the speed below that, and what it takes to turn it alone, in stress units for each turn a minute. */
+    static final double TORQUE = 80, BEST = 240, DRAG = 1;
     /** What it makes of one stress unit, in milliwatts. A motor needs 111 for one. */
     static final double YIELD = 100;
     /** As much as a wire carries. */
@@ -68,7 +68,7 @@ final class Dynamo extends Machines.Turning {
             return;
         }
         double spare = (result.capacity() * (1 - RESERVE) - result.stress()) / Math.abs(result.rpm());
-        offered = Math.clamp(used + (spare > 0 ? spare * STEP : spare), 0, TORQUE * field / 100);
+        offered = Math.clamp(used + (spare > 0 ? spare * STEP : spare), 0, TORQUE * Math.min(1, Math.abs(result.rpm()) / BEST) * field / 100);
     }
 
     @Override

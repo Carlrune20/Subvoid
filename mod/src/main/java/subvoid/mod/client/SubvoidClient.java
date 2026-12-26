@@ -192,6 +192,7 @@ public final class SubvoidClient {
         static void onMenus(RegisterMenuScreensEvent event) { 
             event.register(Content.PARTS_MENU.get(), PartsScreen::new);
             event.register(Content.CELL_MENU.get(), CellScreen::new);
+            event.register(Content.REACTOR_MENU.get(), ReactorScreen::new);
             event.register(Content.LOCK_MENU.get(), LockScreen::new);
         }
 
@@ -318,7 +319,7 @@ public final class SubvoidClient {
             VertexConsumer lines = event.getMultiBufferSource().getBuffer(RenderType.lines());
             Port aim = MeterItem.aim(tool, machine, camera, event.getTarget().getLocation());
             for (Port port : machine.ports()) {
-                if (port.bus() == Bus.ROTATION || tool.getItem() instanceof WireSpoolItem spool && port.bus() != spool.bus) continue;
+                if (port.bus().touches() || tool.getItem() instanceof WireSpoolItem spool && port.bus() != spool.bus) continue;
                 boolean aimed = port.equals(aim);
                 Cell cell = port.cell(Convert.key(pos));
                 double x = (double) cell.x() / Cell.PER_BLOCK - camera.x, y = (double) cell.y() / Cell.PER_BLOCK - camera.y, z = (double) cell.z() / Cell.PER_BLOCK - camera.z;
