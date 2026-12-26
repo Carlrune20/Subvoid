@@ -13,7 +13,7 @@ import subvoid.api.BlockKey;
  * <p>All but the outpost have lots on both sides of a street, which can also be a railway or a runway. Every lot faces the street, so a piece looks the same on both
  * sides. Under the street is a duct with a power and a data wire, and each lot gets both from there.
  */
-enum Kind implements StringRepresentable {
+enum CompoundKind implements StringRepresentable {
     /** Three small things beside each other in any order: a hut with a battery, a tower, and a yard. */
     OUTPOST(Puzzle.EASIEST, 1, 1, 9, 0) {
         @Override BlockKey size(int columns) { return new BlockKey(3 * POST, HEIGHT, POST_DEPTH); }
@@ -30,7 +30,7 @@ enum Kind implements StringRepresentable {
         }
     };
 
-    static final Codec<Kind> CODEC = StringRepresentable.fromEnum(Kind::values);
+    static final Codec<CompoundKind> CODEC = StringRepresentable.fromEnum(CompoundKind::values);
     private static final int HEIGHT = 24, POST = 10, POST_DEPTH = 14;
 
     /** How hard it is to find its codes, see {@link Puzzle}. */
@@ -42,7 +42,7 @@ enum Kind implements StringRepresentable {
     /** How many blocks from the middle of the world the first ones are. */
     final int away;
 
-    Kind(int strength, int smallest, int largest, int uneven, int away) {
+    CompoundKind(int strength, int smallest, int largest, int uneven, int away) {
         this.strength = strength;
         this.smallest = smallest;
         this.largest = largest;

@@ -124,7 +124,7 @@ public final class Showcase {
     }
 
     /** Every picture, or only those with one of these words in their names. */
-    private static final List<View> VIEWS = Stream.of(
+    private static final List<View> VIEWS = Stream.concat(Screens.VIEWS.stream().map(name -> new View(Screens.PREFIX + name, 14, 72.7, 13, 180, 8).after(80, level -> Screens.prepare(level, name))), Stream.of(
             new View("room", 13.6, 2.6, 8, 122, 4), new View("lamps", 8.5, 2.4, 7, 158, -4), new View("motor", 7.6, 2.4, 4.6, 58, 22),
             // The same view of the editor's test room as this preview: picture x.png from 9.3 2.7 7.3 to 2.5 2 1.5
             // The Phase 3 hall, from its way in to the elevator
@@ -221,7 +221,7 @@ public final class Showcase {
                 Yard.locker(level, ROOM.offset(YARDS), Yard.SAFE).use(player, Vec3.ZERO);
                 for (int number : new int[] {4, 8, 2}) player.containerMenu.clickMenuButton(player, number);
             }),
-            new View("site", SITE.getX() + 9.3, SITE.getY() + 2.7, SITE.getZ() + 7.3, 130.46f, 4.48f)).filter(v -> Arrays.stream(System.getProperty("subvoid.views", "").split(",")).anyMatch(v.name::contains)).toList();
+            new View("site", SITE.getX() + 9.3, SITE.getY() + 2.7, SITE.getZ() + 7.3, 130.46f, 4.48f))).filter(v -> Arrays.stream(System.getProperty("subvoid.views", "").split(",")).anyMatch(v.name::contains)).toList();
     private static int ticks, view, due, inventoryAt = -1;
     /** The test hall, relative to the showcase room. */
     private static final BlockPos HALL = new BlockPos(0, 39, 0);
@@ -332,7 +332,7 @@ public final class Showcase {
     }
 
     /** Someone on their way somewhere, with a bit of everything. */
-    private static void equip(ServerLevel level) {
+    static void equip(ServerLevel level) {
         level.getServer().tickRateManager().setFrozen(false);
         ServerPlayer player = level.players().getFirst();
         player.setGameMode(GameType.SURVIVAL);
@@ -580,7 +580,7 @@ public final class Showcase {
             mc.getSingleplayerServer().getPlayerList().getPlayers().stream().findFirst().ifPresent(player -> Landscape.tick(mc, player));
             return;
         }
-        if (mc.screen != null && !VIEWS.get(Math.max(view - 1, 0)).name.startsWith(TAB) && !VIEWS.get(Math.max(view - 1, 0)).name.startsWith("hall-system-") && !VIEWS.get(Math.max(view - 1, 0)).name.startsWith("hall-tablet-") && !List.of("hall-screen", "hall-install", "hall-installing", "hall-password", "hall-parts", "hall-typing", "inventory", "inventory-more", "inventory-field", "inventory-crafting", "inventory-small", "inventory-large", "inventory-hd", "inventory-creative", "inventory-disks", "inventory-arms", "body-dead", "body-bag", "body-bag-open", "cell-inventory", "cell-case", "cell-menu", "containers-keys").contains(VIEWS.get(Math.max(view - 1, 0)).name)) mc.setScreen(null);
+        if (mc.screen != null && !VIEWS.get(Math.max(view - 1, 0)).name.startsWith(Screens.PREFIX) && !VIEWS.get(Math.max(view - 1, 0)).name.startsWith(TAB) && !VIEWS.get(Math.max(view - 1, 0)).name.startsWith("hall-system-") && !VIEWS.get(Math.max(view - 1, 0)).name.startsWith("hall-tablet-") && !List.of("hall-screen", "hall-install", "hall-installing", "hall-password", "hall-parts", "hall-typing", "inventory", "inventory-more", "inventory-field", "inventory-crafting", "inventory-small", "inventory-large", "inventory-hd", "inventory-creative", "inventory-disks", "inventory-arms", "body-dead", "body-bag", "body-bag-open", "cell-inventory", "cell-case", "cell-menu", "containers-keys").contains(VIEWS.get(Math.max(view - 1, 0)).name)) mc.setScreen(null);
         ServerPlayer player = mc.getSingleplayerServer().getPlayerList().getPlayer(mc.player.getUUID());
         if (player == null) return;
         ticks++;
@@ -594,6 +594,7 @@ public final class Showcase {
             Course.slowDown(mc);
             Range.run(mc, player, VIEWS.get(view - 1).name.substring(6), due - ticks);
         }
+        if (view > 0 && VIEWS.get(view - 1).name.startsWith(Screens.PREFIX)) Screens.run(mc, player, VIEWS.get(view - 1).name.substring(Screens.PREFIX.length()), ticks - due + VIEWS.get(view - 1).delay);
         if (ticks == 40) mc.getSingleplayerServer().execute(() -> prepare(player));
         if (inventoryAt > 0 && view > 0 && VIEWS.get(view - 1).name.equals("inventory-field")) point(mc, 1, 1);
         if (inventoryAt > 0 && view > 0 && VIEWS.get(view - 1).name.equals("inventory-crafting")) craft(mc, player, ticks - inventoryAt);
@@ -601,8 +602,8 @@ public final class Showcase {
         String shown = VIEWS.get(Math.max(view - 1, 0)).name;
         if (ticks == inventoryAt && (shown.startsWith(TAB) || List.of("inventory-disks", "inventory-creative").contains(shown))) {
             // Opening the creative menu fills its search.
-            var menu = new CreativeModeInventoryScreen(mc.player, mc.player.connection.enabledFeatures(), true);
-            mc.setScreen(menu);
+            mc.setScreen(new CreativeModeInventoryScreen(mc.player, mc.player.connection.enabledFeatures(), true));
+            var menu = (CreativeModeInventoryScreen) mc.screen;
             for (String words : List.of("disk", "disc", "bluray"))
                 LogUtils.getLogger().info("SEARCH {}: {}", words, mc.player.connection.searchTrees().creativeNameSearch().search(words).stream().map(stack -> stack.getHoverName().getString()).toList());
             try {

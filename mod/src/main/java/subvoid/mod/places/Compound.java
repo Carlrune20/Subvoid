@@ -7,13 +7,13 @@ import net.minecraft.util.RandomSource;
 import net.minecraft.world.level.levelgen.structure.Structure;
 import net.minecraft.world.level.levelgen.structure.StructureType;
 
-/** Several buildings that belong together. What they are is up to its {@link Kind}. */
+/** Several buildings that belong together. What they are is up to its {@link CompoundKind}. */
 public final class Compound extends Structure {
-    public static final MapCodec<Compound> CODEC = RecordCodecBuilder.mapCodec(fields -> fields.group(settingsCodec(fields), Kind.CODEC.fieldOf("kind").forGetter(compound -> compound.kind)).apply(fields, Compound::new));
+    public static final MapCodec<Compound> CODEC = RecordCodecBuilder.mapCodec(fields -> fields.group(settingsCodec(fields), CompoundKind.CODEC.fieldOf("kind").forGetter(compound -> compound.kind)).apply(fields, Compound::new));
 
-    private final Kind kind;
+    private final CompoundKind kind;
 
-    public Compound(StructureSettings settings, Kind kind) {
+    public Compound(StructureSettings settings, CompoundKind kind) {
         super(settings);
         this.kind = kind;
     }

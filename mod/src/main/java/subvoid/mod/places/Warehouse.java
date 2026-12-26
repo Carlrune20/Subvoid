@@ -42,10 +42,8 @@ public final class Warehouse extends Structure {
         Siting.Site found = site;
         int size = bays;
         long seed = random.nextLong();
-        return Optional.of(new GenerationStub(found.box().getCenter().atY(found.origin().getY()), builder -> pieces(found.box(), found.origin(), found.quarters(), size, RandomSource.create(seed)).forEach(builder::addPiece)));
+        return Optional.of(new GenerationStub(found.box().getCenter().atY(found.origin().getY()), builder -> pieces(found.box(), found.origin(), found.quarters(), Plan.of(size, RandomSource.create(seed)), RandomSource.create(seed + 1)).forEach(builder::addPiece)));
     }
-
-    static List<StructurePiece> pieces(BoundingBox box, BlockPos origin, int quarters, int bays, RandomSource random) { return pieces(box, origin, quarters, Plan.of(bays, random), random); }
 
     /** All pieces, with the one that levels the ground first.
      * @param origin the corner that it turns about, on the height of the floor

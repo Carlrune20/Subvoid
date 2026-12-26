@@ -34,6 +34,7 @@ import net.minecraft.world.level.storage.loot.LootTable;
 import net.minecraft.world.phys.AABB;
 import net.neoforged.neoforge.gametest.GameTestHolder;
 import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
+import org.jetbrains.annotations.Nullable;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import subvoid.api.Bus;
@@ -64,8 +65,9 @@ public final class PlaceTests {
     @GameTest(template = "empty")
     public static void allPiecesFitTogether(GameTestHelper t) {
         Set<String> used = new HashSet<>();
-        for (int seed = 0; seed < SEEDS; seed++) for (int bays : new int[] {0, 2, 3, 4}) {
-            Plan plan = Plan.of(bays, RandomSource.create(seed));
+        for (int seed = 0; seed < SEEDS; seed++) for (int i = 0; i < 1 + 3 * Plan.Kind.values().length; i++) {
+            RandomSource random = RandomSource.create(seed);
+            Plan plan = i == 0 ? Plan.of(0, random) : Plan.warehouse(Plan.Kind.values()[(i - 1) / 3], Plan.FEWEST + (i - 1) % 3, random);
             int expected = 0;
             for (Plan.Joint joint : plan.joints()) {
                 Set<String> shared = new HashSet<>(Part.get(plan.spots().get(joint.a()).part()).links().keySet());
@@ -80,7 +82,7 @@ public final class PlaceTests {
                 t.assertTrue(spot.at().x() + size.x() <= plan.size().x() && spot.at().y() + size.y() <= plan.size().y() && spot.at().z() + size.z() <= plan.size().z(), spot + " stands out of the building");
             }
         }
-        t.assertValueEqual(used.size(), 26, "pieces that are in use");
+        t.assertValueEqual(used.size(), 45, "pieces that are in use");
         t.succeed();
     }
 
@@ -152,22 +154,33 @@ public final class PlaceTests {
     }
 
     @GameTest(template = "empty", batch = "warehouse_north", timeoutTicks = 400)
-    public static void warehouseWorks(GameTestHelper t) { build(t, 3, 0, new BlockPos(3000, 0, 3000), 11); }
+    public static void warehouseWorks(GameTestHelper t) { build(t, Plan.Kind.HALL, 3, 0, new BlockPos(3000, 0, 3000), 11); }
 
     @GameTest(template = "empty", batch = "warehouse_turned", timeoutTicks = 400)
-    public static void turnedWarehouseWorks(GameTestHelper t) { build(t, 4, 1, new BlockPos(3507, 0, 3003), 5); }
+    public static void turnedWarehouseWorks(GameTestHelper t) { build(t, Plan.Kind.HALL, 4, 1, new BlockPos(3507, 0, 3003), 5); }
 
     @GameTest(template = "empty", batch = "warehouse_depot", timeoutTicks = 400)
-    public static void depotWorks(GameTestHelper t) { build(t, 0, 2, new BlockPos(4009, 0, 3009), 3); }
+    public static void depotWorks(GameTestHelper t) { build(t, null, 0, 2, new BlockPos(4009, 0, 3009), 3); }
 
-    private static void build(GameTestHelper t, int bays, int quarters, BlockPos corner, long seed) {
+    @GameTest(template = "empty", batch = "warehouse_containers", timeoutTicks = 400)
+    public static void containerYardWorks(GameTestHelper t) { build(t, Plan.Kind.CONTAINERS, 4, 3, new BlockPos(3001, 0, 5005), 1); }
+
+    @GameTest(template = "empty", batch = "warehouse_cold", timeoutTicks = 400)
+    public static void coldStoreWorks(GameTestHelper t) { build(t, Plan.Kind.COLD, 4, 0, new BlockPos(3509, 0, 5010), 2); }
+
+    @GameTest(template = "empty", batch = "warehouse_bunker", timeoutTicks = 400)
+    public static void bunkerWorks(GameTestHelper t) { build(t, Plan.Kind.BUNKER, 4, 1, new BlockPos(4003, 0, 5000), 4); }
+
+    /** @param kind null for a depot */
+    private static void build(GameTestHelper t, @Nullable Plan.Kind kind, int bays, int quarters, BlockPos corner, long seed) {
         ServerLevel level = t.getLevel();
         // The world stays from one run to the next, and a building on top of itself would cut its own wires
         BlockPos origin = corner.offset(level.random.nextInt(4000) * 16, 0, 0).atY(t.absolutePos(BlockPos.ZERO).getY() + 4);
         BoundingBox box = PartPiece.box(origin, Plan.size(bays), quarters);
         List<ChunkPos> chunks = ChunkPos.rangeClosed(new ChunkPos(box.minX() - GroundPiece.SLOPE >> 4, box.minZ() - GroundPiece.SLOPE >> 4), new ChunkPos(box.maxX() + GroundPiece.SLOPE >> 4, box.maxZ() + GroundPiece.SLOPE >> 4)).toList();
         for (ChunkPos chunk : chunks) level.setChunkForced(chunk.x, chunk.z, true);
-        var pieces = Warehouse.pieces(box, origin, quarters, bays, RandomSource.create(seed));
+        RandomSource random = RandomSource.create(seed);
+        var pieces = Warehouse.pieces(box, origin, quarters, kind == null ? Plan.of(0, random) : Plan.warehouse(kind, bays, random), random);
         for (ChunkPos chunk : chunks) {
             level.getChunk(chunk.x, chunk.z);
             BoundingBox reach = new BoundingBox(chunk.getMinBlockX(), level.getMinBuildHeight(), chunk.getMinBlockZ(), chunk.getMaxBlockX(), level.getMaxBuildHeight() - 1, chunk.getMaxBlockZ());
@@ -195,7 +208,7 @@ public final class PlaceTests {
             for (Wire wire : wires.values()) for (var end : List.of(wire.a(), wire.b()))
                 t.assertTrue(level.getBlockEntity(Convert.pos(end.block())) instanceof MachineBlockEntity, "A wire ends in the air at " + end);
             int guards = level.getEntitiesOfClass(Guard.class, AABB.of(box).inflate(8)).size();
-            LOG.info("PLACES {} bays: {} wires, {} containers, {} computers, {} locked, {} guards", bays, wires.size(), containers, computers, locked, guards);
+            LOG.info("PLACES {} {} bays: {} wires, {} containers, {} computers, {} locked, {} guards", kind, bays, wires.size(), containers, computers, locked, guards);
             new TreeMap<>(states).forEach((state, count) -> LOG.info("PLACES   {} x {}", count, state));
             t.assertTrue(wires.values().stream().anyMatch(wire -> wire.bus() == Bus.DATA), "There are no data wires");
             t.assertTrue(guards > 0, "Nobody guards it");
@@ -242,7 +255,7 @@ public final class PlaceTests {
                 high = Math.max(high, ground);
             }
             uneven.add(high - low);
-            if (Math.abs(box.getCenter().getX()) < 1200 && Math.abs(box.getCenter().getZ()) < 1200) where.add(box.getCenter().getX() + "," + box.getCenter().getZ() + " (" + start.getPieces().size() + " pieces, " + box.getXSpan() + "x" + box.getZSpan() + ", rises " + (high - low) + ")");
+            if (Math.abs(box.getCenter().getX()) < 1200 && Math.abs(box.getCenter().getZ()) < 1200) where.add(box.getCenter().getX() + "," + box.getCenter().getZ() + " (" + ((PartPiece) start.getPieces().get(start.getPieces().size() - 3)).part() + ", " + box.getXSpan() + "x" + box.getZSpan() + ", rises " + (high - low) + ")");
         }
         uneven.sort(null);
         LOG.info("PLACES {} of {} places have a building, {} of them depots, in {} ms. The ground rises {}. Near the middle: {}", stands, tried, depots, spent / 1_000_000, uneven, where);

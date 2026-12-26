@@ -43,7 +43,7 @@ public final class CompoundTests {
     /** Whatever pieces a compound has, power and data get from each to the next. */
     @GameTest(template = "empty", timeoutTicks = 2000)
     public static void allCompoundsFitTogether(GameTestHelper t) {
-        for (Kind kind : Kind.values()) {
+        for (CompoundKind kind : CompoundKind.values()) {
             Set<String> used = new HashSet<>();
             for (int seed = 0; seed < SEEDS; seed++) {
                 int size = kind.smallest + seed % (kind.largest - kind.smallest + 1);
@@ -68,9 +68,9 @@ public final class CompoundTests {
     }
 
     @GameTest(template = "empty", batch = "outpost", timeoutTicks = 400)
-    public static void outpostWorks(GameTestHelper t) { build(t, Kind.OUTPOST, 1, new BlockPos(3000, 0, 9000), 1); }
+    public static void outpostWorks(GameTestHelper t) { build(t, CompoundKind.OUTPOST, 1, new BlockPos(3000, 0, 9000), 1); }
 
-    private static void build(GameTestHelper t, Kind kind, int quarters, BlockPos corner, long seed) {
+    private static void build(GameTestHelper t, CompoundKind kind, int quarters, BlockPos corner, long seed) {
         ServerLevel level = t.getLevel();
         // The world stays from one run to the next, and a building on top of itself would cut its own wires
         BlockPos origin = corner.offset(level.random.nextInt(4000) * 16, 0, 0).atY(t.absolutePos(BlockPos.ZERO).getY() + 4);

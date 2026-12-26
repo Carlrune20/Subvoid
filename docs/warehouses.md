@@ -10,11 +10,14 @@ land that nobody has seen yet. With cheats on:
 
 | Building | What it has |
 | --- | --- |
-| Warehouse, three of four | An office of two floors, a hall with two to four sections, and a yard with a fence and a gate |
-| Depot | Two sections of a hall, with its generator inside, and no fence |
+| Warehouse | An office of two floors, a hall with two to four sections, and a yard with a fence and a gate |
+| Container yard | The same office and yard, but containers, a crane and fuel tanks under the open sky instead of the hall |
+| Cold store | White walls without windows, with refrigerators, food and medicine |
+| Bunker | Heavy walls with slits, low rooms, more soldiers, and harder codes |
+| Depot | Two sections of a hall, with its generator inside, and no fence. One of four buildings, and wherever there is no room for more |
 
 The order of the rooms is always the same, so you can learn your way around. What is in each of them is random: racks, containers, a workshop, a deck, a
-guardroom, a canteen and so on. The walls of a building are ochre, olive, slate or bare steel, it can face any of four directions, and no two
+guardroom, a canteen and so on. The walls of a warehouse are ochre, olive, slate or bare steel, it can face any of four directions, and no two
 stacks of crates are the same.
 
 **Power and data** run through the whole building. It comes from two lithium power rigs in a locked-off room of the
@@ -31,9 +34,9 @@ about 60 files that nobody wants to read one by one:
 | Strength | Where | What it takes |
 | --- | --- | --- |
 | 1 | Depot | The computer is open, and one line has the code of the locked container |
-| 2 | Warehouse with two sections | A note in a locker near the computer has its password. The code changed a few times, and only the last one works |
-| 3 | Larger warehouses | The password is on two notes in two lockers. The password of the computer upstairs is in the files of the one downstairs. A code is written backwards, or half of it is in the log and half in the mail |
-| 4 | | The same, with codes that are both |
+| 2 | All others with two sections, but not a bunker | A note in a locker near the computer has its password. The code changed a few times, and only the last one works |
+| 3 | Those with three or four sections, and a small bunker | The password is on two notes in two lockers. The password of the computer upstairs is in the files of the one downstairs. A code is written backwards, or half of it is in the log and half in the mail |
+| 4 | Larger bunkers | The same, with codes that are both |
 
 The computer on the ground floor has the code of the vault with the weapons, and the one upstairs that of the safe. They also reach the locks:
 `echo 4821 > /dev/cage`. [containers.md](containers.md) has the other ways in.
@@ -66,9 +69,9 @@ All pieces are in `sites/warehouse`, and the [block editor](editor.md) opens the
 
 | Piece | Size | |
 | --- | --- | --- |
-| `bay_*` | 8 × 10 × 15 | A section of the hall |
+| `bay_*`, `stack_*`, `cold_*`, `bunker_*` | 8 × 10 × 15 | A section of a warehouse, a container yard, a cold store or a bunker. `_loading` is behind the gate and `_vault` next to the office |
 | `ground_*`, `upper_*` | 9 × 5 × 15, 9 × 6 × 15 | The office. The ceiling of the ground floor is the floor of the upper one |
-| `gable_east_*`, `gable_west_*` | 1 × 10 × 15 | The end of the hall |
+| `gable_*`, `fence_side` | 1 × 10 × 15, 1 × 7 × 15 | The end of the hall or of the field |
 | `yard_*`, `fence` | 8 × 7 × 14, 1 × 7 × 14 | In front of the hall |
 | `apron_*` | 8 × 7 × 6 | In front of a depot |
 

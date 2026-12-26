@@ -38,7 +38,8 @@ final class Joiner implements WireRouter.Space {
 
     private final BlockKey size;
     private final Map<BlockKey, BlockState> blocks = new HashMap<>();
-    private final Map<BlockState, List<AABB>> shapes = new HashMap<>();
+    /** The shapes of all blocks. A search asks for them many times, so they do not come from the map. */
+    private final boolean[][] grid;
     private final Set<Cell> taken = new HashSet<>(), ports = new HashSet<>();
 
     /** There is no world yet that the states could turn in. */
@@ -51,6 +52,9 @@ final class Joiner implements WireRouter.Space {
             part.states().forEach((at, state) -> blocks.put(spot.in(at), state.rotate(rotation)));
             for (Wire wire : part.wires()) wire.cells().forEach(cell -> taken.add(cell.turned(spot.quarters()).plus(spot.at())));
         }
+        grid = new boolean[size.x() * size.y() * size.z()][];
+        Map<BlockState, boolean[]> shapes = new HashMap<>();
+        blocks.forEach((at, state) -> { if (!state.isAir()) grid[(at.y() * size.z() + at.z()) * size.x() + at.x()] = shapes.computeIfAbsent(state, Joiner::filled); });
     }
 
     /** The wires between the pieces, in the building before it turns. */
@@ -105,11 +109,27 @@ final class Joiner implements WireRouter.Space {
 
     @Override
     public boolean solid(Cell cell) {
-        BlockState state = blocks.get(cell.block());
-        if (state == null || state.isAir()) return false;
-        double x = middle(cell.x()), y = middle(cell.y()), z = middle(cell.z());
-        return shapes.computeIfAbsent(state, s -> s.getCollisionShape(EmptyBlockGetter.INSTANCE, BlockPos.ZERO).toAabbs()).stream().anyMatch(box -> box.contains(x, y, z));
+        boolean[] filled = shape(cell.block());
+        return filled != null && filled[index(Math.floorMod(cell.x(), Cell.PER_BLOCK), Math.floorMod(cell.y(), Cell.PER_BLOCK), Math.floorMod(cell.z(), Cell.PER_BLOCK))];
     }
+
+    /** Which cells of a block are full, or null if it is air. */
+    private boolean[] shape(BlockKey at) {
+        if (at.x() < 0 || at.y() < 0 || at.z() < 0 || at.x() >= size.x() || at.y() >= size.y() || at.z() >= size.z()) return null;
+        return grid[(at.y() * size.z() + at.z()) * size.x() + at.x()];
+    }
+
+    private static boolean[] filled(BlockState state) {
+        List<AABB> boxes = state.getCollisionShape(EmptyBlockGetter.INSTANCE, BlockPos.ZERO).toAabbs();
+        boolean[] filled = new boolean[Cell.PER_BLOCK * Cell.PER_BLOCK * Cell.PER_BLOCK];
+        for (int x = 0; x < Cell.PER_BLOCK; x++) for (int y = 0; y < Cell.PER_BLOCK; y++) for (int z = 0; z < Cell.PER_BLOCK; z++) {
+            double cx = middle(x), cy = middle(y), cz = middle(z);
+            filled[index(x, y, z)] = boxes.stream().anyMatch(box -> box.contains(cx, cy, cz));
+        }
+        return filled;
+    }
+
+    private static int index(int x, int y, int z) { return (y * Cell.PER_BLOCK + z) * Cell.PER_BLOCK + x; }
 
     @Override public boolean taken(Cell cell) { return taken.contains(cell); }
 
@@ -122,5 +142,5 @@ final class Joiner implements WireRouter.Space {
         return !blocks.containsKey(at) && (at.y() < 1 || at.x() < 0 || at.z() < 0 || at.x() >= size.x() || at.y() >= size.y() || at.z() >= size.z());
     }
 
-    private static double middle(int cell) { return (Math.floorMod(cell, Cell.PER_BLOCK) + 0.5) / Cell.PER_BLOCK; }
+    private static double middle(int cell) { return (cell + 0.5) / Cell.PER_BLOCK; }
 }
