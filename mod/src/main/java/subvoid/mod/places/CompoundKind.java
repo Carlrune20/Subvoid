@@ -38,7 +38,7 @@ enum CompoundKind implements StringRepresentable {
             List.of("cleanroom", "greenhouse", "quarters", "dish"), List.of(), List.of("gate"), 4, List.of("wall_plain", "wall_plain", "wall_glass"))),
     /** A runway with a tower. The planes that are left do not fly. */
     AIRFIELD(3, 4, 5, 12, 700, new Street("airfield", List.of("runway_open", "runway_open", "runway_plane", "runway_wreck", "runway_loading"), 16, List.of("tower", "hangar", "ready", "fuel"),
-            List.of("radar", "cargo"), List.of("hangar"), List.of("end_lights", "end_barrier"), 8, List.of()));
+            List.of("radar", "cargo", "helipad", "repair", "crew"), List.of("hangar"), List.of("end_lights", "end_barrier"), 8, List.of()));
 
     static final Codec<CompoundKind> CODEC = StringRepresentable.fromEnum(CompoundKind::values);
     private static final int HEIGHT = 24, POST = 10, POST_DEPTH = 14;
