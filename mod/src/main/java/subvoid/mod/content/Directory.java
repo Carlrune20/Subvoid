@@ -1,6 +1,7 @@
 package subvoid.mod.content;
 
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.Collection;
 import java.util.HashMap;
 import java.util.HashSet;
@@ -19,8 +20,10 @@ import net.minecraft.nbt.NbtUtils;
 import net.minecraft.nbt.StringTag;
 import net.minecraft.nbt.Tag;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.saveddata.SavedData;
 import subvoid.mod.Subvoid;
+import subvoid.sim.hardware.Chip;
 import subvoid.sim.net.Ip;
 import subvoid.sim.net.Net;
 import subvoid.sim.net.Subnet;
@@ -73,7 +76,7 @@ public final class Directory extends SavedData {
 
     private static final int MOST_LETTERS = 64;
     /** How far a dish reaches, in blocks, and how far from it the computers of its place can be. */
-    static final int RANGE = 1024;
+    public static final int RANGE = 1024;
     private static final int WIDTH = 256;
 
     private final Map<BlockPos, Host> hosts = new HashMap<>();
@@ -130,10 +133,17 @@ public final class Directory extends SavedData {
     /** @param nets what is behind it */
     public void dish(BlockPos pos, List<Net.Route> nets) { if (!nets.equals(dishes.put(pos.immutable(), nets))) changed(); }
 
+    /** Something was broken here. */
     void forget(BlockPos pos) { if (hosts.remove(pos) != null | guards.remove(pos) != null | dishes.remove(pos) != null) changed(); }
 
     /** Whether something of this kind is known to be here already. Then what the world made there is old news. */
     public boolean knows(BlockPos pos) { return hosts.containsKey(pos) || guards.containsKey(pos) || dishes.containsKey(pos); }
+
+    /** Whether a block has a computer in it that others can find. */
+    public static boolean computer(BlockState state) { return system(state) || Arrays.stream(Chip.values()).anyMatch(chip -> Content.microcontroller(chip).getItem() == state.getBlock().asItem()); }
+
+    /** Whether that is more than a microcontroller. */
+    public static boolean system(BlockState state) { return Stream.of(Content.TERMINAL, Content.DESKTOP_CASE, Content.RACK_CASE, Content.RUGGED_CASE).anyMatch(state::is); }
 
     /** Marks a chunk as looked at. Returns whether it was not yet. */
     public boolean survey(long chunk) {

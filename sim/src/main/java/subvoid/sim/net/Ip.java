@@ -14,7 +14,7 @@ public record Ip(int bits) {
         return new Ip(bits);
     }
 
-    Ip plus(int more) { return new Ip(bits + more); }
+    public Ip plus(int more) { return new Ip(bits + more); }
 
     @Override public String toString() { return (bits >>> 24) + "." + (bits >> 16 & 255) + "." + (bits >> 8 & 255) + "." + (bits & 255); }
 }

@@ -114,7 +114,8 @@ In a site, the setting `password` gives a computer a password for its owner.
 
 ## Other computers
 
-Computers on the same data wires, or on the same radio channel, can reach each other by name.
+Computers on the same data wires, or on the same radio channel, can reach each other by name. [Networks](networks.md) explains how to reach further, with
+routers, access points and dishes, and how to send mail.
 
 | To do this | Type |
 | --- | --- |

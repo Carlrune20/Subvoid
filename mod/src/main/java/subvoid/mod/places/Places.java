@@ -12,6 +12,7 @@ import net.neoforged.neoforge.common.NeoForge;
 import net.neoforged.neoforge.event.AddReloadListenerEvent;
 import net.neoforged.neoforge.registries.DeferredRegister;
 import subvoid.mod.Subvoid;
+import subvoid.mod.content.Dish;
 
 /** Buildings that the world has from the beginning. Where they appear is in {@code data/subvoid/worldgen/structure_set}. */
 public final class Places {
@@ -29,6 +30,7 @@ public final class Places {
     public static void register(IEventBus bus) {
         TYPES.register(bus);
         PIECES.register(bus);
+        Dish.surveyor = Survey::next;
         NeoForge.EVENT_BUS.addListener((AddReloadListenerEvent event) -> event.addListener((ResourceManagerReloadListener) resources -> Part.forget()));
     }
 }

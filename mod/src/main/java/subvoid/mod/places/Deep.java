@@ -79,6 +79,9 @@ record Deep(String folder, List<Level> levels, int locked) {
     /** If a piece is one of a level. */
     static boolean under(String part) { return part.contains("_deep/"); }
 
+    /** Which level a piece belongs to, from 1. One with stairs belongs to where they lead, and one on the ground to 0. @param y its lowest floor in the building */
+    static int level(String part, int y) { return under(part) || part.endsWith("/" + DESCENT) ? -Math.floorDiv(y, LEVEL) : 0; }
+
     /**
      * @param at the lowest corner of the lot with the way in, as it stands in the building
      * @param size how much ground the building takes
@@ -201,6 +204,7 @@ record Deep(String folder, List<Level> levels, int locked) {
     }
 
     private void build(Plan.Builder b, List<Sheet> sheets, BlockKey corner, RandomSource random) {
+        int above = b.last(folder.replace("_deep", "") + "/" + DESCENT);
         for (int i = 0; i < sheets.size(); i++) {
             Sheet sheet = sheets.get(i);
             Level level = levels.get(i);
@@ -228,6 +232,9 @@ record Deep(String folder, List<Level> levels, int locked) {
             doorways(b, sheet, sheet.up, corner, floor, false, random);
             for (Cell cell : sheet.hall) doorways(b, sheet, cell, corner, floor, false, random);
             for (Way way : sheet.wired) b.join(numbers.get(way.a), numbers.get(way.b), null);
+            // The way in is the first that is open
+            b.joinBelow(above, numbers.get(sheet.open.getFirst().b));
+            if (sheet.down != null) above = numbers.get(sheet.down);
         }
     }
 

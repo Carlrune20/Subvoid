@@ -12,7 +12,7 @@ import subvoid.sim.shell.Lodestar;
 
 /** A computer that joins the networks on its four ports. It has no screen, so people log in to it from another computer. */
 public final class Router extends ComputerMachine {
-    static final List<String> PORTS = List.of("1", "2", "3", "4");
+    public static final List<String> PORTS = List.of("1", "2", "3", "4");
     /** Chunks between places of one kind. Addresses of those further apart than sixteen times this can be the same. */
     private static final int REGION = 28, REGIONS = 16;
     /** Third numbers of addresses below this are for places that the world makes. */

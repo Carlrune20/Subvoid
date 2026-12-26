@@ -30,8 +30,9 @@ record Plan(int strength, boolean gravel, BlockKey size, List<Spot> spots, List<
 
     /** Two pieces, by their numbers, which share all wires that both have a link for.
      * @param side where the first has gaps for them, or null if there is no wall between
+     * @param below whether only the router in the first gets a wire, to the data network of the second
      */
-    record Joint(int a, int b, @Nullable String side) {}
+    record Joint(int a, int b, @Nullable String side, boolean below) {}
 
     private static final String EAST = "east", FRONT = "front";
 
@@ -142,7 +143,16 @@ record Plan(int strength, boolean gravel, BlockKey size, List<Spot> spots, List<
             return spots.size() - 1;
         }
 
-        void join(int a, int b, @Nullable String side) { joints.add(new Joint(a, b, side)); }
+        void join(int a, int b, @Nullable String side) { joints.add(new Joint(a, b, side, false)); }
+
+        /** Leads a wire from the router in a piece to the level below it. */
+        void joinBelow(int a, int b) { joints.add(new Joint(a, b, null, true)); }
+
+        /** The number of the last piece with this name. */
+        int last(String part) {
+            for (int i = spots.size() - 1; i >= 0; i--) if (spots.get(i).part().equals(part)) return i;
+            throw new IllegalArgumentException("There is no " + part);
+        }
 
         Plan plan(int strength, BlockKey size) { return new Plan(strength, gravel, size, List.copyOf(spots), List.copyOf(joints)); }
     }

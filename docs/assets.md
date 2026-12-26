@@ -40,6 +40,8 @@ The first, rusty set is in `art/worn/`. It is for run-down places later, and is 
 | Wind gauge | `wind_gauge.json`, `wind_gauge_cups.json` | The cups turn |
 | Tower shaft | `lattice_truss.json`, `tower_shaft_item.json` | The lattice with the bare shaft in it |
 | Junction box, gearbox, corner gearbox, gear case, EMP charge, rope pulley, elevator pulley, keyboard | `<name>.json` | Front faces north |
+| Router, dish | `<name>.json`, `<name>_active.json` | Plain test models until there is concept art. The ports of the router and of the dish are at the back, near the floor |
+| Access point | `access_point.json`, `access_point_active.json` | A plain test model, drawn hanging on a wall behind it, facing north |
 | Terminal | `terminal.json`, `terminal_active.json` | The game writes on the glass, which is tilted. `MachineRenderer` holds the numbers. `terminal_item.json` is for the hand |
 | Screen | `screen.json`, `screen_active.json` | The glass and the back. `screen_left.json`, `_right`, `_up` and `_down` are the edges, which are left out where another screen of the same display is |
 | Bullet-Resistant Screen | `armored_screen.json` and so on | The models of the screen with a sheet of its own |
