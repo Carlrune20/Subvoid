@@ -26,6 +26,7 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.chunk.LevelChunk;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.neoforge.common.world.AuxiliaryLightManager;
 import org.jetbrains.annotations.Nullable;
@@ -168,8 +169,10 @@ public abstract class MachineBlockEntity extends BlockEntity implements Machine 
         return taken;
     }
 
+    /** Like other blocks, it stands still where no player is near. If it went on there, it would look at the world and so keep its chunk loaded forever. */
     @Override
     public final void control(Outbox outbox) {
+        if (!level.shouldTickBlocksAt(worldPosition)) return;
         run(outbox);
         String state = state();
         if (dataPort == null || state == null || wait-- > 0 && state.equals(reported)) return;
@@ -258,7 +261,13 @@ public abstract class MachineBlockEntity extends BlockEntity implements Machine 
     }
 
     /** Marks the chunk to be saved, without telling the blocks around it. */
-    protected final void changed() { if (level != null) level.blockEntityChanged(worldPosition); }
+    protected final void changed() {
+        if (level instanceof ServerLevel server) {
+            // Unlike other ways to get a chunk, this one does not keep it loaded
+            LevelChunk chunk = server.getChunkSource().getChunkNow(worldPosition.getX() >> 4, worldPosition.getZ() >> 4);
+            if (chunk != null) chunk.setUnsaved(true);
+        }
+    }
 
     // Network
 

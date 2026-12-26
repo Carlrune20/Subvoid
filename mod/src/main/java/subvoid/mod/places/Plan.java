@@ -31,8 +31,12 @@ record Plan(int strength, boolean gravel, BlockKey size, List<Spot> spots, List<
     /** Two pieces, by their numbers, which share all wires that both have a link for.
      * @param side where the first has gaps for them, or null if there is no wall between
      * @param below whether only the router in the first gets a wire, to the data network of the second
+     * @param apart whether each has its own power, so that they share only data
      */
-    record Joint(int a, int b, @Nullable String side, boolean below) {}
+    record Joint(int a, int b, @Nullable String side, boolean below, boolean apart) {
+        /** What there is a wire for, of all that both have a link for. */
+        boolean carries(String wire) { return !apart || !wire.equals(Part.POWER); }
+    }
 
     private static final String EAST = "east", FRONT = "front";
 
@@ -111,8 +115,8 @@ record Plan(int strength, boolean gravel, BlockKey size, List<Spot> spots, List<
 
     static String pick(List<String> from, RandomSource random) { return from.get(random.nextInt(from.size())); }
 
-    static List<String> shuffled(List<String> list, RandomSource random) {
-        List<String> all = new ArrayList<>(list);
+    static <T> List<T> shuffled(List<T> list, RandomSource random) {
+        List<T> all = new ArrayList<>(list);
         for (int i = all.size(); i > 1; i--) Collections.swap(all, i - 1, random.nextInt(i));
         return all;
     }
@@ -143,10 +147,13 @@ record Plan(int strength, boolean gravel, BlockKey size, List<Spot> spots, List<
             return spots.size() - 1;
         }
 
-        void join(int a, int b, @Nullable String side) { joints.add(new Joint(a, b, side, false)); }
+        void join(int a, int b, @Nullable String side) { joints.add(new Joint(a, b, side, false, false)); }
+
+        /** Shares only data between two pieces. */
+        void joinData(int a, int b) { joints.add(new Joint(a, b, null, false, true)); }
 
         /** Leads a wire from the router in a piece to the level below it. */
-        void joinBelow(int a, int b) { joints.add(new Joint(a, b, null, true)); }
+        void joinBelow(int a, int b) { joints.add(new Joint(a, b, null, true, false)); }
 
         /** The number of the last piece with this name. */
         int last(String part) {

@@ -24,11 +24,19 @@
     "S": "subvoid:steel_grating",
     "w": "subvoid:retaining_wall[axis=z,down=false,up=false]",
     "R": "subvoid:retaining_wall[axis=x,down=false,up=false]",
+    "d": "subvoid:door_panel[axis=x]",
+    "L": "subvoid:lithium_power_rig[active=false,facing=north]",
     "k": "subvoid:bulkhead_wall_lamp[active=false,face=wall,facing=south,glass=whole]",
-    "d": "subvoid:bulkhead_wall_lamp[active=false,face=wall,facing=east,glass=whole]",
-    "B": "subvoid:bulkhead_wall_lamp[active=false,face=wall,facing=west,glass=whole]",
-    "U": "subvoid:bulkhead_wall_lamp[active=false,face=wall,facing=north,glass=whole]",
-    "f": "subvoid:industrial_floodlight[active=false,face=ceiling,facing=north,glass=whole]"
+    "B": "subvoid:bulkhead_wall_lamp[active=false,face=wall,facing=east,glass=whole]",
+    "U": "subvoid:bulkhead_wall_lamp[active=false,face=wall,facing=west,glass=whole]",
+    "M": "subvoid:motor[active=false,facing=south]",
+    "f": "subvoid:gearshift[active=false,facing=south,position=f]",
+    "E": "subvoid:sensor[active=false,face=ceiling,facing=north]",
+    "D": "subvoid:door_drive[active=false,facing=south]",
+    "I": "subvoid:industrial_microcontroller[active=false,face=wall,facing=north]",
+    "K": "subvoid:bulkhead_wall_lamp[active=false,face=wall,facing=north,glass=whole]",
+    "P": "subvoid:steel_plate",
+    "N": "subvoid:industrial_floodlight[active=false,face=ceiling,facing=north,glass=whole]"
   },
   "layers": [
     [
@@ -436,7 +444,7 @@
       "h                              h",
       "h                              h",
       "h                              h",
-      "h                              h",
+      "h      dd  L           dd  L   h",
       "hhhhhhh  hhhhhhhhhhhhhh  hhhhhhh"
     ],
     [
@@ -470,7 +478,7 @@
       "h                              h",
       "h                              h",
       "h                              h",
-      "h                              h",
+      "h      dd              dd      h",
       "hhhhhhh  hhhhhhhhhhhhhh  hhhhhhh"
     ],
     [
@@ -504,7 +512,7 @@
       "h                              h",
       "h                              h",
       "h                              h",
-      "h                              h",
+      "h      dd              dd      h",
       "hhhhhhh  hhhhhhhhhhhhhh  hhhhhhh"
     ],
     [
@@ -528,7 +536,7 @@
       "_             c__c             _",
       "_              __              _",
       "_                              _",
-      "_d                            B_",
+      "_B                            U_",
       "_                              _",
       "_                              _",
       "_                              _",
@@ -536,9 +544,9 @@
       "_                              _",
       "_                              _",
       "_                              _",
-      "_                              _",
-      "_                              _",
-      "_               U              _",
+      "_      M               M       _",
+      "_      f E             f E     _",
+      "_      D  I     K      D  I    _",
       "________________________________"
     ],
     [
@@ -571,8 +579,8 @@
       "h                              h",
       "h                              h",
       "h                              h",
-      "h                              h",
-      "h                              h",
+      "h        P               P     h",
+      "h      PPPP            PPPP    h",
       "hhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhh"
     ],
     [
@@ -668,7 +676,7 @@
       "h                              h",
       "h                              h",
       "h                              h",
-      "h       f               f      h",
+      "h       N               N      h",
       "h                              h",
       "h                              h",
       "h                              h",
@@ -734,18 +742,29 @@
     {"type":"subvoid:red_wire","from":"28 9 3 power","to":"18 9 3 power","stops":[],"path":[[223,79,28],[223,79,29],[143,79,29],[143,79,28]]},
     {"type":"subvoid:red_wire","from":"3 9 28 power","to":"4 9 21 power","stops":[],"path":[[23,79,228],[23,79,172],[31,79,172]]},
     {"type":"subvoid:red_wire","from":"16 18 28 power","to":"16 14 30 power","stops":[],"path":[[127,151,228],[127,151,247],[127,115,247]]},
+    {"type":"subvoid:data_wire","from":"16 18 28 data","to":"16 14 30 data","stops":[],"path":[[136,151,228],[136,151,247],[136,115,247]]},
     {"type":"subvoid:red_wire","from":"8 18 8 power","to":"12 14 1 power","stops":[],"path":[[63,151,68],[63,151,8],[104,151,8],[104,115,8]]},
     {"type":"subvoid:red_wire","from":"24 18 24 power","to":"30 14 20 power","stops":[],"path":[[191,151,196],[190,151,196],[190,151,192],[247,151,192],[247,151,168],[247,115,168]]},
     {"type":"subvoid:red_wire","from":"8 18 24 power","to":"1 14 20 power","stops":[],"path":[[63,151,196],[8,151,196],[8,151,159],[8,115,159]]},
     {"type":"subvoid:red_wire","from":"16 9 28 power","to":"21 1 23 power","stops":[],"path":[[127,79,228],[127,79,247],[127,8,247],[159,8,247],[159,8,231],[167,8,231],[167,8,187]]},
     {"type":"subvoid:red_wire","from":"18 9 3 power","to":"23 1 9 power","stops":[],"path":[[143,79,28],[143,79,8],[159,79,8],[159,8,8],[159,8,32],[183,8,32],[183,8,75]]},
     {"type":"subvoid:red_wire","from":"4 9 21 power","to":"9 1 23 power","stops":[],"path":[[31,79,172],[31,79,199],[48,79,199],[48,8,199],[71,8,199],[71,8,187]]},
+    {"type":"subvoid:red_wire","from":"11 11 30 power","to":"7 14 28 power","stops":[],"path":[[91,96,243],[91,96,247],[91,119,247],[64,119,247],[64,119,228],[64,120,228],[60,120,228]]},
+    {"type":"subvoid:red_wire","from":"7 14 28 power","to":"9 14 29 power","stops":[],"path":[[60,120,228],[60,120,239],[71,120,239],[71,119,239],[74,119,239],[74,119,240]]},
+    {"type":"subvoid:red_wire","from":"9 14 29 power","to":"10 14 30 power","stops":[],"path":[[74,119,240],[74,119,247],[74,111,247],[82,111,247]]},
+    {"type":"subvoid:data_wire","from":"10 14 30 data","to":"9 14 29 data","stops":[],"path":[[85,111,247],[85,113,247],[77,113,247],[77,119,247],[77,119,240]]},
+    {"type":"subvoid:data_wire","from":"10 14 30 data","to":"7 14 29 data","stops":[],"path":[[85,111,247],[83,111,247],[83,112,247],[64,112,247],[64,112,233],[64,120,233],[57,120,233]]},
+    {"type":"subvoid:red_wire","from":"27 11 30 power","to":"23 14 28 power","stops":[],"path":[[219,96,243],[219,96,247],[219,119,247],[192,119,247],[192,119,228],[192,120,228],[188,120,228]]},
+    {"type":"subvoid:red_wire","from":"23 14 28 power","to":"25 14 29 power","stops":[],"path":[[188,120,228],[188,120,239],[199,120,239],[199,119,239],[202,119,239],[202,119,240]]},
+    {"type":"subvoid:red_wire","from":"25 14 29 power","to":"26 14 30 power","stops":[],"path":[[202,119,240],[202,119,247],[202,111,247],[210,111,247]]},
+    {"type":"subvoid:data_wire","from":"26 14 30 data","to":"25 14 29 data","stops":[],"path":[[213,111,247],[213,113,247],[205,113,247],[205,119,247],[205,119,240]]},
+    {"type":"subvoid:data_wire","from":"26 14 30 data","to":"23 14 29 data","stops":[],"path":[[213,111,247],[211,111,247],[211,112,247],[192,112,247],[192,112,233],[192,120,233],[185,120,233]]},
     {"type":"subvoid:red_wire","from":"28 9 3 power","to":"27 1 1 power","stops":[],"path":[[223,79,28],[220,79,28],[220,79,8],[220,16,8],[220,16,12]]},
     {"type":"subvoid:red_wire","from":"27 1 1 power","to":"26 1 1 power","stops":[],"path":[[220,16,12],[212,16,12]]},
     {"type":"subvoid:red_wire","from":"26 1 1 power","to":"25 1 1 power","stops":[],"path":[[212,16,12],[204,16,12]]}
   ],
   "markers": {
-    "data": {"kind":"link","at":[16,18,28]},
+    "data": {"kind":"link","at":[16,14,30]},
     "electrics_1": {"kind":"loot","at":[29,1,12]},
     "field_gear_1": {"kind":"loot","at":[20,1,29]},
     "guard_1": {"kind":"spawn","at":[8,1,27]},
@@ -769,7 +788,21 @@
     "28 9 3": {"color":"orange"},
     "3 9 28": {"color":"orange"},
     "28 9 28": {"color":"orange"},
+    "11 11 30": {"cells":"4","charge":"80","sealed":"true"},
+    "27 11 30": {"cells":"4","charge":"80","sealed":"true"},
+    "7 14 29": {"name":"shift"},
+    "9 14 29": {"name":"eye"},
+    "23 14 29": {"name":"shift"},
+    "25 14 29": {"name":"eye"},
+    "7 14 30": {"slide":"left"},
+    "10 14 30": {"/boot":"# Opens for everyone who comes close, and closes again\nn=9\nwhile true; do\n  if [ \"$(cat /dev/eye)\" = 1 ]; then n=0; else n=$((n + 1)); fi\n  if [ $n -lt 5 ]; then echo 1 > /dev/shift; else echo 0 > /dev/shift; fi\n  sleep 0.5\ndone\n"},
+    "23 14 30": {"slide":"left"},
+    "26 14 30": {"/boot":"# Opens for everyone who comes close, and closes again\nn=9\nwhile true; do\n  if [ \"$(cat /dev/eye)\" = 1 ]; then n=0; else n=$((n + 1)); fi\n  if [ $n -lt 5 ]; then echo 1 > /dev/shift; else echo 0 > /dev/shift; fi\n  sleep 0.5\ndone\n"},
     "8 18 24": {"brightness":"90"},
     "24 18 24": {"brightness":"90"}
-  }
+  },
+  "welds": [
+    [7,11,30,8,13,30],
+    [23,11,30,24,13,30]
+  ]
 }

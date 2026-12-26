@@ -146,5 +146,8 @@
     "food_1": {"kind":"loot","at":[5,1,14]},
     "locker_1": {"kind":"loot","at":[10,1,1]},
     "power": {"kind":"link","at":[8,5,8]}
+  },
+  "settings": {
+    "8 5 8": {"color":"purple"}
   }
 }

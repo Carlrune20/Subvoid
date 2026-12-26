@@ -79,9 +79,9 @@ final class Joiner implements WireRouter.Space {
                 else if (from.containsKey(Part.BELOW)) LOG.warn("No way for the wire from the router in {} to {}", a.part(), b.part());
                 continue;
             }
-            for (String name : from.keySet().stream().filter(to::containsKey).sorted().toList()) {
+            for (String name : from.keySet().stream().filter(to::containsKey).filter(joint::carries).sorted().toList()) {
                 Wire wire = joiner.connect(name.equals(Part.POWER) ? Bus.POWER : Bus.DATA, a.in(from.get(name)), b.in(to.get(name)), gaps, random);
-                if (wire == null) LOG.warn("No way for the {} wire from {} to {}", name, a.part(), b.part());
+                if (wire == null) LOG.warn("No way for the {} wire from {} at {} to {} at {}", name, a.part(), a.in(from.get(name)), b.part(), b.in(to.get(name)));
                 else wires.add(wire);
             }
         }

@@ -111,6 +111,12 @@ final class BlockModels {
     private List<Quad> load(Catalog.State state) {
         String id = state.ref().id();
         try {
+            // The game draws water by itself. Blue glass stands for it here
+            if (id.equals(Catalog.WATER)) {
+                JsonObject glass = new JsonObject();
+                glass.addProperty("model", "subvoid:block/containment_glass");
+                return List.copyOf(variant(glass));
+            }
             JsonObject file = json("blockstates", id);
             if (file == null) throw new IOException("no blockstates file");
             List<Quad> quads = new ArrayList<>();

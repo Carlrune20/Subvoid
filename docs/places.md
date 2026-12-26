@@ -16,18 +16,26 @@ With cheats on, `/locate structure subvoid:outpost` finds one, and `/place struc
 
 ## Under the ground
 
-A research complex goes five levels down, and a military base and a power plant four, 10 blocks apart. One of the lots is the way down. Every place has other levels: corridors with side
-passages, about 15 to 35 rooms, stairs, and one big hall that is two levels high. In a research complex a sphere of glass hangs there, in a base a rocket stands there, and in a power plant the reactor.
+A research complex goes five levels down, and a military base and a power plant four, 10 blocks apart. One of the lots is the way down, and no place has the levels of another one:
+
+- A wide corridor winds from the stairs that come down to those that go on, past open squares. Upper levels are built straight, and the deeper it goes, the more the tunnels wander.
+- Narrow corridors lead from it to areas of rooms that belong together, such as offices, living quarters, or everything around the steam generators. Each area has its own color of light.
+- Rooms are from 8 by 8 to 28 by 12 blocks, and round ones are 20 across. Some are behind other rooms, and most have more than one way in. A level has about 7 to 15 of them.
+- Two thirds of the levels have a lift to the next one besides the stairs, but never past the locked door. A click on its panel calls it, and another one sends it on, also from inside.
+- The big hall is two levels high. In a research complex a sphere of glass hangs there, in a base a rocket stands there, and in a power plant the reactor. Its upper entrances have
+  sliding doors that open for whoever comes close.
+
 The first level is where people arrived and rested: a reception, a cafeteria, a leisure area, beds and showers. Offices, a meeting room and a gym are on the second.
 
 - Halfway down, the stairs have a locked door. The computer in the office of the second level knows the code, and its password is on paper in the lockers.
 - The last room, on the lowest level, has the best loot of the place and its second energy crystal. The computer in the watch room one level above knows the code, and its password is
   hidden in the files of the computer that knows the code of the weapon cage.
-- Each level has its own room with batteries and generators, and the hall has its own batteries too. All of one level hangs on one wire, which burns above 2000 W.
-- The reactor under a power plant runs when a player finds it, and looks after itself. It has eight fuel rods, each with water channels around it, so it stays cold even with its control rods
-  all the way out. They are 80 percent out. Two pumps run, and one of them is enough. The hall takes the power, and its batteries keep the pumps going. A service on the computer in the hall
-  drops the control rods when water runs low, and opens the vent when there is too much steam. It writes the numbers to `/home/status`, where the info screens in the hall, the control room
-  and the reception get them. `cat /home/start` there says how to do it by hand. Fuel lasts about two and a half hours while somebody is near. See [power plants](power-plants.md#reactor).
+- Each level has two rooms with batteries, one of them with generators, and each feeds about half of the level. The hall has batteries of its own. All of one half hangs on one wire,
+  which burns above 2000 W.
+- The reactor under a power plant runs when a player finds it, and looks after itself. Its fuel stands in a pool of water with walls of glass, and control rods hang between it. A service
+  on the computer in the hall moves them: deeper the hotter the fuel is, and all the way in when the water gets too hot or runs low. Four turbines drive a dynamo of about 1,800 W, which fills
+  the batteries of the pumps and of the drive that holds the rods. Without power the rods fall in. The service writes the numbers to `/home/status`, where the info screens in the
+  hall, the control room and the reception get them. `cat /home/start` there says how to do it by hand. See [power plants](power-plants.md#reactor-in-a-pool).
 
 ## Computers
 
@@ -45,6 +53,11 @@ Info screens are `screen` blocks over a `rack_case` with a script in `/etc/start
 
 `CompoundKind.java` says which pieces each place has and how they stand. The pieces are in `sites/<name of the place>`, and markers, codes and loot work as in the
 warehouses. A new folder in `sites` becomes part of the mod by itself. `{mark}` in a text is a letter and a number that belong to the place, as in `Outpost {mark}`.
+
+Levels under the ground are planned by `Level.java`, from the areas and rooms that `CompoundKind.java` lists. A room in a `_deep` folder can have any size that is a multiple of four, with
+a doorway of 2 by 3 blocks in the middle of each side and the `link` markers on a lamp in the middle of its ceiling. Corridors are not pieces: `wide_` and `narrow_` in the same folder are cross
+sections for a wall in the north, 4 long. The first row is the wall, the second is what runs along it, the third is the middle, and the game draws them along corridors of any shape.
+`alcove_` pieces go into widenings, and `square_` pieces into the middle of a square.
 
 All but the outpost are a `Street`: lots of 16 by 16 blocks on both sides of a road or a track. A lot is drawn with its front to the south and gets its wires at x = 8 there.
 The game turns those on the south side around. A lot can be 32 blocks wide if its name is in the list for that.

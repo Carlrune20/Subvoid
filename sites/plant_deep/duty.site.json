@@ -1,0 +1,104 @@
+{
+  "format": 1,
+  "size": [12,7,8],
+  "palette": {
+    "c": "subvoid:concrete",
+    "h": "subvoid:hazard_base_concrete",
+    "s": "subvoid:steel_plate",
+    "t": "subvoid:steel_grating_slab[type=bottom,waterlogged=false]",
+    "b": "subvoid:bolted_locker[active=false,facing=east,lock=none]",
+    "o": "subvoid:bolted_locker[active=false,facing=north,lock=none]",
+    "m": "subvoid:medical_case[facing=west]",
+    "l": "subvoid:blue_framed_concrete",
+    "e": "subvoid:terminal[active=false,facing=south,glass=whole,phosphor=cyan]",
+    "a": "subvoid:slate_siding[axis=y]",
+    "i": "subvoid:ceiling_strip_fixture[active=false,face=ceiling,facing=north,glass=whole]",
+    "r": "subvoid:raw_cast_concrete"
+  },
+  "layers": [
+    [
+      "cccccccccccc",
+      "cccccccccccc",
+      "cccccccccccc",
+      "cccccccccccc",
+      "cccccccccccc",
+      "cccccccccccc",
+      "cccccccccccc",
+      "cccccccccccc"
+    ],
+    [
+      "hhhhh  hhhhh",
+      "hsss    ttth",
+      "h          h",
+      "            ",
+      "            ",
+      "h          h",
+      "hbo       mh",
+      "hhhhh  hhhhh"
+    ],
+    [
+      "lllll  lllll",
+      "l e        l",
+      "l          l",
+      "            ",
+      "            ",
+      "l          l",
+      "l          l",
+      "lllll  lllll"
+    ],
+    [
+      "lllll  lllll",
+      "l          l",
+      "l          l",
+      "            ",
+      "            ",
+      "l          l",
+      "l          l",
+      "lllll  lllll"
+    ],
+    [
+      "aaaaaaaaaaaa",
+      "a          a",
+      "a          a",
+      "a          a",
+      "a          a",
+      "a          a",
+      "a          a",
+      "aaaaaaaaaaaa"
+    ],
+    [
+      "llllllllllll",
+      "l          l",
+      "l          l",
+      "l          l",
+      "l     i    l",
+      "l          l",
+      "l          l",
+      "llllllllllll"
+    ],
+    [
+      "rrrrrrrrrrrr",
+      "rrrrrrrrrrrr",
+      "rrrrrrrrrrrr",
+      "rrrrrrrrrrrr",
+      "rrrrrrrrrrrr",
+      "rrrrrrrrrrrr",
+      "rrrrrrrrrrrr",
+      "rrrrrrrrrrrr"
+    ]
+  ],
+  "wires": [
+    {"type":"subvoid:red_wire","from":"6 5 4 power","to":"2 2 1 power","stops":[],"path":[[47,47,36],[47,47,8],[24,47,8],[24,16,8],[24,16,9]]},
+    {"type":"subvoid:data_wire","from":"6 5 4 data","to":"2 2 1 data","stops":[],"path":[[56,47,36],[56,47,37],[8,47,37],[8,47,8],[8,16,8],[15,16,8],[15,16,9]]}
+  ],
+  "markers": {
+    "data": {"kind":"link","at":[6,5,4]},
+    "guard_1": {"kind":"spawn","at":[8,1,5]},
+    "locker_1": {"kind":"loot","at":[1,1,6]},
+    "note_store_1": {"kind":"loot","at":[2,1,6]},
+    "power": {"kind":"link","at":[6,5,4]}
+  },
+  "settings": {
+    "2 2 1": {"/etc/motd":"On duty: {name:b}\nOn duty after that: {name:b}\n","/home/log/shift":"My shift ended nine hours ago.\nNobody came. I called. Somebody picked up and breathed.\n  {name:b}\n","name":"duty-{level}"}
+  }
+}

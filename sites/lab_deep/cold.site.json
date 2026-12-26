@@ -172,6 +172,7 @@
   "settings": {
     "4 1 1": {"cells":"4","charge":"80","sealed":"true"},
     "11 1 1": {"cells":"4","charge":"80","sealed":"true"},
-    "11 2 14": {"archive":"work_science","name":"samples-{level}"}
+    "11 2 14": {"archive":"work_science","name":"samples-{level}"},
+    "8 5 8": {"color":"cyan"}
   }
 }

@@ -1,0 +1,126 @@
+{
+  "format": 1,
+  "size": [8,7,12],
+  "palette": {
+    "s": "subvoid:steel_grating",
+    "h": "subvoid:hazard_base_concrete",
+    "e": "subvoid:heavy_pipe[down=true,east=false,north=true,south=true,up=true,west=false]",
+    "p": "subvoid:pipe[axis=y]",
+    "t": "subvoid:steel_storage_crate[facing=west]",
+    "r": "subvoid:rusty_cargo_crate[facing=east]",
+    "b": "subvoid:blue_framed_concrete",
+    "l": "subvoid:slate_siding[axis=y]",
+    "c": "subvoid:ceiling_light[active=false,face=ceiling,facing=north,glass=whole]",
+    "a": "subvoid:raw_cast_concrete"
+  },
+  "layers": [
+    [
+      "ssssssss",
+      "ssssssss",
+      "ssssssss",
+      "ssssssss",
+      "ssssssss",
+      "ssssssss",
+      "ssssssss",
+      "ssssssss",
+      "ssssssss",
+      "ssssssss",
+      "ssssssss",
+      "ssssssss"
+    ],
+    [
+      "hhh  hhh",
+      "hep  peh",
+      "h     th",
+      "he    eh",
+      "h      h",
+      "        ",
+      "        ",
+      "h      h",
+      "he    eh",
+      "h r    h",
+      "hep  peh",
+      "hhh  hhh"
+    ],
+    [
+      "bbb  bbb",
+      "bep  peb",
+      "b      b",
+      "be    eb",
+      "b      b",
+      "        ",
+      "        ",
+      "b      b",
+      "be    eb",
+      "b      b",
+      "bep  peb",
+      "bbb  bbb"
+    ],
+    [
+      "bbb  bbb",
+      "bep  peb",
+      "b      b",
+      "be    eb",
+      "b      b",
+      "        ",
+      "        ",
+      "b      b",
+      "be    eb",
+      "b      b",
+      "bep  peb",
+      "bbb  bbb"
+    ],
+    [
+      "llllllll",
+      "lep  pel",
+      "l      l",
+      "le    el",
+      "l      l",
+      "l      l",
+      "l      l",
+      "l      l",
+      "le    el",
+      "l      l",
+      "lep  pel",
+      "llllllll"
+    ],
+    [
+      "bbbbbbbb",
+      "bep  peb",
+      "b      b",
+      "be    eb",
+      "b      b",
+      "b      b",
+      "b   c  b",
+      "b      b",
+      "be    eb",
+      "b      b",
+      "bep  peb",
+      "bbbbbbbb"
+    ],
+    [
+      "aaaaaaaa",
+      "aaaaaaaa",
+      "aaaaaaaa",
+      "aaaaaaaa",
+      "aaaaaaaa",
+      "aaaaaaaa",
+      "aaaaaaaa",
+      "aaaaaaaa",
+      "aaaaaaaa",
+      "aaaaaaaa",
+      "aaaaaaaa",
+      "aaaaaaaa"
+    ]
+  ],
+  "wires": [],
+  "markers": {
+    "data": {"kind":"link","at":[4,5,6]},
+    "fittings_1": {"kind":"loot","at":[6,1,2]},
+    "machinery_1": {"kind":"loot","at":[2,1,9]},
+    "power": {"kind":"link","at":[4,5,6]}
+  },
+  "settings": {
+    "4 5 6": {"color":"green"}
+  }
+}

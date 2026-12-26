@@ -160,6 +160,7 @@
   "settings": {
     "2 5 2": {"color":"cyan"},
     "13 5 2": {"color":"red"},
+    "8 5 8": {"color":"green"},
     "2 5 13": {"color":"white"},
     "13 5 13": {"color":"cyan"}
   }

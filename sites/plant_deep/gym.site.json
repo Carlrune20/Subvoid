@@ -162,9 +162,9 @@
     "power": {"kind":"link","at":[8,5,8]}
   },
   "settings": {
-    "4 5 4": {"brightness":"100"},
-    "11 5 4": {"brightness":"100"},
-    "4 5 11": {"brightness":"100"},
-    "11 5 11": {"brightness":"100"}
+    "4 5 4": {"brightness":"100","color":"white"},
+    "11 5 4": {"brightness":"100","color":"white"},
+    "4 5 11": {"brightness":"100","color":"white"},
+    "11 5 11": {"brightness":"100","color":"white"}
   }
 }

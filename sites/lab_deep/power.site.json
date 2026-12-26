@@ -172,6 +172,7 @@
     "13 1 2": {"fuel":"100"},
     "13 1 4": {"fuel":"100"},
     "1 1 11": {"locked":"true"},
-    "4 2 14": {"/home/inbox/readme":"Reports arrive here.\n","archive":"work_gate","name":"gate-{level}"}
+    "4 2 14": {"/home/inbox/readme":"Reports arrive here.\n","archive":"work_gate","name":"gate-{level}"},
+    "8 5 8": {"color":"amber"}
   }
 }

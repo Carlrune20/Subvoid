@@ -157,6 +157,7 @@
     "power": {"kind":"link","at":[8,5,8]}
   },
   "settings": {
-    "10 2 14": {"archive":"work_machines","name":"pumps-{level}"}
+    "10 2 14": {"archive":"work_machines","name":"pumps-{level}"},
+    "8 5 8": {"color":"green"}
   }
 }

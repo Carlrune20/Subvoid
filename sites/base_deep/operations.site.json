@@ -166,9 +166,9 @@
   "settings": {
     "2 2 3": {"/etc/motd":"Operations, base {mark}\nOrders are at the bottom of the file, as always.\n","/home/orders":"1  Hold the upper levels.\n2  If the upper levels fall, hold the lower levels.\n3  There is no third order. Stop asking.\n","archive":"work_guards","name":"plan-{level}"},
     "13 2 3": {"/etc/motd":"Lines\nNorth  dead\nEast   dead\nWest   answers, but not in words\n","archive":"work_machines","name":"lines-{level}"},
-    "4 5 4": {"brightness":"100"},
-    "11 5 4": {"brightness":"100"},
-    "4 5 11": {"brightness":"100"},
-    "11 5 11": {"brightness":"100"}
+    "4 5 4": {"brightness":"100","color":"white"},
+    "11 5 4": {"brightness":"100","color":"white"},
+    "4 5 11": {"brightness":"100","color":"white"},
+    "11 5 11": {"brightness":"100","color":"white"}
   }
 }

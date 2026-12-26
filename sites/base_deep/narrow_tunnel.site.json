@@ -1,0 +1,46 @@
+{
+  "format": 1,
+  "size": [4,6,3],
+  "palette": {
+    "i": "subvoid:industrial_floor",
+    "d": "subvoid:drain_concrete[axis=x]",
+    "h": "subvoid:heavy_riveted_armor",
+    "a": "subvoid:hazard_base_concrete",
+    "r": "subvoid:raw_cast_concrete",
+    "p": "subvoid:pipe[axis=x]"
+  },
+  "layers": [
+    [
+      "iiii",
+      "iiii",
+      "dddd"
+    ],
+    [
+      "haaa",
+      "    ",
+      "    "
+    ],
+    [
+      "hrrr",
+      "    ",
+      "    "
+    ],
+    [
+      "hrrr",
+      "    ",
+      "    "
+    ],
+    [
+      "hrrr",
+      "pppp",
+      "    "
+    ],
+    [
+      "rrrr",
+      "rrrr",
+      "rrrr"
+    ]
+  ],
+  "wires": [],
+  "markers": {}
+}

@@ -9,6 +9,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Set;
 import java.util.concurrent.ConcurrentHashMap;
+import net.minecraft.core.BlockPos;
 import net.minecraft.core.HolderGetter;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.nbt.CompoundTag;
@@ -28,6 +29,9 @@ import subvoid.api.Wire;
 import subvoid.blueprint.Area;
 import subvoid.blueprint.StructureFile;
 import subvoid.mod.Subvoid;
+import subvoid.mod.content.ComputerMachine;
+import subvoid.mod.content.MachineBlock;
+import subvoid.mod.content.MachineBlockEntity;
 import subvoid.mod.wiring.WireStorage;
 import subvoid.mod.wiring.Welds;
 
@@ -53,9 +57,27 @@ record Part(BlockKey size, List<Placed> blocks, Map<BlockKey, BlockState> states
     /** World generation runs on many threads. */
     private static final Map<String, Part> LOADED = new ConcurrentHashMap<>();
 
-    static Part get(String name) { return LOADED.computeIfAbsent(name, Part::load); }
+    private static final Map<String, Integer> WATTS = new ConcurrentHashMap<>();
+    private static final int COMPUTER = 75;
 
-    static void forget() { LOADED.clear(); }
+    static Part get(String name) { return Passage.is(name) ? Passage.get(name) : LOADED.computeIfAbsent(name, Part::load); }
+
+    /** How much power everything in a piece takes. */
+    static int watts(String name) { return WATTS.computeIfAbsent(name, part -> get(part).blocks.stream().mapToInt(Part::watts).sum()); }
+
+    private static int watts(Placed block) {
+        if (!(block.state.getBlock() instanceof MachineBlock machine) || !(machine.newBlockEntity(BlockPos.ZERO, block.state) instanceof MachineBlockEntity entity)) return 0;
+        // A computer takes nothing before it runs
+        if (entity instanceof ComputerMachine) return COMPUTER;
+        int bright = block.settings != null && block.settings.contains("brightness") ? Integer.parseInt(block.settings.getString("brightness")) : 100;
+        return (int) (entity.power(POWER).demand() * bright / 100 / 1000);
+    }
+
+    static void forget() {
+        LOADED.clear();
+        WATTS.clear();
+        Passage.forget();
+    }
 
     private static Part load(String name) {
         ResourceLocation file = Subvoid.id("sites/" + name + ".nbt");

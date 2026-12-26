@@ -17,15 +17,15 @@
               "function": "minecraft:set_count",
               "count": {
                 "type": "minecraft:uniform",
-                "min": 1,
-                "max": 2
+                "min": 2,
+                "max": 4
               }
             }
           ]
         },
         {
           "type": "minecraft:item",
-          "name": "subvoid:water_channel",
+          "name": "subvoid:control_rod",
           "weight": 3,
           "functions": [
             {
@@ -40,33 +40,23 @@
         },
         {
           "type": "minecraft:item",
-          "name": "subvoid:neutron_reflector",
+          "name": "subvoid:rod_frame",
           "weight": 2,
           "functions": [
             {
               "function": "minecraft:set_count",
               "count": {
                 "type": "minecraft:uniform",
-                "min": 1,
-                "max": 3
+                "min": 2,
+                "max": 4
               }
             }
           ]
         },
         {
           "type": "minecraft:item",
-          "name": "subvoid:heat_spreader",
-          "weight": 2,
-          "functions": [
-            {
-              "function": "minecraft:set_count",
-              "count": {
-                "type": "minecraft:uniform",
-                "min": 1,
-                "max": 3
-              }
-            }
-          ]
+          "name": "subvoid:fuel_assembly",
+          "weight": 1
         }
       ]
     },
@@ -77,6 +67,21 @@
         "max": 2
       },
       "entries": [
+        {
+          "type": "minecraft:item",
+          "name": "subvoid:hot_water_pipe",
+          "weight": 4,
+          "functions": [
+            {
+              "function": "minecraft:set_count",
+              "count": {
+                "type": "minecraft:uniform",
+                "min": 4,
+                "max": 10
+              }
+            }
+          ]
+        },
         {
           "type": "minecraft:item",
           "name": "subvoid:water_pipe",

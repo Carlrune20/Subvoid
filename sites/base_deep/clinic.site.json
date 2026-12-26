@@ -165,9 +165,9 @@
   },
   "settings": {
     "3 2 2": {"archive":"work_medical","name":"clinic-{level}"},
-    "4 5 4": {"brightness":"100"},
-    "11 5 4": {"brightness":"100"},
-    "4 5 11": {"brightness":"100"},
-    "11 5 11": {"brightness":"100"}
+    "4 5 4": {"brightness":"100","color":"white"},
+    "11 5 4": {"brightness":"100","color":"white"},
+    "4 5 11": {"brightness":"100","color":"white"},
+    "11 5 11": {"brightness":"100","color":"white"}
   }
 }

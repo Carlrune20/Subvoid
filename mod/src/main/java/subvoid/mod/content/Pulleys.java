@@ -252,7 +252,8 @@ public final class Pulleys {
             }
             switch (frame.topic()) {
                 case Frame.STOP -> stops.put(number, FORGET_TICKS);
-                case Frame.CALL -> go(number);
+                // Whoever calls it to where it is wants to go on from there
+                case Frame.CALL -> go(moving() || number != height() ? number : stops.higherKey(number) == null ? stops.firstKey() : stops.higherKey(number));
                 // A switch on the same network says 0 and 1 to everyone, which would send it to the bottom.
                 case Frame.SET -> { if (frame.to().equals(address()) && number >= 1 && number <= stops.size()) go(stops.keySet().stream().skip(number - 1).findFirst().orElseThrow()); }
                 default -> {}

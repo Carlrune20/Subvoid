@@ -1,0 +1,43 @@
+{
+  "format": 1,
+  "size": [4,5,4],
+  "palette": {
+    "s": "subvoid:steel_grating_slab[type=bottom,waterlogged=false]",
+    "l": "subvoid:lab_panel_raised",
+    "t": "subvoid:teal_panel"
+  },
+  "layers": [
+    [
+      "....",
+      "....",
+      "....",
+      "...."
+    ],
+    [
+      "ssss",
+      "slls",
+      "slls",
+      "ssss"
+    ],
+    [
+      "    ",
+      " tt ",
+      " tt ",
+      "    "
+    ],
+    [
+      "    ",
+      " ll ",
+      " ll ",
+      "    "
+    ],
+    [
+      "    ",
+      " ll ",
+      " ll ",
+      "    "
+    ]
+  ],
+  "wires": [],
+  "markers": {}
+}

@@ -161,6 +161,7 @@
     "power": {"kind":"link","at":[8,5,8]}
   },
   "settings": {
-    "11 2 14": {"archive":"work_office","name":"beds-{level}"}
+    "11 2 14": {"archive":"work_office","name":"beds-{level}"},
+    "8 5 8": {"color":"warm"}
   }
 }

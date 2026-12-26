@@ -161,6 +161,7 @@
   },
   "settings": {
     "11 2 14": {"archive":"work_science","name":"casks-{level}"},
+    "8 5 8": {"color":"amber"},
     "12 5 12": {"color":"amber"}
   }
 }

@@ -159,6 +159,7 @@
     "power": {"kind":"link","at":[8,5,8]}
   },
   "settings": {
-    "4 2 1": {"archive":"work_guards","name":"ammunition-{level}"}
+    "4 2 1": {"archive":"work_guards","name":"ammunition-{level}"},
+    "8 5 8": {"color":"red"}
   }
 }

@@ -1,0 +1,101 @@
+{
+  "format": 1,
+  "size": [8,7,8],
+  "palette": {
+    "r": "subvoid:raised_access_floor",
+    "l": "subvoid:lab_service_wall",
+    "o": "subvoid:louvered_vent[axis=x]",
+    "a": "subvoid:lab_panel_clamped",
+    "s": "subvoid:steel_storage_crate[facing=west]",
+    "b": "subvoid:lab_panel_bolted",
+    "t": "subvoid:terminal[active=false,facing=north,glass=whole,phosphor=cyan]",
+    "e": "subvoid:teal_panel",
+    "c": "subvoid:ceiling_light[active=false,face=ceiling,facing=north,glass=whole]",
+    "_": "subvoid:lab_tile"
+  },
+  "layers": [
+    [
+      "rrrrrrrr",
+      "rrrrrrrr",
+      "rrrrrrrr",
+      "rrrrrrrr",
+      "rrrrrrrr",
+      "rrrrrrrr",
+      "rrrrrrrr",
+      "rrrrrrrr"
+    ],
+    [
+      "lll  lll",
+      "lo    ol",
+      "lo    ol",
+      "        ",
+      "        ",
+      "l      l",
+      "laa   sl",
+      "lll  lll"
+    ],
+    [
+      "bbb  bbb",
+      "bo    ob",
+      "bo    ob",
+      "        ",
+      "        ",
+      "b      b",
+      "b t    b",
+      "bbb  bbb"
+    ],
+    [
+      "bbb  bbb",
+      "bo    ob",
+      "bo    ob",
+      "        ",
+      "        ",
+      "b      b",
+      "b      b",
+      "bbb  bbb"
+    ],
+    [
+      "eeeeeeee",
+      "e      e",
+      "e      e",
+      "e      e",
+      "e      e",
+      "e      e",
+      "e      e",
+      "eeeeeeee"
+    ],
+    [
+      "bbbbbbbb",
+      "b      b",
+      "b      b",
+      "b      b",
+      "b   c  b",
+      "b      b",
+      "b      b",
+      "bbbbbbbb"
+    ],
+    [
+      "________",
+      "________",
+      "________",
+      "________",
+      "________",
+      "________",
+      "________",
+      "________"
+    ]
+  ],
+  "wires": [
+    {"type":"subvoid:red_wire","from":"4 5 4 power","to":"2 2 6 power","stops":[],"path":[[31,47,36],[31,47,55],[15,47,55],[15,16,55],[15,16,54]]},
+    {"type":"subvoid:data_wire","from":"4 5 4 data","to":"2 2 6 data","stops":[],"path":[[40,47,36],[40,47,55],[32,47,55],[32,31,55],[32,31,56],[24,31,56],[24,16,56],[24,16,54]]}
+  ],
+  "markers": {
+    "data": {"kind":"link","at":[4,5,4]},
+    "electrics_1": {"kind":"loot","at":[6,1,6]},
+    "power": {"kind":"link","at":[4,5,4]}
+  },
+  "settings": {
+    "2 2 6": {"/etc/motd":"Sixth attempt.\n","/home/log/day":"The room next door asked if I heard it too.\nThere is no room next door.\n  {name:e}\n","name":"nook-{level}"},
+    "4 5 4": {"color":"blue"}
+  }
+}

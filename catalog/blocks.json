@@ -163695,6 +163695,30 @@
           ]
         }
       ]
+    },
+    {
+      "id": "minecraft:water",
+      "material": {
+        "breachTier": 0,
+        "toughness": 0.0,
+        "reflectivity": 0.6,
+        "roughness": 0.1,
+        "wetness": 1.0,
+        "absorbLow": 0.01,
+        "absorbMid": 0.02,
+        "absorbHigh": 0.05,
+        "soundLoss": 6.0
+      },
+      "states": [
+        {
+          "properties": {
+            "level": "0"
+          },
+          "default": true,
+          "light": 0,
+          "shape": []
+        }
+      ]
     }
   ]
 }

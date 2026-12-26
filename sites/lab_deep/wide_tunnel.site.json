@@ -1,0 +1,47 @@
+{
+  "format": 1,
+  "size": [4,6,3],
+  "palette": {
+    "i": "subvoid:industrial_floor",
+    "s": "subvoid:steel_grating",
+    "h": "subvoid:heavy_bunker_wall",
+    "a": "subvoid:hazard_base_concrete",
+    "r": "subvoid:raw_cast_concrete",
+    "e": "subvoid:heavy_pipe[down=false,east=true,north=true,south=true,up=false,west=true]",
+    "t": "subvoid:steel_plate"
+  },
+  "layers": [
+    [
+      "iiii",
+      "ssss",
+      "iiii"
+    ],
+    [
+      "haaa",
+      "    ",
+      "    "
+    ],
+    [
+      "hrrr",
+      "    ",
+      "    "
+    ],
+    [
+      "hrrr",
+      "    ",
+      "    "
+    ],
+    [
+      "hrrr",
+      "eeee",
+      "    "
+    ],
+    [
+      "trrr",
+      "trrr",
+      "trrr"
+    ]
+  ],
+  "wires": [],
+  "markers": {}
+}

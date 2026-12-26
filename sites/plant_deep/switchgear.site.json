@@ -162,6 +162,7 @@
   },
   "settings": {
     "14 1 11": {"locked":"true"},
-    "11 2 14": {"archive":"work_machines","name":"switches-{level}"}
+    "11 2 14": {"archive":"work_machines","name":"switches-{level}"},
+    "8 5 8": {"color":"cyan"}
   }
 }

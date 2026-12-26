@@ -172,9 +172,9 @@
   "settings": {
     "2 2 3": {"/etc/motd":"Good morning. You have 214 unread messages.\n","/home/mail/1":"From {name:b}: Who took the good chair?\n","/home/mail/2":"From {name:e}: It was me. I am not giving it back.\n","/home/mail/3":"From {name:b}: Has anyone seen {name:e} today?\n","archive":"work_office","name":"desk_a-{level}"},
     "13 2 3": {"/etc/motd":"Forms must be sent before noon.\n","/home/forms/27":"Form 27: request for a new form 26.\n","/home/forms/31":"Form 31: report of a noise.\n  Where:      under the floor\n  How often:  every night, a little later each time\n  Signed:     {name:a}\n","archive":"work_office","name":"desk_b-{level}"},
-    "4 5 4": {"brightness":"100"},
-    "11 5 4": {"brightness":"100"},
-    "4 5 11": {"brightness":"100"},
-    "11 5 11": {"brightness":"100"}
+    "4 5 4": {"brightness":"100","color":"white"},
+    "11 5 4": {"brightness":"100","color":"white"},
+    "4 5 11": {"brightness":"100","color":"white"},
+    "11 5 11": {"brightness":"100","color":"white"}
   }
 }
