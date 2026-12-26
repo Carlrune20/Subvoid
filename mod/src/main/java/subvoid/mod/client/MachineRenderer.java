@@ -58,9 +58,11 @@ import subvoid.mod.content.Peripherals;
 import subvoid.mod.content.PowerCell;
 import subvoid.mod.content.Pulleys;
 import subvoid.mod.content.ScreenView;
+import subvoid.mod.content.Solar;
 import subvoid.mod.content.Terminal;
 import subvoid.mod.content.Toothed;
 import subvoid.sim.hardware.Panels;
+import subvoid.sim.sky.Sun;
 
 /** Draws the parts of machines that move or change: shafts, fan rotors, ropes and terminal screens. */
 final class MachineRenderer implements BlockEntityRenderer<MachineBlockEntity> {
@@ -72,6 +74,9 @@ final class MachineRenderer implements BlockEntityRenderer<MachineBlockEntity> {
             CHAIN_LINK = ModelResourceLocation.standalone(Subvoid.id("block/chain_link")),
             SHAFT_PANEL = ModelResourceLocation.standalone(Subvoid.id("block/gearbox_shaft_panel")),
             PLAIN_PANEL = ModelResourceLocation.standalone(Subvoid.id("block/gearbox_panel")),
+            SOLAR_NECK = ModelResourceLocation.standalone(Subvoid.id("block/solar_neck")),
+            SOLAR_FRAME = ModelResourceLocation.standalone(Subvoid.id("block/solar_frame")),
+            SOLAR_PANEL = ModelResourceLocation.standalone(Subvoid.id("block/solar_panel")),
             BEACON_MIRROR = ModelResourceLocation.standalone(Subvoid.id("block/rotating_hazard_beacon_mirror"));
     /** The top left corner and the width of a terminal's text, in pixels, before its screen is tilted. */
     private static final float SCREEN_X = 13.6f, SCREEN_Y = 14.8f, SCREEN_Z = 5.9f, SCREEN_WIDTH = 11.4f;
@@ -180,6 +185,7 @@ final class MachineRenderer implements BlockEntityRenderer<MachineBlockEntity> {
                 model(Minecraft.getInstance().getModelManager().getModel(FAN_ROTOR), state, pose, buffers, LevelRenderer.getLightColor(machine.getLevel(), ahead), overlay);
                 pose.popPose();
             }
+            case Solar.Array array -> solar(array, partialTick, pose, buffers, overlay);
             default -> {}
         }
         Rotors.draw(state, port -> machine.angle(port, partialTick), side -> brighter(light, LevelRenderer.getLightColor(machine.getLevel(), machine.getBlockPos().relative(side))), pose, buffers, overlay);
@@ -187,6 +193,29 @@ final class MachineRenderer implements BlockEntityRenderer<MachineBlockEntity> {
             if (near(machine, CHAIN_RANGE)) for (int wheel : chained.chains().first()) chain(machine, chained, wheel, partialTick, pose, buffers, overlay);
             tying(machine, chained, pose, buffers);
         }
+    }
+
+    /** The table and its panels, which are made lying flat and facing north. */
+    private static void solar(Solar.Array array, float partialTick, PoseStack pose, MultiBufferSource buffers, int overlay) {
+        BlockState state = array.getBlockState();
+        var models = Minecraft.getInstance().getModelManager();
+        int light = LevelRenderer.getLightColor(array.getLevel(), array.getBlockPos().above());
+        pose.pushPose();
+        pose.translate(0.5, Solar.MIDDLE / 16, 0.5);
+        pose.mulPose(Axis.YP.rotationDegrees((float) -array.bearing(array.getLevel().getGameTime() + partialTick)));
+        pose.translate(-0.5, -0.5, -0.5);
+        model(models.getModel(SOLAR_NECK), state, pose, buffers, light, overlay);
+        pose.translate(0.5, 0.5, 0.5);
+        pose.mulPose(Axis.XP.rotation((float) -Sun.LEAN));
+        pose.translate(-0.5, -0.5, -0.5);
+        model(models.getModel(SOLAR_FRAME), state, pose, buffers, light, overlay);
+        for (int i = 0; i < array.panels(); i++) {
+            pose.pushPose();
+            pose.translate((i % Solar.WIDE - (Solar.WIDE - 1) / 2.0) * Solar.PANEL / 16, 0, ((Solar.HIGH - 1) / 2.0 - i / Solar.WIDE) * Solar.PANEL / 16);
+            model(models.getModel(SOLAR_PANEL), state, pose, buffers, light, overlay);
+            pose.popPose();
+        }
+        pose.popPose();
     }
 
     /** What people see on a rack or behind the wire of a cage. */
@@ -543,6 +572,7 @@ final class MachineRenderer implements BlockEntityRenderer<MachineBlockEntity> {
         AABB box = new AABB(machine.getBlockPos());
         return switch (machine) {
             case Pulleys.Pulley pulley -> box.expandTowards(0, -64, 0);
+            case Solar.Array array -> box.inflate(1, 0, 1).expandTowards(0, 2, 0);
             case Peripherals.Panel panel -> box.inflate(Math.max(panel.display().wide(), panel.display().high()));
             // As far as a cogwheel or a chain around one reaches.
             case Chained chained -> {

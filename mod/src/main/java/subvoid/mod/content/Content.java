@@ -86,6 +86,11 @@ public final class Content {
         for (DeferredRegister<?> register : List.of(BLOCKS, ITEMS)) register.addAlias(Subvoid.id("battery"), POWER_RIG.getId());
         ITEMS.addAlias(Subvoid.id("battery_cell"), Subvoid.id(PowerCell.LITHIUM.id));
     }
+    /** Turns a table of solar panels, which people put on it. */
+    public static final DeferredBlock<MachineBlock> SOLAR_ARRAY = machine("solar_array", () -> new Solar.ArrayBlock(machinery(), power("power", Flow.OUT, Side.SOUTH, 3, 0), data(Flow.BOTH, Side.SOUTH, 4, 0)).leads(Outlets.STANDING, "power", "data"));
+    static final DeferredBlock<Solar.Table> SOLAR_TABLE = BLOCKS.register("solar_table", () -> new Solar.Table(metal()));
+    public static final DeferredItem<Item> SOLAR_PANEL = ITEMS.registerSimpleItem("solar_panel", new Item.Properties().stacksTo(16));
+    public static final DeferredBlock<MachineBlock> SUN_SENSOR = machine("sun_sensor", () -> new MachineBlock.Facing(machinery(), Solar.Sensor::new, new AABB(4, 0, 4, 12, 12, 12), data(Flow.OUT, Side.SOUTH, 3, 0)).leads(Outlets.STANDING, "data"));
     public static final DeferredBlock<MachineBlock> JUNCTION = facing("junction", machinery(), Machines.Junction::new,
             power("up", Flow.BOTH, Side.UP), power("down", Flow.BOTH, Side.DOWN), power("front", Flow.BOTH, Side.NORTH),
             power("back", Flow.BOTH, Side.SOUTH), power("left", Flow.BOTH, Side.WEST), power("right", Flow.BOTH, Side.EAST));

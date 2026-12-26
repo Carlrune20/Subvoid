@@ -217,6 +217,9 @@ public final class SubvoidClient {
             event.register(MachineRenderer.SHAFT_PANEL);
             event.register(MachineRenderer.PLAIN_PANEL);
             event.register(MachineRenderer.BEACON_MIRROR);
+            event.register(MachineRenderer.SOLAR_NECK);
+            event.register(MachineRenderer.SOLAR_FRAME);
+            event.register(MachineRenderer.SOLAR_PANEL);
             Rotors.MODELS.forEach(event::register);
             event.register(LootBagRenderer.MODEL);
             for (Mod mod : Mod.values()) event.register(GunModel.part(mod));

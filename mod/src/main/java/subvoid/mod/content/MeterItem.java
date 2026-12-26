@@ -73,7 +73,7 @@ public final class MeterItem extends Item {
         ServerLevel level = (ServerLevel) player.level();
         Vec3 eye = player.getEyePosition();
         BlockHitResult hit = player.pick(player.blockInteractionRange(), 1, false) instanceof BlockHitResult block && block.getType() == HitResult.Type.BLOCK ? block : null;
-        MachineBlockEntity machine = hit != null && level.getBlockEntity(hit.getBlockPos()) instanceof MachineBlockEntity found ? found : null;
+        MachineBlockEntity machine = hit == null ? null : Solar.at(level, hit.getBlockPos());
         Port port = machine == null ? null : aim(player.getMainHandItem(), machine, eye, hit.getLocation());
         // A wire covers the pin that it ends at.
         if (port != null) return pin(level, machine, port);
