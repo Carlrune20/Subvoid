@@ -115,14 +115,14 @@
       "_              _",
       "_              _",
       "_              _",
-      "_   i          _",
+      "_   i      i   _",
       "_              _",
       "_              _",
       "_              _",
       "_       g      _",
       "_              _",
       "_              _",
-      "_          i   _",
+      "_   i      i   _",
       "_              _",
       "_              _",
       "_              _",
@@ -150,7 +150,9 @@
   "wires": [
     {"type":"subvoid:red_wire","from":"8 5 8 power","to":"4 5 4 power","stops":[],"path":[[63,47,68],[63,47,37],[31,47,37],[31,47,36]]},
     {"type":"subvoid:red_wire","from":"8 5 8 power","to":"11 5 11 power","stops":[],"path":[[63,47,68],[63,47,69],[87,47,69],[87,47,92]]},
-    {"type":"subvoid:red_wire","from":"8 5 8 power","to":"2 1 1 power","stops":[],"path":[[63,47,68],[62,47,68],[62,47,8],[40,47,8],[40,8,8],[24,8,8],[24,8,9]]},
+    {"type":"subvoid:red_wire","from":"8 5 8 power","to":"11 5 4 power","stops":[],"path":[[63,47,68],[62,47,68],[62,47,36],[87,47,36]]},
+    {"type":"subvoid:red_wire","from":"8 5 8 power","to":"4 5 11 power","stops":[],"path":[[63,47,68],[31,47,68],[31,47,92]]},
+    {"type":"subvoid:red_wire","from":"8 5 8 power","to":"2 1 1 power","stops":[],"path":[[63,47,68],[61,47,68],[61,47,8],[40,47,8],[40,8,8],[24,8,8],[24,8,9]]},
     {"type":"subvoid:data_wire","from":"8 5 8 data","to":"2 1 1 data","stops":[],"path":[[72,47,68],[72,47,65],[8,47,65],[8,47,10],[8,8,10],[15,8,10],[15,8,9]]}
   ],
   "markers": {
@@ -162,6 +164,6 @@
     "power": {"kind":"link","at":[8,5,8]}
   },
   "settings": {
-    "2 1 1": {"/etc/startup":"while true; do\n  clear\n  color cyan \"Plan for this year\"\n  echo \"\"\n  echo \"1  Finish the lower levels\"\n  echo \"2  Find out who built them\"\n  echo \"3  Stop\"\n  sleep 14\n  clear\n  color cyan \"Questions\"\n  echo \"\"\n  echo \"\"\n  color yellow \"Please, only one at a time.\"\n  color gray \"And only people from here.\"\n  sleep 14\ndone\n","disk":"hdd","letters":"4","name":"talk-{level}","parts":"basic_board basic_supply basic_processor basic_memory basic_graphics basic_network","phosphor":"white"}
+    "2 1 1": {"/etc/startup":"while true; do\n  clear\n  color cyan \"Plan for this year\"\n  echo \"\"\n  echo \"1  Finish the lower levels\"\n  echo \"2  Find out who built them\"\n  echo \"3  Stop\"\n  sleep 14\n  clear\n  color cyan \"Questions\"\n  echo \"\"\n  echo \"\"\n  color yellow \"Please, only one at a time.\"\n  color gray \"And only people from here.\"\n  sleep 14\ndone\n","disk":"hdd","letters":"3","name":"talk-{level}","parts":"basic_board basic_supply basic_processor basic_memory basic_graphics basic_network","phosphor":"white"}
   }
 }

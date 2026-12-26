@@ -252,7 +252,9 @@ public abstract class MachineBlockEntity extends BlockEntity implements Machine 
     protected final void shine(int light) {
         if (level == null) return;
         AuxiliaryLightManager lights = level.getAuxLightManager(worldPosition);
-        if (lights != null && lights.getLightAt(worldPosition) != light) lights.setLightAt(worldPosition, light);
+        if (lights == null || lights.getLightAt(worldPosition) == light) return;
+        lights.setLightAt(worldPosition, light);
+        if (level instanceof ServerLevel server) FreshLight.changed(server, worldPosition);
     }
 
     /** Marks the chunk to be saved, without telling the blocks around it. */

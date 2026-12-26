@@ -211,6 +211,6 @@
     "power": {"kind":"link","at":[8,1,13]}
   },
   "settings": {
-    "13 1 6": {"/etc/startup":"while true; do\n  clear\n  color cyan \"Today\"\n  echo \"\"\n  echo \"Soup\"\n  echo \"Soup with bread\"\n  color yellow \"Bread is out\"\n  echo \"\"\n  color gray \"Yesterday: soup\"\n  sleep 14\n  clear\n  color cyan \"Please\"\n  echo \"\"\n  echo \"Bring back the cups.\"\n  echo \"We had 80. We have 11.\"\n  echo \"\"\n  color gray \"{name:c}, kitchen\"\n  sleep 14\ndone\n","disk":"hdd","letters":"3","name":"menu","parts":"basic_board basic_supply basic_processor basic_memory basic_graphics basic_network","phosphor":"white"}
+    "13 1 6": {"/etc/startup":"while true; do\n  clear\n  color cyan \"Today\"\n  echo \"\"\n  echo \"Soup\"\n  echo \"Soup with bread\"\n  color yellow \"Bread is out\"\n  echo \"\"\n  color gray \"Yesterday: soup\"\n  sleep 14\n  clear\n  color cyan \"Please\"\n  echo \"\"\n  echo \"Bring back the cups.\"\n  echo \"We had 80. We have 11.\"\n  echo \"\"\n  color gray \"{name:c}, kitchen\"\n  sleep 14\ndone\n","disk":"hdd","letters":"2","name":"menu","parts":"basic_board basic_supply basic_processor basic_memory basic_graphics basic_network","phosphor":"white"}
   }
 }

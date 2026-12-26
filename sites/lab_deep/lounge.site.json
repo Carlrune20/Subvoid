@@ -167,7 +167,7 @@
     "power": {"kind":"link","at":[8,5,8]}
   },
   "settings": {
-    "2 1 1": {"/etc/startup":"s=(20 25 30 34 37 39 40 39 37 34 30 25 20 15 10 6 3 1 0 1 3 6 10 15)\npad=\"                                          \"\nt=0\nwhile true; do\n  a=$((${s[t % 24]} / 2))\n  echo \"${pad:0:a}$(color cyan '~')\"\n  t=$((t + 1))\n  sleep 1\ndone\n","disk":"hdd","letters":"4","name":"cinema-{level}","parts":"basic_board basic_supply basic_processor basic_memory basic_graphics basic_network","phosphor":"white"},
+    "2 1 1": {"/etc/startup":"s=(20 25 30 34 37 39 40 39 37 34 30 25 20 15 10 6 3 1 0 1 3 6 10 15)\npad=\"                                          \"\nt=0\nwhile true; do\n  a=$((${s[t % 24]} / 2))\n  echo \"${pad:0:a}$(color cyan '~')\"\n  t=$((t + 1))\n  sleep 1\ndone\n","disk":"hdd","letters":"3","name":"cinema-{level}","parts":"basic_board basic_supply basic_processor basic_memory basic_graphics basic_network","phosphor":"white"},
     "14 2 2": {"/etc/motd":"One game each, then the next one.\n","/etc/startup":"pkg install safe\nsafe\n","disk":"hdd floppy:safe","name":"game1-{level}"},
     "14 2 4": {"/etc/motd":"One game each, then the next one.\n","/etc/startup":"pkg install safe\nsafe\n","disk":"hdd floppy:safe","name":"game2-{level}"}
   }
