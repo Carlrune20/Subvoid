@@ -1770,6 +1770,138 @@
       "absorb_mid": 0.08,
       "absorb_high": 0.07,
       "sound_loss": 22
+    },
+    "subvoid:water_pipe": {
+      "breach_tier": 1,
+      "toughness": 25,
+      "reflectivity": 0.3,
+      "roughness": 0.5,
+      "wetness": 0.3,
+      "absorb_low": 0.08,
+      "absorb_mid": 0.08,
+      "absorb_high": 0.07,
+      "sound_loss": 22
+    },
+    "subvoid:steam_pipe": {
+      "breach_tier": 1,
+      "toughness": 25,
+      "reflectivity": 0.3,
+      "roughness": 0.5,
+      "wetness": 0.3,
+      "absorb_low": 0.08,
+      "absorb_mid": 0.08,
+      "absorb_high": 0.07,
+      "sound_loss": 22
+    },
+    "subvoid:water_valve": {
+      "breach_tier": 1,
+      "toughness": 25,
+      "reflectivity": 0.3,
+      "roughness": 0.5,
+      "wetness": 0.3,
+      "absorb_low": 0.08,
+      "absorb_mid": 0.08,
+      "absorb_high": 0.07,
+      "sound_loss": 22
+    },
+    "subvoid:steam_valve": {
+      "breach_tier": 1,
+      "toughness": 25,
+      "reflectivity": 0.3,
+      "roughness": 0.5,
+      "wetness": 0.3,
+      "absorb_low": 0.08,
+      "absorb_mid": 0.08,
+      "absorb_high": 0.07,
+      "sound_loss": 22
+    },
+    "subvoid:steam_vent": {
+      "breach_tier": 1,
+      "toughness": 25,
+      "reflectivity": 0.3,
+      "roughness": 0.5,
+      "wetness": 0.3,
+      "absorb_low": 0.08,
+      "absorb_mid": 0.08,
+      "absorb_high": 0.07,
+      "sound_loss": 22
+    },
+    "subvoid:water_pump": {
+      "breach_tier": 1,
+      "toughness": 25,
+      "reflectivity": 0.3,
+      "roughness": 0.5,
+      "wetness": 0.3,
+      "absorb_low": 0.08,
+      "absorb_mid": 0.08,
+      "absorb_high": 0.07,
+      "sound_loss": 22
+    },
+    "subvoid:water_tank": {
+      "breach_tier": 1,
+      "toughness": 25,
+      "reflectivity": 0.3,
+      "roughness": 0.5,
+      "wetness": 0.3,
+      "absorb_low": 0.08,
+      "absorb_mid": 0.08,
+      "absorb_high": 0.07,
+      "sound_loss": 22
+    },
+    "subvoid:steam_turbine": {
+      "breach_tier": 1,
+      "toughness": 25,
+      "reflectivity": 0.3,
+      "roughness": 0.5,
+      "wetness": 0.3,
+      "absorb_low": 0.08,
+      "absorb_mid": 0.08,
+      "absorb_high": 0.07,
+      "sound_loss": 22
+    },
+    "subvoid:condenser": {
+      "breach_tier": 1,
+      "toughness": 25,
+      "reflectivity": 0.3,
+      "roughness": 0.5,
+      "wetness": 0.3,
+      "absorb_low": 0.08,
+      "absorb_mid": 0.08,
+      "absorb_high": 0.07,
+      "sound_loss": 22
+    },
+    "subvoid:geothermal_tap": {
+      "breach_tier": 1,
+      "toughness": 25,
+      "reflectivity": 0.3,
+      "roughness": 0.5,
+      "wetness": 0.3,
+      "absorb_low": 0.08,
+      "absorb_mid": 0.08,
+      "absorb_high": 0.07,
+      "sound_loss": 22
+    },
+    "subvoid:reactor_core": {
+      "breach_tier": 1,
+      "toughness": 25,
+      "reflectivity": 0.3,
+      "roughness": 0.5,
+      "wetness": 0.3,
+      "absorb_low": 0.08,
+      "absorb_mid": 0.08,
+      "absorb_high": 0.07,
+      "sound_loss": 22
+    },
+    "subvoid:reactor_chamber": {
+      "breach_tier": 1,
+      "toughness": 25,
+      "reflectivity": 0.3,
+      "roughness": 0.5,
+      "wetness": 0.3,
+      "absorb_low": 0.08,
+      "absorb_mid": 0.08,
+      "absorb_high": 0.07,
+      "sound_loss": 22
     }
   }
 }

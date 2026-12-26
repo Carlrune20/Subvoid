@@ -112,6 +112,7 @@ public final class Showcase {
     private static final BlockPos POST = ROOM.offset(100, 110, 0);
     /** Building blocks, in daylight. */
     private static final BlockPos YARDS = new BlockPos(-60, 60, 40);
+    private static final BlockPos PLANTS = ROOM.offset(-60, 60, 80);
     private static final String TAB = "inventory-tab-";
     private static final int WAIT = 50, FIRST = 160;
     private static final int LENGTH = 15, HEIGHT = 5, WIDTH = 9;
@@ -223,6 +224,8 @@ public final class Showcase {
                 Yard.locker(level, ROOM.offset(YARDS), Yard.SAFE).use(player, Vec3.ZERO);
                 for (int number : new int[] {4, 8, 2}) player.containerMenu.clickMenuButton(player, number);
             }),
+            steam("reactor", 6.5, 5.2, 11.5, 183, 26).after(1500, level -> Plant.show(level, PLANTS)), steam("core", 2.6, 2.6, 8.4, 200, 14), steam("turbines", 11.5, 3.9, 8.2, 145, 22), steam("well", 21, 3.6, 10, 185, 16),
+            steam("window", 3.5, 2.6, 7.5, 180, 14).after(30, level -> ((MachineBlockEntity) level.getBlockEntity(PLANTS.offset(Plant.CORE))).use(level.players().getFirst())),
             new View("site", SITE.getX() + 9.3, SITE.getY() + 2.7, SITE.getZ() + 7.3, 130.46f, 4.48f))).filter(v -> Arrays.stream(System.getProperty("subvoid.views", "").split(",")).anyMatch(v.name::contains)).toList();
     private static int ticks, view, due, inventoryAt = -1;
     /** The test hall, relative to the showcase room. */
@@ -299,6 +302,12 @@ public final class Showcase {
     /** One section of the creative menu. */
     /** One of the rooms of {@link Yard}, from its open side. */
     private static View room(String name, int number) { return new View("building-room-" + name, YARDS.getX() + number * 7 + 2.5, YARDS.getY() + 1.9, YARDS.getZ() + 8.6, 180, 6); }
+
+    /** The power plants of {@link Plant}. */
+    private static View steam(String name, double x, double y, double z, float yaw, float pitch) {
+        BlockPos at = PLANTS.subtract(ROOM);
+        return new View("steam-" + name, at.getX() + x, at.getY() + y, at.getZ() + z, yaw, pitch);
+    }
 
     private static View container(String name, double x, double y, double z, float yaw, float pitch) { return new View("containers-" + name, YARDS.getX() + x, YARDS.getY() + y, YARDS.getZ() + z, yaw, pitch); }
 
@@ -595,7 +604,7 @@ public final class Showcase {
             mc.getSingleplayerServer().getPlayerList().getPlayers().stream().findFirst().ifPresent(player -> Landscape.tick(mc, player));
             return;
         }
-        if (mc.screen != null && !VIEWS.get(Math.max(view - 1, 0)).name.startsWith(Screens.PREFIX) && !VIEWS.get(Math.max(view - 1, 0)).name.startsWith(TAB) && !VIEWS.get(Math.max(view - 1, 0)).name.startsWith("hall-system-") && !VIEWS.get(Math.max(view - 1, 0)).name.startsWith("hall-tablet-") && !List.of("hall-screen", "hall-install", "hall-installing", "hall-password", "hall-parts", "hall-typing", "inventory", "inventory-more", "inventory-field", "inventory-crafting", "inventory-small", "inventory-large", "inventory-hd", "inventory-creative", "inventory-disks", "inventory-arms", "body-dead", "body-bag", "body-bag-open", "cell-inventory", "cell-case", "cell-menu", "containers-keys").contains(VIEWS.get(Math.max(view - 1, 0)).name)) mc.setScreen(null);
+        if (mc.screen != null && !VIEWS.get(Math.max(view - 1, 0)).name.startsWith(Screens.PREFIX) && !VIEWS.get(Math.max(view - 1, 0)).name.startsWith(TAB) && !VIEWS.get(Math.max(view - 1, 0)).name.startsWith("hall-system-") && !VIEWS.get(Math.max(view - 1, 0)).name.startsWith("hall-tablet-") && !List.of("hall-screen", "hall-install", "hall-installing", "hall-password", "hall-parts", "hall-typing", "inventory", "inventory-more", "inventory-field", "inventory-crafting", "inventory-small", "inventory-large", "inventory-hd", "inventory-creative", "inventory-disks", "inventory-arms", "body-dead", "body-bag", "body-bag-open", "cell-inventory", "cell-case", "cell-menu", "containers-keys", "steam-window").contains(VIEWS.get(Math.max(view - 1, 0)).name)) mc.setScreen(null);
         ServerPlayer player = mc.getSingleplayerServer().getPlayerList().getPlayer(mc.player.getUUID());
         if (player == null) return;
         ticks++;

@@ -32,6 +32,14 @@ public interface Machine {
 
     default void powered(String port, PowerResult result) {}
 
+    /** What a port for water or steam does this tick, in milliliters. */
+    default PowerSpec flow(String port) { return PowerSpec.NONE; }
+
+    default void flowed(String port, PowerResult result) {}
+
+    /** How its ports for water or steam are one, or null if each is for itself. Must stay the same until the machine is added again. */
+    default Pipe pipe(Bus bus) { return null; }
+
     /** Ticks that passed while this machine was unloaded and still have to be made up for. */
     default int owed() { return 0; }
 

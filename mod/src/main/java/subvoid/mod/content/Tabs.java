@@ -28,6 +28,7 @@ final class Tabs {
         COMPUTERS("computers", "itemGroup.subvoid.computers", Content.TERMINAL::toStack),
         ELECTRICITY("electricity", "itemGroup.subvoid.electricity", Content.GENERATOR::toStack),
         MECHANICAL("mechanical", "itemGroup.subvoid.mechanical", Content.GEARBOX::toStack),
+        STEAM("steam", "itemGroup.subvoid.steam", Content.STEAM_TURBINE::toStack),
         LIGHTS("lights", "itemGroup.subvoid.lights", Content.CAGE_LIGHT::toStack);
 
         final String id, title;
@@ -80,7 +81,7 @@ final class Tabs {
             case CogwheelItem wheel -> Section.MECHANICAL;
             case ChainItem chain -> Section.MECHANICAL;
             case BlockItem block -> section(block.getBlock());
-            default -> is(item, Content.METER, Content.FUEL_CAN) ? Section.ELECTRICITY : Section.MAIN;
+            default -> is(item, Content.FUEL_ROD, Content.SPENT_FUEL_ROD, Content.WATER_CHANNEL, Content.HEAT_SPREADER, Content.NEUTRON_REFLECTOR) ? Section.STEAM : is(item, Content.METER, Content.FUEL_CAN) ? Section.ELECTRICITY : Section.MAIN;
         };
     }
 
@@ -90,6 +91,7 @@ final class Tabs {
         if (Content.CELL_BANKS.stream().anyMatch(bank -> bank.get() == block)) return Section.ELECTRICITY;
         if (Content.EXTERNAL_DRIVES.stream().anyMatch(drive -> drive.get() == block)) return Section.COMPUTERS;
         Item item = block.asItem();
+        if (Content.STEAM.stream().anyMatch(each -> each.get() == block)) return Section.STEAM;
         if (is(item, Content.GENERATOR, Content.DYNAMO, Content.JUNCTION, Content.BREAKER, Content.SWITCH, Content.JAMMER, Content.EMP_CHARGE)) return Section.ELECTRICITY;
         if (is(item, Content.TERMINAL, Content.DESKTOP_CASE, Content.RACK_CASE, Content.RUGGED_CASE, Content.SCREEN, Content.ARMORED_SCREEN, Content.KEYBOARD, Content.PROGRAMMER, Content.SENSOR, Content.ANTENNA, Content.CALL_PANEL, Content.DATA_SWITCH)) return Section.COMPUTERS;
         if (is(item, Content.MOTOR, Content.GEARBOX, Content.CORNER_GEARBOX, Content.GEAR_CASE, Content.FAN, Content.SHAFT, Content.COVERED_SHAFT, Content.VALVE_WHEEL, Content.HAND_WINCH, Content.CLUTCH, Content.GEARSHIFT, Content.BRAKE,

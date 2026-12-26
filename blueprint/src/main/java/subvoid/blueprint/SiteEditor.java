@@ -185,6 +185,7 @@ public final class SiteEditor {
         Port from = port(space, a), to = port(space, b);
         if (a.equals(b)) throw new IllegalArgumentException("A wire needs two different ports");
         if (from.bus() == Bus.ROTATION || to.bus() == Bus.ROTATION) throw new IllegalArgumentException("Rotation needs shafts, not wires");
+        if (from.bus().fluid() || to.bus().fluid()) throw new IllegalArgumentException("Water and steam need pipes, not wires");
         if (!from.fits(to)) throw new IllegalArgumentException(text(a) + " and " + text(b) + " do not fit together");
         if (site.wires.stream().anyMatch(w -> w.joins(a, b))) throw new IllegalArgumentException(text(a) + " and " + text(b) + " are already connected");
         Catalog.WireType wire = type == null ? catalog.wire(from.bus()) : catalog.wire(type.contains(":") ? type : "subvoid:" + type);

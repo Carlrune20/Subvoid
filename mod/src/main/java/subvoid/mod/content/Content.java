@@ -151,6 +151,31 @@ public final class Content {
     /** Turns rotation into power. */
     public static final DeferredBlock<MachineBlock> DYNAMO = facing("dynamo", machinery(), Dynamo::new,
             power("power", Flow.OUT, Side.UP), data(Flow.BOTH, Side.UP, 6, 6), shaft("front", Flow.BOTH, Side.NORTH), shaft("back", Flow.BOTH, Side.SOUTH));
+    // Water and steam
+
+    public static final DeferredBlock<MachineBlock> WATER_PIPE = machine("water_pipe", () -> new Plumbing.PipelineBlock(machinery(), Bus.WATER)), STEAM_PIPE = machine("steam_pipe", () -> new Plumbing.PipelineBlock(machinery(), Bus.STEAM));
+    public static final DeferredBlock<MachineBlock> WATER_VALVE = valve("water_valve", Bus.WATER), STEAM_VALVE = valve("steam_valve", Bus.STEAM);
+    public static final DeferredBlock<MachineBlock> STEAM_VENT = mounted("steam_vent", machinery(), Plumbing.Vent::new, FULL, pipe("steam", Bus.STEAM, Flow.IN, Side.SOUTH), data(Flow.BOTH, Side.UP, 6, 6));
+    /** Water comes in at the back and goes out in front. */
+    public static final DeferredBlock<MachineBlock> WATER_PUMP = mounted("water_pump", machinery(), Plumbing.Pump::new, FULL, pipe("in", Bus.WATER, Flow.IN, Side.SOUTH), pipe("out", Bus.WATER, Flow.OUT, Side.NORTH), power("power", Flow.IN, Side.UP), data(Flow.BOTH, Side.UP, 6, 6));
+    public static final DeferredBlock<MachineBlock> WATER_TANK = machine("water_tank", () -> new Plumbing.TankBlock(machinery(), with(Plumbing.ports(Bus.WATER, Side.values()), data(Flow.OUT, Side.UP, 6, 6))));
+    /** Up to four in a line are one turbine. */
+    public static final DeferredBlock<MachineBlock> STEAM_TURBINE = facing("steam_turbine", machinery(), Turbines.Turbine::new,
+            shaft("back", Flow.BOTH, Side.SOUTH), shaft("front", Flow.BOTH, Side.NORTH), pipe("steam", Bus.STEAM, Flow.IN, Side.UP), data(Flow.BOTH, Side.UP, 6, 6));
+    public static final DeferredBlock<MachineBlock> CONDENSER = facing("condenser", machinery(), Turbines.Condenser::new, Plumbing.ports(Bus.WATER, Side.values()));
+    public static final DeferredBlock<MachineBlock> GEOTHERMAL_TAP = facing("geothermal_tap", machinery(), Geothermal::new,
+            with(Plumbing.ports(Bus.WATER, Side.NORTH, Side.SOUTH, Side.WEST, Side.EAST), pipe("steam", Bus.STEAM, Flow.OUT, Side.UP), data(Flow.OUT, Side.UP, 6, 6)));
+    public static final DeferredBlock<MachineBlock> REACTOR_CORE = facing("reactor_core", machinery().strength(6, 30), Reactor::new,
+            with(Plumbing.ports(Bus.WATER, Side.NORTH, Side.SOUTH, Side.WEST, Side.EAST, Side.DOWN), pipe("steam", Bus.STEAM, Flow.OUT, Side.UP), data(Flow.BOTH, Side.NORTH, 6, 1)));
+    public static final DeferredBlock<MachineBlock> REACTOR_CHAMBER = facing("reactor_chamber", machinery().strength(6, 30), Reactor.Chamber::new,
+            with(Plumbing.ports(Bus.WATER, Side.NORTH, Side.SOUTH, Side.WEST, Side.EAST, Side.DOWN), pipe("steam", Bus.STEAM, Flow.OUT, Side.UP)));
+    /** Everything in a steam plant. */
+    static final List<DeferredBlock<MachineBlock>> STEAM = List.of(GEOTHERMAL_TAP, REACTOR_CORE, REACTOR_CHAMBER, STEAM_TURBINE, CONDENSER, WATER_PUMP, WATER_TANK, WATER_PIPE, STEAM_PIPE, WATER_VALVE, STEAM_VALVE, STEAM_VENT);
+
+    /** What goes into the grid of a reactor. */
+    public static final DeferredItem<Item> FUEL_ROD = ITEMS.registerSimpleItem("fuel_rod", new Item.Properties().durability(1000)), SPENT_FUEL_ROD = ITEMS.registerSimpleItem("spent_fuel_rod", new Item.Properties().stacksTo(1)),
+            WATER_CHANNEL = ITEMS.registerSimpleItem("water_channel"), HEAT_SPREADER = ITEMS.registerSimpleItem("heat_spreader"), NEUTRON_REFLECTOR = ITEMS.registerSimpleItem("neutron_reflector");
+
     public static final DeferredBlock<MachineBlock> GEARBOX = facing("gearbox", machinery(), Machines.Gears::gearbox,
             shaft("back", Flow.BOTH, Side.SOUTH), shaft("front", Flow.BOTH, Side.NORTH));
     /** Open at the front and back. Its left and right are as seen from the front. */
@@ -240,6 +265,7 @@ public final class Content {
 
     public static final Supplier<MenuType<PartsMenu>> PARTS_MENU = MENUS.register("parts", () -> IMenuTypeExtension.create(PartsMenu::new));
     public static final Supplier<MenuType<CellMenu>> CELL_MENU = MENUS.register("cells", () -> IMenuTypeExtension.create(CellMenu::new));
+    public static final Supplier<MenuType<ReactorMenu>> REACTOR_MENU = MENUS.register("reactor", () -> IMenuTypeExtension.create(ReactorMenu::new));
     public static final Supplier<MenuType<LockMenu>> LOCK_MENU = MENUS.register("lock", () -> IMenuTypeExtension.create(LockMenu::new));
 
     /** Which stored disk an item stands for. */
@@ -329,6 +355,15 @@ public final class Content {
     private static Port data(Flow flow, Side side, int u, int v) { return new Port("data", Bus.DATA, flow, side, u, v, 0); }
 
     private static Port shaft(String name, Flow flow, Side side) { return new Port(name, Bus.ROTATION, flow, side, 3, 3, 0); }
+
+    /** Where a pipe goes on. */
+    private static Port pipe(String name, Bus bus, Flow flow, Side side) { return new Port(name, bus, flow, side, 3, 3, 0); }
+
+    private static Port[] with(Port[] ports, Port... more) { return Stream.of(ports, more).flatMap(Arrays::stream).toArray(Port[]::new); }
+
+    private static DeferredBlock<MachineBlock> valve(String name, Bus bus) {
+        return mounted(name, machinery(), (pos, state) -> new Plumbing.Valve(pos, state, bus), FULL, pipe("back", bus, Flow.BOTH, Side.SOUTH), pipe("front", bus, Flow.BOTH, Side.NORTH), data(Flow.BOTH, Side.UP, 6, 6));
+    }
 
     private static DeferredBlock<Block> block(String name, BlockBehaviour.Properties properties) {
         DeferredBlock<Block> block = BLOCKS.registerSimpleBlock(name, properties);
