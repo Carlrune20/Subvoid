@@ -8,9 +8,11 @@ uniform sampler2D Ready;    // one pixel for each chunk around the camera, brigh
 uniform vec2 ReadyFrom;     // where the camera is in it, in blocks
 uniform float Lit;          // 0 if the light on the world is off, which brings the haze otherwise
 uniform float FarReach;
+uniform float Mirrors;      // whether water mirrors the sky
 uniform vec4 Air;
 
 #moj_import <subvoid:haze.glsl>
+#moj_import <subvoid:mirror.glsl>
 
 in vec3 here;
 in vec4 color;
@@ -26,8 +28,15 @@ void main() {
     // The highest bit is for water, the others say how bright lamps make it
     float lamps = mod(floor(color.a * 255.0 + 0.5), 128.0);
     vec3 shown = color.rgb * light * texture(LightMap, vec2(lamps + 0.5, 15.5) / 16.0).rgb;
+    bool water = Mirrors > 0.5 && color.a > 0.5 && side.y > 0.5;
+    if (water) {
+        vec3 dir = normalize(here);
+        // Waves blur what water this far away mirrors
+        shown = mix(shown, skyMirror(vec3(dir.x, -dir.y, dir.z), 2.0), waterFresnel(-dir.y));
+    }
     if (Lit < 0.5) shown = mix(shown, hazeColor(normalize(here)), haze(length(here), Air.x));
-    // DOWN, UP, NORTH, SOUTH, WEST, EAST, as far.glsl reads it
+    // DOWN, UP, NORTH, SOUTH, WEST, EAST and water, as far.glsl reads it
     float number = side.y < -0.5 ? 1.0 : side.y > 0.5 ? 2.0 : side.z < -0.5 ? 3.0 : side.z > 0.5 ? 4.0 : side.x < -0.5 ? 5.0 : 6.0;
+    if (water) number = 7.0;
     fragColor = vec4(shown, number / 255.0);
 }

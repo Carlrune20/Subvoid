@@ -1,0 +1,29 @@
+{
+  "vertex": "subvoid:screen",
+  "fragment": "subvoid:mirror",
+  "samplers": [
+    {"name": "Color"},
+    {"name": "Depth"},
+    {"name": "SurfaceDepth"},
+    {"name": "Dome"},
+    {"name": "LightMap"}
+  ],
+  "uniforms": [
+    {"name": "FarDepth", "type": "int", "count": 1, "values": [15]},
+    {"name": "FromFarScreen", "type": "matrix4x4", "count": 16, "values": [1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1]},
+    {"name": "FarReach", "type": "float", "count": 1, "values": [0]},
+    {"name": "Surface", "type": "int", "count": 1, "values": [14]},
+    {"name": "Lamps", "type": "int", "count": 1, "values": [12]},
+    {"name": "Room", "type": "int", "count": 1, "values": [13]},
+    {"name": "Eye", "type": "float", "count": 3, "values": [0, 0, 0]},
+    {"name": "FromScreen", "type": "matrix4x4", "count": 16, "values": [1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1]},
+    {"name": "ToScreen", "type": "matrix4x4", "count": 16, "values": [1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1]},
+    {"name": "Top", "type": "float", "count": 4, "values": [0, 0, 0, 0]},
+    {"name": "Middle", "type": "float", "count": 4, "values": [0, 0, 0, 0]},
+    {"name": "Horizon", "type": "float", "count": 4, "values": [0, 0, 0, 0]},
+    {"name": "Glow", "type": "float", "count": 4, "values": [0, 0, 0, 0]},
+    {"name": "Air", "type": "float", "count": 4, "values": [0, 0, 0, 0]},
+    {"name": "SunDirection", "type": "float", "count": 3, "values": [0, 1, 0]},
+    {"name": "Steps", "type": "float", "count": 1, "values": [32]}
+  ]
+}

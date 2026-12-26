@@ -286,6 +286,8 @@ public final class FarLand {
         shader.setSampler("LightMap", RenderSystem.getShaderTexture(2));
         shader.setSampler("Ready", ready);
         shader.safeGetUniform("ReadyFrom").set((float) (eye.x - 16.0 * readyX), (float) (eye.z - 16.0 * readyZ));
+        Mirror.setSky(shader);
+        shader.safeGetUniform("Mirrors").set(WorldLight.active(level) && Mirror.on() ? 1f : 0f);
         shader.safeGetUniform("Lit").set(WorldLight.active(level) ? 1f : 0f);
         shader.safeGetUniform("FarReach").set((float) reach());
         shader.safeGetUniform("SunDirection").set(SkyView.sun(level, partialTick));

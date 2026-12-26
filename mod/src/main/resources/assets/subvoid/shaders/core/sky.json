@@ -30,6 +30,7 @@
     {"name": "MoonPhase", "type": "float", "count": 1, "values": [0]},
     {"name": "SunOut", "type": "float", "count": 1, "values": [0]},
     {"name": "Clock", "type": "float", "count": 1, "values": [0]},
-    {"name": "Flash", "type": "float", "count": 1, "values": [0]}
+    {"name": "Flash", "type": "float", "count": 1, "values": [0]},
+    {"name": "DomeSize", "type": "float", "count": 1, "values": [0]}
   ]
 }

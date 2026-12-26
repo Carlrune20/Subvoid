@@ -7,6 +7,7 @@
 #moj_import <subvoid:lamps.glsl>
 #moj_import <subvoid:bright.glsl>
 #moj_import <subvoid:halo.glsl>
+#moj_import <subvoid:surface.glsl>
 
 uniform sampler2D Color;
 uniform sampler2D Soft;   // the blurred picture of glow and light shafts
@@ -16,6 +17,7 @@ uniform vec4 Air;         // fog, light shafts, glow, saturation
 uniform vec2 Pixel;       // size of one pixel
 uniform float InFluid;
 uniform float Seed;
+uniform float Materials;  // whether blocks have relief and shine
 
 in vec2 at;
 
@@ -43,6 +45,23 @@ float softShadow(sampler2D map, mat4 to, vec3 place, float bias) {
     return sum / 9.0;
 }
 
+// How strong the light from lamps is at a place, from 0 to 1. Inside of walls it is as strong as next to them
+float lampLevel(vec3 place, float otherwise) {
+    vec2 room;
+    vec4 lamp = lampAt(place, room);
+    return room.g < 0.3 ? otherwise : min(lamp.a / room.g, 1.0);
+}
+
+// Where the light from lamps comes from: it gets stronger that way
+vec3 lampSide(vec3 place, float level) {
+    vec3 way = vec3(0.0);
+    for (int i = 0; i < 3; i++) {
+        vec3 step_ = vec3(i == 0, i == 1, i == 2) * 1.2;
+        way[i] = lampLevel(place + step_, level) - lampLevel(place - step_, level);
+    }
+    return way;
+}
+
 void main() {
     vec4 found = texture(Color, at);
     vec3 color = found.rgb;
@@ -53,7 +72,7 @@ void main() {
     vec4 soft = texture(Soft, at);
 
     vec4 bright = texture(Bright, at);
-    float glows = bright.a * seen(texture(BrightDepth, at).r, depth);
+    float glows = bright.a;
 
     // Far land has the wrong depth in the main picture or none at all, and says itself which way it looks
     float farDepth = FarReach > 0.0 ? texture(FarDepth, at).r : 1.0;
@@ -75,6 +94,30 @@ void main() {
         if (distant) normal = farSide(found.a);
         // The light of a green lamp is green, but a white lamp stays white in it
         color *= mix(lampTint(here, normal), vec3(1.0), glows);
+        vec4 surface = texelFetch(Surface, ivec2(gl_FragCoord.xy), 0);
+        bool made = Materials > 0.5 && surface.a > 0.0 && surface.a < 1.0;
+        // The side with its grooves, for light, while shadows go by the flat one
+        vec3 leaning = made ? unpackSide(surface.rg) : normal;
+        vec3 shiny = vec3(0.0);
+        float rough = roughness(smoothOf(surface));
+        if (made && glows < 0.5) {
+            vec3 hue = color / max(max(color.r, max(color.g, color.b)), 0.02);
+            shiny = mix(vec3(1.0), hue, smoothstep(0.15, 0.55, surface.a)) * surface.a;
+            vec3 beside = here + normal * 0.6;
+            vec2 room;
+            vec4 lamp = lampAt(beside, room);
+            float level = room.g < 0.05 ? 0.0 : min(lamp.a / room.g, 1.0), sky = room.g < 0.05 ? 1.0 : min(room.r / room.g, 1.0);
+            // Light from above under the open sky
+            color *= 1.0 + 0.45 * (leaning.y - normal.y) * sky * sky;
+            if (level > 0.02) {
+                vec3 way = lampSide(beside, level) + normal * 0.03;
+                way = normalize(way);
+                float strong = level * level;
+                color *= max(1.0 + 0.9 * (dot(leaning, way) - dot(normal, way)) * smoothstep(0.1, 0.5, level) * (1.0 - 0.6 * sky), 0.25);
+                // Nobody knows exactly where the lamp is, so its spot is never small
+                color += shiny * lamp.rgb / max(lamp.a, 0.002) * strong * spot(leaning, -dir, way, max(rough, 0.22)) * 0.5;
+            }
+        }
         // The middle of a lamp is so bright that it looks nearly white
         color += glows * (bright.rgb * 0.25 + pow(max(bright.r, max(bright.g, bright.b)), 4.0) * 0.18);
         if (InFluid < 0.5) {
@@ -87,7 +130,11 @@ void main() {
                     if (close < 1.0) light = mix(softShadow(Shadow, ToShadow, here + normal * (0.04 + far * 0.0015), 0.0002), 1.0, smoothstep(0.8, 1.0, far / Reach));
                     if (close > 0.0) light = mix(light, softShadow(NearShadow, ToNearShadow, here + normal * (0.012 + far * 0.0015), 0.00005), close);
                 }
-                color *= 1.0 + Sunlight.rgb * Sunlight.a * LightAmount * light * (0.25 + 0.75 * facing);
+                vec3 sun = Sunlight.rgb * Sunlight.a * LightAmount * light;
+                // What far water mirrors is not lit by the sun
+                if (distant && farWater(found.a)) sun *= 1.0 - pow(1.0 - clamp(-dir.y, 0.0, 1.0), 5.0);
+                color *= 1.0 + sun * (0.25 + 0.75 * (made ? max(dot(leaning, LightDirection), 0.0) : facing));
+                if (made) color += shiny * sun * spot(leaning, -dir, LightDirection, max(rough, 0.05)) * 0.6;
             }
             color = mix(color, hazeColor(dir), haze(far, Air.x));
         }

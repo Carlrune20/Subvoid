@@ -38,7 +38,7 @@ Colors are averages of the textures of the blocks, so resource packs change them
 
 Where the game has a chunk ready to draw, the far land leaves room for it.
 
-The sun lights it, but it neither casts shadows nor gets any. Haze hides its end, and foggy skies hide more of it. How much is in `haze.glsl`.
+The sun lights it, but it neither casts shadows nor gets any. Far water mirrors the sky, and nothing else. Haze hides its end, and foggy skies hide more of it. How much is in `haze.glsl`.
 
 ## For more trees or other land
 

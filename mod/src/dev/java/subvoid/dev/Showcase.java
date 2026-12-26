@@ -71,6 +71,7 @@ import subvoid.mod.body.Backpacks;
 import subvoid.mod.body.Body;
 import subvoid.mod.body.LootBag;
 import subvoid.mod.body.SupplyItem;
+import subvoid.mod.client.Switches;
 import subvoid.mod.content.Arms;
 import subvoid.mod.content.CellBank;
 import subvoid.mod.content.CellCaseItem;
@@ -185,6 +186,10 @@ public final class Showcase {
             new View("building-outpost", YARDS.getX() + 13, YARDS.getY() + 7, YARDS.getZ() + 18, 180, 20).after(110, level -> Yard.outpost(level, ROOM.offset(YARDS))),
             new View("building-left", YARDS.getX() + 5, YARDS.getY() + 3, YARDS.getZ() + 11, 170, 12), new View("building-middle", YARDS.getX() + 12, YARDS.getY() + 3.4, YARDS.getZ() + 11, 185, 10), new View("building-right", YARDS.getX() + 19, YARDS.getY() + 3.6, YARDS.getZ() + 12, 190, 14),
             new View("building-rooms", YARDS.getX() + 13, YARDS.getY() + 1.6, YARDS.getZ() + 16, 180, 0).after(130, level -> Yard.rooms(level, ROOM.offset(YARDS))),
+            mirror("water-off", 7, 2.2, 15, 184, 14).after(110, level -> { Switches.light(false, false); Yard.mirrors(level, ROOM.offset(YARDS), false); }), mirror("water", 7, 2.2, 15, 184, 14).after(40, level -> Switches.light(true, true)),
+            mirror("blocks", 18.5, 1.9, 8, 184, 10), mirror("floor", 21, 1.8, 14.5, 160, 12), mirror("glass", 22, 1.7, 11.5, 235, 0), mirror("low", 12.6, 0.4, 14, 150, 0),
+            mirror("night", 7, 2.2, 15, 184, 14).after(110, level -> Yard.mirrors(level, ROOM.offset(YARDS), true)), mirror("night-blocks", 18.5, 1.9, 8, 184, 10), mirror("night-blocks-off", 18.5, 1.9, 8, 184, 10).after(40, level -> Switches.light(false, false)), mirror("night-again", 18.5, 1.9, 8, 184, 10).after(40, level -> Switches.light(true, true)),
+            mirror("glows", 12.5, 3.6, 14, 180, 10).after(110, level -> Yard.glows(level, ROOM.offset(YARDS))), mirror("glows-one", 1.5, 1.8, 7.5, 180, 4), mirror("glows-two", 5.5, 1.8, 7.5, 180, 4), mirror("glows-three", 9.5, 1.8, 7.5, 180, 4), mirror("glows-four", 13.5, 1.8, 7.5, 180, 4), mirror("glows-five", 21.5, 1.8, 7.5, 180, 4), mirror("glows-six", 23.5, 1.8, 7.5, 180, 4),
             room("lab", 0), room("workshop", 1), room("tunnel", 2), room("corridor", 3),
             lane("one"), lane("two"), lane("two-and-a-half"), lane("three"), lane("vent"), lane("low-vent"), lane("pipe"),
             guards("lineup", 0, 5.2, 180, 6), guards("faces", 0.9, 2.6, 180, 2), guards("back", 0, -4.6, 0, 6), guards("squad", -1.6, 5.4, 172, 4).after(70, level -> Post.build(level, POST, "squad")), guards("leader", 0.5, 2.1, 172, -4).after(70, level -> Post.build(level, POST, "squad")),
@@ -305,6 +310,8 @@ public final class Showcase {
 
     /** One section of the creative menu. */
     /** One of the rooms of {@link Yard}, from its open side. */
+    private static View mirror(String name, double x, double y, double z, float yaw, float pitch) { return new View("mirror-" + name, YARDS.getX() + x, YARDS.getY() + y, YARDS.getZ() + z, yaw, pitch); }
+
     private static View room(String name, int number) { return new View("building-room-" + name, YARDS.getX() + number * 7 + 2.5, YARDS.getY() + 1.9, YARDS.getZ() + 8.6, 180, 6); }
 
     /** The power plants of {@link Plant}. */

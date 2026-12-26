@@ -3,8 +3,7 @@
   "fragment": "subvoid:gather",
   "samplers": [
     {"name": "Bright"},
-    {"name": "BrightDepth"},
-    {"name": "Depth"}
+    {"name": "BrightDepth"}
   ],
   "uniforms": [
     {"name": "FarReach", "type": "float", "count": 1, "values": [0]},
