@@ -155,7 +155,9 @@ public final class Net {
         gate = null;
     }
 
-    /** What is in the file with the subnets of a router: a line with {@code place} and a name, and a port, an address and a name on each other one. Returns the lines that say nothing. */
+    /**
+     * What is in the file with the subnets of a router: a line with {@code place} and a name, and a port, an address and a name on each other one. A port that only leads to other
+     * routers can have {@link #NOTHING} for its address. Returns the lines that say nothing. */
     public List<String> subnets(String text) {
         List<String> mistakes = new ArrayList<>();
         place = "";
@@ -165,7 +167,7 @@ public final class Net {
             String[] words = line.split("\\s+");
             Address address = words.length < 2 ? null : Address.parse(words[1]);
             if (words.length == 2 && words[0].equals("place") && named(words[1])) place = words[1];
-            else if (address != null && legs.containsKey(words[0]) && words.length <= 3 && (words.length == 2 || named(words[2]))) {
+            else if ((address != null || words.length > 1 && words[1].equals(NOTHING)) && legs.containsKey(words[0]) && words.length <= 3 && (words.length == 2 || named(words[2]))) {
                 now.put(words[0], address);
                 areas.put(words[0], words.length == 3 ? words[2] : "net" + words[0]);
             } else mistakes.add(line);
@@ -519,8 +521,8 @@ public final class Net {
         List<Route> all = all();
         if (all.isEmpty()) return;
         Route route = all.get(next++ % all.size());
-        // Not back to where it came from, or two routers would lead packets in circles after one of them lost its way
-        for (Leg leg : legs.values()) if (!leg.routers.isEmpty() && !leg.port.equals(route.port) && route.steps < MAX_STEPS)
+        // What others told it does not go back to where it came from, or two routers would lead packets in circles after one of them lost its way
+        for (Leg leg : legs.values()) if (!leg.routers.isEmpty() && (route.steps == 0 || !leg.port.equals(route.port)) && route.steps < MAX_STEPS)
             frame(leg, Frame.EVERYONE, ROUTE, tell(new Route(route.net, route.steps, route.via, route.port, route.area, route.place.isEmpty() ? place : route.place), route.steps + 1));
     }
 

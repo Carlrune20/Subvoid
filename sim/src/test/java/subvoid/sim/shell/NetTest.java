@@ -220,4 +220,19 @@ class NetTest {
         if (time % 20 == 0) air.add(new Sent(dish, "deep", new Frame("dish", Frame.EVERYONE, "gate", "-")));
         if (time % 20 == 10) place.areas().forEach((net, area) -> air.add(new Sent(dish, "deep", new Frame("dish", Frame.EVERYONE, "route", Net.tell(new Net.Route(net, 0, "", "", area, "far"), 1)))));
     }
+
+    /** Below each level is another, and the router between them only has an address on the lower one. */
+    @Test
+    void routersLeadFromLevelToLevel() {
+        router("router-1", Map.of("etc/network", "1 10.9.1.1/24 level1\n2 - offices\n"), "level1", "offices").start();
+        router("router-2", Map.of("etc/network", "1 10.9.2.1/24 level2\n2 - level1\n"), "level2", "level1").start();
+        Computer middle = computer("middle", "level1", Map.of()), low = computer("low", "level2", Map.of());
+        middle.start();
+        low.start();
+        tick(600);
+        assertEquals("router-1", middle.net.gate());
+        assertTrue(run(desk, "ping low.level2", 100).contains("ticks"), String.join("|", desk.screen()));
+        assertTrue(run(low, "ping desk.offices", 100).contains("ticks"), String.join("|", low.screen()));
+        assertTrue(run(desk, "ssh low.level2 cat /etc/name", 100).endsWith("low"), String.join("|", desk.screen()));
+    }
 }
