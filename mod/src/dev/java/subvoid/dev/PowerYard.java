@@ -42,7 +42,7 @@ final class PowerYard {
         level.setDayTime(time);
         Skies.set(level, "low_sun");
         for (BlockPos pos : BlockPos.betweenClosed(at.offset(-4, 0, -4), at.offset(27, 20, 20))) level.setBlock(pos, Blocks.AIR.defaultBlockState(), Block.UPDATE_CLIENTS);
-        for (BlockPos pos : BlockPos.betweenClosed(at.offset(-4, -1, -4), at.offset(27, -1, 20))) level.setBlock(pos, Building.REINFORCED_CONCRETE.get().defaultBlockState(), Block.UPDATE_CLIENTS);
+        for (BlockPos pos : BlockPos.betweenClosed(at.offset(-4, -1, -4), at.offset(27, -1, 20))) level.setBlock(pos, Building.INDUSTRIAL_FLOOR.get().defaultBlockState(), Block.UPDATE_CLIENTS);
     }
 
     /** Six tables, a sensor and a battery. One of them is not finished. */

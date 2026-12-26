@@ -112597,6 +112597,665 @@
       ]
     },
     {
+      "id": "subvoid:solar_array",
+      "material": {
+        "breachTier": 1,
+        "toughness": 25.0,
+        "reflectivity": 0.3,
+        "roughness": 0.5,
+        "wetness": 0.3,
+        "absorbLow": 0.08,
+        "absorbMid": 0.08,
+        "absorbHigh": 0.07,
+        "soundLoss": 22.0
+      },
+      "settings": [
+        "bearing",
+        "name",
+        "panels"
+      ],
+      "states": [
+        {
+          "properties": {
+            "active": "true",
+            "facing": "north"
+          },
+          "light": 0,
+          "shape": [
+            [
+              0.0625,
+              0.0,
+              0.0625,
+              0.9375,
+              1.0,
+              0.9375
+            ]
+          ],
+          "ports": [
+            {
+              "name": "power",
+              "bus": "POWER",
+              "flow": "OUT",
+              "side": "SOUTH",
+              "u": 3,
+              "v": 0,
+              "grade": 1
+            },
+            {
+              "name": "data",
+              "bus": "DATA",
+              "flow": "BOTH",
+              "side": "SOUTH",
+              "u": 4,
+              "v": 0,
+              "grade": 0
+            }
+          ]
+        },
+        {
+          "properties": {
+            "active": "true",
+            "facing": "south"
+          },
+          "light": 0,
+          "shape": [
+            [
+              0.0625,
+              0.0,
+              0.0625,
+              0.9375,
+              1.0,
+              0.9375
+            ]
+          ],
+          "ports": [
+            {
+              "name": "power",
+              "bus": "POWER",
+              "flow": "OUT",
+              "side": "NORTH",
+              "u": 4,
+              "v": 0,
+              "grade": 1
+            },
+            {
+              "name": "data",
+              "bus": "DATA",
+              "flow": "BOTH",
+              "side": "NORTH",
+              "u": 3,
+              "v": 0,
+              "grade": 0
+            }
+          ]
+        },
+        {
+          "properties": {
+            "active": "true",
+            "facing": "west"
+          },
+          "light": 0,
+          "shape": [
+            [
+              0.0625,
+              0.0,
+              0.0625,
+              0.9375,
+              1.0,
+              0.9375
+            ]
+          ],
+          "ports": [
+            {
+              "name": "power",
+              "bus": "POWER",
+              "flow": "OUT",
+              "side": "EAST",
+              "u": 4,
+              "v": 0,
+              "grade": 1
+            },
+            {
+              "name": "data",
+              "bus": "DATA",
+              "flow": "BOTH",
+              "side": "EAST",
+              "u": 3,
+              "v": 0,
+              "grade": 0
+            }
+          ]
+        },
+        {
+          "properties": {
+            "active": "true",
+            "facing": "east"
+          },
+          "light": 0,
+          "shape": [
+            [
+              0.0625,
+              0.0,
+              0.0625,
+              0.9375,
+              1.0,
+              0.9375
+            ]
+          ],
+          "ports": [
+            {
+              "name": "power",
+              "bus": "POWER",
+              "flow": "OUT",
+              "side": "WEST",
+              "u": 3,
+              "v": 0,
+              "grade": 1
+            },
+            {
+              "name": "data",
+              "bus": "DATA",
+              "flow": "BOTH",
+              "side": "WEST",
+              "u": 4,
+              "v": 0,
+              "grade": 0
+            }
+          ]
+        },
+        {
+          "properties": {
+            "active": "false",
+            "facing": "north"
+          },
+          "default": true,
+          "light": 0,
+          "shape": [
+            [
+              0.0625,
+              0.0,
+              0.0625,
+              0.9375,
+              1.0,
+              0.9375
+            ]
+          ],
+          "ports": [
+            {
+              "name": "power",
+              "bus": "POWER",
+              "flow": "OUT",
+              "side": "SOUTH",
+              "u": 3,
+              "v": 0,
+              "grade": 1
+            },
+            {
+              "name": "data",
+              "bus": "DATA",
+              "flow": "BOTH",
+              "side": "SOUTH",
+              "u": 4,
+              "v": 0,
+              "grade": 0
+            }
+          ]
+        },
+        {
+          "properties": {
+            "active": "false",
+            "facing": "south"
+          },
+          "light": 0,
+          "shape": [
+            [
+              0.0625,
+              0.0,
+              0.0625,
+              0.9375,
+              1.0,
+              0.9375
+            ]
+          ],
+          "ports": [
+            {
+              "name": "power",
+              "bus": "POWER",
+              "flow": "OUT",
+              "side": "NORTH",
+              "u": 4,
+              "v": 0,
+              "grade": 1
+            },
+            {
+              "name": "data",
+              "bus": "DATA",
+              "flow": "BOTH",
+              "side": "NORTH",
+              "u": 3,
+              "v": 0,
+              "grade": 0
+            }
+          ]
+        },
+        {
+          "properties": {
+            "active": "false",
+            "facing": "west"
+          },
+          "light": 0,
+          "shape": [
+            [
+              0.0625,
+              0.0,
+              0.0625,
+              0.9375,
+              1.0,
+              0.9375
+            ]
+          ],
+          "ports": [
+            {
+              "name": "power",
+              "bus": "POWER",
+              "flow": "OUT",
+              "side": "EAST",
+              "u": 4,
+              "v": 0,
+              "grade": 1
+            },
+            {
+              "name": "data",
+              "bus": "DATA",
+              "flow": "BOTH",
+              "side": "EAST",
+              "u": 3,
+              "v": 0,
+              "grade": 0
+            }
+          ]
+        },
+        {
+          "properties": {
+            "active": "false",
+            "facing": "east"
+          },
+          "light": 0,
+          "shape": [
+            [
+              0.0625,
+              0.0,
+              0.0625,
+              0.9375,
+              1.0,
+              0.9375
+            ]
+          ],
+          "ports": [
+            {
+              "name": "power",
+              "bus": "POWER",
+              "flow": "OUT",
+              "side": "WEST",
+              "u": 3,
+              "v": 0,
+              "grade": 1
+            },
+            {
+              "name": "data",
+              "bus": "DATA",
+              "flow": "BOTH",
+              "side": "WEST",
+              "u": 4,
+              "v": 0,
+              "grade": 0
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "subvoid:solar_table",
+      "material": {
+        "breachTier": 1,
+        "toughness": 25.0,
+        "reflectivity": 0.3,
+        "roughness": 0.5,
+        "wetness": 0.3,
+        "absorbLow": 0.08,
+        "absorbMid": 0.08,
+        "absorbHigh": 0.07,
+        "soundLoss": 22.0
+      },
+      "states": [
+        {
+          "properties": {
+            "x": "0",
+            "y": "0",
+            "z": "0"
+          },
+          "default": true,
+          "light": 0,
+          "shape": [
+            [
+              0.375,
+              0.375,
+              0.375,
+              0.625,
+              0.625,
+              0.625
+            ]
+          ]
+        },
+        {
+          "properties": {
+            "x": "0",
+            "y": "0",
+            "z": "1"
+          },
+          "light": 0,
+          "shape": [
+            [
+              0.375,
+              0.375,
+              0.375,
+              0.625,
+              0.625,
+              0.625
+            ]
+          ]
+        },
+        {
+          "properties": {
+            "x": "0",
+            "y": "0",
+            "z": "2"
+          },
+          "light": 0,
+          "shape": [
+            [
+              0.375,
+              0.375,
+              0.375,
+              0.625,
+              0.625,
+              0.625
+            ]
+          ]
+        },
+        {
+          "properties": {
+            "x": "0",
+            "y": "1",
+            "z": "0"
+          },
+          "light": 0,
+          "shape": [
+            [
+              0.375,
+              0.375,
+              0.375,
+              0.625,
+              0.625,
+              0.625
+            ]
+          ]
+        },
+        {
+          "properties": {
+            "x": "0",
+            "y": "1",
+            "z": "1"
+          },
+          "light": 0,
+          "shape": [
+            [
+              0.375,
+              0.375,
+              0.375,
+              0.625,
+              0.625,
+              0.625
+            ]
+          ]
+        },
+        {
+          "properties": {
+            "x": "0",
+            "y": "1",
+            "z": "2"
+          },
+          "light": 0,
+          "shape": [
+            [
+              0.375,
+              0.375,
+              0.375,
+              0.625,
+              0.625,
+              0.625
+            ]
+          ]
+        },
+        {
+          "properties": {
+            "x": "1",
+            "y": "0",
+            "z": "0"
+          },
+          "light": 0,
+          "shape": [
+            [
+              0.375,
+              0.375,
+              0.375,
+              0.625,
+              0.625,
+              0.625
+            ]
+          ]
+        },
+        {
+          "properties": {
+            "x": "1",
+            "y": "0",
+            "z": "1"
+          },
+          "light": 0,
+          "shape": [
+            [
+              0.375,
+              0.375,
+              0.375,
+              0.625,
+              0.625,
+              0.625
+            ]
+          ]
+        },
+        {
+          "properties": {
+            "x": "1",
+            "y": "0",
+            "z": "2"
+          },
+          "light": 0,
+          "shape": [
+            [
+              0.375,
+              0.375,
+              0.375,
+              0.625,
+              0.625,
+              0.625
+            ]
+          ]
+        },
+        {
+          "properties": {
+            "x": "1",
+            "y": "1",
+            "z": "0"
+          },
+          "light": 0,
+          "shape": [
+            [
+              0.375,
+              0.375,
+              0.375,
+              0.625,
+              0.625,
+              0.625
+            ]
+          ]
+        },
+        {
+          "properties": {
+            "x": "1",
+            "y": "1",
+            "z": "1"
+          },
+          "light": 0,
+          "shape": [
+            [
+              0.375,
+              0.375,
+              0.375,
+              0.625,
+              0.625,
+              0.625
+            ]
+          ]
+        },
+        {
+          "properties": {
+            "x": "1",
+            "y": "1",
+            "z": "2"
+          },
+          "light": 0,
+          "shape": [
+            [
+              0.375,
+              0.375,
+              0.375,
+              0.625,
+              0.625,
+              0.625
+            ]
+          ]
+        },
+        {
+          "properties": {
+            "x": "2",
+            "y": "0",
+            "z": "0"
+          },
+          "light": 0,
+          "shape": [
+            [
+              0.375,
+              0.375,
+              0.375,
+              0.625,
+              0.625,
+              0.625
+            ]
+          ]
+        },
+        {
+          "properties": {
+            "x": "2",
+            "y": "0",
+            "z": "1"
+          },
+          "light": 0,
+          "shape": [
+            [
+              0.375,
+              0.375,
+              0.375,
+              0.625,
+              0.625,
+              0.625
+            ]
+          ]
+        },
+        {
+          "properties": {
+            "x": "2",
+            "y": "0",
+            "z": "2"
+          },
+          "light": 0,
+          "shape": [
+            [
+              0.375,
+              0.375,
+              0.375,
+              0.625,
+              0.625,
+              0.625
+            ]
+          ]
+        },
+        {
+          "properties": {
+            "x": "2",
+            "y": "1",
+            "z": "0"
+          },
+          "light": 0,
+          "shape": [
+            [
+              0.375,
+              0.375,
+              0.375,
+              0.625,
+              0.625,
+              0.625
+            ]
+          ]
+        },
+        {
+          "properties": {
+            "x": "2",
+            "y": "1",
+            "z": "1"
+          },
+          "light": 0,
+          "shape": [
+            [
+              0.375,
+              0.375,
+              0.375,
+              0.625,
+              0.625,
+              0.625
+            ]
+          ]
+        },
+        {
+          "properties": {
+            "x": "2",
+            "y": "1",
+            "z": "2"
+          },
+          "light": 0,
+          "shape": [
+            [
+              0.375,
+              0.375,
+              0.375,
+              0.625,
+              0.625,
+              0.625
+            ]
+          ]
+        }
+      ]
+    },
+    {
       "id": "subvoid:standard_light_rod",
       "material": {
         "breachTier": 1,
@@ -117019,6 +117678,250 @@
               1.0,
               1.0
             ]
+          ]
+        }
+      ]
+    },
+    {
+      "id": "subvoid:sun_sensor",
+      "material": {
+        "breachTier": 1,
+        "toughness": 25.0,
+        "reflectivity": 0.3,
+        "roughness": 0.5,
+        "wetness": 0.3,
+        "absorbLow": 0.08,
+        "absorbMid": 0.08,
+        "absorbHigh": 0.07,
+        "soundLoss": 22.0
+      },
+      "settings": [
+        "name"
+      ],
+      "states": [
+        {
+          "properties": {
+            "active": "true",
+            "facing": "north"
+          },
+          "light": 0,
+          "shape": [
+            [
+              0.25,
+              0.0,
+              0.25,
+              0.75,
+              0.75,
+              0.75
+            ]
+          ],
+          "ports": [
+            {
+              "name": "data",
+              "bus": "DATA",
+              "flow": "OUT",
+              "side": "SOUTH",
+              "u": 3,
+              "v": 0,
+              "grade": 0
+            }
+          ]
+        },
+        {
+          "properties": {
+            "active": "true",
+            "facing": "south"
+          },
+          "light": 0,
+          "shape": [
+            [
+              0.25,
+              0.0,
+              0.25,
+              0.75,
+              0.75,
+              0.75
+            ]
+          ],
+          "ports": [
+            {
+              "name": "data",
+              "bus": "DATA",
+              "flow": "OUT",
+              "side": "NORTH",
+              "u": 4,
+              "v": 0,
+              "grade": 0
+            }
+          ]
+        },
+        {
+          "properties": {
+            "active": "true",
+            "facing": "west"
+          },
+          "light": 0,
+          "shape": [
+            [
+              0.25,
+              0.0,
+              0.25,
+              0.75,
+              0.75,
+              0.75
+            ]
+          ],
+          "ports": [
+            {
+              "name": "data",
+              "bus": "DATA",
+              "flow": "OUT",
+              "side": "EAST",
+              "u": 4,
+              "v": 0,
+              "grade": 0
+            }
+          ]
+        },
+        {
+          "properties": {
+            "active": "true",
+            "facing": "east"
+          },
+          "light": 0,
+          "shape": [
+            [
+              0.25,
+              0.0,
+              0.25,
+              0.75,
+              0.75,
+              0.75
+            ]
+          ],
+          "ports": [
+            {
+              "name": "data",
+              "bus": "DATA",
+              "flow": "OUT",
+              "side": "WEST",
+              "u": 3,
+              "v": 0,
+              "grade": 0
+            }
+          ]
+        },
+        {
+          "properties": {
+            "active": "false",
+            "facing": "north"
+          },
+          "default": true,
+          "light": 0,
+          "shape": [
+            [
+              0.25,
+              0.0,
+              0.25,
+              0.75,
+              0.75,
+              0.75
+            ]
+          ],
+          "ports": [
+            {
+              "name": "data",
+              "bus": "DATA",
+              "flow": "OUT",
+              "side": "SOUTH",
+              "u": 3,
+              "v": 0,
+              "grade": 0
+            }
+          ]
+        },
+        {
+          "properties": {
+            "active": "false",
+            "facing": "south"
+          },
+          "light": 0,
+          "shape": [
+            [
+              0.25,
+              0.0,
+              0.25,
+              0.75,
+              0.75,
+              0.75
+            ]
+          ],
+          "ports": [
+            {
+              "name": "data",
+              "bus": "DATA",
+              "flow": "OUT",
+              "side": "NORTH",
+              "u": 4,
+              "v": 0,
+              "grade": 0
+            }
+          ]
+        },
+        {
+          "properties": {
+            "active": "false",
+            "facing": "west"
+          },
+          "light": 0,
+          "shape": [
+            [
+              0.25,
+              0.0,
+              0.25,
+              0.75,
+              0.75,
+              0.75
+            ]
+          ],
+          "ports": [
+            {
+              "name": "data",
+              "bus": "DATA",
+              "flow": "OUT",
+              "side": "EAST",
+              "u": 4,
+              "v": 0,
+              "grade": 0
+            }
+          ]
+        },
+        {
+          "properties": {
+            "active": "false",
+            "facing": "east"
+          },
+          "light": 0,
+          "shape": [
+            [
+              0.25,
+              0.0,
+              0.25,
+              0.75,
+              0.75,
+              0.75
+            ]
+          ],
+          "ports": [
+            {
+              "name": "data",
+              "bus": "DATA",
+              "flow": "OUT",
+              "side": "WEST",
+              "u": 3,
+              "v": 0,
+              "grade": 0
+            }
           ]
         }
       ]

@@ -35,7 +35,7 @@ import subvoid.sim.shell.Programmer;
 public final class SolarTests {
     private static final String NOON = "solar_noon", NIGHT = "solar_night", MORNING = "solar_morning";
     private static final BlockPos ARRAY = new BlockPos(5, 2, 5), LAMP = new BlockPos(12, 3, 9), SENSOR = new BlockPos(10, 2, 3), CHIP = new BlockPos(13, 3, 3), GENERATOR = new BlockPos(14, 2, 13);
-    /** The script in docs/solar.md. */
+    /** The script in docs/power-plants.md. */
     private static final String FOLLOW = """
             # Follows the sun
             while true; do
