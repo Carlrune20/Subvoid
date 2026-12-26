@@ -1,0 +1,51 @@
+{
+  "format": 1,
+  "size": [8,6,4],
+  "palette": {
+    "c": "subvoid:concrete",
+    "h": "subvoid:hazard_base_concrete",
+    "b": "subvoid:blue_framed_concrete",
+    "s": "subvoid:slate_siding[axis=y]",
+    "r": "subvoid:raw_cast_concrete"
+  },
+  "layers": [
+    [
+      ".cccccc.",
+      ".cccccc.",
+      ".cccccc.",
+      ".cccccc."
+    ],
+    [
+      " h    h ",
+      " h    h ",
+      " h    h ",
+      " h    h "
+    ],
+    [
+      " b    b ",
+      " b    b ",
+      " b    b ",
+      " b    b "
+    ],
+    [
+      " b    b ",
+      " b    b ",
+      " b    b ",
+      " b    b "
+    ],
+    [
+      " s    s ",
+      " s    s ",
+      " s    s ",
+      " s    s "
+    ],
+    [
+      " rrrrrr ",
+      " rrrrrr ",
+      " rrrrrr ",
+      " rrrrrr "
+    ]
+  ],
+  "wires": [],
+  "markers": {}
+}

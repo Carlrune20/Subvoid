@@ -9,13 +9,15 @@ import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 import net.minecraft.nbt.CompoundTag;
 import subvoid.mod.content.ComputerMachine;
+import subvoid.mod.content.MachineBlockEntity;
 
 /**
- * What the pieces of one building have in common. A setting or a file in a site can say {@code {code:armory}}, {@code {name:a}} or {@code {site}}, {@code {mark}} for
- * a letter and a number that stand behind the name of any other place, or {@code {place}}, {@code {region}} and {@code {level}} for the networks, and every piece of the same building gets the same number and the same name there.
+ * What the pieces of one building have in common. A setting or a file in a site can say {@code {code:armory}}, {@code {name:a}} or {@code {site}}, or {@code {mark}} for
+ * a letter and a number that stand behind the name of any other place, and every piece of the same building gets the same number and the same name there.
+ * {@code {level}} is how many levels under the ground a piece is, {@code {below}} the level its stairs lead to, and {@code {region}} and {@code {place}} are for the networks.
  */
 public final class Story {
-    private static final Pattern BLANK = Pattern.compile("\\{(site|mark|place|level|region|code:[a-z]+|name:[a-z])}");
+    private static final Pattern BLANK = Pattern.compile("\\{(site|mark|place|level|below|region|code:[a-z]+|name:[a-z])}");
     private static final List<String> PEOPLE = List.of("Okafor", "Lindqvist", "Marchetti", "Tanaka", "Brandt", "Reyes", "Novak", "Iyer", "Halloran", "Sato", "Dvorak", "Adeyemi", "Kessler", "Moreau", "Petrov", "Castellan");
     private static final List<String> PLACES = List.of("Depot", "Store", "Warehouse", "Supply Point", "Yard");
     private static final int CODES = 9000, FIRST_CODE = 1000;
@@ -48,6 +50,11 @@ public final class Story {
         String archive = filled.getString(ComputerMachine.ARCHIVE);
         if (archive.isEmpty()) return filled;
         filled.remove(ComputerMachine.ARCHIVE);
+        if (archive.startsWith(Desk.WORK)) {
+            // What the site itself put on it stays
+            new Desk(this, seed).files(archive.substring(Desk.WORK.length()), filled.getString(MachineBlockEntity.NAME), level).forEach((path, text) -> { if (!filled.contains(path)) filled.putString(path, text); });
+            return filled;
+        }
         puzzle.files(archive).forEach(filled::putString);
         if (!puzzle.password(archive).isEmpty()) filled.putString(ComputerMachine.PASSWORD, puzzle.password(archive));
         return filled;
@@ -67,6 +74,7 @@ public final class Story {
             return PLACES.get(random.nextInt(PLACES.size())) + " " + mark(random);
         }
         if (blank.equals("level")) return String.valueOf(level);
+        if (blank.equals("below")) return String.valueOf(level + 1);
         if (blank.equals("region")) return String.valueOf(region);
         if (blank.equals("place")) return kind + "-" + mark(random("mark")).toLowerCase(Locale.ROOT).replace("-", "");
         if (blank.equals("mark")) return mark(random("mark"));

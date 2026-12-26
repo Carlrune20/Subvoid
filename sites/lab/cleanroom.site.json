@@ -215,6 +215,6 @@
     "research_1": {"kind":"loot","at":[2,1,6]}
   },
   "settings": {
-    "10 2 5": {"/etc/motd":"Clean room\nShoes off. This means you, {name:d}.\n","/home/results":"Sample 11   nothing\nSample 12   nothing\nSample 13   nothing, but louder\nSample 14   lost. Look under the bench.\n","name":"bench"}
+    "10 2 5": {"/etc/motd":"Clean room\nShoes off. This means you, {name:d}.\n","/home/results":"Sample 11   nothing\nSample 12   nothing\nSample 13   nothing, but louder\nSample 14   lost. Look under the bench.\n","archive":"work_science","name":"bench"}
   }
 }

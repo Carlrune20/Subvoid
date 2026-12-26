@@ -57,7 +57,7 @@ public final class Warehouse extends Structure {
         long seed = random.nextLong();
         // The first place of a region can reach a little over its edge
         int region = Router.region(box.getCenter().offset(16, 0, 16));
-        for (Plan.Spot spot : plan.spots()) pieces.add(new PartPiece(spot.part(), Convert.pos(spot.at().turned(quarters).plus(corner)), (quarters + spot.quarters()) % 4, wall, seed, plan.strength(), Deep.level(spot.part(), spot.at().y()), region));
+        for (Plan.Spot spot : plan.spots()) pieces.add(new PartPiece(spot.part(), Convert.pos(spot.at().turned(quarters).plus(corner)), (quarters + spot.quarters()) % 4, wall, seed, plan.strength(), Deep.level(spot), region));
         pieces.addFirst(new GroundPiece(box, origin.getY(), plan.gravel(), wires, BoundingBox.encapsulatingBoxes(pieces.stream().map(StructurePiece::getBoundingBox)::iterator).orElse(box)));
         return pieces;
     }

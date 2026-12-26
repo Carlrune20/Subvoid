@@ -4,7 +4,7 @@
   "palette": {
     "l": "subvoid:lane_concrete[axis=x]",
     "s": "subvoid:steel_grating_slab[type=top,waterlogged=false]",
-    "t": "subvoid:steel_i_beam[axis=y]",
+    "t": "subvoid:steel_i_beam[axis=y,turned=false]",
     "a": "subvoid:anti_slip_rubber",
     "b": "subvoid:lab_tile",
     "c": "subvoid:concrete_step_light[active=false,facing=south,glass=whole]",

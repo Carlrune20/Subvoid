@@ -3,7 +3,7 @@
   "size": [16,14,16],
   "palette": {
     "l": "subvoid:lab_tile_grip",
-    "s": "subvoid:steel_i_beam[axis=y]",
+    "s": "subvoid:steel_i_beam[axis=y,turned=false]",
     "t": "subvoid:steel_grating_slab[type=top,waterlogged=false]",
     "b": "subvoid:blue_framed_concrete",
     "i": "subvoid:lithium_power_rig[active=false,facing=south]",
@@ -329,7 +329,7 @@
     "12 1 2": {"cells":"4","charge":"80","sealed":"true"},
     "8 2 3": {"archive":"cage","name":"plant_office"},
     "12 6 3": {"code":"{code:safe}","name":"safe"},
-    "6 7 10": {"/etc/motd":"Control\nLoad 0 MW. Demand unknown.\n","/home/log/last":"Everything that could be switched off is switched off.\nThe line to the base still hums some nights.\nWe do not feed it. Something does.\n  {name:e}\n","name":"reactor"},
+    "6 7 10": {"/etc/motd":"Control\nLoad 0 MW. Demand unknown.\n","/home/log/last":"Everything that could be switched off is switched off.\nThe line to the base still hums some nights.\nWe do not feed it. Something does.\n  {name:e}\n","archive":"work_machines","name":"reactor"},
     "10 7 10": {"archive":"safe","name":"control"}
   }
 }

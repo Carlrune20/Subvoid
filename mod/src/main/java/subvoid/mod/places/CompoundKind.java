@@ -32,7 +32,7 @@ enum CompoundKind implements StringRepresentable {
             List.of("crane", "fuel", "workshop"), List.of("hall"), List.of("end_buffers", "end_broken"), 8, List.of())),
     /** A power plant that stands still behind a fence. */
     PLANT(3, 3, 4, 12, 600, new Street("plant", List.of("street_pipes", "street_crates", "street_valve"), 8, List.of("turbine", "cooling", "control", "stores"),
-            List.of("boiler", "switchyard", "tanks"), List.of("turbine"), List.of("gate"), 2, List.of("fence_mesh", "fence_mesh", "fence_solid"))),
+            List.of("boiler", "switchyard", "tanks"), List.of("turbine"), List.of("gate"), 2, List.of("fence_mesh", "fence_mesh", "fence_solid"), Under.PLANT)),
     /** Where they looked into things that they should not have looked into. */
     LAB(Puzzle.HARDEST, 3, 4, 12, 1200, new Street("lab", List.of("street_walk", "street_check", "street_crates"), 8, List.of("reception", "servers", "containment", "energy"),
             List.of("cleanroom", "greenhouse", "quarters", "dish"), List.of(), List.of("gate"), 4, List.of("wall_plain", "wall_plain", "wall_glass"), Under.LAB)),
@@ -43,14 +43,19 @@ enum CompoundKind implements StringRepresentable {
     /** What lies under the big ones. The codes for the locked stairs and for the last room are on the computers of the office and the watch. */
     private static final class Under {
         static final Deep BASE = new Deep("base_deep", List.of(
-                new Deep.Level("clean", 4, List.of("power", "quarters"), List.of("canteen", "storage", "workshop", "garage"), 5),
-                new Deep.Level("clean", 6, List.of("power", "office", "operations"), List.of("range", "clinic", "storage", "cells", "ammo", "quarters", "records"), 8),
+                new Deep.Level("clean", 4, List.of("power", "reception"), List.of("canteen", "quarters", "lounge", "washroom", "storage"), 6),
+                new Deep.Level("clean", 6, List.of("power", "office", "operations"), List.of("desks", "meeting", "gym", "range", "clinic", "storage", "cells", "ammo", "quarters", "records", "garage"), 10),
                 new Deep.Level("tunnel", 6, List.of("power", "watch"), List.of("cells", "ammo", "records", "pumps", "storage"), 6),
                 new Deep.Level("tunnel", 7, List.of("power", "vault"), List.of("pumps", "ammo", "storage", "workshop"), 6)), 1);
+        static final Deep PLANT = new Deep("plant_deep", List.of(
+                new Deep.Level("clean", 4, List.of("power", "reception"), List.of("canteen", "desks", "lounge", "quarters", "washroom"), 6),
+                new Deep.Level("clean", 6, List.of("power", "office", "control"), List.of("desks", "meeting", "storage", "workshop", "switchgear", "gym", "clinic", "records"), 9),
+                new Deep.Level("tunnel", 6, List.of("power", "watch", "steam"), List.of("switchgear", "pumps", "storage", "casks"), 6),
+                new Deep.Level("tunnel", 7, List.of("power", "vault", "steam"), List.of("casks", "pumps", "storage", "workshop"), 7)), 1);
         static final Deep LAB = new Deep("lab_deep", List.of(
-                new Deep.Level("clean", 4, List.of("power", "quarters"), List.of("canteen", "storage", "clinic", "workshop"), 5),
-                new Deep.Level("clean", 6, List.of("power", "office", "chemistry"), List.of("cold", "servers", "clinic", "records", "beds_dark", "quarters", "chemistry"), 8),
-                new Deep.Level("clean", 6, List.of("power", "specimens"), List.of("specimens", "cold", "servers", "chemistry", "beds_dark", "records"), 8),
+                new Deep.Level("clean", 4, List.of("power", "reception"), List.of("canteen", "quarters", "lounge", "washroom", "storage"), 6),
+                new Deep.Level("clean", 6, List.of("power", "office", "chemistry"), List.of("desks", "meeting", "cold", "servers", "clinic", "records", "beds_dark", "gym"), 10),
+                new Deep.Level("clean", 6, List.of("power", "specimens"), List.of("cold", "servers", "chemistry", "beds_dark", "records", "workshop", "desks"), 8),
                 new Deep.Level("tunnel", 6, List.of("power", "watch"), List.of("specimens", "pumps", "records", "cold", "storage"), 6),
                 new Deep.Level("tunnel", 7, List.of("power", "vault"), List.of("pumps", "beds_dark", "storage", "specimens"), 6)), 2);
     }

@@ -76,4 +76,5 @@ session show exactly the same, in letters that fit the larger one. The computer 
 | `scratches` | How many of 100 places on its floppies, CDs and Blu-ray discs are scratched |
 | `label` | The label of the disk in an external drive |
 | `phosphor` | `white`, `green` or `cyan`, unless someone picks another with the `color` command |
+| `letters` | `3` makes the letters on its screens three times as large, for signs that people read from far away. 1 to 9 |
 | `channel` | The radio channel, 1 to 16 |

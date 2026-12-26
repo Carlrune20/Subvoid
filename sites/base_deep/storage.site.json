@@ -13,8 +13,10 @@
     "o": "subvoid:olive_cargo_crate[facing=west]",
     "i": "subvoid:olive_cargo_crate[facing=east]",
     "_": "subvoid:steel_storage_crate[facing=north]",
+    "p": "subvoid:steel_plate",
     "y": "subvoid:rusty_cargo_crate[facing=north]",
     "n": "subvoid:tie_hole_concrete",
+    "m": "subvoid:terminal[active=false,facing=north,glass=whole,phosphor=green]",
     "b": "subvoid:blue_steel_plates",
     "g": "subvoid:ceiling_strip_fixture[active=false,face=ceiling,facing=north,glass=whole]",
     "f": "subvoid:reinforced_concrete"
@@ -53,7 +55,7 @@
       "h             sh",
       "h             oh",
       "hu            lh",
-      "hi_        y  sh",
+      "hi_ p      y  sh",
       "hhhhhhh  hhhhhhh"
     ],
     [
@@ -71,7 +73,7 @@
       "n             sn",
       "n             ln",
       "n             rn",
-      "ne            sn",
+      "ne  m         sn",
       "nnnnnnn  nnnnnnn"
     ],
     [
@@ -147,7 +149,10 @@
       "ffffffffffffffff"
     ]
   ],
-  "wires": [],
+  "wires": [
+    {"type":"subvoid:red_wire","from":"8 5 8 power","to":"4 2 14 power","stops":[],"path":[[63,47,68],[63,47,119],[31,47,119],[31,16,119],[31,16,118]]},
+    {"type":"subvoid:data_wire","from":"8 5 8 data","to":"4 2 14 data","stops":[],"path":[[72,47,68],[72,47,71],[71,47,71],[71,47,119],[71,32,119],[40,32,119],[40,16,119],[40,16,118]]}
+  ],
   "markers": {
     "bulk_1": {"kind":"loot","at":[1,1,14]},
     "data": {"kind":"link","at":[8,5,8]},
@@ -158,5 +163,8 @@
     "machinery_1": {"kind":"loot","at":[14,1,2]},
     "machinery_2": {"kind":"loot","at":[11,1,14]},
     "power": {"kind":"link","at":[8,5,8]}
+  },
+  "settings": {
+    "4 2 14": {"archive":"work_office","name":"stores-{level}"}
   }
 }

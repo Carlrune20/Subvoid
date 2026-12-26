@@ -161,6 +161,6 @@
   },
   "settings": {
     "2 2 3": {"archive":"vault","name":"restricted"},
-    "13 2 3": {"/etc/motd":"Lower levels\nLift    out of order\nStairs  locked\nAir     yes\n","/home/log/last":"The door above opens from both sides now. Nobody told us why.\nIf you hear the pumps stop, go up. Do not count people first.\n   {name:c}\n","name":"levels"}
+    "13 2 3": {"/etc/motd":"Lower levels\nLift    out of order\nStairs  locked\nAir     yes\n","/home/log/last":"The door above opens from both sides now. Nobody told us why.\nIf you hear the pumps stop, go up. Do not count people first.\n   {name:c}\n","archive":"work_machines","name":"levels-{level}"}
   }
 }

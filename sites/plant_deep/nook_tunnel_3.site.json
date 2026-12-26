@@ -1,0 +1,53 @@
+{
+  "format": 1,
+  "size": [8,6,4],
+  "palette": {
+    "i": "subvoid:industrial_floor",
+    "h": "subvoid:hazard_base_concrete",
+    "b": "subvoid:bolted_locker[active=false,facing=south,lock=none]",
+    "m": "subvoid:medical_case[facing=south]",
+    "r": "subvoid:raw_cast_concrete"
+  },
+  "layers": [
+    [
+      ".iiiiii.",
+      ".iiiiii.",
+      ".iiiiii.",
+      ".iiiiii."
+    ],
+    [
+      " hhhhhh ",
+      " hhhhhh ",
+      " hbb mh ",
+      " h    h "
+    ],
+    [
+      " rrrrrr ",
+      " rrrrrr ",
+      " r    r ",
+      " r    r "
+    ],
+    [
+      " rrrrrr ",
+      " rrrrrr ",
+      " r    r ",
+      " r    r "
+    ],
+    [
+      " rrrrrr ",
+      " rrrrrr ",
+      " r    r ",
+      " r    r "
+    ],
+    [
+      " rrrrrr ",
+      " rrrrrr ",
+      " rrrrrr ",
+      " rrrrrr "
+    ]
+  ],
+  "wires": [],
+  "markers": {
+    "locker_1": {"kind":"loot","at":[2,1,2]}
+  }
+}

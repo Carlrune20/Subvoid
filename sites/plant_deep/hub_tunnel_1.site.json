@@ -1,0 +1,77 @@
+{
+  "format": 1,
+  "size": [8,6,8],
+  "palette": {
+    "i": "subvoid:industrial_floor",
+    "h": "subvoid:hazard_base_concrete",
+    "r": "subvoid:raw_cast_concrete",
+    "c": "subvoid:caged_hanging_pendant[active=false,face=ceiling,facing=north,glass=whole]"
+  },
+  "layers": [
+    [
+      "iiiiiiii",
+      "iiiiiiii",
+      "iiiiiiii",
+      "iiiiiiii",
+      "iiiiiiii",
+      "iiiiiiii",
+      "iiiiiiii",
+      "iiiiiiii"
+    ],
+    [
+      "hh    hh",
+      "h      h",
+      "        ",
+      "        ",
+      "        ",
+      "        ",
+      "h      h",
+      "hh    hh"
+    ],
+    [
+      "rr    rr",
+      "r      r",
+      "        ",
+      "        ",
+      "        ",
+      "        ",
+      "r      r",
+      "rr    rr"
+    ],
+    [
+      "rr    rr",
+      "r      r",
+      "        ",
+      "        ",
+      "        ",
+      "        ",
+      "r      r",
+      "rr    rr"
+    ],
+    [
+      "rr    rr",
+      "r      r",
+      "        ",
+      "        ",
+      "    c   ",
+      "        ",
+      "r      r",
+      "rr    rr"
+    ],
+    [
+      "rrrrrrrr",
+      "rrrrrrrr",
+      "rrrrrrrr",
+      "rrrrrrrr",
+      "rrrrrrrr",
+      "rrrrrrrr",
+      "rrrrrrrr",
+      "rrrrrrrr"
+    ]
+  ],
+  "wires": [],
+  "markers": {
+    "data": {"kind":"link","at":[4,4,4]},
+    "power": {"kind":"link","at":[4,4,4]}
+  }
+}

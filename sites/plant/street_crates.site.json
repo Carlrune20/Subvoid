@@ -4,7 +4,7 @@
   "palette": {
     "h": "subvoid:hazard_base_concrete",
     "s": "subvoid:steel_grating_slab[type=top,waterlogged=false]",
-    "t": "subvoid:steel_i_beam[axis=y]",
+    "t": "subvoid:steel_i_beam[axis=y,turned=false]",
     "c": "subvoid:concrete",
     "e": "subvoid:steel_h_column[axis=y]",
     "r": "subvoid:rusty_cargo_crate[facing=south]",
@@ -12,7 +12,7 @@
     "b": "subvoid:blue_steel_slot_light[active=false,facing=south,glass=whole]",
     "a": "subvoid:retaining_wall[axis=x,down=false,up=false]",
     "u": "subvoid:bulkhead_wall_lamp[active=false,face=floor,facing=south,glass=whole]",
-    "_": "subvoid:steel_i_beam[axis=z]",
+    "_": "subvoid:steel_i_beam[axis=z,turned=false]",
     "v": "subvoid:heavy_pipe[down=false,east=true,north=true,south=true,up=false,west=true]",
     "p": "subvoid:pipe[axis=x]",
     "n": "subvoid:vent_duct[down=false,east=true,north=true,south=true,up=false,west=true]",

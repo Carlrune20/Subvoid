@@ -9,9 +9,11 @@
     "g": "subvoid:gusset_frame",
     "s": "subvoid:steel_h_column[axis=y]",
     "t": "subvoid:steel_storage_crate[facing=north]",
+    "l": "subvoid:steel_plate",
     "i": "subvoid:tie_hole_concrete",
     "a": "subvoid:heavy_pipe[down=false,east=true,north=true,south=true,up=false,west=true]",
     "v": "subvoid:heavy_pipe[down=false,east=false,north=true,south=true,up=false,west=false]",
+    "m": "subvoid:terminal[active=false,facing=north,glass=whole,phosphor=green]",
     "b": "subvoid:blue_steel_plates",
     "c": "subvoid:ceiling_strip_fixture[active=false,face=ceiling,facing=north,glass=whole]",
     "n": "subvoid:reinforced_concrete"
@@ -50,7 +52,7 @@
       "h              h",
       "he g        g eh",
       "h              h",
-      "he e t      e eh",
+      "he e t    l e eh",
       "hhhhhhh  hhhhhhh"
     ],
     [
@@ -68,7 +70,7 @@
       "i              i",
       "ie            ei",
       "iv            vi",
-      "ieae        eaei",
+      "ieae      m eaei",
       "iiiiiii  iiiiiii"
     ],
     [
@@ -144,11 +146,17 @@
       "nnnnnnnnnnnnnnnn"
     ]
   ],
-  "wires": [],
+  "wires": [
+    {"type":"subvoid:red_wire","from":"8 5 8 power","to":"10 2 14 power","stops":[],"path":[[63,47,68],[63,47,119],[79,47,119],[79,16,119],[79,16,118]]},
+    {"type":"subvoid:data_wire","from":"8 5 8 data","to":"10 2 14 data","stops":[],"path":[[72,47,68],[72,47,71],[80,47,71],[80,47,119],[88,47,119],[88,16,119],[88,16,118]]}
+  ],
   "markers": {
     "data": {"kind":"link","at":[8,5,8]},
     "electrics_1": {"kind":"loot","at":[5,1,14]},
     "machinery_1": {"kind":"loot","at":[10,1,1]},
     "power": {"kind":"link","at":[8,5,8]}
+  },
+  "settings": {
+    "10 2 14": {"archive":"work_machines","name":"pumps-{level}"}
   }
 }

@@ -1,0 +1,54 @@
+{
+  "format": 1,
+  "size": [8,6,4],
+  "palette": {
+    "c": "subvoid:concrete",
+    "h": "subvoid:hazard_base_concrete",
+    "r": "subvoid:retaining_wall[axis=x,down=false,up=false]",
+    "b": "subvoid:blue_framed_concrete",
+    "s": "subvoid:slate_siding[axis=y]",
+    "a": "subvoid:raw_cast_concrete"
+  },
+  "layers": [
+    [
+      ".cccccc.",
+      ".cccccc.",
+      ".cccccc.",
+      ".cccccc."
+    ],
+    [
+      " h    h ",
+      " hrr  h ",
+      " h    h ",
+      " h    h "
+    ],
+    [
+      " b    b ",
+      " b    b ",
+      " b    b ",
+      " b    b "
+    ],
+    [
+      " b    b ",
+      " b    b ",
+      " b    b ",
+      " b    b "
+    ],
+    [
+      " s    s ",
+      " s    s ",
+      " s    s ",
+      " s    s "
+    ],
+    [
+      " aaaaaa ",
+      " aaaaaa ",
+      " aaaaaa ",
+      " aaaaaa "
+    ]
+  ],
+  "wires": [],
+  "markers": {
+    "guard_1": {"kind":"spawn","at":[4,1,2]}
+  }
+}

@@ -41,10 +41,11 @@ record Deep(String folder, List<Level> levels, int locked) {
 
     /** A lot with stairs to the first level. Its lowest floor is that of the level. */
     static final String DESCENT = "descent";
+    private static final String HALL = "hall";
     static final int CELL = 16, LEVEL = 10;
     private static final int TRIES = 1000;
-    /** How far the first level may reach out from under the building. The ground there is still level. */
-    private static final int EDGE = 4;
+    /** How far the first level may reach out from under the building. The ground there falls away only a little. */
+    private static final int EDGE = 6;
     /** Of a hundred. */
     private static final int LOOP = 35, SECOND_DOOR = 30, DOOR = 60, BLANK = 40;
     private static final Map<String, Integer> HUBS = Map.of("clean", 3, "tunnel", 4);
@@ -79,8 +80,11 @@ record Deep(String folder, List<Level> levels, int locked) {
     /** If a piece is one of a level. */
     static boolean under(String part) { return part.contains("_deep/"); }
 
-    /** Which level a piece belongs to, from 1. One with stairs belongs to where they lead, and one on the ground to 0. @param y its lowest floor in the building */
-    static int level(String part, int y) { return under(part) || part.endsWith("/" + DESCENT) ? -Math.floorDiv(y, LEVEL) : 0; }
+    /** Whose wires a piece has, counted down from 1, or 0 above the ground. A hall and stairs fill two levels and belong to the upper one. */
+    static int level(Plan.Spot spot) {
+        if (!under(spot.part())) return 0;
+        return -spot.at().y() / LEVEL - (spot.part().endsWith("/" + HALL) || spot.part().contains("/stairs") ? 1 : 0);
+    }
 
     /**
      * @param at the lowest corner of the lot with the way in, as it stands in the building
@@ -245,7 +249,7 @@ record Deep(String folder, List<Level> levels, int locked) {
         while (!way.b.next(side).equals(way.a)) side++;
         int turn = (side + 2) % 4;
         Cell first = new Cell(sheet.hall.stream().mapToInt(Cell::x).min().orElseThrow(), sheet.hall.stream().mapToInt(Cell::z).min().orElseThrow());
-        int number = b.put(folder + "/hall", turned(origin(corner, first, floor), 2 * CELL, 0, 0, 0, turn), turn);
+        int number = b.put(folder + "/" + HALL, turned(origin(corner, first, floor), 2 * CELL, 0, 0, 0, turn), turn);
         Map<Cell, Integer> numbers = new HashMap<>();
         sheet.hall.forEach(cell -> numbers.put(cell, number));
         return numbers;

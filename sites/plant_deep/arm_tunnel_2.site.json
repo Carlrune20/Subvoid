@@ -1,0 +1,52 @@
+{
+  "format": 1,
+  "size": [8,6,4],
+  "palette": {
+    "i": "subvoid:industrial_floor",
+    "h": "subvoid:hazard_base_concrete",
+    "s": "subvoid:steel_h_column[axis=y]",
+    "r": "subvoid:raw_cast_concrete",
+    "e": "subvoid:heavy_pipe[down=false,east=false,north=true,south=true,up=false,west=false]",
+    "p": "subvoid:pipe[axis=z]"
+  },
+  "layers": [
+    [
+      ".iiiiii.",
+      ".iiiiii.",
+      ".iiiiii.",
+      ".iiiiii."
+    ],
+    [
+      " h    h ",
+      " s    s ",
+      " h    h ",
+      " h    h "
+    ],
+    [
+      " r    r ",
+      " s    s ",
+      " r    r ",
+      " r    r "
+    ],
+    [
+      " r   er ",
+      " s   es ",
+      " r   er ",
+      " r   er "
+    ],
+    [
+      " rp   r ",
+      " sp   s ",
+      " rp   r ",
+      " rp   r "
+    ],
+    [
+      " rrrrrr ",
+      " rrrrrr ",
+      " rrrrrr ",
+      " rrrrrr "
+    ]
+  ],
+  "wires": [],
+  "markers": {}
+}

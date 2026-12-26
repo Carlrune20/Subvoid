@@ -1,0 +1,52 @@
+{
+  "format": 1,
+  "size": [8,6,4],
+  "palette": {
+    "i": "subvoid:industrial_floor",
+    "h": "subvoid:hazard_base_concrete",
+    "e": "subvoid:heavy_pipe[down=true,east=false,north=true,south=true,up=true,west=false]",
+    "g": "subvoid:gusset_frame",
+    "r": "subvoid:rusty_cargo_crate[facing=south]",
+    "a": "subvoid:raw_cast_concrete"
+  },
+  "layers": [
+    [
+      "iiiiiiii",
+      "iiiiiiii",
+      "iiiiiiii",
+      "iiiiiiii"
+    ],
+    [
+      "hhhhhhhh",
+      "he e grh",
+      "h      h",
+      "hhh  hhh"
+    ],
+    [
+      "aaaaaaaa",
+      "ae e g a",
+      "a      a",
+      "aaa  aaa"
+    ],
+    [
+      "aaaaaaaa",
+      "ae e   a",
+      "a      a",
+      "aaa  aaa"
+    ],
+    [
+      "aaaaaaaa",
+      "ae e   a",
+      "a      a",
+      "aaaaaaaa"
+    ],
+    [
+      "aaaaaaaa",
+      "aaaaaaaa",
+      "aaaaaaaa",
+      "aaaaaaaa"
+    ]
+  ],
+  "wires": [],
+  "markers": {}
+}

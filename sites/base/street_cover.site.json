@@ -4,7 +4,7 @@
   "palette": {
     "c": "subvoid:concrete",
     "s": "subvoid:steel_grating_slab[type=top,waterlogged=false]",
-    "t": "subvoid:steel_i_beam[axis=y]",
+    "t": "subvoid:steel_i_beam[axis=y,turned=false]",
     "l": "subvoid:lane_concrete[axis=x]",
     "o": "subvoid:concrete_step_light[active=false,facing=south,glass=whole]",
     "i": "subvoid:olive_cargo_crate[facing=south]",

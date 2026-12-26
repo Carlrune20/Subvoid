@@ -6,7 +6,7 @@
     "a": "subvoid:alloy_deck",
     "l": "subvoid:lab_tile",
     "s": "subvoid:steel_grating_slab[type=top,waterlogged=false]",
-    "t": "subvoid:steel_i_beam[axis=y]",
+    "t": "subvoid:steel_i_beam[axis=y,turned=false]",
     "o": "subvoid:olive_cargo_crate[facing=south]",
     "r": "subvoid:rusty_cargo_crate[facing=south]",
     "f": "subvoid:flush_ground_marker[active=false,face=floor,facing=south,glass=whole]",

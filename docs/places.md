@@ -16,13 +16,25 @@ With cheats on, `/locate structure subvoid:outpost` finds one, and `/place struc
 
 ## Under the ground
 
-A research complex goes five levels down and a military base four, 10 blocks apart. One of the lots is the way down. Every place has other levels: corridors with side
-passages, about 15 to 35 rooms, stairs, and one big hall that is two levels high. In a research complex a sphere of glass hangs there, and in a base a rocket stands there.
+A research complex goes five levels down, and a military base and a power plant four, 10 blocks apart. One of the lots is the way down. Every place has other levels: corridors with side
+passages, about 15 to 35 rooms, stairs, and one big hall that is two levels high. In a research complex a sphere of glass hangs there, in a base a rocket stands there, and in a power plant the reactor.
+The first level is where people arrived and rested: a reception, a cafeteria, a leisure area, beds and showers. Offices, a meeting room and a gym are on the second.
 
 - Halfway down, the stairs have a locked door. The computer in the office of the second level knows the code, and its password is on paper in the lockers.
 - The last room, on the lowest level, has the best loot of the place and its second energy crystal. The computer in the watch room one level above knows the code, and its password is
   hidden in the files of the computer that knows the code of the weapon cage.
 - Each level has its own room with batteries and generators, and the hall has its own batteries too. All of one level hangs on one wire, which burns above 2000 W.
+
+## Computers
+
+Every room where someone worked has a computer with about 40 files: mail, a log for each day, and papers that fit the room. `Desk.java` writes them, from the job in the `archive`
+setting: `work_office`, `work_front`, `work_kitchen`, `work_science`, `work_machines`, `work_guards`, `work_medical` or `work_gate`. Files that the site has itself stay.
+
+Each level has its own data wires. Every minute or so its computers send a report to the one named `gate-` and the number of the level, in the room with the batteries, which puts
+them together in `/home/reports`. The info screens in the reception and the control room get theirs from there. All names are different in one place: `{level}` in a name or a text is
+the number of the level.
+
+Info screens are `screen` blocks over a `rack_case` with a script in `/etc/startup`.
 
 ## Changing them
 
@@ -37,7 +49,7 @@ the duct. It has the `link` markers, because its ports are on its underside. An 
 
 How often each appears is its weight in `data/subvoid/worldgen/structure_set/places.json`. When the ground does not fit what was chosen, the game tries another place there.
 
-`Deep.java` lays out the levels, and `CompoundKind.java` lists the rooms of each. The pieces are in `sites/lab_deep` and `sites/base_deep`, and every level has a grid of 16 by 16 blocks:
+`Deep.java` lays out the levels, and `CompoundKind.java` lists the rooms of each. The pieces are in `sites/lab_deep`, `sites/base_deep` and `sites/plant_deep`, and every level has a grid of 16 by 16 blocks:
 
 | Pieces | Size | What they are |
 | --- | --- | --- |

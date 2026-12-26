@@ -3,7 +3,7 @@
   "size": [16,12,16],
   "palette": {
     "c": "subvoid:concrete",
-    "s": "subvoid:steel_i_beam[axis=y]",
+    "s": "subvoid:steel_i_beam[axis=y,turned=false]",
     "t": "subvoid:steel_grating_slab[type=top,waterlogged=false]",
     "i": "subvoid:cinderblock_wall",
     "e": "subvoid:steel_storage_crate[facing=south]",
@@ -268,7 +268,7 @@
   },
   "settings": {
     "4 1 5": {"cells":"4","charge":"80","sealed":"true"},
-    "5 7 4": {"/etc/motd":"Points and signals\nPoint 3 does not answer. Point 3 has never answered.\n","name":"points"},
+    "5 7 4": {"/etc/motd":"Points and signals\nPoint 3 does not answer. Point 3 has never answered.\n","archive":"work_machines","name":"points"},
     "6 7 10": {"archive":"cage","name":"signals"}
   }
 }

@@ -41,10 +41,12 @@ import subvoid.mod.Convert;
 import subvoid.mod.Subvoid;
 import subvoid.mod.content.ComputerMachine;
 import subvoid.mod.content.Locker;
+import subvoid.mod.content.MachineBlock;
 import subvoid.mod.content.MachineBlockEntity;
 import subvoid.mod.content.Structures;
 import subvoid.mod.guard.Guard;
 import subvoid.mod.wiring.WireStorage;
+import subvoid.sim.shell.Disk;
 
 /** All kinds of {@link Compound}. They stand far away from the usual place of a test, like the warehouses in {@link PlaceTests}. */
 @GameTestHolder(Subvoid.ID)
@@ -52,6 +54,8 @@ import subvoid.mod.wiring.WireStorage;
 public final class CompoundTests {
     private static final Logger LOG = LoggerFactory.getLogger(CompoundTests.class);
     private static final int SEEDS = 12, PLANS = 300;
+    /** Ticks until all computers sent a report, and the collected ones are in a file. */
+    private static final int REPORTS = 3000;
 
     private CompoundTests() {}
 
@@ -91,6 +95,12 @@ public final class CompoundTests {
                     BoundingBox box = PartPiece.box(Convert.pos(spot.at()), Part.get(spot.part()).size(), spot.quarters());
                     t.assertTrue(spot.at().y() < 0 || box.minX() >= 0 && box.minZ() >= 0 && box.maxX() < plan.size().x() && box.maxZ() < plan.size().z(), spot + " stands out of the compound");
                 }
+                Set<String> names = new HashSet<>();
+                for (Plan.Spot spot : plan.spots()) for (Part.Placed block : Part.get(spot.part()).blocks()) {
+                    if (!(block.state().getBlock() instanceof MachineBlock) || block.settings() == null || !block.settings().contains(ComputerMachine.ARCHIVE)) continue;
+                    String name = new Story(0, 1, "site", Deep.level(spot), 0).fill(block.settings().getString(MachineBlockEntity.NAME));
+                    t.assertTrue(name.matches(Disk.NAME) && names.add(name), "Two computers have the name " + name + ", or it is not a name, in " + plan.spots());
+                }
                 Set<BlockKey> walked = walked(plan);
                 for (Plan.Spot spot : plan.spots()) {
                     if (!Deep.under(spot.part())) continue;
@@ -105,7 +115,7 @@ public final class CompoundTests {
     /** The levels under a place find room, whatever comes out. */
     @GameTest(template = "empty", timeoutTicks = 2000)
     public static void deepLevelsAlwaysFit(GameTestHelper t) {
-        for (CompoundKind kind : List.of(CompoundKind.BASE, CompoundKind.LAB)) for (int size = kind.smallest; size <= kind.largest; size++) {
+        for (CompoundKind kind : List.of(CompoundKind.BASE, CompoundKind.PLANT, CompoundKind.LAB)) for (int size = kind.smallest; size <= kind.largest; size++) {
             int fewest = Integer.MAX_VALUE, most = 0;
             for (int seed = 0; seed < PLANS; seed++) {
                 Plan plan = kind.plan(size, RandomSource.create(seed));
@@ -169,7 +179,7 @@ public final class CompoundTests {
     @GameTest(template = "empty", batch = "station", timeoutTicks = 400)
     public static void stationWorks(GameTestHelper t) { build(t, CompoundKind.STATION, 3, new BlockPos(3000, 0, 15000), 23); }
 
-    @GameTest(template = "empty", batch = "plant", timeoutTicks = 400)
+    @GameTest(template = "empty", batch = "plant", timeoutTicks = 3500)
     public static void plantWorks(GameTestHelper t) { build(t, CompoundKind.PLANT, 2, new BlockPos(3000, 0, 18000), 24); }
 
     @GameTest(template = "empty", batch = "lab", timeoutTicks = 400)
@@ -233,6 +243,17 @@ public final class CompoundTests {
             t.assertTrue(guards > 0, "Nobody guards it");
             t.assertTrue(states.keySet().stream().noneMatch(state -> state.contains("crystal")), "Crystals power it: " + states.keySet());
             t.assertTrue(states.keySet().stream().filter(state -> state.startsWith("lithium_power_rig")).allMatch(state -> state.endsWith("sealed")), "The batteries are in use: " + states.keySet());
+        }).thenIdle(kind == CompoundKind.PLANT ? REPORTS : 0).thenExecute(() -> {
+            if (kind != CompoundKind.PLANT) return;
+            // By now the computers of each level sent something to the one that collects reports
+            Map<String, Long> reports = new TreeMap<>();
+            for (ChunkPos at : chunks) for (BlockEntity entity : level.getChunk(at.x, at.z).getBlockEntities().values()) {
+                if (!(entity instanceof ComputerMachine computer) || !computer.address().startsWith(Desk.GATE)) continue;
+                String text = computer.disks().getFirst().contents().getOrDefault("home/reports", "");
+                LOG.info("PLACES {} has {}", computer.address(), text.replace("\n", " | "));
+                reports.put(computer.address(), text.lines().filter(line -> line.contains(" letters")).count());
+            }
+            t.assertTrue(reports.size() == 4 && reports.values().stream().allMatch(count -> count > 0), "Computers do not talk: " + reports);
         }).thenExecute(() -> {
             level.getEntitiesOfClass(Guard.class, AABB.of(whole).inflate(30)).forEach(Guard::discard);
             for (ChunkPos chunk : chunks) level.setChunkForced(chunk.x, chunk.z, false);

@@ -60,10 +60,12 @@ final class PartPiece extends StructurePiece {
     /** The same for all pieces of a building. */
     private final long seed;
     private final int strength;
-    /** How many levels it is under the ground, and the second number of all addresses in the building. */
-    private final int level, region;
+    /** How many levels under the ground it is, or 0. */
+    private final int depth;
+    /** The second number of all addresses in the building. */
+    private final int region;
 
-    PartPiece(String name, BlockPos origin, int quarters, int wall, long seed, int strength, int level, int region) {
+    PartPiece(String name, BlockPos origin, int quarters, int wall, long seed, int strength, int depth, int region) {
         super(Places.PART.get(), 0, box(origin, Part.get(name).size(), quarters));
         this.name = name;
         this.origin = origin;
@@ -71,7 +73,7 @@ final class PartPiece extends StructurePiece {
         this.wall = wall;
         this.seed = seed;
         this.strength = strength;
-        this.level = level;
+        this.depth = depth;
         this.region = region;
     }
 
@@ -83,7 +85,7 @@ final class PartPiece extends StructurePiece {
         wall = Math.floorMod(tag.getInt("wall"), WALLS.size());
         seed = tag.getLong("seed");
         strength = Math.clamp(tag.getInt("strength"), Puzzle.EASIEST, Puzzle.HARDEST);
-        level = tag.getInt("level");
+        depth = tag.getInt("depth");
         region = tag.getInt("region");
     }
 
@@ -95,22 +97,23 @@ final class PartPiece extends StructurePiece {
         tag.putInt("wall", wall);
         tag.putLong("seed", seed);
         tag.putInt("strength", strength);
-        tag.putInt("level", level);
+        tag.putInt("depth", depth);
         tag.putInt("region", region);
     }
 
     String part() { return name; }
 
-    private Story story() { return new Story(seed, strength, name.substring(0, name.indexOf('/')).replace("_deep", ""), level, region); }
+    private Story story() { return new Story(seed, strength, name.substring(0, name.indexOf('/')).replace("_deep", ""), depth, region); }
 
     /** Every machine with settings, as it will be. */
     void machines(MachineReader reader) {
+        Part part = Part.get(name);
         Story story = story();
-        for (Part.Placed block : Part.get(name).blocks()) if (block.settings() != null) reader.read(world(block.at()), block.state(), story.settings(block.settings()), name.endsWith("/hall") ? level - 1 : level);
+        for (Part.Placed block : part.blocks()) if (block.settings() != null) reader.read(world(block.at()), block.state(), story.settings(block.settings()), block.at().equals(part.links().get(Part.BELOW)) ? depth + 1 : depth);
     }
 
     interface MachineReader {
-        /** @param level which level it has its wires from */
+        /** @param level which level it has its wires from, or which one a router leads to */
         void read(BlockPos pos, BlockState state, CompoundTag settings, int level);
     }
 

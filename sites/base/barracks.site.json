@@ -3,7 +3,7 @@
   "size": [16,9,16],
   "palette": {
     "a": "subvoid:anti_slip_rubber",
-    "s": "subvoid:steel_i_beam[axis=y]",
+    "s": "subvoid:steel_i_beam[axis=y,turned=false]",
     "t": "subvoid:steel_grating_slab[type=top,waterlogged=false]",
     "e": "subvoid:steel_h_column[axis=y]",
     "c": "subvoid:cinderblock_wall",

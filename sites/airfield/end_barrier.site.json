@@ -6,7 +6,7 @@
     "a": "subvoid:anti_slip_rubber",
     "l": "subvoid:lab_tile",
     "s": "subvoid:steel_grating_slab[type=top,waterlogged=false]",
-    "t": "subvoid:steel_i_beam[axis=y]",
+    "t": "subvoid:steel_i_beam[axis=y,turned=false]",
     "c": "subvoid:concrete",
     "f": "subvoid:flush_ground_marker[active=false,face=floor,facing=south,glass=whole]",
     "e": "subvoid:steel_storage_crate[facing=south]",

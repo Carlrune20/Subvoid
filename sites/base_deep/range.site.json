@@ -9,11 +9,13 @@
     "o": "subvoid:olive_cargo_crate[facing=east]",
     "b": "subvoid:bolted_locker[active=false,facing=west,lock=none]",
     "l": "subvoid:bolted_locker[active=false,facing=east,lock=none]",
+    "s": "subvoid:steel_plate",
     "t": "subvoid:tie_hole_concrete",
     "k": "subvoid:keep_clear_tile",
+    "e": "subvoid:terminal[active=false,facing=north,glass=whole,phosphor=green]",
     "u": "subvoid:blue_steel_plates",
-    "e": "subvoid:ceiling_strip_fixture[active=false,face=ceiling,facing=north,glass=whole]",
-    "i": "subvoid:reinforced_concrete"
+    "i": "subvoid:ceiling_strip_fixture[active=false,face=ceiling,facing=north,glass=whole]",
+    "n": "subvoid:reinforced_concrete"
   },
   "layers": [
     [
@@ -49,7 +51,7 @@
       "h              h",
       "ho            bh",
       "hl            bh",
-      "h              h",
+      "h   s          h",
       "hhhhhhh  hhhhhhh"
     ],
     [
@@ -67,7 +69,7 @@
       "t              t",
       "t              t",
       "t              t",
-      "t              t",
+      "t   e          t",
       "ttttttt  ttttttt"
     ],
     [
@@ -115,7 +117,7 @@
       "t              t",
       "t              t",
       "t              t",
-      "t       e      t",
+      "t       i      t",
       "t              t",
       "t              t",
       "t              t",
@@ -125,25 +127,28 @@
       "tttttttttttttttt"
     ],
     [
-      "iiiiiiiiiiiiiiii",
-      "iiiiiiiiiiiiiiii",
-      "iiiiiiiiiiiiiiii",
-      "iiiiiiiiiiiiiiii",
-      "iiiiiiiiiiiiiiii",
-      "iiiiiiiiiiiiiiii",
-      "iiiiiiiiiiiiiiii",
-      "iiiiiiiiiiiiiiii",
-      "iiiiiiiiiiiiiiii",
-      "iiiiiiiiiiiiiiii",
-      "iiiiiiiiiiiiiiii",
-      "iiiiiiiiiiiiiiii",
-      "iiiiiiiiiiiiiiii",
-      "iiiiiiiiiiiiiiii",
-      "iiiiiiiiiiiiiiii",
-      "iiiiiiiiiiiiiiii"
+      "nnnnnnnnnnnnnnnn",
+      "nnnnnnnnnnnnnnnn",
+      "nnnnnnnnnnnnnnnn",
+      "nnnnnnnnnnnnnnnn",
+      "nnnnnnnnnnnnnnnn",
+      "nnnnnnnnnnnnnnnn",
+      "nnnnnnnnnnnnnnnn",
+      "nnnnnnnnnnnnnnnn",
+      "nnnnnnnnnnnnnnnn",
+      "nnnnnnnnnnnnnnnn",
+      "nnnnnnnnnnnnnnnn",
+      "nnnnnnnnnnnnnnnn",
+      "nnnnnnnnnnnnnnnn",
+      "nnnnnnnnnnnnnnnn",
+      "nnnnnnnnnnnnnnnn",
+      "nnnnnnnnnnnnnnnn"
     ]
   ],
-  "wires": [],
+  "wires": [
+    {"type":"subvoid:red_wire","from":"8 5 8 power","to":"4 2 14 power","stops":[],"path":[[63,47,68],[63,47,119],[31,47,119],[31,16,119],[31,16,118]]},
+    {"type":"subvoid:data_wire","from":"8 5 8 data","to":"4 2 14 data","stops":[],"path":[[72,47,68],[72,47,119],[64,47,119],[64,32,119],[40,32,119],[40,16,119],[40,16,118]]}
+  ],
   "markers": {
     "ammo_1": {"kind":"loot","at":[1,1,12]},
     "data": {"kind":"link","at":[8,5,8]},
@@ -152,5 +157,8 @@
     "guard_2": {"kind":"spawn","at":[11,1,11]},
     "guns_1": {"kind":"loot","at":[1,1,13]},
     "power": {"kind":"link","at":[8,5,8]}
+  },
+  "settings": {
+    "4 2 14": {"archive":"work_guards","name":"targets-{level}"}
   }
 }

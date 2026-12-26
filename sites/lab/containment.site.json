@@ -235,7 +235,7 @@
     "research_3": {"kind":"loot","at":[9,1,2]}
   },
   "settings": {
-    "11 2 11": {"/etc/motd":"Containment\nCell 1  empty\nCell 2  empty\nCell 3  see log\n","/home/log/cell3":"Day 1   It does not move.\nDay 4   It does not move, but it is not where it was.\nDay 9   {name:c} says it is only the light.\nDay 10  Turned the light off. Turned it on again quickly.\nDay 11  We need a bigger cell.\n","name":"watch"},
+    "11 2 11": {"/etc/motd":"Containment\nCell 1  empty\nCell 2  empty\nCell 3  see log\n","/home/log/cell3":"Day 1   It does not move.\nDay 4   It does not move, but it is not where it was.\nDay 9   {name:c} says it is only the light.\nDay 10  Turned the light off. Turned it on again quickly.\nDay 11  We need a bigger cell.\n","archive":"work_guards","name":"watch"},
     "7 2 13": {"code":"{code:armory}","name":"containment"},
     "3 5 4": {"color":"cyan"},
     "8 5 4": {"color":"white"},
