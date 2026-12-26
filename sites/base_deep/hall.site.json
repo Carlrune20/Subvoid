@@ -767,14 +767,14 @@
     "25 1 1": {"cells":"4","charge":"80","sealed":"true"},
     "26 1 1": {"cells":"4","charge":"80","sealed":"true"},
     "27 1 1": {"cells":"4","charge":"80","sealed":"true"},
-    "23 1 9": {"brightness":"40"},
-    "9 1 23": {"brightness":"40"},
-    "21 1 23": {"brightness":"40"},
+    "23 1 9": {"brightness":"90"},
+    "9 1 23": {"brightness":"90"},
+    "21 1 23": {"brightness":"90"},
     "22 2 3": {"/etc/motd":"Launch\nRocket   ready\nTarget   none\nTarget   none\nTarget   up\n","/home/log/day":"They sent the numbers for the target. We checked them twice.\nThere is nothing there. It is only sky.\n  {name:a}\n","archive":"work_machines","name":"launch-{level}"},
     "28 9 3": {"color":"red"},
     "3 9 28": {"color":"red"},
     "28 9 28": {"color":"red"},
-    "8 18 24": {"brightness":"40"},
-    "24 18 24": {"brightness":"40"}
+    "8 18 24": {"brightness":"90"},
+    "24 18 24": {"brightness":"90"}
   }
 }

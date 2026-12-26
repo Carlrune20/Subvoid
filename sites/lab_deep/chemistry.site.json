@@ -115,14 +115,14 @@
       "_              _",
       "_              _",
       "_              _",
-      "_   c          _",
+      "_   c      c   _",
       "_              _",
       "_              _",
       "_              _",
       "_       n      _",
       "_              _",
       "_              _",
-      "_          c   _",
+      "_   c      c   _",
       "_              _",
       "_              _",
       "_              _",
@@ -150,6 +150,8 @@
   "wires": [
     {"type":"subvoid:red_wire","from":"8 5 8 power","to":"4 5 4 power","stops":[],"path":[[63,47,68],[63,47,37],[31,47,37],[31,47,36]]},
     {"type":"subvoid:red_wire","from":"8 5 8 power","to":"11 5 11 power","stops":[],"path":[[63,47,68],[63,47,69],[87,47,69],[87,47,92]]},
+    {"type":"subvoid:red_wire","from":"8 5 8 power","to":"11 5 4 power","stops":[],"path":[[63,47,68],[62,47,68],[62,47,36],[87,47,36]]},
+    {"type":"subvoid:red_wire","from":"8 5 8 power","to":"4 5 11 power","stops":[],"path":[[63,47,68],[31,47,68],[31,47,92]]},
     {"type":"subvoid:red_wire","from":"8 5 8 power","to":"13 1 14 power","stops":[],"path":[[63,47,68],[63,47,119],[112,47,119],[112,8,119],[112,8,116]]},
     {"type":"subvoid:red_wire","from":"13 1 14 power","to":"13 1 13 power","stops":[],"path":[[112,8,116],[112,8,108]]},
     {"type":"subvoid:red_wire","from":"8 5 8 power","to":"11 2 14 power","stops":[],"path":[[63,47,68],[62,47,68],[62,47,119],[62,32,119],[80,32,119],[80,16,119],[87,16,119],[87,16,118]]},
@@ -165,6 +167,10 @@
     "research_2": {"kind":"loot","at":[5,1,1]}
   },
   "settings": {
-    "11 2 14": {"archive":"work_science","name":"analysis-{level}"}
+    "11 2 14": {"archive":"work_science","name":"analysis-{level}"},
+    "4 5 4": {"brightness":"100"},
+    "11 5 4": {"brightness":"100"},
+    "4 5 11": {"brightness":"100"},
+    "11 5 11": {"brightness":"100"}
   }
 }

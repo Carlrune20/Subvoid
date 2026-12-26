@@ -762,14 +762,14 @@
     "25 1 1": {"cells":"4","charge":"80","sealed":"true"},
     "26 1 1": {"cells":"4","charge":"80","sealed":"true"},
     "27 1 1": {"cells":"4","charge":"80","sealed":"true"},
-    "23 1 9": {"brightness":"40"},
-    "9 1 23": {"brightness":"40"},
-    "21 1 23": {"brightness":"40"},
+    "23 1 9": {"brightness":"90"},
+    "9 1 23": {"brightness":"90"},
+    "21 1 23": {"brightness":"90"},
     "22 2 3": {"/etc/motd":"The sphere\nPressure  normal\nInside    nothing\nWeight    more than yesterday\n","/home/log/day":"Day 30  It is empty. We checked again.\nDay 31  Everyone who checked says the same thing in the same words.\nDay 33  Turned the cameras to the wall.\nDay 40  It is empty. It is empty. It is empty.\n","archive":"work_science","name":"sphere-{level}"},
     "28 9 3": {"color":"orange"},
     "3 9 28": {"color":"orange"},
     "28 9 28": {"color":"orange"},
-    "8 18 24": {"brightness":"40"},
-    "24 18 24": {"brightness":"40"}
+    "8 18 24": {"brightness":"90"},
+    "24 18 24": {"brightness":"90"}
   }
 }

@@ -115,14 +115,14 @@
       "l              l",
       "l              l",
       "l              l",
-      "l   i          l",
+      "l   i      i   l",
       "l              l",
       "l     t  t     l",
       "l              l",
       "l       n      l",
       "l     t  t     l",
       "l              l",
-      "l          i   l",
+      "l   i      i   l",
       "l  f           l",
       "l              l",
       "l              l",
@@ -149,7 +149,9 @@
   ],
   "wires": [
     {"type":"subvoid:red_wire","from":"8 5 8 power","to":"4 5 4 power","stops":[],"path":[[63,47,68],[63,47,47],[31,47,47],[31,47,36]]},
-    {"type":"subvoid:red_wire","from":"8 5 8 power","to":"11 5 11 power","stops":[],"path":[[63,47,68],[63,47,69],[71,47,69],[71,47,80],[87,47,80],[87,47,92]]}
+    {"type":"subvoid:red_wire","from":"8 5 8 power","to":"11 5 11 power","stops":[],"path":[[63,47,68],[63,47,69],[71,47,69],[71,47,80],[87,47,80],[87,47,92]]},
+    {"type":"subvoid:red_wire","from":"8 5 8 power","to":"11 5 4 power","stops":[],"path":[[63,47,68],[62,47,68],[62,47,65],[71,47,65],[71,47,47],[87,47,47],[87,47,36]]},
+    {"type":"subvoid:red_wire","from":"8 5 8 power","to":"4 5 11 power","stops":[],"path":[[63,47,68],[56,47,68],[56,47,80],[31,47,80],[31,47,92]]}
   ],
   "markers": {
     "data": {"kind":"link","at":[8,5,8]},
@@ -158,5 +160,11 @@
     "locker_2": {"kind":"loot","at":[14,1,13]},
     "locker_3": {"kind":"loot","at":[14,1,12]},
     "power": {"kind":"link","at":[8,5,8]}
+  },
+  "settings": {
+    "4 5 4": {"brightness":"100"},
+    "11 5 4": {"brightness":"100"},
+    "4 5 11": {"brightness":"100"},
+    "11 5 11": {"brightness":"100"}
   }
 }

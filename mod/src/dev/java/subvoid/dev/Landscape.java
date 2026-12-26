@@ -37,7 +37,7 @@ import subvoid.mod.sky.Skies;
 
 /**
  * Pictures of the real world instead of the {@link Showcase}: {@code -Pviews=land:x,z,up,yaw,pitch,sky,time;...}. With the name of a structure and an @ before it, as in
- * {@code outpost@20,20,10,...}, the first three count from the floor in the middle of the closest one, and with {@code lab/hall@} from the floor in the middle of that piece of it. {@code hall}, {@code containers}, {@code cold} and {@code bunker} are new warehouses, and
+ * {@code outpost@20,20,10,...}, the first three count from the floor in the middle of the closest one, and with {@code lab/hall@} or {@code lab/lab_deep/hall@} from the floor in the middle of that piece of it. {@code hall}, {@code containers}, {@code cold} and {@code bunker} are new warehouses, and
  * {@code note} is a piece of paper.
  */
 final class Landscape {
@@ -154,6 +154,8 @@ final class Landscape {
             var tag = piece.createTag(StructurePieceSerializationContext.fromLevel(level));
             String file = tag.getString("part");
             PIECES.putIfAbsent(name + file.substring(file.indexOf('/')), box.getCenter().atY(box.minY()));
+            // Another folder can have a piece of the same name
+            PIECES.putIfAbsent(name + "/" + file, box.getCenter().atY(box.minY()));
             LOG.info("PIECE {} {} {} {} {} {}", name, file, box.minX() - middle.getX(), box.minY() - middle.getY(), box.minZ() - middle.getZ(), tag);
         }
         LOG.info("LANDSCAPE the closest {} is at {}, {} by {}, with {}", name, middle, ground.getXSpan(), ground.getZSpan(), start.getPieces().stream().skip(1).map(piece -> piece.createTag(StructurePieceSerializationContext.fromLevel(level)).getString("part")).toList());

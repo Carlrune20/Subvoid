@@ -114,14 +114,14 @@
       "b              b",
       "b              b",
       "b              b",
-      "b   n          b",
+      "b   n      n   b",
       "b              b",
       "b              b",
       "b              b",
       "b       g      b",
       "b              b",
       "b              b",
-      "b          n   b",
+      "b   n      n   b",
       "b              b",
       "b              b",
       "b              b",
@@ -149,8 +149,10 @@
   "wires": [
     {"type":"subvoid:red_wire","from":"8 5 8 power","to":"4 5 4 power","stops":[],"path":[[63,47,68],[63,47,37],[31,47,37],[31,47,36]]},
     {"type":"subvoid:red_wire","from":"8 5 8 power","to":"11 5 11 power","stops":[],"path":[[63,47,68],[63,47,69],[87,47,69],[87,47,92]]},
-    {"type":"subvoid:red_wire","from":"8 5 8 power","to":"2 1 14 power","stops":[],"path":[[63,47,68],[8,47,68],[8,47,119],[8,8,119],[15,8,119],[15,8,115]]},
-    {"type":"subvoid:red_wire","from":"8 5 8 power","to":"3 2 2 power","stops":[],"path":[[63,47,68],[62,47,68],[62,47,8],[47,47,8],[47,8,8],[32,8,8],[32,8,17],[32,16,17]]},
+    {"type":"subvoid:red_wire","from":"8 5 8 power","to":"11 5 4 power","stops":[],"path":[[63,47,68],[62,47,68],[62,47,36],[87,47,36]]},
+    {"type":"subvoid:red_wire","from":"8 5 8 power","to":"4 5 11 power","stops":[],"path":[[63,47,68],[31,47,68],[31,47,92]]},
+    {"type":"subvoid:red_wire","from":"8 5 8 power","to":"2 1 14 power","stops":[],"path":[[63,47,68],[63,47,119],[15,47,119],[15,8,119],[15,8,115]]},
+    {"type":"subvoid:red_wire","from":"8 5 8 power","to":"3 2 2 power","stops":[],"path":[[63,47,68],[61,47,68],[61,47,8],[47,47,8],[47,8,8],[32,8,8],[32,8,17],[32,16,17]]},
     {"type":"subvoid:data_wire","from":"8 5 8 data","to":"3 2 2 data","stops":[],"path":[[72,47,68],[72,47,65],[8,47,65],[8,47,17],[8,16,17],[23,16,17]]}
   ],
   "markers": {
@@ -162,6 +164,10 @@
     "power": {"kind":"link","at":[8,5,8]}
   },
   "settings": {
-    "3 2 2": {"archive":"work_medical","name":"clinic-{level}"}
+    "3 2 2": {"archive":"work_medical","name":"clinic-{level}"},
+    "4 5 4": {"brightness":"100"},
+    "11 5 4": {"brightness":"100"},
+    "4 5 11": {"brightness":"100"},
+    "11 5 11": {"brightness":"100"}
   }
 }
