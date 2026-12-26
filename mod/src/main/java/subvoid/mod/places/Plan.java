@@ -10,7 +10,7 @@ import subvoid.api.BlockKey;
 /**
  * Which pieces a building has and where they stand. The order of the rooms is always the same, and only the choice for each place is random.
  *
- * <p>A warehouse has, from west to east, an office of two floors, two to four sections of the hall, and an end wall. In front of it is a yard with a fence, whose
+ * <p>A warehouse has, from west to east, an office of two floors, two to four sections of a hall, a cold store, a bunker or a field for containers, and an end wall. In front of it is a yard with a fence, whose
  * gate is across from the loading doors. A depot is only a loading section and one with a generator, and has no fence.
  *
  * @param strength how hard it is to find the codes, see {@link Puzzle}
@@ -29,35 +29,61 @@ record Plan(int strength, BlockKey size, List<Spot> spots, List<Joint> joints) {
     /** The sizes of the pieces. */
     static final int BAY = 8, OFFICE = 9, HALL_DEPTH = 15, YARD_DEPTH = 14, APRON_DEPTH = 6, HEIGHT = 10, FLOOR = 4;
     static final int FEWEST = 2, MOST = 4;
-    private static final List<String> GOODS = List.of("racks", "cross_racks", "containers", "open", "deck", "workshop");
+
+    /**
+     * What stands behind the yard.
+     *
+     * @param part what the names of its sections start with
+     * @param goods the sections that it can have besides the vault and the one for trucks. There have to be enough for the largest building
+     * @param ends the walls that it can end with
+     * @param harder what it adds to how hard the codes are to find
+     */
+    enum Kind {
+        HALL("bay", List.of("racks", "cross_racks", "containers", "open", "deck", "workshop"), List.of("gable_east_door", "gable_east_vents"), 0),
+        CONTAINERS("stack", List.of("high", "shed", "crane", "fuel"), List.of("fence_side"), 0),
+        COLD("cold", List.of("fridges", "pallets", "lab"), List.of("gable_cold"), 0),
+        BUNKER("bunker", List.of("quarters", "stores", "watch"), List.of("gable_bunker"), 1);
+
+        private final String part;
+        private final List<String> goods, ends;
+        private final int harder;
+
+        Kind(String part, List<String> goods, List<String> ends, int harder) {
+            this.part = part;
+            this.goods = goods;
+            this.ends = ends;
+            this.harder = harder;
+        }
+    }
+
     private static final List<String> YARDS = List.of("containers", "tanks", "goods");
     private static final List<String> GROUND = List.of("guards", "canteen", "dispatch"), UPPER = List.of("office", "records"), ENDS = List.of("door", "vents");
 
     /** How much ground a building with this many sections in its hall takes. None is a depot. */
     static BlockKey size(int bays) { return bays == 0 ? new BlockKey(2 * BAY + 2, HEIGHT, HALL_DEPTH + APRON_DEPTH) : new BlockKey(OFFICE + bays * BAY + 1, HEIGHT, HALL_DEPTH + YARD_DEPTH); }
 
-    static Plan of(int bays, RandomSource random) { return bays == 0 ? depot(random) : warehouse(bays, random); }
+    static Plan of(int bays, RandomSource random) { return bays == 0 ? depot(random) : warehouse(Kind.values()[random.nextInt(Kind.values().length)], bays, random); }
 
-    private static Plan warehouse(int bays, RandomSource random) {
+    static Plan warehouse(Kind kind, int bays, RandomSource random) {
         Builder b = new Builder();
         int ground = b.add("ground_" + pick(GROUND, random), 0, 0, 0);
         b.join(ground, b.add("upper_" + pick(UPPER, random), 0, FLOOR, 0), null);
-        List<String> goods = shuffled(GOODS, random), yards = shuffled(YARDS, random);
-        // The cage for weapons is always next to the office, and trucks never load there
+        List<String> goods = shuffled(kind.goods, random), yards = shuffled(YARDS, random);
+        // The vault for weapons is always next to the office, and trucks never load there
         int loading = 1 + random.nextInt(bays - 1), before = ground;
         b.join(ground, b.add("yard_office", 1, 0, HALL_DEPTH), FRONT);
         for (int i = 0; i < bays; i++) {
             int x = OFFICE + i * BAY;
-            int bay = b.add("bay_" + (i == loading ? "loading" : i == 0 ? "armory" : goods.removeLast()), x, 0, 0);
+            int bay = b.add(kind.part + "_" + (i == loading ? "loading" : i == 0 ? "vault" : goods.removeLast()), x, 0, 0);
             b.join(before, bay, i == 0 ? EAST : null);
             b.join(bay, b.add("yard_" + (i == loading ? "gate" : yards.removeLast()), x, 0, HALL_DEPTH), FRONT);
             before = bay;
         }
         int end = OFFICE + bays * BAY;
-        b.add("gable_east_" + pick(ENDS, random), end, 0, 0);
+        b.add(pick(kind.ends, random), end, 0, 0);
         b.add("fence", 0, 0, HALL_DEPTH);
         b.add("fence", end, 0, HALL_DEPTH);
-        return b.plan(bays == FEWEST ? 2 : 3, size(bays));
+        return b.plan((bays == FEWEST ? 2 : 3) + kind.harder, size(bays));
     }
 
     private static Plan depot(RandomSource random) {

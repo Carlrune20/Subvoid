@@ -59,7 +59,7 @@ public final class Warehouse extends Structure {
         Site found = site;
         int size = bays;
         long seed = random.nextLong();
-        return Optional.of(new GenerationStub(found.box.getCenter().atY(found.origin.getY()), builder -> pieces(found.box, found.origin, found.quarters, size, RandomSource.create(seed)).forEach(builder::addPiece)));
+        return Optional.of(new GenerationStub(found.box.getCenter().atY(found.origin.getY()), builder -> pieces(found.box, found.origin, found.quarters, Plan.of(size, RandomSource.create(seed)), RandomSource.create(seed + 1)).forEach(builder::addPiece)));
     }
 
     /** Height of the highest block of ground. Our planet knows it at once, and other worlds have to look. */
@@ -100,8 +100,7 @@ public final class Warehouse extends Structure {
     /** All pieces, with the one that levels the ground first.
      * @param origin the corner that it turns about, on the height of the floor
      */
-    static List<StructurePiece> pieces(BoundingBox box, BlockPos origin, int quarters, int bays, RandomSource random) {
-        Plan plan = Plan.of(bays, random);
+    static List<StructurePiece> pieces(BoundingBox box, BlockPos origin, int quarters, Plan plan, RandomSource random) {
         BlockKey corner = Convert.key(origin);
         List<Wire> wires = Joiner.join(plan, random).stream().map(wire -> Wiring.moved(wire, wire.id(), quarters, corner)).toList();
         List<StructurePiece> pieces = new ArrayList<>();
