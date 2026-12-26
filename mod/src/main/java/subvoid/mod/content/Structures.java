@@ -1,11 +1,13 @@
 package subvoid.mod.content;
 
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.EnumMap;
 import java.util.List;
 import java.util.Map;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
+import net.minecraft.network.chat.Component;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.InteractionResult;
@@ -340,7 +342,7 @@ public final class Structures {
         private static DoorHingeSide other(DoorHingeSide hinge) { return hinge == DoorHingeSide.LEFT ? DoorHingeSide.RIGHT : DoorHingeSide.LEFT; }
 
         /** Whatever opens together with one block of a door. */
-        private List<BlockPos> leaves(Level level, BlockPos pos, BlockState state) {
+        private List<BlockPos> leaves(BlockGetter level, BlockPos pos, BlockState state) {
             Direction free = state.getValue(HINGE) == DoorHingeSide.LEFT ? left(state).getOpposite() : left(state);
             List<BlockPos> all = new ArrayList<>();
             for (Direction way : List.of(Direction.UP, Direction.DOWN))
@@ -358,6 +360,11 @@ public final class Structures {
         @Override
         protected InteractionResult useWithoutItem(BlockState state, Level level, BlockPos pos, Player player, BlockHitResult hit) {
             if (level.isClientSide) return InteractionResult.SUCCESS;
+            if (!state.getValue(OPEN) && locked(level, pos, state)) {
+                player.displayClientMessage(Component.translatable("subvoid.lock.door"), true);
+                level.playSound(null, pos, SoundEvents.CHAIN_PLACE, SoundSource.BLOCKS, 0.8f, 0.6f);
+                return InteractionResult.CONSUME;
+            }
             open(level, pos, state, !state.getValue(OPEN));
             return InteractionResult.CONSUME;
         }
@@ -367,6 +374,26 @@ public final class Structures {
             for (BlockPos at : leaves(level, pos, state)) level.setBlock(at, level.getBlockState(at).setValue(OPEN, open), UPDATE_CLIENTS | UPDATE_NEIGHBORS);
             level.playSound(null, pos, open ? SoundEvents.IRON_DOOR_OPEN : SoundEvents.IRON_DOOR_CLOSE, SoundSource.BLOCKS, 1, 0.7f);
         }
+
+        /** Whether a door lock beside any block of it is shut. */
+        private boolean locked(BlockGetter level, BlockPos pos, BlockState state) {
+            return leaves(level, pos, state).stream().anyMatch(at -> Arrays.stream(Direction.values()).anyMatch(side -> level.getBlockEntity(at.relative(side)) instanceof Locker lock && lock.kind.door() && lock.shut()));
+        }
+
+        /** Opens the door that a lock is beside. */
+        static void openBeside(Level level, BlockPos lock) {
+            for (Direction side : Direction.values()) {
+                BlockPos at = lock.relative(side);
+                BlockState state = level.getBlockState(at);
+                if (!(state.getBlock() instanceof ContainerDoor door)) continue;
+                if (!state.getValue(OPEN)) door.open(level, at, state, true);
+                return;
+            }
+        }
+
+        /** A locked door cannot be dug up. */
+        @Override
+        protected float getDestroyProgress(BlockState state, Player player, BlockGetter level, BlockPos pos) { return !state.getValue(OPEN) && locked(level, pos, state) ? 0 : super.getDestroyProgress(state, player, level, pos); }
 
         /** Those who can open doors can plan a way through. */
         @Override public PathType getBlockPathType(BlockState state, BlockGetter level, BlockPos pos, @Nullable Mob mob) { return state.getValue(OPEN) ? PathType.DOOR_OPEN : PathType.DOOR_WOOD_CLOSED; }

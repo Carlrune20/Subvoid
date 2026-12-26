@@ -6,6 +6,8 @@ import java.util.List;
 import java.util.Random;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
+import net.minecraft.nbt.CompoundTag;
+import subvoid.mod.content.ComputerMachine;
 
 /**
  * What the pieces of one building have in common. A setting or a file in a site can say {@code {code:armory}}, {@code {name:a}} or {@code {site}}, and
@@ -18,8 +20,27 @@ public final class Story {
     private static final int CODES = 9000, FIRST_CODE = 1000;
 
     private final long seed;
+    private final Puzzle puzzle;
 
-    public Story(long seed) { this.seed = seed; }
+    /** @param strength how hard it is to find the codes, from {@link Puzzle#EASIEST} to {@link Puzzle#HARDEST} */
+    public Story(long seed, int strength) {
+        this.seed = seed;
+        puzzle = new Puzzle(this, seed, strength);
+    }
+
+    /** Fills in the settings of a machine. A computer with an archive gets all files of that. */
+    public CompoundTag settings(CompoundTag settings) {
+        CompoundTag filled = new CompoundTag();
+        for (String key : settings.getAllKeys()) filled.putString(key, fill(settings.getString(key)));
+        String archive = filled.getString(ComputerMachine.ARCHIVE);
+        if (archive.isEmpty()) return filled;
+        filled.remove(ComputerMachine.ARCHIVE);
+        puzzle.files(archive).forEach(filled::putString);
+        if (!puzzle.password(archive).isEmpty()) filled.putString(ComputerMachine.PASSWORD, puzzle.password(archive));
+        return filled;
+    }
+
+    Puzzle puzzle() { return puzzle; }
 
     /** Fills in the blanks of a text. */
     public String fill(String text) {

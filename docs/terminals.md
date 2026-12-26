@@ -110,6 +110,8 @@ Put `dash` in `/etc/startup` of a computer with a display wall to have it there 
 asks for a name. Guests can only change files in their own folder, in `/tmp` and on other disks, and they cannot switch machines.
 `user add anna admin` lets someone change everything. `logout` is for the next one.
 
+In a site, the setting `password` gives a computer a password for its owner.
+
 ## Other computers
 
 Computers on the same data wires, or on the same radio channel, can reach each other by name.

@@ -69,7 +69,7 @@
       "t       t",
       "t      wt",
       "m       t",
-      "t       t",
+      "to      t",
       "tttffftft"
     ],
     [
@@ -135,12 +135,13 @@
   "markers": {
     "data": {"kind":"link","at":[7,2,7]},
     "leader_1": {"kind":"spawn","at":[5,1,7]},
-    "locker_1": {"kind":"loot","at":[1,1,13]},
+    "note_safe_1": {"kind":"loot","at":[1,1,13]},
+    "note_safe_2": {"kind":"loot","at":[1,2,13]},
     "parts_1": {"kind":"loot","at":[5,1,2]},
     "power": {"kind":"link","at":[4,3,4]}
   },
   "settings": {
     "4 1 2": {"code":"{code:safe}","name":"safe"},
-    "7 2 7": {"/etc/motd":"{site}, office of {name:c}\n","/home/codes":"weapons cage   {code:armory}\nupstairs       {code:safe}\nChange both on the first. (I will do it on the second.)\n","/home/letter":"We were told six weeks. It is the fourth month.\nThe convoys come at night now and nobody signs for anything.\nI put what matters into the safe and the rest on the racks.\nIf someone else reads this: the generator needs fuel, and so do we.\n  {name:c}\n","name":"office"}
+    "7 2 7": {"/etc/motd":"{site}, office of {name:c}\n","/home/letter":"We were told six weeks. It is the fourth month.\nThe convoys come at night now and nobody signs for anything.\nI put what matters into the safe and the rest on the racks.\nIf someone else reads this: the generator needs fuel, and so do we.\n  {name:c}\n","archive":"safe","name":"office"}
   }
 }

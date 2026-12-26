@@ -12,10 +12,10 @@
     "h": "subvoid:hazard_base_concrete",
     "o": "subvoid:container_door[facing=south,hinge=left,open=false]",
     "_": "subvoid:steel_plate",
+    "a": "subvoid:cage_locker[active=false,facing=north,lock=none]",
     "m": "subvoid:medical_case[facing=north]",
     "b": "subvoid:bolted_locker[active=false,facing=north,lock=none]",
-    "r": "subvoid:steel_storage_crate[facing=west]",
-    "a": "subvoid:steel_grating",
+    "r": "subvoid:steel_grating",
     "n": "subvoid:terminal[active=false,facing=north,glass=whole,phosphor=white]",
     "d": "subvoid:ochre_siding[axis=y]",
     "w": "subvoid:switch[active=true,facing=north]",
@@ -58,17 +58,17 @@
       "        ",
       "        ",
       "  ____  ",
-      "        ",
-      "smbb  r ",
+      "      a ",
+      "smbb    ",
       "cccccccc"
     ],
     [
       "cccccccc",
-      "s      a",
-      "a      a",
-      "a      a",
-      "a      a",
-      "aaaaoaaa",
+      "s      r",
+      "r      r",
+      "r      r",
+      "r      r",
+      "rrrrorrr",
       "        ",
       "        ",
       "        ",
@@ -206,9 +206,11 @@
     {"type":"subvoid:red_wire","from":"3 1 1 power","to":"2 4 1 down","stops":[],"path":[[28,16,12],[28,16,8],[21,16,8],[21,31,8],[21,31,12],[20,31,12]]},
     {"type":"subvoid:red_wire","from":"2 4 1 left","to":"5 4 1 in","stops":[],"path":[[24,35,12],[24,35,8],[24,31,8],[48,31,8],[48,35,8],[48,35,12]]},
     {"type":"subvoid:red_wire","from":"5 4 1 out","to":"4 7 3 power","stops":[],"path":[[39,35,12],[39,35,8],[39,48,8],[39,48,7],[31,48,7],[31,55,7],[31,55,8],[31,63,8],[31,63,28]]},
-    {"type":"subvoid:red_wire","from":"4 7 11 power","to":"3 2 11 power","stops":[],"path":[[31,63,92],[31,63,111],[8,63,111],[8,8,111],[15,8,111],[15,8,94],[15,16,94],[23,16,94]]},
-    {"type":"subvoid:data_wire","from":"6 3 13 data","to":"4 7 11 data","stops":[],"path":[[51,23,110],[51,23,111],[47,23,111],[47,32,111],[48,32,111],[48,63,111],[40,63,111],[40,63,92]]},
-    {"type":"subvoid:data_wire","from":"4 7 11 data","to":"3 2 11 data","stops":[],"path":[[40,63,92],[40,63,93],[32,63,93],[32,63,111],[32,55,111],[32,55,112],[32,48,112],[32,48,111],[32,8,111],[32,8,96],[32,16,96],[32,16,94]]}
+    {"type":"subvoid:red_wire","from":"4 7 11 power","to":"3 2 11 power","stops":[],"path":[[31,63,92],[30,63,92],[30,63,111],[8,63,111],[8,8,111],[15,8,111],[15,8,94],[15,16,94],[23,16,94]]},
+    {"type":"subvoid:red_wire","from":"4 7 11 power","to":"6 1 12 power","stops":[],"path":[[31,63,92],[31,63,111],[48,63,111],[48,32,111],[47,32,111],[47,8,111],[51,8,111],[51,8,104]]},
+    {"type":"subvoid:data_wire","from":"3 2 11 data","to":"6 1 12 data","stops":[],"path":[[32,16,94],[32,16,96],[32,8,96],[47,8,96],[47,8,104],[52,8,104]]},
+    {"type":"subvoid:data_wire","from":"6 3 13 data","to":"4 7 11 data","stops":[],"path":[[51,23,110],[51,23,111],[56,23,111],[56,32,111],[49,32,111],[49,63,111],[49,63,92],[40,63,92]]},
+    {"type":"subvoid:data_wire","from":"4 7 11 data","to":"3 2 11 data","stops":[],"path":[[40,63,92],[40,63,111],[40,55,111],[40,55,112],[40,48,112],[40,48,111],[40,8,111],[40,8,96],[40,16,96],[40,16,94],[32,16,94]]}
   ],
   "markers": {
     "data": {"kind":"link","at":[4,7,3]},
@@ -219,7 +221,8 @@
   },
   "settings": {
     "3 1 1": {"cells":"4","charge":"80","sealed":"true"},
+    "6 1 12": {"code":"{code:store}","name":"store"},
     "3 1 13": {"locked":"true"},
-    "3 2 11": {"/etc/motd":"{site}, unmanned depot\nStock is counted on the first of the month. Take nothing without a note.\nType: cat /home/notes\n","/home/notes":"Leave the batteries alone. The generator is only for when they are\nempty, and a full tank lasts ten minutes.\nBring fuel cans back. {name:b} keeps leaving them in the hall.\n\nThe second locker is bolted because someone keeps helping themselves to the food.\nYou know who you are. The wrench is with me.\n  {name:a}\n","name":"depot"}
+    "3 2 11": {"/etc/motd":"{site}, unmanned depot\nWhoever comes by writes in /home/log. Letters are in /home/mail,\nlists of the stock in /home/lists. To find something in there:\ncat /home/log/* | grep truck\n","/home/notes":"Leave the batteries alone. The generator is only for when they are\nempty, and a full tank lasts ten minutes.\nBring fuel cans back. {name:b} keeps leaving them in the hall.\n\nThe second locker is bolted because someone keeps helping themselves to the food.\nYou know who you are. The wrench is with me.\n  {name:a}\n","archive":"store","name":"depot"}
   }
 }
