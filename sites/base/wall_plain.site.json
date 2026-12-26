@@ -1,0 +1,65 @@
+{
+  "format": 1,
+  "size": [8,8,4],
+  "palette": {
+    "c": "subvoid:concrete",
+    "o": "subvoid:concrete_pillar[down=false,up=false]",
+    "h": "subvoid:hazard_base_concrete",
+    "r": "subvoid:raw_cast_concrete",
+    "n": "subvoid:concrete_formwork",
+    "e": "subvoid:reinforced_concrete",
+    "w": "subvoid:wire_mesh_glass"
+  },
+  "layers": [
+    [
+      "cccccccc",
+      "cccccccc",
+      "........",
+      "........"
+    ],
+    [
+      "o      o",
+      "hhhhhhhh",
+      "r      r",
+      "        "
+    ],
+    [
+      "o      o",
+      "nnnnnnnn",
+      "r      r",
+      "        "
+    ],
+    [
+      "o      o",
+      "nnnnnnnn",
+      "        ",
+      "        "
+    ],
+    [
+      "        ",
+      "nnnnnnnn",
+      "        ",
+      "        "
+    ],
+    [
+      "        ",
+      "eeeeeeee",
+      "        ",
+      "        "
+    ],
+    [
+      "        ",
+      "wwwwwwww",
+      "        ",
+      "        "
+    ],
+    [
+      "        ",
+      "        ",
+      "        ",
+      "        "
+    ]
+  ],
+  "wires": [],
+  "markers": {}
+}

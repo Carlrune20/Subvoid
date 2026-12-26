@@ -52,7 +52,7 @@ public final class Warehouse extends Structure {
         BlockKey corner = Convert.key(origin);
         List<Wire> wires = Joiner.join(plan, random).stream().map(wire -> Wiring.moved(wire, wire.id(), quarters, corner)).toList();
         List<StructurePiece> pieces = new ArrayList<>();
-        pieces.add(new GroundPiece(box, origin.getY(), wires));
+        pieces.add(new GroundPiece(box, origin.getY(), plan.gravel(), wires));
         int wall = random.nextInt(PartPiece.WALLS.size());
         long seed = random.nextLong();
         for (Plan.Spot spot : plan.spots()) pieces.add(new PartPiece(spot.part(), Convert.pos(spot.at().turned(quarters).plus(corner)), (quarters + spot.quarters()) % 4, wall, seed, plan.strength()));

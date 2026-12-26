@@ -40,13 +40,16 @@ final class GroundPiece extends StructurePiece {
 
     private final BoundingBox building;
     private final int floor;
+    /** Whether the ground under the building gets a cover of gravel. */
+    private final boolean gravel;
     /** In the world, not in the building. */
     private final List<Wire> wires;
 
-    GroundPiece(BoundingBox building, int floor, List<Wire> wires) {
+    GroundPiece(BoundingBox building, int floor, boolean gravel, List<Wire> wires) {
         super(Places.GROUND.get(), 0, new BoundingBox(building.minX() - SLOPE, floor - DEPTH, building.minZ() - SLOPE, building.maxX() + SLOPE, floor + HEIGHT, building.maxZ() + SLOPE));
         this.building = building;
         this.floor = floor;
+        this.gravel = gravel;
         this.wires = wires;
     }
 
@@ -54,6 +57,7 @@ final class GroundPiece extends StructurePiece {
         super(Places.GROUND.get(), tag);
         building = BoundingBox.CODEC.parse(NbtOps.INSTANCE, tag.get("building")).getOrThrow(IllegalArgumentException::new);
         floor = tag.getInt("floor");
+        gravel = tag.getBoolean("gravel");
         wires = WireStorage.CODEC.parse(NbtOps.INSTANCE, tag.get("wires")).getOrThrow(IllegalArgumentException::new);
     }
 
@@ -61,6 +65,7 @@ final class GroundPiece extends StructurePiece {
     protected void addAdditionalSaveData(StructurePieceSerializationContext context, CompoundTag tag) {
         tag.put("building", BoundingBox.CODEC.encodeStart(NbtOps.INSTANCE, building).getOrThrow());
         tag.putInt("floor", floor);
+        tag.putBoolean("gravel", gravel);
         tag.put("wires", WireStorage.CODEC.encodeStart(NbtOps.INSTANCE, wires).getOrThrow());
     }
 
@@ -87,7 +92,8 @@ final class GroundPiece extends StructurePiece {
             // What grew there would be buried
             for (int y = height + 1; y < goal; y++) level.setBlock(pos.setY(y), goal - y <= SOIL ? soil : Blocks.STONE.defaultBlockState(), Block.UPDATE_CLIENTS);
         }
-        if (height != goal) level.setBlock(pos.setY(goal), cover, Block.UPDATE_CLIENTS);
+        if (gravel && away == 0) level.setBlock(pos.setY(goal), Blocks.GRAVEL.defaultBlockState(), Block.UPDATE_CLIENTS);
+        else if (height != goal) level.setBlock(pos.setY(goal), cover, Block.UPDATE_CLIENTS);
         if (height > goal) for (int y = goal - 1; y >= goal - SOIL; y--) if (!level.getBlockState(pos.setY(y)).isAir()) level.setBlock(pos, soil, Block.UPDATE_CLIENTS);
         // Caves that come up here
         if (away == 0) for (int y = Math.min(goal, height) - 1; y > floor - DEPTH / 2; y--) if (!ground(level.getBlockState(pos.setY(y)))) level.setBlock(pos, Blocks.STONE.defaultBlockState(), Block.UPDATE_CLIENTS);

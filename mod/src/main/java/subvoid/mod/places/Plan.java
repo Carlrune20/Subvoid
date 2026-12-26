@@ -14,8 +14,9 @@ import subvoid.api.BlockKey;
  * gate is across from the loading doors. A depot is only a loading section and one with a generator, and has no fence.
  *
  * @param strength how hard it is to find the codes, see {@link Puzzle}
+ * @param gravel whether the ground between the pieces is gravel, so that nothing grows there
  */
-record Plan(int strength, BlockKey size, List<Spot> spots, List<Joint> joints) {
+record Plan(int strength, boolean gravel, BlockKey size, List<Spot> spots, List<Joint> joints) {
     /**
      * @param at where its lowest corner goes, in the building before it turns
      * @param quarters how far the piece turns about that block, clockwise
@@ -120,8 +121,16 @@ record Plan(int strength, BlockKey size, List<Spot> spots, List<Joint> joints) {
         private final List<Spot> spots = new ArrayList<>();
         private final List<Joint> joints = new ArrayList<>();
 
+        private boolean gravel;
+
         /** @param folder where its pieces are */
         Builder(String folder) { this.folder = folder; }
+
+        /** Covers the ground between the pieces. */
+        Builder gravel() {
+            gravel = true;
+            return this;
+        }
 
         int add(String part, int x, int y, int z) { return add(part, new BlockKey(x, y, z), 0); }
 
@@ -132,6 +141,6 @@ record Plan(int strength, BlockKey size, List<Spot> spots, List<Joint> joints) {
 
         void join(int a, int b, @Nullable String side) { joints.add(new Joint(a, b, side)); }
 
-        Plan plan(int strength, BlockKey size) { return new Plan(strength, size, List.copyOf(spots), List.copyOf(joints)); }
+        Plan plan(int strength, BlockKey size) { return new Plan(strength, gravel, size, List.copyOf(spots), List.copyOf(joints)); }
     }
 }

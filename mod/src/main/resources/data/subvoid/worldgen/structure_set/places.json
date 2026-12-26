@@ -7,6 +7,14 @@
     {
       "structure": "subvoid:outpost",
       "weight": 5
+    },
+    {
+      "structure": "subvoid:base",
+      "weight": 2
+    },
+    {
+      "structure": "subvoid:station",
+      "weight": 3
     }
   ],
   "placement": {

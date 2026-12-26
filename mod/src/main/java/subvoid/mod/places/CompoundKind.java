@@ -7,12 +7,7 @@ import net.minecraft.util.RandomSource;
 import net.minecraft.util.StringRepresentable;
 import subvoid.api.BlockKey;
 
-/**
- * The kinds of {@link Compound}, and which pieces they have.
- *
- * <p>All but the outpost have lots on both sides of a street, which can also be a railway or a runway. Every lot faces the street, so a piece looks the same on both
- * sides. Under the street is a duct with a power and a data wire, and each lot gets both from there.
- */
+/** The kinds of {@link Compound}, and which pieces they have. */
 enum CompoundKind implements StringRepresentable {
     /** Three small things beside each other in any order: a hut with a battery, a tower, and a yard. */
     OUTPOST(Puzzle.EASIEST, 1, 1, 9, 0) {
@@ -28,7 +23,13 @@ enum CompoundKind implements StringRepresentable {
             }
             return b.plan(strength, size(columns));
         }
-    };
+    },
+    /** An army behind a wall with towers. */
+    BASE(Puzzle.HARDEST, 3, 4, 14, 900, new Street("base", List.of("street_open", "street_cover", "street_truck"), 8, List.of("command", "armory", "barracks", "power"),
+            List.of("garage", "pad", "canteen", "signals"), List.of(), List.of("gate"), 4, List.of("wall_plain", "wall_plain", "wall_post"))),
+    /** A small freight station. The tracks end on both sides, because no line goes on from there. */
+    STATION(2, 3, 4, 11, 300, new Street("station", List.of("track_open", "track_freight", "track_containers", "track_tanks", "track_engine"), 12, List.of("hall", "signal_box", "goods_shed"),
+            List.of("crane", "fuel", "workshop"), List.of("hall"), List.of("end_buffers", "end_broken"), 8, List.of()));
 
     static final Codec<CompoundKind> CODEC = StringRepresentable.fromEnum(CompoundKind::values);
     private static final int HEIGHT = 24, POST = 10, POST_DEPTH = 14;
@@ -42,7 +43,12 @@ enum CompoundKind implements StringRepresentable {
     /** How many blocks from the middle of the world the first ones are. */
     final int away;
 
-    CompoundKind(int strength, int smallest, int largest, int uneven, int away) {
+    private final Street street;
+
+    CompoundKind(int strength, int smallest, int largest, int uneven, int away) { this(strength, smallest, largest, uneven, away, null); }
+
+    CompoundKind(int strength, int smallest, int largest, int uneven, int away, Street street) {
+        this.street = street;
         this.strength = strength;
         this.smallest = smallest;
         this.largest = largest;
@@ -53,7 +59,7 @@ enum CompoundKind implements StringRepresentable {
     @Override public String getSerializedName() { return name().toLowerCase(Locale.ROOT); }
 
     /** How much ground it takes. */
-    abstract BlockKey size(int columns);
+    BlockKey size(int columns) { return street.size(columns); }
 
-    abstract Plan plan(int columns, RandomSource random);
+    Plan plan(int columns, RandomSource random) { return street.plan(strength, columns, random); }
 }

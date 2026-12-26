@@ -70,6 +70,12 @@ public final class CompoundTests {
     @GameTest(template = "empty", batch = "outpost", timeoutTicks = 400)
     public static void outpostWorks(GameTestHelper t) { build(t, CompoundKind.OUTPOST, 1, new BlockPos(3000, 0, 9000), 1); }
 
+    @GameTest(template = "empty", batch = "base", timeoutTicks = 400)
+    public static void baseWorks(GameTestHelper t) { build(t, CompoundKind.BASE, 0, new BlockPos(3000, 0, 12000), 2); }
+
+    @GameTest(template = "empty", batch = "station", timeoutTicks = 400)
+    public static void stationWorks(GameTestHelper t) { build(t, CompoundKind.STATION, 3, new BlockPos(3000, 0, 15000), 3); }
+
     private static void build(GameTestHelper t, CompoundKind kind, int quarters, BlockPos corner, long seed) {
         ServerLevel level = t.getLevel();
         // The world stays from one run to the next, and a building on top of itself would cut its own wires
