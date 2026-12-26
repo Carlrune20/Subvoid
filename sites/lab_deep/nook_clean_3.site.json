@@ -1,0 +1,54 @@
+{
+  "format": 1,
+  "size": [8,6,4],
+  "palette": {
+    "l": "subvoid:lab_tile",
+    "a": "subvoid:lab_service_wall",
+    "b": "subvoid:bolted_locker[active=false,facing=south,lock=none]",
+    "m": "subvoid:medical_case[facing=south]",
+    "_": "subvoid:lab_panel_bolted",
+    "t": "subvoid:teal_panel"
+  },
+  "layers": [
+    [
+      ".llllll.",
+      ".llllll.",
+      ".llllll.",
+      ".llllll."
+    ],
+    [
+      " aaaaaa ",
+      " aaaaaa ",
+      " abb ma ",
+      " a    a "
+    ],
+    [
+      " ______ ",
+      " ______ ",
+      " _    _ ",
+      " _    _ "
+    ],
+    [
+      " ______ ",
+      " ______ ",
+      " _    _ ",
+      " _    _ "
+    ],
+    [
+      " tttttt ",
+      " tttttt ",
+      " t    t ",
+      " t    t "
+    ],
+    [
+      " llllll ",
+      " llllll ",
+      " llllll ",
+      " llllll "
+    ]
+  ],
+  "wires": [],
+  "markers": {
+    "locker_1": {"kind":"loot","at":[2,1,2]}
+  }
+}

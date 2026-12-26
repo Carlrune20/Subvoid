@@ -1,0 +1,55 @@
+{
+  "format": 1,
+  "size": [8,6,4],
+  "palette": {
+    "c": "subvoid:concrete",
+    "h": "subvoid:hazard_base_concrete",
+    "b": "subvoid:bolted_locker[active=false,facing=south,lock=none]",
+    "m": "subvoid:medical_case[facing=south]",
+    "t": "subvoid:tie_hole_concrete",
+    "l": "subvoid:blue_steel_plates",
+    "r": "subvoid:reinforced_concrete"
+  },
+  "layers": [
+    [
+      ".cccccc.",
+      ".cccccc.",
+      ".cccccc.",
+      ".cccccc."
+    ],
+    [
+      " hhhhhh ",
+      " hhhhhh ",
+      " hbb mh ",
+      " h    h "
+    ],
+    [
+      " tttttt ",
+      " tttttt ",
+      " t    t ",
+      " t    t "
+    ],
+    [
+      " tttttt ",
+      " tttttt ",
+      " t    t ",
+      " t    t "
+    ],
+    [
+      " llllll ",
+      " llllll ",
+      " l    l ",
+      " l    l "
+    ],
+    [
+      " rrrrrr ",
+      " rrrrrr ",
+      " rrrrrr ",
+      " rrrrrr "
+    ]
+  ],
+  "wires": [],
+  "markers": {
+    "locker_1": {"kind":"loot","at":[2,1,2]}
+  }
+}

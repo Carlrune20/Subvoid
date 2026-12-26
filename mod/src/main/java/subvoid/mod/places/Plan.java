@@ -134,8 +134,11 @@ record Plan(int strength, boolean gravel, BlockKey size, List<Spot> spots, List<
 
         int add(String part, int x, int y, int z) { return add(part, new BlockKey(x, y, z), 0); }
 
-        int add(String part, BlockKey at, int quarters) {
-            spots.add(new Spot(folder + "/" + part, at, quarters));
+        int add(String part, BlockKey at, int quarters) { return put(folder + "/" + part, at, quarters); }
+
+        /** Adds a piece from any folder. */
+        int put(String part, BlockKey at, int quarters) {
+            spots.add(new Spot(part, at, quarters));
             return spots.size() - 1;
         }
 

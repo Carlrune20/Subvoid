@@ -1,0 +1,53 @@
+{
+  "format": 1,
+  "size": [8,6,4],
+  "palette": {
+    "l": "subvoid:lab_tile",
+    "a": "subvoid:lab_service_wall",
+    "h": "subvoid:heavy_pipe[down=true,east=false,north=true,south=true,up=true,west=false]",
+    "g": "subvoid:gusset_frame",
+    "r": "subvoid:rusty_cargo_crate[facing=south]",
+    "b": "subvoid:lab_panel_bolted",
+    "t": "subvoid:teal_panel"
+  },
+  "layers": [
+    [
+      "llllllll",
+      "llllllll",
+      "llllllll",
+      "llllllll"
+    ],
+    [
+      "aaaaaaaa",
+      "ah h gra",
+      "a      a",
+      "aaa  aaa"
+    ],
+    [
+      "bbbbbbbb",
+      "bh h g b",
+      "b      b",
+      "bbb  bbb"
+    ],
+    [
+      "bbbbbbbb",
+      "bh h   b",
+      "b      b",
+      "bbb  bbb"
+    ],
+    [
+      "tttttttt",
+      "th h   t",
+      "t      t",
+      "tbbbbbbt"
+    ],
+    [
+      "llllllll",
+      "llllllll",
+      "llllllll",
+      "llllllll"
+    ]
+  ],
+  "wires": [],
+  "markers": {}
+}

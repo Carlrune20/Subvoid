@@ -45,8 +45,9 @@ final class GroundPiece extends StructurePiece {
     /** In the world, not in the building. */
     private final List<Wire> wires;
 
-    GroundPiece(BoundingBox building, int floor, boolean gravel, List<Wire> wires) {
-        super(Places.GROUND.get(), 0, new BoundingBox(building.minX() - SLOPE, floor - DEPTH, building.minZ() - SLOPE, building.maxX() + SLOPE, floor + HEIGHT, building.maxZ() + SLOPE));
+    /** @param all what the other pieces fill together. The rooms under the ground can be wider than the building */
+    GroundPiece(BoundingBox building, int floor, boolean gravel, List<Wire> wires, BoundingBox all) {
+        super(Places.GROUND.get(), 0, BoundingBox.encapsulatingBoxes(List.of(new BoundingBox(building.minX() - SLOPE, floor - DEPTH, building.minZ() - SLOPE, building.maxX() + SLOPE, floor + HEIGHT, building.maxZ() + SLOPE), all)).orElseThrow());
         this.building = building;
         this.floor = floor;
         this.gravel = gravel;

@@ -46,8 +46,8 @@ final class PartPiece extends StructurePiece {
     private static final List<DeferredBlock<?>> CRATES = List.of(Building.STORAGE_CRATE, Building.OLIVE_CRATE, Building.RUSTY_CRATE);
     /** How many crates of a hundred are not there, and how many are of another kind than drawn. */
     private static final int GONE = 15, OTHER = 35;
-    /** How many of a hundred places for a guard have one. A leader is always there. */
-    private static final int GUARDED = 65;
+    /** How many of a hundred places for a guard have one, and how many of those under the ground, where there are many more. A leader is always there. */
+    private static final int GUARDED = 65, GUARDED_DEEP = 35;
     /** What is in a container if its site does not say. */
     private static final Map<String, String> CONTENTS = Map.of("ammo_case", "ammo", "medical_case", "medical", "bolted_locker", "locker", "lab_fridge", "food", "weapon_rack", "guns", "cage_locker", "armory", "armory_safe", "safe",
             "steel_storage_crate", "fittings", "rusty_cargo_crate", "machinery");
@@ -121,7 +121,7 @@ final class PartPiece extends StructurePiece {
         for (Part.Mark spawn : part.spawns()) {
             BlockPos pos = world(spawn.at());
             boolean leader = spawn.name().equals(LEADER);
-            if (reach.isInside(pos) && (leader || new Random(luck(pos)).nextInt(100) < GUARDED)) Guard.post(level, pos, leader);
+            if (reach.isInside(pos) && (leader || new Random(luck(pos)).nextInt(100) < (Deep.under(name) ? GUARDED_DEEP : GUARDED))) Guard.post(level, pos, leader);
         }
     }
 

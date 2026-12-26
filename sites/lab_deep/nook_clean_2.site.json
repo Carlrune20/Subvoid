@@ -1,0 +1,52 @@
+{
+  "format": 1,
+  "size": [8,6,4],
+  "palette": {
+    "l": "subvoid:lab_tile",
+    "a": "subvoid:lab_service_wall",
+    "b": "subvoid:lab_panel_clamped",
+    "o": "subvoid:louvered_vent[axis=z]",
+    "_": "subvoid:lab_panel_bolted",
+    "t": "subvoid:teal_panel"
+  },
+  "layers": [
+    [
+      ".llllll.",
+      ".llllll.",
+      ".llllll.",
+      ".llllll."
+    ],
+    [
+      " aaaaaa ",
+      " abooba ",
+      " a    a ",
+      " a    a "
+    ],
+    [
+      " ______ ",
+      " _boob_ ",
+      " _    _ ",
+      " _    _ "
+    ],
+    [
+      " ______ ",
+      " _boob_ ",
+      " _    _ ",
+      " _    _ "
+    ],
+    [
+      " tttttt ",
+      " tttttt ",
+      " t    t ",
+      " t    t "
+    ],
+    [
+      " llllll ",
+      " llllll ",
+      " llllll ",
+      " llllll "
+    ]
+  ],
+  "wires": [],
+  "markers": {}
+}

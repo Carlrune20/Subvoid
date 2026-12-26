@@ -4,6 +4,7 @@ import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
 import net.minecraft.util.RandomSource;
+import org.jetbrains.annotations.Nullable;
 import subvoid.api.BlockKey;
 
 /**
@@ -20,8 +21,11 @@ import subvoid.api.BlockKey;
  * @param ends the pieces at the west and the east end of the street, drawn like the north wall. They are as deep as the margin
  * @param margin blocks around the lots, for the walls
  * @param walls pieces of the wall, drawn for the north side, or none
+ * @param deep what is under it, or null. Then one of the lots is the way down
  */
-record Street(String folder, List<String> roads, int depth, List<String> must, List<String> may, List<String> wide, List<String> ends, int margin, List<String> walls) {
+record Street(String folder, List<String> roads, int depth, List<String> must, List<String> may, List<String> wide, List<String> ends, int margin, List<String> walls, @Nullable Deep deep) {
+    Street(String folder, List<String> roads, int depth, List<String> must, List<String> may, List<String> wide, List<String> ends, int margin, List<String> walls) { this(folder, roads, depth, must, may, wide, ends, margin, walls, null); }
+
     static final int LOT = 16, WALL = 8;
     private static final int HEIGHT = 28, HALF = 2;
     private static final String CORNER = "corner";
@@ -41,8 +45,8 @@ record Street(String folder, List<String> roads, int depth, List<String> must, L
             b.add(streets.get(i), margin + i * LOT, 0, road);
             if (i > 0) b.join(i - 1, i, null);
         }
-        lots(b, columns, random);
-        BlockKey size = size(columns);
+        BlockKey size = size(columns), down = lots(b, columns, random);
+        if (down != null) deep.dig(b, down, size, random);
         // The ends are drawn with the outside to the north
         b.join(0, b.add(ends.get(random.nextInt(ends.size())), new BlockKey(0, 0, road + depth - 1), 3), null);
         b.join(columns - 1, b.add(ends.get(random.nextInt(ends.size())), new BlockKey(size.x() - 1, 0, road), 1), null);
@@ -50,9 +54,12 @@ record Street(String folder, List<String> roads, int depth, List<String> must, L
         return b.plan(strength, size);
     }
 
-    private void lots(Plan.Builder b, int columns, RandomSource random) {
+    /** Returns the corner of the lot with the way down, or null. */
+    private @Nullable BlockKey lots(Plan.Builder b, int columns, RandomSource random) {
         String[][] rows = new String[HALF][columns];
+        BlockKey down = null;
         List<String> all = new ArrayList<>(must);
+        if (deep != null) all.add(Deep.DESCENT);
         List<String> others = new ArrayList<>();
         while (length(all) + length(others) < HALF * columns + may.size()) others.addAll(Plan.shuffled(may, random));
         for (String lot : others) if (length(all) + length(List.of(lot)) <= HALF * columns) all.add(lot);
@@ -71,14 +78,16 @@ record Street(String folder, List<String> roads, int depth, List<String> must, L
             rows[row][column] = lot;
             if (two) rows[row][column + 1] = lot;
             put(b, lot, row, column, two ? 2 : 1);
+            if (lot.equals(Deep.DESCENT)) down = new BlockKey(margin + column * LOT, 0, side() + (row == 0 ? 0 : LOT + depth));
         }
+        return down;
     }
 
     private void put(Plan.Builder b, String lot, int row, int column, int width) {
-        int west = margin + column * LOT;
-        if (row == 0) b.join(column, b.add(lot, west, 0, side()), null);
+        int west = margin + column * LOT, up = lot.equals(Deep.DESCENT) ? -Deep.LEVEL : 0;
+        if (row == 0) b.join(column, b.add(lot, west, up, side()), null);
         // Turned around, the first column is the last one
-        else b.join(column + width - 1, b.add(lot, new BlockKey(west + width * LOT - 1, 0, side() + 2 * LOT + depth - 1), 2), null);
+        else b.join(column + width - 1, b.add(lot, new BlockKey(west + width * LOT - 1, up, side() + 2 * LOT + depth - 1), 2), null);
     }
 
     private int length(List<String> lots) { return lots.stream().mapToInt(lot -> wide.contains(lot) ? 2 : 1).sum(); }

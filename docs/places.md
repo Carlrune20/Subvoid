@@ -14,6 +14,16 @@ blocks. New ones appear only in land that nobody has seen yet.
 
 With cheats on, `/locate structure subvoid:outpost` finds one, and `/place structure subvoid:outpost` makes one.
 
+## Under the ground
+
+A research complex goes five levels down and a military base four, 10 blocks apart. One of the lots is the way down. Every place has other levels: corridors with side
+passages, about 15 to 35 rooms, stairs, and one big hall that is two levels high. In a research complex a sphere of glass hangs there, and in a base a rocket stands there.
+
+- Halfway down, the stairs have a locked door. The computer in the office of the second level knows the code, and its password is on paper in the lockers.
+- The last room, on the lowest level, has the best loot of the place and its second energy crystal. The computer in the watch room one level above knows the code, and its password is
+  hidden in the files of the computer that knows the code of the weapon cage.
+- Each level has its own room with batteries and generators, and the hall has its own batteries too. All of one level hangs on one wire, which burns above 2000 W.
+
 ## Changing them
 
 `CompoundKind.java` says which pieces each place has and how they stand. The pieces are in `sites/<name of the place>`, and markers, codes and loot work as in the
@@ -26,3 +36,12 @@ A duct under the floor, of `steel_grating_slab` in the upper half, has the power
 the duct. It has the `link` markers, because its ports are on its underside. An upright `steel_i_beam` next to the hole takes wires up from the duct.
 
 How often each appears is its weight in `data/subvoid/worldgen/structure_set/places.json`. When the ground does not fit what was chosen, the game tries another place there.
+
+`Deep.java` lays out the levels, and `CompoundKind.java` lists the rooms of each. The pieces are in `sites/lab_deep` and `sites/base_deep`, and every level has a grid of 16 by 16 blocks:
+
+| Pieces | Size | What they are |
+| --- | --- | --- |
+| Rooms and `stairs` | 16 wide, 7 high (`stairs` 18) | They have a doorway in the middle of all four sides, at 7 and 8 and up to three blocks high, so they fit anywhere and in any direction. A lamp in the middle has the `link` markers |
+| `hall` | 32 wide, 20 high | Doorways as in four rooms, on two levels. The link is near the south wall |
+| `hub`, `arm`, `nook` | 8 by 8, and 8 by 4 | The middle of a corridor, a side that goes on, and a side that ends. The style and a number are in the name |
+| `door`, `plug_wall`, `plug_shut` | 2 by 1, 3 high | A door for a doorway, and two ways to close one that leads nowhere |

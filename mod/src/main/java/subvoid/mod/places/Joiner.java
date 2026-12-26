@@ -5,12 +5,14 @@ import java.util.Collection;
 import java.util.Comparator;
 import java.util.HashMap;
 import java.util.HashSet;
+import java.util.IntSummaryStatistics;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
 import java.util.Optional;
 import java.util.Set;
 import java.util.UUID;
+import java.util.function.ToIntFunction;
 import net.minecraft.core.BlockPos;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.level.EmptyBlockGetter;
@@ -36,7 +38,10 @@ final class Joiner implements WireRouter.Space {
     private static final int EFFORT = 400_000;
     private static final long POWER_CAPACITY = 2_000_000, DATA_CAPACITY = 256;
 
+    /** How much ground the building takes. */
     private final BlockKey size;
+    /** The lowest corner of all blocks, and how far they reach from there. Rooms under the ground can be wider than the building. */
+    private final BlockKey low, reach;
     private final Map<BlockKey, BlockState> blocks = new HashMap<>();
     /** The shapes of all blocks. A search asks for them many times, so they do not come from the map. */
     private final boolean[][] grid;
@@ -52,9 +57,12 @@ final class Joiner implements WireRouter.Space {
             part.states().forEach((at, state) -> blocks.put(spot.in(at), state.rotate(rotation)));
             for (Wire wire : part.wires()) wire.cells().forEach(cell -> taken.add(cell.turned(spot.quarters()).plus(spot.at())));
         }
-        grid = new boolean[size.x() * size.y() * size.z()][];
+        IntSummaryStatistics x = range(BlockKey::x), y = range(BlockKey::y), z = range(BlockKey::z);
+        low = new BlockKey(x.getMin(), y.getMin(), z.getMin());
+        reach = new BlockKey(x.getMax() - x.getMin() + 1, y.getMax() - y.getMin() + 1, z.getMax() - z.getMin() + 1);
+        grid = new boolean[reach.x() * reach.y() * reach.z()][];
         Map<BlockState, boolean[]> shapes = new HashMap<>();
-        blocks.forEach((at, state) -> { if (!state.isAir()) grid[(at.y() * size.z() + at.z()) * size.x() + at.x()] = shapes.computeIfAbsent(state, Joiner::filled); });
+        blocks.forEach((at, state) -> { if (!state.isAir()) grid[index(at)] = shapes.computeIfAbsent(state, Joiner::filled); });
     }
 
     /** The wires between the pieces, in the building before it turns. */
@@ -115,9 +123,13 @@ final class Joiner implements WireRouter.Space {
 
     /** Which cells of a block are full, or null if it is air. */
     private boolean[] shape(BlockKey at) {
-        if (at.x() < 0 || at.y() < 0 || at.z() < 0 || at.x() >= size.x() || at.y() >= size.y() || at.z() >= size.z()) return null;
-        return grid[(at.y() * size.z() + at.z()) * size.x() + at.x()];
+        int x = at.x() - low.x(), y = at.y() - low.y(), z = at.z() - low.z();
+        return x < 0 || y < 0 || z < 0 || x >= reach.x() || y >= reach.y() || z >= reach.z() ? null : grid[index(at)];
     }
+
+    private int index(BlockKey at) { return ((at.y() - low.y()) * reach.z() + at.z() - low.z()) * reach.x() + at.x() - low.x(); }
+
+    private IntSummaryStatistics range(ToIntFunction<BlockKey> side) { return blocks.keySet().stream().mapToInt(side).summaryStatistics(); }
 
     private static boolean[] filled(BlockState state) {
         List<AABB> boxes = state.getCollisionShape(EmptyBlockGetter.INSTANCE, BlockPos.ZERO).toAabbs();

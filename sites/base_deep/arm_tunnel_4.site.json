@@ -1,0 +1,52 @@
+{
+  "format": 1,
+  "size": [8,6,4],
+  "palette": {
+    "i": "subvoid:industrial_floor",
+    "s": "subvoid:steel_grating",
+    "h": "subvoid:hazard_base_concrete",
+    "r": "subvoid:retaining_wall[axis=z,down=false,up=false]",
+    "t": "subvoid:steel_h_column[axis=y]",
+    "a": "subvoid:raw_cast_concrete"
+  },
+  "layers": [
+    [
+      ".iissii.",
+      ".iissii.",
+      ".iissii.",
+      ".iissii."
+    ],
+    [
+      " h   rh ",
+      " t   rt ",
+      " h    h ",
+      " h    h "
+    ],
+    [
+      " a    a ",
+      " t    t ",
+      " a    a ",
+      " a    a "
+    ],
+    [
+      " a    a ",
+      " t    t ",
+      " a    a ",
+      " a    a "
+    ],
+    [
+      " a    a ",
+      " t    t ",
+      " a    a ",
+      " a    a "
+    ],
+    [
+      " aaaaaa ",
+      " aaaaaa ",
+      " aaaaaa ",
+      " aaaaaa "
+    ]
+  ],
+  "wires": [],
+  "markers": {}
+}

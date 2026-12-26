@@ -37,7 +37,7 @@ import subvoid.mod.sky.Skies;
 
 /**
  * Pictures of the real world instead of the {@link Showcase}: {@code -Pviews=land:x,z,up,yaw,pitch,sky,time;...}. With the name of a structure and an @ before it, as in
- * {@code outpost@20,20,10,...}, the first three count from the floor in the middle of the closest one. {@code hall}, {@code containers}, {@code cold} and {@code bunker} are new warehouses, and
+ * {@code outpost@20,20,10,...}, the first three count from the floor in the middle of the closest one, and with {@code lab/hall@} from the floor in the middle of that piece of it. {@code hall}, {@code containers}, {@code cold} and {@code bunker} are new warehouses, and
  * {@code note} is a piece of paper.
  */
 final class Landscape {
@@ -62,7 +62,7 @@ final class Landscape {
     /** Kinds of warehouses that it builds itself, without a turn. The first three numbers count from their lowest corner. */
     private static final List<String> BUILT = List.of("hall", "containers", "cold", "bunker");
     private static final String NOTE = "note";
-    private static final Map<String, BlockPos> MIDDLES = new HashMap<>();
+    private static final Map<String, BlockPos> MIDDLES = new HashMap<>(), PIECES = new HashMap<>();
     private static int view = -1;
     private static long since, drawnSince, paused;
 
@@ -130,6 +130,11 @@ final class Landscape {
 
     /** The middle of the closest structure of this kind, on its floor. */
     private static BlockPos find(ServerLevel level, String name) {
+        // A piece of a structure
+        if (name.contains("/")) {
+            find(level, name.substring(0, name.indexOf('/')));
+            return PIECES.get(name);
+        }
         int built = BUILT.indexOf(name);
         if (built >= 0) {
             int x = 160 * built;
@@ -144,6 +149,13 @@ final class Landscape {
         var ground = start.getPieces().getFirst().getBoundingBox();
         var part = start.getPieces().get(1).getBoundingBox();
         BlockPos middle = ground.getCenter().atY(part.minY());
+        for (var piece : start.getPieces().subList(1, start.getPieces().size())) {
+            var box = piece.getBoundingBox();
+            var tag = piece.createTag(StructurePieceSerializationContext.fromLevel(level));
+            String file = tag.getString("part");
+            PIECES.putIfAbsent(name + file.substring(file.indexOf('/')), box.getCenter().atY(box.minY()));
+            LOG.info("PIECE {} {} {} {} {} {}", name, file, box.minX() - middle.getX(), box.minY() - middle.getY(), box.minZ() - middle.getZ(), tag);
+        }
         LOG.info("LANDSCAPE the closest {} is at {}, {} by {}, with {}", name, middle, ground.getXSpan(), ground.getZSpan(), start.getPieces().stream().skip(1).map(piece -> piece.createTag(StructurePieceSerializationContext.fromLevel(level)).getString("part")).toList());
         return middle;
     }

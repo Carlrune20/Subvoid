@@ -1,6 +1,9 @@
 package subvoid.mod.places;
 
+import java.util.ArrayDeque;
 import java.util.ArrayList;
+import java.util.Comparator;
+import java.util.Deque;
 import java.util.HashMap;
 import java.util.HashSet;
 import java.util.List;
@@ -19,6 +22,7 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.RandomizableContainer;
 import net.minecraft.world.level.ChunkPos;
+import net.minecraft.world.level.EmptyBlockGetter;
 import net.minecraft.world.level.block.Rotation;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.levelgen.structure.BoundingBox;
@@ -31,12 +35,14 @@ import net.neoforged.neoforge.gametest.GameTestHolder;
 import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import subvoid.api.BlockKey;
 import subvoid.api.Wire;
 import subvoid.mod.Convert;
 import subvoid.mod.Subvoid;
 import subvoid.mod.content.ComputerMachine;
 import subvoid.mod.content.Locker;
 import subvoid.mod.content.MachineBlockEntity;
+import subvoid.mod.content.Structures;
 import subvoid.mod.guard.Guard;
 import subvoid.mod.wiring.WireStorage;
 
@@ -45,7 +51,7 @@ import subvoid.mod.wiring.WireStorage;
 @PrefixGameTestTemplate(false)
 public final class CompoundTests {
     private static final Logger LOG = LoggerFactory.getLogger(CompoundTests.class);
-    private static final int SEEDS = 12;
+    private static final int SEEDS = 12, PLANS = 300;
 
     private CompoundTests() {}
 
@@ -61,7 +67,8 @@ public final class CompoundTests {
                 for (Plan.Joint joint : plan.joints()) {
                     Set<String> shared = new HashSet<>(Part.get(plan.spots().get(joint.a()).part()).links().keySet());
                     shared.retainAll(Part.get(plan.spots().get(joint.b()).part()).links().keySet());
-                    t.assertTrue(shared.contains(Part.POWER), "No power from " + plan.spots().get(joint.a()) + " to " + plan.spots().get(joint.b()));
+                    // A hall has its own batteries
+                    t.assertTrue(shared.contains(Part.POWER) || plan.spots().get(joint.b()).part().endsWith("_deep/hall"), "No power from " + plan.spots().get(joint.a()) + " to " + plan.spots().get(joint.b()));
                     expected += shared.size();
                 }
                 t.assertValueEqual(Joiner.join(plan, RandomSource.create(seed)).size(), expected, "wires in the compound " + plan.spots());
@@ -70,17 +77,69 @@ public final class CompoundTests {
                     String code = "{code:" + (computer.equals(Puzzle.CAGE) ? "armory" : computer) + "}";
                     t.assertTrue(!settings.contains(code) || settings.contains(ComputerMachine.ARCHIVE + ":\"" + computer), "No computer knows " + code + " in " + plan.spots());
                     boolean paper = plan.spots().stream().flatMap(spot -> Part.get(spot.part()).loot().stream()).anyMatch(mark -> mark.name().equals(Puzzle.NOTE + computer));
-                    t.assertTrue(!settings.contains(code) || paper || kind.strength == Puzzle.EASIEST || computer.equals(Puzzle.SAFE), "No paper has the password for " + code + " in " + plan.spots());
+                    // The password for these is in the files of another computer
+                    boolean files = computer.equals(Puzzle.SAFE) || computer.equals(Puzzle.VAULT);
+                    t.assertTrue(!settings.contains(code) || paper || kind.strength == Puzzle.EASIEST || files && settings.contains(ComputerMachine.ARCHIVE + ":\"" + Puzzle.CAGE), "No paper has the password for " + code + " in " + plan.spots());
                 }
                 for (Plan.Spot spot : plan.spots()) {
                     used.add(spot.part());
                     BoundingBox box = PartPiece.box(Convert.pos(spot.at()), Part.get(spot.part()).size(), spot.quarters());
-                    t.assertTrue(box.minX() >= 0 && box.minZ() >= 0 && box.maxX() < plan.size().x() && box.maxZ() < plan.size().z(), spot + " stands out of the compound");
+                    t.assertTrue(spot.at().y() < 0 || box.minX() >= 0 && box.minZ() >= 0 && box.maxX() < plan.size().x() && box.maxZ() < plan.size().z(), spot + " stands out of the compound");
+                }
+                Set<BlockKey> walked = walked(plan);
+                for (Plan.Spot spot : plan.spots()) {
+                    if (!Deep.under(spot.part())) continue;
+                    for (Part.Mark guard : Part.get(spot.part()).spawns()) t.assertTrue(walked.contains(spot.in(guard.at())), "Nobody can walk to " + guard + " in " + spot + ", seed " + seed + " of " + kind);
                 }
             }
             LOG.info("PLACES {} uses {} pieces: {}", kind.getSerializedName(), used.size(), used.stream().sorted().toList());
         }
         t.succeed();
+    }
+
+    /** The levels under a place find room, whatever comes out. */
+    @GameTest(template = "empty", timeoutTicks = 2000)
+    public static void deepLevelsAlwaysFit(GameTestHelper t) {
+        for (CompoundKind kind : List.of(CompoundKind.BASE, CompoundKind.LAB)) for (int size = kind.smallest; size <= kind.largest; size++) {
+            int fewest = Integer.MAX_VALUE, most = 0;
+            for (int seed = 0; seed < PLANS; seed++) {
+                Plan plan = kind.plan(size, RandomSource.create(seed));
+                Set<BlockKey> taken = new HashSet<>();
+                for (Plan.Spot spot : plan.spots()) t.assertTrue(taken.add(new BlockKey(spot.at().x() * 4 + spot.quarters(), spot.at().y(), spot.at().z())), "Two pieces are at " + spot);
+                int rooms = (int) plan.spots().stream().filter(spot -> Deep.under(spot.part()) && Part.get(spot.part()).size().x() == Deep.CELL).count();
+                fewest = Math.min(fewest, rooms);
+                most = Math.max(most, rooms);
+            }
+            LOG.info("PLACES {} with {} columns has {} to {} rooms under it", kind.getSerializedName(), size, fewest, most);
+            t.assertTrue(fewest > 0, "Nothing is under it");
+        }
+        t.succeed();
+    }
+
+    /** Everywhere under the ground that one can walk to from the way down, and nothing if there is none. Every door counts as open. */
+    private static Set<BlockKey> walked(Plan plan) {
+        Plan.Spot descent = plan.spots().stream().filter(spot -> spot.part().endsWith("/" + Deep.DESCENT)).findFirst().orElse(null);
+        if (descent == null) return Set.of();
+        Set<BlockKey> full = new HashSet<>();
+        for (Plan.Spot spot : plan.spots()) {
+            if (spot.at().y() >= 0) continue;
+            for (Part.Placed block : Part.get(spot.part()).blocks()) {
+                if (block.state().getBlock() instanceof Structures.ContainerDoor || block.state().getCollisionShape(EmptyBlockGetter.INSTANCE, BlockPos.ZERO).isEmpty()) full.remove(spot.in(block.at()));
+                else full.add(spot.in(block.at()));
+            }
+        }
+        BlockKey start = Part.get(descent.part()).spawns().stream().map(mark -> descent.in(mark.at())).min(Comparator.comparingInt(BlockKey::y)).orElseThrow();
+        Set<BlockKey> seen = new HashSet<>(Set.of(start));
+        Deque<BlockKey> next = new ArrayDeque<>(seen);
+        while (!next.isEmpty()) {
+            BlockKey at = next.remove();
+            for (int side = 0; side < 4; side++) for (int up = -1; up <= 1; up++) {
+                BlockKey to = new BlockKey(at.x() + (side == 0 ? 1 : side == 1 ? -1 : 0), at.y() + up, at.z() + (side == 2 ? 1 : side == 3 ? -1 : 0));
+                boolean fits = !full.contains(to) && !full.contains(new BlockKey(to.x(), to.y() + 1, to.z())), stands = full.contains(new BlockKey(to.x(), to.y() - 1, to.z()));
+                if (fits && stands && seen.add(to)) next.add(to);
+            }
+        }
+        return seen;
     }
 
     /** The shape of every block turns with its building. Otherwise what stands beside it, like a wire in the channel of a beam, would be in its way. */
@@ -118,12 +177,17 @@ public final class CompoundTests {
     private static void build(GameTestHelper t, CompoundKind kind, int quarters, BlockPos corner, long seed) {
         ServerLevel level = t.getLevel();
         // A building on top of another one would cut its wires
-        BlockPos origin = corner.offset(level.random.nextInt(4000) * 16, 0, 0).atY(t.absolutePos(BlockPos.ZERO).getY() + 4);
-        BoundingBox box = PartPiece.box(origin, kind.size(kind.largest), quarters);
-        List<ChunkPos> chunks = ChunkPos.rangeClosed(new ChunkPos(box.minX() - GroundPiece.SLOPE >> 4, box.minZ() - GroundPiece.SLOPE >> 4), new ChunkPos(box.maxX() + GroundPiece.SLOPE >> 4, box.maxZ() + GroundPiece.SLOPE >> 4)).toList();
-        for (ChunkPos chunk : chunks) level.setChunkForced(chunk.x, chunk.z, true);
+        BlockPos ground = corner.offset(level.random.nextInt(4000) * 16, 0, 0).atY(t.absolutePos(BlockPos.ZERO).getY() + 4);
         RandomSource random = RandomSource.create(seed);
-        var pieces = Warehouse.pieces(box, origin, quarters, kind.plan(kind.largest, random), random);
+        Plan plan = kind.plan(kind.largest, random);
+        // There is little under the ground in the world of the tests, so whatever goes down starts higher
+        BlockPos origin = ground.above(-plan.spots().stream().mapToInt(spot -> spot.at().y()).min().orElseThrow());
+        BoundingBox box = PartPiece.box(origin, kind.size(kind.largest), quarters);
+        var pieces = Warehouse.pieces(box, origin, quarters, plan, random);
+        // The first one is the ground, which reaches as far as all others
+        BoundingBox whole = pieces.getFirst().getBoundingBox();
+        List<ChunkPos> chunks = ChunkPos.rangeClosed(new ChunkPos(whole.minX() >> 4, whole.minZ() >> 4), new ChunkPos(whole.maxX() >> 4, whole.maxZ() >> 4)).toList();
+        for (ChunkPos chunk : chunks) level.setChunkForced(chunk.x, chunk.z, true);
         for (ChunkPos chunk : chunks) {
             level.getChunk(chunk.x, chunk.z);
             BoundingBox reach = new BoundingBox(chunk.getMinBlockX(), level.getMinBuildHeight(), chunk.getMinBlockZ(), chunk.getMaxBlockX(), level.getMaxBuildHeight() - 1, chunk.getMaxBlockZ());
@@ -134,7 +198,6 @@ public final class CompoundTests {
             Map<String, Integer> states = new TreeMap<>(), loot = new TreeMap<>();
             Set<String> dark = new HashSet<>();
             int computers = 0, locked = 0;
-            BoundingBox whole = new BoundingBox(box.minX(), box.minY() - GroundPiece.DEPTH, box.minZ(), box.maxX(), box.maxY(), box.maxZ());
             for (ChunkPos at : chunks) {
                 for (Wire wire : level.getChunk(at.x, at.z).getData(WireStorage.WIRES)) wires.put(wire.id(), wire);
                 for (BlockEntity entity : level.getChunk(at.x, at.z).getBlockEntities().values()) {
@@ -158,7 +221,7 @@ public final class CompoundTests {
                 torn.add(wire.type() + " from " + Stream.of(wire.a(), wire.b()).filter(other -> !other.port().isEmpty()).map(other -> Convert.pos(other.block()).subtract(origin).toShortString() + " " + other.port()).toList());
             }
             t.assertTrue(torn.isEmpty(), "Wires end in the air: " + torn);
-            int guards = level.getEntitiesOfClass(Guard.class, AABB.of(box).inflate(8)).size();
+            int guards = level.getEntitiesOfClass(Guard.class, AABB.of(whole)).size();
             LOG.info("PLACES {}: {} wires, {} computers, {} locked, {} guards, loot {}", kind.getSerializedName(), wires.size(), computers, locked, guards, loot);
             states.forEach((state, count) -> LOG.info("PLACES   {} x {}", count, state));
             t.assertTrue(dark.isEmpty(), "Something has no power: " + dark);
@@ -166,7 +229,7 @@ public final class CompoundTests {
             t.assertTrue(states.keySet().stream().noneMatch(state -> state.contains("crystal")), "Crystals power it: " + states.keySet());
             t.assertTrue(states.keySet().stream().filter(state -> state.startsWith("lithium_power_rig")).allMatch(state -> state.endsWith("sealed")), "The batteries are in use: " + states.keySet());
         }).thenExecute(() -> {
-            level.getEntitiesOfClass(Guard.class, AABB.of(box).inflate(30)).forEach(Guard::discard);
+            level.getEntitiesOfClass(Guard.class, AABB.of(whole).inflate(30)).forEach(Guard::discard);
             for (ChunkPos chunk : chunks) level.setChunkForced(chunk.x, chunk.z, false);
         }).thenSucceed();
     }

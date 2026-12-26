@@ -1,0 +1,82 @@
+{
+  "format": 1,
+  "size": [8,6,8],
+  "palette": {
+    "c": "subvoid:concrete",
+    "b": "subvoid:blue_steel_hazard",
+    "h": "subvoid:hazard_base_concrete",
+    "s": "subvoid:steel_storage_crate[facing=south]",
+    "t": "subvoid:tie_hole_concrete",
+    "l": "subvoid:blue_steel_plates",
+    "e": "subvoid:ceiling_strip_fixture[active=false,face=ceiling,facing=north,glass=whole]",
+    "r": "subvoid:reinforced_concrete"
+  },
+  "layers": [
+    [
+      "cccccccc",
+      "cccccccc",
+      "cccccccc",
+      "cccbbccc",
+      "cccbbccc",
+      "cccccccc",
+      "cccccccc",
+      "cccccccc"
+    ],
+    [
+      "hh    hh",
+      "hs     h",
+      "        ",
+      "        ",
+      "        ",
+      "        ",
+      "h      h",
+      "hh    hh"
+    ],
+    [
+      "tt    tt",
+      "t      t",
+      "        ",
+      "        ",
+      "        ",
+      "        ",
+      "t      t",
+      "tt    tt"
+    ],
+    [
+      "tt    tt",
+      "t      t",
+      "        ",
+      "        ",
+      "        ",
+      "        ",
+      "t      t",
+      "tt    tt"
+    ],
+    [
+      "ll    ll",
+      "l      l",
+      "        ",
+      "        ",
+      "    e   ",
+      "        ",
+      "l      l",
+      "ll    ll"
+    ],
+    [
+      "rrrrrrrr",
+      "rrrrrrrr",
+      "rrrrrrrr",
+      "rrrrrrrr",
+      "rrrrrrrr",
+      "rrrrrrrr",
+      "rrrrrrrr",
+      "rrrrrrrr"
+    ]
+  ],
+  "wires": [],
+  "markers": {
+    "data": {"kind":"link","at":[4,4,4]},
+    "guard_1": {"kind":"spawn","at":[3,1,3]},
+    "power": {"kind":"link","at":[4,4,4]}
+  }
+}
