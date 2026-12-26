@@ -113,6 +113,7 @@ public final class Showcase {
     /** Building blocks, in daylight. */
     private static final BlockPos YARDS = new BlockPos(-60, 60, 40);
     private static final BlockPos PLANTS = ROOM.offset(-60, 60, 80);
+    private static final BlockPos POOL = PLANTS.offset(0, 0, 40);
     private static final String TAB = "inventory-tab-";
     private static final int WAIT = 50, FIRST = 160;
     private static final int LENGTH = 15, HEIGHT = 5, WIDTH = 9;
@@ -227,6 +228,7 @@ public final class Showcase {
                 for (int number : new int[] {4, 8, 2}) player.containerMenu.clickMenuButton(player, number);
             }),
             steam("reactor", 6.5, 5.2, 11.5, 183, 26).after(1500, level -> Plant.show(level, PLANTS)), steam("core", 2.6, 2.6, 8.4, 200, 14), steam("turbines", 11.5, 3.9, 8.2, 145, 22), steam("well", 21, 3.6, 10, 185, 16),
+            pool("hall", 7, 8.5, 15, 188, 26).after(1500, level -> Plant.showPool(level, POOL)), pool("fuel", 1.6, 2.7, 7.4, 222, 4), pool("above", 1.5, 8.6, 9.5, 215, 48), pool("loops", 16.5, 4.6, 10.5, 125, 24),
             steam("window", 3.5, 2.6, 7.5, 180, 14).after(30, level -> ((MachineBlockEntity) level.getBlockEntity(PLANTS.offset(Plant.CORE))).use(level.players().getFirst())),
             new View("site", SITE.getX() + 9.3, SITE.getY() + 2.7, SITE.getZ() + 7.3, 130.46f, 4.48f))).filter(v -> Arrays.stream(System.getProperty("subvoid.views", "").split(",")).anyMatch(v.name::contains)).toList();
     private static int ticks, view, due, inventoryAt = -1;
@@ -309,6 +311,11 @@ public final class Showcase {
     private static View steam(String name, double x, double y, double z, float yaw, float pitch) {
         BlockPos at = PLANTS.subtract(ROOM);
         return new View("steam-" + name, at.getX() + x, at.getY() + y, at.getZ() + z, yaw, pitch);
+    }
+
+    private static View pool(String name, double x, double y, double z, float yaw, float pitch) {
+        BlockPos at = POOL.subtract(ROOM);
+        return new View("steam-pool-" + name, at.getX() + x, at.getY() + y, at.getZ() + z, yaw, pitch);
     }
 
     private static View container(String name, double x, double y, double z, float yaw, float pitch) { return new View("containers-" + name, YARDS.getX() + x, YARDS.getY() + y, YARDS.getZ() + z, yaw, pitch); }

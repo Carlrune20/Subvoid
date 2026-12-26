@@ -42,10 +42,11 @@ final class Rotors {
             Content.BRAKE.get(), List.of(new Part(DRUM, "front", Direction.NORTH)),
             Content.ROPE_PULLEY.get(), List.of(new Part(PULLEY, "left", Direction.NORTH, true, 8, 8, 1)),
             Content.ELEVATOR_PULLEY.get(), List.of(new Part(PULLEY, "left", Direction.NORTH, true, 8, 8, 1)),
+            Content.ROD_DRIVE.get(), List.of(new Part(PULLEY, "left", Direction.NORTH, true, 8, 8, 1)),
             // The small wheel runs on the rim of the big one.
             Content.DOOR_DRIVE.get(), List.of(new Part(WHEEL, "shaft", Direction.NORTH, false, 9.6, 6.3, 1), new Part(PINION, "shaft", Direction.NORTH, false, 3.2, 6.2, -8.2 / 4.4)));
     /** Machines where the end of a shaft shows in their sides. */
-    private static final List<Block> ENDS = List.of(Content.GEARSHIFT.get(), Content.COVERED_SHAFT.get(), Content.BEARING.get(), Content.ROPE_PULLEY.get(), Content.ELEVATOR_PULLEY.get(), Content.DOOR_DRIVE.get(), Content.FAN.get(), Content.DYNAMO.get(), Content.WIND_TURBINE.get(), Content.UPRIGHT_WIND_TURBINE.get());
+    private static final List<Block> ENDS = List.of(Content.GEARSHIFT.get(), Content.COVERED_SHAFT.get(), Content.BEARING.get(), Content.ROPE_PULLEY.get(), Content.ELEVATOR_PULLEY.get(), Content.ROD_DRIVE.get(), Content.DOOR_DRIVE.get(), Content.FAN.get(), Content.DYNAMO.get(), Content.WIND_TURBINE.get(), Content.UPRIGHT_WIND_TURBINE.get());
 
     private Rotors() {}
 

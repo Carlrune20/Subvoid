@@ -23,7 +23,7 @@ so a battery has to be there.
 
 | Block | What it does |
 | --- | --- |
-| Water pipe, steam pipe | Connect to everything beside them that takes the same. At most 40 L/s get through one pipe, so a second line carries more. A wrench closes one side, so that two lines can run side by side |
+| Water pipe, steam pipe, hot water pipe | Connect to everything beside them that takes the same. At most 40 L/s get through one pipe, so a second line carries more. A wrench closes one side, so that two lines can run side by side |
 | Water valve, steam valve | Let through as much as they are set to, from 0 to 100 percent |
 | Water pump | Brings water in at its back and out at its front, up to 40 L/s with 100 W. A source block of water beside it, such as a lake, fills it too. Boilers are under pressure and only take water from a pump |
 | Water tank | Holds 16,000 L. Buckets fill it |
@@ -78,6 +78,80 @@ W F W        F W F W F
 W W W        F W F W F
 ```
 
+## Reactor in a pool
+
+The core above is the simple reactor. This one you build yourself, and it works more like a real one:
+
+- **Fuel** stands in a pool of water. Neutrons only make other fuel react after water has slowed them down, so a fuel assembly reacts with
+  another one on the other side of **one block of water**, to the north, south, east and west. Alone it does nothing.
+- **Control rods** hang in the water between the fuel and catch the neutrons. All the way in, the reaction stops. Up, it starts.
+- **Hot water** goes through the wall to a steam generator, which boils other water for the turbines. The water of the reactor stays in its own loop.
+
+### Building it
+
+1. Build a basin with walls of any solid block and fill it with water. Leave it open at the top. It can have up to 2,048 blocks inside.
+2. Put fuel assemblies on its floor with one block of water between them, and click each with up to four fuel rods. They can stand on top of each other.
+   A click with an empty hand takes a rod out.
+3. Put control rods into the gaps, as high as the fuel. Join their tops with control rod frames, one layer above the fuel, and
+   [weld](moving-blocks.md#welding) all of it together, but not to the fuel.
+4. Hang it on a **control rod drive**, straight above a frame. The rods need their own height above the fuel to come out. The drive needs power for its magnet, and a turning
+   shaft at its left or right end to move, whichever way that turns.
+5. Put a **vessel outlet** and a **vessel inlet** into the wall, with their backs in the water. Hot water pipes lead from the outlet to the right side of a **steam generator**, as seen from its front.
+   Cooled water leaves on its left. A tank and a pump bring it back to the inlet.
+6. The steam generator takes water for the turbines at its back, from a second pump, and gives steam on top.
+
+```
+seen from above          seen from the side
+
+. . . . .                    D        rod drive
+. F c F .                    |
+. c . c .                  = = =      frame
+. F c F .                ~ F c F ~    fuel, control rods and water
+. . . . .                ~ F c F ~
+```
+
+### Heat
+
+Full fuel gives 60 W with one other beside it, 180 W with two, 360 W with three and 600 W with four, for each block of height. Fewer rods in an assembly give less, and also less to those beside it.
+
+| Fuel | What happens |
+| --- | --- |
+| Below 600 degrees | The hotter it is, the more it gives to the water, so it settles by itself |
+| From 600 | A skin of steam forms on it and keeps the water away. It gives less, and only gets hotter until the control rods go in |
+| From 750 | Alarm |
+| 1,200 | It melts, all the water goes up in steam at once, and what stands close by is gone |
+
+How much it can give depends on its sides that touch water, and on how cold that is. With cool water, three neighbors are safe and four are too many. The
+rods come in from above, so the lowest layer works hardest. In a block of nine, put only two rods into the assembly in the middle: then all nine hold with the control rods out,
+and give more together than with four.
+
+The water gives heat to the steam generator from 100 degrees on, and as much as the pipes carry at 200. One line of pipes carries 4,000 W, and a second outlet and inlet carry more. At 300 degrees
+the water boils away, block by block from the top. Water from the inlet fills it up again. Fuel without water beside it does not react.
+
+Four columns, three high, give 2,160 W of heat, and about 1,300 W of power with four turbines. Nine give up to 6,200 W, which takes more than one row of turbines.
+
+### Control rods and computers
+
+`echo 40 > /dev/rods` pulls the rods of a drive named `rods` out by 40 percent, and `cat /dev/rods` says how far they are out. They can hang anywhere between. When the drive
+loses its power, its magnet lets go and they fall in. An outlet named `core` answers `cat /dev/core` with `464 244 1931 100`: degrees of the hottest fuel, degrees of the water, watts of heat, and how much of the water is there, in
+percent.
+
+This script keeps the fuel below 600 degrees and gives only as much heat as the turbines use:
+
+```
+sleep 2
+while true; do
+  read fuel water watts level < /dev/core
+  out=$(( (590 - fuel) / 2 ))
+  calm=$(( (260 - water) * 2 ))
+  if [ $calm -lt $out ]; then out=$calm; fi
+  if [ $out -gt 100 ]; then out=100; fi
+  if [ $out -lt 0 ] || [ $level -lt 90 ]; then out=0; fi
+  echo $out > /dev/rods
+  sleep 1
+done
+```
+
 ## Control by computer
 
 A core named `core` answers `cat /dev/core` with `650 4100 20 100 39`: degrees, watts of heat, steam and water in percent, and how far the control
@@ -104,6 +178,9 @@ If the chip loses power, the rods stay where they are. Give it a battery of its 
 | Machine | What `cat` says | What `echo` sets, in percent |
 | --- | --- | --- |
 | Reactor core | degrees, watts, steam, water, rods | how far the rods are out |
+| Vessel outlet | degrees of the fuel and of the water, watts, water in percent | |
+| Control rod drive | how far the rods are out | how far the rods are out |
+| Steam generator | L/s, steam, water | |
 | Geothermal tap | L/s, steam, water | |
 | Steam turbine | watts, rpm, L/s, valve | its valve |
 | Dynamo | watts, rpm, load | the most load |
@@ -115,6 +192,7 @@ If the chip loses power, the rods stay where they are. Give it a battery of its 
 
 `fill` is the water in a tank, `open` a valve or vent, `speed` a pump, and `valve` a turbine, all in percent. A core has `layout`, with a word for each row, `F`, `W`, `S`, `R` and a dot
 for nothing, such as `WFW WFW WWW`, and `rods` and `water` in percent. With `rods` at 0, which is the default, it is cold and safe, and only holds its parts.
+A fuel assembly has `rods` from 0 to 4, a control rod drive has `rods` in percent, and a steam generator has `water` in percent.
 
 Tests: `./gradlew :mod:runGameTest -Ptests=SteamTests`. Pictures: `./gradlew :mod:runShowcase -Pviews=steam- -Pshots=/tmp/shots`.
 

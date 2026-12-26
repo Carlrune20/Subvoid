@@ -134,6 +134,7 @@ public final class MeterItem extends Item {
             case ROTATION -> "Shaft";
             case WATER -> "Water";
             case STEAM -> "Steam";
+            case HOT_WATER -> "Hot water";
         };
     }
 

@@ -1,11 +1,15 @@
 package subvoid.dev;
 
 import java.util.List;
+import java.util.stream.Collectors;
+import java.util.stream.Stream;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.gametest.framework.GameTest;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import net.neoforged.neoforge.gametest.GameTestHolder;
 import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
 import subvoid.api.Frame;
@@ -15,6 +19,7 @@ import subvoid.mod.Subvoid;
 import subvoid.mod.content.Content;
 import subvoid.mod.content.MachineBlock;
 import subvoid.mod.wiring.Wiring;
+import subvoid.sim.steam.Fuel;
 
 /** Power plants: what turns, what boils and what flows. */
 @GameTestHolder(Subvoid.ID)
@@ -166,5 +171,113 @@ public final class SteamTests {
             t.assertTrue(first(t, core) == 20, reads(t, core));
             t.getLevel().destroyBlock(t.absolutePos(core), true);
         }).thenIdle(2).thenExecute(() -> t.assertItemEntityPresent(Content.FUEL_ROD.get(), core, 3)).thenSucceed();
+    }
+
+    private static BlockPos outlet(int wide) { return Plant.beside(Plant.OUTLET, wide).above(); }
+
+    private static String pool(GameTestHelper t, int wide) {
+        return Stream.concat(Stream.of(Plant.drive(wide), Plant.chip(wide), Plant.FUEL, Plant.FUEL.offset(2, 0, 2)), Stream.of(Plant.OUTLET, Plant.INLET, Plant.GENERATOR, Plant.POOL_PUMP, Plant.FEED, Plant.PRIMARY, Plant.POOL_DYNAMO, Plant.POOL_DYNAMO.north(), Plant.POOL_BATTERY).map(at -> Plant.beside(at, wide)))
+                .map(at -> "\n   " + t.getBlockState(at.above()).getBlock().getDescriptionId().substring(14) + ": " + reads(t, at.above())).collect(Collectors.joining());
+    }
+
+    private static double heat(GameTestHelper t, int wide) { return Double.parseDouble(reads(t, outlet(wide)).replaceAll(".*water at [0-9]+, ([0-9,]+) W.*", "$1").replace(",", "")); }
+
+    private static void pool(GameTestHelper t, int wide, String script) {
+        for (int x = 0; x < 16; x++) for (int z = 0; z < 16; z++) t.setBlock(x, 1, z, Content.CONCRETE.get());
+        Plant.pool(t.getLevel(), t.absolutePos(BlockPos.ZERO.above()), wide, script);
+    }
+
+    /** A reactor out of blocks heats one loop of water, which boils another. The script pulls the rods, and they fall in when the drive loses its power. */
+    @GameTest(template = "empty_tower", timeoutTicks = 9000)
+    public static void aPoolReactorMakesPower(GameTestHelper t) {
+        pool(t, 2, Plant.POOL_SCRIPT);
+        BlockPos drive = Plant.drive(2).above(), rod = new BlockPos(3, 2, 2);
+        t.startSequence().thenIdle(30).thenExecute(() -> t.assertTrue(heat(t, 2) == 0, "It works with all rods in: " + pool(t, 2)))
+                .thenWaitUntil(() -> t.assertTrue(heat(t, 2) > 2000, pool(t, 2))).thenIdle(4000).thenExecute(() -> {
+                    t.assertTrue(first(t, Plant.POOL_DYNAMO.above()) > 1200, pool(t, 2));
+                    t.assertBlockState(rod, state -> state.is(Blocks.WATER) && state.getFluidState().isSource(), () -> "The rod leaves no water behind");
+                    // The magnet lets go
+                    Wiring.cutAt(t.getLevel(), t.absolutePos(drive), "power");
+                }).thenIdle(60).thenExecute(() -> {
+                    t.assertTrue(heat(t, 2) == 0, "It goes on: " + pool(t, 2));
+                    t.assertBlockState(rod, state -> state.is(Content.CONTROL_ROD) && state.getFluidState().isSource(), () -> "The rods are not in");
+                }).thenSucceed();
+    }
+
+    /** Rods hang between two blocks, and let through as much as they leave open. */
+    @GameTest(template = "empty_tower", timeoutTicks = 600)
+    public static void controlRodsHangAnywhere(GameTestHelper t) {
+        pool(t, 2, "sleep 1; echo 40 > /dev/rods");
+        BlockPos drive = Plant.drive(2).above();
+        t.startSequence().thenIdle(200).thenExecute(() -> {
+            t.assertTrue(reads(t, drive).contains("40% out of 40%"), reads(t, drive));
+            // One layer is free, and a fifth of the next
+            double expected = 4 * (Fuel.heat(1, 2) + Fuel.heat(1, 0.4));
+            t.assertTrue(Math.abs(heat(t, 2) - expected) < 10, heat(t, 2) + " W instead of " + expected);
+            BusTests.machine(t, drive).loadWithComponents(BusTests.machine(t, drive).saveWithoutMetadata(t.getLevel().registryAccess()), t.getLevel().registryAccess());
+        }).thenIdle(100).thenExecute(() -> {
+            t.assertTrue(reads(t, drive).contains("40% out of 40%"), "After loading: " + reads(t, drive));
+            tell(t, drive, "0");
+        }).thenIdle(150).thenExecute(() -> t.assertTrue(heat(t, 2) == 0 && t.getBlockState(new BlockPos(3, 2, 2)).is(Content.CONTROL_ROD), pool(t, 2))).thenSucceed();
+    }
+
+    /** Nine columns make far more heat than one line of turbines can use. The script gives them only what they need. */
+    @GameTest(template = "empty_tower", timeoutTicks = 9000)
+    public static void aScriptHoldsAStrongPoolReactor(GameTestHelper t) {
+        pool(t, 3, Plant.POOL_SCRIPT);
+        double[] most = new double[1];
+        t.onEachTick(() -> { if (t.getTick() > 40) most[0] = Math.max(most[0], first(t, Plant.FUEL.offset(2, 1, 2))); });
+        t.startSequence().thenIdle(5000).thenExecute(() -> {
+            t.assertTrue(most[0] < 600 && first(t, Plant.beside(Plant.POOL_DYNAMO, 3).above()) > 1700, most[0] + pool(t, 3));
+        }).thenSucceed();
+    }
+
+    /** Water that nobody cools boils away from the top, and a pump fills it up again. */
+    @GameTest(template = "empty", timeoutTicks = 9000)
+    public static void aPoolBoilsAwayAndFillsUp(GameTestHelper t) {
+        BusTests.floor(t);
+        for (int y = 2; y <= 3; y++) for (int x = 3; x <= 9; x++) for (int z = 3; z <= 9; z++) t.setBlock(x, y, z, x == 3 || x == 9 || z == 3 || z == 9 ? Content.STEEL_PLATE.get() : Blocks.WATER);
+        BlockPos outlet = new BlockPos(9, 2, 5), inlet = new BlockPos(9, 2, 7), pump = inlet.east(), tank = pump.east(), battery = new BlockPos(12, 2, 11);
+        List<BlockPos> fuel = List.of(new BlockPos(5, 2, 5), new BlockPos(7, 2, 5), new BlockPos(5, 2, 7), new BlockPos(7, 2, 7));
+        for (BlockPos at : fuel) {
+            t.setBlock(at, Content.FUEL_ASSEMBLY.get().defaultBlockState().setValue(BlockStateProperties.WATERLOGGED, true));
+            settings(t, at, "rods", "4");
+        }
+        put(t, outlet, Content.VESSEL_OUTLET.get(), Direction.EAST);
+        put(t, inlet, Content.VESSEL_INLET.get(), Direction.EAST);
+        put(t, pump, Content.WATER_PUMP.get(), Direction.WEST);
+        put(t, tank, Content.WATER_TANK.get(), Direction.NORTH);
+        settings(t, tank, "fill", "100");
+        put(t, battery, Content.CELL_BANKS.get(1).get(), Direction.NORTH);
+        settings(t, battery, "cells", "4", "charge", "50");
+        wire(t, battery, pump);
+        tell(t, pump, "0");
+        t.startSequence().thenWaitUntil(() -> t.assertTrue(reads(t, outlet).contains("water at 300") && reads(t, outlet).contains("water 9"), reads(t, outlet))).thenExecute(() -> {
+            t.assertTrue(first(t, fuel.getFirst()) < 600, reads(t, fuel.getFirst()));
+            for (BlockPos at : fuel) settings(t, at, "rods", "0");
+            tell(t, pump, "100");
+        }).thenWaitUntil(() -> {
+            for (int x = 4; x <= 8; x++) for (int z = 4; z <= 8; z++) t.assertBlockPresent(Blocks.WATER, x, 3, z);
+        }).thenExecute(() -> t.assertTrue(first(t, tank) < 15_100, "The water comes from nowhere: " + reads(t, tank))).thenSucceed();
+    }
+
+    /** Nine columns too close together, without a pump and without control rods. */
+    @GameTest(template = "empty", timeoutTicks = 9000)
+    public static void aPoolReactorMelts(GameTestHelper t) {
+        BusTests.floor(t);
+        for (int y = 2; y <= 4; y++) for (int x = 3; x <= 11; x++) for (int z = 3; z <= 11; z++) t.setBlock(x, y, z, x == 3 || x == 11 || z == 3 || z == 11 ? Content.STEEL_PLATE.get() : Blocks.WATER);
+        BlockPos outlet = new BlockPos(11, 2, 7), middle = new BlockPos(7, 2, 7);
+        for (int x = 5; x <= 9; x += 2) for (int z = 5; z <= 9; z += 2) {
+            BlockPos at = new BlockPos(x, 2, z);
+            t.setBlock(at, Content.FUEL_ASSEMBLY.get().defaultBlockState().setValue(BlockStateProperties.WATERLOGGED, true));
+            settings(t, at, "rods", "4");
+        }
+        put(t, outlet, Content.VESSEL_OUTLET.get(), Direction.EAST);
+        long[] alarm = new long[1];
+        t.startSequence().thenIdle(100).thenExecute(() -> t.assertTrue(first(t, middle) > 25, reads(t, middle)))
+                .thenWaitUntil(() -> t.assertTrue(first(t, middle) > 750, reads(t, middle) + " | " + reads(t, outlet))).thenExecute(() -> alarm[0] = t.getTick())
+                .thenWaitUntil(() -> t.assertTrue(!t.getBlockState(middle).is(Content.FUEL_ASSEMBLY), "It still stands: " + reads(t, outlet))).thenExecute(() -> {
+                    t.assertTrue(t.getTick() - alarm[0] > 200, "Only " + (t.getTick() - alarm[0]) + " ticks of warning");
+                }).thenSucceed();
     }
 }

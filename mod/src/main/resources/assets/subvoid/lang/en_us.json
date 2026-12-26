@@ -715,5 +715,13 @@
   "block.subvoid.tower_shaft": "Tower Shaft",
   "subvoid.wind.room": "Something is in the way of its blades",
   "subvoid.wind.auto": "The wind follows the weather again",
-  "subvoid.wind.chosen": "The wind now blows at %s"
+  "subvoid.wind.chosen": "The wind now blows at %s",
+  "block.subvoid.hot_water_pipe": "Hot_Water Pipe",
+  "block.subvoid.fuel_assembly": "Fuel Assembly",
+  "block.subvoid.control_rod": "Control Rod",
+  "block.subvoid.rod_frame": "Control Rod Frame",
+  "block.subvoid.rod_drive": "Control Rod Drive",
+  "block.subvoid.vessel_inlet": "Vessel Inlet",
+  "block.subvoid.vessel_outlet": "Vessel Outlet",
+  "block.subvoid.steam_generator": "Steam Generator"
 }
