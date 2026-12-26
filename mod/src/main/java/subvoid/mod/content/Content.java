@@ -153,6 +153,9 @@ public final class Content {
 
     public static final DeferredBlock<MachineBlock> MOTOR = facing("motor", machinery(), Machines.Motor::new,
             power("power", Flow.IN, Side.UP), data(Flow.IN, Side.UP, 6, 6), shaft("shaft", Flow.OUT, Side.NORTH));
+    /** Turns rotation into power. */
+    public static final DeferredBlock<MachineBlock> DYNAMO = facing("dynamo", machinery(), Dynamo::new,
+            power("power", Flow.OUT, Side.UP), data(Flow.BOTH, Side.UP, 6, 6), shaft("front", Flow.BOTH, Side.NORTH), shaft("back", Flow.BOTH, Side.SOUTH));
     public static final DeferredBlock<MachineBlock> GEARBOX = facing("gearbox", machinery(), Machines.Gears::gearbox,
             shaft("back", Flow.BOTH, Side.SOUTH), shaft("front", Flow.BOTH, Side.NORTH));
     /** Open at the front and back. Its left and right are as seen from the front. */

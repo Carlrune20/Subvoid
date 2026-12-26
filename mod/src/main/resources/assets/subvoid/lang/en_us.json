@@ -668,6 +668,7 @@
   "block.subvoid.weapon_rack": "Weapon Rack",
   "block.subvoid.lab_fridge": "Laboratory Fridge",
   "block.subvoid.armory_safe": "Armory Safe",
+  "block.subvoid.dynamo": "Dynamo",
   "block.subvoid.solar_array": "Solar Array",
   "block.subvoid.solar_table": "Solar Array",
   "item.subvoid.solar_panel": "Solar Panel",
