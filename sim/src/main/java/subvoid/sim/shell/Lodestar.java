@@ -14,8 +14,10 @@ import java.util.TreeSet;
 
 /** The system that computers run: the files that make a disk start one, and how they get there. */
 public final class Lodestar {
-    static final String FILE = "boot/lodestar.sys", SETTINGS = "boot/settings", NAME = "etc/name", GREETING = "etc/motd", STARTUP = "etc/startup",
-            PASSWORD = "etc/password", USERS = "etc/users", TRUSTED = "etc/trusted", PROFILE = "etc/profile", SERVICES = "etc/service", FOUND = "var/log/boot", LOG = "var/log/system", CHANNEL = "etc/channel", COLOR = "etc/color", ADDRESS = "etc/ip", SUBNETS = "etc/network", FIREWALL = "etc/firewall", LEASES = "etc/leases", WIFI = "etc/wifi", TEMPORARY = "tmp",
+    /** Files that the world around a computer has to know too. */
+    public static final String NAME = "etc/name", USERS = "etc/users", ADDRESS = "etc/ip", SUBNETS = "etc/network", FIREWALL = "etc/firewall", SHARE = Post.SHARE;
+    static final String FILE = "boot/lodestar.sys", SETTINGS = "boot/settings", GREETING = "etc/motd", STARTUP = "etc/startup",
+            PASSWORD = "etc/password", TRUSTED = "etc/trusted", PROFILE = "etc/profile", SERVICES = "etc/service", FOUND = "var/log/boot", LOG = "var/log/system", CHANNEL = "etc/channel", COLOR = "etc/color", LEASES = "etc/leases", WIFI = "etc/wifi", TEMPORARY = "tmp",
             VERSION_FILE = "boot/version", VERSION = "7";
     /** Files that only administrators can read. */
     static final Set<String> SECRET = Set.of(PASSWORD, USERS);

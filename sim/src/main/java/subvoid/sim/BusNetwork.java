@@ -153,7 +153,7 @@ public final class BusNetwork {
         }, (node, frame) -> {
             Terminal t = g.terminals.get(node);
             t.machine.overhear(t.port.name(), frame);
-        });
+        }, (node, address) -> g.terminals.get(node).machine.reaches(address));
         for (Machine machine : ticking) {
             BlockKey at = positions.get(machine);
             machine.control((port, frame) -> send(new PortKey(at, port), frame));

@@ -279,6 +279,12 @@ public final class Computer extends Seat {
     /** Everyone who has a mailbox on it. */
     public List<String> mailboxes() { return Stream.concat(Stream.of(User.OWNER.name()), accounts.all().stream().map(line -> line[0])).toList(); }
 
+    /** The names in a file with users, and the owner. */
+    public static List<String> mailboxes(String users) { return Stream.concat(Stream.of(User.OWNER.name()), Accounts.lines(users).map(line -> line[0])).toList(); }
+
+    /** The rules of a router about who may talk to whom. */
+    public String guards() { return line(Lodestar.FIREWALL); }
+
     /** Puts a letter into the mailbox of someone. Returns whether that worked. */
     public boolean deliver(String user, String from, String when, String text) {
         try {
@@ -347,7 +353,7 @@ public final class Computer extends Seat {
     }
 
     /** Its name for people. One without a name is only known by its place, which says nothing. */
-    String host() { return address().isEmpty() || address().contains(",") ? "localhost" : address(); }
+    public String host() { return address().isEmpty() || address().contains(",") ? "localhost" : address(); }
 
     // Sessions. Each has a screen of its own, and all of them share everything else.
 
@@ -582,7 +588,10 @@ public final class Computer extends Seat {
     long time() { return time; }
 
     /** Day and time, as in "Day 3 14:05". */
-    String clock() {
+    String clock() { return clock(time); }
+
+    /** The same for this many ticks since the first morning. */
+    public static String clock(long time) {
         long now = time + MORNING, minutes = Math.floorMod(now, DAY) * (long) MINUTES / DAY;
         return String.format(Locale.ROOT, "Day %d %02d:%02d", Math.floorDiv(now, DAY) + 1, minutes / 60, minutes % 60);
     }

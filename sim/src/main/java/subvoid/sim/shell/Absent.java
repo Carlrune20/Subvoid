@@ -53,6 +53,9 @@ public final class Absent {
         this.firewalls = firewalls.stream().map(text -> new Firewall(text, name -> areas.entrySet().stream().filter(area -> area.getValue().equals(name)).map(Map.Entry::getKey).findFirst().orElse(null))).toList();
     }
 
+    /** Whether someone is talking to it. */
+    public boolean busy() { return !talks.isEmpty(); }
+
     public String place() { return place; }
 
     public Map<Subnet, String> areas() { return areas; }

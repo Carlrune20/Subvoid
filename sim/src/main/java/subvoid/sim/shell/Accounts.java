@@ -2,6 +2,7 @@ package subvoid.sim.shell;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.stream.Stream;
 
 /** Who may use a computer. The owner has a password file, and everyone else a line in {@code /etc/users}: a name, admin or guest, and a scrambled password. */
 final class Accounts {
@@ -12,9 +13,11 @@ final class Accounts {
     /** Lines of the file. One that is damaged keeps its user out. */
     List<String[]> all() {
         List<String[]> all = new ArrayList<>();
-        text(Lodestar.USERS).lines().map(line -> line.strip().split("\\s+")).filter(line -> line.length >= 2 && line[0].matches(Disk.NAME)).forEach(all::add);
+        lines(text(Lodestar.USERS)).forEach(all::add);
         return all;
     }
+
+    static Stream<String[]> lines(String users) { return users.lines().map(line -> line.strip().split("\\s+")).filter(line -> line.length >= 2 && line[0].matches(Disk.NAME)); }
 
     private String text(String path) {
         if (computer.simple() || computer.kind(path) != Volume.Kind.FILE) return "";

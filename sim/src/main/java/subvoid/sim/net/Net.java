@@ -12,6 +12,7 @@ import java.util.Map;
 import java.util.Set;
 import java.util.TreeMap;
 import java.util.function.Consumer;
+import java.util.function.Predicate;
 import java.util.stream.IntStream;
 import subvoid.api.Frame;
 
@@ -408,7 +409,7 @@ public final class Net {
         Subnet subnet = leg.own.subnet();
         String name = frame.from(), key = leg.port + " " + name;
         Lease before = leases.get(key);
-        if (ip == null || !subnet.usable(ip) || taken(ip, name)) ip = before != null && subnet.usable(before.ip) && !taken(before.ip, name) ? before.ip : free(subnet, name);
+        if (ip == null || !subnet.usable(ip) || taken(ip, name)) ip = before != null && subnet.usable(before.ip) && !taken(before.ip, name) ? before.ip : free(subnet, name, each -> !taken(each, name));
         if (ip == null) return;
         near(leg, ip, name);
         if (before == null || !before.ip.equals(ip)) {
@@ -421,11 +422,11 @@ public final class Net {
     private boolean taken(Ip ip, String name) { return own(ip) || leases.values().stream().anyMatch(lease -> lease.ip.equals(ip) && !lease.name.equals(name)); }
 
     /** An address that nobody has. The same name gets the same one where that is possible. */
-    private Ip free(Subnet subnet, String name) {
+    public static Ip free(Subnet subnet, String name, Predicate<Ip> free) {
         int from = subnet.size() > LEASE_TO ? LEASE_FROM : 2, count = (subnet.size() > LEASE_TO ? LEASE_TO : subnet.size() - 2) - from + 1;
         if (count <= 0) return null;
         int start = Math.floorMod(name.hashCode(), count);
-        return IntStream.range(0, count).mapToObj(i -> subnet.first().plus(from + (start + i) % count)).filter(ip -> !taken(ip, name)).findFirst().orElse(null);
+        return IntStream.range(0, count).mapToObj(i -> subnet.first().plus(from + (start + i) % count)).filter(free).findFirst().orElse(null);
     }
 
     private void take(Leg leg, String via, Packet packet) {
@@ -496,6 +497,9 @@ public final class Net {
 
     /** What routers tell each other about a subnet. */
     public static String tell(Route route, int steps) { return route.net + " " + steps + " " + (route.area.isEmpty() ? NOTHING : route.area) + " " + (route.place.isEmpty() ? NOTHING : route.place); }
+
+    /** Reads that again. Null if it says nothing. */
+    public static Route told(String text) { return route(text.split(" "), "", ""); }
 
     private static Route route(String[] words, String via, String port) {
         Subnet net = words.length < 4 ? null : Subnet.parse(words[0]);
