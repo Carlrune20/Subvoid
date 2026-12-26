@@ -26,6 +26,8 @@ public final class Glass {
         BROKEN;
 
         @Override public String getSerializedName() { return name().toLowerCase(Locale.ROOT); }
+        /** The same as in files, like Minecraft's own. */
+        @Override public String toString() { return getSerializedName(); }
     }
 
     public static final EnumProperty<State> STATE = EnumProperty.create("glass", State.class);
