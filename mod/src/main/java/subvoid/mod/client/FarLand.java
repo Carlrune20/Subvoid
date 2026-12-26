@@ -17,8 +17,10 @@ import java.nio.ByteBuffer;
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.HashMap;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 import java.util.concurrent.CompletableFuture;
 import net.minecraft.Util;
 import net.minecraft.client.Minecraft;
@@ -348,7 +350,9 @@ public final class FarLand {
         readyX = middleX - CHUNKS / 2;
         readyZ = middleZ - CHUNKS / 2;
         for (int i = 0; i < READY.capacity(); i++) READY.put(i, (byte) 0);
-        for (int x = middleX - radius; x <= middleX + radius; x++) for (int z = middleZ - radius; z <= middleZ + radius; z++) if (drawsItself(minecraft, level, x, z)) READY.put((z - readyZ) * CHUNKS + x - readyX, (byte) -1);
+        Set<BlockPos> missing = new HashSet<>();
+        for (RenderSection section : minecraft.levelRenderer.visibleSections) if (section.getCompiled() == CompiledSection.UNCOMPILED) missing.add(section.getOrigin().immutable());
+        for (int x = middleX - radius; x <= middleX + radius; x++) for (int z = middleZ - radius; z <= middleZ + radius; z++) if (drawsItself(minecraft, level, x, z, missing)) READY.put((z - readyZ) * CHUNKS + x - readyX, (byte) -1);
         boolean fresh = ready == 0;
         if (fresh) ready = GL11.glGenTextures();
         RenderSystem.bindTexture(ready);
@@ -365,8 +369,12 @@ public final class FarLand {
         RenderSystem.bindTexture(0);
     }
 
-    /** The game makes a part of a chunk ready to draw only when someone looks at it, so its ground may be missing for a while after it came. */
-    private static boolean drawsItself(Minecraft minecraft, ClientLevel level, int chunkX, int chunkZ) {
+    /**
+     * The game makes a part of a chunk ready to draw only when someone looks at it, so its ground may be missing for a while after it came. Parts that are out of view or behind others never get ready,
+     * and don't matter as long as some of the ground is.
+     * @param missing the parts that belong on the screen and are not ready
+     */
+    private static boolean drawsItself(Minecraft minecraft, ClientLevel level, int chunkX, int chunkZ, Set<BlockPos> missing) {
         LevelChunk chunk = level.getChunkSource().getChunk(chunkX, chunkZ, ChunkStatus.FULL, false);
         if (chunk == null) return false;
         var area = minecraft.levelRenderer.viewArea;
@@ -375,13 +383,19 @@ public final class FarLand {
         int low = Integer.MAX_VALUE, high = Integer.MIN_VALUE, step = 16 / PLACES;
         for (int x = step / 2; x < 16; x += step) for (int z = step / 2; z < 16; z += step) {
             int y = chunk.getHeight(Heightmap.Types.MOTION_BLOCKING, x, z);
+            // Nothing at all is there
+            if (y < level.getMinBuildHeight()) continue;
             low = Math.min(low, y);
             high = Math.max(high, y);
         }
+        if (high == Integer.MIN_VALUE) return true;
+        boolean some = false;
         for (int y = SectionPos.blockToSectionCoord(low); y <= SectionPos.blockToSectionCoord(high); y++) {
-            RenderSection section = area.getRenderSectionAt(new BlockPos(16 * chunkX, 16 * y, 16 * chunkZ));
-            if (section != null && section.getCompiled() == CompiledSection.UNCOMPILED) return false;
+            BlockPos corner = new BlockPos(16 * chunkX, 16 * y, 16 * chunkZ);
+            if (missing.contains(corner)) return false;
+            RenderSection section = area.getRenderSectionAt(corner);
+            some |= section == null || section.getCompiled() != CompiledSection.UNCOMPILED;
         }
-        return true;
+        return some;
     }
 }
