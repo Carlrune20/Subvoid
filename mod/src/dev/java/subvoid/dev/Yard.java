@@ -184,6 +184,45 @@ final class Yard {
         LogUtils.getLogger().warn("No wire to {} at {}", name, pos);
     }
 
+    /** Lamps behind every kind of glass, in the air above and under water below. */
+    static void glows(ServerLevel level, BlockPos at) {
+        Yard yard = new Yard(level, at);
+        yard.clear(16);
+        List<BlockState> panes = List.of(Blocks.AIR.defaultBlockState(), named("reinforced_glass"), named("tinted_glass"), named("containment_glass"), named("wire_mesh_glass"), named("framed_window"), named("armored_viewport"),
+                Blocks.GLASS.defaultBlockState(), Blocks.RED_STAINED_GLASS.defaultBlockState(), Blocks.LIME_STAINED_GLASS.defaultBlockState(), Blocks.TINTED_GLASS.defaultBlockState(), Blocks.BLUE_STAINED_GLASS.defaultBlockState());
+        for (int x = 0; x < 26; x++) for (int y = 0; y < 7; y++) for (int z = 1; z < 4; z++) {
+            boolean pillar = x % 2 == 0 || x > 23, floor = y == 0 || y == 3 || y == 6;
+            BlockState pane = panes.get(Math.min(x / 2, panes.size() - 1));
+            yard.set(x, y, z, z == 1 || pillar || floor ? named("concrete") : z < 3 ? (y < 3 ? Blocks.WATER : Blocks.AIR).defaultBlockState() : y < 3 && pane.isAir() ? Blocks.GLASS.defaultBlockState() : pane);
+        }
+        String[] colors = {"white", "cyan", "white", "green", "white", "red", "white", "amber", "white", "white", "white", "blue"};
+        for (int i = 0; i < panes.size(); i++) for (int y : new int[] {1, 4}) yard.lit(2 * i + 1, y, 1, "frosted_industrial_cube", Direction.SOUTH, colors[i], Direction.NORTH);
+        level.setDayTime(18000);
+        Skies.set(level, "nebula_night");
+        level.getServer().tickRateManager().setFrozen(false);
+    }
+
+    /** Water, glass and one of everything that shines, with a row of lamps. */
+    static void mirrors(ServerLevel level, BlockPos at, boolean night) {
+        Yard yard = new Yard(level, at);
+        yard.clear(16);
+        for (int x = 0; x < 26; x++) for (int z = 0; z < 16; z++) {
+            boolean pool = x > 1 && x < 13 && z > 3 && z < 13;
+            for (int y = -3; y < 0; y++) yard.set(x, y, z, pool && y > -3 ? Blocks.WATER.defaultBlockState() : y == -1 && x > 13 ? named(z < 6 ? "steel_plate" : z < 11 ? "lab_tile" : "diamond_plate") : named("concrete"));
+        }
+        Block[] shown = {Blocks.IRON_BLOCK, Blocks.GOLD_BLOCK, Blocks.COPPER_BLOCK, Blocks.POLISHED_BLACKSTONE, Blocks.STONE_BRICKS, Blocks.OAK_PLANKS, Blocks.DEEPSLATE_TILES, Blocks.OBSIDIAN, Blocks.DIAMOND_BLOCK, Blocks.COBBLESTONE};
+        for (int i = 0; i < shown.length; i++) for (int y = 0; y < 3; y++) yard.set(14 + i, y, 1, shown[i].defaultBlockState());
+        String[] walls = {"corrugated_steel", "olive_siding", "blue_steel_plates", "tie_hole_concrete", "heavy_riveted_armor", "orange_blast_panel"};
+        for (int x = 1; x < 13; x++) for (int y = 0; y < 5; y++) yard.set(x, y, 1, named(walls[(x - 1) / 2]));
+        for (int i = 0; i < 3; i++) yard.lit(3 + 4 * i, 3, 2, "bulkhead_wall_lamp", Direction.SOUTH, List.of("cyan", "white", "red").get(i), Direction.NORTH);
+        yard.lit(17, 2, 2, "bulkhead_wall_lamp", Direction.SOUTH, "warm", Direction.NORTH);
+        yard.lit(21, 2, 2, "bulkhead_wall_lamp", Direction.SOUTH, "white", Direction.NORTH);
+        for (int z = 6; z < 12; z++) for (int y = 0; y < 3; y++) yard.set(25, y, z, z < 8 ? named("reinforced_glass") : z < 10 ? named("tinted_glass") : Blocks.GLASS.defaultBlockState());
+        level.setDayTime(night ? 18000 : 10600);
+        Skies.set(level, night ? "nebula_night" : "low_sun");
+        level.getServer().tickRateManager().setFrozen(false);
+    }
+
     /** Four rooms side by side: a laboratory, a workshop, a tunnel and an old corridor, all lit only by the lights in their walls and floors. */
     static void rooms(ServerLevel level, BlockPos at) {
         Yard yard = new Yard(level, at);

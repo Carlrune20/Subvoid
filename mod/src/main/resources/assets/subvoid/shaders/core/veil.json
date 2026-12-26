@@ -1,0 +1,15 @@
+{
+  "vertex": "subvoid:screen",
+  "fragment": "subvoid:veil",
+  "samplers": [
+    {"name": "Glows"},
+    {"name": "GlowsDepth"},
+    {"name": "Color"},
+    {"name": "Depth"},
+    {"name": "SolidDepth"}
+  ],
+  "uniforms": [
+    {"name": "Surface", "type": "int", "count": 1, "values": [14]},
+    {"name": "FromScreen", "type": "matrix4x4", "count": 16, "values": [1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1]}
+  ]
+}

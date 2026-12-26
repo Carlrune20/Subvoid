@@ -163,6 +163,7 @@ public final class SubvoidClient {
             NeoForge.EVENT_BUS.register(Mist.class);
             NeoForge.EVENT_BUS.register(WorldLight.class);
             NeoForge.EVENT_BUS.register(LampLight.class);
+            NeoForge.EVENT_BUS.register(Surfaces.class);
         }
 
         @SubscribeEvent
@@ -236,6 +237,7 @@ public final class SubvoidClient {
                 event.getModels().computeIfPresent(ModelResourceLocation.inventory(bank.getId()), (at, model) -> new CellModel(model));
             }
             LampLight.forgetModels();
+            Surfaces.forget();
             for (var item : Content.cellCases()) event.getModels().computeIfPresent(ModelResourceLocation.inventory(item.getId()), (at, model) -> new CellModel(model));
             for (var gun : Arms.GUNS) event.getModels().computeIfPresent(ModelResourceLocation.inventory(gun.getId()), (at, model) -> GunModel.of(model, at.id().getPath(), event.getModels()));
             event.getModels().replaceAll((at, model) -> at.id().getNamespace().equals(Subvoid.ID) && at.getVariant().equals(ModelResourceLocation.INVENTORY_VARIANT) ? new GlowModel(model) : model);

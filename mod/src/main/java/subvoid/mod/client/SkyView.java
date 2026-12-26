@@ -103,6 +103,7 @@ public final class SkyView extends DimensionSpecialEffects.OverworldEffects {
         RenderSystem.depthMask(false);
         RenderSystem.disableBlend();
         RenderSystem.disableCull();
+        if (WorldLight.active(level) && Mirror.on()) Mirror.drawSky(shader);
         if (box == null) box = box();
         box.bind();
         box.drawWithShader(modelView, projection, shader);

@@ -3,7 +3,7 @@
 // A small picture of everything that glows, averaged so that even the smallest lamps do not flicker
 #moj_import <subvoid:bright.glsl>
 
-uniform sampler2D Depth;
+uniform sampler2D BrightDepth;
 uniform float Hidden;
 uniform float Haze;
 
@@ -20,7 +20,6 @@ void main() {
             vec4 bright = texelFetch(Bright, pixel, 0);
             if (bright.a == 0.0) continue;
             float depth = texelFetch(BrightDepth, pixel, 0).r;
-            if (Hidden > 0.5) bright.rgb *= seen(depth, texelFetch(Depth, pixel, 0).r);
             // The same haze as in light.fsh, with the distance that the usual near plane gives
             float far = 0.05 / max(1.0 - depth, 0.0001);
             sum += bright.rgb * mix(1.0, exp(-pow(far * (0.0016 + Haze * 0.0085), 1.35)), Hidden);
