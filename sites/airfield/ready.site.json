@@ -209,7 +209,7 @@
     "power": {"kind":"link","at":[8,1,13]}
   },
   "settings": {
-    "13 1 7": {"/etc/startup":"while true; do\n  clear\n  color cyan \"Departures\"\n  echo \"\"\n  color yellow \"06:00  City, north     delayed\"\n  color yellow \"07:30  Highland base   delayed\"\n  color yellow \"09:15  Coast           delayed\"\n  color green \"11:40  Gate 0          boarding\"\n  sleep 14\n  clear\n  color cyan \"Arrivals\"\n  echo \"\"\n  color green \"09:00  City, north     landed\"\n  color gray \"Nobody was in it.\"\n  sleep 14\ndone\n","disk":"hdd","name":"flights","parts":"basic_board basic_supply basic_processor basic_memory basic_graphics basic_network","phosphor":"white"},
+    "13 1 7": {"/etc/startup":"while true; do\n  clear\n  color cyan \"Departures\"\n  echo \"\"\n  color yellow \"06:00  City, north     delayed\"\n  color yellow \"07:30  Highland base   delayed\"\n  color yellow \"09:15  Coast           delayed\"\n  color green \"11:40  Gate 0          boarding\"\n  sleep 14\n  clear\n  color cyan \"Arrivals\"\n  echo \"\"\n  color green \"09:00  City, north     landed\"\n  color gray \"Nobody was in it.\"\n  sleep 14\ndone\n","disk":"hdd","letters":"3","name":"flights","parts":"basic_board basic_supply basic_processor basic_memory basic_graphics basic_network","phosphor":"white"},
     "4 2 4": {"/etc/motd":"{mark} Airfield\nAll flights are delayed.\n","/home/flights":"06:00  City, north side      delayed\n07:30  Highland base         delayed\n09:00  City, north side      landed. Nobody was in it.\n","archive":"work_front","name":"desk"}
   }
 }

@@ -2,6 +2,7 @@ package subvoid.mod.content;
 
 import java.util.ArrayDeque;
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.Collection;
 import java.util.Comparator;
 import java.util.HashMap;
@@ -44,6 +45,9 @@ public final class Peripherals {
 
     /** A computer that needs a screen and a keyboard. */
     static final class Case extends ComputerMachine {
+        private static final String LETTERS = "letters";
+        /** Letters across or down a screen, however large they are. */
+        private static final int FEWEST = 4;
         private final Monitors<BlockPos> monitors = new Monitors<>(computer);
         private final Map<BlockPos, Long> keyboards = new HashMap<>();
         /** Which session each display showed when it was last checked. */
@@ -55,10 +59,14 @@ public final class Peripherals {
         public Set<String> settingNames() {
             Set<String> names = new HashSet<>(super.settingNames());
             names.add("phosphor");
+            names.add(LETTERS);
             return names;
         }
 
         @Override protected String kind() { return "computer"; }
+
+        /** How many times as large as usual its letters are, for screens that people read from far away. */
+        private int larger() { return setting(LETTERS).matches("[1-9]") ? Integer.parseInt(setting(LETTERS)) : 1; }
 
         void show(BlockPos at, Collection<BlockPos> screens, Panels.Display size) { monitors.report(at, screens, size.wide(), size.high(), level.getGameTime()); }
 
@@ -87,7 +95,7 @@ public final class Peripherals {
                 saved = sessions;
             }
             Build build = rig.build();
-            if (build.graphics() != null) monitors.fit(build::resolution);
+            if (build.graphics() != null) monitors.fit((wide, high) -> Arrays.stream(build.resolution(wide, high)).map(letters -> Math.max(FEWEST, letters / larger())).toArray());
             super.run(outbox);
         }
 

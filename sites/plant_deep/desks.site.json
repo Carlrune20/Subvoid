@@ -17,7 +17,8 @@
     "n": "subvoid:terminal[active=false,facing=west,glass=whole,phosphor=cyan]",
     "d": "subvoid:medical_case[facing=east]",
     "a": "subvoid:slate_siding[axis=y]",
-    "g": "subvoid:ceiling_strip_fixture[active=false,face=ceiling,facing=north,glass=whole]",
+    "g": "subvoid:ceiling_light[active=false,face=ceiling,facing=north,glass=whole]",
+    "p": "subvoid:ceiling_strip_fixture[active=false,face=ceiling,facing=north,glass=whole]",
     "w": "subvoid:raw_cast_concrete"
   },
   "layers": [
@@ -116,14 +117,14 @@
       "l              l",
       "l              l",
       "l              l",
+      "l   g          l",
       "l              l",
       "l              l",
       "l              l",
-      "l              l",
-      "l       g      l",
-      "l              l",
+      "l       p      l",
       "l              l",
       "l              l",
+      "l          g   l",
       "l              l",
       "l              l",
       "l              l",
@@ -149,9 +150,11 @@
     ]
   ],
   "wires": [
+    {"type":"subvoid:red_wire","from":"8 5 8 power","to":"4 5 4 power","stops":[],"path":[[63,47,68],[63,47,37],[31,47,37],[31,47,36]]},
+    {"type":"subvoid:red_wire","from":"8 5 8 power","to":"11 5 11 power","stops":[],"path":[[63,47,68],[63,47,69],[87,47,69],[87,47,92]]},
     {"type":"subvoid:red_wire","from":"8 5 8 power","to":"2 2 3 power","stops":[],"path":[[63,47,68],[8,47,68],[8,47,23],[8,16,23],[17,16,23]]},
-    {"type":"subvoid:data_wire","from":"8 5 8 data","to":"2 2 3 data","stops":[],"path":[[72,47,68],[72,47,69],[8,47,69],[8,32,69],[8,32,47],[8,16,47],[8,16,32],[17,16,32]]},
-    {"type":"subvoid:red_wire","from":"8 5 8 power","to":"13 2 3 power","stops":[],"path":[[63,47,68],[63,47,65],[119,47,65],[119,47,32],[119,16,32],[110,16,32]]},
+    {"type":"subvoid:data_wire","from":"8 5 8 data","to":"2 2 3 data","stops":[],"path":[[72,47,68],[72,47,65],[8,47,65],[8,32,65],[8,32,47],[8,16,47],[8,16,32],[17,16,32]]},
+    {"type":"subvoid:red_wire","from":"8 5 8 power","to":"13 2 3 power","stops":[],"path":[[63,47,68],[63,47,70],[119,47,70],[119,47,32],[119,16,32],[110,16,32]]},
     {"type":"subvoid:data_wire","from":"8 5 8 data","to":"13 2 3 data","stops":[],"path":[[72,47,68],[119,47,68],[119,32,68],[119,32,47],[119,16,47],[119,16,23],[110,16,23]]}
   ],
   "markers": {

@@ -15,7 +15,8 @@
     "d": "subvoid:medical_case[facing=west]",
     "i": "subvoid:terminal[active=false,facing=north,glass=whole,phosphor=green]",
     "p": "subvoid:teal_panel",
-    "c": "subvoid:ceiling_strip_fixture[active=false,face=ceiling,facing=north,glass=whole]",
+    "c": "subvoid:ceiling_light[active=false,face=ceiling,facing=north,glass=whole]",
+    "n": "subvoid:ceiling_strip_fixture[active=false,face=ceiling,facing=north,glass=whole]",
     "L": "subvoid:lab_tile"
   },
   "layers": [
@@ -114,14 +115,14 @@
       "_              _",
       "_              _",
       "_              _",
+      "_   c          _",
       "_              _",
       "_              _",
       "_              _",
-      "_              _",
-      "_       c      _",
-      "_              _",
+      "_       n      _",
       "_              _",
       "_              _",
+      "_          c   _",
       "_              _",
       "_              _",
       "_              _",
@@ -147,6 +148,8 @@
     ]
   ],
   "wires": [
+    {"type":"subvoid:red_wire","from":"8 5 8 power","to":"4 5 4 power","stops":[],"path":[[63,47,68],[63,47,37],[31,47,37],[31,47,36]]},
+    {"type":"subvoid:red_wire","from":"8 5 8 power","to":"11 5 11 power","stops":[],"path":[[63,47,68],[63,47,69],[87,47,69],[87,47,92]]},
     {"type":"subvoid:red_wire","from":"8 5 8 power","to":"13 1 14 power","stops":[],"path":[[63,47,68],[63,47,119],[112,47,119],[112,8,119],[112,8,116]]},
     {"type":"subvoid:red_wire","from":"13 1 14 power","to":"13 1 13 power","stops":[],"path":[[112,8,116],[112,8,108]]},
     {"type":"subvoid:red_wire","from":"8 5 8 power","to":"11 2 14 power","stops":[],"path":[[63,47,68],[62,47,68],[62,47,119],[62,32,119],[80,32,119],[80,16,119],[87,16,119],[87,16,118]]},

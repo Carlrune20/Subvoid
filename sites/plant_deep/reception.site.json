@@ -16,7 +16,8 @@
     "c": "subvoid:screen[active=false,down=false,facing=south,glass=whole,left=false,right=false,up=false]",
     "n": "subvoid:terminal[active=false,facing=north,glass=whole,phosphor=cyan]",
     "a": "subvoid:slate_siding[axis=y]",
-    "g": "subvoid:ceiling_strip_fixture[active=false,face=ceiling,facing=north,glass=whole]",
+    "g": "subvoid:ceiling_light[active=false,face=ceiling,facing=north,glass=whole]",
+    "_": "subvoid:ceiling_strip_fixture[active=false,face=ceiling,facing=north,glass=whole]",
     "w": "subvoid:raw_cast_concrete"
   },
   "layers": [
@@ -115,14 +116,14 @@
       "u              u",
       "u              u",
       "u              u",
+      "u   g          u",
       "u              u",
       "u              u",
       "u              u",
-      "u              u",
-      "u       g      u",
-      "u              u",
+      "u       _      u",
       "u              u",
       "u              u",
+      "u          g   u",
       "u              u",
       "u              u",
       "u              u",
@@ -148,10 +149,12 @@
     ]
   ],
   "wires": [
-    {"type":"subvoid:red_wire","from":"8 5 8 power","to":"2 1 1 power","stops":[],"path":[[63,47,68],[63,47,8],[40,47,8],[40,8,8],[24,8,8],[24,8,9]]},
-    {"type":"subvoid:data_wire","from":"8 5 8 data","to":"2 1 1 data","stops":[],"path":[[72,47,68],[72,47,69],[8,47,69],[8,47,10],[8,8,10],[15,8,10],[15,8,9]]},
-    {"type":"subvoid:red_wire","from":"8 5 8 power","to":"12 2 5 power","stops":[],"path":[[63,47,68],[62,47,68],[62,47,65],[119,47,65],[119,47,48],[119,15,48],[95,15,48],[95,16,48],[95,16,46]]},
-    {"type":"subvoid:data_wire","from":"8 5 8 data","to":"12 2 5 data","stops":[],"path":[[72,47,68],[72,47,46],[119,47,46],[119,16,46],[104,16,46]]}
+    {"type":"subvoid:red_wire","from":"8 5 8 power","to":"4 5 4 power","stops":[],"path":[[63,47,68],[63,47,37],[31,47,37],[31,47,36]]},
+    {"type":"subvoid:red_wire","from":"8 5 8 power","to":"11 5 11 power","stops":[],"path":[[63,47,68],[63,47,69],[87,47,69],[87,47,92]]},
+    {"type":"subvoid:red_wire","from":"8 5 8 power","to":"2 1 1 power","stops":[],"path":[[63,47,68],[62,47,68],[62,47,8],[40,47,8],[40,8,8],[24,8,8],[24,8,9]]},
+    {"type":"subvoid:data_wire","from":"8 5 8 data","to":"2 1 1 data","stops":[],"path":[[72,47,68],[72,47,65],[8,47,65],[8,47,10],[8,8,10],[15,8,10],[15,8,9]]},
+    {"type":"subvoid:red_wire","from":"8 5 8 power","to":"12 2 5 power","stops":[],"path":[[63,47,68],[63,47,70],[119,47,70],[119,47,48],[119,15,48],[95,15,48],[95,16,48],[95,16,46]]},
+    {"type":"subvoid:data_wire","from":"8 5 8 data","to":"12 2 5 data","stops":[],"path":[[72,47,68],[118,47,68],[118,47,46],[119,47,46],[119,16,46],[104,16,46]]}
   ],
   "markers": {
     "data": {"kind":"link","at":[8,5,8]},
@@ -164,7 +167,7 @@
     "power": {"kind":"link","at":[8,5,8]}
   },
   "settings": {
-    "2 1 1": {"/etc/startup":"while true; do\n  clear\n  color cyan \"Power plant {mark}\"\n  echo \"\"\n  echo \"Visitors sign in at the desk.\"\n  echo \"Helmets from here on.\"\n  echo \"\"\n  color yellow \"Output: 0 MW\"\n  sleep 14\n  clear\n  color cyan \"Levels\"\n  echo \"\"\n  echo \"1  Offices and rest\"\n  echo \"2  Control and stores\"\n  color yellow \"3  Reactor, upper floor\"\n  color yellow \"4  Reactor, lower floor\"\n  sleep 14\n  clear\n  color cyan \"Safety first\"\n  echo \"\"\n  echo \"If the alarm is steady, walk.\"\n  echo \"If it stops, run.\"\n  echo \"\"\n  color gray \"{name:c}, safety\"\n  sleep 14\n  clear\n  color cyan \"What works on this level\"\n  echo \"\"\n  ssh gate-{level} cat /home/reports | head -10\n  sleep 14\ndone\n","disk":"hdd","name":"info-{level}","parts":"basic_board basic_supply basic_processor basic_memory basic_graphics basic_network","phosphor":"white"},
+    "2 1 1": {"/etc/startup":"while true; do\n  clear\n  color cyan \"Power plant {mark}\"\n  echo \"\"\n  echo \"Visitors sign in at the desk.\"\n  echo \"Helmets from here on.\"\n  echo \"\"\n  color yellow \"Output: 0 MW\"\n  sleep 14\n  clear\n  color cyan \"Levels\"\n  echo \"\"\n  echo \"1  Offices and rest\"\n  echo \"2  Control and stores\"\n  color yellow \"3  Reactor, upper floor\"\n  color yellow \"4  Reactor, lower floor\"\n  sleep 14\n  clear\n  color cyan \"Safety first\"\n  echo \"\"\n  echo \"If the alarm is steady, walk.\"\n  echo \"If it stops, run.\"\n  echo \"\"\n  color gray \"{name:c}, safety\"\n  sleep 14\n  clear\n  color cyan \"What works on this level\"\n  echo \"\"\n  ssh gate-{level} cat /home/reports | head -5\n  sleep 14\ndone\n","disk":"hdd","letters":"3","name":"info-{level}","parts":"basic_board basic_supply basic_processor basic_memory basic_graphics basic_network","phosphor":"white"},
     "12 2 5": {"/etc/motd":"Reception\nVisitors today: 0\nVisitors yesterday: 0\n","/home/desk/visitors":"Name          In     Out\n{name:a}      08:10  17:20\n{name:b}      08:12  17:20\n{name:d}      09:40\n\n{name:d} never signed out. Look for the badge.\n","archive":"work_front","name":"reception-{level}"}
   }
 }

@@ -97,7 +97,7 @@ final class Desk {
                 # Tells the computer that collects reports that this one still works
                 while true; do
                   sleep $((40 + RANDOM %% 40))
-                  echo "$HOSTNAME: day $(ls /home/log | wc -l), $(ls /home/mail | wc -l) letters, up $((SECONDS / 60)) minutes" > /tmp/$HOSTNAME
+                  echo "$HOSTNAME  $(ls /home/mail | wc -l) letters  $((SECONDS / 60)) min" > /tmp/$HOSTNAME
                   scp /tmp/$HOSTNAME %s%d:/home/inbox/$HOSTNAME
                 done
                 """.formatted(GATE, level);

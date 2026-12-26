@@ -14,7 +14,8 @@
     "c": "subvoid:covered_shaft[axis=x]",
     "o": "subvoid:olive_siding[axis=y]",
     "l": "subvoid:blue_steel_plates",
-    "e": "subvoid:ceiling_strip_fixture[active=false,face=ceiling,facing=north,glass=whole]",
+    "e": "subvoid:ceiling_light[active=false,face=ceiling,facing=north,glass=whole]",
+    "n": "subvoid:ceiling_strip_fixture[active=false,face=ceiling,facing=north,glass=whole]",
     "f": "subvoid:shaft[axis=y]",
     "r": "subvoid:reinforced_concrete"
   },
@@ -114,14 +115,14 @@
       "i              i",
       "i              i",
       "i              i",
-      "i              i",
+      "i   e          i",
       "i              i",
       "i     t  t     i",
       "i              i",
-      "i       e      i",
+      "i       n      i",
       "i     t  t     i",
       "i              i",
-      "i              i",
+      "i          e   i",
       "i  f           i",
       "i              i",
       "i              i",
@@ -146,7 +147,10 @@
       "rrrrrrrrrrrrrrrr"
     ]
   ],
-  "wires": [],
+  "wires": [
+    {"type":"subvoid:red_wire","from":"8 5 8 power","to":"4 5 4 power","stops":[],"path":[[63,47,68],[63,47,47],[31,47,47],[31,47,36]]},
+    {"type":"subvoid:red_wire","from":"8 5 8 power","to":"11 5 11 power","stops":[],"path":[[63,47,68],[63,47,69],[71,47,69],[71,47,80],[87,47,80],[87,47,92]]}
+  ],
   "markers": {
     "data": {"kind":"link","at":[8,5,8]},
     "field_gear_1": {"kind":"loot","at":[14,1,12]},

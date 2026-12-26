@@ -14,7 +14,8 @@
     "i": "subvoid:terminal[active=false,facing=west,glass=whole,phosphor=cyan]",
     "c": "subvoid:screen[active=false,down=false,facing=north,glass=whole,left=false,right=false,up=false]",
     "_": "subvoid:slate_siding[axis=y]",
-    "n": "subvoid:ceiling_strip_fixture[active=false,face=ceiling,facing=north,glass=whole]",
+    "n": "subvoid:ceiling_light[active=false,face=ceiling,facing=north,glass=whole]",
+    "g": "subvoid:ceiling_strip_fixture[active=false,face=ceiling,facing=north,glass=whole]",
     "w": "subvoid:raw_cast_concrete"
   },
   "layers": [
@@ -113,14 +114,14 @@
       "l              l",
       "l              l",
       "l              l",
-      "l              l",
+      "l   n          l",
       "l              l",
       "l     t  t     l",
       "l              l",
-      "l       n      l",
+      "l       g      l",
       "l     t  t     l",
       "l              l",
-      "l              l",
+      "l          n   l",
       "l              l",
       "l              l",
       "l              l",
@@ -146,11 +147,13 @@
     ]
   ],
   "wires": [
+    {"type":"subvoid:red_wire","from":"8 5 8 power","to":"4 5 4 power","stops":[],"path":[[63,47,68],[63,47,47],[31,47,47],[31,47,36]]},
+    {"type":"subvoid:red_wire","from":"8 5 8 power","to":"11 5 11 power","stops":[],"path":[[63,47,68],[63,47,69],[71,47,69],[71,47,80],[87,47,80],[87,47,92]]},
     {"type":"subvoid:red_wire","from":"8 5 8 power","to":"2 2 3 power","stops":[],"path":[[63,47,68],[8,47,68],[8,47,23],[8,16,23],[17,16,23]]},
     {"type":"subvoid:data_wire","from":"8 5 8 data","to":"2 2 3 data","stops":[],"path":[[72,47,68],[72,47,56],[72,8,56],[47,8,56],[47,8,32],[17,8,32],[17,16,32]]},
-    {"type":"subvoid:red_wire","from":"8 5 8 power","to":"13 2 3 power","stops":[],"path":[[63,47,68],[63,47,69],[119,47,69],[119,47,32],[119,16,32],[110,16,32]]},
+    {"type":"subvoid:red_wire","from":"8 5 8 power","to":"13 2 3 power","stops":[],"path":[[63,47,68],[63,47,71],[119,47,71],[119,47,32],[119,16,32],[110,16,32]]},
     {"type":"subvoid:data_wire","from":"8 5 8 data","to":"13 2 3 data","stops":[],"path":[[72,47,68],[80,47,68],[80,47,48],[80,8,48],[103,8,48],[103,8,23],[110,8,23],[110,16,23]]},
-    {"type":"subvoid:red_wire","from":"8 5 8 power","to":"3 1 14 power","stops":[],"path":[[63,47,68],[63,47,119],[40,47,119],[40,16,119],[40,16,117],[23,16,117],[23,8,117],[23,8,118]]},
+    {"type":"subvoid:red_wire","from":"8 5 8 power","to":"3 1 14 power","stops":[],"path":[[63,47,68],[62,47,68],[62,47,119],[40,47,119],[40,16,119],[40,16,117],[23,16,117],[23,8,117],[23,8,118]]},
     {"type":"subvoid:data_wire","from":"8 5 8 data","to":"3 1 14 data","stops":[],"path":[[72,47,68],[72,47,71],[72,8,71],[32,8,71],[32,8,118]]}
   ],
   "markers": {
@@ -164,7 +167,7 @@
   },
   "settings": {
     "14 1 11": {"locked":"true"},
-    "3 1 14": {"/etc/startup":"while true; do\n  clear\n  color cyan \"Reactor\"\n  echo \"\"\n  color green \"Rods       in\"\n  color green \"Pressure   low\"\n  color yellow \"Coolant    cold\"\n  color red \"Output     0 MW\"\n  sleep 14\n  clear\n  color cyan \"Grid\"\n  echo \"\"\n  echo \"North  no answer\"\n  echo \"East   no answer\"\n  echo \"Base   takes 40 kW\"\n  echo \"\"\n  color gray \"We send nothing.\"\n  sleep 14\n  clear\n  color cyan \"What works on this level\"\n  echo \"\"\n  ssh gate-{level} cat /home/reports | head -10\n  sleep 14\ndone\n","disk":"hdd","name":"status-{level}","parts":"basic_board basic_supply basic_processor basic_memory basic_graphics basic_network","phosphor":"white"},
+    "3 1 14": {"/etc/startup":"while true; do\n  clear\n  color cyan \"Reactor\"\n  echo \"\"\n  color green \"Rods       in\"\n  color green \"Pressure   low\"\n  color yellow \"Coolant    cold\"\n  color red \"Output     0 MW\"\n  sleep 14\n  clear\n  color cyan \"Grid\"\n  echo \"\"\n  echo \"North  no answer\"\n  echo \"East   no answer\"\n  echo \"Base   takes 40 kW\"\n  echo \"\"\n  color gray \"We send nothing.\"\n  sleep 14\n  clear\n  color cyan \"What works on this level\"\n  echo \"\"\n  ssh gate-{level} cat /home/reports | head -5\n  sleep 14\ndone\n","disk":"hdd","letters":"3","name":"status-{level}","parts":"basic_board basic_supply basic_processor basic_memory basic_graphics basic_network","phosphor":"white"},
     "2 2 3": {"/etc/motd":"Rods\nAll rods in. Somebody checked twice.\n","/home/log/last":"03:12  All rods in.\n03:13  Power 0.\n03:40  Power is still 0. The needle moves anyway.\n04:00  Taped over the needle.\n","archive":"work_machines","name":"rods-{level}"},
     "13 2 3": {"/etc/motd":"Coolant\nLoop 1  cold\nLoop 2  cold\n","/home/log/last":"If loop 1 is warm in the morning, do not write it here.\nTell {name:c}, and only {name:c}.\n","archive":"work_machines","name":"coolant-{level}"}
   }

@@ -14,7 +14,8 @@
     "c": "subvoid:covered_shaft[axis=x]",
     "o": "subvoid:olive_siding[axis=y]",
     "e": "subvoid:teal_panel",
-    "i": "subvoid:ceiling_strip_fixture[active=false,face=ceiling,facing=north,glass=whole]",
+    "i": "subvoid:ceiling_light[active=false,face=ceiling,facing=north,glass=whole]",
+    "n": "subvoid:ceiling_strip_fixture[active=false,face=ceiling,facing=north,glass=whole]",
     "h": "subvoid:shaft[axis=y]",
     "L": "subvoid:lab_tile"
   },
@@ -114,14 +115,14 @@
       "_              _",
       "_              _",
       "_              _",
-      "_              _",
+      "_   i          _",
       "_              _",
       "_     t  t     _",
       "_              _",
-      "_       i      _",
+      "_       n      _",
       "_     t  t     _",
       "_              _",
-      "_              _",
+      "_          i   _",
       "_  h           _",
       "_              _",
       "_              _",
@@ -146,7 +147,10 @@
       "LLLLLLLLLLLLLLLL"
     ]
   ],
-  "wires": [],
+  "wires": [
+    {"type":"subvoid:red_wire","from":"8 5 8 power","to":"4 5 4 power","stops":[],"path":[[63,47,68],[63,47,47],[31,47,47],[31,47,36]]},
+    {"type":"subvoid:red_wire","from":"8 5 8 power","to":"11 5 11 power","stops":[],"path":[[63,47,68],[63,47,69],[71,47,69],[71,47,80],[87,47,80],[87,47,92]]}
+  ],
   "markers": {
     "data": {"kind":"link","at":[8,5,8]},
     "guard_1": {"kind":"spawn","at":[10,1,10]},

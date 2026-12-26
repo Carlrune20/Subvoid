@@ -246,7 +246,7 @@ public final class CompoundTests {
                 if (!(entity instanceof ComputerMachine computer) || !computer.address().startsWith(Desk.GATE)) continue;
                 String text = computer.disks().getFirst().contents().getOrDefault("home/reports", "");
                 LOG.info("PLACES {} has {}", computer.address(), text.replace("\n", " | "));
-                reports.put(computer.address(), text.lines().filter(line -> line.contains(" letters, ")).count());
+                reports.put(computer.address(), text.lines().filter(line -> line.contains(" letters")).count());
             }
             t.assertTrue(reports.size() == 4 && reports.values().stream().allMatch(count -> count > 0), "Computers do not talk: " + reports);
         }).thenExecute(() -> {
