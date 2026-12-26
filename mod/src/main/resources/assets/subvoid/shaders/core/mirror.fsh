@@ -2,6 +2,7 @@
 
 // Reflections on the finished picture: what is in the picture itself, or else the sky and the light around
 #moj_import <subvoid:sky.glsl>
+#moj_import <subvoid:far.glsl>
 #moj_import <subvoid:haze.glsl>
 #moj_import <subvoid:shadow.glsl>
 #moj_import <subvoid:lamps.glsl>
@@ -87,9 +88,9 @@ void main() {
     vec3 from = here + side * off;
 
     // What is not in the picture: the light of the place, and the sky where it is open
-    float sky = skyOf(surface);
+    float open = skyOf(surface);
     // The lamps may not be known there yet, but the light from the sky is
-    vec4 near = around(here + side * 0.6, vec4(texture(LightMap, vec2(0.5, sky + 0.5) / 16.0).rgb * 0.32, smoothstep(9.0, 14.5, sky)));
+    vec4 near = around(here + side * 0.6, vec4(texture(LightMap, vec2(0.5, open + 0.5) / 16.0).rgb * 0.32, smoothstep(9.0, 14.5, open)));
     near = around(from + way * 1.5, near);
     vec4 further = around(from + way * 5.0, near);
     near = mix(near, further, 0.5);
@@ -102,6 +103,13 @@ void main() {
         vec2 border = smoothstep(vec2(0.0), vec2(0.08), where_) * smoothstep(vec2(0.0), vec2(0.08), 1.0 - where_);
         float blur = log2(1.0 + rough * rough * 60.0 * along / (along + 2.0) * float(textureSize(Color, 0).y) / 720.0);
         mirror = mix(mirror, textureLod(Color, where_, blur).rgb, border.x * border.y);
+    }
+    else if (FarReach > 0.0) {
+        // Far land has another depth, but it is so far away that only the direction counts
+        vec2 there = onScreen(from + way * FarReach * 0.5).xy;
+        vec2 border = smoothstep(vec2(0.0), vec2(0.08), there) * smoothstep(vec2(0.0), vec2(0.08), 1.0 - there);
+        float depth = texture(Depth, there).r;
+        if (border.x * border.y > 0.0 && depth >= 1.0 && !sky(there, depth)) mirror = mix(mirror, textureLod(Color, there, rough * 4.0).rgb, border.x * border.y * near.a);
     }
     // Bare metal gives what it mirrors its own color
     float metal = smoothstep(0.15, 0.55, shine) * float(!glass && !water);

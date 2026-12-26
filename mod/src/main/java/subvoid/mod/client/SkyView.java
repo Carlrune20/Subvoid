@@ -168,6 +168,13 @@ public final class SkyView extends DimensionSpecialEffects.OverworldEffects {
         ClientLevel level = Minecraft.getInstance().level;
         if (event.getMode() != FogRenderer.FogMode.FOG_TERRAIN || !active(level) || !clearView(event.getCamera())) return;
         float fog = OVERWORLD.values(level, (float) event.getPartialTick())[SkyPart.AIR.firstNumber()], far = event.getFarPlaneDistance();
+        if (FarLand.active(level)) {
+            // Nothing ends here, so nothing has to be hidden. Without the world light this comes close to its haze
+            event.setNearPlaneDistance(WorldLight.active(level) ? FarLand.reach() : 0);
+            event.setFarPlaneDistance(FarLand.reach() * (WorldLight.active(level) ? 2 : 1 - 0.95f * Math.min(fog, 1)));
+            event.setCanceled(true);
+            return;
+        }
         // The world light has a better haze of its own, and only needs the edge of the world hidden
         event.setNearPlaneDistance(far * (WorldLight.active(level) ? 0.7f : 0.6f - 0.55f * fog));
         event.setCanceled(true);

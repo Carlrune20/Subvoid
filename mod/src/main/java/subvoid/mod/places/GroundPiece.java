@@ -77,6 +77,8 @@ final class GroundPiece extends StructurePiece {
         Wiring.generate(level, chunk, wires);
     }
 
+    void outline(Outline.Drawer drawer) { drawer.ground(building, floor, gravel, SLOPE, STEEPNESS); }
+
     private void shape(WorldGenLevel level, int x, int z) {
         double away = Math.hypot(Math.max(0, Math.max(building.minX() - x, x - building.maxX())), Math.max(0, Math.max(building.minZ() - z, z - building.maxZ())));
         if (away > SLOPE) return;

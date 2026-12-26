@@ -25,6 +25,8 @@ import subvoid.mod.content.TerminalInput;
 import subvoid.mod.content.WeldInput;
 import subvoid.mod.content.WireInput;
 import subvoid.mod.content.WelderItem;
+import subvoid.mod.far.FarNet;
+import subvoid.mod.far.FarWorld;
 import subvoid.mod.guard.Guards;
 import subvoid.mod.land.NoMobs;
 import subvoid.mod.land.Terrain;
@@ -58,6 +60,7 @@ public final class Subvoid {
         bus.addListener(MeterView::register);
         bus.addListener(WeldInput::register);
         bus.addListener(WireInput::register);
+        bus.addListener(FarNet::register);
         NeoForge.EVENT_BUS.register(LevelNetwork.class);
         NeoForge.EVENT_BUS.register(Tripwires.class);
         NeoForge.EVENT_BUS.register(MeterItem.class);
@@ -70,6 +73,7 @@ public final class Subvoid {
         NeoForge.EVENT_BUS.register(Shooting.class);
         NeoForge.EVENT_BUS.register(Protection.class);
         NeoForge.EVENT_BUS.register(Guards.class);
+        NeoForge.EVENT_BUS.register(FarWorld.class);
         NeoForge.EVENT_BUS.addListener(SiteCommand::register);
         NeoForge.EVENT_BUS.addListener(WelderItem::onPlace);
         NeoForge.EVENT_BUS.addListener(Moving::onPlayerTick);

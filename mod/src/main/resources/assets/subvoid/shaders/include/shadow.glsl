@@ -1,4 +1,6 @@
 // Where things are, from the depth of the picture, and whether the sun or the moon reaches them
+#moj_import <subvoid:far.glsl>
+
 uniform sampler2D Depth;
 uniform sampler2D Shadow;     // the world as the light sees it
 uniform sampler2D NearShadow; // the same, sharper and only close to the camera
@@ -11,6 +13,10 @@ uniform float Reach;         // how many blocks around the camera have shadows, 
 uniform float NearReach;
 
 vec3 place(vec2 at, float depth) {
+    if (depth >= 1.0 && FarReach > 0.0) {
+        float far = texture(FarDepth, at).r;
+        if (far < 1.0) return farPlace(at, far);
+    }
     vec4 p = FromScreen * vec4(vec3(at, depth) * 2.0 - 1.0, 1.0);
     return p.xyz / p.w;
 }

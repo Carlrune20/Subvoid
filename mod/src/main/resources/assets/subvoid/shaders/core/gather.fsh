@@ -2,6 +2,9 @@
 
 // A small picture of everything that glows, averaged so that even the smallest lamps do not flicker
 #moj_import <subvoid:bright.glsl>
+#moj_import <subvoid:sky.glsl>
+#moj_import <subvoid:far.glsl>
+#moj_import <subvoid:haze.glsl>
 
 uniform sampler2D BrightDepth;
 uniform float Hidden;
@@ -20,9 +23,9 @@ void main() {
             vec4 bright = texelFetch(Bright, pixel, 0);
             if (bright.a == 0.0) continue;
             float depth = texelFetch(BrightDepth, pixel, 0).r;
-            // The same haze as in light.fsh, with the distance that the usual near plane gives
+            // The usual near plane gives the distance
             float far = 0.05 / max(1.0 - depth, 0.0001);
-            sum += bright.rgb * mix(1.0, exp(-pow(far * (0.0016 + Haze * 0.0085), 1.35)), Hidden);
+            sum += bright.rgb * (1.0 - Hidden * haze(far, Haze));
         }
     fragColor = vec4(sum / 16.0, 1.0);
 }

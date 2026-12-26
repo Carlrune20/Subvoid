@@ -31,6 +31,7 @@ import net.minecraft.world.level.levelgen.structure.pieces.StructurePieceSeriali
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import subvoid.mod.Subvoid;
+import subvoid.mod.client.FarLand;
 import subvoid.mod.content.NoteItem;
 import subvoid.mod.places.Builder;
 import subvoid.mod.sky.Skies;
@@ -86,7 +87,7 @@ final class Landscape {
         if (view == VIEWS.size()) return;
         long now = System.currentTimeMillis();
         // Drawing takes the whole processor here, so it waits until the land is there
-        if (view >= 0 && drawnSince == 0 && (now > since + LONGEST || now > since + 3000 && whole(mc))) {
+        if (view >= 0 && drawnSince == 0 && (now > since + LONGEST || now > since + 3000 && whole(mc) && FarLand.whole())) {
             LOG.info("LANDSCAPE {}: the land was there after {} s", view, (now - since) / 1000.0);
             drawnSince = now;
             mc.levelRenderer.allChanged();
@@ -101,7 +102,7 @@ final class Landscape {
         if (view >= 0) {
             new File(Showcase.SHOTS).mkdirs();
             Screenshot.grab(new File(Showcase.SHOTS), "land-" + view + ".png", mc.getMainRenderTarget(), message -> {});
-            LOG.info("LANDSCAPE {} after {} s with {} chunks", view, (now - since) / 1000, mc.level.getChunkSource().getLoadedChunksCount());
+            LOG.info("LANDSCAPE {} after {} s with {} chunks. {}", view, (now - since) / 1000, mc.level.getChunkSource().getLoadedChunksCount(), FarLand.describe());
         }
         if (view == VIEWS.size() - 1) mc.getSingleplayerServer().executeBlocking(() -> depths(player.serverLevel(), player.blockPosition()));
         if (++view == VIEWS.size()) {

@@ -1,0 +1,12 @@
+{
+  "vertex": "subvoid:screen",
+  "fragment": "subvoid:far_copy",
+  "samplers": [
+    {"name": "Color"},
+    {"name": "Distance"}
+  ],
+  "uniforms": [
+    {"name": "Planes", "type": "float", "count": 4, "values": [0, 0, 0, 0]},
+    {"name": "End", "type": "float", "count": 1, "values": [1]}
+  ]
+}

@@ -210,6 +210,7 @@ final class Shine {
         gather.setSampler("BrightDepth", glow.getDepthTextureId());
         gather.safeGetUniform("Hidden").set(hidden ? 1f : 0f);
         gather.safeGetUniform("Haze").set(haze);
+        FarLand.set(gather);
         WorldLight.draw(gather, BLURRED[0]);
         for (int i = 0; i < SMALLER.length; i++) {
             if (i > 0) WorldLight.blur(BLURRED[i - 1], BLURRED[i], 0.36f / BLURRED[i - 1].width, 0.36f / BLURRED[i - 1].height);

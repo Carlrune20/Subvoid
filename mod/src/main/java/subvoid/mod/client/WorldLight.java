@@ -37,6 +37,9 @@ public final class WorldLight {
     static final ModConfigSpec.IntValue REFLECTION_STEPS = OPTIONS.comment("How far reflections look for things in the picture. 12 is quicker and shows only what is close, 40 reaches the horizon.").defineInRange("reflection_steps", 28, 8, 48);
     static final ModConfigSpec.BooleanValue MATERIALS = OPTIONS.comment("All blocks have relief and shine by what they are made of, such as steel, wet clay or polished stone. Part of the world light.").define("materials", true);
     static final ModConfigSpec.IntValue MATERIAL_DISTANCE = OPTIONS.comment("How many blocks away relief and shine are drawn.").defineInRange("material_distance", 64, 16, 256);
+    static final ModConfigSpec.BooleanValue FAR_LAND = OPTIONS.comment("Land far beyond the render distance, in a simpler shape.").define("far_land", true);
+    static final ModConfigSpec.IntValue FAR_DISTANCE = OPTIONS.comment("How many chunks away the far land ends.").defineInRange("far_distance", 256, 64, 512);
+    static final ModConfigSpec.IntValue FAR_DETAIL = OPTIONS.comment("How fine the far land is, in percent. Twice as much needs about four times the memory of the graphics card.").defineInRange("far_detail", 100, 50, 200);
     public static final ModConfigSpec CONFIG = OPTIONS.build();
 
     /** Shadows this close have a picture of their own, so that they are sharp right in front of the eyes. */
@@ -88,6 +91,7 @@ public final class WorldLight {
         Matrix4f fromScreen = new Matrix4f(event.getProjectionMatrix()).mul(event.getModelViewMatrix()).invert();
         for (ShaderInstance shader : List.of(SkyShaders.air, SkyShaders.light)) {
             SkyShaders.set(shader, sky);
+            FarLand.set(shader);
             shader.setSampler("Color", main.getColorTextureId());
             shader.setSampler("Depth", main.getDepthTextureId());
             shader.setSampler("Shadow", FAR.picture(main));
@@ -123,6 +127,7 @@ public final class WorldLight {
             SkyShaders.mirror.safeGetUniform("ToScreen").set(new Matrix4f(event.getProjectionMatrix()).mul(event.getModelViewMatrix()));
             SkyShaders.mirror.safeGetUniform("SunDirection").set(sun);
             LampLight.set(SkyShaders.mirror, camera);
+            FarLand.set(SkyShaders.mirror);
             Mirror.draw(copy, main);
         } else {
             GlStateManager._glBindFramebuffer(36008, copy.frameBufferId);

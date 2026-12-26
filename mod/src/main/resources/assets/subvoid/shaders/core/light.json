@@ -15,6 +15,9 @@
     {"name": "Halo3"}
   ],
   "uniforms": [
+    {"name": "FarDepth", "type": "int", "count": 1, "values": [15]},
+    {"name": "FromFarScreen", "type": "matrix4x4", "count": 16, "values": [1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1]},
+    {"name": "FarReach", "type": "float", "count": 1, "values": [0]},
     {"name": "Bloom", "type": "float", "count": 1, "values": [1]},
     {"name": "Lamps", "type": "int", "count": 1, "values": [12]},
     {"name": "Room", "type": "int", "count": 1, "values": [13]},
