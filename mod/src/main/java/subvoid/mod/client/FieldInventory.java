@@ -170,8 +170,8 @@ final class FieldInventory extends EffectRenderingInventoryScreen<InventoryMenu>
         Pack pack = pack();
         int rows = rows(), top = y + BELOW, body = y + PACK_ROWS, end = body + STEP * rows, left = x + LEFT, right = x + RIGHT;
         Tactical.sheet(g, x, top, 0, 0, WIDTH, RIM);
-        Tactical.sheet(g, x, top + RIM, 0, PANEL_TOP - INSET + RIM, WIDTH, INSET - RIM + HEAD);
-        for (int at = body; at < end; at++) Tactical.sheet(g, x, at, 0, PLAIN_ROW, WIDTH, 1);
+        Tactical.sheet(g, x, top + RIM, 0, PANEL_TOP - INSET + RIM, WIDTH, PLAIN_ROW - PANEL_TOP + INSET - RIM);
+        for (int at = top + INSET + PLAIN_ROW - PANEL_TOP; at < end; at++) Tactical.sheet(g, x, at, 0, PLAIN_ROW, WIDTH, 1);
         Tactical.sheet(g, x, end, 0, PANEL_FOOT, WIDTH, FOOT + INSET);
         // Without the last line between the numbers on the right
         Tactical.sheet(g, x + RAIL, end, RAIL, PANEL_FOOT - FOOT - INSET, TAB, FOOT + INSET - RIM);
