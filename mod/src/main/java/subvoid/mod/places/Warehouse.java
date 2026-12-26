@@ -51,7 +51,9 @@ public final class Warehouse extends Structure {
      */
     static List<StructurePiece> pieces(BoundingBox box, BlockPos origin, int quarters, Plan plan, RandomSource random) {
         BlockKey corner = Convert.key(origin);
-        List<Wire> wires = Joiner.join(plan, random).stream().map(wire -> Wiring.moved(wire, wire.id(), quarters, corner)).toList();
+        // The rest of the building is the same whether its wires are laid out or not
+        RandomSource wiring = RandomSource.create(random.nextLong());
+        List<Wire> wires = Outline.wanted() ? List.of() : Joiner.join(plan, wiring).stream().map(wire -> Wiring.moved(wire, wire.id(), quarters, corner)).toList();
         List<StructurePiece> pieces = new ArrayList<>();
         int wall = random.nextInt(PartPiece.WALLS.size());
         long seed = random.nextLong();

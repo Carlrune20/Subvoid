@@ -157,12 +157,17 @@ public final class SubvoidClient {
         } }
 
         @SubscribeEvent
+        static void onModels(ModelEvent.BakingCompleted event) { FarLand.forget(); }
+
+        @SubscribeEvent
         static void onSky(RegisterDimensionSpecialEffectsEvent event) {
             event.register(BuiltinDimensionTypes.OVERWORLD_EFFECTS, SkyView.OVERWORLD);
             NeoForge.EVENT_BUS.register(SkyView.class);
             NeoForge.EVENT_BUS.register(Mist.class);
             NeoForge.EVENT_BUS.register(WorldLight.class);
             NeoForge.EVENT_BUS.register(LampLight.class);
+            NeoForge.EVENT_BUS.register(FarLand.class);
+            FarLand.listen();
         }
 
         @SubscribeEvent

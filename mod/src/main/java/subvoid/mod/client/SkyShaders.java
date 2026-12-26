@@ -19,7 +19,7 @@ import subvoid.sim.sky.SkyPart;
 /** The shaders and pictures of the sky, of the light on the world and of what glows. */
 final class SkyShaders {
     static final ResourceLocation NOISE = Subvoid.id("textures/environment/sky_noise.png"), MOON = Subvoid.id("textures/environment/moon.png");
-    static ShaderInstance sky, shadow, air, blur, light, glow, gather, halo;
+    static ShaderInstance sky, shadow, air, blur, light, glow, gather, halo, far, farCopy;
 
     private SkyShaders() {}
 
@@ -32,6 +32,8 @@ final class SkyShaders {
             event.registerShader(new ShaderInstance(event.getResourceProvider(), Subvoid.id("glow"), DefaultVertexFormat.BLOCK), shader -> glow = shader);
             event.registerShader(screen(event, "gather"), shader -> gather = shader);
             event.registerShader(screen(event, "halo"), shader -> halo = shader);
+            event.registerShader(new ShaderInstance(event.getResourceProvider(), Subvoid.id("far"), DefaultVertexFormat.POSITION_COLOR_NORMAL), shader -> far = shader);
+            event.registerShader(screen(event, "far_copy"), shader -> farCopy = shader);
             event.registerShader(screen(event, "light"), shader -> light = shader);
         } catch (IOException e) {
             throw new IllegalStateException("The shaders of the sky do not load", e);

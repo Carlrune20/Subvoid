@@ -33,6 +33,9 @@ public final class WorldLight {
     static final ModConfigSpec.IntValue GLOW = OPTIONS.comment("How strongly lamps, screens and crystals glow, in percent.").defineInRange("glow_strength", 100, 0, 300);
     private static final ModConfigSpec.IntValue DISTANCE = OPTIONS.comment("How many blocks away shadows are drawn.").defineInRange("shadow_distance", 80, 32, 128);
     private static final ModConfigSpec.IntValue PIXELS = OPTIONS.comment("How sharp shadows are: the width of their two pictures in pixels. 2048 is quicker, 8192 is sharper.").defineInRange("shadow_pixels", 4096, 1024, 8192);
+    static final ModConfigSpec.BooleanValue FAR_LAND = OPTIONS.comment("Land far beyond the render distance, in a simpler shape.").define("far_land", true);
+    static final ModConfigSpec.IntValue FAR_DISTANCE = OPTIONS.comment("How many chunks away the far land ends.").defineInRange("far_distance", 256, 64, 512);
+    static final ModConfigSpec.IntValue FAR_DETAIL = OPTIONS.comment("How fine the far land is, in percent. Twice as much needs about four times the memory of the graphics card.").defineInRange("far_detail", 100, 50, 200);
     public static final ModConfigSpec CONFIG = OPTIONS.build();
 
     /** Shadows this close have a picture of their own, so that they are sharp right in front of the eyes. */
@@ -82,6 +85,7 @@ public final class WorldLight {
         Matrix4f fromScreen = new Matrix4f(event.getProjectionMatrix()).mul(event.getModelViewMatrix()).invert();
         for (ShaderInstance shader : List.of(SkyShaders.air, SkyShaders.light)) {
             SkyShaders.set(shader, sky);
+            FarLand.set(shader);
             shader.setSampler("Color", main.getColorTextureId());
             shader.setSampler("Depth", main.getDepthTextureId());
             shader.setSampler("Shadow", FAR.picture(main));
