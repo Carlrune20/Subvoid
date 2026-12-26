@@ -9,7 +9,7 @@
   "middle_height": 0.35,
   "top_speed": 1.5,
   "glow_reach": 0.6,
-  "haze": 0.28,
+  "haze": 0.75,
   "cloud_light": "#a9aeae",
   "cloud_dark": "#7b848a",
   "clouds": 0.5,
