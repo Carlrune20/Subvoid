@@ -45,7 +45,7 @@ final class Shots {
     /** Moving the player's own flash closer and making it smaller by the same amount looks the same, but puts it in front of the gun. */
     private static final double NEARER = 0.6;
     private static final int BRASS = 0xFFC46A, COIL = 0x6FE8FF, SPARKS = 7, DUST = 8;
-    private static final float LOUD = 5;
+    private static final float LOUD = 5, HUSHED = 1.2f, HIGHER = 1.3f;
     private static final double HAND_FOV = 70, LAST_STEP = 0.02;
 
     /** The rows of the picture with the flashes, and how far each reaches from its middle, in blocks. */
@@ -98,13 +98,12 @@ final class Shots {
         Entity shooter = level.getEntity(shot.shooter());
         boolean own = shooter == minecraft.player;
         GunInput.Aimed aimed = shot.aimed();
-        Vec3 ahead = Vec3.directionFromRotation(aimed.pitch(), aimed.yaw());
-        Vec3 muzzle = own && minecraft.options.getCameraType().isFirstPerson() ? muzzle(minecraft) : aimed.from().add(ahead.scale(1.1)).add(Vec3.directionFromRotation(0, aimed.yaw() + 90).scale(0.3)).subtract(0, 0.2, 0);
+        Vec3 muzzle = own && minecraft.options.getCameraType().isFirstPerson() ? muzzle(minecraft) : barrel(aimed.from(), aimed.yaw(), aimed.pitch());
         int color = gun.sound().equals("coil") ? COIL : BRASS;
-        play(level, muzzle, Guns.sound("gun." + gun.sound()), LOUD, own);
+        play(level, muzzle, Guns.sound("gun." + gun.sound()), shot.quiet() ? HUSHED : LOUD, shot.quiet() ? HIGHER : 1, own);
         // Never the same picture twice in a row.
         lastPicture = (lastPicture + 1 + level.random.nextInt(PICTURES - 1)) % PICTURES;
-        FLASHES.add(new Flash(muzzle, now(), own, Fire.of(gun), lastPicture, level.random.nextDouble() * 360, 0.85 + level.random.nextDouble() * 0.3));
+        if (!shot.quiet()) FLASHES.add(new Flash(muzzle, now(), own, Fire.of(gun), lastPicture, level.random.nextDouble() * 360, 0.85 + level.random.nextDouble() * 0.3));
         for (Vec3 direction : Bullets.directions(aimed.yaw(), aimed.pitch(), shot.number(), aimed.spread(), ammo.pellets(), ammo.scatter())) {
             Bullets.Path path = Bullets.fly(level, shooter == null ? minecraft.player : shooter, gun, ammo.power(gun), aimed.from(), direction, Past.Moment::of);
             List<Vec3> points = new ArrayList<>(path.points());
@@ -120,8 +119,13 @@ final class Shots {
         }
     }
 
-    private static void play(ClientLevel level, Vec3 at, SoundEvent sound, float volume, boolean own) {
-        level.playLocalSound(at.x, at.y, at.z, sound, SoundSource.PLAYERS, volume, 0.96f + level.random.nextFloat() * 0.08f, !own);
+    /** About where someone else holds the end of their barrel. */
+    static Vec3 barrel(Vec3 eyes, float yaw, float pitch) { return eyes.add(Vec3.directionFromRotation(pitch, yaw).scale(1.1)).add(Vec3.directionFromRotation(0, yaw + 90).scale(0.3)).subtract(0, 0.2, 0); }
+
+    private static void play(ClientLevel level, Vec3 at, SoundEvent sound, float volume, boolean own) { play(level, at, sound, volume, 1, own); }
+
+    private static void play(ClientLevel level, Vec3 at, SoundEvent sound, float volume, float pitch, boolean own) {
+        level.playLocalSound(at.x, at.y, at.z, sound, SoundSource.PLAYERS, volume, pitch * (0.96f + level.random.nextFloat() * 0.08f), !own);
     }
 
     private static void strike(ClientLevel level, Bullets.Struck struck, boolean loud) {
@@ -150,7 +154,7 @@ final class Shots {
     }
 
     /** The end of the barrel in the world. Hands are drawn with their own field of view, so it has to be moved to where it looks to be. */
-    private static Vec3 muzzle(Minecraft minecraft) {
+    static Vec3 muzzle(Minecraft minecraft) {
         var camera = minecraft.gameRenderer.getMainCamera();
         double wide = Math.tan(Math.toRadians(fov) / 2) / Math.tan(Math.toRadians(HAND_FOV) / 2);
         Quaternionf view = camera.rotation();
@@ -196,7 +200,7 @@ final class Shots {
         for (int i = 1; i < line.points.size(); i++) {
             Vec3 from = line.points.get(i - 1), way = line.points.get(i).subtract(from);
             double length = way.length(), a = Math.max(0, reached - LENGTH - done), b = Math.min(length, reached - done);
-            if (length > 0 && a < b) ribbon(buffer, from.add(way.scale(a / length)).subtract(eye), from.add(way.scale(b / length)).subtract(eye), line.color, brightness(a + done, reached), brightness(b + done, reached));
+            if (length > 0 && a < b) ribbon(buffer, from.add(way.scale(a / length)).subtract(eye), from.add(way.scale(b / length)).subtract(eye), line.color, WIDTH, brightness(a + done, reached), brightness(b + done, reached));
             done += length;
         }
         return reached - LENGTH < done;
@@ -205,9 +209,9 @@ final class Shots {
     private static int brightness(double at, double reached) { return (int) (220 * Math.clamp(1 - (reached - at) / LENGTH, 0, 1)); }
 
     /** A flat strip that faces the eye. It gets wider far away, so that it stays visible. */
-    private static void ribbon(VertexConsumer buffer, Vec3 a, Vec3 b, int color, int start, int end) {
+    static void ribbon(VertexConsumer buffer, Vec3 a, Vec3 b, int color, double width, int start, int end) {
         Vec3 side = b.subtract(a).cross(a.add(b)).normalize();
-        Vec3 atA = side.scale(WIDTH * (1 + a.length() / 14)), atB = side.scale(WIDTH * (1 + b.length() / 14));
+        Vec3 atA = side.scale(width * (1 + a.length() / 14)), atB = side.scale(width * (1 + b.length() / 14));
         quad(buffer, a.subtract(atA), a.add(atA), b.add(atB), b.subtract(atB), color, start, end);
     }
 

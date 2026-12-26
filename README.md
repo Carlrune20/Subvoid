@@ -22,7 +22,7 @@ code and [docs/assets.md](docs/assets.md) for the models and textures.
 [docs/player.md](docs/player.md) explains health, hunger, medicine, loot bags, lying down and climbing.
 [docs/skies.md](docs/skies.md) explains the skies and the light on the world.
 [docs/terrain.md](docs/terrain.md) explains the land and how to change it.
-[docs/guns.md](docs/guns.md) explains the guns, their ammo, and what stops a bullet, and [docs/armor-and-melee.md](docs/armor-and-melee.md) armor, pipes and knives.
+[docs/guns.md](docs/guns.md) explains the guns, their ammo, and what stops a bullet, and [docs/armor-and-melee.md](docs/armor-and-melee.md) armor, pipes and knives. [docs/guards.md](docs/guards.md) explains the armed guards.
 
 [docs/building.md](docs/building.md) lists the building blocks: walls, floors, glass, ladders and containers.
 

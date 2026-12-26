@@ -50,11 +50,11 @@ public final class GunInput {
         @Override public Type<Aim> type() { return TYPE; }
     }
 
-    /** A shot of someone else. */
-    public record Shot(int shooter, Aimed aimed, int number, Item gun, Item ammo) implements CustomPacketPayload {
+    /** A shot of someone else. @param quiet whether the gun has a suppressor */
+    public record Shot(int shooter, Aimed aimed, int number, Item gun, Item ammo, boolean quiet) implements CustomPacketPayload {
         private static final Type<Shot> TYPE = new Type<>(Subvoid.id("shot"));
         private static final StreamCodec<RegistryFriendlyByteBuf, Shot> CODEC = StreamCodec.composite(ByteBufCodecs.VAR_INT, Shot::shooter, Aimed.CODEC, Shot::aimed, ByteBufCodecs.VAR_INT, Shot::number,
-                ByteBufCodecs.registry(Registries.ITEM), Shot::gun, ByteBufCodecs.registry(Registries.ITEM), Shot::ammo, Shot::new);
+                ByteBufCodecs.registry(Registries.ITEM), Shot::gun, ByteBufCodecs.registry(Registries.ITEM), Shot::ammo, ByteBufCodecs.BOOL, Shot::quiet, Shot::new);
 
         @Override public Type<Shot> type() { return TYPE; }
     }

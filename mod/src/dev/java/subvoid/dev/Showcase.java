@@ -105,6 +105,8 @@ public final class Showcase {
     private static final BlockPos LIT = new BlockPos(60, 60, 0);
     /** A data switch in the open. */
     private static final BlockPos PINS = new BlockPos(80, 110, 0);
+    /** Where guards stand. */
+    private static final BlockPos POST = ROOM.offset(100, 110, 0);
     /** Building blocks, in daylight. */
     private static final BlockPos YARDS = new BlockPos(-60, 60, 40);
     private static final String TAB = "inventory-tab-";
@@ -178,6 +180,8 @@ public final class Showcase {
             new View("building-rooms", YARDS.getX() + 13, YARDS.getY() + 1.6, YARDS.getZ() + 16, 180, 0).after(130, level -> Yard.rooms(level, ROOM.offset(YARDS))),
             room("lab", 0), room("workshop", 1), room("tunnel", 2), room("corridor", 3),
             lane("one"), lane("two"), lane("two-and-a-half"), lane("three"), lane("vent"), lane("low-vent"), lane("pipe"),
+            guards("lineup", 0, 5.2, 180, 6), guards("faces", 0.9, 2.6, 180, 2), guards("back", 0, -4.6, 0, 6), guards("squad", -1.6, 5.4, 172, 4).after(70, level -> Post.build(level, POST, "squad")), guards("leader", 0.5, 2.1, 172, -4).after(70, level -> Post.build(level, POST, "squad")),
+            guards("cover", 5, 3.2, 140, 12).after(60, level -> Post.build(level, POST, "cover")), guards("fight", 0, 9, 180, 6).after(150, level -> Post.build(level, POST, "fight")), guards("fitted", 0, 6, 180, 0).after(60, level -> Post.build(level, POST, "fitted")),
             range("walking").after(Range.TICKS, level -> Range.build(level, RANGE, "walking")), range("spray").after(Range.TICKS, level -> Range.build(level, RANGE, "spray")),
             range("empty").after(Range.TICKS, level -> Range.build(level, RANGE, "empty")),
             range("melee").after(Range.TICKS, level -> Range.build(level, RANGE, "melee")), range("armored"), range("scrap"), range("lever").after(Range.TICKS, level -> Range.build(level, RANGE, "lever")), range("hip"), range("steel"), range("loading"), range("aim-cs_p04"), range("aim-br_r50"), range("aim-vx_k19"), range("aim-vx_sm2"), range("aim-cs_pd9"), range("aim-br_sg12"), range("aim-cs_sg8"), range("aim-cs_cr3"), range("aim-kd_ar14"), range("aim-cs_ar20"),
@@ -269,6 +273,12 @@ public final class Showcase {
     private static View range(String name) {
         BlockPos at = RANGE.subtract(ROOM);
         return new View("shoot-" + name, at.getX() + 4.5, at.getY() + 1.62, at.getZ() + 1.5, 0, 0).after(50, level -> Range.build(level, RANGE, name));
+    }
+
+    /** Guards, seen from somewhere around the middle of {@link Post}. */
+    private static View guards(String name, double x, double z, float yaw, float pitch) {
+        BlockPos at = POST.subtract(ROOM);
+        return new View("guards-" + name, at.getX() + 0.5 + x, at.getY() + 1.62, at.getZ() + 0.5 + z, yaw, pitch).after(60, level -> Post.build(level, POST, name));
     }
 
     /** One section of the creative menu. */

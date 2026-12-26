@@ -11,6 +11,7 @@ import net.minecraft.client.renderer.BiomeColors;
 import net.minecraft.client.renderer.LevelRenderer;
 import net.minecraft.client.renderer.RenderType;
 import net.minecraft.client.renderer.block.BlockModelShaper;
+import net.minecraft.client.renderer.entity.player.PlayerRenderer;
 import net.minecraft.client.renderer.item.ItemProperties;
 import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.client.renderer.texture.TextureAtlasSprite;
@@ -70,7 +71,9 @@ import subvoid.mod.content.Swinging;
 import subvoid.mod.content.TabletItem;
 import subvoid.mod.content.Terminal;
 import subvoid.mod.content.WireSpoolItem;
+import subvoid.mod.guard.Guards;
 import subvoid.mod.wiring.WireStorage;
+import subvoid.sim.arms.Mod;
 import subvoid.sim.light.Glow;
 
 /** Draws wires as part of the chunk, shows ports while the player holds a wire spool, and sets up everything else that is drawn. */
@@ -136,7 +139,12 @@ public final class SubvoidClient {
             event.registerEntityRenderer(Content.SWINGING.get(), SwingingRenderer::new);
             event.registerEntityRenderer(Content.LOOT_BAG.get(), LootBagRenderer::new);
             event.registerEntityRenderer(Guns.TARGET.get(), TargetRenderer::new);
+            event.registerEntityRenderer(Guards.GUARD.get(), GuardRenderer::new);
         }
+
+        /** Players can wear what glows too. */
+        @SubscribeEvent
+        static void onLayers(EntityRenderersEvent.AddLayers event) { for (var skin : event.getSkins()) if (event.getSkin(skin) instanceof PlayerRenderer renderer) renderer.addLayer(new VisorLayer<>(renderer)); }
 
         @SubscribeEvent
         static void onSky(RegisterDimensionSpecialEffectsEvent event) {
@@ -158,6 +166,8 @@ public final class SubvoidClient {
         static void onItemColors(RegisterColorHandlersEvent.Item event) {
             // Warm, so that people can tell the glass from the metal in the small pictures
             for (Block lamp : lamps()) event.register((stack, layer) -> 0xFF000000 | (lamp == Content.EMERGENCY_LIGHT.get() ? Glow.COLORS.get("red") : ICON), lamp);
+            for (var piece : Arms.ARMOR) event.register((stack, layer) -> 0xFF000000 | (layer == 1 ? Arms.visor(stack) : 0xFFFFFF), piece.get());
+            for (var gun : Arms.GUNS) event.register((stack, layer) -> 0xFF000000 | (layer == 1 ? Guns.mods(stack).laser() : 0xFFFFFF), gun.get());
         }
 
         private static List<Block> lamps() { return Content.everyLight().<Block>map(DeferredBlock::get).toList(); }
@@ -198,6 +208,7 @@ public final class SubvoidClient {
             event.register(MachineRenderer.BEACON_MIRROR);
             Rotors.MODELS.forEach(event::register);
             event.register(LootBagRenderer.MODEL);
+            for (Mod mod : Mod.values()) event.register(GunModel.part(mod));
         }
 
         @SubscribeEvent
@@ -210,6 +221,7 @@ public final class SubvoidClient {
             }
             LampLight.forgetModels();
             for (var item : Content.cellCases()) event.getModels().computeIfPresent(ModelResourceLocation.inventory(item.getId()), (at, model) -> new CellModel(model));
+            for (var gun : Arms.GUNS) event.getModels().computeIfPresent(ModelResourceLocation.inventory(gun.getId()), (at, model) -> GunModel.of(model, at.id().getPath(), event.getModels()));
             event.getModels().replaceAll((at, model) -> at.id().getNamespace().equals(Subvoid.ID) && at.getVariant().equals(ModelResourceLocation.INVENTORY_VARIANT) ? new GlowModel(model) : model);
         }
 

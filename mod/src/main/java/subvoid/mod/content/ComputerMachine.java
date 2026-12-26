@@ -441,6 +441,9 @@ public abstract class ComputerMachine extends MachineBlockEntity {
 
     @Override public Radio radio() { return radio; }
 
+    /** Whether someone could type a command now. */
+    public final boolean waits() { return computer.ready(); }
+
     public final void act(Action action, String text) { act(computer, action, text); }
 
     static void act(Seat seat, Action action, String text) {

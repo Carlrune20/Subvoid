@@ -502,7 +502,7 @@ public final class BusTests {
         return (Terminal) machine(t, at);
     }
 
-    private static CompoundTag settings(String... pairs) {
+    static CompoundTag settings(String... pairs) {
         CompoundTag settings = new CompoundTag(), all = new CompoundTag();
         for (int i = 0; i < pairs.length; i += 2) settings.putString(pairs[i], pairs[i + 1]);
         all.put("settings", settings);

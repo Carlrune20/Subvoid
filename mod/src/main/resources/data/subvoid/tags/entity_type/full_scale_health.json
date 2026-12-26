@@ -1,6 +1,7 @@
 {
   "values": [
     "minecraft:player",
-    "subvoid:target"
+    "subvoid:target",
+    "subvoid:guard"
   ]
 }

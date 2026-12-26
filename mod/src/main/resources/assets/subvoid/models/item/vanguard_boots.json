@@ -1,0 +1,57 @@
+{
+  "parent": "minecraft:block/block",
+  "render_type": "minecraft:cutout",
+  "gui_light": "side",
+  "textures": {"particle": "subvoid:item/vanguard_armor", "t": "subvoid:item/vanguard_armor"},
+  "display": {"gui": {"rotation": [14, 200, 0], "translation": [0, 0, 0], "scale": [1.25, 1.25, 1.25]}, "ground": {"rotation": [0, 0, 0], "translation": [0, 3, 0], "scale": [0.5, 0.5, 0.5]}, "fixed": {"rotation": [0, 0, 0], "translation": [0, 0, 0], "scale": [1.25, 1.25, 1.25]}, "thirdperson_righthand": {"rotation": [0, 190, 0], "translation": [0, 2.5, 1], "scale": [0.45, 0.45, 0.45]}, "thirdperson_lefthand": {"rotation": [0, 190, 0], "translation": [0, 2.5, 1], "scale": [0.45, 0.45, 0.45]}, "firstperson_righthand": {"rotation": [0, 190, 0], "translation": [0, 2.5, 1], "scale": [0.45, 0.45, 0.45]}, "firstperson_lefthand": {"rotation": [0, 190, 0], "translation": [0, 2.5, 1], "scale": [0.45, 0.45, 0.45]}},
+  "elements": [
+    { "from": [7.4, 4.5, 5.5], "to": [12.4, 9.5, 10.5], "faces": {
+      "up": {"texture": "#t", "uv": [15.5, 1.0, 15.0, 0.0]},
+      "down": {"texture": "#t", "uv": [15.0, 0.0, 15.5, 1.0]},
+      "east": {"texture": "#t", "uv": [14.0, 2.875, 14.5, 4.0]},
+      "north": {"texture": "#t", "uv": [14.5, 2.875, 15.0, 4.0]},
+      "west": {"texture": "#t", "uv": [15.0, 2.875, 15.5, 4.0]},
+      "south": {"texture": "#t", "uv": [15.5, 2.875, 16.0, 4.0]}
+    } },
+    { "from": [3.6, 4.5, 5.5], "to": [8.6, 9.5, 10.5], "faces": {
+      "up": {"texture": "#t", "uv": [15.0, 1.0, 15.5, 0.0]},
+      "down": {"texture": "#t", "uv": [15.5, 0.0, 15.0, 1.0]},
+      "east": {"texture": "#t", "uv": [15.5, 2.875, 15.0, 4.0]},
+      "north": {"texture": "#t", "uv": [15.0, 2.875, 14.5, 4.0]},
+      "west": {"texture": "#t", "uv": [14.5, 2.875, 14.0, 4.0]},
+      "south": {"texture": "#t", "uv": [16.0, 2.875, 15.5, 4.0]}
+    } },
+    { "from": [7.6, 4.7, 4.8], "to": [12.2, 7.4, 6.0], "faces": {
+      "up": {"texture": "#t", "uv": [3.225, 12.8, 2.65, 12.5]},
+      "down": {"texture": "#t", "uv": [3.225, 12.5, 3.8, 12.8]},
+      "east": {"texture": "#t", "uv": [2.5, 12.8, 2.65, 13.475]},
+      "north": {"texture": "#t", "uv": [2.65, 12.8, 3.225, 13.475]},
+      "west": {"texture": "#t", "uv": [3.225, 12.8, 3.375, 13.475]},
+      "south": {"texture": "#t", "uv": [3.375, 12.8, 3.95, 13.475]}
+    } },
+    { "from": [3.8, 4.7, 4.8], "to": [8.4, 7.4, 6.0], "faces": {
+      "up": {"texture": "#t", "uv": [2.65, 12.8, 3.225, 12.5]},
+      "down": {"texture": "#t", "uv": [3.8, 12.5, 3.225, 12.8]},
+      "east": {"texture": "#t", "uv": [3.375, 12.8, 3.225, 13.475]},
+      "north": {"texture": "#t", "uv": [3.225, 12.8, 2.65, 13.475]},
+      "west": {"texture": "#t", "uv": [2.65, 12.8, 2.5, 13.475]},
+      "south": {"texture": "#t", "uv": [3.95, 12.8, 3.375, 13.475]}
+    } },
+    { "from": [7.35, 4.7, 5.4], "to": [12.45, 5.5, 10.6], "faces": {
+      "up": {"texture": "#t", "uv": [1.2875, 12.3, 0.65, 11.0]},
+      "down": {"texture": "#t", "uv": [1.2875, 11.0, 1.925, 12.3]},
+      "east": {"texture": "#t", "uv": [0.0, 12.3, 0.65, 12.5]},
+      "north": {"texture": "#t", "uv": [0.65, 12.3, 1.2875, 12.5]},
+      "west": {"texture": "#t", "uv": [1.2875, 12.3, 1.9375, 12.5]},
+      "south": {"texture": "#t", "uv": [1.9375, 12.3, 2.575, 12.5]}
+    } },
+    { "from": [3.55, 4.7, 5.4], "to": [8.65, 5.5, 10.6], "faces": {
+      "up": {"texture": "#t", "uv": [0.65, 12.3, 1.2875, 11.0]},
+      "down": {"texture": "#t", "uv": [1.925, 11.0, 1.2875, 12.3]},
+      "east": {"texture": "#t", "uv": [1.9375, 12.3, 1.2875, 12.5]},
+      "north": {"texture": "#t", "uv": [1.2875, 12.3, 0.65, 12.5]},
+      "west": {"texture": "#t", "uv": [0.65, 12.3, 0.0, 12.5]},
+      "south": {"texture": "#t", "uv": [2.575, 12.3, 1.9375, 12.5]}
+    } }
+  ]
+}

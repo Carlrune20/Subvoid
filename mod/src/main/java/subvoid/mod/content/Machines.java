@@ -145,6 +145,9 @@ final class Machines {
         @Override public void use() { turn(!active()); }
         @Override public void receive(String port, Frame frame) { if (frame.topic().equals(Frame.SET)) turn(isOn(frame)); }
 
+        /** Whether it switched itself off. */
+        boolean tripped() { return tripped; }
+
         private void turn(boolean on) {
             tripped = false;
             strain = 0;

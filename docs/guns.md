@@ -36,6 +36,20 @@ The railgun takes its shots out of [lithium cells](batteries.md), which stay whe
 
 Guns do not wear out or jam.
 
+## Parts
+
+The CS-CR3, KD-AR14, CS-AR20, KD-BR7, KD-DM11 and the pump shotgun can have parts on them. For now they only come on the guns of [guards](guards.md), who drop them sometimes.
+
+| Part | What it does |
+| --- | --- |
+| Laser | 40% less spread from the hip. The line is only there while someone aims |
+| Holographic sight | 15% less spread and a little zoom |
+| Scope | Three times closer and 40% less spread, but slower to get up |
+| Suppressor | Shots are heard up to 14 blocks away instead of 64, without a flash. 10% less range |
+| Foregrip | 20% less kick |
+
+They are the component `subvoid:mods`: `/give @s subvoid:cs_cr3[subvoid:mods={fitted:["laser","sight"],laser:65280}]`. Their models are `models/item/mod_*.json`.
+
 ## Numbers
 
 All numbers of guns are in `data/subvoid/data_maps/item/gun.json`, and those of ammo in `ammo.json` next to it. Data packs can change them.

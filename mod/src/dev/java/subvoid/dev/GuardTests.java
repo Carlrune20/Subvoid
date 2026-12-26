@@ -1,0 +1,239 @@
+package subvoid.dev;
+
+import java.util.ArrayList;
+import java.util.List;
+import java.util.TreeSet;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
+import net.minecraft.gametest.framework.GameTest;
+import net.minecraft.gametest.framework.GameTestHelper;
+import net.minecraft.network.chat.Component;
+import net.minecraft.network.chat.contents.TranslatableContents;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.entity.EquipmentSlot;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.ButtonBlock;
+import net.minecraft.world.level.block.DoorBlock;
+import net.minecraft.world.level.block.state.properties.DoubleBlockHalf;
+import net.neoforged.neoforge.gametest.GameTestHolder;
+import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
+import subvoid.mod.Subvoid;
+import subvoid.mod.arms.Guns;
+import subvoid.mod.arms.Mods;
+import subvoid.mod.content.Arms;
+import subvoid.mod.content.Content;
+import subvoid.mod.content.Terminal;
+import subvoid.mod.guard.Guard;
+import subvoid.mod.guard.Guards;
+import subvoid.sim.arms.Mod;
+
+/** Guards and what they do. Each test has a batch of its own, because guards see and hear those of the tests next to them. */
+@GameTestHolder(Subvoid.ID)
+@PrefixGameTestTemplate(false)
+public final class GuardTests {
+    private static final BlockPos FAR = new BlockPos(5, 2, 14);
+
+    private GuardTests() {}
+
+    /** Someone who looks to the north, where the player is. */
+    private static Guard guard(GameTestHelper t, BlockPos at, boolean leader) {
+        Guard guard = t.spawn(Guards.GUARD.get(), at);
+        guard.lead(leader);
+        guard.outfit("rifleman");
+        guard.home(t.absolutePos(at));
+        guard.setYRot(180);
+        guard.setYBodyRot(180);
+        guard.setYHeadRot(180);
+        return guard;
+    }
+
+    private static String speech(Guard guard) { return guard.speech() instanceof Component words && words.getContents() instanceof TranslatableContents said ? said.getKey().replace("subvoid.guard.call.", "").replaceAll("\\.\\d", "") : ""; }
+
+    /** Builds a wall across, two blocks high. */
+    private static void wall(GameTestHelper t, int z, int from, int to, int high) { for (int x = from; x <= to; x++) for (int y = 0; y < high; y++) t.setBlock(x, 2 + y, z, Content.CONCRETE.get()); }
+
+    @GameTest(template = "empty", batch = "guard_sees", timeoutTicks = 400)
+    public static void aGuardCallsOutAndShoots(GameTestHelper t) {
+        ServerPlayer player = BodyTests.player(t);
+        Guard guard = guard(t, FAR, false);
+        TreeSet<String> said = new TreeSet<>();
+        t.onEachTick(() -> said.add(speech(guard)));
+        t.assertTrue(guard.mood().equals("calm"), "It starts out " + guard.mood());
+        t.succeedWhen(() -> {
+            t.assertTrue(said.contains("contact"), "It said " + said);
+            t.assertTrue(player.getHealth() < 100, "Nobody was hit, and the guard is " + guard.mood());
+            BodyTests.leave(player);
+        });
+    }
+
+    @GameTest(template = "empty", batch = "guard_behind")
+    public static void nobodySeesBehindTheirBack(GameTestHelper t) {
+        ServerPlayer player = BodyTests.player(t);
+        Guard guard = guard(t, FAR, false);
+        guard.setNoAi(true);
+        guard.setYRot(0);
+        guard.setYBodyRot(0);
+        guard.setYHeadRot(0);
+        t.runAfterDelay(1, () -> guard.setNoAi(false));
+        t.runAfterDelay(40, () -> {
+            t.assertTrue(guard.mood().equals("calm"), "It is " + guard.mood());
+            BodyTests.leave(player);
+            t.succeed();
+        });
+    }
+
+    /** A mate behind a wall sees nothing, but hears where the enemy is. */
+    @GameTest(template = "empty", batch = "guard_tells", timeoutTicks = 200)
+    public static void matesHearWhereTheEnemyIs(GameTestHelper t) {
+        ServerPlayer player = BodyTests.player(t);
+        for (int y = 2; y < 6; y++) for (int x = 9; x < 16; x++) for (int z = 8; z < 16; z++) if (x == 9 || x == 15 || z == 8 || z == 15) t.setBlock(x, y, z, Content.CONCRETE.get());
+        Guard mate = guard(t, new BlockPos(12, 2, 12), false);
+        t.runAfterDelay(30, () -> {
+            t.assertTrue(mate.mood().equals("calm"), "The mate knows already");
+            guard(t, FAR, false);
+        });
+        t.succeedWhen(() -> {
+            t.assertTrue(mate.mood().equals("fighting"), "The mate is " + mate.mood());
+            BodyTests.leave(player);
+        });
+    }
+
+    /** There is one low wall and one high one. Behind either they cannot be seen while they hide. */
+    @GameTest(template = "empty", batch = "guard_cover", timeoutTicks = 500)
+    public static void guardsHideAndComeOutAgain(GameTestHelper t) {
+        ServerPlayer player = BodyTests.player(t);
+        Guard guard = guard(t, FAR, false);
+        wall(t, 11, 2, 4, 1);
+        wall(t, 11, 7, 9, 2);
+        int[] hidden = {0}, out = {0}, times = {0};
+        boolean[] before = {false};
+        t.onEachTick(() -> {
+            player.setHealth(100);
+            if (!guard.mood().equals("fighting")) return;
+            boolean hides = !player.hasLineOfSight(guard);
+            if (hides) hidden[0]++;
+            else out[0]++;
+            if (hides != before[0]) times[0]++;
+            before[0] = hides;
+        });
+        t.runAfterDelay(450, () -> {
+            t.assertTrue(hidden[0] > 80 && out[0] > 80 && times[0] >= 4, "Hidden for " + hidden[0] + " ticks, out for " + out[0] + ", changed " + times[0] + " times");
+            BodyTests.leave(player);
+            t.succeed();
+        });
+    }
+
+    @GameTest(template = "empty", batch = "guard_leader", timeoutTicks = 200)
+    public static void theDeathOfTheLeaderCausesPanic(GameTestHelper t) {
+        ServerPlayer player = BodyTests.player(t);
+        Guard leader = guard(t, FAR, true);
+        List<Guard> mates = new ArrayList<>();
+        for (int x : new int[] {8, 11}) mates.add(guard(t, FAR.atY(2).east(x - 5), false));
+        t.assertTrue(Arms.visor(leader.getItemBySlot(EquipmentSlot.HEAD)) == Guard.RED && leader.leader(), "The leader has no red visor");
+        TreeSet<String> said = new TreeSet<>();
+        t.onEachTick(() -> {
+            player.setHealth(100);
+            mates.forEach(mate -> said.add(speech(mate)));
+        });
+        t.runAfterDelay(30, () -> {
+            leader.invulnerableTime = 0;
+            leader.hurt(player.damageSources().playerAttack(player), 1000);
+        });
+        t.runAfterDelay(35, () -> {
+            for (Guard mate : mates) t.assertTrue(mate.panics() && mate.mood().equals("fighting"), "A mate is " + mate.mood() + (mate.panics() ? "" : " and keeps calm"));
+            t.assertTrue(said.contains("leader_down"), "They said " + said);
+            BodyTests.leave(player);
+            t.succeed();
+        });
+    }
+
+    /** They stand in one line, and none of them is hurt by the others. */
+    @GameTest(template = "empty", batch = "guard_line", timeoutTicks = 300)
+    public static void guardsDoNotShootEachOther(GameTestHelper t) {
+        ServerPlayer player = BodyTests.player(t);
+        List<Guard> line = List.of(guard(t, FAR, true), guard(t, FAR.north(2), false), guard(t, FAR.north(4), false));
+        t.onEachTick(() -> player.setHealth(100));
+        t.runAfterDelay(250, () -> {
+            for (Guard guard : line) t.assertTrue(guard.getHealth() == 100, "One of them has only " + guard.getHealth());
+            t.assertTrue(line.stream().mapToInt(guard -> Guns.loaded(guard.getMainHandItem()).shots()).max().orElse(0) > 0, "Nobody shoots");
+            BodyTests.leave(player);
+            t.succeed();
+        });
+    }
+
+    @GameTest(template = "empty", batch = "guard_factions", timeoutTicks = 600)
+    public static void factionsFightEachOther(GameTestHelper t) {
+        BusTests.floor(t);
+        Guard one = guard(t, new BlockPos(5, 2, 13), false), other = guard(t, new BlockPos(5, 2, 4), false);
+        other.faction("raiders");
+        t.succeedWhen(() -> t.assertTrue(!one.isAlive() || !other.isAlive(), "Both live, one is " + one.mood() + " and the other " + other.mood()));
+    }
+
+    /** In a dark hut with a lamp that is off, a guard finds the switch. */
+    @GameTest(template = "empty", batch = "guard_light", timeoutTicks = 900)
+    public static void guardsSwitchOnTheLight(GameTestHelper t) {
+        BlockPos button = new BlockPos(12, 3, 3), lamp = new BlockPos(12, 3, 9);
+        BusTests.floor(t);
+        for (int x = 0; x < 16; x++) for (int z = 0; z < 16; z++) for (int y = 2; y <= 6; y++) if (x == 0 || x == 15 || z == 0 || z == 15 || y == 6) t.setBlock(x, y, z, Content.CONCRETE.get());
+        BusTests.generator(t);
+        BusTests.onWall(t, lamp, Content.LAMP.get());
+        BusTests.connect(t, new BlockPos(2, 2, 2), "power", lamp, "power", 2_000_000);
+        BusTests.onWall(t, button, Content.SWITCH.get());
+        BusTests.connect(t, button, "data", lamp, "data", 256);
+        t.startSequence().thenIdle(25).thenExecute(() -> BusTests.active(t, lamp, false)).thenExecute(() -> guard(t, new BlockPos(6, 2, 8), false)).thenWaitUntil(() -> BusTests.active(t, lamp, true)).thenSucceed();
+    }
+
+    /** The way of the patrol leads through an iron door, which only opens with a button. */
+    @GameTest(template = "empty", batch = "guard_door", timeoutTicks = 900)
+    public static void guardsOpenDoorsWithButtons(GameTestHelper t) {
+        BusTests.floor(t);
+        for (int x = 0; x < 16; x++) for (int y = 2; y < 6; y++) t.setBlock(x, y, 8, Content.CONCRETE.get());
+        BlockPos door = new BlockPos(6, 2, 8);
+        t.setBlock(door, Blocks.IRON_DOOR.defaultBlockState().setValue(DoorBlock.FACING, Direction.SOUTH));
+        t.setBlock(door.above(), Blocks.IRON_DOOR.defaultBlockState().setValue(DoorBlock.FACING, Direction.SOUTH).setValue(DoorBlock.HALF, DoubleBlockHalf.UPPER));
+        t.setBlock(7, 3, 9, Blocks.STONE_BUTTON.defaultBlockState().setValue(ButtonBlock.FACING, Direction.SOUTH));
+        Guard guard = guard(t, new BlockPos(6, 2, 13), false);
+        guard.route(List.of(t.absolutePos(new BlockPos(6, 2, 3))));
+        t.succeedWhen(() -> t.assertTrue(t.relativePos(guard.blockPosition()).getZ() < 7, "It is still at " + t.relativePos(guard.blockPosition()).toShortString()));
+    }
+
+    /** Whoever hears the alarm runs to the terminal, which has a script for it. */
+    @GameTest(template = "empty", batch = "guard_computer", timeoutTicks = 1200)
+    public static void guardsRaiseTheAlarmOnComputers(GameTestHelper t) {
+        BlockPos at = new BlockPos(8, 2, 12);
+        BusTests.floor(t);
+        BusTests.generator(t);
+        Terminal terminal = BusTests.terminal(t, at, BusTests.settings("disk", "hdd", "/usr/bin/alarm", "echo ALARM IS ON"));
+        Guard guard = guard(t, new BlockPos(5, 2, 12), false);
+        t.startSequence().thenWaitUntil(() -> t.assertTrue(terminal.waits(), "Nobody can type on the terminal")).thenExecute(() -> t.assertTrue(guard.raiseAlarm(), "The guard finds no computer"))
+                .thenWaitUntil(() -> t.assertTrue(terminal.current().lines().stream().anyMatch(line -> line.contains("ALARM IS ON")), "It shows " + terminal.current().lines())).thenSucceed();
+    }
+
+    /** What is fitted to a gun stays on it, and counts. */
+    @GameTest(template = "empty", batch = "guard_mods")
+    public static void whatIsFittedChangesTheGun(GameTestHelper t) {
+        ItemStack gun = new ItemStack(GunTests.item("cs_cr3"));
+        double before = Guns.gun(gun).aim().spread();
+        Guns.fit(gun, new Mods(java.util.Set.of(Mod.LASER, Mod.SCOPE), 0xFF0000));
+        t.assertTrue(Guns.gun(gun).aim().spread() < before && Guns.gun(gun).aim().zoom() == 3, "The gun is as before");
+        var registries = t.getLevel().registryAccess();
+        ItemStack loaded = ItemStack.parse(registries, gun.save(registries)).orElseThrow();
+        t.assertTrue(Guns.mods(loaded).equals(Guns.mods(gun)) && Guns.mods(loaded).laser() == 0xFF0000, "It lost what was fitted: " + Guns.mods(loaded));
+        t.succeed();
+    }
+
+    /** They come back from a save as who they were. */
+    @GameTest(template = "empty", batch = "guard_saves")
+    public static void guardsAreSaved(GameTestHelper t) {
+        BusTests.floor(t);
+        Guard guard = guard(t, FAR, true), again = Guards.GUARD.get().create(t.getLevel());
+        guard.route(List.of(new BlockPos(1, 2, 3)));
+        guard.visor(0x37C8FF);
+        again.load(guard.saveWithoutId(new net.minecraft.nbt.CompoundTag()));
+        t.assertTrue(again.leader() && Arms.visor(again.getItemBySlot(EquipmentSlot.HEAD)) == 0x37C8FF && again.getName().equals(guard.getName()) && ItemStack.matches(again.getMainHandItem(), guard.getMainHandItem()), "It came back as someone else");
+        t.assertTrue(again.saveWithoutId(new net.minecraft.nbt.CompoundTag()).contains("Route"), "It forgot its route");
+        t.succeed();
+    }
+
+}
