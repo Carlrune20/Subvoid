@@ -40,10 +40,10 @@ public final class SitePlacer {
         List<Area> welds = extra.contains("welds") ? Welds.CODEC.parse(NbtOps.INSTANCE, extra.get("welds")).getOrThrow(IllegalArgumentException::new) : List.of();
 
         // The pieces of generated buildings have blanks for codes and names
-        Story story = new Story(level.random.nextLong());
+        Story story = new Story(level.random.nextLong(), 1);
         for (Tag each : site.getList("blocks", Tag.TAG_COMPOUND)) {
-            CompoundTag settings = ((CompoundTag) each).getCompound("nbt").getCompound("settings");
-            for (String name : settings.getAllKeys()) settings.putString(name, story.fill(settings.getString(name)));
+            CompoundTag machine = ((CompoundTag) each).getCompound("nbt");
+            if (machine.contains("settings")) machine.put("settings", story.settings(machine.getCompound("settings")));
         }
 
         StructureTemplate template = new StructureTemplate();

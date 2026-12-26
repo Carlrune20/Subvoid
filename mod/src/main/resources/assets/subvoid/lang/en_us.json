@@ -652,6 +652,10 @@
   "block.subvoid.medical_case": "Medical Case",
   "block.subvoid.bolted_locker": "Bolted Locker",
   "block.subvoid.cage_locker": "Cage Locker",
+  "block.subvoid.door_lock": "Door Lock",
+  "item.subvoid.note": "Note",
+  "subvoid.note.empty": "Nothing is written on it",
+  "subvoid.lock.door": "The door is locked",
   "block.subvoid.weapon_rack": "Weapon Rack",
   "block.subvoid.lab_fridge": "Laboratory Fridge",
   "block.subvoid.armory_safe": "Armory Safe"

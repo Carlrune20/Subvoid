@@ -8,10 +8,12 @@ import java.util.Map;
 import java.util.Set;
 import java.util.TreeMap;
 import java.util.UUID;
+import java.util.regex.Pattern;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.gametest.framework.GameTest;
 import net.minecraft.gametest.framework.GameTestHelper;
+import net.minecraft.nbt.CompoundTag;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.util.RandomSource;
@@ -36,11 +38,13 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import subvoid.api.Bus;
 import subvoid.api.Wire;
+import subvoid.dev.BusTests;
 import subvoid.mod.Convert;
 import subvoid.mod.Subvoid;
 import subvoid.mod.content.ComputerMachine;
 import subvoid.mod.content.Locker;
 import subvoid.mod.content.MachineBlockEntity;
+import subvoid.mod.content.Terminal;
 import subvoid.mod.guard.Guard;
 import subvoid.mod.land.Terrain;
 import subvoid.mod.wiring.WireStorage;
@@ -83,12 +87,68 @@ public final class PlaceTests {
     /** A building has the same secrets in all of its rooms, and another building has others. */
     @GameTest(template = "empty")
     public static void codesBelongToABuilding(GameTestHelper t) {
-        String text = "{code:armory} {code:safe} {name:a} {name:b} {site}", first = new Story(1).fill(text);
+        String text = "{code:armory} {code:safe} {name:a} {name:b} {site}", first = new Story(1, 1).fill(text);
         t.assertFalse(first.contains("{"), "A blank is left in " + first);
         t.assertTrue(first.matches("\\d{4} \\d{4} .*"), "The codes are " + first);
-        t.assertValueEqual(new Story(1).fill(text), first, "secrets of the same building");
-        t.assertFalse(new Story(2).fill(text).equals(first), "Two buildings have the same secrets");
+        t.assertValueEqual(new Story(1, 1).fill(text), first, "secrets of the same building");
+        t.assertFalse(new Story(2, 1).fill(text).equals(first), "Two buildings have the same secrets");
         t.succeed();
+    }
+
+    /** Whoever reads the notes and searches the files can open everything, whatever the building. */
+    @GameTest(template = "empty")
+    public static void codesCanBeFound(GameTestHelper t) {
+        for (int strength = Puzzle.EASIEST; strength <= Puzzle.HARDEST; strength++) for (int seed = 0; seed < 50; seed++) {
+            Story story = new Story(seed, strength);
+            Puzzle puzzle = story.puzzle();
+            String where = " with strength " + strength + " and seed " + seed, notes = String.join("\n", puzzle.notes(Puzzle.CAGE));
+            t.assertValueEqual(puzzle.password(Puzzle.CAGE).isEmpty(), strength == 1, "whether the computer is open" + where);
+            if (strength == 2) t.assertTrue(notes.contains(puzzle.password(Puzzle.CAGE)) || notes.contains(puzzle.password(Puzzle.CAGE).replaceAll("\\d", "")), "No note has the password" + where);
+            Map<String, String> below = puzzle.files(Puzzle.CAGE);
+            if (strength > 2) t.assertTrue(String.join("", below.values()).contains(puzzle.password(Puzzle.SAFE)), "Nobody knows the password of the computer upstairs" + where);
+            for (String computer : List.of(Puzzle.CAGE, Puzzle.SAFE, Puzzle.STORE, Puzzle.VAULT)) {
+                String code = story.fill("{code:" + (computer.equals(Puzzle.CAGE) ? "armory" : computer) + "}");
+                Map<String, String> files = puzzle.files(computer);
+                t.assertTrue(files.size() > 50, "Only " + files.size() + " files");
+                for (String folder : List.of("log", "mail", "lists")) {
+                    int letters = files.entrySet().stream().filter(file -> file.getKey().startsWith("/home/" + folder + "/")).mapToInt(file -> file.getValue().length()).sum();
+                    t.assertTrue(letters > 2000 && letters < 28_000, "/home/" + folder + " has " + letters + " letters, and a computer has to search all of them at once");
+                }
+                t.assertValueEqual(solve(files, computer), code, "what the files say about the " + computer + where);
+            }
+        }
+        t.succeed();
+    }
+
+    /** What someone does with the files of a computer. */
+    private static String solve(Map<String, String> files, String what) {
+        List<String> lines = new TreeMap<>(files).values().stream().flatMap(String::lines).filter(line -> line.contains("the " + what)).toList();
+        String code = "";
+        for (String line : lines) {
+            var found = Pattern.compile("(?:opens with|new code for the \\w+:|code for the \\w+:|starts with) (\\d+)").matcher(line);
+            if (found.find()) code = found.group(1);
+        }
+        for (String line : lines) if (line.contains(" ends with ")) code += line.replaceAll("\\D", "");
+        return lines.stream().anyMatch(line -> line.contains("backwards")) ? new StringBuilder(code).reverse().toString() : code;
+    }
+
+    /** On a real terminal: the password from the note, then a search through all files. */
+    @GameTest(template = "empty", timeoutTicks = 400)
+    public static void aTerminalKeepsItsArchive(GameTestHelper t) {
+        BlockPos at = new BlockPos(8, 2, 12);
+        BusTests.floor(t);
+        BusTests.generator(t);
+        Story story = new Story(7, 2);
+        CompoundTag settings = new CompoundTag();
+        settings.putString("disk", "hdd");
+        settings.putString("archive", Puzzle.CAGE);
+        CompoundTag saved = new CompoundTag();
+        saved.put("settings", story.settings(settings));
+        Terminal terminal = BusTests.terminal(t, at, saved);
+        t.startSequence().thenWaitUntil(() -> t.assertTrue("Password: ".equals(terminal.current().prompt()), "It asks for no password but shows " + terminal.current().prompt())).thenExecute(() -> {
+            terminal.act(ComputerMachine.Action.TYPE, story.puzzle().password(Puzzle.CAGE));
+        }).thenIdle(20).thenExecute(() -> terminal.act(ComputerMachine.Action.TYPE, "cat /home/log/* | grep 'the cage'"))
+                .thenWaitUntil(() -> t.assertTrue(terminal.current().lines().stream().anyMatch(line -> line.contains(story.fill("{code:armory}"))), "It shows " + terminal.current().lines())).thenSucceed();
     }
 
     @GameTest(template = "empty", batch = "warehouse_north", timeoutTicks = 400)
@@ -122,7 +182,7 @@ public final class PlaceTests {
                 for (BlockEntity entity : level.getChunk(at.x, at.z).getBlockEntities().values()) {
                     // The world of the tests can still have an older building in the ground
                     if (!box.isInside(entity.getBlockPos())) continue;
-                    if (entity instanceof RandomizableContainer container) {
+                    if (entity instanceof RandomizableContainer container && container.getContainerSize() > 0) {
                         t.assertTrue(container.getLootTable() != null || !container.isEmpty(), "Nothing is in " + entity.getBlockState() + " at " + entity.getBlockPos().subtract(origin));
                         if (container.getLootTable() != null) t.assertTrue(level.getServer().reloadableRegistries().getLootTable(container.getLootTable()) != LootTable.EMPTY, "There is no " + container.getLootTable());
                         containers++;

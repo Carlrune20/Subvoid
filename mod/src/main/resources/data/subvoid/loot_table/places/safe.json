@@ -59,51 +59,12 @@
       ]
     },
     {
-      "rolls": {
-        "type": "minecraft:uniform",
-        "min": 1,
-        "max": 2
-      },
+      "rolls": 1,
       "entries": [
         {
           "type": "minecraft:item",
-          "name": "subvoid:advanced_processor",
-          "weight": 3
-        },
-        {
-          "type": "minecraft:item",
-          "name": "subvoid:advanced_memory",
-          "weight": 3,
-          "functions": [
-            {
-              "function": "minecraft:set_count",
-              "count": {
-                "type": "minecraft:uniform",
-                "min": 1,
-                "max": 2
-              }
-            }
-          ]
-        },
-        {
-          "type": "minecraft:item",
-          "name": "subvoid:advanced_board",
-          "weight": 3
-        },
-        {
-          "type": "minecraft:item",
-          "name": "subvoid:military_processor",
-          "weight": 1
-        },
-        {
-          "type": "minecraft:item",
-          "name": "subvoid:nvme_disk",
-          "weight": 2
-        },
-        {
-          "type": "minecraft:item",
           "name": "subvoid:emp_charge",
-          "weight": 2,
+          "weight": 3,
           "functions": [
             {
               "function": "minecraft:set_count",
@@ -119,6 +80,21 @@
           "type": "minecraft:item",
           "name": "subvoid:jammer",
           "weight": 2
+        },
+        {
+          "type": "minecraft:item",
+          "name": "subvoid:industrial_processor",
+          "weight": 1
+        },
+        {
+          "type": "minecraft:item",
+          "name": "subvoid:industrial_memory",
+          "weight": 1
+        },
+        {
+          "type": "minecraft:item",
+          "name": "subvoid:ssd_disk",
+          "weight": 1
         }
       ]
     },

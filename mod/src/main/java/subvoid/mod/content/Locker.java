@@ -59,14 +59,17 @@ public final class Locker extends MachineBlockEntity implements RandomizableCont
      * @param shows how many of the things inside people see, or 0
      */
     public record Kind(int slots, int cut, long demand, int shows) {
-        static final Kind BOLTED = new Kind(27, 80, 0, 0), CAGE = new Kind(27, 200, 0, 6), RACK = new Kind(5, 200, 0, 5), FRIDGE = new Kind(18, 100, 60_000, 0), SAFE = new Kind(27, 600, 0, 0);
+        static final Kind BOLTED = new Kind(27, 80, 0, 0), CAGE = new Kind(27, 200, 0, 6), RACK = new Kind(5, 200, 0, 5), FRIDGE = new Kind(18, 100, 60_000, 0), SAFE = new Kind(27, 600, 0, 0),
+                /** Holds nothing, and keeps a door shut. */
+                DOOR = new Kind(0, 300, 0, 0);
 
         boolean bolted() { return this == BOLTED; }
         boolean rack() { return this == RACK; }
+        boolean door() { return this == DOOR; }
     }
 
     /** Ticks after someone used it in which it locks itself. On a rack people take one thing after another. */
-    private static final int RELOCK = 40, RELOCK_RACK = 200;
+    private static final int RELOCK = 40, RELOCK_RACK = 200, RELOCK_DOOR = 100;
     private static final int LOOK_TICKS = 5;
     private static final long LOCK_DEMAND = 5_000;
     /** What a cage or a rack is wide inside, in blocks. */
@@ -74,10 +77,14 @@ public final class Locker extends MachineBlockEntity implements RandomizableCont
     /** How much of the light of a room a fridge gives. */
     static final int BRIGHTNESS = 6;
 
+    /** The text of a note that lies in it. */
+    public static final String NOTE = "note";
+
     public final Kind kind;
     private NonNullList<ItemStack> items;
     private @Nullable ResourceKey<LootTable> loot;
     private long seed;
+    private boolean unpacking;
     /** The microcontroller in its lock, or nothing. */
     private ItemStack chip = ItemStack.EMPTY;
     private final KeyLock keys = new KeyLock();
@@ -251,7 +258,7 @@ public final class Locker extends MachineBlockEntity implements RandomizableCont
         String things = loot == null ? items.stream().filter(stack -> !stack.isEmpty()).count() + " of " + kind.slots + " places used" : "sealed";
         if (kind.bolted()) return (shut ? "bolted shut" : "open") + (shut ? "" : ", " + things);
         String lock = !fitted() ? shut ? "locked, without keys" : "no lock" : (shut ? "locked" : "open") + (code().isEmpty() ? ", no code" : "") + (powered ? "" : ", no power");
-        return lock + (shut ? "" : ", " + things);
+        return lock + (shut || kind.door() ? "" : ", " + things);
     }
 
     // People
@@ -277,6 +284,11 @@ public final class Locker extends MachineBlockEntity implements RandomizableCont
     /** Shows someone what is inside. */
     void open(Player player) {
         if (kind.rack()) return;
+        if (kind.door()) {
+            relock = held ? -1 : RELOCK_DOOR;
+            Structures.ContainerDoor.openBeside(level, worldPosition);
+            return;
+        }
         if (player.isSpectator() && loot != null) return;
         player.openMenu(new SimpleMenuProvider((id, inventory, someone) -> {
             unpackLootTable(someone);
@@ -432,6 +444,21 @@ public final class Locker extends MachineBlockEntity implements RandomizableCont
 
     @Override public boolean canTakeItemThroughFace(int slot, ItemStack stack, Direction side) { return !shut; }
 
+    /** A note from a site joins whatever else is in here. */
+    @Override
+    public void unpackLootTable(@Nullable Player player) {
+        if (unpacking) return;
+        unpacking = true;
+        RandomizableContainer.super.unpackLootTable(player);
+        unpacking = false;
+        String note = setting(NOTE);
+        if (note.isEmpty() || level == null || level.isClientSide) return;
+        configure(NOTE, "");
+        List<Integer> free = IntStream.range(0, items.size()).filter(slot -> items.get(slot).isEmpty()).boxed().toList();
+        if (!free.isEmpty()) items.set(free.get(level.random.nextInt(free.size())), NoteItem.of(note));
+        changed();
+    }
+
     @Override public @Nullable ResourceKey<LootTable> getLootTable() { return loot; }
     @Override public void setLootTable(@Nullable ResourceKey<LootTable> loot) { this.loot = loot; }
     @Override public long getLootTableSeed() { return seed; }
@@ -463,7 +490,7 @@ public final class Locker extends MachineBlockEntity implements RandomizableCont
 
     /** {@code chip} is the kind of microcontroller and {@code code} what opens it, and then it starts locked. {@code locked} keeps others from reading a military one, and on a bolted locker it means the bolts. */
     @Override
-    public Set<String> settingNames() { return kind.bolted() ? Set.of("locked") : Set.of(NAME, "chip", "code", "locked"); }
+    public Set<String> settingNames() { return kind.bolted() ? Set.of("locked", NOTE) : Set.of(NAME, "chip", "code", "locked", NOTE); }
 
     /** Does what the site asks for, once. */
     private void setUp() {

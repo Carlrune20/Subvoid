@@ -183,14 +183,16 @@ public final class Content {
     /** Containers that people can lock. */
     public static final DeferredBlock<MachineBlock> BOLTED_LOCKER = machine("bolted_locker", () -> new LockedBlock(machinery(), Locker.Kind.BOLTED)), CAGE_LOCKER = locker("cage_locker", Locker.Kind.CAGE), WEAPON_RACK = locker("weapon_rack", Locker.Kind.RACK),
             LAB_FRIDGE = machine("lab_fridge", () -> new LockedBlock.Fridge(machinery(), power("power", Flow.IN, Side.SOUTH, 3, 0), data(Flow.BOTH, Side.SOUTH, 4, 0)).dimmed(Locker.BRIGHTNESS).leads(Outlets.CUBE, "power", "data")),
+            DOOR_LOCK = locker("door_lock", machinery().strength(8, 40), Locker.Kind.DOOR),
             ARMORY_SAFE = locker("armory_safe", machinery().strength(8, 40), Locker.Kind.SAFE);
-    public static final List<DeferredBlock<MachineBlock>> LOCKERS = List.of(BOLTED_LOCKER, CAGE_LOCKER, WEAPON_RACK, LAB_FRIDGE, ARMORY_SAFE);
+    public static final List<DeferredBlock<MachineBlock>> LOCKERS = List.of(BOLTED_LOCKER, CAGE_LOCKER, WEAPON_RACK, LAB_FRIDGE, ARMORY_SAFE, DOOR_LOCK);
 
     /** Power wires differ only in color. The first is the one the block editor uses unless told otherwise. */
     public static final List<DeferredItem<WireSpoolItem>> POWER_WIRES = Stream.of("red", "orange", "yellow", "green", "blue", "purple", "white", "black")
             .map(color -> ITEMS.registerItem(color + "_wire", p -> new WireSpoolItem(p, Bus.POWER, 2_000_000))).toList();
     public static final DeferredItem<WireSpoolItem> DATA_WIRE = ITEMS.registerItem("data_wire", p -> new WireSpoolItem(p, Bus.DATA, 256));
     public static final DeferredItem<WireSpoolItem> USB_CABLE = ITEMS.registerItem("usb_cable", p -> new WireSpoolItem(p, Bus.USB, 1));
+    public static final DeferredItem<NoteItem> NOTE = ITEMS.registerItem("note", NoteItem::new, new Item.Properties().stacksTo(1));
     public static final DeferredItem<WelderItem> WELDER = ITEMS.registerItem("welder", WelderItem::new, new Item.Properties().stacksTo(1).durability(99));
     public static final DeferredItem<MeterItem> METER = ITEMS.registerItem("meter", MeterItem::new, new Item.Properties().stacksTo(1));
 
@@ -243,6 +245,8 @@ public final class Content {
     /** A new disk that will install the system. */
     public static final Supplier<DataComponentType<Boolean>> INSTALL_DISK = COMPONENTS.registerComponentType("install_disk", b -> b.persistent(Codec.BOOL).networkSynchronized(ByteBufCodecs.BOOL));
 
+    /** What is written on a piece of paper. */
+    public static final Supplier<DataComponentType<String>> WRITTEN = COMPONENTS.registerComponentType("written", b -> b.persistent(Codec.STRING).networkSynchronized(ByteBufCodecs.STRING_UTF8));
     /** A new disk with the software of this name. */
     public static final Supplier<DataComponentType<String>> SOFTWARE = COMPONENTS.registerComponentType("software", b -> b.persistent(Codec.STRING).networkSynchronized(ByteBufCodecs.STRING_UTF8));
 

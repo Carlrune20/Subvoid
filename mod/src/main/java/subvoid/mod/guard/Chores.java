@@ -110,7 +110,7 @@ final class Chores {
             if (!reachable(computer.getBlockPos())) continue;
             reported = me.level().getGameTime();
             String log = "log " + me.alias() + ": " + (alarm ? "contact, sending everyone" : me.mind.mood() == Mind.Mood.CALM ? "all quiet" : "intruder, still searching");
-            start(new Job(computer.getBlockPos(), () -> computer.act(ComputerMachine.Action.TYPE, alarm ? "if [ -e /usr/bin/alarm ]; then alarm; else " + log + "; fi" : log), alarm ? Call.ALARM : Call.REPORT, alarm, 0));
+            start(new Job(computer.getBlockPos(), () -> computer.order(alarm ? "if [ -e /usr/bin/alarm ]; then alarm; else " + log + "; fi" : log), alarm ? Call.ALARM : Call.REPORT, alarm, 0));
             return true;
         }
         return false;

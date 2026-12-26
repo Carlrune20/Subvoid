@@ -120,43 +120,8 @@
         },
         {
           "type": "minecraft:item",
-          "name": "subvoid:industrial_processor",
-          "weight": 2
-        },
-        {
-          "type": "minecraft:item",
-          "name": "subvoid:industrial_memory",
-          "weight": 2,
-          "functions": [
-            {
-              "function": "minecraft:set_count",
-              "count": {
-                "type": "minecraft:uniform",
-                "min": 1,
-                "max": 2
-              }
-            }
-          ]
-        },
-        {
-          "type": "minecraft:item",
-          "name": "subvoid:industrial_board",
-          "weight": 2
-        },
-        {
-          "type": "minecraft:item",
-          "name": "subvoid:industrial_cooler",
-          "weight": 2
-        },
-        {
-          "type": "minecraft:item",
           "name": "subvoid:hdd_disk",
           "weight": 3
-        },
-        {
-          "type": "minecraft:item",
-          "name": "subvoid:ssd_disk",
-          "weight": 2
         },
         {
           "type": "minecraft:item",
@@ -190,8 +155,18 @@
         },
         {
           "type": "minecraft:item",
-          "name": "subvoid:advanced_processor",
-          "weight": 1
+          "name": "subvoid:data_wire",
+          "weight": 3,
+          "functions": [
+            {
+              "function": "minecraft:set_count",
+              "count": {
+                "type": "minecraft:uniform",
+                "min": 1,
+                "max": 2
+              }
+            }
+          ]
         }
       ]
     }

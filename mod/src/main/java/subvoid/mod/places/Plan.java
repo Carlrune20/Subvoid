@@ -12,8 +12,10 @@ import subvoid.api.BlockKey;
  *
  * <p>A warehouse has, from west to east, an office of two floors, two to four sections of the hall, and an end wall. In front of it is a yard with a fence, whose
  * gate is across from the loading doors. A depot is only a loading section and one with a generator, and has no fence.
+ *
+ * @param strength how hard it is to find the codes, see {@link Puzzle}
  */
-record Plan(BlockKey size, List<Spot> spots, List<Joint> joints) {
+record Plan(int strength, BlockKey size, List<Spot> spots, List<Joint> joints) {
     /** @param at where its lowest corner goes, in the building before it turns */
     record Spot(String part, BlockKey at) {}
 
@@ -42,12 +44,11 @@ record Plan(BlockKey size, List<Spot> spots, List<Joint> joints) {
         b.join(ground, b.add("upper_" + pick(UPPER, random), 0, FLOOR, 0), null);
         List<String> goods = shuffled(GOODS, random), yards = shuffled(YARDS, random);
         // The cage for weapons is always next to the office, and trucks never load there
-        boolean armory = random.nextInt(3) > 0;
-        int loading = armory ? 1 + random.nextInt(bays - 1) : random.nextInt(bays), before = ground;
+        int loading = 1 + random.nextInt(bays - 1), before = ground;
         b.join(ground, b.add("yard_office", 1, 0, HALL_DEPTH), FRONT);
         for (int i = 0; i < bays; i++) {
             int x = OFFICE + i * BAY;
-            int bay = b.add("bay_" + (i == loading ? "loading" : i == 0 && armory ? "armory" : goods.removeLast()), x, 0, 0);
+            int bay = b.add("bay_" + (i == loading ? "loading" : i == 0 ? "armory" : goods.removeLast()), x, 0, 0);
             b.join(before, bay, i == 0 ? EAST : null);
             b.join(bay, b.add("yard_" + (i == loading ? "gate" : yards.removeLast()), x, 0, HALL_DEPTH), FRONT);
             before = bay;
@@ -56,7 +57,7 @@ record Plan(BlockKey size, List<Spot> spots, List<Joint> joints) {
         b.add("gable_east_" + pick(ENDS, random), end, 0, 0);
         b.add("fence", 0, 0, HALL_DEPTH);
         b.add("fence", end, 0, HALL_DEPTH);
-        return b.plan(size(bays));
+        return b.plan(bays == FEWEST ? 2 : 3, size(bays));
     }
 
     private static Plan depot(RandomSource random) {
@@ -69,7 +70,7 @@ record Plan(BlockKey size, List<Spot> spots, List<Joint> joints) {
         b.add("gable_east_" + pick(ENDS, random), 1 + 2 * BAY, 0, 0);
         b.join(second, b.add("apron_doors", doors, 0, HALL_DEPTH), FRONT);
         b.join(first, b.add("apron_goods", power, 0, HALL_DEPTH), FRONT);
-        return b.plan(size(0));
+        return b.plan(Puzzle.EASIEST, size(0));
     }
 
     private static String pick(List<String> from, RandomSource random) { return from.get(random.nextInt(from.size())); }
@@ -91,6 +92,6 @@ record Plan(BlockKey size, List<Spot> spots, List<Joint> joints) {
 
         void join(int a, int b, @Nullable String side) { joints.add(new Joint(a, b, side)); }
 
-        Plan plan(BlockKey size) { return new Plan(size, List.copyOf(spots), List.copyOf(joints)); }
+        Plan plan(int strength, BlockKey size) { return new Plan(strength, size, List.copyOf(spots), List.copyOf(joints)); }
     }
 }
