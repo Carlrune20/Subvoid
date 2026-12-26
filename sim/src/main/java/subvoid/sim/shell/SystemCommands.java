@@ -127,6 +127,9 @@ final class SystemCommands {
             case "scan" -> scan(args.isEmpty() ? null : args.getFirst(), io);
             case "trace" -> trace(need(args, 1, "a name or an address").getFirst(), io);
             case "networks" -> networks(io);
+            case "wifi" -> wifi(args, io);
+            case "mail" -> mail(args, io);
+            case "fetch" -> fetch(need(args, 1, "a computer"), io);
             case "ssh" -> {
                 String[] where = need(args, 1, "a computer").getFirst().split("@", 2);
                 String who = where.length == 1 ? User.OWNER.name() : where[0], host = where[where.length - 1];
@@ -469,6 +472,78 @@ final class SystemCommands {
                 return true;
             }
         });
+    }
+
+    private void wifi(List<String> args, Io io) throws ShellError {
+        if (args.isEmpty()) {
+            for (Computer.Station station : computer.stations())
+                shell.out(io, String.format(Locale.ROOT, "%-24s %-5s %3d blocks  %s\n", station.name(), station.locked() ? "key" : "open", station.distance(), station.name().equals(computer.linked()) ? "connected" : ""));
+            if (computer.stations().isEmpty()) shell.out(io, "No wireless network near. That needs a radio card and an access point\n");
+            return;
+        }
+        shell.administrator();
+        String file = computer.wifiFile();
+        if (args.getFirst().equals("leave")) {
+            if (shell.kind(file) != null) shell.remove(file);
+            return;
+        }
+        if (!args.getFirst().equals("join")) throw new ShellError("use join and a name, or leave");
+        String name = need(args, 2, "the name of a network").get(1), key = args.size() > 2 ? args.get(2) : "";
+        Computer.Station station = computer.stations().stream().filter(each -> each.name().equals(name)).findFirst().orElse(null);
+        if (station == null) throw new ShellError(name + ": no such network near. Type wifi for a list");
+        if (station.locked() && key.isEmpty()) throw new ShellError(name + ": needs a key");
+        String before = shell.kind(file) == null ? null : shell.read(file);
+        shell.write(file, name + " " + key + "\n");
+        shell.push(new Task() {
+            private int waited;
+
+            @Override
+            boolean step() throws ShellError {
+                // It takes the new one a moment to answer
+                if (waited++ < 2 * SCAN_TICKS && (waited < SCAN_TICKS / 2 || !computer.linked().equals(name))) {
+                    shell.rest();
+                    return false;
+                }
+                if (computer.linked().equals(name)) {
+                    shell.out(io, "Connected to " + name + "\n");
+                    return true;
+                }
+                if (before == null) shell.remove(file);
+                else shell.write(file, before);
+                throw new ShellError(name + " does not let this computer in. Is the key right? A data wire goes before wireless");
+            }
+        });
+    }
+
+    /** Sends a letter, or lists those that came. */
+    private void mail(List<String> args, Io io) throws ShellError {
+        if (computer.simple()) throw new ShellError("this computer has no mail");
+        if (args.isEmpty()) {
+            String folder = shell.user.home() + "/" + Post.BOX;
+            List<String> letters = shell.kind(folder) == Volume.Kind.FOLDER ? shell.list(folder) : List.of();
+            for (String letter : letters) shell.out(io, letter + "  " + shell.read(folder + "/" + letter).lines().filter(line -> !line.isBlank()).findFirst().orElse("") + "\n");
+            shell.out(io, letters.isEmpty() ? "No mail\n" : "They are in /" + folder + "\n");
+            return;
+        }
+        String[] who = args.getFirst().split("@", 2);
+        String text = args.size() > 1 ? String.join(" ", args.subList(1, args.size())) + "\n" : io.in() == null ? "" : io.in().text;
+        if (text.isBlank()) throw new ShellError("needs a text, as in mail anna@gate.offices \"Meet me\"");
+        if (text.length() > Visit.MAX_FILE) throw new ShellError("too long to send");
+        // On its own it is a user here, or else a computer
+        boolean here = who.length == 1 && computer.accounts.secret(who[0]) != null;
+        String user = who.length == 1 && !here ? User.OWNER.name() : who[0], host = who[who.length - 1];
+        String self = computer.host() + (computer.net.area().isEmpty() || computer.net.router() ? "" : "." + computer.net.area());
+        if (here) Post.deliver(computer, user, shell.user.name(), computer.clock(), text);
+        else shell.push(new Call(shell, null, host, "mail " + user + " " + shell.user.name() + "@" + self + "\n" + text, io, null));
+    }
+
+    /** Lists what another computer shares, or copies some of it. */
+    private void fetch(List<String> args, Io io) throws ShellError {
+        String wanted = args.size() > 1 ? args.get(1) : "";
+        shell.push(new Call(shell, null, args.getFirst(), "share " + wanted, io, (name, text) -> {
+            String path = shell.resolve(args.size() > 2 ? args.get(2) : ".");
+            shell.write(shell.kind(path) == Volume.Kind.FOLDER ? (path.isEmpty() ? "" : path + "/") + name : path, text);
+        }));
     }
 
     /** Shows orders that pass by on the wires, until someone stops it or there were enough. */

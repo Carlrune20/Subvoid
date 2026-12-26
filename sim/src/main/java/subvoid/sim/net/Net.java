@@ -34,15 +34,15 @@ public final class Net {
     /** A computer that a router gave an address to, or that told it its own. */
     public record Lease(String name, Ip ip) {}
 
-    static final String TRACE = "trace", HOP = "hop";
-    private static final String GATE = "gate", LEASE = "lease", WHO = "who", HERE = "here", ROUTE = "route", NAME = "name", NAMED = "named", NETS = "nets", NETWORK = "net", NOTHING = "-";
+    public static final String TRACE = "trace", HOP = "hop", GATE = "gate", ROUTE = "route", NAME = "name", NAMED = "named", NOTHING = "-";
+    private static final String LEASE = "lease", WHO = "who", HERE = "here", NETS = "nets", NETWORK = "net";
     /** Topics of the frames that it takes. */
     public static final Set<String> TOPICS = Set.of(Packet.TOPIC, GATE, LEASE, WHO, HERE, ROUTE);
     /** Topics that only make sense across routers, and never reach the computer. */
     private static final Set<String> INNER = Set.of(TRACE, HOP, NAME, NAMED, NETS, NETWORK);
 
     /** In ticks: how often routers call, when one that is silent is gone, how often computers call back, and how long the way to someone is known. */
-    private static final int CALL = 20, SILENCE = 90, REPORT = 400, KNOWN = 1200, ROUTE_TICKS = 10, ROUTE_SILENCE = 600, HOLD = 40;
+    private static final int CALL = 20, SILENCE = 90, REPORT = 400, KNOWN = 1200, ROUTE_TICKS = 10, ROUTE_SILENCE = 1200, ROUTE_OLD = 400, HOLD = 40;
     private static final int MAX_HELD = 8, MAX_STEPS = 8, MAX_KNOWN = 256;
     /** Addresses that routers give out in a usual subnet, counted from its first. The others are free for those who choose their own. */
     private static final int LEASE_FROM = 100, LEASE_TO = 199;
@@ -494,7 +494,8 @@ public final class Net {
 
     // Routes. Routers tell each other what they reach, and how many routers are on the way
 
-    private String tell(Route route, int steps) { return route.net + " " + steps + " " + (route.area.isEmpty() ? NOTHING : route.area) + " " + (route.place.isEmpty() ? NOTHING : route.place); }
+    /** What routers tell each other about a subnet. */
+    public static String tell(Route route, int steps) { return route.net + " " + steps + " " + (route.area.isEmpty() ? NOTHING : route.area) + " " + (route.place.isEmpty() ? NOTHING : route.place); }
 
     private static Route route(String[] words, String via, String port) {
         Subnet net = words.length < 4 ? null : Subnet.parse(words[0]);
@@ -506,7 +507,7 @@ public final class Net {
         if (told == null || told.steps > MAX_STEPS || legs.values().stream().anyMatch(each -> each.own != null && each.own.subnet().equals(told.net))) return;
         Known<Route> before = far.get(told.net);
         String here = told.place.equals(place) ? "" : told.place;
-        if (before == null ? far.size() < MAX_KNOWN : before.what.via.equals(told.via) || told.steps < before.what.steps) far.put(told.net, new Known<>(new Route(told.net, told.steps, told.via, told.port, told.area, here)));
+        if (before == null ? far.size() < MAX_KNOWN : before.what.via.equals(told.via) || told.steps < before.what.steps || before.age > ROUTE_OLD) far.put(told.net, new Known<>(new Route(told.net, told.steps, told.via, told.port, told.area, here)));
     }
 
     /** Passes on one route to the other routers on each port. */

@@ -365,7 +365,7 @@ public final class BusNetwork {
                 Radio other = terminals.get(j).machine.radio();
                 BlockKey d = keys.get(j).block().minus(at);
                 double range = Math.min(mine.range(), other.range());
-                if (mine.channel() == other.channel() && (double) d.x() * d.x() + (double) d.y() * d.y() + (double) d.z() * d.z() <= range * range)
+                if (mine.fits(other) && (double) d.x() * d.x() + (double) d.y() * d.y() + (double) d.z() * d.z() <= range * range)
                     edges.add(new Edge(j, i, Radio.BANDWIDTH, 1, null, null));
             }
             radios.add(i);

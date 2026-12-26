@@ -14,6 +14,8 @@ import org.junit.jupiter.api.Test;
 import subvoid.api.Frame;
 import subvoid.sim.net.Address;
 import subvoid.sim.net.Ip;
+import subvoid.sim.net.Net;
+import subvoid.sim.net.Packet;
 import subvoid.sim.net.Subnet;
 
 /** Computers on several subnets, with routers between them. */
@@ -168,5 +170,54 @@ class NetTest {
         tick(150);
         assertFalse(run(desk, "networks", 60).contains("far"));
         assertTrue(run(desk, "ping " + other.net.address().ip(), 60).endsWith("does not answer"));
+    }
+
+    @Test
+    void mailAndSharedFilesTravel() {
+        vault.system().fill(Map.of("share/map", "x marks it\n", "home/anna/notes", "", "etc/users", "anna guest\n", "boot/settings", "remote=off\n"));
+        assertTrue(run(desk, "mail anna@vault-computer.deep 'Meet me'", 100).isEmpty(), String.join("|", desk.screen()));
+        String letter = vault.system().contents().get("home/anna/mail/001");
+        assertTrue(letter.startsWith("From: admin@desk.offices (" + desk.net.address().ip() + ")\nDay 1") && letter.endsWith("\n\nMeet me\n"), letter);
+        assertTrue(run(desk, "echo hi | mail bob@vault-computer.deep", 100).endsWith("bob: no such user"));
+        assertTrue(run(desk, "fetch vault-computer.deep", 100).endsWith("map"), String.join("|", desk.screen()));
+        assertTrue(run(desk, "fetch vault-computer.deep map; cat map", 100).endsWith("x marks it"), String.join("|", desk.screen()));
+        assertTrue(run(desk, "fetch vault-computer.deep ../etc/password", 100).endsWith("no such file"));
+        run(desk, "mail admin 'note to me'", 20);
+        assertTrue(run(desk, "mail", 20).contains("001  From: admin"));
+    }
+
+    /** A computer that only the records know. */
+    private record Ghost(String name, Ip ip, List<String> kept) implements Absent.Host {
+        @Override public boolean system() { return true; }
+        @Override public Map<String, String> shared() { return Map.of("plans", "far plans\n"); }
+        @Override public List<String> mailboxes() { return List.of("admin"); }
+        @Override public void keep(String user, String from, String text) { kept.add(user + "|" + from + "|" + text); }
+    }
+
+    @Test
+    void placesThatAreNotLoadedAnswer() {
+        Ghost ghost = new Ghost("lab", Ip.parse("10.52.1.9"), new ArrayList<>());
+        Absent place = new Absent("far", Map.of(Subnet.parse("10.52.1.0/24"), "offices"), List.of("deny all all ping\n"), List.of(ghost));
+        // Its dish is on the wires of the vault
+        Computer dish = computer("dish", "deep", Map.of());
+        plugs.removeIf(plug -> plug.computer == dish);
+        all.remove(dish);
+        for (int i = 0; i < 700; i++) far(place, dish, i);
+        run(desk, "clear", 1);
+        desk.type("ping lab.offices.far; ssh lab.offices.far; fetch lab.offices.far plans; cat plans; mail lab.offices.far hello; networks");
+        for (int i = 0; i < 500; i++) far(place, dish, i);
+        String screen = String.join("|", desk.screen());
+        assertTrue(screen.contains("lab.offices.far does not answer") && screen.contains("too far away") && screen.contains("|far plans|") && screen.contains("10.52.1.0/24"), screen);
+        assertEquals(List.of("admin|admin@desk.offices (" + desk.net.address().ip() + ")|hello\n"), ghost.kept);
+    }
+
+    /** One tick with a dish that speaks for a place. */
+    private void far(Absent place, Computer dish, int time) {
+        for (Sent sent : List.copyOf(air)) if (sent.wires.equals("deep") && sent.frame.to().equals("dish") && sent.frame.topic().equals("ip"))
+            place.heard(Packet.parse(sent.frame.body()), answer -> air.add(new Sent(dish, "deep", new Frame("dish", "router", "ip", answer.toString()))));
+        place.tick();
+        tick(1);
+        if (time % 20 == 0) air.add(new Sent(dish, "deep", new Frame("dish", Frame.EVERYONE, "gate", "-")));
+        if (time % 20 == 10) place.areas().forEach((net, area) -> air.add(new Sent(dish, "deep", new Frame("dish", Frame.EVERYONE, "route", Net.tell(new Net.Route(net, 0, "", "", area, "far"), 1)))));
     }
 }

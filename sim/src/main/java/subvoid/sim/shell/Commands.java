@@ -21,7 +21,8 @@ final class Commands {
             Scripts   sh . test [ sleep exit return local alias history which
             Running   ps top jobs fg wait kill service log
             Machines  devices dash tap
-            Networks  ping ssh scp ip scan trace networks
+            Networks  ping ssh scp fetch mail ip scan trace networks
+                      wifi
             Chips     flash channel
             Disks     df mount unmount label format eject sync recover fsck
                       install pkg

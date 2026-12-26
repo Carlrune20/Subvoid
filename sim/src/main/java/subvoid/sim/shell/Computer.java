@@ -249,6 +249,47 @@ public final class Computer extends Seat {
         return channel.matches("[0-9]{1,3}") ? Integer.parseInt(channel) : 0;
     }
 
+    /** An access point that its radio hears. */
+    public record Station(String name, boolean locked, int distance) {}
+
+    private List<Station> stations = List.of();
+    private String linked = "";
+
+    /** Takes note of the access points near its radio. @param linked the name of the one that it is connected to, or nothing */
+    public void stations(List<Station> near, String linked) {
+        stations = List.copyOf(near);
+        this.linked = linked;
+    }
+
+    List<Station> stations() { return stations; }
+
+    String linked() { return linked; }
+
+    String wifiFile() { return own != null ? "wifi" : Lodestar.WIFI; }
+
+    /** The name and the key of the wireless network it wants, or null. */
+    public String[] wifi() {
+        String[] words = line(wifiFile()).split("\\s+");
+        return words[0].isEmpty() ? null : new String[] {words[0], words.length > 1 ? words[1] : ""};
+    }
+
+    /** What it shares with everyone, by the path in that folder. */
+    public Map<String, String> shared() { return system == null ? Map.of() : Post.shared(this); }
+
+    /** Everyone who has a mailbox on it. */
+    public List<String> mailboxes() { return Stream.concat(Stream.of(User.OWNER.name()), accounts.all().stream().map(line -> line[0])).toList(); }
+
+    /** Puts a letter into the mailbox of someone. Returns whether that worked. */
+    public boolean deliver(String user, String from, String when, String text) {
+        try {
+            Post.deliver(this, user, from, when, text);
+            return true;
+        } catch (ShellError e) {
+            log.add("mail from " + from + ": " + e.getMessage());
+            return false;
+        }
+    }
+
     /** Reads the files about its networks, if someone changed them, and writes down whom a router gave an address. */
     private void network() {
         if (!net.router()) {

@@ -53,14 +53,14 @@ public final class Firewall {
         return switch (packet.topic()) {
             case "link" -> SSH;
             case "ping", "pong", Net.TRACE, Net.HOP -> PING;
-            case "post", "posted" -> MAIL;
+            case "post" -> MAIL;
             default -> packet.topic();
         };
     }
 
     private static String talk(Ip from, Ip to, String about, Packet packet) {
         // Each connection has a number, so that one of them does not open the way for others
-        String number = about.equals(SSH) ? packet.body().split(" ", 2)[0] : "";
+        String number = about.equals(SSH) || about.equals(MAIL) ? packet.body().split(" ", 2)[0] : "";
         return from + " " + to + " " + about + " " + number;
     }
 
@@ -71,7 +71,7 @@ public final class Firewall {
         return passes;
     }
 
-    void tick() {
+    public void tick() {
         talks.replaceAll((talk, left) -> left - 1);
         talks.values().removeIf(left -> left <= 0);
     }

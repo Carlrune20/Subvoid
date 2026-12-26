@@ -14,12 +14,14 @@ import subvoid.api.Frame;
  */
 final class Stream {
     static final String TOPIC = "link";
+    /** For what needs no password: mail and shared files. */
+    static final String POST = "post";
     /** Bytes of text in a frame, which leaves room for two names and two addresses. */
     private static final int PIECE = 140;
     private static final int WINDOW = 8, REPEAT_TICKS = 20, BEAT_TICKS = 15, LOST_TICKS = 120, MAX_MESSAGE = 70_000;
     private static final char LAST = '.', MORE = '+';
 
-    final String peer, id;
+    final String peer, id, topic;
     private final Consumer<Frame> network;
     private final Supplier<String> self;
     /** Pieces not sent yet, and pieces that were sent but not confirmed. */
@@ -32,7 +34,8 @@ final class Stream {
     private int silence, waited, quiet;
     private boolean confirm, over;
 
-    Stream(String peer, String id, Consumer<Frame> network, Supplier<String> self) {
+    Stream(String peer, String id, String topic, Consumer<Frame> network, Supplier<String> self) {
+        this.topic = topic;
         this.peer = peer;
         this.id = id;
         this.network = network;
@@ -70,7 +73,7 @@ final class Stream {
         over = true;
     }
 
-    private void frame(String text) { network.accept(new Frame(self.get(), peer, TOPIC, id + " " + text)); }
+    private void frame(String text) { network.accept(new Frame(self.get(), peer, topic, id + " " + text)); }
 
     /** Sends at most one frame. */
     void tick() {

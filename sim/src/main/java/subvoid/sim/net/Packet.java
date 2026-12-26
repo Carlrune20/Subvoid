@@ -9,10 +9,10 @@ package subvoid.sim.net;
 public record Packet(Ip from, Ip to, int left, String topic, String body) {
     /** The topic of frames that carry one. */
     public static final String TOPIC = "ip";
-    static final int MOST = 9;
+    public static final int MOST = 9;
 
     /** What a frame carries, or null if that is damaged. */
-    static Packet parse(String text) {
+    public static Packet parse(String text) {
         String[] parts = text.split(" ", 5);
         if (parts.length != 5 || !parts[2].matches("[0-9]")) return null;
         Ip from = Ip.parse(parts[0]), to = Ip.parse(parts[1]);
@@ -21,7 +21,7 @@ public record Packet(Ip from, Ip to, int left, String topic, String body) {
 
     Packet passed() { return new Packet(from, to, left - 1, topic, body); }
 
-    Packet answer(Ip self, String topic, String body) { return new Packet(self, from, MOST, topic, body); }
+    public Packet answer(Ip self, String topic, String body) { return new Packet(self, from, MOST, topic, body); }
 
     @Override public String toString() { return from + " " + to + " " + left + " " + topic + " " + body; }
 }
