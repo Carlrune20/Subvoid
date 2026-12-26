@@ -40,6 +40,21 @@ def exportSites = tasks.register('exportSites', Sync) {
 }
 sourceSets.dev.resources.srcDir exportSites
 
+// The pieces of buildings that the world generates are part of the mod.
+def pieceFiles = rootProject.file('sites/warehouse')
+def pieces = layout.buildDirectory.dir('pieces')
+def exportPieces = tasks.register('exportPieces', JavaExec) {
+    inputs.files fileTree(pieceFiles), rootProject.file('catalog/blocks.json')
+    outputs.dir pieces
+    classpath = project(':editor').sourceSets.main.runtimeClasspath
+    mainClass = 'subvoid.editor.Main'
+    workingDir = rootProject.projectDir
+    def target = pieces.get().asFile
+    doFirst { project.delete(target) }
+    args '--export', pieceFiles.path, new File(target, 'data/subvoid/sites/warehouse').path
+}
+sourceSets.main.resources.srcDir exportPieces
+
 neoForge {
     version = neoforge_version
     addModdingDependenciesTo(sourceSets.dev)

@@ -50,7 +50,10 @@ The same commands work in the window's command line and in scripts. `help` lists
     subvoid-editor sites/shack.site.json -f changes.txt
 
 A run saves only if every command works. `editor/src/test/resources/test-room.txt` and `test-hall.txt` are full
-examples. `setting` names a machine, and `load` puts a text file on a terminal.
+examples. `setting` names a machine, and `load` puts a text file on a terminal. `mark loot|spawn|node|link <name> x y z` puts down a marker.
+[warehouses.md](warehouses.md) explains what the markers do in buildings that the world makes.
+
+`subvoid-editor --export <folder> <folder>` exports every site of a folder.
 
 ## Site files
 

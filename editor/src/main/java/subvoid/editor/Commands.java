@@ -154,12 +154,12 @@ final class Commands {
             return "Welded";
         });
         add("unweld", "x y z", "Remove the welds that cover a position", w -> "Welds removed: " + editor.unweld(w.position()));
-        add("mark", "loot|spawn|node name x y z", "Add or move a marker", w -> {
+        add("mark", "loot|spawn|node|link name x y z", "Add or move a marker", w -> {
             Marker.Kind kind;
             try {
                 kind = Marker.Kind.valueOf(w.word().toUpperCase(Locale.ROOT));
             } catch (IllegalArgumentException e) {
-                throw new IllegalArgumentException("Markers are loot, spawn or node");
+                throw new IllegalArgumentException("Markers are loot, spawn, node or link");
             }
             editor.mark(new Marker(kind, w.word(), w.position()));
             return "Marked";

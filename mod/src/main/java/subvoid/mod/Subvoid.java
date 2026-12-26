@@ -27,6 +27,7 @@ import subvoid.mod.content.WelderItem;
 import subvoid.mod.guard.Guards;
 import subvoid.mod.land.NoMobs;
 import subvoid.mod.land.Terrain;
+import subvoid.mod.places.Places;
 import subvoid.mod.sky.Skies;
 import subvoid.mod.wiring.LevelNetwork;
 import subvoid.mod.wiring.Tripwires;
@@ -45,6 +46,7 @@ public final class Subvoid {
         Movement.register(bus);
         Skies.register(bus);
         Terrain.register(bus);
+        Places.register(bus);
         WireStorage.ATTACHMENTS.register(bus);
         bus.addListener(Materials::register);
         bus.addListener(Content::capabilities);

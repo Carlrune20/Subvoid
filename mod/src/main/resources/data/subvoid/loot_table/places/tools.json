@@ -1,0 +1,105 @@
+{
+  "type": "minecraft:chest",
+  "pools": [
+    {
+      "rolls": {
+        "type": "minecraft:uniform",
+        "min": 2,
+        "max": 4
+      },
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "name": "subvoid:wrench",
+          "weight": 5
+        },
+        {
+          "type": "minecraft:item",
+          "name": "subvoid:welder",
+          "weight": 3
+        },
+        {
+          "type": "minecraft:item",
+          "name": "subvoid:crowbar",
+          "weight": 4
+        },
+        {
+          "type": "minecraft:item",
+          "name": "subvoid:meter",
+          "weight": 4
+        },
+        {
+          "type": "minecraft:item",
+          "name": "subvoid:programmer",
+          "weight": 3
+        },
+        {
+          "type": "minecraft:item",
+          "name": "subvoid:red_wire",
+          "weight": 5
+        },
+        {
+          "type": "minecraft:item",
+          "name": "subvoid:data_wire",
+          "weight": 5
+        },
+        {
+          "type": "minecraft:item",
+          "name": "subvoid:black_wire",
+          "weight": 3
+        },
+        {
+          "type": "minecraft:item",
+          "name": "subvoid:usb_cable",
+          "weight": 3,
+          "functions": [
+            {
+              "function": "minecraft:set_count",
+              "count": {
+                "type": "minecraft:uniform",
+                "min": 1,
+                "max": 2
+              }
+            }
+          ]
+        },
+        {
+          "type": "minecraft:item",
+          "name": "subvoid:portable_work_lantern",
+          "weight": 3,
+          "functions": [
+            {
+              "function": "minecraft:set_count",
+              "count": {
+                "type": "minecraft:uniform",
+                "min": 1,
+                "max": 2
+              }
+            }
+          ]
+        },
+        {
+          "type": "minecraft:item",
+          "name": "subvoid:drive_chain",
+          "weight": 3,
+          "functions": [
+            {
+              "function": "minecraft:set_count",
+              "count": {
+                "type": "minecraft:uniform",
+                "min": 1,
+                "max": 4
+              }
+            }
+          ]
+        },
+        {
+          "type": "minecraft:item",
+          "name": "subvoid:tablet",
+          "weight": 1
+        }
+      ]
+    }
+  ],
+  "random_sequence": "subvoid:places/tools"
+}

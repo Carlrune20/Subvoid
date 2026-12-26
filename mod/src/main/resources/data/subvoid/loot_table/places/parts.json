@@ -1,0 +1,200 @@
+{
+  "type": "minecraft:chest",
+  "pools": [
+    {
+      "rolls": {
+        "type": "minecraft:uniform",
+        "min": 2,
+        "max": 5
+      },
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "name": "subvoid:basic_board",
+          "weight": 4,
+          "functions": [
+            {
+              "function": "minecraft:set_count",
+              "count": {
+                "type": "minecraft:uniform",
+                "min": 1,
+                "max": 2
+              }
+            }
+          ]
+        },
+        {
+          "type": "minecraft:item",
+          "name": "subvoid:basic_processor",
+          "weight": 4,
+          "functions": [
+            {
+              "function": "minecraft:set_count",
+              "count": {
+                "type": "minecraft:uniform",
+                "min": 1,
+                "max": 2
+              }
+            }
+          ]
+        },
+        {
+          "type": "minecraft:item",
+          "name": "subvoid:basic_memory",
+          "weight": 5,
+          "functions": [
+            {
+              "function": "minecraft:set_count",
+              "count": {
+                "type": "minecraft:uniform",
+                "min": 1,
+                "max": 3
+              }
+            }
+          ]
+        },
+        {
+          "type": "minecraft:item",
+          "name": "subvoid:basic_supply",
+          "weight": 4
+        },
+        {
+          "type": "minecraft:item",
+          "name": "subvoid:basic_cooler",
+          "weight": 4,
+          "functions": [
+            {
+              "function": "minecraft:set_count",
+              "count": {
+                "type": "minecraft:uniform",
+                "min": 1,
+                "max": 2
+              }
+            }
+          ]
+        },
+        {
+          "type": "minecraft:item",
+          "name": "subvoid:basic_control",
+          "weight": 3,
+          "functions": [
+            {
+              "function": "minecraft:set_count",
+              "count": {
+                "type": "minecraft:uniform",
+                "min": 1,
+                "max": 2
+              }
+            }
+          ]
+        },
+        {
+          "type": "minecraft:item",
+          "name": "subvoid:basic_microcontroller",
+          "weight": 4,
+          "functions": [
+            {
+              "function": "minecraft:set_count",
+              "count": {
+                "type": "minecraft:uniform",
+                "min": 1,
+                "max": 3
+              }
+            }
+          ]
+        },
+        {
+          "type": "minecraft:item",
+          "name": "subvoid:basic_network",
+          "weight": 3
+        },
+        {
+          "type": "minecraft:item",
+          "name": "subvoid:basic_radio",
+          "weight": 2
+        },
+        {
+          "type": "minecraft:item",
+          "name": "subvoid:basic_graphics",
+          "weight": 2
+        },
+        {
+          "type": "minecraft:item",
+          "name": "subvoid:industrial_processor",
+          "weight": 2
+        },
+        {
+          "type": "minecraft:item",
+          "name": "subvoid:industrial_memory",
+          "weight": 2,
+          "functions": [
+            {
+              "function": "minecraft:set_count",
+              "count": {
+                "type": "minecraft:uniform",
+                "min": 1,
+                "max": 2
+              }
+            }
+          ]
+        },
+        {
+          "type": "minecraft:item",
+          "name": "subvoid:industrial_board",
+          "weight": 2
+        },
+        {
+          "type": "minecraft:item",
+          "name": "subvoid:industrial_cooler",
+          "weight": 2
+        },
+        {
+          "type": "minecraft:item",
+          "name": "subvoid:hdd_disk",
+          "weight": 3
+        },
+        {
+          "type": "minecraft:item",
+          "name": "subvoid:ssd_disk",
+          "weight": 2
+        },
+        {
+          "type": "minecraft:item",
+          "name": "subvoid:floppy_disk",
+          "weight": 3,
+          "functions": [
+            {
+              "function": "minecraft:set_count",
+              "count": {
+                "type": "minecraft:uniform",
+                "min": 1,
+                "max": 4
+              }
+            }
+          ]
+        },
+        {
+          "type": "minecraft:item",
+          "name": "subvoid:usb_cable",
+          "weight": 3,
+          "functions": [
+            {
+              "function": "minecraft:set_count",
+              "count": {
+                "type": "minecraft:uniform",
+                "min": 1,
+                "max": 2
+              }
+            }
+          ]
+        },
+        {
+          "type": "minecraft:item",
+          "name": "subvoid:advanced_processor",
+          "weight": 1
+        }
+      ]
+    }
+  ],
+  "random_sequence": "subvoid:places/parts"
+}

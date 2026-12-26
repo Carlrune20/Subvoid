@@ -1,7 +1,7 @@
 # Guards
 
-The Guard item in the Weapons tab puts down one armed guard. Sneak while you do it to get a squad of four with a leader. Guards do not appear by
-themselves anywhere yet.
+The Guard item in the Weapons tab puts down one armed guard. Sneak while you do it to get a squad of four with a leader. In the world they are
+only in the [warehouses](warehouses.md).
 
 ## What they are
 

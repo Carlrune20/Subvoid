@@ -471,6 +471,7 @@ final class Window {
             case LOOT -> new float[] {1, 0.75f, 0.2f, 1};
             case SPAWN -> new float[] {1, 0.35f, 0.3f, 1};
             case NODE -> new float[] {0.35f, 0.8f, 1, 1};
+            case LINK -> new float[] {0.6f, 1, 0.45f, 1};
         };
     }
 
@@ -621,7 +622,7 @@ final class Window {
         ImGui.separator();
         if (tool == Tool.MARK) {
             ImGui.setNextItemWidth(130 * s);
-            ImGui.combo("Kind", markerKind, new String[] {"loot", "spawn", "node"});
+            ImGui.combo("Kind", markerKind, new String[] {"loot", "spawn", "node", "link"});
             ImGui.setNextItemWidth(130 * s);
             ImGui.inputText("Name", markerName);
             for (Marker marker : editor.site().markers().values()) {

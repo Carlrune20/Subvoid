@@ -1,0 +1,146 @@
+package subvoid.mod.places;
+
+import it.unimi.dsi.fastutil.HashCommon;
+import java.util.List;
+import java.util.Map;
+import java.util.Random;
+import java.util.UUID;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.core.registries.Registries;
+import net.minecraft.nbt.CompoundTag;
+import net.minecraft.resources.ResourceKey;
+import net.minecraft.util.RandomSource;
+import net.minecraft.world.RandomizableContainer;
+import net.minecraft.world.level.ChunkPos;
+import net.minecraft.world.level.StructureManager;
+import net.minecraft.world.level.WorldGenLevel;
+import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.Rotation;
+import net.minecraft.world.level.block.entity.BlockEntity;
+import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.chunk.ChunkGenerator;
+import net.minecraft.world.level.levelgen.structure.BoundingBox;
+import net.minecraft.world.level.levelgen.structure.StructurePiece;
+import net.minecraft.world.level.levelgen.structure.pieces.StructurePieceSerializationContext;
+import net.neoforged.neoforge.registries.DeferredBlock;
+import subvoid.api.BlockKey;
+import subvoid.mod.Convert;
+import subvoid.mod.Subvoid;
+import subvoid.mod.content.Building;
+import subvoid.mod.guard.Guard;
+import subvoid.mod.wiring.Welds;
+import subvoid.mod.wiring.Wiring;
+
+/** One piece of a building in the world. The game asks for it once for every chunk that it reaches into. */
+final class PartPiece extends StructurePiece {
+    /** What stands for the color of the walls in the pieces. */
+    private static final DeferredBlock<?> WALL = Building.OCHRE_SIDING;
+    static final List<DeferredBlock<?>> WALLS = List.of(Building.OCHRE_SIDING, Building.OLIVE_SIDING, Building.SLATE_SIDING, Building.CORRUGATED_STEEL);
+    private static final List<DeferredBlock<?>> CRATES = List.of(Building.STORAGE_CRATE, Building.OLIVE_CRATE, Building.RUSTY_CRATE);
+    /** How many crates of a hundred are not there, and how many are of another kind than drawn. */
+    private static final int GONE = 15, OTHER = 35;
+    /** How many of a hundred places for a guard have one. A leader is always there. */
+    private static final int GUARDED = 65;
+    /** What is in a container if its site does not say. */
+    private static final Map<String, String> CONTENTS = Map.of("ammo_case", "ammo", "medical_case", "medical", "bolted_locker", "locker", "lab_fridge", "food", "weapon_rack", "guns", "cage_locker", "armory", "armory_safe", "safe");
+    private static final String GOODS = "goods", LEADER = "leader";
+
+    private final String name;
+    /** Where the lowest corner of the piece goes. It turns about this block. */
+    private final BlockPos origin;
+    private final int quarters, wall;
+    /** The same for all pieces of a building. */
+    private final long seed;
+
+    PartPiece(String name, BlockPos origin, int quarters, int wall, long seed) {
+        super(Places.PART.get(), 0, box(origin, Part.get(name).size(), quarters));
+        this.name = name;
+        this.origin = origin;
+        this.quarters = quarters;
+        this.wall = wall;
+        this.seed = seed;
+    }
+
+    PartPiece(StructurePieceSerializationContext context, CompoundTag tag) {
+        super(Places.PART.get(), tag);
+        name = tag.getString("part");
+        origin = BlockPos.of(tag.getLong("origin"));
+        quarters = tag.getInt("quarters");
+        wall = Math.floorMod(tag.getInt("wall"), WALLS.size());
+        seed = tag.getLong("seed");
+    }
+
+    @Override
+    protected void addAdditionalSaveData(StructurePieceSerializationContext context, CompoundTag tag) {
+        tag.putString("part", name);
+        tag.putLong("origin", origin.asLong());
+        tag.putInt("quarters", quarters);
+        tag.putInt("wall", wall);
+        tag.putLong("seed", seed);
+    }
+
+    /** What something of this size fills after it turns about its lowest corner. */
+    static BoundingBox box(BlockPos origin, BlockKey size, int quarters) {
+        return BoundingBox.fromCorners(origin, Convert.pos(new BlockKey(size.x() - 1, size.y() - 1, size.z() - 1).turned(quarters).plus(Convert.key(origin))));
+    }
+
+    private BlockPos world(BlockKey at) { return Convert.pos(at.turned(quarters).plus(Convert.key(origin))); }
+
+    /** Different for each block and each building, and the same whenever it is asked for. */
+    private long luck(BlockPos pos) { return seed ^ HashCommon.mix(pos.asLong()); }
+
+    @Override
+    public void postProcess(WorldGenLevel level, StructureManager structures, ChunkGenerator generator, RandomSource random, BoundingBox reach, ChunkPos chunk, BlockPos middle) {
+        Part part = Part.get(name);
+        Rotation rotation = Rotation.values()[quarters];
+        Story story = new Story(seed);
+        for (Part.Placed block : part.blocks()) {
+            BlockPos pos = world(block.at());
+            if (!reach.isInside(pos)) continue;
+            BlockState state = chosen(part, block, new Random(luck(pos)));
+            level.setBlock(pos, state.rotate(level, pos, rotation), Block.UPDATE_CLIENTS);
+            if (state.hasBlockEntity()) fill(level, pos, part, block, state, story);
+        }
+        Wiring.generate(level, chunk, part.wires().stream().map(wire -> Wiring.moved(wire, new UUID(wire.id().getMostSignificantBits() ^ luck(origin), wire.id().getLeastSignificantBits()), quarters, Convert.key(origin))).toList());
+        Welds.generate(level, chunk, part.welds().stream().map(weld -> Welds.moved(weld, quarters, Convert.key(origin))).toList());
+        for (Part.Mark spawn : part.spawns()) {
+            BlockPos pos = world(spawn.at());
+            boolean leader = spawn.name().equals(LEADER);
+            if (reach.isInside(pos) && (leader || new Random(luck(pos)).nextInt(100) < GUARDED)) Guard.post(level, pos, leader);
+        }
+    }
+
+    /** The walls of a building have one color, and no two stacks of crates look the same. */
+    private BlockState chosen(Part part, Part.Placed block, Random random) {
+        BlockState state = block.state();
+        if (state.is(WALL)) return like(state, WALLS.get(wall));
+        if (CRATES.stream().noneMatch(state::is)) return state;
+        BlockState above = part.states().get(new BlockKey(block.at().x(), block.at().y() + 1, block.at().z()));
+        boolean free = (above == null || above.isAir()) && part.loot().stream().noneMatch(mark -> mark.at().equals(block.at()));
+        if (free && random.nextInt(100) < GONE) return Blocks.AIR.defaultBlockState();
+        return random.nextInt(100) < OTHER ? like(state, CRATES.get(random.nextInt(CRATES.size()))) : state;
+    }
+
+    private static BlockState like(BlockState state, DeferredBlock<?> other) { return other.get().withPropertiesOf(state); }
+
+    /** Gives a machine its settings and a container its loot. */
+    private void fill(WorldGenLevel level, BlockPos pos, Part part, Part.Placed block, BlockState state, Story story) {
+        BlockEntity entity = level.getBlockEntity(pos);
+        if (entity == null) return;
+        CompoundTag tag = new CompoundTag();
+        if (block.settings() != null) {
+            CompoundTag settings = new CompoundTag();
+            for (String key : block.settings().getAllKeys()) settings.putString(key, story.fill(block.settings().getString(key)));
+            tag.put("settings", settings);
+        }
+        if (entity instanceof RandomizableContainer) {
+            String usual = CONTENTS.getOrDefault(BuiltInRegistries.BLOCK.getKey(state.getBlock()).getPath(), GOODS);
+            String loot = part.loot().stream().filter(mark -> mark.at().equals(block.at())).map(Part.Mark::name).findFirst().orElse(usual);
+            tag.putString(RandomizableContainer.LOOT_TABLE_TAG, ResourceKey.create(Registries.LOOT_TABLE, Subvoid.id("places/" + loot)).location().toString());
+            tag.putLong(RandomizableContainer.LOOT_TABLE_SEED_TAG, luck(pos) | 1);
+        }
+        if (!tag.isEmpty()) entity.loadWithComponents(tag, level.registryAccess());
+    }
+}

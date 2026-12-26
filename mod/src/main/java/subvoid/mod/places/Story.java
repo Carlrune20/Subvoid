@@ -1,0 +1,42 @@
+package subvoid.mod.places;
+
+import java.util.ArrayList;
+import java.util.Collections;
+import java.util.List;
+import java.util.Random;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
+
+/**
+ * What the pieces of one building have in common. A setting or a file in a site can say {@code {code:armory}}, {@code {name:a}} or {@code {site}}, and
+ * every piece of the same building gets the same number and the same name there.
+ */
+public final class Story {
+    private static final Pattern BLANK = Pattern.compile("\\{(site|code:[a-z]+|name:[a-z])}");
+    private static final List<String> PEOPLE = List.of("Okafor", "Lindqvist", "Marchetti", "Tanaka", "Brandt", "Reyes", "Novak", "Iyer", "Halloran", "Sato", "Dvorak", "Adeyemi", "Kessler", "Moreau", "Petrov", "Castellan");
+    private static final List<String> PLACES = List.of("Depot", "Store", "Warehouse", "Supply Point", "Yard");
+    private static final int CODES = 9000, FIRST_CODE = 1000;
+
+    private final long seed;
+
+    public Story(long seed) { this.seed = seed; }
+
+    /** Fills in the blanks of a text. */
+    public String fill(String text) {
+        if (text.indexOf('{') < 0) return text;
+        return BLANK.matcher(text).replaceAll(blank -> Matcher.quoteReplacement(word(blank.group(1))));
+    }
+
+    private String word(String blank) {
+        if (blank.equals("site")) {
+            Random random = random("site");
+            return PLACES.get(random.nextInt(PLACES.size())) + " " + (char) ('A' + random.nextInt(26)) + "-" + (10 + random.nextInt(90));
+        }
+        if (blank.startsWith("code:")) return String.valueOf(FIRST_CODE + random(blank).nextInt(CODES));
+        List<String> people = new ArrayList<>(PEOPLE);
+        Collections.shuffle(people, random("people"));
+        return people.get((blank.charAt(blank.length() - 1) - 'a') % people.size());
+    }
+
+    private Random random(String what) { return new Random(seed * 31 + what.hashCode()); }
+}

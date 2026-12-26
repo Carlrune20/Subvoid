@@ -1,0 +1,96 @@
+package subvoid.mod.places;
+
+import java.util.ArrayList;
+import java.util.Collections;
+import java.util.List;
+import net.minecraft.util.RandomSource;
+import org.jetbrains.annotations.Nullable;
+import subvoid.api.BlockKey;
+
+/**
+ * Which pieces a building has and where they stand. The order of the rooms is always the same, and only the choice for each place is random.
+ *
+ * <p>A warehouse has, from west to east, an office of two floors, two to four sections of the hall, and an end wall. In front of it is a yard with a fence, whose
+ * gate is across from the loading doors. A depot is only a loading section and one with a generator, and has no fence.
+ */
+record Plan(BlockKey size, List<Spot> spots, List<Joint> joints) {
+    /** @param at where its lowest corner goes, in the building before it turns */
+    record Spot(String part, BlockKey at) {}
+
+    /** Two pieces, by their numbers, which share all wires that both have a link for.
+     * @param side where the first has gaps for them, or null if there is no wall between
+     */
+    record Joint(int a, int b, @Nullable String side) {}
+
+    private static final String EAST = "east", FRONT = "front";
+
+    /** The sizes of the pieces. */
+    static final int BAY = 8, OFFICE = 9, HALL_DEPTH = 15, YARD_DEPTH = 14, APRON_DEPTH = 6, HEIGHT = 10, FLOOR = 4;
+    static final int FEWEST = 2, MOST = 4;
+    private static final List<String> GOODS = List.of("racks", "cross_racks", "containers", "open", "deck", "workshop");
+    private static final List<String> YARDS = List.of("containers", "tanks", "goods");
+    private static final List<String> GROUND = List.of("guards", "canteen", "dispatch"), UPPER = List.of("office", "records"), ENDS = List.of("door", "vents");
+
+    /** How much ground a building with this many sections in its hall takes. None is a depot. */
+    static BlockKey size(int bays) { return bays == 0 ? new BlockKey(2 * BAY + 2, HEIGHT, HALL_DEPTH + APRON_DEPTH) : new BlockKey(OFFICE + bays * BAY + 1, HEIGHT, HALL_DEPTH + YARD_DEPTH); }
+
+    static Plan of(int bays, RandomSource random) { return bays == 0 ? depot(random) : warehouse(bays, random); }
+
+    private static Plan warehouse(int bays, RandomSource random) {
+        Builder b = new Builder();
+        int ground = b.add("ground_" + pick(GROUND, random), 0, 0, 0);
+        b.join(ground, b.add("upper_" + pick(UPPER, random), 0, FLOOR, 0), null);
+        List<String> goods = shuffled(GOODS, random), yards = shuffled(YARDS, random);
+        // The cage for weapons is always next to the office, and trucks never load there
+        boolean armory = random.nextInt(3) > 0;
+        int loading = armory ? 1 + random.nextInt(bays - 1) : random.nextInt(bays), before = ground;
+        b.join(ground, b.add("yard_office", 1, 0, HALL_DEPTH), FRONT);
+        for (int i = 0; i < bays; i++) {
+            int x = OFFICE + i * BAY;
+            int bay = b.add("bay_" + (i == loading ? "loading" : i == 0 && armory ? "armory" : goods.removeLast()), x, 0, 0);
+            b.join(before, bay, i == 0 ? EAST : null);
+            b.join(bay, b.add("yard_" + (i == loading ? "gate" : yards.removeLast()), x, 0, HALL_DEPTH), FRONT);
+            before = bay;
+        }
+        int end = OFFICE + bays * BAY;
+        b.add("gable_east_" + pick(ENDS, random), end, 0, 0);
+        b.add("fence", 0, 0, HALL_DEPTH);
+        b.add("fence", end, 0, HALL_DEPTH);
+        return b.plan(size(bays));
+    }
+
+    private static Plan depot(RandomSource random) {
+        Builder b = new Builder();
+        boolean mirrored = random.nextBoolean();
+        int doors = mirrored ? 1 + BAY : 1, power = mirrored ? 1 : 1 + BAY;
+        b.add("gable_west_" + pick(ENDS, random), 0, 0, 0);
+        int first = b.add("bay_power", power, 0, 0), second = b.add("bay_loading", doors, 0, 0);
+        b.join(first, second, null);
+        b.add("gable_east_" + pick(ENDS, random), 1 + 2 * BAY, 0, 0);
+        b.join(second, b.add("apron_doors", doors, 0, HALL_DEPTH), FRONT);
+        b.join(first, b.add("apron_goods", power, 0, HALL_DEPTH), FRONT);
+        return b.plan(size(0));
+    }
+
+    private static String pick(List<String> from, RandomSource random) { return from.get(random.nextInt(from.size())); }
+
+    private static List<String> shuffled(List<String> list, RandomSource random) {
+        List<String> all = new ArrayList<>(list);
+        for (int i = all.size(); i > 1; i--) Collections.swap(all, i - 1, random.nextInt(i));
+        return all;
+    }
+
+    private static final class Builder {
+        private final List<Spot> spots = new ArrayList<>();
+        private final List<Joint> joints = new ArrayList<>();
+
+        int add(String part, int x, int y, int z) {
+            spots.add(new Spot("warehouse/" + part, new BlockKey(x, y, z)));
+            return spots.size() - 1;
+        }
+
+        void join(int a, int b, @Nullable String side) { joints.add(new Joint(a, b, side)); }
+
+        Plan plan(BlockKey size) { return new Plan(size, List.copyOf(spots), List.copyOf(joints)); }
+    }
+}

@@ -1,0 +1,60 @@
+# Warehouses
+
+Small warehouses stand around the world, about one for every 500 by 500 blocks, in every biome except the high peaks and the shores. New ones appear only in
+land that nobody has seen yet. With cheats on:
+
+    /locate structure subvoid:warehouse
+    /place structure subvoid:warehouse
+
+## What they are like
+
+| Building | What it has |
+| --- | --- |
+| Warehouse, three of four | An office of two floors, a hall with two to four sections, and a yard with a fence and a gate |
+| Depot | Two sections of a hall, with its generator inside, and no fence |
+
+The order of the rooms is always the same, so you can learn your way around. What is in each of them is random: racks, containers, a workshop, a deck, a
+weapon cage, a guardroom, a canteen and so on. The walls of a building are ochre, olive, slate or bare steel, it can face any of four directions, and no two
+stacks of crates are the same.
+
+**Power and data** run through the whole building. The generator burns for ten minutes, and then the crystals last for some hours. All lights are on that wire,
+and the upper switch at the door to the hall turns off the lights in the hall.
+
+**Codes** belong to one building. The code of its weapon cage and that of its safe are in the notes on its computers, which also reach the locks:
+`echo 4821 > /dev/armory`. [containers.md](containers.md) has the other ways in.
+
+**Guards** are at the gate, in the hall and in the office, but not always at every place. The leader is upstairs. The guardroom has an `alarm` script that turns
+the lights red when a fight starts. No other guards appear in the world by themselves. See [guards.md](guards.md).
+
+## Where they stand
+
+The game tries places around the middle of a chunk in all four directions and takes the most level one. If the ground rises more than nine blocks there, it
+tries a smaller building, and then none. The floor is at the middle height. Hills on the building are taken away, holes under it are filled, and for eight blocks
+around it the ground gets a slope that meets the floor.
+
+## Changing them
+
+All pieces are in `sites/warehouse`, and the [block editor](editor.md) opens them. The build exports them into the mod. A new piece needs its name in a list in
+`mod/src/main/java/subvoid/mod/places/Plan.java`, and the same size as those that it takes turns with:
+
+| Piece | Size | |
+| --- | --- | --- |
+| `bay_*` | 8 × 10 × 15 | A section of the hall |
+| `ground_*`, `upper_*` | 9 × 5 × 15, 9 × 6 × 15 | The office. The ceiling of the ground floor is the floor of the upper one |
+| `gable_east_*`, `gable_west_*` | 1 × 10 × 15 | The end of the hall |
+| `yard_*`, `fence` | 8 × 7 × 14, 1 × 7 × 14 | In front of the hall |
+| `apron_*` | 8 × 7 × 6 | In front of a depot |
+
+Markers tell the game the rest. A number at the end of a name, as in `parts_2`, only tells them apart.
+
+| Marker | Name | |
+| --- | --- | --- |
+| `link` | `power`, `data` | The machine that gets a wire from the next piece |
+| `link` | `front`, `east` | A cable tray in the wall that those wires go through |
+| `loot` | `parts`, `tools`, `fuel`, `food`, `locker`, `safe` | What is in the container here, from `data/subvoid/loot_table/places`. Others get what fits their kind |
+| `spawn` | `guard`, `gate`, `leader` | Someone stands here |
+
+Walls of `ochre_siding` get the color of the building. In texts and settings, `{code:armory}` is a code, `{name:a}` a name and `{site}` the name of the building.
+The same word gives the same code or name in all of its rooms.
+
+How often they appear is in `data/subvoid/worldgen/structure_set/warehouses.json`, in chunks, and in which biomes in the tag `has_structure/warehouse`.
