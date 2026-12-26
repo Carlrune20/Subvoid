@@ -87,6 +87,7 @@ final class Landscape {
             LOG.info("LANDSCAPE {}: the land was there after {} s", view, (now - since) / 1000.0);
             drawnSince = now;
             mc.levelRenderer.allChanged();
+            if (VIEWS.get(view).near.equals(NOTE)) NoteItem.OPENER.accept("Things to do\n- count the crates again\n- tell Marek that the password is lantern42 now\n- find out who eats my food");
         }
         mc.noRender = drawnSince == 0 && view >= 0;
         boolean ready = drawnSince > 0 && now > drawnSince + (view == 0 ? EMPTY : DRAWING);
@@ -104,11 +105,10 @@ final class Landscape {
             mc.stop();
             return;
         }
+        mc.setScreen(null);
         since = now;
         drawnSince = 0;
         View next = VIEWS.get(view);
-        mc.setScreen(null);
-        if (next.near.equals(NOTE)) NoteItem.OPENER.accept("Things to do\n- count the crates again\n- tell Marek that the password is lantern42 now\n- find out who eats my food");
         mc.getSingleplayerServer().execute(() -> {
             var level = player.serverLevel();
             level.getGameRules().getRule(GameRules.RULE_DAYLIGHT).set(false, level.getServer());

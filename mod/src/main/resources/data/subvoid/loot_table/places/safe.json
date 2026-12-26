@@ -95,6 +95,11 @@
           "type": "minecraft:item",
           "name": "subvoid:ssd_disk",
           "weight": 1
+        },
+        {
+          "type": "minecraft:item",
+          "name": "subvoid:heavy_rucksack",
+          "weight": 1
         }
       ]
     },

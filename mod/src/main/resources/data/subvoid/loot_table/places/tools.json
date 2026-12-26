@@ -97,6 +97,16 @@
           "type": "minecraft:item",
           "name": "subvoid:tablet",
           "weight": 1
+        },
+        {
+          "type": "minecraft:item",
+          "name": "subvoid:patrol_pack",
+          "weight": 1
+        },
+        {
+          "type": "minecraft:item",
+          "name": "subvoid:recon_pack",
+          "weight": 1
         }
       ]
     }
