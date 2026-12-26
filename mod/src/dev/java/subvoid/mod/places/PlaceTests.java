@@ -102,7 +102,8 @@ public final class PlaceTests {
 
     private static void build(GameTestHelper t, int bays, int quarters, BlockPos corner, long seed) {
         ServerLevel level = t.getLevel();
-        BlockPos origin = corner.atY(t.absolutePos(BlockPos.ZERO).getY() + 4);
+        // The world stays from one run to the next, and a building on top of itself would cut its own wires
+        BlockPos origin = corner.offset(level.random.nextInt(4000) * 16, 0, 0).atY(t.absolutePos(BlockPos.ZERO).getY() + 4);
         BoundingBox box = PartPiece.box(origin, Plan.size(bays), quarters);
         List<ChunkPos> chunks = ChunkPos.rangeClosed(new ChunkPos(box.minX() - GroundPiece.SLOPE >> 4, box.minZ() - GroundPiece.SLOPE >> 4), new ChunkPos(box.maxX() + GroundPiece.SLOPE >> 4, box.maxZ() + GroundPiece.SLOPE >> 4)).toList();
         for (ChunkPos chunk : chunks) level.setChunkForced(chunk.x, chunk.z, true);
@@ -138,6 +139,9 @@ public final class PlaceTests {
             new TreeMap<>(states).forEach((state, count) -> LOG.info("PLACES   {} x {}", count, state));
             t.assertTrue(wires.values().stream().anyMatch(wire -> wire.bus() == Bus.DATA), "There are no data wires");
             t.assertTrue(guards > 0, "Nobody guards it");
+            t.assertTrue(states.keySet().stream().noneMatch(state -> state.contains("crystal")), "Crystals are too good for a warehouse: " + states.keySet());
+            t.assertTrue(states.keySet().stream().filter(state -> state.startsWith("lithium_power_rig")).allMatch(state -> state.endsWith("sealed")), "The batteries are in use: " + states.keySet());
+            t.assertTrue(states.keySet().stream().noneMatch(state -> state.contains(": 0 W of")), "Something has no power: " + states.keySet());
             t.assertTrue(containers > 5 && computers > 0, containers + " containers and " + computers + " computers");
         }).thenExecute(() -> {
             level.getEntitiesOfClass(Guard.class, AABB.of(box).inflate(30)).forEach(Guard::discard);

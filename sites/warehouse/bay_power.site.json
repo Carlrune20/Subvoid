@@ -6,9 +6,9 @@
     "l": "subvoid:lane_concrete[axis=x]",
     "c": "subvoid:cinderblock_wall",
     "s": "subvoid:steel_h_column[axis=y]",
-    "g": "subvoid:generator[active=true,facing=south]",
-    "e": "subvoid:energy_crystal_array[active=false,facing=south]",
-    "t": "subvoid:steel_storage_crate[facing=south]",
+    "g": "subvoid:generator[active=false,facing=south]",
+    "t": "subvoid:lithium_power_rig[active=false,facing=south]",
+    "e": "subvoid:steel_storage_crate[facing=south]",
     "h": "subvoid:hazard_base_concrete",
     "o": "subvoid:container_door[facing=south,hinge=left,open=false]",
     "_": "subvoid:steel_plate",
@@ -47,7 +47,7 @@
     ],
     [
       "cccccccc",
-      "sg e  th",
+      "sg t  eh",
       "h      h",
       "h      h",
       "h      h",
@@ -218,8 +218,8 @@
     "power": {"kind":"link","at":[4,7,3]}
   },
   "settings": {
-    "3 1 1": {"cells":"6","charge":"80"},
+    "3 1 1": {"cells":"4","charge":"80","sealed":"true"},
     "3 1 13": {"locked":"true"},
-    "3 2 11": {"/etc/motd":"{site}, unmanned depot\nStock is counted on the first of the month. Take nothing without a note.\nType: cat /home/notes\n","/home/notes":"Generator: full tank lasts ten minutes, then the crystals take over.\nBring fuel cans back. {name:b} keeps leaving them in the hall.\n\nThe second locker is bolted because someone keeps helping themselves to the food.\nYou know who you are. The wrench is with me.\n  {name:a}\n","name":"depot"}
+    "3 2 11": {"/etc/motd":"{site}, unmanned depot\nStock is counted on the first of the month. Take nothing without a note.\nType: cat /home/notes\n","/home/notes":"Leave the batteries alone. The generator is only for when they are\nempty, and a full tank lasts ten minutes.\nBring fuel cans back. {name:b} keeps leaving them in the hall.\n\nThe second locker is bolted because someone keeps helping themselves to the food.\nYou know who you are. The wrench is with me.\n  {name:a}\n","name":"depot"}
   }
 }

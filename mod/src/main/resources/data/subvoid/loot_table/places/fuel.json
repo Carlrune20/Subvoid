@@ -36,19 +36,6 @@
         },
         {
           "type": "minecraft:item",
-          "name": "subvoid:energy_crystal",
-          "weight": 1,
-          "functions": [
-            {
-              "function": "minecraft:set_components",
-              "components": {
-                "subvoid:energy": 518400000
-              }
-            }
-          ]
-        },
-        {
-          "type": "minecraft:item",
           "name": "subvoid:pipe",
           "weight": 2,
           "functions": [

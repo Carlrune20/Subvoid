@@ -51304,7 +51304,8 @@
       },
       "settings": [
         "cells",
-        "charge"
+        "charge",
+        "sealed"
       ],
       "states": [
         {
@@ -51549,7 +51550,8 @@
       },
       "settings": [
         "cells",
-        "charge"
+        "charge",
+        "sealed"
       ],
       "states": [
         {
@@ -84886,7 +84888,8 @@
       },
       "settings": [
         "cells",
-        "charge"
+        "charge",
+        "sealed"
       ],
       "states": [
         {
@@ -85131,7 +85134,8 @@
       },
       "settings": [
         "cells",
-        "charge"
+        "charge",
+        "sealed"
       ],
       "states": [
         {
@@ -85492,7 +85496,8 @@
       },
       "settings": [
         "cells",
-        "charge"
+        "charge",
+        "sealed"
       ],
       "states": [
         {

@@ -5,12 +5,12 @@
     "r": "subvoid:raised_access_floor",
     "d": "subvoid:diamond_plate",
     "t": "subvoid:tie_hole_concrete",
-    "g": "subvoid:generator[active=true,facing=south]",
-    "e": "subvoid:energy_crystal_array[active=false,facing=south]",
+    "g": "subvoid:generator[active=false,facing=south]",
+    "l": "subvoid:lithium_power_rig[active=false,facing=south]",
     "s": "subvoid:steel_storage_crate[facing=east]",
     "c": "subvoid:cinderblock_wall",
     "o": "subvoid:container_door[facing=south,hinge=left,open=false]",
-    "l": "subvoid:steel_plate",
+    "e": "subvoid:steel_plate",
     "n": "subvoid:container_door[facing=east,hinge=left,open=false]",
     "a": "subvoid:grate_stairs[facing=north]",
     "b": "subvoid:bolted_locker[active=false,facing=north,lock=none]",
@@ -46,12 +46,12 @@
     ],
     [
       "ttttttttt",
-      "tg e    t",
+      "tgll    t",
       "t       t",
       "t       t",
       "ts      t",
       "tccccocct",
-      "t     llt",
+      "t     eet",
       "t       n",
       "t       t",
       "t       t",
@@ -114,8 +114,9 @@
     ]
   ],
   "wires": [
-    {"type":"subvoid:red_wire","from":"1 1 1 power","to":"2 3 1 down","stops":[],"path":[[12,16,12],[12,16,8],[12,23,8],[20,23,8],[20,23,12]]},
-    {"type":"subvoid:red_wire","from":"3 1 1 power","to":"2 3 1 down","stops":[],"path":[[28,16,12],[28,16,8],[21,16,8],[21,23,8],[21,23,12],[20,23,12]]},
+    {"type":"subvoid:red_wire","from":"1 1 1 power","to":"2 3 1 down","stops":[],"path":[[12,16,12],[12,16,8],[20,16,8],[20,23,8],[20,23,12]]},
+    {"type":"subvoid:red_wire","from":"2 1 1 power","to":"2 3 1 down","stops":[],"path":[[20,16,12],[21,16,12],[21,16,8],[21,23,8],[21,23,12],[20,23,12]]},
+    {"type":"subvoid:red_wire","from":"3 1 1 power","to":"2 3 1 down","stops":[],"path":[[28,16,12],[28,16,8],[22,16,8],[22,23,8],[22,23,12],[20,23,12]]},
     {"type":"subvoid:red_wire","from":"2 3 1 left","to":"5 3 1 in","stops":[],"path":[[24,27,12],[24,27,8],[24,23,8],[48,23,8],[48,27,8],[48,27,12]]},
     {"type":"subvoid:red_wire","from":"5 3 1 out","to":"4 3 3 power","stops":[],"path":[[39,27,12],[39,31,12],[39,31,26],[31,31,26],[31,31,28]]},
     {"type":"subvoid:red_wire","from":"4 3 3 power","to":"4 3 10 power","stops":[],"path":[[31,31,28],[31,31,39],[56,31,39],[56,31,48],[31,31,48],[31,31,84]]},
@@ -135,7 +136,8 @@
     "power": {"kind":"link","at":[4,3,10]}
   },
   "settings": {
-    "3 1 1": {"cells":"9","charge":"90"},
+    "2 1 1": {"cells":"4","charge":"90","sealed":"true"},
+    "3 1 1": {"cells":"4","charge":"90","sealed":"true"},
     "1 1 13": {"locked":"true"},
     "6 2 6": {"/etc/motd":"{site}, guard room\nTwo rounds an hour. Write them down in /home/log\n","/home/log":"2100  yard clear. {name:a}\n2130  hall clear, one lamp flickers over the racks. {name:a}\n2200  yard clear. {name:b}\n2230  gate was open again. Closed it. {name:b}\n2300  noise behind the containers. Nothing there. {name:b}\n2330\n","/home/orders":"1. Nobody goes into the weapons cage alone.\n2. The racks open with {code:armory}. Learn it, then delete this file.\n3. The leader has the code of the safe upstairs. You do not need it.\n4. If the lights go out, look at the breaker before you shoot.\n","/usr/bin/alarm":"# The hall turns red\nfor lamp in /dev/ceiling_strip_fixture*; do\n  echo red > $lamp\ndone\necho \"log alarm in {site}\"\n","name":"guardroom"},
     "5 3 1": {"limit":"1800"}

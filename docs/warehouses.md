@@ -17,13 +17,16 @@ The order of the rooms is always the same, so you can learn your way around. Wha
 weapon cage, a guardroom, a canteen and so on. The walls of a building are ochre, olive, slate or bare steel, it can face any of four directions, and no two
 stacks of crates are the same.
 
-**Power and data** run through the whole building. The generator burns for ten minutes, and then the crystals last for some hours. All lights are on that wire,
+**Power and data** run through the whole building. It comes from two lithium power rigs in a locked-off room of the
+office, or from one in the hall of a depot. They are sealed: they keep their charge until someone opens or breaks them, works the breaker, or puts a cable of their own
+on the same wires. From then on they last for about ten minutes. The generator next to them is off and has a full tank for ten minutes. A wire that is cut or an
+open breaker makes the building dark at once. All lights are on that wire,
 and the upper switch at the door to the hall turns off the lights in the hall.
 
 **Codes** belong to one building. The code of its weapon cage and that of its safe are in the notes on its computers, which also reach the locks:
 `echo 4821 > /dev/armory`. [containers.md](containers.md) has the other ways in.
 
-**Guards** are at the gate, in the hall and in the office, but not always at every place. The leader is upstairs. The guardroom has an `alarm` script that turns
+**Guards** are at the gate, in the hall and in the office, but not always at every place. The leader is upstairs, next to the safe. It has the only energy crystals of the building, one or two. The guardroom has an `alarm` script that turns
 the lights red when a fight starts. No other guards appear in the world by themselves. See [guards.md](guards.md).
 
 ## Where they stand
