@@ -41,7 +41,7 @@ final class GuardRenderer extends HumanoidMobRenderer<Guard, GuardRenderer.Model
         pose.translate(0, guard.getBbHeight() + 0.45, 0);
         pose.mulPose(entityRenderDispatcher.cameraOrientation());
         // Words get a little bigger with distance, so that they can be read.
-        float size = LETTER * (float) Math.max(1, distance / 14);
+        float size = LETTER * (float) Math.max(1, distance / 8);
         pose.scale(size, -size, size);
         if (distance < NAMES) write(name, 0, NAME, pose, buffers);
         if (guard.speech() != null && distance < SPEECH) write(guard.speech(), -11, WORDS, pose, buffers);

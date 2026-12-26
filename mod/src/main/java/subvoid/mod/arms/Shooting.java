@@ -177,7 +177,8 @@ public final class Shooting {
 
     static void bleed(ServerLevel level, Bullets.Struck struck) {
         Vec3 at = struck.at();
-        level.sendParticles(new BlockParticleOption(ParticleTypes.BLOCK, Blocks.REDSTONE_BLOCK.defaultBlockState()), at.x, at.y, at.z, BLOOD, 0.05, 0.05, 0.05, 0.05);
+        // Whoever was hit would have it right in front of their eyes.
+        for (ServerPlayer player : level.players()) if (player != struck.body()) level.sendParticles(player, new BlockParticleOption(ParticleTypes.BLOCK, Blocks.REDSTONE_BLOCK.defaultBlockState()), false, at.x, at.y, at.z, BLOOD, 0.05, 0.05, 0.05, 0.05);
         level.playSound(null, at.x, at.y, at.z, Guns.sound("impact.flesh"), SoundSource.PLAYERS, 1, 1);
     }
 

@@ -36,9 +36,11 @@ seconds: some run away, all of them aim worse, stay behind cover and forget to t
 
 ## What they use
 
-They open doors, press the buttons and levers of iron doors, and work the [switches](wires.md) of sliding doors when something blocks their way. In the dark they look for the switch of a
+They open doors, shut the steel doors of shipping containers behind them, press the buttons and levers of iron doors, and work the [switches](wires.md) of sliding doors when something blocks their way. In the dark they look for the switch of a
 [light](lights.md), and they reset breakers that have tripped. On a patrol they write into the log of a [computer](terminals.md) where someone is logged in. When a fight starts, the signals guard runs to
 one and starts the program `alarm`. Write a script of that name into `/usr/bin` to decide what it does. Without one, it is only a line in the log.
+
+They step over hanging wires, which stop everyone else. Their bullets break lights and screens like yours do.
 
 ## For builders
 
@@ -54,5 +56,7 @@ one and starts the program `alarm`. Write a script of that name into `/usr/bin` 
 
 The color of a visor is the component `subvoid:visor` on each piece of armor, as one number: `/give @s subvoid:rifleman_helmet[subvoid:visor=16721436]`.
 Other factions can use the same armor in another color.
+
+`Guard.post` puts one down while the world is being made. Guards from it who are near each other are a squad, and lead only if they are told to.
 
 How they notice, aim and panic is in `sim/src/main/java/subvoid/sim/guard`, and what they decide in `mod/src/main/java/subvoid/mod/guard`.
