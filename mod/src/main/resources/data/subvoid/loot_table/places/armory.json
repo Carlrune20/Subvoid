@@ -47,6 +47,11 @@
           "type": "minecraft:item",
           "name": "subvoid:composite_chest",
           "weight": 1
+        },
+        {
+          "type": "minecraft:item",
+          "name": "subvoid:assault_pack",
+          "weight": 1
         }
       ]
     },

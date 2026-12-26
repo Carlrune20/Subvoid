@@ -14,7 +14,7 @@
     "u": "subvoid:rusty_cargo_crate[facing=north]",
     "k": "subvoid:bunker_embrasure[axis=z]",
     "s": "subvoid:steel_storage_crate[facing=south]",
-    "e": "subvoid:ceiling_light[active=false,face=ceiling,facing=north,glass=whole]",
+    "e": "subvoid:ceiling_strip_fixture[active=false,face=ceiling,facing=north,glass=whole]",
     "l": "subvoid:cable_tray[axis=z]",
     "v": "subvoid:heavy_riveted_armor",
     "t": "subvoid:retaining_wall[axis=x,down=false,up=false]"
@@ -96,7 +96,7 @@
       "        ",
       "        ",
       "        ",
-      "        ",
+      "    e   ",
       "        ",
       "        ",
       "        ",
@@ -192,8 +192,10 @@
     ]
   ],
   "wires": [
-    {"type":"subvoid:red_wire","from":"4 4 3 power","to":"4 4 11 power","stops":[],"path":[[31,39,28],[31,39,92]]},
-    {"type":"subvoid:data_wire","from":"4 4 3 data","to":"4 4 11 data","stops":[],"path":[[40,39,28],[40,39,92]]}
+    {"type":"subvoid:red_wire","from":"4 4 3 power","to":"4 4 7 power","stops":[],"path":[[31,39,28],[31,39,60]]},
+    {"type":"subvoid:red_wire","from":"4 4 7 power","to":"4 4 11 power","stops":[],"path":[[31,39,60],[31,39,92]]},
+    {"type":"subvoid:data_wire","from":"4 4 3 data","to":"4 4 7 data","stops":[],"path":[[40,39,28],[40,39,60]]},
+    {"type":"subvoid:data_wire","from":"4 4 7 data","to":"4 4 11 data","stops":[],"path":[[40,39,60],[40,39,92]]}
   ],
   "markers": {
     "data": {"kind":"link","at":[4,4,3]},

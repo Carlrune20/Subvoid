@@ -24,6 +24,7 @@
     "y": "subvoid:cable_tray[axis=x]",
     "C": "subvoid:cable_tray[axis=z]",
     "g": "subvoid:ceiling_light[active=false,face=ceiling,facing=north,glass=whole]",
+    "p": "subvoid:ceiling_strip_fixture[active=false,face=ceiling,facing=north,glass=whole]",
     "R": "subvoid:retaining_wall[axis=x,down=false,up=false]"
   },
   "layers": [
@@ -99,15 +100,15 @@
       "eeeeeeee",
       "e      e",
       "e      e",
-      "e  gg  e",
+      "e  gp  e",
       "e      e",
       "eeeeeeee",
       "        ",
+      "    p   ",
       "        ",
       "        ",
       "        ",
-      "        ",
-      "    g   ",
+      "    p   ",
       "        ",
       "_       ",
       "eeeeeeeC"
@@ -199,8 +200,10 @@
     ]
   ],
   "wires": [
-    {"type":"subvoid:red_wire","from":"4 4 3 power","to":"4 4 11 power","stops":[],"path":[[31,39,28],[31,39,39],[48,39,39],[48,31,39],[48,31,48],[48,39,48],[31,39,48],[31,39,92]]},
-    {"type":"subvoid:data_wire","from":"4 4 3 data","to":"4 4 11 data","stops":[],"path":[[40,39,28],[49,39,28],[49,39,39],[49,31,39],[49,31,48],[49,39,48],[49,39,92],[40,39,92]]},
+    {"type":"subvoid:red_wire","from":"4 4 3 power","to":"4 4 7 power","stops":[],"path":[[31,39,28],[31,39,39],[48,39,39],[48,31,39],[48,31,48],[48,39,48],[31,39,48],[31,39,60]]},
+    {"type":"subvoid:red_wire","from":"4 4 7 power","to":"4 4 11 power","stops":[],"path":[[31,39,60],[31,39,92]]},
+    {"type":"subvoid:data_wire","from":"4 4 3 data","to":"4 4 7 data","stops":[],"path":[[40,39,28],[49,39,28],[49,39,39],[49,31,39],[49,31,48],[49,39,48],[49,39,60],[40,39,60]]},
+    {"type":"subvoid:data_wire","from":"4 4 7 data","to":"4 4 11 data","stops":[],"path":[[40,39,60],[40,39,92]]},
     {"type":"subvoid:red_wire","from":"4 4 11 power","to":"5 1 2 power","stops":[],"path":[[31,39,92],[31,39,93],[55,39,93],[55,39,48],[55,31,48],[55,31,15],[55,8,15],[44,8,15]]},
     {"type":"subvoid:red_wire","from":"5 1 2 power","to":"3 1 2 power","stops":[],"path":[[44,8,15],[28,8,15]]},
     {"type":"subvoid:red_wire","from":"3 1 2 power","to":"2 1 2 power","stops":[],"path":[[28,8,15],[20,8,15]]},
@@ -209,7 +212,7 @@
     {"type":"subvoid:data_wire","from":"5 1 2 data","to":"3 1 2 data","stops":[],"path":[[43,8,15],[43,9,15],[27,9,15],[27,8,15]]},
     {"type":"subvoid:data_wire","from":"3 1 2 data","to":"2 1 2 data","stops":[],"path":[[27,8,15],[27,9,15],[19,9,15],[19,8,15]]},
     {"type":"subvoid:data_wire","from":"2 1 2 data","to":"3 2 5 data","stops":[],"path":[[19,8,15],[15,8,15],[15,8,39],[27,8,39],[27,16,39]]},
-    {"type":"subvoid:data_wire","from":"4 4 11 data","to":"5 1 2 data","stops":[],"path":[[40,39,92],[40,39,48],[40,25,48],[49,25,48],[49,25,39],[49,24,39],[55,24,39],[55,24,16],[43,24,16],[43,24,15],[43,8,15]]}
+    {"type":"subvoid:data_wire","from":"4 4 11 data","to":"5 1 2 data","stops":[],"path":[[40,39,92],[56,39,92],[56,39,48],[56,28,48],[55,28,48],[55,28,14],[55,8,14],[43,8,14],[43,8,15]]}
   ],
   "markers": {
     "data": {"kind":"link","at":[4,4,3]},

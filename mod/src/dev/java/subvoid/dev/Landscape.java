@@ -31,11 +31,14 @@ import net.minecraft.world.level.levelgen.structure.pieces.StructurePieceSeriali
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import subvoid.mod.Subvoid;
+import subvoid.mod.content.NoteItem;
+import subvoid.mod.places.Builder;
 import subvoid.mod.sky.Skies;
 
 /**
  * Pictures of the real world instead of the {@link Showcase}: {@code -Pviews=land:x,z,up,yaw,pitch,sky,time;...}. With the name of a structure and an @ before it, as in
- * {@code outpost@20,20,10,...}, the first three count from the floor in the middle of the closest one.
+ * {@code outpost@20,20,10,...}, the first three count from the floor in the middle of the closest one. {@code hall}, {@code containers}, {@code cold} and {@code bunker} are new warehouses, and
+ * {@code note} is a piece of paper.
  */
 final class Landscape {
     private static final Logger LOG = LoggerFactory.getLogger(Landscape.class);
@@ -56,6 +59,9 @@ final class Landscape {
     private static final List<View> VIEWS = asked() ? Arrays.stream((ASKED.substring(PREFIX.length()).split(";")[0] + ";" + ASKED.substring(PREFIX.length())).split(";")).map(View::read).toList() : List.of();
     /** The first picture always comes out empty, so the first view is taken twice. */
     private static final int EMPTY = 1_000;
+    /** Kinds of warehouses that it builds itself, without a turn. The first three numbers count from their lowest corner. */
+    private static final List<String> BUILT = List.of("hall", "containers", "cold", "bunker");
+    private static final String NOTE = "note";
     private static final Map<String, BlockPos> MIDDLES = new HashMap<>();
     private static int view = -1;
     private static long since, drawnSince, paused;
@@ -81,6 +87,7 @@ final class Landscape {
             LOG.info("LANDSCAPE {}: the land was there after {} s", view, (now - since) / 1000.0);
             drawnSince = now;
             mc.levelRenderer.allChanged();
+            if (VIEWS.get(view).near.equals(NOTE)) NoteItem.OPENER.accept("Things to do\n- count the crates again\n- tell Marek that the password is lantern42 now\n- find out who eats my food");
         }
         mc.noRender = drawnSince == 0 && view >= 0;
         boolean ready = drawnSince > 0 && now > drawnSince + (view == 0 ? EMPTY : DRAWING);
@@ -98,6 +105,7 @@ final class Landscape {
             mc.stop();
             return;
         }
+        mc.setScreen(null);
         since = now;
         drawnSince = 0;
         View next = VIEWS.get(view);
@@ -108,10 +116,10 @@ final class Landscape {
             Skies.set(level, next.sky);
             player.getAbilities().flying = true;
             player.onUpdateAbilities();
-            BlockPos middle = next.near.isEmpty() ? BlockPos.ZERO : MIDDLES.computeIfAbsent(next.near, name -> find(level, name));
+            BlockPos middle = next.near.isEmpty() || next.near.equals(NOTE) ? BlockPos.ZERO : MIDDLES.computeIfAbsent(next.near, name -> find(level, name));
             double x = middle.getX() + next.x, z = middle.getZ() + next.z;
             // Beside a structure, heights count from its floor
-            int ground = next.near.isEmpty() ? level.getChunk((int) x >> 4, (int) z >> 4).getHeight(Heightmap.Types.MOTION_BLOCKING, (int) x & 15, (int) z & 15) : middle.getY() + 1;
+            int ground = next.near.isEmpty() || next.near.equals(NOTE) ? level.getChunk((int) x >> 4, (int) z >> 4).getHeight(Heightmap.Types.MOTION_BLOCKING, (int) x & 15, (int) z & 15) : middle.getY() + 1;
             player.teleportTo(level, x, ground + next.up, z, next.yaw, next.pitch);
             player.addEffect(new MobEffectInstance(MobEffects.LEVITATION, -1, 255, false, false));
         });
@@ -119,6 +127,13 @@ final class Landscape {
 
     /** The middle of the closest structure of this kind, on its floor. */
     private static BlockPos find(ServerLevel level, String name) {
+        int built = BUILT.indexOf(name);
+        if (built >= 0) {
+            int x = 160 * built;
+            BlockPos corner = new BlockPos(x, level.getChunk(x + 20 >> 4, 0).getHeight(Heightmap.Types.OCEAN_FLOOR, x + 20 & 15, 8), 0);
+            Builder.warehouse(level, name, corner);
+            return corner;
+        }
         var structure = level.registryAccess().registryOrThrow(Registries.STRUCTURE).getHolderOrThrow(ResourceKey.create(Registries.STRUCTURE, Subvoid.id(name)));
         var found = level.getChunkSource().getGenerator().findNearestMapStructure(level, HolderSet.direct(structure), BlockPos.ZERO, 100, false);
         if (found == null) throw new IllegalStateException("There is no " + name + " nearby");
