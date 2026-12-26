@@ -4,10 +4,13 @@ import java.util.List;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
+import net.minecraft.world.phys.AABB;
 import net.neoforged.neoforge.registries.DeferredBlock;
 import subvoid.api.PortKey;
 import subvoid.mod.Convert;
@@ -43,6 +46,7 @@ final class PowerYard {
         Skies.set(level, "low_sun");
         for (BlockPos pos : BlockPos.betweenClosed(at.offset(-4, 0, -4), at.offset(27, 20, 20))) level.setBlock(pos, Blocks.AIR.defaultBlockState(), Block.UPDATE_CLIENTS);
         for (BlockPos pos : BlockPos.betweenClosed(at.offset(-4, -1, -4), at.offset(27, -1, 20))) level.setBlock(pos, Building.INDUSTRIAL_FLOOR.get().defaultBlockState(), Block.UPDATE_CLIENTS);
+        level.getEntitiesOfClass(ItemEntity.class, new AABB(at).inflate(40)).forEach(Entity::discard);
     }
 
     /** Six tables, a sensor and a battery. One of them is not finished. */
