@@ -41,17 +41,19 @@ def exportSites = tasks.register('exportSites', Sync) {
 sourceSets.dev.resources.srcDir exportSites
 
 // The pieces of buildings that the world generates are part of the mod.
-def pieceFiles = rootProject.file('sites/warehouse')
+def pieceFiles = rootProject.file('sites')
+def pieceFolders = pieceFiles.listFiles().findAll { it.directory }*.name.sort()
 def pieces = layout.buildDirectory.dir('pieces')
 def exportPieces = tasks.register('exportPieces', JavaExec) {
-    inputs.files fileTree(pieceFiles), rootProject.file('catalog/blocks.json')
+    inputs.files pieceFolders.collect { fileTree(new File(pieceFiles, it)) }, rootProject.file('catalog/blocks.json')
     outputs.dir pieces
     classpath = project(':editor').sourceSets.main.runtimeClasspath
     mainClass = 'subvoid.editor.Main'
     workingDir = rootProject.projectDir
     def target = pieces.get().asFile
     doFirst { project.delete(target) }
-    args '--export', pieceFiles.path, new File(target, 'data/subvoid/sites/warehouse').path
+    args '--export'
+    pieceFolders.each { args new File(pieceFiles, it).path, new File(target, "data/subvoid/sites/$it").path }
 }
 sourceSets.main.resources.srcDir exportPieces
 

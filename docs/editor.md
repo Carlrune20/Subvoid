@@ -53,7 +53,7 @@ A run saves only if every command works. `editor/src/test/resources/test-room.tx
 examples. `setting` names a machine, and `load` puts a text file on a terminal. `mark loot|spawn|node|link <name> x y z` puts down a marker.
 [warehouses.md](warehouses.md) explains what the markers do in buildings that the world makes.
 
-`subvoid-editor --export <folder> <folder>` exports every site of a folder.
+`subvoid-editor --export <folder> <folder>` exports every site of a folder. More pairs of folders can follow.
 
 ## Site files
 

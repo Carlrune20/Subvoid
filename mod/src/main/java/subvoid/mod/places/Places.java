@@ -4,6 +4,7 @@ import com.mojang.serialization.MapCodec;
 import java.util.function.Supplier;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.server.packs.resources.ResourceManagerReloadListener;
+import net.minecraft.world.level.levelgen.structure.Structure;
 import net.minecraft.world.level.levelgen.structure.StructureType;
 import net.minecraft.world.level.levelgen.structure.pieces.StructurePieceType;
 import net.neoforged.bus.api.IEventBus;
@@ -18,11 +19,12 @@ public final class Places {
     private static final DeferredRegister<StructurePieceType> PIECES = DeferredRegister.create(Registries.STRUCTURE_PIECE, Subvoid.ID);
 
     static final Supplier<StructureType<Warehouse>> WAREHOUSE = TYPES.register("warehouse", () -> type(Warehouse.CODEC));
+    static final Supplier<StructureType<Compound>> COMPOUND = TYPES.register("compound", () -> type(Compound.CODEC));
     static final Supplier<StructurePieceType> PART = PIECES.register("part", () -> PartPiece::new), GROUND = PIECES.register("ground", () -> GroundPiece::new);
 
     private Places() {}
 
-    private static StructureType<Warehouse> type(MapCodec<Warehouse> codec) { return () -> codec; }
+    private static <S extends Structure> StructureType<S> type(MapCodec<S> codec) { return () -> codec; }
 
     public static void register(IEventBus bus) {
         TYPES.register(bus);

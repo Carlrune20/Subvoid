@@ -14,6 +14,7 @@ import java.util.UUID;
 import net.minecraft.core.BlockPos;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.level.EmptyBlockGetter;
+import net.minecraft.world.level.block.Rotation;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.AABB;
 import org.slf4j.Logger;
@@ -40,12 +41,15 @@ final class Joiner implements WireRouter.Space {
     private final Map<BlockState, List<AABB>> shapes = new HashMap<>();
     private final Set<Cell> taken = new HashSet<>(), ports = new HashSet<>();
 
+    /** There is no world yet that the states could turn in. */
+    @SuppressWarnings("deprecation")
     private Joiner(Plan plan) {
         size = plan.size();
         for (Plan.Spot spot : plan.spots()) {
             Part part = Part.get(spot.part());
-            part.states().forEach((at, state) -> blocks.put(at.plus(spot.at()), state));
-            for (Wire wire : part.wires()) wire.cells().forEach(cell -> taken.add(cell.plus(spot.at())));
+            Rotation rotation = Rotation.values()[spot.quarters()];
+            part.states().forEach((at, state) -> blocks.put(spot.in(at), state.rotate(rotation)));
+            for (Wire wire : part.wires()) wire.cells().forEach(cell -> taken.add(cell.turned(spot.quarters()).plus(spot.at())));
         }
     }
 
@@ -55,10 +59,10 @@ final class Joiner implements WireRouter.Space {
         List<Wire> wires = new ArrayList<>();
         for (Plan.Joint joint : plan.joints()) {
             Plan.Spot a = plan.spots().get(joint.a()), b = plan.spots().get(joint.b());
-            List<BlockKey> gaps = Part.get(a.part()).gaps().stream().filter(gap -> gap.name().equals(joint.side())).map(gap -> gap.at().plus(a.at())).toList();
+            List<BlockKey> gaps = Part.get(a.part()).gaps().stream().filter(gap -> gap.name().equals(joint.side())).map(gap -> a.in(gap.at())).toList();
             Map<String, BlockKey> from = Part.get(a.part()).links(), to = Part.get(b.part()).links();
             for (String name : from.keySet().stream().filter(to::containsKey).sorted().toList()) {
-                Wire wire = joiner.connect(name.equals(Part.POWER) ? Bus.POWER : Bus.DATA, from.get(name).plus(a.at()), to.get(name).plus(b.at()), gaps, random);
+                Wire wire = joiner.connect(name.equals(Part.POWER) ? Bus.POWER : Bus.DATA, a.in(from.get(name)), b.in(to.get(name)), gaps, random);
                 if (wire == null) LOG.warn("No way for the {} wire from {} to {}", name, a.part(), b.part());
                 else wires.add(wire);
             }

@@ -1,0 +1,124 @@
+package subvoid.mod.places;
+
+import java.util.HashMap;
+import java.util.HashSet;
+import java.util.List;
+import java.util.Map;
+import java.util.Set;
+import java.util.TreeMap;
+import java.util.UUID;
+import net.minecraft.core.BlockPos;
+import net.minecraft.gametest.framework.GameTest;
+import net.minecraft.gametest.framework.GameTestHelper;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.util.RandomSource;
+import net.minecraft.world.RandomizableContainer;
+import net.minecraft.world.level.ChunkPos;
+import net.minecraft.world.level.block.entity.BlockEntity;
+import net.minecraft.world.level.levelgen.structure.BoundingBox;
+import net.minecraft.world.level.storage.loot.LootTable;
+import net.minecraft.world.phys.AABB;
+import net.neoforged.neoforge.gametest.GameTestHolder;
+import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+import subvoid.api.Wire;
+import subvoid.mod.Convert;
+import subvoid.mod.Subvoid;
+import subvoid.mod.content.ComputerMachine;
+import subvoid.mod.content.Locker;
+import subvoid.mod.content.MachineBlockEntity;
+import subvoid.mod.guard.Guard;
+import subvoid.mod.wiring.WireStorage;
+
+/** All kinds of {@link Compound}. They stand far away from the usual place of a test, like the warehouses in {@link PlaceTests}. */
+@GameTestHolder(Subvoid.ID)
+@PrefixGameTestTemplate(false)
+public final class CompoundTests {
+    private static final Logger LOG = LoggerFactory.getLogger(CompoundTests.class);
+    private static final int SEEDS = 12;
+
+    private CompoundTests() {}
+
+    /** Whatever pieces a compound has, power and data get from each to the next. */
+    @GameTest(template = "empty", timeoutTicks = 2000)
+    public static void allCompoundsFitTogether(GameTestHelper t) {
+        for (Kind kind : Kind.values()) {
+            Set<String> used = new HashSet<>();
+            for (int seed = 0; seed < SEEDS; seed++) {
+                int size = kind.smallest + seed % (kind.largest - kind.smallest + 1);
+                Plan plan = kind.plan(size, RandomSource.create(seed));
+                int expected = 0;
+                for (Plan.Joint joint : plan.joints()) {
+                    Set<String> shared = new HashSet<>(Part.get(plan.spots().get(joint.a()).part()).links().keySet());
+                    shared.retainAll(Part.get(plan.spots().get(joint.b()).part()).links().keySet());
+                    t.assertTrue(shared.contains(Part.POWER), "No power from " + plan.spots().get(joint.a()) + " to " + plan.spots().get(joint.b()));
+                    expected += shared.size();
+                }
+                t.assertValueEqual(Joiner.join(plan, RandomSource.create(seed)).size(), expected, "wires in the compound " + plan.spots());
+                for (Plan.Spot spot : plan.spots()) {
+                    used.add(spot.part());
+                    BoundingBox box = PartPiece.box(Convert.pos(spot.at()), Part.get(spot.part()).size(), spot.quarters());
+                    t.assertTrue(box.minX() >= 0 && box.minZ() >= 0 && box.maxX() < plan.size().x() && box.maxZ() < plan.size().z(), spot + " stands out of the compound");
+                }
+            }
+            LOG.info("PLACES {} uses {} pieces: {}", kind.getSerializedName(), used.size(), used.stream().sorted().toList());
+        }
+        t.succeed();
+    }
+
+    @GameTest(template = "empty", batch = "outpost", timeoutTicks = 400)
+    public static void outpostWorks(GameTestHelper t) { build(t, Kind.OUTPOST, 1, new BlockPos(3000, 0, 9000), 1); }
+
+    private static void build(GameTestHelper t, Kind kind, int quarters, BlockPos corner, long seed) {
+        ServerLevel level = t.getLevel();
+        // The world stays from one run to the next, and a building on top of itself would cut its own wires
+        BlockPos origin = corner.offset(level.random.nextInt(4000) * 16, 0, 0).atY(t.absolutePos(BlockPos.ZERO).getY() + 4);
+        BoundingBox box = PartPiece.box(origin, kind.size(kind.largest), quarters);
+        List<ChunkPos> chunks = ChunkPos.rangeClosed(new ChunkPos(box.minX() - GroundPiece.SLOPE >> 4, box.minZ() - GroundPiece.SLOPE >> 4), new ChunkPos(box.maxX() + GroundPiece.SLOPE >> 4, box.maxZ() + GroundPiece.SLOPE >> 4)).toList();
+        for (ChunkPos chunk : chunks) level.setChunkForced(chunk.x, chunk.z, true);
+        RandomSource random = RandomSource.create(seed);
+        var pieces = Warehouse.pieces(box, origin, quarters, kind.plan(kind.largest, random), random);
+        for (ChunkPos chunk : chunks) {
+            level.getChunk(chunk.x, chunk.z);
+            BoundingBox reach = new BoundingBox(chunk.getMinBlockX(), level.getMinBuildHeight(), chunk.getMinBlockZ(), chunk.getMaxBlockX(), level.getMaxBuildHeight() - 1, chunk.getMaxBlockZ());
+            for (var piece : pieces) if (piece.getBoundingBox().intersects(reach)) piece.postProcess(level, level.structureManager(), level.getChunkSource().getGenerator(), level.random, reach, chunk, origin);
+        }
+        t.startSequence().thenIdle(100).thenExecute(() -> {
+            Map<UUID, Wire> wires = new HashMap<>();
+            Map<String, Integer> states = new TreeMap<>(), loot = new TreeMap<>();
+            Set<String> dark = new HashSet<>();
+            int computers = 0, locked = 0;
+            BoundingBox whole = new BoundingBox(box.minX(), box.minY() - GroundPiece.DEPTH, box.minZ(), box.maxX(), box.maxY(), box.maxZ());
+            for (ChunkPos at : chunks) {
+                for (Wire wire : level.getChunk(at.x, at.z).getData(WireStorage.WIRES)) wires.put(wire.id(), wire);
+                for (BlockEntity entity : level.getChunk(at.x, at.z).getBlockEntities().values()) {
+                    if (!whole.isInside(entity.getBlockPos())) continue;
+                    if (entity instanceof RandomizableContainer container && container.getLootTable() != null) {
+                        t.assertTrue(level.getServer().reloadableRegistries().getLootTable(container.getLootTable()) != LootTable.EMPTY, "There is no " + container.getLootTable());
+                        loot.merge(container.getLootTable().location().getPath().replace("places/", ""), 1, Integer::sum);
+                    }
+                    if (entity instanceof Locker locker && locker.shut()) locked++;
+                    if (entity instanceof ComputerMachine) computers++;
+                    if (entity instanceof MachineBlockEntity machine) {
+                        String name = entity.getBlockState().getBlock().getDescriptionId().replace("block.subvoid.", "") + ": " + machine.reading();
+                        states.merge(name, 1, Integer::sum);
+                        if (name.contains(": 0 W of")) dark.add(name + " at " + entity.getBlockPos().subtract(origin).toShortString());
+                    }
+                }
+            }
+            for (Wire wire : wires.values()) for (var end : List.of(wire.a(), wire.b()))
+                t.assertTrue(level.getBlockEntity(Convert.pos(end.block())) instanceof MachineBlockEntity, "A wire ends in the air at " + end);
+            int guards = level.getEntitiesOfClass(Guard.class, AABB.of(box).inflate(8)).size();
+            LOG.info("PLACES {}: {} wires, {} computers, {} locked, {} guards, loot {}", kind.getSerializedName(), wires.size(), computers, locked, guards, loot);
+            states.forEach((state, count) -> LOG.info("PLACES   {} x {}", count, state));
+            t.assertTrue(dark.isEmpty(), "Something has no power: " + dark);
+            t.assertTrue(guards > 0, "Nobody guards it");
+            t.assertTrue(states.keySet().stream().noneMatch(state -> state.contains("crystal")), "Crystals power it: " + states.keySet());
+            t.assertTrue(states.keySet().stream().filter(state -> state.startsWith("lithium_power_rig")).allMatch(state -> state.endsWith("sealed")), "The batteries are in use: " + states.keySet());
+        }).thenExecute(() -> {
+            level.getEntitiesOfClass(Guard.class, AABB.of(box).inflate(30)).forEach(Guard::discard);
+            for (ChunkPos chunk : chunks) level.setChunkForced(chunk.x, chunk.z, false);
+        }).thenSucceed();
+    }
+}

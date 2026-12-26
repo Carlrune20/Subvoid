@@ -14,8 +14,16 @@ import subvoid.api.BlockKey;
  * gate is across from the loading doors. A depot is only a loading section and one with a generator, and has no fence.
  */
 record Plan(BlockKey size, List<Spot> spots, List<Joint> joints) {
-    /** @param at where its lowest corner goes, in the building before it turns */
-    record Spot(String part, BlockKey at) {}
+    /**
+     * @param at where its lowest corner goes, in the building before it turns
+     * @param quarters how far the piece turns about that block, clockwise
+     */
+    record Spot(String part, BlockKey at, int quarters) {
+        Spot(String part, BlockKey at) { this(part, at, 0); }
+
+        /** Where a block of the piece is in the building. */
+        BlockKey in(BlockKey block) { return block.turned(quarters).plus(at); }
+    }
 
     /** Two pieces, by their numbers, which share all wires that both have a link for.
      * @param side where the first has gaps for them, or null if there is no wall between
@@ -37,7 +45,7 @@ record Plan(BlockKey size, List<Spot> spots, List<Joint> joints) {
     static Plan of(int bays, RandomSource random) { return bays == 0 ? depot(random) : warehouse(bays, random); }
 
     private static Plan warehouse(int bays, RandomSource random) {
-        Builder b = new Builder();
+        Builder b = new Builder("warehouse");
         int ground = b.add("ground_" + pick(GROUND, random), 0, 0, 0);
         b.join(ground, b.add("upper_" + pick(UPPER, random), 0, FLOOR, 0), null);
         List<String> goods = shuffled(GOODS, random), yards = shuffled(YARDS, random);
@@ -60,7 +68,7 @@ record Plan(BlockKey size, List<Spot> spots, List<Joint> joints) {
     }
 
     private static Plan depot(RandomSource random) {
-        Builder b = new Builder();
+        Builder b = new Builder("warehouse");
         boolean mirrored = random.nextBoolean();
         int doors = mirrored ? 1 + BAY : 1, power = mirrored ? 1 : 1 + BAY;
         b.add("gable_west_" + pick(ENDS, random), 0, 0, 0);
@@ -72,20 +80,26 @@ record Plan(BlockKey size, List<Spot> spots, List<Joint> joints) {
         return b.plan(size(0));
     }
 
-    private static String pick(List<String> from, RandomSource random) { return from.get(random.nextInt(from.size())); }
+    static String pick(List<String> from, RandomSource random) { return from.get(random.nextInt(from.size())); }
 
-    private static List<String> shuffled(List<String> list, RandomSource random) {
+    static List<String> shuffled(List<String> list, RandomSource random) {
         List<String> all = new ArrayList<>(list);
         for (int i = all.size(); i > 1; i--) Collections.swap(all, i - 1, random.nextInt(i));
         return all;
     }
 
-    private static final class Builder {
+    static final class Builder {
+        private final String folder;
         private final List<Spot> spots = new ArrayList<>();
         private final List<Joint> joints = new ArrayList<>();
 
-        int add(String part, int x, int y, int z) {
-            spots.add(new Spot("warehouse/" + part, new BlockKey(x, y, z)));
+        /** @param folder where its pieces are */
+        Builder(String folder) { this.folder = folder; }
+
+        int add(String part, int x, int y, int z) { return add(part, new BlockKey(x, y, z), 0); }
+
+        int add(String part, BlockKey at, int quarters) {
+            spots.add(new Spot(folder + "/" + part, at, quarters));
             return spots.size() - 1;
         }
 

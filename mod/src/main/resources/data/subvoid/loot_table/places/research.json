@@ -1,0 +1,186 @@
+{
+  "type": "minecraft:chest",
+  "pools": [
+    {
+      "rolls": {
+        "type": "minecraft:uniform",
+        "min": 3,
+        "max": 5
+      },
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "name": "subvoid:industrial_processor",
+          "weight": 2
+        },
+        {
+          "type": "minecraft:item",
+          "name": "subvoid:industrial_memory",
+          "weight": 3,
+          "functions": [
+            {
+              "function": "minecraft:set_count",
+              "count": {
+                "type": "minecraft:uniform",
+                "min": 1,
+                "max": 2
+              }
+            }
+          ]
+        },
+        {
+          "type": "minecraft:item",
+          "name": "subvoid:industrial_board",
+          "weight": 2
+        },
+        {
+          "type": "minecraft:item",
+          "name": "subvoid:industrial_cooler",
+          "weight": 3
+        },
+        {
+          "type": "minecraft:item",
+          "name": "subvoid:industrial_supply",
+          "weight": 2
+        },
+        {
+          "type": "minecraft:item",
+          "name": "subvoid:industrial_control",
+          "weight": 3
+        },
+        {
+          "type": "minecraft:item",
+          "name": "subvoid:industrial_graphics",
+          "weight": 1
+        },
+        {
+          "type": "minecraft:item",
+          "name": "subvoid:basic_microcontroller",
+          "weight": 3,
+          "functions": [
+            {
+              "function": "minecraft:set_count",
+              "count": {
+                "type": "minecraft:uniform",
+                "min": 1,
+                "max": 2
+              }
+            }
+          ]
+        },
+        {
+          "type": "minecraft:item",
+          "name": "subvoid:basic_network",
+          "weight": 3
+        },
+        {
+          "type": "minecraft:item",
+          "name": "subvoid:basic_radio",
+          "weight": 2
+        },
+        {
+          "type": "minecraft:item",
+          "name": "subvoid:ssd_disk",
+          "weight": 3
+        },
+        {
+          "type": "minecraft:item",
+          "name": "subvoid:usb_cable",
+          "weight": 3,
+          "functions": [
+            {
+              "function": "minecraft:set_count",
+              "count": {
+                "type": "minecraft:uniform",
+                "min": 1,
+                "max": 2
+              }
+            }
+          ]
+        },
+        {
+          "type": "minecraft:item",
+          "name": "subvoid:sensor",
+          "weight": 3,
+          "functions": [
+            {
+              "function": "minecraft:set_count",
+              "count": {
+                "type": "minecraft:uniform",
+                "min": 1,
+                "max": 2
+              }
+            }
+          ]
+        },
+        {
+          "type": "minecraft:item",
+          "name": "subvoid:containment_glass",
+          "weight": 3,
+          "functions": [
+            {
+              "function": "minecraft:set_count",
+              "count": {
+                "type": "minecraft:uniform",
+                "min": 4,
+                "max": 10
+              }
+            }
+          ]
+        },
+        {
+          "type": "minecraft:item",
+          "name": "subvoid:lab_tile",
+          "weight": 3,
+          "functions": [
+            {
+              "function": "minecraft:set_count",
+              "count": {
+                "type": "minecraft:uniform",
+                "min": 8,
+                "max": 24
+              }
+            }
+          ]
+        },
+        {
+          "type": "minecraft:item",
+          "name": "subvoid:painkillers",
+          "weight": 3,
+          "functions": [
+            {
+              "function": "minecraft:set_count",
+              "count": {
+                "type": "minecraft:uniform",
+                "min": 1,
+                "max": 2
+              }
+            }
+          ]
+        },
+        {
+          "type": "minecraft:item",
+          "name": "subvoid:lithium_cell",
+          "weight": 3,
+          "functions": [
+            {
+              "function": "minecraft:set_count",
+              "count": {
+                "type": "minecraft:uniform",
+                "min": 1,
+                "max": 2
+              }
+            },
+            {
+              "function": "minecraft:set_components",
+              "components": {
+                "subvoid:energy": 64800000
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "random_sequence": "subvoid:places/research"
+}

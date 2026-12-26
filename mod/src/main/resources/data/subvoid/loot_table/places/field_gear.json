@@ -1,0 +1,223 @@
+{
+  "type": "minecraft:chest",
+  "pools": [
+    {
+      "rolls": {
+        "type": "minecraft:uniform",
+        "min": 1,
+        "max": 2
+      },
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "name": "subvoid:rifleman_helmet",
+          "weight": 3
+        },
+        {
+          "type": "minecraft:item",
+          "name": "subvoid:rifleman_chest",
+          "weight": 3
+        },
+        {
+          "type": "minecraft:item",
+          "name": "subvoid:rifleman_legs",
+          "weight": 3
+        },
+        {
+          "type": "minecraft:item",
+          "name": "subvoid:rifleman_boots",
+          "weight": 3
+        },
+        {
+          "type": "minecraft:item",
+          "name": "subvoid:comms_helmet",
+          "weight": 1
+        },
+        {
+          "type": "minecraft:item",
+          "name": "subvoid:comms_chest",
+          "weight": 1
+        },
+        {
+          "type": "minecraft:item",
+          "name": "subvoid:kevlar_chest",
+          "weight": 3
+        },
+        {
+          "type": "minecraft:item",
+          "name": "subvoid:kevlar_helmet",
+          "weight": 3
+        }
+      ]
+    },
+    {
+      "rolls": {
+        "type": "minecraft:uniform",
+        "min": 1,
+        "max": 3
+      },
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "name": "subvoid:ammo_9mm",
+          "weight": 6,
+          "functions": [
+            {
+              "function": "minecraft:set_count",
+              "count": {
+                "type": "minecraft:uniform",
+                "min": 12,
+                "max": 30
+              }
+            }
+          ]
+        },
+        {
+          "type": "minecraft:item",
+          "name": "subvoid:ammo_5_56mm",
+          "weight": 6,
+          "functions": [
+            {
+              "function": "minecraft:set_count",
+              "count": {
+                "type": "minecraft:uniform",
+                "min": 12,
+                "max": 30
+              }
+            }
+          ]
+        },
+        {
+          "type": "minecraft:item",
+          "name": "subvoid:ammo_7_62mm",
+          "weight": 4,
+          "functions": [
+            {
+              "function": "minecraft:set_count",
+              "count": {
+                "type": "minecraft:uniform",
+                "min": 8,
+                "max": 20
+              }
+            }
+          ]
+        },
+        {
+          "type": "minecraft:item",
+          "name": "subvoid:ammo_buckshot",
+          "weight": 4,
+          "functions": [
+            {
+              "function": "minecraft:set_count",
+              "count": {
+                "type": "minecraft:uniform",
+                "min": 4,
+                "max": 12
+              }
+            }
+          ]
+        },
+        {
+          "type": "minecraft:item",
+          "name": "subvoid:ammo_5_56mm_ap",
+          "weight": 1,
+          "functions": [
+            {
+              "function": "minecraft:set_count",
+              "count": {
+                "type": "minecraft:uniform",
+                "min": 10,
+                "max": 24
+              }
+            }
+          ]
+        },
+        {
+          "type": "minecraft:item",
+          "name": "subvoid:ammo_7_62mm_ap",
+          "weight": 1,
+          "functions": [
+            {
+              "function": "minecraft:set_count",
+              "count": {
+                "type": "minecraft:uniform",
+                "min": 8,
+                "max": 16
+              }
+            }
+          ]
+        },
+        {
+          "type": "minecraft:item",
+          "name": "subvoid:ammo_9mm_ap",
+          "weight": 1,
+          "functions": [
+            {
+              "function": "minecraft:set_count",
+              "count": {
+                "type": "minecraft:uniform",
+                "min": 10,
+                "max": 24
+              }
+            }
+          ]
+        },
+        {
+          "type": "minecraft:item",
+          "name": "subvoid:ammo_slug",
+          "weight": 2,
+          "functions": [
+            {
+              "function": "minecraft:set_count",
+              "count": {
+                "type": "minecraft:uniform",
+                "min": 4,
+                "max": 10
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "rolls": {
+        "type": "minecraft:uniform",
+        "min": 0,
+        "max": 1
+      },
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "name": "subvoid:combat_knife",
+          "weight": 3
+        },
+        {
+          "type": "minecraft:item",
+          "name": "subvoid:medkit",
+          "weight": 1
+        },
+        {
+          "type": "minecraft:item",
+          "name": "subvoid:tablet",
+          "weight": 1
+        },
+        {
+          "type": "minecraft:item",
+          "name": "subvoid:meter",
+          "weight": 1
+        },
+        {
+          "type": "minecraft:item",
+          "name": "subvoid:welder",
+          "weight": 1
+        },
+        {
+          "type": "minecraft:item",
+          "name": "subvoid:crowbar",
+          "weight": 2
+        }
+      ]
+    }
+  ],
+  "random_sequence": "subvoid:places/field_gear"
+}

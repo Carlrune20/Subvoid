@@ -31,7 +31,8 @@ final class GroundPiece extends StructurePiece {
     /** Width of the slope around the building. */
     static final int SLOPE = 8;
     /** How deep holes under a building are filled, and how high hills on it are taken away. */
-    private static final int DEPTH = 24, HEIGHT = 40;
+    static final int DEPTH = 24;
+    private static final int HEIGHT = 40;
     /** Blocks up or down for each block to the side. */
     private static final double STEEPNESS = 0.7;
     /** Blocks of soil under what covers the ground. */
