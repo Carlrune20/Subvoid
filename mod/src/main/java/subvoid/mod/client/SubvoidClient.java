@@ -149,9 +149,12 @@ public final class SubvoidClient {
             event.registerEntityRenderer(Guards.GUARD.get(), GuardRenderer::new);
         }
 
-        /** Players can wear what glows too. */
+        /** Players can wear what glows too, and backpacks. */
         @SubscribeEvent
-        static void onLayers(EntityRenderersEvent.AddLayers event) { for (var skin : event.getSkins()) if (event.getSkin(skin) instanceof PlayerRenderer renderer) renderer.addLayer(new VisorLayer<>(renderer)); }
+        static void onLayers(EntityRenderersEvent.AddLayers event) { for (var skin : event.getSkins()) if (event.getSkin(skin) instanceof PlayerRenderer renderer) {
+            renderer.addLayer(new VisorLayer<>(renderer));
+            renderer.addLayer(new BackpackLayer(renderer));
+        } }
 
         @SubscribeEvent
         static void onSky(RegisterDimensionSpecialEffectsEvent event) {

@@ -26,7 +26,9 @@ import net.neoforged.neoforge.client.event.ScreenEvent;
 import org.jetbrains.annotations.Nullable;
 import subvoid.mod.Subvoid;
 import subvoid.mod.arms.Protection;
+import subvoid.mod.body.Backpacks;
 import subvoid.mod.body.Body;
+import subvoid.mod.body.Pack;
 import subvoid.mod.client.Tactical.Icon;
 import subvoid.sim.arms.Armor;
 import subvoid.sim.body.Vitals;
@@ -34,7 +36,7 @@ import subvoid.sim.body.Vitals;
 /** The inventory of survival mode. What it holds and how it is used is the game's own. */
 @EventBusSubscriber(modid = Subvoid.ID, value = Dist.CLIENT)
 final class FieldInventory extends EffectRenderingInventoryScreen<InventoryMenu> {
-    private static final int WIDTH = 360, HEIGHT = 140, STEP = 18, AWAY = -10_000;
+    private static final int WIDTH = 360, HEIGHT = 140, STEP = 18, AWAY = Backpacks.AWAY;
     private static final int LEFT = 5, RIGHT = 166, HEADER = 21, ITEMS = 169;
     private static final int WORN_X = 11, FIGURE = 33, STATS = 67, STATS_STEP = 23, TOTAL = 117;
     private static final int QUICK = 112, SHIELD = 11, BODY = 27;
@@ -47,6 +49,12 @@ final class FieldInventory extends EffectRenderingInventoryScreen<InventoryMenu>
     private static final String[] COLUMN_NAMES = {"bullets", "insulation", "blasts", "blades"};
     private static final int LINE = 0xFF1A1D20;
 
+    /** The backpack is below the rest, on a sheet that is as high as the backpack needs. It is made of strips of the one above. */
+    private static final int BELOW = HEIGHT + 2, INSET = 5, HEAD = 15, FOOT = 4, PER_ROW = 9, MOST_ROWS = Math.ceilDiv(Pack.MOST, PER_ROW);
+    private static final int PACK_ROWS = BELOW + INSET + HEAD, PACK_X = 11, PACK_NAME = 34;
+    /** Where the strips are on the sheet. The plain row has no slots, and any number of it makes a panel. */
+    private static final int RIM = 2, PANEL_TOP = 18, PLAIN_ROW = 31, ROW_TOP = 33, PANEL_FOOT = 131;
+
     /** The tab that was open last. */
     private static boolean crafting;
 
@@ -56,7 +64,8 @@ final class FieldInventory extends EffectRenderingInventoryScreen<InventoryMenu>
     FieldInventory(Player player) {
         super(player.inventoryMenu, player.getInventory(), Component.translatable("subvoid.inventory.title"));
         imageWidth = WIDTH;
-        imageHeight = HEIGHT;
+        // Always the room for the largest backpack, so that nothing jumps away from the mouse when someone puts one on.
+        imageHeight = below(MOST_ROWS);
         places = menu.slots.stream().map(slot -> new int[] {slot.x, slot.y}).toArray(int[][]::new);
     }
 
@@ -87,6 +96,15 @@ final class FieldInventory extends EffectRenderingInventoryScreen<InventoryMenu>
         for (int i = 0; i < places.length; i++) put(i, places[i][0], places[i][1]);
     }
 
+    private static int below(int rows) { return PACK_ROWS + STEP * rows + FOOT + INSET; }
+
+    private Pack pack() { return Backpacks.pack(minecraft.player); }
+
+    /** The rows of the backpack. There is one without any too, for the slot to put it in. */
+    private int rows() { return Math.max(1, Math.ceilDiv(pack().slots(), PER_ROW)); }
+
+    @Override protected boolean hasClickedOutside(double mouseX, double mouseY, int left, int top, int button) { return mouseX < left || mouseX >= left + WIDTH || mouseY < top || mouseY >= top + below(rows()); }
+
     private void put(int slot, int x, int y) {
         menu.slots.get(slot).x = x;
         menu.slots.get(slot).y = y;
@@ -98,12 +116,15 @@ final class FieldInventory extends EffectRenderingInventoryScreen<InventoryMenu>
         for (int i = 0; i < ARMOR.length; i++) put(InventoryMenu.ARMOR_SLOT_START + i, WORN_X, WORN_Y[i]);
         for (int i = 0; i < 27; i++) put(InventoryMenu.INV_SLOT_START + i, ITEMS + i % 9 * STEP, 34 + i / 9 * STEP);
         for (int i = 0; i < 9; i++) put(InventoryMenu.USE_ROW_SLOT_START + i, ITEMS + i * STEP, QUICK);
+        put(Backpacks.SLOT, PACK_X, PACK_ROWS + 1);
+        for (int i = 0; i < Pack.MOST; i++) put(Backpacks.SLOT + 1 + i, i < pack().slots() ? ITEMS + i % PER_ROW * STEP : Backpacks.AWAY, PACK_ROWS + 1 + i / PER_ROW * STEP);
     }
 
     // Drawing
 
     @Override
     public void render(GuiGraphics g, int mouseX, int mouseY, float partialTick) {
+        place(); // Someone may have changed their backpack
         super.render(g, mouseX, mouseY, partialTick);
         renderTooltip(g, mouseX, mouseY);
         Component about = about(mouseX - leftPos, mouseY - topPos);
@@ -141,7 +162,31 @@ final class FieldInventory extends EffectRenderingInventoryScreen<InventoryMenu>
         Lettering.NORMAL.write(g, I18n.get("subvoid.inventory.body"), x + BODY, y + TOTAL + 1, Tactical.PALE, false);
         total(g, player, x + STATS, y + TOTAL);
         rail(g, player, x + RAIL, y);
+        backpack(g, x, y);
         InventoryScreen.renderEntityInInventoryFollowsMouse(g, x + FIGURE, y + 32, x + FIGURE + 33, y + 110, 31, 0.0625f, mouseX, mouseY, player);
+    }
+
+    private void backpack(GuiGraphics g, int x, int y) {
+        Pack pack = pack();
+        int rows = rows(), top = y + BELOW, body = y + PACK_ROWS, end = body + STEP * rows, left = x + LEFT, right = x + RIGHT;
+        Tactical.sheet(g, x, top, 0, 0, WIDTH, RIM);
+        Tactical.sheet(g, x, top + RIM, 0, PANEL_TOP - INSET + RIM, WIDTH, PLAIN_ROW - PANEL_TOP + INSET - RIM);
+        for (int at = top + INSET + PLAIN_ROW - PANEL_TOP; at < end; at++) Tactical.sheet(g, x, at, 0, PLAIN_ROW, WIDTH, 1);
+        Tactical.sheet(g, x, end, 0, PANEL_FOOT, WIDTH, FOOT + INSET);
+        // Without the last line between the numbers on the right
+        Tactical.sheet(g, x + RAIL, end, RAIL, PANEL_FOOT - FOOT - INSET, TAB, FOOT + INSET - RIM);
+        Tactical.sheet(g, x + PACK_X - 1, body, ITEMS - 1, ROW_TOP, STEP, STEP);
+        for (int row = 0; row < rows; row++) {
+            int slots = Math.clamp(pack.slots() - row * PER_ROW, 0, PER_ROW);
+            if (slots > 0) Tactical.sheet(g, x + ITEMS - 1, body + STEP * row, ITEMS - 1, ROW_TOP, slots * STEP, STEP);
+        }
+        Lettering.NORMAL.write(g, I18n.get("subvoid.inventory.backpack"), left + 6, top + INSET + 3, Tactical.PALE, false);
+        String name = I18n.get(pack.isEmpty() ? "subvoid.inventory.backpack.none" : pack.worn().getDescriptionId());
+        Lettering.NORMAL.write(g, name, x + PACK_NAME, body + 6, pack.isEmpty() ? Tactical.DIM : Tactical.GREEN, false);
+        if (pack.isEmpty()) return;
+        Lettering.NORMAL.write(g, I18n.get("subvoid.inventory.backpack.contents"), right + 6, top + INSET + 3, Tactical.PALE, false);
+        String room = pack.used() + " / " + pack.slots();
+        Lettering.SMALL.write(g, room, right + 155 - Lettering.SMALL.width(room), top + INSET + 3.5, Tactical.DIM, false);
     }
 
     private static void grid(GuiGraphics g, int x, int y) {

@@ -7,6 +7,7 @@ import net.neoforged.neoforge.common.NeoForge;
 import subvoid.mod.arms.Guns;
 import subvoid.mod.arms.Protection;
 import subvoid.mod.arms.Shooting;
+import subvoid.mod.body.Backpacks;
 import subvoid.mod.body.Body;
 import subvoid.mod.body.LootBag;
 import subvoid.mod.body.Movement;
@@ -61,6 +62,7 @@ public final class Subvoid {
         NeoForge.EVENT_BUS.register(Body.class);
         NeoForge.EVENT_BUS.register(Movement.class);
         NeoForge.EVENT_BUS.register(OneHand.class);
+        NeoForge.EVENT_BUS.register(Backpacks.class);
         NeoForge.EVENT_BUS.register(LootBag.class);
         NeoForge.EVENT_BUS.register(NoMobs.class);
         NeoForge.EVENT_BUS.register(Shooting.class);
