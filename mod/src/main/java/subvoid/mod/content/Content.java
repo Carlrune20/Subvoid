@@ -185,8 +185,19 @@ public final class Content {
             with(Plumbing.ports(Bus.WATER, Side.NORTH, Side.SOUTH, Side.WEST, Side.EAST, Side.DOWN), pipe("steam", Bus.STEAM, Flow.OUT, Side.UP), data(Flow.BOTH, Side.NORTH, 6, 1)));
     public static final DeferredBlock<MachineBlock> REACTOR_CHAMBER = facing("reactor_chamber", machinery().strength(6, 30), Reactor.Chamber::new,
             with(Plumbing.ports(Bus.WATER, Side.NORTH, Side.SOUTH, Side.WEST, Side.EAST, Side.DOWN), pipe("steam", Bus.STEAM, Flow.OUT, Side.UP)));
+    /** A reactor that people build in a pool. */
+    public static final DeferredBlock<MachineBlock> FUEL_ASSEMBLY = machine("fuel_assembly", () -> new Vessel.AssemblyBlock(machinery().lightLevel(state -> state.getValue(MachineBlock.ACTIVE) ? 9 : 0)));
+    public static final DeferredBlock<Vessel.RodBlock> CONTROL_ROD = block("control_rod", () -> new Vessel.RodBlock(machinery(), Block.box(5, 0, 5, 11, 16, 11))), ROD_FRAME = block("rod_frame", () -> new Vessel.RodBlock(machinery(), Block.box(0, 13, 0, 16, 16, 16)));
+    public static final DeferredBlock<MachineBlock> ROD_DRIVE = facing("rod_drive", machinery(), Pulleys.RodDrive::new,
+            shaft("left", Flow.IN, Side.EAST), shaft("right", Flow.IN, Side.WEST), power("power", Flow.IN, Side.UP), data(Flow.BOTH, Side.NORTH, 6, 6));
+    public static final DeferredBlock<MachineBlock> VESSEL_INLET = facing("vessel_inlet", machinery().strength(6, 30), Vessel.Inlet::new, pipe("water", Bus.WATER, Flow.IN, Side.NORTH)),
+            VESSEL_OUTLET = facing("vessel_outlet", machinery().strength(6, 30), Vessel.Outlet::new, pipe("hot", Bus.HOT_WATER, Flow.OUT, Side.NORTH), data(Flow.OUT, Side.NORTH, 6, 1));
+    public static final DeferredBlock<MachineBlock> HOT_WATER_PIPE = machine("hot_water_pipe", () -> new Plumbing.PipelineBlock(machinery(), Bus.HOT_WATER));
+    /** Hot water comes in on its right, seen from the front, and leaves on its left. */
+    public static final DeferredBlock<MachineBlock> STEAM_GENERATOR = facing("steam_generator", machinery(), Vessel.SteamGenerator::new, pipe("hot", Bus.HOT_WATER, Flow.IN, Side.WEST), pipe("cooled", Bus.WATER, Flow.OUT, Side.EAST),
+            pipe("water", Bus.WATER, Flow.IN, Side.SOUTH), pipe("steam", Bus.STEAM, Flow.OUT, Side.UP), data(Flow.OUT, Side.NORTH, 6, 1));
     /** Everything in a steam plant. */
-    static final List<DeferredBlock<MachineBlock>> STEAM = List.of(GEOTHERMAL_TAP, REACTOR_CORE, REACTOR_CHAMBER, STEAM_TURBINE, CONDENSER, WATER_PUMP, WATER_TANK, WATER_PIPE, STEAM_PIPE, WATER_VALVE, STEAM_VALVE, STEAM_VENT);
+    static final List<DeferredBlock<? extends Block>> STEAM = List.of(GEOTHERMAL_TAP, REACTOR_CORE, REACTOR_CHAMBER, FUEL_ASSEMBLY, CONTROL_ROD, ROD_FRAME, ROD_DRIVE, VESSEL_INLET, VESSEL_OUTLET, STEAM_GENERATOR, HOT_WATER_PIPE, STEAM_TURBINE, CONDENSER, WATER_PUMP, WATER_TANK, WATER_PIPE, STEAM_PIPE, WATER_VALVE, STEAM_VALVE, STEAM_VENT);
 
     /** What goes into the grid of a reactor. */
     public static final DeferredItem<Item> FUEL_ROD = ITEMS.registerSimpleItem("fuel_rod", new Item.Properties().durability(1000)), SPENT_FUEL_ROD = ITEMS.registerSimpleItem("spent_fuel_rod", new Item.Properties().stacksTo(1)),

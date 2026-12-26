@@ -24,6 +24,8 @@ import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.block.state.properties.BlockStateProperties;
+import net.minecraft.world.level.material.Fluids;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.shapes.Shapes;
 import net.minecraft.world.phys.shapes.VoxelShape;
@@ -73,7 +75,8 @@ record Assembly(List<Piece> pieces, List<Area> welds, List<Wire> wires) {
             if (entity != null) level.removeBlockEntity(at);
         }
         welded.welds().forEach(area -> Welds.remove(level, area));
-        for (BlockPos at : places) level.setBlock(at, Blocks.AIR.defaultBlockState(), QUIET);
+        // What stood in water leaves it behind
+        for (BlockPos at : places) level.setBlock(at, level.getFluidState(at).createLegacyBlock(), QUIET);
         Wiring.adapt(level, places);
         return new Assembly(List.copyOf(taken), welded.trimmed().stream().map(area -> moved(area, back)).toList(), wires.stream().map(wire -> moved(wire, back)).toList());
     }
@@ -84,12 +87,13 @@ record Assembly(List<Piece> pieces, List<Area> welds, List<Wire> wires) {
         for (Piece piece : pieces) {
             BlockPos at = origin.offset(piece.at);
             if (!level.getBlockState(at).canBeReplaced()) level.destroyBlock(at, true);
-            level.setBlock(at, piece.state, QUIET);
+            BlockState state = piece.state.hasProperty(BlockStateProperties.WATERLOGGED) ? piece.state.setValue(BlockStateProperties.WATERLOGGED, level.getFluidState(at).isSourceOfType(Fluids.WATER)) : piece.state;
+            level.setBlock(at, state, QUIET);
             BlockEntity entity = piece.data == null ? null : level.getBlockEntity(at);
             if (entity != null) {
                 entity.loadWithComponents(piece.data, level.registryAccess());
                 entity.setChanged();
-                level.sendBlockUpdated(at, piece.state, piece.state, Block.UPDATE_CLIENTS);
+                level.sendBlockUpdated(at, state, state, Block.UPDATE_CLIENTS);
             }
         }
         welds.forEach(area -> Welds.add(level, moved(area, shift)));

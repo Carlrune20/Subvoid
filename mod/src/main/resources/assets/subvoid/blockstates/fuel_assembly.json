@@ -1,0 +1,64 @@
+{
+  "variants": {
+    "active=false,rods=0,waterlogged=false": {
+      "model": "subvoid:block/fuel_assembly_0"
+    },
+    "active=false,rods=0,waterlogged=true": {
+      "model": "subvoid:block/fuel_assembly_0"
+    },
+    "active=true,rods=0,waterlogged=false": {
+      "model": "subvoid:block/fuel_assembly_0_active"
+    },
+    "active=true,rods=0,waterlogged=true": {
+      "model": "subvoid:block/fuel_assembly_0_active"
+    },
+    "active=false,rods=1,waterlogged=false": {
+      "model": "subvoid:block/fuel_assembly_1"
+    },
+    "active=false,rods=1,waterlogged=true": {
+      "model": "subvoid:block/fuel_assembly_1"
+    },
+    "active=true,rods=1,waterlogged=false": {
+      "model": "subvoid:block/fuel_assembly_1_active"
+    },
+    "active=true,rods=1,waterlogged=true": {
+      "model": "subvoid:block/fuel_assembly_1_active"
+    },
+    "active=false,rods=2,waterlogged=false": {
+      "model": "subvoid:block/fuel_assembly_2"
+    },
+    "active=false,rods=2,waterlogged=true": {
+      "model": "subvoid:block/fuel_assembly_2"
+    },
+    "active=true,rods=2,waterlogged=false": {
+      "model": "subvoid:block/fuel_assembly_2_active"
+    },
+    "active=true,rods=2,waterlogged=true": {
+      "model": "subvoid:block/fuel_assembly_2_active"
+    },
+    "active=false,rods=3,waterlogged=false": {
+      "model": "subvoid:block/fuel_assembly_3"
+    },
+    "active=false,rods=3,waterlogged=true": {
+      "model": "subvoid:block/fuel_assembly_3"
+    },
+    "active=true,rods=3,waterlogged=false": {
+      "model": "subvoid:block/fuel_assembly_3_active"
+    },
+    "active=true,rods=3,waterlogged=true": {
+      "model": "subvoid:block/fuel_assembly_3_active"
+    },
+    "active=false,rods=4,waterlogged=false": {
+      "model": "subvoid:block/fuel_assembly_4"
+    },
+    "active=false,rods=4,waterlogged=true": {
+      "model": "subvoid:block/fuel_assembly_4"
+    },
+    "active=true,rods=4,waterlogged=false": {
+      "model": "subvoid:block/fuel_assembly_4_active"
+    },
+    "active=true,rods=4,waterlogged=true": {
+      "model": "subvoid:block/fuel_assembly_4_active"
+    }
+  }
+}

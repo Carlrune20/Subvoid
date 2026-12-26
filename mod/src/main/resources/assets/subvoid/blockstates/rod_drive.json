@@ -1,0 +1,34 @@
+{
+  "variants": {
+    "active=false,facing=north": {
+      "model": "subvoid:block/rod_drive"
+    },
+    "active=true,facing=north": {
+      "model": "subvoid:block/rod_drive"
+    },
+    "active=false,facing=east": {
+      "model": "subvoid:block/rod_drive",
+      "y": 90
+    },
+    "active=true,facing=east": {
+      "model": "subvoid:block/rod_drive",
+      "y": 90
+    },
+    "active=false,facing=south": {
+      "model": "subvoid:block/rod_drive",
+      "y": 180
+    },
+    "active=true,facing=south": {
+      "model": "subvoid:block/rod_drive",
+      "y": 180
+    },
+    "active=false,facing=west": {
+      "model": "subvoid:block/rod_drive",
+      "y": 270
+    },
+    "active=true,facing=west": {
+      "model": "subvoid:block/rod_drive",
+      "y": 270
+    }
+  }
+}

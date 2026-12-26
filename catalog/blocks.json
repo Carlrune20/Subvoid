@@ -38834,6 +38834,55 @@
       ]
     },
     {
+      "id": "subvoid:control_rod",
+      "material": {
+        "breachTier": 1,
+        "toughness": 25.0,
+        "reflectivity": 0.3,
+        "roughness": 0.5,
+        "wetness": 0.3,
+        "absorbLow": 0.08,
+        "absorbMid": 0.08,
+        "absorbHigh": 0.07,
+        "soundLoss": 22.0
+      },
+      "states": [
+        {
+          "properties": {
+            "waterlogged": "true"
+          },
+          "light": 0,
+          "shape": [
+            [
+              0.3125,
+              0.0,
+              0.3125,
+              0.6875,
+              1.0,
+              0.6875
+            ]
+          ]
+        },
+        {
+          "properties": {
+            "waterlogged": "false"
+          },
+          "default": true,
+          "light": 0,
+          "shape": [
+            [
+              0.3125,
+              0.0,
+              0.3125,
+              0.6875,
+              1.0,
+              0.6875
+            ]
+          ]
+        }
+      ]
+    },
+    {
       "id": "subvoid:corner_gearbox",
       "material": {
         "breachTier": 1,
@@ -62812,6 +62861,406 @@
       ]
     },
     {
+      "id": "subvoid:fuel_assembly",
+      "material": {
+        "breachTier": 1,
+        "toughness": 25.0,
+        "reflectivity": 0.3,
+        "roughness": 0.5,
+        "wetness": 0.3,
+        "absorbLow": 0.08,
+        "absorbMid": 0.08,
+        "absorbHigh": 0.07,
+        "soundLoss": 22.0
+      },
+      "settings": [
+        "rods"
+      ],
+      "states": [
+        {
+          "properties": {
+            "active": "true",
+            "rods": "0",
+            "waterlogged": "true"
+          },
+          "light": 9,
+          "shape": [
+            [
+              0.0625,
+              0.0,
+              0.0625,
+              0.9375,
+              1.0,
+              0.9375
+            ]
+          ],
+          "ports": []
+        },
+        {
+          "properties": {
+            "active": "true",
+            "rods": "0",
+            "waterlogged": "false"
+          },
+          "light": 9,
+          "shape": [
+            [
+              0.0625,
+              0.0,
+              0.0625,
+              0.9375,
+              1.0,
+              0.9375
+            ]
+          ],
+          "ports": []
+        },
+        {
+          "properties": {
+            "active": "true",
+            "rods": "1",
+            "waterlogged": "true"
+          },
+          "light": 9,
+          "shape": [
+            [
+              0.0625,
+              0.0,
+              0.0625,
+              0.9375,
+              1.0,
+              0.9375
+            ]
+          ],
+          "ports": []
+        },
+        {
+          "properties": {
+            "active": "true",
+            "rods": "1",
+            "waterlogged": "false"
+          },
+          "light": 9,
+          "shape": [
+            [
+              0.0625,
+              0.0,
+              0.0625,
+              0.9375,
+              1.0,
+              0.9375
+            ]
+          ],
+          "ports": []
+        },
+        {
+          "properties": {
+            "active": "true",
+            "rods": "2",
+            "waterlogged": "true"
+          },
+          "light": 9,
+          "shape": [
+            [
+              0.0625,
+              0.0,
+              0.0625,
+              0.9375,
+              1.0,
+              0.9375
+            ]
+          ],
+          "ports": []
+        },
+        {
+          "properties": {
+            "active": "true",
+            "rods": "2",
+            "waterlogged": "false"
+          },
+          "light": 9,
+          "shape": [
+            [
+              0.0625,
+              0.0,
+              0.0625,
+              0.9375,
+              1.0,
+              0.9375
+            ]
+          ],
+          "ports": []
+        },
+        {
+          "properties": {
+            "active": "true",
+            "rods": "3",
+            "waterlogged": "true"
+          },
+          "light": 9,
+          "shape": [
+            [
+              0.0625,
+              0.0,
+              0.0625,
+              0.9375,
+              1.0,
+              0.9375
+            ]
+          ],
+          "ports": []
+        },
+        {
+          "properties": {
+            "active": "true",
+            "rods": "3",
+            "waterlogged": "false"
+          },
+          "light": 9,
+          "shape": [
+            [
+              0.0625,
+              0.0,
+              0.0625,
+              0.9375,
+              1.0,
+              0.9375
+            ]
+          ],
+          "ports": []
+        },
+        {
+          "properties": {
+            "active": "true",
+            "rods": "4",
+            "waterlogged": "true"
+          },
+          "light": 9,
+          "shape": [
+            [
+              0.0625,
+              0.0,
+              0.0625,
+              0.9375,
+              1.0,
+              0.9375
+            ]
+          ],
+          "ports": []
+        },
+        {
+          "properties": {
+            "active": "true",
+            "rods": "4",
+            "waterlogged": "false"
+          },
+          "light": 9,
+          "shape": [
+            [
+              0.0625,
+              0.0,
+              0.0625,
+              0.9375,
+              1.0,
+              0.9375
+            ]
+          ],
+          "ports": []
+        },
+        {
+          "properties": {
+            "active": "false",
+            "rods": "0",
+            "waterlogged": "true"
+          },
+          "light": 0,
+          "shape": [
+            [
+              0.0625,
+              0.0,
+              0.0625,
+              0.9375,
+              1.0,
+              0.9375
+            ]
+          ],
+          "ports": []
+        },
+        {
+          "properties": {
+            "active": "false",
+            "rods": "0",
+            "waterlogged": "false"
+          },
+          "default": true,
+          "light": 0,
+          "shape": [
+            [
+              0.0625,
+              0.0,
+              0.0625,
+              0.9375,
+              1.0,
+              0.9375
+            ]
+          ],
+          "ports": []
+        },
+        {
+          "properties": {
+            "active": "false",
+            "rods": "1",
+            "waterlogged": "true"
+          },
+          "light": 0,
+          "shape": [
+            [
+              0.0625,
+              0.0,
+              0.0625,
+              0.9375,
+              1.0,
+              0.9375
+            ]
+          ],
+          "ports": []
+        },
+        {
+          "properties": {
+            "active": "false",
+            "rods": "1",
+            "waterlogged": "false"
+          },
+          "light": 0,
+          "shape": [
+            [
+              0.0625,
+              0.0,
+              0.0625,
+              0.9375,
+              1.0,
+              0.9375
+            ]
+          ],
+          "ports": []
+        },
+        {
+          "properties": {
+            "active": "false",
+            "rods": "2",
+            "waterlogged": "true"
+          },
+          "light": 0,
+          "shape": [
+            [
+              0.0625,
+              0.0,
+              0.0625,
+              0.9375,
+              1.0,
+              0.9375
+            ]
+          ],
+          "ports": []
+        },
+        {
+          "properties": {
+            "active": "false",
+            "rods": "2",
+            "waterlogged": "false"
+          },
+          "light": 0,
+          "shape": [
+            [
+              0.0625,
+              0.0,
+              0.0625,
+              0.9375,
+              1.0,
+              0.9375
+            ]
+          ],
+          "ports": []
+        },
+        {
+          "properties": {
+            "active": "false",
+            "rods": "3",
+            "waterlogged": "true"
+          },
+          "light": 0,
+          "shape": [
+            [
+              0.0625,
+              0.0,
+              0.0625,
+              0.9375,
+              1.0,
+              0.9375
+            ]
+          ],
+          "ports": []
+        },
+        {
+          "properties": {
+            "active": "false",
+            "rods": "3",
+            "waterlogged": "false"
+          },
+          "light": 0,
+          "shape": [
+            [
+              0.0625,
+              0.0,
+              0.0625,
+              0.9375,
+              1.0,
+              0.9375
+            ]
+          ],
+          "ports": []
+        },
+        {
+          "properties": {
+            "active": "false",
+            "rods": "4",
+            "waterlogged": "true"
+          },
+          "light": 0,
+          "shape": [
+            [
+              0.0625,
+              0.0,
+              0.0625,
+              0.9375,
+              1.0,
+              0.9375
+            ]
+          ],
+          "ports": []
+        },
+        {
+          "properties": {
+            "active": "false",
+            "rods": "4",
+            "waterlogged": "false"
+          },
+          "light": 0,
+          "shape": [
+            [
+              0.0625,
+              0.0,
+              0.0625,
+              0.9375,
+              1.0,
+              0.9375
+            ]
+          ],
+          "ports": []
+        }
+      ]
+    },
+    {
       "id": "subvoid:gear_case",
       "material": {
         "breachTier": 1,
@@ -71829,6 +72278,5762 @@
               1.0,
               1.0
             ]
+          ]
+        }
+      ]
+    },
+    {
+      "id": "subvoid:hot_water_pipe",
+      "material": {
+        "breachTier": 1,
+        "toughness": 25.0,
+        "reflectivity": 0.3,
+        "roughness": 0.5,
+        "wetness": 0.3,
+        "absorbLow": 0.08,
+        "absorbMid": 0.08,
+        "absorbHigh": 0.07,
+        "soundLoss": 22.0
+      },
+      "settings": [
+        "shut"
+      ],
+      "states": [
+        {
+          "properties": {
+            "down": "true",
+            "east": "true",
+            "north": "true",
+            "south": "true",
+            "up": "true",
+            "west": "true"
+          },
+          "light": 0,
+          "shape": [
+            [
+              0.25,
+              0.0,
+              0.25,
+              0.75,
+              1.0,
+              0.75
+            ],
+            [
+              0.0,
+              0.25,
+              0.25,
+              0.25,
+              0.75,
+              0.75
+            ],
+            [
+              0.25,
+              0.25,
+              0.0,
+              0.75,
+              0.75,
+              0.25
+            ],
+            [
+              0.25,
+              0.25,
+              0.75,
+              0.75,
+              0.75,
+              1.0
+            ],
+            [
+              0.75,
+              0.25,
+              0.25,
+              1.0,
+              0.75,
+              0.75
+            ]
+          ],
+          "ports": [
+            {
+              "name": "hot_water_down",
+              "bus": "HOT_WATER",
+              "flow": "BOTH",
+              "side": "DOWN",
+              "u": 3,
+              "v": 3,
+              "grade": 0
+            },
+            {
+              "name": "hot_water_up",
+              "bus": "HOT_WATER",
+              "flow": "BOTH",
+              "side": "UP",
+              "u": 3,
+              "v": 3,
+              "grade": 0
+            },
+            {
+              "name": "hot_water_north",
+              "bus": "HOT_WATER",
+              "flow": "BOTH",
+              "side": "NORTH",
+              "u": 3,
+              "v": 3,
+              "grade": 0
+            },
+            {
+              "name": "hot_water_south",
+              "bus": "HOT_WATER",
+              "flow": "BOTH",
+              "side": "SOUTH",
+              "u": 3,
+              "v": 3,
+              "grade": 0
+            },
+            {
+              "name": "hot_water_west",
+              "bus": "HOT_WATER",
+              "flow": "BOTH",
+              "side": "WEST",
+              "u": 3,
+              "v": 3,
+              "grade": 0
+            },
+            {
+              "name": "hot_water_east",
+              "bus": "HOT_WATER",
+              "flow": "BOTH",
+              "side": "EAST",
+              "u": 3,
+              "v": 3,
+              "grade": 0
+            }
+          ]
+        },
+        {
+          "properties": {
+            "down": "true",
+            "east": "true",
+            "north": "true",
+            "south": "true",
+            "up": "true",
+            "west": "false"
+          },
+          "light": 0,
+          "shape": [
+            [
+              0.25,
+              0.0,
+              0.25,
+              0.75,
+              1.0,
+              0.75
+            ],
+            [
+              0.25,
+              0.25,
+              0.0,
+              0.75,
+              0.75,
+              0.25
+            ],
+            [
+              0.25,
+              0.25,
+              0.75,
+              0.75,
+              0.75,
+              1.0
+            ],
+            [
+              0.75,
+              0.25,
+              0.25,
+              1.0,
+              0.75,
+              0.75
+            ]
+          ],
+          "ports": [
+            {
+              "name": "hot_water_down",
+              "bus": "HOT_WATER",
+              "flow": "BOTH",
+              "side": "DOWN",
+              "u": 3,
+              "v": 3,
+              "grade": 0
+            },
+            {
+              "name": "hot_water_up",
+              "bus": "HOT_WATER",
+              "flow": "BOTH",
+              "side": "UP",
+              "u": 3,
+              "v": 3,
+              "grade": 0
+            },
+            {
+              "name": "hot_water_north",
+              "bus": "HOT_WATER",
+              "flow": "BOTH",
+              "side": "NORTH",
+              "u": 3,
+              "v": 3,
+              "grade": 0
+            },
+            {
+              "name": "hot_water_south",
+              "bus": "HOT_WATER",
+              "flow": "BOTH",
+              "side": "SOUTH",
+              "u": 3,
+              "v": 3,
+              "grade": 0
+            },
+            {
+              "name": "hot_water_west",
+              "bus": "HOT_WATER",
+              "flow": "BOTH",
+              "side": "WEST",
+              "u": 3,
+              "v": 3,
+              "grade": 0
+            },
+            {
+              "name": "hot_water_east",
+              "bus": "HOT_WATER",
+              "flow": "BOTH",
+              "side": "EAST",
+              "u": 3,
+              "v": 3,
+              "grade": 0
+            }
+          ]
+        },
+        {
+          "properties": {
+            "down": "true",
+            "east": "true",
+            "north": "true",
+            "south": "true",
+            "up": "false",
+            "west": "true"
+          },
+          "light": 0,
+          "shape": [
+            [
+              0.25,
+              0.0,
+              0.25,
+              0.75,
+              0.75,
+              0.75
+            ],
+            [
+              0.0,
+              0.25,
+              0.25,
+              0.25,
+              0.75,
+              0.75
+            ],
+            [
+              0.25,
+              0.25,
+              0.0,
+              0.75,
+              0.75,
+              0.25
+            ],
+            [
+              0.25,
+              0.25,
+              0.75,
+              0.75,
+              0.75,
+              1.0
+            ],
+            [
+              0.75,
+              0.25,
+              0.25,
+              1.0,
+              0.75,
+              0.75
+            ]
+          ],
+          "ports": [
+            {
+              "name": "hot_water_down",
+              "bus": "HOT_WATER",
+              "flow": "BOTH",
+              "side": "DOWN",
+              "u": 3,
+              "v": 3,
+              "grade": 0
+            },
+            {
+              "name": "hot_water_up",
+              "bus": "HOT_WATER",
+              "flow": "BOTH",
+              "side": "UP",
+              "u": 3,
+              "v": 3,
+              "grade": 0
+            },
+            {
+              "name": "hot_water_north",
+              "bus": "HOT_WATER",
+              "flow": "BOTH",
+              "side": "NORTH",
+              "u": 3,
+              "v": 3,
+              "grade": 0
+            },
+            {
+              "name": "hot_water_south",
+              "bus": "HOT_WATER",
+              "flow": "BOTH",
+              "side": "SOUTH",
+              "u": 3,
+              "v": 3,
+              "grade": 0
+            },
+            {
+              "name": "hot_water_west",
+              "bus": "HOT_WATER",
+              "flow": "BOTH",
+              "side": "WEST",
+              "u": 3,
+              "v": 3,
+              "grade": 0
+            },
+            {
+              "name": "hot_water_east",
+              "bus": "HOT_WATER",
+              "flow": "BOTH",
+              "side": "EAST",
+              "u": 3,
+              "v": 3,
+              "grade": 0
+            }
+          ]
+        },
+        {
+          "properties": {
+            "down": "true",
+            "east": "true",
+            "north": "true",
+            "south": "true",
+            "up": "false",
+            "west": "false"
+          },
+          "light": 0,
+          "shape": [
+            [
+              0.25,
+              0.0,
+              0.25,
+              0.75,
+              0.75,
+              0.75
+            ],
+            [
+              0.25,
+              0.25,
+              0.0,
+              0.75,
+              0.75,
+              0.25
+            ],
+            [
+              0.25,
+              0.25,
+              0.75,
+              0.75,
+              0.75,
+              1.0
+            ],
+            [
+              0.75,
+              0.25,
+              0.25,
+              1.0,
+              0.75,
+              0.75
+            ]
+          ],
+          "ports": [
+            {
+              "name": "hot_water_down",
+              "bus": "HOT_WATER",
+              "flow": "BOTH",
+              "side": "DOWN",
+              "u": 3,
+              "v": 3,
+              "grade": 0
+            },
+            {
+              "name": "hot_water_up",
+              "bus": "HOT_WATER",
+              "flow": "BOTH",
+              "side": "UP",
+              "u": 3,
+              "v": 3,
+              "grade": 0
+            },
+            {
+              "name": "hot_water_north",
+              "bus": "HOT_WATER",
+              "flow": "BOTH",
+              "side": "NORTH",
+              "u": 3,
+              "v": 3,
+              "grade": 0
+            },
+            {
+              "name": "hot_water_south",
+              "bus": "HOT_WATER",
+              "flow": "BOTH",
+              "side": "SOUTH",
+              "u": 3,
+              "v": 3,
+              "grade": 0
+            },
+            {
+              "name": "hot_water_west",
+              "bus": "HOT_WATER",
+              "flow": "BOTH",
+              "side": "WEST",
+              "u": 3,
+              "v": 3,
+              "grade": 0
+            },
+            {
+              "name": "hot_water_east",
+              "bus": "HOT_WATER",
+              "flow": "BOTH",
+              "side": "EAST",
+              "u": 3,
+              "v": 3,
+              "grade": 0
+            }
+          ]
+        },
+        {
+          "properties": {
+            "down": "true",
+            "east": "true",
+            "north": "true",
+            "south": "false",
+            "up": "true",
+            "west": "true"
+          },
+          "light": 0,
+          "shape": [
+            [
+              0.25,
+              0.0,
+              0.25,
+              0.75,
+              1.0,
+              0.75
+            ],
+            [
+              0.0,
+              0.25,
+              0.25,
+              0.25,
+              0.75,
+              0.75
+            ],
+            [
+              0.25,
+              0.25,
+              0.0,
+              0.75,
+              0.75,
+              0.25
+            ],
+            [
+              0.75,
+              0.25,
+              0.25,
+              1.0,
+              0.75,
+              0.75
+            ]
+          ],
+          "ports": [
+            {
+              "name": "hot_water_down",
+              "bus": "HOT_WATER",
+              "flow": "BOTH",
+              "side": "DOWN",
+              "u": 3,
+              "v": 3,
+              "grade": 0
+            },
+            {
+              "name": "hot_water_up",
+              "bus": "HOT_WATER",
+              "flow": "BOTH",
+              "side": "UP",
+              "u": 3,
+              "v": 3,
+              "grade": 0
+            },
+            {
+              "name": "hot_water_north",
+              "bus": "HOT_WATER",
+              "flow": "BOTH",
+              "side": "NORTH",
+              "u": 3,
+              "v": 3,
+              "grade": 0
+            },
+            {
+              "name": "hot_water_south",
+              "bus": "HOT_WATER",
+              "flow": "BOTH",
+              "side": "SOUTH",
+              "u": 3,
+              "v": 3,
+              "grade": 0
+            },
+            {
+              "name": "hot_water_west",
+              "bus": "HOT_WATER",
+              "flow": "BOTH",
+              "side": "WEST",
+              "u": 3,
+              "v": 3,
+              "grade": 0
+            },
+            {
+              "name": "hot_water_east",
+              "bus": "HOT_WATER",
+              "flow": "BOTH",
+              "side": "EAST",
+              "u": 3,
+              "v": 3,
+              "grade": 0
+            }
+          ]
+        },
+        {
+          "properties": {
+            "down": "true",
+            "east": "true",
+            "north": "true",
+            "south": "false",
+            "up": "true",
+            "west": "false"
+          },
+          "light": 0,
+          "shape": [
+            [
+              0.25,
+              0.0,
+              0.25,
+              0.75,
+              1.0,
+              0.75
+            ],
+            [
+              0.25,
+              0.25,
+              0.0,
+              0.75,
+              0.75,
+              0.25
+            ],
+            [
+              0.75,
+              0.25,
+              0.25,
+              1.0,
+              0.75,
+              0.75
+            ]
+          ],
+          "ports": [
+            {
+              "name": "hot_water_down",
+              "bus": "HOT_WATER",
+              "flow": "BOTH",
+              "side": "DOWN",
+              "u": 3,
+              "v": 3,
+              "grade": 0
+            },
+            {
+              "name": "hot_water_up",
+              "bus": "HOT_WATER",
+              "flow": "BOTH",
+              "side": "UP",
+              "u": 3,
+              "v": 3,
+              "grade": 0
+            },
+            {
+              "name": "hot_water_north",
+              "bus": "HOT_WATER",
+              "flow": "BOTH",
+              "side": "NORTH",
+              "u": 3,
+              "v": 3,
+              "grade": 0
+            },
+            {
+              "name": "hot_water_south",
+              "bus": "HOT_WATER",
+              "flow": "BOTH",
+              "side": "SOUTH",
+              "u": 3,
+              "v": 3,
+              "grade": 0
+            },
+            {
+              "name": "hot_water_west",
+              "bus": "HOT_WATER",
+              "flow": "BOTH",
+              "side": "WEST",
+              "u": 3,
+              "v": 3,
+              "grade": 0
+            },
+            {
+              "name": "hot_water_east",
+              "bus": "HOT_WATER",
+              "flow": "BOTH",
+              "side": "EAST",
+              "u": 3,
+              "v": 3,
+              "grade": 0
+            }
+          ]
+        },
+        {
+          "properties": {
+            "down": "true",
+            "east": "true",
+            "north": "true",
+            "south": "false",
+            "up": "false",
+            "west": "true"
+          },
+          "light": 0,
+          "shape": [
+            [
+              0.25,
+              0.0,
+              0.25,
+              0.75,
+              0.75,
+              0.75
+            ],
+            [
+              0.0,
+              0.25,
+              0.25,
+              0.25,
+              0.75,
+              0.75
+            ],
+            [
+              0.25,
+              0.25,
+              0.0,
+              0.75,
+              0.75,
+              0.25
+            ],
+            [
+              0.75,
+              0.25,
+              0.25,
+              1.0,
+              0.75,
+              0.75
+            ]
+          ],
+          "ports": [
+            {
+              "name": "hot_water_down",
+              "bus": "HOT_WATER",
+              "flow": "BOTH",
+              "side": "DOWN",
+              "u": 3,
+              "v": 3,
+              "grade": 0
+            },
+            {
+              "name": "hot_water_up",
+              "bus": "HOT_WATER",
+              "flow": "BOTH",
+              "side": "UP",
+              "u": 3,
+              "v": 3,
+              "grade": 0
+            },
+            {
+              "name": "hot_water_north",
+              "bus": "HOT_WATER",
+              "flow": "BOTH",
+              "side": "NORTH",
+              "u": 3,
+              "v": 3,
+              "grade": 0
+            },
+            {
+              "name": "hot_water_south",
+              "bus": "HOT_WATER",
+              "flow": "BOTH",
+              "side": "SOUTH",
+              "u": 3,
+              "v": 3,
+              "grade": 0
+            },
+            {
+              "name": "hot_water_west",
+              "bus": "HOT_WATER",
+              "flow": "BOTH",
+              "side": "WEST",
+              "u": 3,
+              "v": 3,
+              "grade": 0
+            },
+            {
+              "name": "hot_water_east",
+              "bus": "HOT_WATER",
+              "flow": "BOTH",
+              "side": "EAST",
+              "u": 3,
+              "v": 3,
+              "grade": 0
+            }
+          ]
+        },
+        {
+          "properties": {
+            "down": "true",
+            "east": "true",
+            "north": "true",
+            "south": "false",
+            "up": "false",
+            "west": "false"
+          },
+          "light": 0,
+          "shape": [
+            [
+              0.25,
+              0.0,
+              0.25,
+              0.75,
+              0.75,
+              0.75
+            ],
+            [
+              0.25,
+              0.25,
+              0.0,
+              0.75,
+              0.75,
+              0.25
+            ],
+            [
+              0.75,
+              0.25,
+              0.25,
+              1.0,
+              0.75,
+              0.75
+            ]
+          ],
+          "ports": [
+            {
+              "name": "hot_water_down",
+              "bus": "HOT_WATER",
+              "flow": "BOTH",
+              "side": "DOWN",
+              "u": 3,
+              "v": 3,
+              "grade": 0
+            },
+            {
+              "name": "hot_water_up",
+              "bus": "HOT_WATER",
+              "flow": "BOTH",
+              "side": "UP",
+              "u": 3,
+              "v": 3,
+              "grade": 0
+            },
+            {
+              "name": "hot_water_north",
+              "bus": "HOT_WATER",
+              "flow": "BOTH",
+              "side": "NORTH",
+              "u": 3,
+              "v": 3,
+              "grade": 0
+            },
+            {
+              "name": "hot_water_south",
+              "bus": "HOT_WATER",
+              "flow": "BOTH",
+              "side": "SOUTH",
+              "u": 3,
+              "v": 3,
+              "grade": 0
+            },
+            {
+              "name": "hot_water_west",
+              "bus": "HOT_WATER",
+              "flow": "BOTH",
+              "side": "WEST",
+              "u": 3,
+              "v": 3,
+              "grade": 0
+            },
+            {
+              "name": "hot_water_east",
+              "bus": "HOT_WATER",
+              "flow": "BOTH",
+              "side": "EAST",
+              "u": 3,
+              "v": 3,
+              "grade": 0
+            }
+          ]
+        },
+        {
+          "properties": {
+            "down": "true",
+            "east": "true",
+            "north": "false",
+            "south": "true",
+            "up": "true",
+            "west": "true"
+          },
+          "light": 0,
+          "shape": [
+            [
+              0.25,
+              0.0,
+              0.25,
+              0.75,
+              1.0,
+              0.75
+            ],
+            [
+              0.0,
+              0.25,
+              0.25,
+              0.25,
+              0.75,
+              0.75
+            ],
+            [
+              0.25,
+              0.25,
+              0.75,
+              0.75,
+              0.75,
+              1.0
+            ],
+            [
+              0.75,
+              0.25,
+              0.25,
+              1.0,
+              0.75,
+              0.75
+            ]
+          ],
+          "ports": [
+            {
+              "name": "hot_water_down",
+              "bus": "HOT_WATER",
+              "flow": "BOTH",
+              "side": "DOWN",
+              "u": 3,
+              "v": 3,
+              "grade": 0
+            },
+            {
+              "name": "hot_water_up",
+              "bus": "HOT_WATER",
+              "flow": "BOTH",
+              "side": "UP",
+              "u": 3,
+              "v": 3,
+              "grade": 0
+            },
+            {
+              "name": "hot_water_north",
+              "bus": "HOT_WATER",
+              "flow": "BOTH",
+              "side": "NORTH",
+              "u": 3,
+              "v": 3,
+              "grade": 0
+            },
+            {
+              "name": "hot_water_south",
+              "bus": "HOT_WATER",
+              "flow": "BOTH",
+              "side": "SOUTH",
+              "u": 3,
+              "v": 3,
+              "grade": 0
+            },
+            {
+              "name": "hot_water_west",
+              "bus": "HOT_WATER",
+              "flow": "BOTH",
+              "side": "WEST",
+              "u": 3,
+              "v": 3,
+              "grade": 0
+            },
+            {
+              "name": "hot_water_east",
+              "bus": "HOT_WATER",
+              "flow": "BOTH",
+              "side": "EAST",
+              "u": 3,
+              "v": 3,
+              "grade": 0
+            }
+          ]
+        },
+        {
+          "properties": {
+            "down": "true",
+            "east": "true",
+            "north": "false",
+            "south": "true",
+            "up": "true",
+            "west": "false"
+          },
+          "light": 0,
+          "shape": [
+            [
+              0.25,
+              0.0,
+              0.25,
+              0.75,
+              1.0,
+              0.75
+            ],
+            [
+              0.25,
+              0.25,
+              0.75,
+              0.75,
+              0.75,
+              1.0
+            ],
+            [
+              0.75,
+              0.25,
+              0.25,
+              1.0,
+              0.75,
+              0.75
+            ]
+          ],
+          "ports": [
+            {
+              "name": "hot_water_down",
+              "bus": "HOT_WATER",
+              "flow": "BOTH",
+              "side": "DOWN",
+              "u": 3,
+              "v": 3,
+              "grade": 0
+            },
+            {
+              "name": "hot_water_up",
+              "bus": "HOT_WATER",
+              "flow": "BOTH",
+              "side": "UP",
+              "u": 3,
+              "v": 3,
+              "grade": 0
+            },
+            {
+              "name": "hot_water_north",
+              "bus": "HOT_WATER",
+              "flow": "BOTH",
+              "side": "NORTH",
+              "u": 3,
+              "v": 3,
+              "grade": 0
+            },
+            {
+              "name": "hot_water_south",
+              "bus": "HOT_WATER",
+              "flow": "BOTH",
+              "side": "SOUTH",
+              "u": 3,
+              "v": 3,
+              "grade": 0
+            },
+            {
+              "name": "hot_water_west",
+              "bus": "HOT_WATER",
+              "flow": "BOTH",
+              "side": "WEST",
+              "u": 3,
+              "v": 3,
+              "grade": 0
+            },
+            {
+              "name": "hot_water_east",
+              "bus": "HOT_WATER",
+              "flow": "BOTH",
+              "side": "EAST",
+              "u": 3,
+              "v": 3,
+              "grade": 0
+            }
+          ]
+        },
+        {
+          "properties": {
+            "down": "true",
+            "east": "true",
+            "north": "false",
+            "south": "true",
+            "up": "false",
+            "west": "true"
+          },
+          "light": 0,
+          "shape": [
+            [
+              0.25,
+              0.0,
+              0.25,
+              0.75,
+              0.75,
+              0.75
+            ],
+            [
+              0.0,
+              0.25,
+              0.25,
+              0.25,
+              0.75,
+              0.75
+            ],
+            [
+              0.25,
+              0.25,
+              0.75,
+              0.75,
+              0.75,
+              1.0
+            ],
+            [
+              0.75,
+              0.25,
+              0.25,
+              1.0,
+              0.75,
+              0.75
+            ]
+          ],
+          "ports": [
+            {
+              "name": "hot_water_down",
+              "bus": "HOT_WATER",
+              "flow": "BOTH",
+              "side": "DOWN",
+              "u": 3,
+              "v": 3,
+              "grade": 0
+            },
+            {
+              "name": "hot_water_up",
+              "bus": "HOT_WATER",
+              "flow": "BOTH",
+              "side": "UP",
+              "u": 3,
+              "v": 3,
+              "grade": 0
+            },
+            {
+              "name": "hot_water_north",
+              "bus": "HOT_WATER",
+              "flow": "BOTH",
+              "side": "NORTH",
+              "u": 3,
+              "v": 3,
+              "grade": 0
+            },
+            {
+              "name": "hot_water_south",
+              "bus": "HOT_WATER",
+              "flow": "BOTH",
+              "side": "SOUTH",
+              "u": 3,
+              "v": 3,
+              "grade": 0
+            },
+            {
+              "name": "hot_water_west",
+              "bus": "HOT_WATER",
+              "flow": "BOTH",
+              "side": "WEST",
+              "u": 3,
+              "v": 3,
+              "grade": 0
+            },
+            {
+              "name": "hot_water_east",
+              "bus": "HOT_WATER",
+              "flow": "BOTH",
+              "side": "EAST",
+              "u": 3,
+              "v": 3,
+              "grade": 0
+            }
+          ]
+        },
+        {
+          "properties": {
+            "down": "true",
+            "east": "true",
+            "north": "false",
+            "south": "true",
+            "up": "false",
+            "west": "false"
+          },
+          "light": 0,
+          "shape": [
+            [
+              0.25,
+              0.0,
+              0.25,
+              0.75,
+              0.75,
+              0.75
+            ],
+            [
+              0.25,
+              0.25,
+              0.75,
+              0.75,
+              0.75,
+              1.0
+            ],
+            [
+              0.75,
+              0.25,
+              0.25,
+              1.0,
+              0.75,
+              0.75
+            ]
+          ],
+          "ports": [
+            {
+              "name": "hot_water_down",
+              "bus": "HOT_WATER",
+              "flow": "BOTH",
+              "side": "DOWN",
+              "u": 3,
+              "v": 3,
+              "grade": 0
+            },
+            {
+              "name": "hot_water_up",
+              "bus": "HOT_WATER",
+              "flow": "BOTH",
+              "side": "UP",
+              "u": 3,
+              "v": 3,
+              "grade": 0
+            },
+            {
+              "name": "hot_water_north",
+              "bus": "HOT_WATER",
+              "flow": "BOTH",
+              "side": "NORTH",
+              "u": 3,
+              "v": 3,
+              "grade": 0
+            },
+            {
+              "name": "hot_water_south",
+              "bus": "HOT_WATER",
+              "flow": "BOTH",
+              "side": "SOUTH",
+              "u": 3,
+              "v": 3,
+              "grade": 0
+            },
+            {
+              "name": "hot_water_west",
+              "bus": "HOT_WATER",
+              "flow": "BOTH",
+              "side": "WEST",
+              "u": 3,
+              "v": 3,
+              "grade": 0
+            },
+            {
+              "name": "hot_water_east",
+              "bus": "HOT_WATER",
+              "flow": "BOTH",
+              "side": "EAST",
+              "u": 3,
+              "v": 3,
+              "grade": 0
+            }
+          ]
+        },
+        {
+          "properties": {
+            "down": "true",
+            "east": "true",
+            "north": "false",
+            "south": "false",
+            "up": "true",
+            "west": "true"
+          },
+          "light": 0,
+          "shape": [
+            [
+              0.25,
+              0.0,
+              0.25,
+              0.75,
+              1.0,
+              0.75
+            ],
+            [
+              0.0,
+              0.25,
+              0.25,
+              0.25,
+              0.75,
+              0.75
+            ],
+            [
+              0.75,
+              0.25,
+              0.25,
+              1.0,
+              0.75,
+              0.75
+            ]
+          ],
+          "ports": [
+            {
+              "name": "hot_water_down",
+              "bus": "HOT_WATER",
+              "flow": "BOTH",
+              "side": "DOWN",
+              "u": 3,
+              "v": 3,
+              "grade": 0
+            },
+            {
+              "name": "hot_water_up",
+              "bus": "HOT_WATER",
+              "flow": "BOTH",
+              "side": "UP",
+              "u": 3,
+              "v": 3,
+              "grade": 0
+            },
+            {
+              "name": "hot_water_north",
+              "bus": "HOT_WATER",
+              "flow": "BOTH",
+              "side": "NORTH",
+              "u": 3,
+              "v": 3,
+              "grade": 0
+            },
+            {
+              "name": "hot_water_south",
+              "bus": "HOT_WATER",
+              "flow": "BOTH",
+              "side": "SOUTH",
+              "u": 3,
+              "v": 3,
+              "grade": 0
+            },
+            {
+              "name": "hot_water_west",
+              "bus": "HOT_WATER",
+              "flow": "BOTH",
+              "side": "WEST",
+              "u": 3,
+              "v": 3,
+              "grade": 0
+            },
+            {
+              "name": "hot_water_east",
+              "bus": "HOT_WATER",
+              "flow": "BOTH",
+              "side": "EAST",
+              "u": 3,
+              "v": 3,
+              "grade": 0
+            }
+          ]
+        },
+        {
+          "properties": {
+            "down": "true",
+            "east": "true",
+            "north": "false",
+            "south": "false",
+            "up": "true",
+            "west": "false"
+          },
+          "light": 0,
+          "shape": [
+            [
+              0.25,
+              0.0,
+              0.25,
+              0.75,
+              1.0,
+              0.75
+            ],
+            [
+              0.75,
+              0.25,
+              0.25,
+              1.0,
+              0.75,
+              0.75
+            ]
+          ],
+          "ports": [
+            {
+              "name": "hot_water_down",
+              "bus": "HOT_WATER",
+              "flow": "BOTH",
+              "side": "DOWN",
+              "u": 3,
+              "v": 3,
+              "grade": 0
+            },
+            {
+              "name": "hot_water_up",
+              "bus": "HOT_WATER",
+              "flow": "BOTH",
+              "side": "UP",
+              "u": 3,
+              "v": 3,
+              "grade": 0
+            },
+            {
+              "name": "hot_water_north",
+              "bus": "HOT_WATER",
+              "flow": "BOTH",
+              "side": "NORTH",
+              "u": 3,
+              "v": 3,
+              "grade": 0
+            },
+            {
+              "name": "hot_water_south",
+              "bus": "HOT_WATER",
+              "flow": "BOTH",
+              "side": "SOUTH",
+              "u": 3,
+              "v": 3,
+              "grade": 0
+            },
+            {
+              "name": "hot_water_west",
+              "bus": "HOT_WATER",
+              "flow": "BOTH",
+              "side": "WEST",
+              "u": 3,
+              "v": 3,
+              "grade": 0
+            },
+            {
+              "name": "hot_water_east",
+              "bus": "HOT_WATER",
+              "flow": "BOTH",
+              "side": "EAST",
+              "u": 3,
+              "v": 3,
+              "grade": 0
+            }
+          ]
+        },
+        {
+          "properties": {
+            "down": "true",
+            "east": "true",
+            "north": "false",
+            "south": "false",
+            "up": "false",
+            "west": "true"
+          },
+          "light": 0,
+          "shape": [
+            [
+              0.25,
+              0.0,
+              0.25,
+              0.75,
+              0.75,
+              0.75
+            ],
+            [
+              0.0,
+              0.25,
+              0.25,
+              0.25,
+              0.75,
+              0.75
+            ],
+            [
+              0.75,
+              0.25,
+              0.25,
+              1.0,
+              0.75,
+              0.75
+            ]
+          ],
+          "ports": [
+            {
+              "name": "hot_water_down",
+              "bus": "HOT_WATER",
+              "flow": "BOTH",
+              "side": "DOWN",
+              "u": 3,
+              "v": 3,
+              "grade": 0
+            },
+            {
+              "name": "hot_water_up",
+              "bus": "HOT_WATER",
+              "flow": "BOTH",
+              "side": "UP",
+              "u": 3,
+              "v": 3,
+              "grade": 0
+            },
+            {
+              "name": "hot_water_north",
+              "bus": "HOT_WATER",
+              "flow": "BOTH",
+              "side": "NORTH",
+              "u": 3,
+              "v": 3,
+              "grade": 0
+            },
+            {
+              "name": "hot_water_south",
+              "bus": "HOT_WATER",
+              "flow": "BOTH",
+              "side": "SOUTH",
+              "u": 3,
+              "v": 3,
+              "grade": 0
+            },
+            {
+              "name": "hot_water_west",
+              "bus": "HOT_WATER",
+              "flow": "BOTH",
+              "side": "WEST",
+              "u": 3,
+              "v": 3,
+              "grade": 0
+            },
+            {
+              "name": "hot_water_east",
+              "bus": "HOT_WATER",
+              "flow": "BOTH",
+              "side": "EAST",
+              "u": 3,
+              "v": 3,
+              "grade": 0
+            }
+          ]
+        },
+        {
+          "properties": {
+            "down": "true",
+            "east": "true",
+            "north": "false",
+            "south": "false",
+            "up": "false",
+            "west": "false"
+          },
+          "light": 0,
+          "shape": [
+            [
+              0.25,
+              0.0,
+              0.25,
+              0.75,
+              0.75,
+              0.75
+            ],
+            [
+              0.75,
+              0.25,
+              0.25,
+              1.0,
+              0.75,
+              0.75
+            ]
+          ],
+          "ports": [
+            {
+              "name": "hot_water_down",
+              "bus": "HOT_WATER",
+              "flow": "BOTH",
+              "side": "DOWN",
+              "u": 3,
+              "v": 3,
+              "grade": 0
+            },
+            {
+              "name": "hot_water_up",
+              "bus": "HOT_WATER",
+              "flow": "BOTH",
+              "side": "UP",
+              "u": 3,
+              "v": 3,
+              "grade": 0
+            },
+            {
+              "name": "hot_water_north",
+              "bus": "HOT_WATER",
+              "flow": "BOTH",
+              "side": "NORTH",
+              "u": 3,
+              "v": 3,
+              "grade": 0
+            },
+            {
+              "name": "hot_water_south",
+              "bus": "HOT_WATER",
+              "flow": "BOTH",
+              "side": "SOUTH",
+              "u": 3,
+              "v": 3,
+              "grade": 0
+            },
+            {
+              "name": "hot_water_west",
+              "bus": "HOT_WATER",
+              "flow": "BOTH",
+              "side": "WEST",
+              "u": 3,
+              "v": 3,
+              "grade": 0
+            },
+            {
+              "name": "hot_water_east",
+              "bus": "HOT_WATER",
+              "flow": "BOTH",
+              "side": "EAST",
+              "u": 3,
+              "v": 3,
+              "grade": 0
+            }
+          ]
+        },
+        {
+          "properties": {
+            "down": "true",
+            "east": "false",
+            "north": "true",
+            "south": "true",
+            "up": "true",
+            "west": "true"
+          },
+          "light": 0,
+          "shape": [
+            [
+              0.25,
+              0.0,
+              0.25,
+              0.75,
+              1.0,
+              0.75
+            ],
+            [
+              0.0,
+              0.25,
+              0.25,
+              0.25,
+              0.75,
+              0.75
+            ],
+            [
+              0.25,
+              0.25,
+              0.0,
+              0.75,
+              0.75,
+              0.25
+            ],
+            [
+              0.25,
+              0.25,
+              0.75,
+              0.75,
+              0.75,
+              1.0
+            ]
+          ],
+          "ports": [
+            {
+              "name": "hot_water_down",
+              "bus": "HOT_WATER",
+              "flow": "BOTH",
+              "side": "DOWN",
+              "u": 3,
+              "v": 3,
+              "grade": 0
+            },
+            {
+              "name": "hot_water_up",
+              "bus": "HOT_WATER",
+              "flow": "BOTH",
+              "side": "UP",
+              "u": 3,
+              "v": 3,
+              "grade": 0
+            },
+            {
+              "name": "hot_water_north",
+              "bus": "HOT_WATER",
+              "flow": "BOTH",
+              "side": "NORTH",
+              "u": 3,
+              "v": 3,
+              "grade": 0
+            },
+            {
+              "name": "hot_water_south",
+              "bus": "HOT_WATER",
+              "flow": "BOTH",
+              "side": "SOUTH",
+              "u": 3,
+              "v": 3,
+              "grade": 0
+            },
+            {
+              "name": "hot_water_west",
+              "bus": "HOT_WATER",
+              "flow": "BOTH",
+              "side": "WEST",
+              "u": 3,
+              "v": 3,
+              "grade": 0
+            },
+            {
+              "name": "hot_water_east",
+              "bus": "HOT_WATER",
+              "flow": "BOTH",
+              "side": "EAST",
+              "u": 3,
+              "v": 3,
+              "grade": 0
+            }
+          ]
+        },
+        {
+          "properties": {
+            "down": "true",
+            "east": "false",
+            "north": "true",
+            "south": "true",
+            "up": "true",
+            "west": "false"
+          },
+          "light": 0,
+          "shape": [
+            [
+              0.25,
+              0.0,
+              0.25,
+              0.75,
+              1.0,
+              0.75
+            ],
+            [
+              0.25,
+              0.25,
+              0.0,
+              0.75,
+              0.75,
+              0.25
+            ],
+            [
+              0.25,
+              0.25,
+              0.75,
+              0.75,
+              0.75,
+              1.0
+            ]
+          ],
+          "ports": [
+            {
+              "name": "hot_water_down",
+              "bus": "HOT_WATER",
+              "flow": "BOTH",
+              "side": "DOWN",
+              "u": 3,
+              "v": 3,
+              "grade": 0
+            },
+            {
+              "name": "hot_water_up",
+              "bus": "HOT_WATER",
+              "flow": "BOTH",
+              "side": "UP",
+              "u": 3,
+              "v": 3,
+              "grade": 0
+            },
+            {
+              "name": "hot_water_north",
+              "bus": "HOT_WATER",
+              "flow": "BOTH",
+              "side": "NORTH",
+              "u": 3,
+              "v": 3,
+              "grade": 0
+            },
+            {
+              "name": "hot_water_south",
+              "bus": "HOT_WATER",
+              "flow": "BOTH",
+              "side": "SOUTH",
+              "u": 3,
+              "v": 3,
+              "grade": 0
+            },
+            {
+              "name": "hot_water_west",
+              "bus": "HOT_WATER",
+              "flow": "BOTH",
+              "side": "WEST",
+              "u": 3,
+              "v": 3,
+              "grade": 0
+            },
+            {
+              "name": "hot_water_east",
+              "bus": "HOT_WATER",
+              "flow": "BOTH",
+              "side": "EAST",
+              "u": 3,
+              "v": 3,
+              "grade": 0
+            }
+          ]
+        },
+        {
+          "properties": {
+            "down": "true",
+            "east": "false",
+            "north": "true",
+            "south": "true",
+            "up": "false",
+            "west": "true"
+          },
+          "light": 0,
+          "shape": [
+            [
+              0.25,
+              0.0,
+              0.25,
+              0.75,
+              0.75,
+              0.75
+            ],
+            [
+              0.0,
+              0.25,
+              0.25,
+              0.25,
+              0.75,
+              0.75
+            ],
+            [
+              0.25,
+              0.25,
+              0.0,
+              0.75,
+              0.75,
+              0.25
+            ],
+            [
+              0.25,
+              0.25,
+              0.75,
+              0.75,
+              0.75,
+              1.0
+            ]
+          ],
+          "ports": [
+            {
+              "name": "hot_water_down",
+              "bus": "HOT_WATER",
+              "flow": "BOTH",
+              "side": "DOWN",
+              "u": 3,
+              "v": 3,
+              "grade": 0
+            },
+            {
+              "name": "hot_water_up",
+              "bus": "HOT_WATER",
+              "flow": "BOTH",
+              "side": "UP",
+              "u": 3,
+              "v": 3,
+              "grade": 0
+            },
+            {
+              "name": "hot_water_north",
+              "bus": "HOT_WATER",
+              "flow": "BOTH",
+              "side": "NORTH",
+              "u": 3,
+              "v": 3,
+              "grade": 0
+            },
+            {
+              "name": "hot_water_south",
+              "bus": "HOT_WATER",
+              "flow": "BOTH",
+              "side": "SOUTH",
+              "u": 3,
+              "v": 3,
+              "grade": 0
+            },
+            {
+              "name": "hot_water_west",
+              "bus": "HOT_WATER",
+              "flow": "BOTH",
+              "side": "WEST",
+              "u": 3,
+              "v": 3,
+              "grade": 0
+            },
+            {
+              "name": "hot_water_east",
+              "bus": "HOT_WATER",
+              "flow": "BOTH",
+              "side": "EAST",
+              "u": 3,
+              "v": 3,
+              "grade": 0
+            }
+          ]
+        },
+        {
+          "properties": {
+            "down": "true",
+            "east": "false",
+            "north": "true",
+            "south": "true",
+            "up": "false",
+            "west": "false"
+          },
+          "light": 0,
+          "shape": [
+            [
+              0.25,
+              0.0,
+              0.25,
+              0.75,
+              0.75,
+              0.75
+            ],
+            [
+              0.25,
+              0.25,
+              0.0,
+              0.75,
+              0.75,
+              0.25
+            ],
+            [
+              0.25,
+              0.25,
+              0.75,
+              0.75,
+              0.75,
+              1.0
+            ]
+          ],
+          "ports": [
+            {
+              "name": "hot_water_down",
+              "bus": "HOT_WATER",
+              "flow": "BOTH",
+              "side": "DOWN",
+              "u": 3,
+              "v": 3,
+              "grade": 0
+            },
+            {
+              "name": "hot_water_up",
+              "bus": "HOT_WATER",
+              "flow": "BOTH",
+              "side": "UP",
+              "u": 3,
+              "v": 3,
+              "grade": 0
+            },
+            {
+              "name": "hot_water_north",
+              "bus": "HOT_WATER",
+              "flow": "BOTH",
+              "side": "NORTH",
+              "u": 3,
+              "v": 3,
+              "grade": 0
+            },
+            {
+              "name": "hot_water_south",
+              "bus": "HOT_WATER",
+              "flow": "BOTH",
+              "side": "SOUTH",
+              "u": 3,
+              "v": 3,
+              "grade": 0
+            },
+            {
+              "name": "hot_water_west",
+              "bus": "HOT_WATER",
+              "flow": "BOTH",
+              "side": "WEST",
+              "u": 3,
+              "v": 3,
+              "grade": 0
+            },
+            {
+              "name": "hot_water_east",
+              "bus": "HOT_WATER",
+              "flow": "BOTH",
+              "side": "EAST",
+              "u": 3,
+              "v": 3,
+              "grade": 0
+            }
+          ]
+        },
+        {
+          "properties": {
+            "down": "true",
+            "east": "false",
+            "north": "true",
+            "south": "false",
+            "up": "true",
+            "west": "true"
+          },
+          "light": 0,
+          "shape": [
+            [
+              0.25,
+              0.0,
+              0.25,
+              0.75,
+              1.0,
+              0.75
+            ],
+            [
+              0.0,
+              0.25,
+              0.25,
+              0.25,
+              0.75,
+              0.75
+            ],
+            [
+              0.25,
+              0.25,
+              0.0,
+              0.75,
+              0.75,
+              0.25
+            ]
+          ],
+          "ports": [
+            {
+              "name": "hot_water_down",
+              "bus": "HOT_WATER",
+              "flow": "BOTH",
+              "side": "DOWN",
+              "u": 3,
+              "v": 3,
+              "grade": 0
+            },
+            {
+              "name": "hot_water_up",
+              "bus": "HOT_WATER",
+              "flow": "BOTH",
+              "side": "UP",
+              "u": 3,
+              "v": 3,
+              "grade": 0
+            },
+            {
+              "name": "hot_water_north",
+              "bus": "HOT_WATER",
+              "flow": "BOTH",
+              "side": "NORTH",
+              "u": 3,
+              "v": 3,
+              "grade": 0
+            },
+            {
+              "name": "hot_water_south",
+              "bus": "HOT_WATER",
+              "flow": "BOTH",
+              "side": "SOUTH",
+              "u": 3,
+              "v": 3,
+              "grade": 0
+            },
+            {
+              "name": "hot_water_west",
+              "bus": "HOT_WATER",
+              "flow": "BOTH",
+              "side": "WEST",
+              "u": 3,
+              "v": 3,
+              "grade": 0
+            },
+            {
+              "name": "hot_water_east",
+              "bus": "HOT_WATER",
+              "flow": "BOTH",
+              "side": "EAST",
+              "u": 3,
+              "v": 3,
+              "grade": 0
+            }
+          ]
+        },
+        {
+          "properties": {
+            "down": "true",
+            "east": "false",
+            "north": "true",
+            "south": "false",
+            "up": "true",
+            "west": "false"
+          },
+          "light": 0,
+          "shape": [
+            [
+              0.25,
+              0.0,
+              0.25,
+              0.75,
+              1.0,
+              0.75
+            ],
+            [
+              0.25,
+              0.25,
+              0.0,
+              0.75,
+              0.75,
+              0.25
+            ]
+          ],
+          "ports": [
+            {
+              "name": "hot_water_down",
+              "bus": "HOT_WATER",
+              "flow": "BOTH",
+              "side": "DOWN",
+              "u": 3,
+              "v": 3,
+              "grade": 0
+            },
+            {
+              "name": "hot_water_up",
+              "bus": "HOT_WATER",
+              "flow": "BOTH",
+              "side": "UP",
+              "u": 3,
+              "v": 3,
+              "grade": 0
+            },
+            {
+              "name": "hot_water_north",
+              "bus": "HOT_WATER",
+              "flow": "BOTH",
+              "side": "NORTH",
+              "u": 3,
+              "v": 3,
+              "grade": 0
+            },
+            {
+              "name": "hot_water_south",
+              "bus": "HOT_WATER",
+              "flow": "BOTH",
+              "side": "SOUTH",
+              "u": 3,
+              "v": 3,
+              "grade": 0
+            },
+            {
+              "name": "hot_water_west",
+              "bus": "HOT_WATER",
+              "flow": "BOTH",
+              "side": "WEST",
+              "u": 3,
+              "v": 3,
+              "grade": 0
+            },
+            {
+              "name": "hot_water_east",
+              "bus": "HOT_WATER",
+              "flow": "BOTH",
+              "side": "EAST",
+              "u": 3,
+              "v": 3,
+              "grade": 0
+            }
+          ]
+        },
+        {
+          "properties": {
+            "down": "true",
+            "east": "false",
+            "north": "true",
+            "south": "false",
+            "up": "false",
+            "west": "true"
+          },
+          "light": 0,
+          "shape": [
+            [
+              0.25,
+              0.0,
+              0.25,
+              0.75,
+              0.75,
+              0.75
+            ],
+            [
+              0.0,
+              0.25,
+              0.25,
+              0.25,
+              0.75,
+              0.75
+            ],
+            [
+              0.25,
+              0.25,
+              0.0,
+              0.75,
+              0.75,
+              0.25
+            ]
+          ],
+          "ports": [
+            {
+              "name": "hot_water_down",
+              "bus": "HOT_WATER",
+              "flow": "BOTH",
+              "side": "DOWN",
+              "u": 3,
+              "v": 3,
+              "grade": 0
+            },
+            {
+              "name": "hot_water_up",
+              "bus": "HOT_WATER",
+              "flow": "BOTH",
+              "side": "UP",
+              "u": 3,
+              "v": 3,
+              "grade": 0
+            },
+            {
+              "name": "hot_water_north",
+              "bus": "HOT_WATER",
+              "flow": "BOTH",
+              "side": "NORTH",
+              "u": 3,
+              "v": 3,
+              "grade": 0
+            },
+            {
+              "name": "hot_water_south",
+              "bus": "HOT_WATER",
+              "flow": "BOTH",
+              "side": "SOUTH",
+              "u": 3,
+              "v": 3,
+              "grade": 0
+            },
+            {
+              "name": "hot_water_west",
+              "bus": "HOT_WATER",
+              "flow": "BOTH",
+              "side": "WEST",
+              "u": 3,
+              "v": 3,
+              "grade": 0
+            },
+            {
+              "name": "hot_water_east",
+              "bus": "HOT_WATER",
+              "flow": "BOTH",
+              "side": "EAST",
+              "u": 3,
+              "v": 3,
+              "grade": 0
+            }
+          ]
+        },
+        {
+          "properties": {
+            "down": "true",
+            "east": "false",
+            "north": "true",
+            "south": "false",
+            "up": "false",
+            "west": "false"
+          },
+          "light": 0,
+          "shape": [
+            [
+              0.25,
+              0.0,
+              0.25,
+              0.75,
+              0.75,
+              0.75
+            ],
+            [
+              0.25,
+              0.25,
+              0.0,
+              0.75,
+              0.75,
+              0.25
+            ]
+          ],
+          "ports": [
+            {
+              "name": "hot_water_down",
+              "bus": "HOT_WATER",
+              "flow": "BOTH",
+              "side": "DOWN",
+              "u": 3,
+              "v": 3,
+              "grade": 0
+            },
+            {
+              "name": "hot_water_up",
+              "bus": "HOT_WATER",
+              "flow": "BOTH",
+              "side": "UP",
+              "u": 3,
+              "v": 3,
+              "grade": 0
+            },
+            {
+              "name": "hot_water_north",
+              "bus": "HOT_WATER",
+              "flow": "BOTH",
+              "side": "NORTH",
+              "u": 3,
+              "v": 3,
+              "grade": 0
+            },
+            {
+              "name": "hot_water_south",
+              "bus": "HOT_WATER",
+              "flow": "BOTH",
+              "side": "SOUTH",
+              "u": 3,
+              "v": 3,
+              "grade": 0
+            },
+            {
+              "name": "hot_water_west",
+              "bus": "HOT_WATER",
+              "flow": "BOTH",
+              "side": "WEST",
+              "u": 3,
+              "v": 3,
+              "grade": 0
+            },
+            {
+              "name": "hot_water_east",
+              "bus": "HOT_WATER",
+              "flow": "BOTH",
+              "side": "EAST",
+              "u": 3,
+              "v": 3,
+              "grade": 0
+            }
+          ]
+        },
+        {
+          "properties": {
+            "down": "true",
+            "east": "false",
+            "north": "false",
+            "south": "true",
+            "up": "true",
+            "west": "true"
+          },
+          "light": 0,
+          "shape": [
+            [
+              0.25,
+              0.0,
+              0.25,
+              0.75,
+              1.0,
+              0.75
+            ],
+            [
+              0.0,
+              0.25,
+              0.25,
+              0.25,
+              0.75,
+              0.75
+            ],
+            [
+              0.25,
+              0.25,
+              0.75,
+              0.75,
+              0.75,
+              1.0
+            ]
+          ],
+          "ports": [
+            {
+              "name": "hot_water_down",
+              "bus": "HOT_WATER",
+              "flow": "BOTH",
+              "side": "DOWN",
+              "u": 3,
+              "v": 3,
+              "grade": 0
+            },
+            {
+              "name": "hot_water_up",
+              "bus": "HOT_WATER",
+              "flow": "BOTH",
+              "side": "UP",
+              "u": 3,
+              "v": 3,
+              "grade": 0
+            },
+            {
+              "name": "hot_water_north",
+              "bus": "HOT_WATER",
+              "flow": "BOTH",
+              "side": "NORTH",
+              "u": 3,
+              "v": 3,
+              "grade": 0
+            },
+            {
+              "name": "hot_water_south",
+              "bus": "HOT_WATER",
+              "flow": "BOTH",
+              "side": "SOUTH",
+              "u": 3,
+              "v": 3,
+              "grade": 0
+            },
+            {
+              "name": "hot_water_west",
+              "bus": "HOT_WATER",
+              "flow": "BOTH",
+              "side": "WEST",
+              "u": 3,
+              "v": 3,
+              "grade": 0
+            },
+            {
+              "name": "hot_water_east",
+              "bus": "HOT_WATER",
+              "flow": "BOTH",
+              "side": "EAST",
+              "u": 3,
+              "v": 3,
+              "grade": 0
+            }
+          ]
+        },
+        {
+          "properties": {
+            "down": "true",
+            "east": "false",
+            "north": "false",
+            "south": "true",
+            "up": "true",
+            "west": "false"
+          },
+          "light": 0,
+          "shape": [
+            [
+              0.25,
+              0.0,
+              0.25,
+              0.75,
+              1.0,
+              0.75
+            ],
+            [
+              0.25,
+              0.25,
+              0.75,
+              0.75,
+              0.75,
+              1.0
+            ]
+          ],
+          "ports": [
+            {
+              "name": "hot_water_down",
+              "bus": "HOT_WATER",
+              "flow": "BOTH",
+              "side": "DOWN",
+              "u": 3,
+              "v": 3,
+              "grade": 0
+            },
+            {
+              "name": "hot_water_up",
+              "bus": "HOT_WATER",
+              "flow": "BOTH",
+              "side": "UP",
+              "u": 3,
+              "v": 3,
+              "grade": 0
+            },
+            {
+              "name": "hot_water_north",
+              "bus": "HOT_WATER",
+              "flow": "BOTH",
+              "side": "NORTH",
+              "u": 3,
+              "v": 3,
+              "grade": 0
+            },
+            {
+              "name": "hot_water_south",
+              "bus": "HOT_WATER",
+              "flow": "BOTH",
+              "side": "SOUTH",
+              "u": 3,
+              "v": 3,
+              "grade": 0
+            },
+            {
+              "name": "hot_water_west",
+              "bus": "HOT_WATER",
+              "flow": "BOTH",
+              "side": "WEST",
+              "u": 3,
+              "v": 3,
+              "grade": 0
+            },
+            {
+              "name": "hot_water_east",
+              "bus": "HOT_WATER",
+              "flow": "BOTH",
+              "side": "EAST",
+              "u": 3,
+              "v": 3,
+              "grade": 0
+            }
+          ]
+        },
+        {
+          "properties": {
+            "down": "true",
+            "east": "false",
+            "north": "false",
+            "south": "true",
+            "up": "false",
+            "west": "true"
+          },
+          "light": 0,
+          "shape": [
+            [
+              0.25,
+              0.0,
+              0.25,
+              0.75,
+              0.75,
+              0.75
+            ],
+            [
+              0.0,
+              0.25,
+              0.25,
+              0.25,
+              0.75,
+              0.75
+            ],
+            [
+              0.25,
+              0.25,
+              0.75,
+              0.75,
+              0.75,
+              1.0
+            ]
+          ],
+          "ports": [
+            {
+              "name": "hot_water_down",
+              "bus": "HOT_WATER",
+              "flow": "BOTH",
+              "side": "DOWN",
+              "u": 3,
+              "v": 3,
+              "grade": 0
+            },
+            {
+              "name": "hot_water_up",
+              "bus": "HOT_WATER",
+              "flow": "BOTH",
+              "side": "UP",
+              "u": 3,
+              "v": 3,
+              "grade": 0
+            },
+            {
+              "name": "hot_water_north",
+              "bus": "HOT_WATER",
+              "flow": "BOTH",
+              "side": "NORTH",
+              "u": 3,
+              "v": 3,
+              "grade": 0
+            },
+            {
+              "name": "hot_water_south",
+              "bus": "HOT_WATER",
+              "flow": "BOTH",
+              "side": "SOUTH",
+              "u": 3,
+              "v": 3,
+              "grade": 0
+            },
+            {
+              "name": "hot_water_west",
+              "bus": "HOT_WATER",
+              "flow": "BOTH",
+              "side": "WEST",
+              "u": 3,
+              "v": 3,
+              "grade": 0
+            },
+            {
+              "name": "hot_water_east",
+              "bus": "HOT_WATER",
+              "flow": "BOTH",
+              "side": "EAST",
+              "u": 3,
+              "v": 3,
+              "grade": 0
+            }
+          ]
+        },
+        {
+          "properties": {
+            "down": "true",
+            "east": "false",
+            "north": "false",
+            "south": "true",
+            "up": "false",
+            "west": "false"
+          },
+          "light": 0,
+          "shape": [
+            [
+              0.25,
+              0.0,
+              0.25,
+              0.75,
+              0.75,
+              0.75
+            ],
+            [
+              0.25,
+              0.25,
+              0.75,
+              0.75,
+              0.75,
+              1.0
+            ]
+          ],
+          "ports": [
+            {
+              "name": "hot_water_down",
+              "bus": "HOT_WATER",
+              "flow": "BOTH",
+              "side": "DOWN",
+              "u": 3,
+              "v": 3,
+              "grade": 0
+            },
+            {
+              "name": "hot_water_up",
+              "bus": "HOT_WATER",
+              "flow": "BOTH",
+              "side": "UP",
+              "u": 3,
+              "v": 3,
+              "grade": 0
+            },
+            {
+              "name": "hot_water_north",
+              "bus": "HOT_WATER",
+              "flow": "BOTH",
+              "side": "NORTH",
+              "u": 3,
+              "v": 3,
+              "grade": 0
+            },
+            {
+              "name": "hot_water_south",
+              "bus": "HOT_WATER",
+              "flow": "BOTH",
+              "side": "SOUTH",
+              "u": 3,
+              "v": 3,
+              "grade": 0
+            },
+            {
+              "name": "hot_water_west",
+              "bus": "HOT_WATER",
+              "flow": "BOTH",
+              "side": "WEST",
+              "u": 3,
+              "v": 3,
+              "grade": 0
+            },
+            {
+              "name": "hot_water_east",
+              "bus": "HOT_WATER",
+              "flow": "BOTH",
+              "side": "EAST",
+              "u": 3,
+              "v": 3,
+              "grade": 0
+            }
+          ]
+        },
+        {
+          "properties": {
+            "down": "true",
+            "east": "false",
+            "north": "false",
+            "south": "false",
+            "up": "true",
+            "west": "true"
+          },
+          "light": 0,
+          "shape": [
+            [
+              0.25,
+              0.0,
+              0.25,
+              0.75,
+              1.0,
+              0.75
+            ],
+            [
+              0.0,
+              0.25,
+              0.25,
+              0.25,
+              0.75,
+              0.75
+            ]
+          ],
+          "ports": [
+            {
+              "name": "hot_water_down",
+              "bus": "HOT_WATER",
+              "flow": "BOTH",
+              "side": "DOWN",
+              "u": 3,
+              "v": 3,
+              "grade": 0
+            },
+            {
+              "name": "hot_water_up",
+              "bus": "HOT_WATER",
+              "flow": "BOTH",
+              "side": "UP",
+              "u": 3,
+              "v": 3,
+              "grade": 0
+            },
+            {
+              "name": "hot_water_north",
+              "bus": "HOT_WATER",
+              "flow": "BOTH",
+              "side": "NORTH",
+              "u": 3,
+              "v": 3,
+              "grade": 0
+            },
+            {
+              "name": "hot_water_south",
+              "bus": "HOT_WATER",
+              "flow": "BOTH",
+              "side": "SOUTH",
+              "u": 3,
+              "v": 3,
+              "grade": 0
+            },
+            {
+              "name": "hot_water_west",
+              "bus": "HOT_WATER",
+              "flow": "BOTH",
+              "side": "WEST",
+              "u": 3,
+              "v": 3,
+              "grade": 0
+            },
+            {
+              "name": "hot_water_east",
+              "bus": "HOT_WATER",
+              "flow": "BOTH",
+              "side": "EAST",
+              "u": 3,
+              "v": 3,
+              "grade": 0
+            }
+          ]
+        },
+        {
+          "properties": {
+            "down": "true",
+            "east": "false",
+            "north": "false",
+            "south": "false",
+            "up": "true",
+            "west": "false"
+          },
+          "light": 0,
+          "shape": [
+            [
+              0.25,
+              0.0,
+              0.25,
+              0.75,
+              1.0,
+              0.75
+            ]
+          ],
+          "ports": [
+            {
+              "name": "hot_water_down",
+              "bus": "HOT_WATER",
+              "flow": "BOTH",
+              "side": "DOWN",
+              "u": 3,
+              "v": 3,
+              "grade": 0
+            },
+            {
+              "name": "hot_water_up",
+              "bus": "HOT_WATER",
+              "flow": "BOTH",
+              "side": "UP",
+              "u": 3,
+              "v": 3,
+              "grade": 0
+            },
+            {
+              "name": "hot_water_north",
+              "bus": "HOT_WATER",
+              "flow": "BOTH",
+              "side": "NORTH",
+              "u": 3,
+              "v": 3,
+              "grade": 0
+            },
+            {
+              "name": "hot_water_south",
+              "bus": "HOT_WATER",
+              "flow": "BOTH",
+              "side": "SOUTH",
+              "u": 3,
+              "v": 3,
+              "grade": 0
+            },
+            {
+              "name": "hot_water_west",
+              "bus": "HOT_WATER",
+              "flow": "BOTH",
+              "side": "WEST",
+              "u": 3,
+              "v": 3,
+              "grade": 0
+            },
+            {
+              "name": "hot_water_east",
+              "bus": "HOT_WATER",
+              "flow": "BOTH",
+              "side": "EAST",
+              "u": 3,
+              "v": 3,
+              "grade": 0
+            }
+          ]
+        },
+        {
+          "properties": {
+            "down": "true",
+            "east": "false",
+            "north": "false",
+            "south": "false",
+            "up": "false",
+            "west": "true"
+          },
+          "light": 0,
+          "shape": [
+            [
+              0.25,
+              0.0,
+              0.25,
+              0.75,
+              0.75,
+              0.75
+            ],
+            [
+              0.0,
+              0.25,
+              0.25,
+              0.25,
+              0.75,
+              0.75
+            ]
+          ],
+          "ports": [
+            {
+              "name": "hot_water_down",
+              "bus": "HOT_WATER",
+              "flow": "BOTH",
+              "side": "DOWN",
+              "u": 3,
+              "v": 3,
+              "grade": 0
+            },
+            {
+              "name": "hot_water_up",
+              "bus": "HOT_WATER",
+              "flow": "BOTH",
+              "side": "UP",
+              "u": 3,
+              "v": 3,
+              "grade": 0
+            },
+            {
+              "name": "hot_water_north",
+              "bus": "HOT_WATER",
+              "flow": "BOTH",
+              "side": "NORTH",
+              "u": 3,
+              "v": 3,
+              "grade": 0
+            },
+            {
+              "name": "hot_water_south",
+              "bus": "HOT_WATER",
+              "flow": "BOTH",
+              "side": "SOUTH",
+              "u": 3,
+              "v": 3,
+              "grade": 0
+            },
+            {
+              "name": "hot_water_west",
+              "bus": "HOT_WATER",
+              "flow": "BOTH",
+              "side": "WEST",
+              "u": 3,
+              "v": 3,
+              "grade": 0
+            },
+            {
+              "name": "hot_water_east",
+              "bus": "HOT_WATER",
+              "flow": "BOTH",
+              "side": "EAST",
+              "u": 3,
+              "v": 3,
+              "grade": 0
+            }
+          ]
+        },
+        {
+          "properties": {
+            "down": "true",
+            "east": "false",
+            "north": "false",
+            "south": "false",
+            "up": "false",
+            "west": "false"
+          },
+          "light": 0,
+          "shape": [
+            [
+              0.25,
+              0.0,
+              0.25,
+              0.75,
+              0.75,
+              0.75
+            ]
+          ],
+          "ports": [
+            {
+              "name": "hot_water_down",
+              "bus": "HOT_WATER",
+              "flow": "BOTH",
+              "side": "DOWN",
+              "u": 3,
+              "v": 3,
+              "grade": 0
+            },
+            {
+              "name": "hot_water_up",
+              "bus": "HOT_WATER",
+              "flow": "BOTH",
+              "side": "UP",
+              "u": 3,
+              "v": 3,
+              "grade": 0
+            },
+            {
+              "name": "hot_water_north",
+              "bus": "HOT_WATER",
+              "flow": "BOTH",
+              "side": "NORTH",
+              "u": 3,
+              "v": 3,
+              "grade": 0
+            },
+            {
+              "name": "hot_water_south",
+              "bus": "HOT_WATER",
+              "flow": "BOTH",
+              "side": "SOUTH",
+              "u": 3,
+              "v": 3,
+              "grade": 0
+            },
+            {
+              "name": "hot_water_west",
+              "bus": "HOT_WATER",
+              "flow": "BOTH",
+              "side": "WEST",
+              "u": 3,
+              "v": 3,
+              "grade": 0
+            },
+            {
+              "name": "hot_water_east",
+              "bus": "HOT_WATER",
+              "flow": "BOTH",
+              "side": "EAST",
+              "u": 3,
+              "v": 3,
+              "grade": 0
+            }
+          ]
+        },
+        {
+          "properties": {
+            "down": "false",
+            "east": "true",
+            "north": "true",
+            "south": "true",
+            "up": "true",
+            "west": "true"
+          },
+          "light": 0,
+          "shape": [
+            [
+              0.0,
+              0.25,
+              0.25,
+              1.0,
+              0.75,
+              0.75
+            ],
+            [
+              0.25,
+              0.25,
+              0.0,
+              0.75,
+              0.75,
+              0.25
+            ],
+            [
+              0.25,
+              0.25,
+              0.75,
+              0.75,
+              0.75,
+              1.0
+            ],
+            [
+              0.25,
+              0.75,
+              0.25,
+              0.75,
+              1.0,
+              0.75
+            ]
+          ],
+          "ports": [
+            {
+              "name": "hot_water_down",
+              "bus": "HOT_WATER",
+              "flow": "BOTH",
+              "side": "DOWN",
+              "u": 3,
+              "v": 3,
+              "grade": 0
+            },
+            {
+              "name": "hot_water_up",
+              "bus": "HOT_WATER",
+              "flow": "BOTH",
+              "side": "UP",
+              "u": 3,
+              "v": 3,
+              "grade": 0
+            },
+            {
+              "name": "hot_water_north",
+              "bus": "HOT_WATER",
+              "flow": "BOTH",
+              "side": "NORTH",
+              "u": 3,
+              "v": 3,
+              "grade": 0
+            },
+            {
+              "name": "hot_water_south",
+              "bus": "HOT_WATER",
+              "flow": "BOTH",
+              "side": "SOUTH",
+              "u": 3,
+              "v": 3,
+              "grade": 0
+            },
+            {
+              "name": "hot_water_west",
+              "bus": "HOT_WATER",
+              "flow": "BOTH",
+              "side": "WEST",
+              "u": 3,
+              "v": 3,
+              "grade": 0
+            },
+            {
+              "name": "hot_water_east",
+              "bus": "HOT_WATER",
+              "flow": "BOTH",
+              "side": "EAST",
+              "u": 3,
+              "v": 3,
+              "grade": 0
+            }
+          ]
+        },
+        {
+          "properties": {
+            "down": "false",
+            "east": "true",
+            "north": "true",
+            "south": "true",
+            "up": "true",
+            "west": "false"
+          },
+          "light": 0,
+          "shape": [
+            [
+              0.25,
+              0.25,
+              0.0,
+              0.75,
+              0.75,
+              1.0
+            ],
+            [
+              0.75,
+              0.25,
+              0.25,
+              1.0,
+              0.75,
+              0.75
+            ],
+            [
+              0.25,
+              0.75,
+              0.25,
+              0.75,
+              1.0,
+              0.75
+            ]
+          ],
+          "ports": [
+            {
+              "name": "hot_water_down",
+              "bus": "HOT_WATER",
+              "flow": "BOTH",
+              "side": "DOWN",
+              "u": 3,
+              "v": 3,
+              "grade": 0
+            },
+            {
+              "name": "hot_water_up",
+              "bus": "HOT_WATER",
+              "flow": "BOTH",
+              "side": "UP",
+              "u": 3,
+              "v": 3,
+              "grade": 0
+            },
+            {
+              "name": "hot_water_north",
+              "bus": "HOT_WATER",
+              "flow": "BOTH",
+              "side": "NORTH",
+              "u": 3,
+              "v": 3,
+              "grade": 0
+            },
+            {
+              "name": "hot_water_south",
+              "bus": "HOT_WATER",
+              "flow": "BOTH",
+              "side": "SOUTH",
+              "u": 3,
+              "v": 3,
+              "grade": 0
+            },
+            {
+              "name": "hot_water_west",
+              "bus": "HOT_WATER",
+              "flow": "BOTH",
+              "side": "WEST",
+              "u": 3,
+              "v": 3,
+              "grade": 0
+            },
+            {
+              "name": "hot_water_east",
+              "bus": "HOT_WATER",
+              "flow": "BOTH",
+              "side": "EAST",
+              "u": 3,
+              "v": 3,
+              "grade": 0
+            }
+          ]
+        },
+        {
+          "properties": {
+            "down": "false",
+            "east": "true",
+            "north": "true",
+            "south": "true",
+            "up": "false",
+            "west": "true"
+          },
+          "light": 0,
+          "shape": [
+            [
+              0.0,
+              0.25,
+              0.25,
+              1.0,
+              0.75,
+              0.75
+            ],
+            [
+              0.25,
+              0.25,
+              0.0,
+              0.75,
+              0.75,
+              0.25
+            ],
+            [
+              0.25,
+              0.25,
+              0.75,
+              0.75,
+              0.75,
+              1.0
+            ]
+          ],
+          "ports": [
+            {
+              "name": "hot_water_down",
+              "bus": "HOT_WATER",
+              "flow": "BOTH",
+              "side": "DOWN",
+              "u": 3,
+              "v": 3,
+              "grade": 0
+            },
+            {
+              "name": "hot_water_up",
+              "bus": "HOT_WATER",
+              "flow": "BOTH",
+              "side": "UP",
+              "u": 3,
+              "v": 3,
+              "grade": 0
+            },
+            {
+              "name": "hot_water_north",
+              "bus": "HOT_WATER",
+              "flow": "BOTH",
+              "side": "NORTH",
+              "u": 3,
+              "v": 3,
+              "grade": 0
+            },
+            {
+              "name": "hot_water_south",
+              "bus": "HOT_WATER",
+              "flow": "BOTH",
+              "side": "SOUTH",
+              "u": 3,
+              "v": 3,
+              "grade": 0
+            },
+            {
+              "name": "hot_water_west",
+              "bus": "HOT_WATER",
+              "flow": "BOTH",
+              "side": "WEST",
+              "u": 3,
+              "v": 3,
+              "grade": 0
+            },
+            {
+              "name": "hot_water_east",
+              "bus": "HOT_WATER",
+              "flow": "BOTH",
+              "side": "EAST",
+              "u": 3,
+              "v": 3,
+              "grade": 0
+            }
+          ]
+        },
+        {
+          "properties": {
+            "down": "false",
+            "east": "true",
+            "north": "true",
+            "south": "true",
+            "up": "false",
+            "west": "false"
+          },
+          "light": 0,
+          "shape": [
+            [
+              0.25,
+              0.25,
+              0.0,
+              0.75,
+              0.75,
+              1.0
+            ],
+            [
+              0.75,
+              0.25,
+              0.25,
+              1.0,
+              0.75,
+              0.75
+            ]
+          ],
+          "ports": [
+            {
+              "name": "hot_water_down",
+              "bus": "HOT_WATER",
+              "flow": "BOTH",
+              "side": "DOWN",
+              "u": 3,
+              "v": 3,
+              "grade": 0
+            },
+            {
+              "name": "hot_water_up",
+              "bus": "HOT_WATER",
+              "flow": "BOTH",
+              "side": "UP",
+              "u": 3,
+              "v": 3,
+              "grade": 0
+            },
+            {
+              "name": "hot_water_north",
+              "bus": "HOT_WATER",
+              "flow": "BOTH",
+              "side": "NORTH",
+              "u": 3,
+              "v": 3,
+              "grade": 0
+            },
+            {
+              "name": "hot_water_south",
+              "bus": "HOT_WATER",
+              "flow": "BOTH",
+              "side": "SOUTH",
+              "u": 3,
+              "v": 3,
+              "grade": 0
+            },
+            {
+              "name": "hot_water_west",
+              "bus": "HOT_WATER",
+              "flow": "BOTH",
+              "side": "WEST",
+              "u": 3,
+              "v": 3,
+              "grade": 0
+            },
+            {
+              "name": "hot_water_east",
+              "bus": "HOT_WATER",
+              "flow": "BOTH",
+              "side": "EAST",
+              "u": 3,
+              "v": 3,
+              "grade": 0
+            }
+          ]
+        },
+        {
+          "properties": {
+            "down": "false",
+            "east": "true",
+            "north": "true",
+            "south": "false",
+            "up": "true",
+            "west": "true"
+          },
+          "light": 0,
+          "shape": [
+            [
+              0.0,
+              0.25,
+              0.25,
+              1.0,
+              0.75,
+              0.75
+            ],
+            [
+              0.25,
+              0.25,
+              0.0,
+              0.75,
+              0.75,
+              0.25
+            ],
+            [
+              0.25,
+              0.75,
+              0.25,
+              0.75,
+              1.0,
+              0.75
+            ]
+          ],
+          "ports": [
+            {
+              "name": "hot_water_down",
+              "bus": "HOT_WATER",
+              "flow": "BOTH",
+              "side": "DOWN",
+              "u": 3,
+              "v": 3,
+              "grade": 0
+            },
+            {
+              "name": "hot_water_up",
+              "bus": "HOT_WATER",
+              "flow": "BOTH",
+              "side": "UP",
+              "u": 3,
+              "v": 3,
+              "grade": 0
+            },
+            {
+              "name": "hot_water_north",
+              "bus": "HOT_WATER",
+              "flow": "BOTH",
+              "side": "NORTH",
+              "u": 3,
+              "v": 3,
+              "grade": 0
+            },
+            {
+              "name": "hot_water_south",
+              "bus": "HOT_WATER",
+              "flow": "BOTH",
+              "side": "SOUTH",
+              "u": 3,
+              "v": 3,
+              "grade": 0
+            },
+            {
+              "name": "hot_water_west",
+              "bus": "HOT_WATER",
+              "flow": "BOTH",
+              "side": "WEST",
+              "u": 3,
+              "v": 3,
+              "grade": 0
+            },
+            {
+              "name": "hot_water_east",
+              "bus": "HOT_WATER",
+              "flow": "BOTH",
+              "side": "EAST",
+              "u": 3,
+              "v": 3,
+              "grade": 0
+            }
+          ]
+        },
+        {
+          "properties": {
+            "down": "false",
+            "east": "true",
+            "north": "true",
+            "south": "false",
+            "up": "true",
+            "west": "false"
+          },
+          "light": 0,
+          "shape": [
+            [
+              0.25,
+              0.25,
+              0.0,
+              0.75,
+              0.75,
+              0.75
+            ],
+            [
+              0.75,
+              0.25,
+              0.25,
+              1.0,
+              0.75,
+              0.75
+            ],
+            [
+              0.25,
+              0.75,
+              0.25,
+              0.75,
+              1.0,
+              0.75
+            ]
+          ],
+          "ports": [
+            {
+              "name": "hot_water_down",
+              "bus": "HOT_WATER",
+              "flow": "BOTH",
+              "side": "DOWN",
+              "u": 3,
+              "v": 3,
+              "grade": 0
+            },
+            {
+              "name": "hot_water_up",
+              "bus": "HOT_WATER",
+              "flow": "BOTH",
+              "side": "UP",
+              "u": 3,
+              "v": 3,
+              "grade": 0
+            },
+            {
+              "name": "hot_water_north",
+              "bus": "HOT_WATER",
+              "flow": "BOTH",
+              "side": "NORTH",
+              "u": 3,
+              "v": 3,
+              "grade": 0
+            },
+            {
+              "name": "hot_water_south",
+              "bus": "HOT_WATER",
+              "flow": "BOTH",
+              "side": "SOUTH",
+              "u": 3,
+              "v": 3,
+              "grade": 0
+            },
+            {
+              "name": "hot_water_west",
+              "bus": "HOT_WATER",
+              "flow": "BOTH",
+              "side": "WEST",
+              "u": 3,
+              "v": 3,
+              "grade": 0
+            },
+            {
+              "name": "hot_water_east",
+              "bus": "HOT_WATER",
+              "flow": "BOTH",
+              "side": "EAST",
+              "u": 3,
+              "v": 3,
+              "grade": 0
+            }
+          ]
+        },
+        {
+          "properties": {
+            "down": "false",
+            "east": "true",
+            "north": "true",
+            "south": "false",
+            "up": "false",
+            "west": "true"
+          },
+          "light": 0,
+          "shape": [
+            [
+              0.0,
+              0.25,
+              0.25,
+              1.0,
+              0.75,
+              0.75
+            ],
+            [
+              0.25,
+              0.25,
+              0.0,
+              0.75,
+              0.75,
+              0.25
+            ]
+          ],
+          "ports": [
+            {
+              "name": "hot_water_down",
+              "bus": "HOT_WATER",
+              "flow": "BOTH",
+              "side": "DOWN",
+              "u": 3,
+              "v": 3,
+              "grade": 0
+            },
+            {
+              "name": "hot_water_up",
+              "bus": "HOT_WATER",
+              "flow": "BOTH",
+              "side": "UP",
+              "u": 3,
+              "v": 3,
+              "grade": 0
+            },
+            {
+              "name": "hot_water_north",
+              "bus": "HOT_WATER",
+              "flow": "BOTH",
+              "side": "NORTH",
+              "u": 3,
+              "v": 3,
+              "grade": 0
+            },
+            {
+              "name": "hot_water_south",
+              "bus": "HOT_WATER",
+              "flow": "BOTH",
+              "side": "SOUTH",
+              "u": 3,
+              "v": 3,
+              "grade": 0
+            },
+            {
+              "name": "hot_water_west",
+              "bus": "HOT_WATER",
+              "flow": "BOTH",
+              "side": "WEST",
+              "u": 3,
+              "v": 3,
+              "grade": 0
+            },
+            {
+              "name": "hot_water_east",
+              "bus": "HOT_WATER",
+              "flow": "BOTH",
+              "side": "EAST",
+              "u": 3,
+              "v": 3,
+              "grade": 0
+            }
+          ]
+        },
+        {
+          "properties": {
+            "down": "false",
+            "east": "true",
+            "north": "true",
+            "south": "false",
+            "up": "false",
+            "west": "false"
+          },
+          "light": 0,
+          "shape": [
+            [
+              0.25,
+              0.25,
+              0.0,
+              0.75,
+              0.75,
+              0.75
+            ],
+            [
+              0.75,
+              0.25,
+              0.25,
+              1.0,
+              0.75,
+              0.75
+            ]
+          ],
+          "ports": [
+            {
+              "name": "hot_water_down",
+              "bus": "HOT_WATER",
+              "flow": "BOTH",
+              "side": "DOWN",
+              "u": 3,
+              "v": 3,
+              "grade": 0
+            },
+            {
+              "name": "hot_water_up",
+              "bus": "HOT_WATER",
+              "flow": "BOTH",
+              "side": "UP",
+              "u": 3,
+              "v": 3,
+              "grade": 0
+            },
+            {
+              "name": "hot_water_north",
+              "bus": "HOT_WATER",
+              "flow": "BOTH",
+              "side": "NORTH",
+              "u": 3,
+              "v": 3,
+              "grade": 0
+            },
+            {
+              "name": "hot_water_south",
+              "bus": "HOT_WATER",
+              "flow": "BOTH",
+              "side": "SOUTH",
+              "u": 3,
+              "v": 3,
+              "grade": 0
+            },
+            {
+              "name": "hot_water_west",
+              "bus": "HOT_WATER",
+              "flow": "BOTH",
+              "side": "WEST",
+              "u": 3,
+              "v": 3,
+              "grade": 0
+            },
+            {
+              "name": "hot_water_east",
+              "bus": "HOT_WATER",
+              "flow": "BOTH",
+              "side": "EAST",
+              "u": 3,
+              "v": 3,
+              "grade": 0
+            }
+          ]
+        },
+        {
+          "properties": {
+            "down": "false",
+            "east": "true",
+            "north": "false",
+            "south": "true",
+            "up": "true",
+            "west": "true"
+          },
+          "light": 0,
+          "shape": [
+            [
+              0.0,
+              0.25,
+              0.25,
+              1.0,
+              0.75,
+              0.75
+            ],
+            [
+              0.25,
+              0.25,
+              0.75,
+              0.75,
+              0.75,
+              1.0
+            ],
+            [
+              0.25,
+              0.75,
+              0.25,
+              0.75,
+              1.0,
+              0.75
+            ]
+          ],
+          "ports": [
+            {
+              "name": "hot_water_down",
+              "bus": "HOT_WATER",
+              "flow": "BOTH",
+              "side": "DOWN",
+              "u": 3,
+              "v": 3,
+              "grade": 0
+            },
+            {
+              "name": "hot_water_up",
+              "bus": "HOT_WATER",
+              "flow": "BOTH",
+              "side": "UP",
+              "u": 3,
+              "v": 3,
+              "grade": 0
+            },
+            {
+              "name": "hot_water_north",
+              "bus": "HOT_WATER",
+              "flow": "BOTH",
+              "side": "NORTH",
+              "u": 3,
+              "v": 3,
+              "grade": 0
+            },
+            {
+              "name": "hot_water_south",
+              "bus": "HOT_WATER",
+              "flow": "BOTH",
+              "side": "SOUTH",
+              "u": 3,
+              "v": 3,
+              "grade": 0
+            },
+            {
+              "name": "hot_water_west",
+              "bus": "HOT_WATER",
+              "flow": "BOTH",
+              "side": "WEST",
+              "u": 3,
+              "v": 3,
+              "grade": 0
+            },
+            {
+              "name": "hot_water_east",
+              "bus": "HOT_WATER",
+              "flow": "BOTH",
+              "side": "EAST",
+              "u": 3,
+              "v": 3,
+              "grade": 0
+            }
+          ]
+        },
+        {
+          "properties": {
+            "down": "false",
+            "east": "true",
+            "north": "false",
+            "south": "true",
+            "up": "true",
+            "west": "false"
+          },
+          "light": 0,
+          "shape": [
+            [
+              0.25,
+              0.25,
+              0.25,
+              0.75,
+              0.75,
+              1.0
+            ],
+            [
+              0.75,
+              0.25,
+              0.25,
+              1.0,
+              0.75,
+              0.75
+            ],
+            [
+              0.25,
+              0.75,
+              0.25,
+              0.75,
+              1.0,
+              0.75
+            ]
+          ],
+          "ports": [
+            {
+              "name": "hot_water_down",
+              "bus": "HOT_WATER",
+              "flow": "BOTH",
+              "side": "DOWN",
+              "u": 3,
+              "v": 3,
+              "grade": 0
+            },
+            {
+              "name": "hot_water_up",
+              "bus": "HOT_WATER",
+              "flow": "BOTH",
+              "side": "UP",
+              "u": 3,
+              "v": 3,
+              "grade": 0
+            },
+            {
+              "name": "hot_water_north",
+              "bus": "HOT_WATER",
+              "flow": "BOTH",
+              "side": "NORTH",
+              "u": 3,
+              "v": 3,
+              "grade": 0
+            },
+            {
+              "name": "hot_water_south",
+              "bus": "HOT_WATER",
+              "flow": "BOTH",
+              "side": "SOUTH",
+              "u": 3,
+              "v": 3,
+              "grade": 0
+            },
+            {
+              "name": "hot_water_west",
+              "bus": "HOT_WATER",
+              "flow": "BOTH",
+              "side": "WEST",
+              "u": 3,
+              "v": 3,
+              "grade": 0
+            },
+            {
+              "name": "hot_water_east",
+              "bus": "HOT_WATER",
+              "flow": "BOTH",
+              "side": "EAST",
+              "u": 3,
+              "v": 3,
+              "grade": 0
+            }
+          ]
+        },
+        {
+          "properties": {
+            "down": "false",
+            "east": "true",
+            "north": "false",
+            "south": "true",
+            "up": "false",
+            "west": "true"
+          },
+          "light": 0,
+          "shape": [
+            [
+              0.0,
+              0.25,
+              0.25,
+              1.0,
+              0.75,
+              0.75
+            ],
+            [
+              0.25,
+              0.25,
+              0.75,
+              0.75,
+              0.75,
+              1.0
+            ]
+          ],
+          "ports": [
+            {
+              "name": "hot_water_down",
+              "bus": "HOT_WATER",
+              "flow": "BOTH",
+              "side": "DOWN",
+              "u": 3,
+              "v": 3,
+              "grade": 0
+            },
+            {
+              "name": "hot_water_up",
+              "bus": "HOT_WATER",
+              "flow": "BOTH",
+              "side": "UP",
+              "u": 3,
+              "v": 3,
+              "grade": 0
+            },
+            {
+              "name": "hot_water_north",
+              "bus": "HOT_WATER",
+              "flow": "BOTH",
+              "side": "NORTH",
+              "u": 3,
+              "v": 3,
+              "grade": 0
+            },
+            {
+              "name": "hot_water_south",
+              "bus": "HOT_WATER",
+              "flow": "BOTH",
+              "side": "SOUTH",
+              "u": 3,
+              "v": 3,
+              "grade": 0
+            },
+            {
+              "name": "hot_water_west",
+              "bus": "HOT_WATER",
+              "flow": "BOTH",
+              "side": "WEST",
+              "u": 3,
+              "v": 3,
+              "grade": 0
+            },
+            {
+              "name": "hot_water_east",
+              "bus": "HOT_WATER",
+              "flow": "BOTH",
+              "side": "EAST",
+              "u": 3,
+              "v": 3,
+              "grade": 0
+            }
+          ]
+        },
+        {
+          "properties": {
+            "down": "false",
+            "east": "true",
+            "north": "false",
+            "south": "true",
+            "up": "false",
+            "west": "false"
+          },
+          "light": 0,
+          "shape": [
+            [
+              0.25,
+              0.25,
+              0.25,
+              0.75,
+              0.75,
+              1.0
+            ],
+            [
+              0.75,
+              0.25,
+              0.25,
+              1.0,
+              0.75,
+              0.75
+            ]
+          ],
+          "ports": [
+            {
+              "name": "hot_water_down",
+              "bus": "HOT_WATER",
+              "flow": "BOTH",
+              "side": "DOWN",
+              "u": 3,
+              "v": 3,
+              "grade": 0
+            },
+            {
+              "name": "hot_water_up",
+              "bus": "HOT_WATER",
+              "flow": "BOTH",
+              "side": "UP",
+              "u": 3,
+              "v": 3,
+              "grade": 0
+            },
+            {
+              "name": "hot_water_north",
+              "bus": "HOT_WATER",
+              "flow": "BOTH",
+              "side": "NORTH",
+              "u": 3,
+              "v": 3,
+              "grade": 0
+            },
+            {
+              "name": "hot_water_south",
+              "bus": "HOT_WATER",
+              "flow": "BOTH",
+              "side": "SOUTH",
+              "u": 3,
+              "v": 3,
+              "grade": 0
+            },
+            {
+              "name": "hot_water_west",
+              "bus": "HOT_WATER",
+              "flow": "BOTH",
+              "side": "WEST",
+              "u": 3,
+              "v": 3,
+              "grade": 0
+            },
+            {
+              "name": "hot_water_east",
+              "bus": "HOT_WATER",
+              "flow": "BOTH",
+              "side": "EAST",
+              "u": 3,
+              "v": 3,
+              "grade": 0
+            }
+          ]
+        },
+        {
+          "properties": {
+            "down": "false",
+            "east": "true",
+            "north": "false",
+            "south": "false",
+            "up": "true",
+            "west": "true"
+          },
+          "light": 0,
+          "shape": [
+            [
+              0.0,
+              0.25,
+              0.25,
+              1.0,
+              0.75,
+              0.75
+            ],
+            [
+              0.25,
+              0.75,
+              0.25,
+              0.75,
+              1.0,
+              0.75
+            ]
+          ],
+          "ports": [
+            {
+              "name": "hot_water_down",
+              "bus": "HOT_WATER",
+              "flow": "BOTH",
+              "side": "DOWN",
+              "u": 3,
+              "v": 3,
+              "grade": 0
+            },
+            {
+              "name": "hot_water_up",
+              "bus": "HOT_WATER",
+              "flow": "BOTH",
+              "side": "UP",
+              "u": 3,
+              "v": 3,
+              "grade": 0
+            },
+            {
+              "name": "hot_water_north",
+              "bus": "HOT_WATER",
+              "flow": "BOTH",
+              "side": "NORTH",
+              "u": 3,
+              "v": 3,
+              "grade": 0
+            },
+            {
+              "name": "hot_water_south",
+              "bus": "HOT_WATER",
+              "flow": "BOTH",
+              "side": "SOUTH",
+              "u": 3,
+              "v": 3,
+              "grade": 0
+            },
+            {
+              "name": "hot_water_west",
+              "bus": "HOT_WATER",
+              "flow": "BOTH",
+              "side": "WEST",
+              "u": 3,
+              "v": 3,
+              "grade": 0
+            },
+            {
+              "name": "hot_water_east",
+              "bus": "HOT_WATER",
+              "flow": "BOTH",
+              "side": "EAST",
+              "u": 3,
+              "v": 3,
+              "grade": 0
+            }
+          ]
+        },
+        {
+          "properties": {
+            "down": "false",
+            "east": "true",
+            "north": "false",
+            "south": "false",
+            "up": "true",
+            "west": "false"
+          },
+          "light": 0,
+          "shape": [
+            [
+              0.25,
+              0.25,
+              0.25,
+              1.0,
+              0.75,
+              0.75
+            ],
+            [
+              0.25,
+              0.75,
+              0.25,
+              0.75,
+              1.0,
+              0.75
+            ]
+          ],
+          "ports": [
+            {
+              "name": "hot_water_down",
+              "bus": "HOT_WATER",
+              "flow": "BOTH",
+              "side": "DOWN",
+              "u": 3,
+              "v": 3,
+              "grade": 0
+            },
+            {
+              "name": "hot_water_up",
+              "bus": "HOT_WATER",
+              "flow": "BOTH",
+              "side": "UP",
+              "u": 3,
+              "v": 3,
+              "grade": 0
+            },
+            {
+              "name": "hot_water_north",
+              "bus": "HOT_WATER",
+              "flow": "BOTH",
+              "side": "NORTH",
+              "u": 3,
+              "v": 3,
+              "grade": 0
+            },
+            {
+              "name": "hot_water_south",
+              "bus": "HOT_WATER",
+              "flow": "BOTH",
+              "side": "SOUTH",
+              "u": 3,
+              "v": 3,
+              "grade": 0
+            },
+            {
+              "name": "hot_water_west",
+              "bus": "HOT_WATER",
+              "flow": "BOTH",
+              "side": "WEST",
+              "u": 3,
+              "v": 3,
+              "grade": 0
+            },
+            {
+              "name": "hot_water_east",
+              "bus": "HOT_WATER",
+              "flow": "BOTH",
+              "side": "EAST",
+              "u": 3,
+              "v": 3,
+              "grade": 0
+            }
+          ]
+        },
+        {
+          "properties": {
+            "down": "false",
+            "east": "true",
+            "north": "false",
+            "south": "false",
+            "up": "false",
+            "west": "true"
+          },
+          "light": 0,
+          "shape": [
+            [
+              0.0,
+              0.25,
+              0.25,
+              1.0,
+              0.75,
+              0.75
+            ]
+          ],
+          "ports": [
+            {
+              "name": "hot_water_down",
+              "bus": "HOT_WATER",
+              "flow": "BOTH",
+              "side": "DOWN",
+              "u": 3,
+              "v": 3,
+              "grade": 0
+            },
+            {
+              "name": "hot_water_up",
+              "bus": "HOT_WATER",
+              "flow": "BOTH",
+              "side": "UP",
+              "u": 3,
+              "v": 3,
+              "grade": 0
+            },
+            {
+              "name": "hot_water_north",
+              "bus": "HOT_WATER",
+              "flow": "BOTH",
+              "side": "NORTH",
+              "u": 3,
+              "v": 3,
+              "grade": 0
+            },
+            {
+              "name": "hot_water_south",
+              "bus": "HOT_WATER",
+              "flow": "BOTH",
+              "side": "SOUTH",
+              "u": 3,
+              "v": 3,
+              "grade": 0
+            },
+            {
+              "name": "hot_water_west",
+              "bus": "HOT_WATER",
+              "flow": "BOTH",
+              "side": "WEST",
+              "u": 3,
+              "v": 3,
+              "grade": 0
+            },
+            {
+              "name": "hot_water_east",
+              "bus": "HOT_WATER",
+              "flow": "BOTH",
+              "side": "EAST",
+              "u": 3,
+              "v": 3,
+              "grade": 0
+            }
+          ]
+        },
+        {
+          "properties": {
+            "down": "false",
+            "east": "true",
+            "north": "false",
+            "south": "false",
+            "up": "false",
+            "west": "false"
+          },
+          "light": 0,
+          "shape": [
+            [
+              0.25,
+              0.25,
+              0.25,
+              1.0,
+              0.75,
+              0.75
+            ]
+          ],
+          "ports": [
+            {
+              "name": "hot_water_down",
+              "bus": "HOT_WATER",
+              "flow": "BOTH",
+              "side": "DOWN",
+              "u": 3,
+              "v": 3,
+              "grade": 0
+            },
+            {
+              "name": "hot_water_up",
+              "bus": "HOT_WATER",
+              "flow": "BOTH",
+              "side": "UP",
+              "u": 3,
+              "v": 3,
+              "grade": 0
+            },
+            {
+              "name": "hot_water_north",
+              "bus": "HOT_WATER",
+              "flow": "BOTH",
+              "side": "NORTH",
+              "u": 3,
+              "v": 3,
+              "grade": 0
+            },
+            {
+              "name": "hot_water_south",
+              "bus": "HOT_WATER",
+              "flow": "BOTH",
+              "side": "SOUTH",
+              "u": 3,
+              "v": 3,
+              "grade": 0
+            },
+            {
+              "name": "hot_water_west",
+              "bus": "HOT_WATER",
+              "flow": "BOTH",
+              "side": "WEST",
+              "u": 3,
+              "v": 3,
+              "grade": 0
+            },
+            {
+              "name": "hot_water_east",
+              "bus": "HOT_WATER",
+              "flow": "BOTH",
+              "side": "EAST",
+              "u": 3,
+              "v": 3,
+              "grade": 0
+            }
+          ]
+        },
+        {
+          "properties": {
+            "down": "false",
+            "east": "false",
+            "north": "true",
+            "south": "true",
+            "up": "true",
+            "west": "true"
+          },
+          "light": 0,
+          "shape": [
+            [
+              0.0,
+              0.25,
+              0.25,
+              0.75,
+              0.75,
+              0.75
+            ],
+            [
+              0.25,
+              0.25,
+              0.0,
+              0.75,
+              0.75,
+              0.25
+            ],
+            [
+              0.25,
+              0.25,
+              0.75,
+              0.75,
+              0.75,
+              1.0
+            ],
+            [
+              0.25,
+              0.75,
+              0.25,
+              0.75,
+              1.0,
+              0.75
+            ]
+          ],
+          "ports": [
+            {
+              "name": "hot_water_down",
+              "bus": "HOT_WATER",
+              "flow": "BOTH",
+              "side": "DOWN",
+              "u": 3,
+              "v": 3,
+              "grade": 0
+            },
+            {
+              "name": "hot_water_up",
+              "bus": "HOT_WATER",
+              "flow": "BOTH",
+              "side": "UP",
+              "u": 3,
+              "v": 3,
+              "grade": 0
+            },
+            {
+              "name": "hot_water_north",
+              "bus": "HOT_WATER",
+              "flow": "BOTH",
+              "side": "NORTH",
+              "u": 3,
+              "v": 3,
+              "grade": 0
+            },
+            {
+              "name": "hot_water_south",
+              "bus": "HOT_WATER",
+              "flow": "BOTH",
+              "side": "SOUTH",
+              "u": 3,
+              "v": 3,
+              "grade": 0
+            },
+            {
+              "name": "hot_water_west",
+              "bus": "HOT_WATER",
+              "flow": "BOTH",
+              "side": "WEST",
+              "u": 3,
+              "v": 3,
+              "grade": 0
+            },
+            {
+              "name": "hot_water_east",
+              "bus": "HOT_WATER",
+              "flow": "BOTH",
+              "side": "EAST",
+              "u": 3,
+              "v": 3,
+              "grade": 0
+            }
+          ]
+        },
+        {
+          "properties": {
+            "down": "false",
+            "east": "false",
+            "north": "true",
+            "south": "true",
+            "up": "true",
+            "west": "false"
+          },
+          "light": 0,
+          "shape": [
+            [
+              0.25,
+              0.25,
+              0.0,
+              0.75,
+              0.75,
+              1.0
+            ],
+            [
+              0.25,
+              0.75,
+              0.25,
+              0.75,
+              1.0,
+              0.75
+            ]
+          ],
+          "ports": [
+            {
+              "name": "hot_water_down",
+              "bus": "HOT_WATER",
+              "flow": "BOTH",
+              "side": "DOWN",
+              "u": 3,
+              "v": 3,
+              "grade": 0
+            },
+            {
+              "name": "hot_water_up",
+              "bus": "HOT_WATER",
+              "flow": "BOTH",
+              "side": "UP",
+              "u": 3,
+              "v": 3,
+              "grade": 0
+            },
+            {
+              "name": "hot_water_north",
+              "bus": "HOT_WATER",
+              "flow": "BOTH",
+              "side": "NORTH",
+              "u": 3,
+              "v": 3,
+              "grade": 0
+            },
+            {
+              "name": "hot_water_south",
+              "bus": "HOT_WATER",
+              "flow": "BOTH",
+              "side": "SOUTH",
+              "u": 3,
+              "v": 3,
+              "grade": 0
+            },
+            {
+              "name": "hot_water_west",
+              "bus": "HOT_WATER",
+              "flow": "BOTH",
+              "side": "WEST",
+              "u": 3,
+              "v": 3,
+              "grade": 0
+            },
+            {
+              "name": "hot_water_east",
+              "bus": "HOT_WATER",
+              "flow": "BOTH",
+              "side": "EAST",
+              "u": 3,
+              "v": 3,
+              "grade": 0
+            }
+          ]
+        },
+        {
+          "properties": {
+            "down": "false",
+            "east": "false",
+            "north": "true",
+            "south": "true",
+            "up": "false",
+            "west": "true"
+          },
+          "light": 0,
+          "shape": [
+            [
+              0.0,
+              0.25,
+              0.25,
+              0.75,
+              0.75,
+              0.75
+            ],
+            [
+              0.25,
+              0.25,
+              0.0,
+              0.75,
+              0.75,
+              0.25
+            ],
+            [
+              0.25,
+              0.25,
+              0.75,
+              0.75,
+              0.75,
+              1.0
+            ]
+          ],
+          "ports": [
+            {
+              "name": "hot_water_down",
+              "bus": "HOT_WATER",
+              "flow": "BOTH",
+              "side": "DOWN",
+              "u": 3,
+              "v": 3,
+              "grade": 0
+            },
+            {
+              "name": "hot_water_up",
+              "bus": "HOT_WATER",
+              "flow": "BOTH",
+              "side": "UP",
+              "u": 3,
+              "v": 3,
+              "grade": 0
+            },
+            {
+              "name": "hot_water_north",
+              "bus": "HOT_WATER",
+              "flow": "BOTH",
+              "side": "NORTH",
+              "u": 3,
+              "v": 3,
+              "grade": 0
+            },
+            {
+              "name": "hot_water_south",
+              "bus": "HOT_WATER",
+              "flow": "BOTH",
+              "side": "SOUTH",
+              "u": 3,
+              "v": 3,
+              "grade": 0
+            },
+            {
+              "name": "hot_water_west",
+              "bus": "HOT_WATER",
+              "flow": "BOTH",
+              "side": "WEST",
+              "u": 3,
+              "v": 3,
+              "grade": 0
+            },
+            {
+              "name": "hot_water_east",
+              "bus": "HOT_WATER",
+              "flow": "BOTH",
+              "side": "EAST",
+              "u": 3,
+              "v": 3,
+              "grade": 0
+            }
+          ]
+        },
+        {
+          "properties": {
+            "down": "false",
+            "east": "false",
+            "north": "true",
+            "south": "true",
+            "up": "false",
+            "west": "false"
+          },
+          "light": 0,
+          "shape": [
+            [
+              0.25,
+              0.25,
+              0.0,
+              0.75,
+              0.75,
+              1.0
+            ]
+          ],
+          "ports": [
+            {
+              "name": "hot_water_down",
+              "bus": "HOT_WATER",
+              "flow": "BOTH",
+              "side": "DOWN",
+              "u": 3,
+              "v": 3,
+              "grade": 0
+            },
+            {
+              "name": "hot_water_up",
+              "bus": "HOT_WATER",
+              "flow": "BOTH",
+              "side": "UP",
+              "u": 3,
+              "v": 3,
+              "grade": 0
+            },
+            {
+              "name": "hot_water_north",
+              "bus": "HOT_WATER",
+              "flow": "BOTH",
+              "side": "NORTH",
+              "u": 3,
+              "v": 3,
+              "grade": 0
+            },
+            {
+              "name": "hot_water_south",
+              "bus": "HOT_WATER",
+              "flow": "BOTH",
+              "side": "SOUTH",
+              "u": 3,
+              "v": 3,
+              "grade": 0
+            },
+            {
+              "name": "hot_water_west",
+              "bus": "HOT_WATER",
+              "flow": "BOTH",
+              "side": "WEST",
+              "u": 3,
+              "v": 3,
+              "grade": 0
+            },
+            {
+              "name": "hot_water_east",
+              "bus": "HOT_WATER",
+              "flow": "BOTH",
+              "side": "EAST",
+              "u": 3,
+              "v": 3,
+              "grade": 0
+            }
+          ]
+        },
+        {
+          "properties": {
+            "down": "false",
+            "east": "false",
+            "north": "true",
+            "south": "false",
+            "up": "true",
+            "west": "true"
+          },
+          "light": 0,
+          "shape": [
+            [
+              0.0,
+              0.25,
+              0.25,
+              0.75,
+              0.75,
+              0.75
+            ],
+            [
+              0.25,
+              0.25,
+              0.0,
+              0.75,
+              0.75,
+              0.25
+            ],
+            [
+              0.25,
+              0.75,
+              0.25,
+              0.75,
+              1.0,
+              0.75
+            ]
+          ],
+          "ports": [
+            {
+              "name": "hot_water_down",
+              "bus": "HOT_WATER",
+              "flow": "BOTH",
+              "side": "DOWN",
+              "u": 3,
+              "v": 3,
+              "grade": 0
+            },
+            {
+              "name": "hot_water_up",
+              "bus": "HOT_WATER",
+              "flow": "BOTH",
+              "side": "UP",
+              "u": 3,
+              "v": 3,
+              "grade": 0
+            },
+            {
+              "name": "hot_water_north",
+              "bus": "HOT_WATER",
+              "flow": "BOTH",
+              "side": "NORTH",
+              "u": 3,
+              "v": 3,
+              "grade": 0
+            },
+            {
+              "name": "hot_water_south",
+              "bus": "HOT_WATER",
+              "flow": "BOTH",
+              "side": "SOUTH",
+              "u": 3,
+              "v": 3,
+              "grade": 0
+            },
+            {
+              "name": "hot_water_west",
+              "bus": "HOT_WATER",
+              "flow": "BOTH",
+              "side": "WEST",
+              "u": 3,
+              "v": 3,
+              "grade": 0
+            },
+            {
+              "name": "hot_water_east",
+              "bus": "HOT_WATER",
+              "flow": "BOTH",
+              "side": "EAST",
+              "u": 3,
+              "v": 3,
+              "grade": 0
+            }
+          ]
+        },
+        {
+          "properties": {
+            "down": "false",
+            "east": "false",
+            "north": "true",
+            "south": "false",
+            "up": "true",
+            "west": "false"
+          },
+          "light": 0,
+          "shape": [
+            [
+              0.25,
+              0.25,
+              0.0,
+              0.75,
+              0.75,
+              0.75
+            ],
+            [
+              0.25,
+              0.75,
+              0.25,
+              0.75,
+              1.0,
+              0.75
+            ]
+          ],
+          "ports": [
+            {
+              "name": "hot_water_down",
+              "bus": "HOT_WATER",
+              "flow": "BOTH",
+              "side": "DOWN",
+              "u": 3,
+              "v": 3,
+              "grade": 0
+            },
+            {
+              "name": "hot_water_up",
+              "bus": "HOT_WATER",
+              "flow": "BOTH",
+              "side": "UP",
+              "u": 3,
+              "v": 3,
+              "grade": 0
+            },
+            {
+              "name": "hot_water_north",
+              "bus": "HOT_WATER",
+              "flow": "BOTH",
+              "side": "NORTH",
+              "u": 3,
+              "v": 3,
+              "grade": 0
+            },
+            {
+              "name": "hot_water_south",
+              "bus": "HOT_WATER",
+              "flow": "BOTH",
+              "side": "SOUTH",
+              "u": 3,
+              "v": 3,
+              "grade": 0
+            },
+            {
+              "name": "hot_water_west",
+              "bus": "HOT_WATER",
+              "flow": "BOTH",
+              "side": "WEST",
+              "u": 3,
+              "v": 3,
+              "grade": 0
+            },
+            {
+              "name": "hot_water_east",
+              "bus": "HOT_WATER",
+              "flow": "BOTH",
+              "side": "EAST",
+              "u": 3,
+              "v": 3,
+              "grade": 0
+            }
+          ]
+        },
+        {
+          "properties": {
+            "down": "false",
+            "east": "false",
+            "north": "true",
+            "south": "false",
+            "up": "false",
+            "west": "true"
+          },
+          "light": 0,
+          "shape": [
+            [
+              0.0,
+              0.25,
+              0.25,
+              0.75,
+              0.75,
+              0.75
+            ],
+            [
+              0.25,
+              0.25,
+              0.0,
+              0.75,
+              0.75,
+              0.25
+            ]
+          ],
+          "ports": [
+            {
+              "name": "hot_water_down",
+              "bus": "HOT_WATER",
+              "flow": "BOTH",
+              "side": "DOWN",
+              "u": 3,
+              "v": 3,
+              "grade": 0
+            },
+            {
+              "name": "hot_water_up",
+              "bus": "HOT_WATER",
+              "flow": "BOTH",
+              "side": "UP",
+              "u": 3,
+              "v": 3,
+              "grade": 0
+            },
+            {
+              "name": "hot_water_north",
+              "bus": "HOT_WATER",
+              "flow": "BOTH",
+              "side": "NORTH",
+              "u": 3,
+              "v": 3,
+              "grade": 0
+            },
+            {
+              "name": "hot_water_south",
+              "bus": "HOT_WATER",
+              "flow": "BOTH",
+              "side": "SOUTH",
+              "u": 3,
+              "v": 3,
+              "grade": 0
+            },
+            {
+              "name": "hot_water_west",
+              "bus": "HOT_WATER",
+              "flow": "BOTH",
+              "side": "WEST",
+              "u": 3,
+              "v": 3,
+              "grade": 0
+            },
+            {
+              "name": "hot_water_east",
+              "bus": "HOT_WATER",
+              "flow": "BOTH",
+              "side": "EAST",
+              "u": 3,
+              "v": 3,
+              "grade": 0
+            }
+          ]
+        },
+        {
+          "properties": {
+            "down": "false",
+            "east": "false",
+            "north": "true",
+            "south": "false",
+            "up": "false",
+            "west": "false"
+          },
+          "light": 0,
+          "shape": [
+            [
+              0.25,
+              0.25,
+              0.0,
+              0.75,
+              0.75,
+              0.75
+            ]
+          ],
+          "ports": [
+            {
+              "name": "hot_water_down",
+              "bus": "HOT_WATER",
+              "flow": "BOTH",
+              "side": "DOWN",
+              "u": 3,
+              "v": 3,
+              "grade": 0
+            },
+            {
+              "name": "hot_water_up",
+              "bus": "HOT_WATER",
+              "flow": "BOTH",
+              "side": "UP",
+              "u": 3,
+              "v": 3,
+              "grade": 0
+            },
+            {
+              "name": "hot_water_north",
+              "bus": "HOT_WATER",
+              "flow": "BOTH",
+              "side": "NORTH",
+              "u": 3,
+              "v": 3,
+              "grade": 0
+            },
+            {
+              "name": "hot_water_south",
+              "bus": "HOT_WATER",
+              "flow": "BOTH",
+              "side": "SOUTH",
+              "u": 3,
+              "v": 3,
+              "grade": 0
+            },
+            {
+              "name": "hot_water_west",
+              "bus": "HOT_WATER",
+              "flow": "BOTH",
+              "side": "WEST",
+              "u": 3,
+              "v": 3,
+              "grade": 0
+            },
+            {
+              "name": "hot_water_east",
+              "bus": "HOT_WATER",
+              "flow": "BOTH",
+              "side": "EAST",
+              "u": 3,
+              "v": 3,
+              "grade": 0
+            }
+          ]
+        },
+        {
+          "properties": {
+            "down": "false",
+            "east": "false",
+            "north": "false",
+            "south": "true",
+            "up": "true",
+            "west": "true"
+          },
+          "light": 0,
+          "shape": [
+            [
+              0.0,
+              0.25,
+              0.25,
+              0.75,
+              0.75,
+              0.75
+            ],
+            [
+              0.25,
+              0.25,
+              0.75,
+              0.75,
+              0.75,
+              1.0
+            ],
+            [
+              0.25,
+              0.75,
+              0.25,
+              0.75,
+              1.0,
+              0.75
+            ]
+          ],
+          "ports": [
+            {
+              "name": "hot_water_down",
+              "bus": "HOT_WATER",
+              "flow": "BOTH",
+              "side": "DOWN",
+              "u": 3,
+              "v": 3,
+              "grade": 0
+            },
+            {
+              "name": "hot_water_up",
+              "bus": "HOT_WATER",
+              "flow": "BOTH",
+              "side": "UP",
+              "u": 3,
+              "v": 3,
+              "grade": 0
+            },
+            {
+              "name": "hot_water_north",
+              "bus": "HOT_WATER",
+              "flow": "BOTH",
+              "side": "NORTH",
+              "u": 3,
+              "v": 3,
+              "grade": 0
+            },
+            {
+              "name": "hot_water_south",
+              "bus": "HOT_WATER",
+              "flow": "BOTH",
+              "side": "SOUTH",
+              "u": 3,
+              "v": 3,
+              "grade": 0
+            },
+            {
+              "name": "hot_water_west",
+              "bus": "HOT_WATER",
+              "flow": "BOTH",
+              "side": "WEST",
+              "u": 3,
+              "v": 3,
+              "grade": 0
+            },
+            {
+              "name": "hot_water_east",
+              "bus": "HOT_WATER",
+              "flow": "BOTH",
+              "side": "EAST",
+              "u": 3,
+              "v": 3,
+              "grade": 0
+            }
+          ]
+        },
+        {
+          "properties": {
+            "down": "false",
+            "east": "false",
+            "north": "false",
+            "south": "true",
+            "up": "true",
+            "west": "false"
+          },
+          "light": 0,
+          "shape": [
+            [
+              0.25,
+              0.25,
+              0.25,
+              0.75,
+              0.75,
+              1.0
+            ],
+            [
+              0.25,
+              0.75,
+              0.25,
+              0.75,
+              1.0,
+              0.75
+            ]
+          ],
+          "ports": [
+            {
+              "name": "hot_water_down",
+              "bus": "HOT_WATER",
+              "flow": "BOTH",
+              "side": "DOWN",
+              "u": 3,
+              "v": 3,
+              "grade": 0
+            },
+            {
+              "name": "hot_water_up",
+              "bus": "HOT_WATER",
+              "flow": "BOTH",
+              "side": "UP",
+              "u": 3,
+              "v": 3,
+              "grade": 0
+            },
+            {
+              "name": "hot_water_north",
+              "bus": "HOT_WATER",
+              "flow": "BOTH",
+              "side": "NORTH",
+              "u": 3,
+              "v": 3,
+              "grade": 0
+            },
+            {
+              "name": "hot_water_south",
+              "bus": "HOT_WATER",
+              "flow": "BOTH",
+              "side": "SOUTH",
+              "u": 3,
+              "v": 3,
+              "grade": 0
+            },
+            {
+              "name": "hot_water_west",
+              "bus": "HOT_WATER",
+              "flow": "BOTH",
+              "side": "WEST",
+              "u": 3,
+              "v": 3,
+              "grade": 0
+            },
+            {
+              "name": "hot_water_east",
+              "bus": "HOT_WATER",
+              "flow": "BOTH",
+              "side": "EAST",
+              "u": 3,
+              "v": 3,
+              "grade": 0
+            }
+          ]
+        },
+        {
+          "properties": {
+            "down": "false",
+            "east": "false",
+            "north": "false",
+            "south": "true",
+            "up": "false",
+            "west": "true"
+          },
+          "light": 0,
+          "shape": [
+            [
+              0.0,
+              0.25,
+              0.25,
+              0.75,
+              0.75,
+              0.75
+            ],
+            [
+              0.25,
+              0.25,
+              0.75,
+              0.75,
+              0.75,
+              1.0
+            ]
+          ],
+          "ports": [
+            {
+              "name": "hot_water_down",
+              "bus": "HOT_WATER",
+              "flow": "BOTH",
+              "side": "DOWN",
+              "u": 3,
+              "v": 3,
+              "grade": 0
+            },
+            {
+              "name": "hot_water_up",
+              "bus": "HOT_WATER",
+              "flow": "BOTH",
+              "side": "UP",
+              "u": 3,
+              "v": 3,
+              "grade": 0
+            },
+            {
+              "name": "hot_water_north",
+              "bus": "HOT_WATER",
+              "flow": "BOTH",
+              "side": "NORTH",
+              "u": 3,
+              "v": 3,
+              "grade": 0
+            },
+            {
+              "name": "hot_water_south",
+              "bus": "HOT_WATER",
+              "flow": "BOTH",
+              "side": "SOUTH",
+              "u": 3,
+              "v": 3,
+              "grade": 0
+            },
+            {
+              "name": "hot_water_west",
+              "bus": "HOT_WATER",
+              "flow": "BOTH",
+              "side": "WEST",
+              "u": 3,
+              "v": 3,
+              "grade": 0
+            },
+            {
+              "name": "hot_water_east",
+              "bus": "HOT_WATER",
+              "flow": "BOTH",
+              "side": "EAST",
+              "u": 3,
+              "v": 3,
+              "grade": 0
+            }
+          ]
+        },
+        {
+          "properties": {
+            "down": "false",
+            "east": "false",
+            "north": "false",
+            "south": "true",
+            "up": "false",
+            "west": "false"
+          },
+          "light": 0,
+          "shape": [
+            [
+              0.25,
+              0.25,
+              0.25,
+              0.75,
+              0.75,
+              1.0
+            ]
+          ],
+          "ports": [
+            {
+              "name": "hot_water_down",
+              "bus": "HOT_WATER",
+              "flow": "BOTH",
+              "side": "DOWN",
+              "u": 3,
+              "v": 3,
+              "grade": 0
+            },
+            {
+              "name": "hot_water_up",
+              "bus": "HOT_WATER",
+              "flow": "BOTH",
+              "side": "UP",
+              "u": 3,
+              "v": 3,
+              "grade": 0
+            },
+            {
+              "name": "hot_water_north",
+              "bus": "HOT_WATER",
+              "flow": "BOTH",
+              "side": "NORTH",
+              "u": 3,
+              "v": 3,
+              "grade": 0
+            },
+            {
+              "name": "hot_water_south",
+              "bus": "HOT_WATER",
+              "flow": "BOTH",
+              "side": "SOUTH",
+              "u": 3,
+              "v": 3,
+              "grade": 0
+            },
+            {
+              "name": "hot_water_west",
+              "bus": "HOT_WATER",
+              "flow": "BOTH",
+              "side": "WEST",
+              "u": 3,
+              "v": 3,
+              "grade": 0
+            },
+            {
+              "name": "hot_water_east",
+              "bus": "HOT_WATER",
+              "flow": "BOTH",
+              "side": "EAST",
+              "u": 3,
+              "v": 3,
+              "grade": 0
+            }
+          ]
+        },
+        {
+          "properties": {
+            "down": "false",
+            "east": "false",
+            "north": "false",
+            "south": "false",
+            "up": "true",
+            "west": "true"
+          },
+          "light": 0,
+          "shape": [
+            [
+              0.0,
+              0.25,
+              0.25,
+              0.75,
+              0.75,
+              0.75
+            ],
+            [
+              0.25,
+              0.75,
+              0.25,
+              0.75,
+              1.0,
+              0.75
+            ]
+          ],
+          "ports": [
+            {
+              "name": "hot_water_down",
+              "bus": "HOT_WATER",
+              "flow": "BOTH",
+              "side": "DOWN",
+              "u": 3,
+              "v": 3,
+              "grade": 0
+            },
+            {
+              "name": "hot_water_up",
+              "bus": "HOT_WATER",
+              "flow": "BOTH",
+              "side": "UP",
+              "u": 3,
+              "v": 3,
+              "grade": 0
+            },
+            {
+              "name": "hot_water_north",
+              "bus": "HOT_WATER",
+              "flow": "BOTH",
+              "side": "NORTH",
+              "u": 3,
+              "v": 3,
+              "grade": 0
+            },
+            {
+              "name": "hot_water_south",
+              "bus": "HOT_WATER",
+              "flow": "BOTH",
+              "side": "SOUTH",
+              "u": 3,
+              "v": 3,
+              "grade": 0
+            },
+            {
+              "name": "hot_water_west",
+              "bus": "HOT_WATER",
+              "flow": "BOTH",
+              "side": "WEST",
+              "u": 3,
+              "v": 3,
+              "grade": 0
+            },
+            {
+              "name": "hot_water_east",
+              "bus": "HOT_WATER",
+              "flow": "BOTH",
+              "side": "EAST",
+              "u": 3,
+              "v": 3,
+              "grade": 0
+            }
+          ]
+        },
+        {
+          "properties": {
+            "down": "false",
+            "east": "false",
+            "north": "false",
+            "south": "false",
+            "up": "true",
+            "west": "false"
+          },
+          "light": 0,
+          "shape": [
+            [
+              0.25,
+              0.25,
+              0.25,
+              0.75,
+              1.0,
+              0.75
+            ]
+          ],
+          "ports": [
+            {
+              "name": "hot_water_down",
+              "bus": "HOT_WATER",
+              "flow": "BOTH",
+              "side": "DOWN",
+              "u": 3,
+              "v": 3,
+              "grade": 0
+            },
+            {
+              "name": "hot_water_up",
+              "bus": "HOT_WATER",
+              "flow": "BOTH",
+              "side": "UP",
+              "u": 3,
+              "v": 3,
+              "grade": 0
+            },
+            {
+              "name": "hot_water_north",
+              "bus": "HOT_WATER",
+              "flow": "BOTH",
+              "side": "NORTH",
+              "u": 3,
+              "v": 3,
+              "grade": 0
+            },
+            {
+              "name": "hot_water_south",
+              "bus": "HOT_WATER",
+              "flow": "BOTH",
+              "side": "SOUTH",
+              "u": 3,
+              "v": 3,
+              "grade": 0
+            },
+            {
+              "name": "hot_water_west",
+              "bus": "HOT_WATER",
+              "flow": "BOTH",
+              "side": "WEST",
+              "u": 3,
+              "v": 3,
+              "grade": 0
+            },
+            {
+              "name": "hot_water_east",
+              "bus": "HOT_WATER",
+              "flow": "BOTH",
+              "side": "EAST",
+              "u": 3,
+              "v": 3,
+              "grade": 0
+            }
+          ]
+        },
+        {
+          "properties": {
+            "down": "false",
+            "east": "false",
+            "north": "false",
+            "south": "false",
+            "up": "false",
+            "west": "true"
+          },
+          "light": 0,
+          "shape": [
+            [
+              0.0,
+              0.25,
+              0.25,
+              0.75,
+              0.75,
+              0.75
+            ]
+          ],
+          "ports": [
+            {
+              "name": "hot_water_down",
+              "bus": "HOT_WATER",
+              "flow": "BOTH",
+              "side": "DOWN",
+              "u": 3,
+              "v": 3,
+              "grade": 0
+            },
+            {
+              "name": "hot_water_up",
+              "bus": "HOT_WATER",
+              "flow": "BOTH",
+              "side": "UP",
+              "u": 3,
+              "v": 3,
+              "grade": 0
+            },
+            {
+              "name": "hot_water_north",
+              "bus": "HOT_WATER",
+              "flow": "BOTH",
+              "side": "NORTH",
+              "u": 3,
+              "v": 3,
+              "grade": 0
+            },
+            {
+              "name": "hot_water_south",
+              "bus": "HOT_WATER",
+              "flow": "BOTH",
+              "side": "SOUTH",
+              "u": 3,
+              "v": 3,
+              "grade": 0
+            },
+            {
+              "name": "hot_water_west",
+              "bus": "HOT_WATER",
+              "flow": "BOTH",
+              "side": "WEST",
+              "u": 3,
+              "v": 3,
+              "grade": 0
+            },
+            {
+              "name": "hot_water_east",
+              "bus": "HOT_WATER",
+              "flow": "BOTH",
+              "side": "EAST",
+              "u": 3,
+              "v": 3,
+              "grade": 0
+            }
+          ]
+        },
+        {
+          "properties": {
+            "down": "false",
+            "east": "false",
+            "north": "false",
+            "south": "false",
+            "up": "false",
+            "west": "false"
+          },
+          "default": true,
+          "light": 0,
+          "shape": [
+            [
+              0.25,
+              0.25,
+              0.25,
+              0.75,
+              0.75,
+              0.75
+            ]
+          ],
+          "ports": [
+            {
+              "name": "hot_water_down",
+              "bus": "HOT_WATER",
+              "flow": "BOTH",
+              "side": "DOWN",
+              "u": 3,
+              "v": 3,
+              "grade": 0
+            },
+            {
+              "name": "hot_water_up",
+              "bus": "HOT_WATER",
+              "flow": "BOTH",
+              "side": "UP",
+              "u": 3,
+              "v": 3,
+              "grade": 0
+            },
+            {
+              "name": "hot_water_north",
+              "bus": "HOT_WATER",
+              "flow": "BOTH",
+              "side": "NORTH",
+              "u": 3,
+              "v": 3,
+              "grade": 0
+            },
+            {
+              "name": "hot_water_south",
+              "bus": "HOT_WATER",
+              "flow": "BOTH",
+              "side": "SOUTH",
+              "u": 3,
+              "v": 3,
+              "grade": 0
+            },
+            {
+              "name": "hot_water_west",
+              "bus": "HOT_WATER",
+              "flow": "BOTH",
+              "side": "WEST",
+              "u": 3,
+              "v": 3,
+              "grade": 0
+            },
+            {
+              "name": "hot_water_east",
+              "bus": "HOT_WATER",
+              "flow": "BOTH",
+              "side": "EAST",
+              "u": 3,
+              "v": 3,
+              "grade": 0
+            }
           ]
         }
       ]
@@ -98299,6 +104504,588 @@
       ]
     },
     {
+      "id": "subvoid:rod_drive",
+      "material": {
+        "breachTier": 1,
+        "toughness": 25.0,
+        "reflectivity": 0.3,
+        "roughness": 0.5,
+        "wetness": 0.3,
+        "absorbLow": 0.08,
+        "absorbMid": 0.08,
+        "absorbHigh": 0.07,
+        "soundLoss": 22.0
+      },
+      "settings": [
+        "name",
+        "rods"
+      ],
+      "states": [
+        {
+          "properties": {
+            "active": "true",
+            "facing": "north"
+          },
+          "light": 0,
+          "shape": [
+            [
+              0.0,
+              0.0,
+              0.0,
+              1.0,
+              1.0,
+              1.0
+            ]
+          ],
+          "ports": [
+            {
+              "name": "left",
+              "bus": "ROTATION",
+              "flow": "IN",
+              "side": "EAST",
+              "u": 3,
+              "v": 3,
+              "grade": 0
+            },
+            {
+              "name": "right",
+              "bus": "ROTATION",
+              "flow": "IN",
+              "side": "WEST",
+              "u": 3,
+              "v": 3,
+              "grade": 0
+            },
+            {
+              "name": "power",
+              "bus": "POWER",
+              "flow": "IN",
+              "side": "UP",
+              "u": 3,
+              "v": 3,
+              "grade": 1
+            },
+            {
+              "name": "data",
+              "bus": "DATA",
+              "flow": "BOTH",
+              "side": "NORTH",
+              "u": 6,
+              "v": 6,
+              "grade": 0
+            }
+          ],
+          "joins": [
+            {
+              "a": "left",
+              "b": "right",
+              "ratio": 1.0,
+              "capacity": 2305843009213693951,
+              "loose": false
+            }
+          ]
+        },
+        {
+          "properties": {
+            "active": "true",
+            "facing": "south"
+          },
+          "light": 0,
+          "shape": [
+            [
+              0.0,
+              0.0,
+              0.0,
+              1.0,
+              1.0,
+              1.0
+            ]
+          ],
+          "ports": [
+            {
+              "name": "left",
+              "bus": "ROTATION",
+              "flow": "IN",
+              "side": "WEST",
+              "u": 4,
+              "v": 3,
+              "grade": 0
+            },
+            {
+              "name": "right",
+              "bus": "ROTATION",
+              "flow": "IN",
+              "side": "EAST",
+              "u": 4,
+              "v": 3,
+              "grade": 0
+            },
+            {
+              "name": "power",
+              "bus": "POWER",
+              "flow": "IN",
+              "side": "UP",
+              "u": 4,
+              "v": 4,
+              "grade": 1
+            },
+            {
+              "name": "data",
+              "bus": "DATA",
+              "flow": "BOTH",
+              "side": "SOUTH",
+              "u": 1,
+              "v": 6,
+              "grade": 0
+            }
+          ],
+          "joins": [
+            {
+              "a": "left",
+              "b": "right",
+              "ratio": 1.0,
+              "capacity": 2305843009213693951,
+              "loose": false
+            }
+          ]
+        },
+        {
+          "properties": {
+            "active": "true",
+            "facing": "west"
+          },
+          "light": 0,
+          "shape": [
+            [
+              0.0,
+              0.0,
+              0.0,
+              1.0,
+              1.0,
+              1.0
+            ]
+          ],
+          "ports": [
+            {
+              "name": "left",
+              "bus": "ROTATION",
+              "flow": "IN",
+              "side": "NORTH",
+              "u": 3,
+              "v": 3,
+              "grade": 0
+            },
+            {
+              "name": "right",
+              "bus": "ROTATION",
+              "flow": "IN",
+              "side": "SOUTH",
+              "u": 3,
+              "v": 3,
+              "grade": 0
+            },
+            {
+              "name": "power",
+              "bus": "POWER",
+              "flow": "IN",
+              "side": "UP",
+              "u": 3,
+              "v": 4,
+              "grade": 1
+            },
+            {
+              "name": "data",
+              "bus": "DATA",
+              "flow": "BOTH",
+              "side": "WEST",
+              "u": 1,
+              "v": 6,
+              "grade": 0
+            }
+          ],
+          "joins": [
+            {
+              "a": "left",
+              "b": "right",
+              "ratio": 1.0,
+              "capacity": 2305843009213693951,
+              "loose": false
+            }
+          ]
+        },
+        {
+          "properties": {
+            "active": "true",
+            "facing": "east"
+          },
+          "light": 0,
+          "shape": [
+            [
+              0.0,
+              0.0,
+              0.0,
+              1.0,
+              1.0,
+              1.0
+            ]
+          ],
+          "ports": [
+            {
+              "name": "left",
+              "bus": "ROTATION",
+              "flow": "IN",
+              "side": "SOUTH",
+              "u": 4,
+              "v": 3,
+              "grade": 0
+            },
+            {
+              "name": "right",
+              "bus": "ROTATION",
+              "flow": "IN",
+              "side": "NORTH",
+              "u": 4,
+              "v": 3,
+              "grade": 0
+            },
+            {
+              "name": "power",
+              "bus": "POWER",
+              "flow": "IN",
+              "side": "UP",
+              "u": 4,
+              "v": 3,
+              "grade": 1
+            },
+            {
+              "name": "data",
+              "bus": "DATA",
+              "flow": "BOTH",
+              "side": "EAST",
+              "u": 6,
+              "v": 6,
+              "grade": 0
+            }
+          ],
+          "joins": [
+            {
+              "a": "left",
+              "b": "right",
+              "ratio": 1.0,
+              "capacity": 2305843009213693951,
+              "loose": false
+            }
+          ]
+        },
+        {
+          "properties": {
+            "active": "false",
+            "facing": "north"
+          },
+          "default": true,
+          "light": 0,
+          "shape": [
+            [
+              0.0,
+              0.0,
+              0.0,
+              1.0,
+              1.0,
+              1.0
+            ]
+          ],
+          "ports": [
+            {
+              "name": "left",
+              "bus": "ROTATION",
+              "flow": "IN",
+              "side": "EAST",
+              "u": 3,
+              "v": 3,
+              "grade": 0
+            },
+            {
+              "name": "right",
+              "bus": "ROTATION",
+              "flow": "IN",
+              "side": "WEST",
+              "u": 3,
+              "v": 3,
+              "grade": 0
+            },
+            {
+              "name": "power",
+              "bus": "POWER",
+              "flow": "IN",
+              "side": "UP",
+              "u": 3,
+              "v": 3,
+              "grade": 1
+            },
+            {
+              "name": "data",
+              "bus": "DATA",
+              "flow": "BOTH",
+              "side": "NORTH",
+              "u": 6,
+              "v": 6,
+              "grade": 0
+            }
+          ],
+          "joins": [
+            {
+              "a": "left",
+              "b": "right",
+              "ratio": 1.0,
+              "capacity": 2305843009213693951,
+              "loose": false
+            }
+          ]
+        },
+        {
+          "properties": {
+            "active": "false",
+            "facing": "south"
+          },
+          "light": 0,
+          "shape": [
+            [
+              0.0,
+              0.0,
+              0.0,
+              1.0,
+              1.0,
+              1.0
+            ]
+          ],
+          "ports": [
+            {
+              "name": "left",
+              "bus": "ROTATION",
+              "flow": "IN",
+              "side": "WEST",
+              "u": 4,
+              "v": 3,
+              "grade": 0
+            },
+            {
+              "name": "right",
+              "bus": "ROTATION",
+              "flow": "IN",
+              "side": "EAST",
+              "u": 4,
+              "v": 3,
+              "grade": 0
+            },
+            {
+              "name": "power",
+              "bus": "POWER",
+              "flow": "IN",
+              "side": "UP",
+              "u": 4,
+              "v": 4,
+              "grade": 1
+            },
+            {
+              "name": "data",
+              "bus": "DATA",
+              "flow": "BOTH",
+              "side": "SOUTH",
+              "u": 1,
+              "v": 6,
+              "grade": 0
+            }
+          ],
+          "joins": [
+            {
+              "a": "left",
+              "b": "right",
+              "ratio": 1.0,
+              "capacity": 2305843009213693951,
+              "loose": false
+            }
+          ]
+        },
+        {
+          "properties": {
+            "active": "false",
+            "facing": "west"
+          },
+          "light": 0,
+          "shape": [
+            [
+              0.0,
+              0.0,
+              0.0,
+              1.0,
+              1.0,
+              1.0
+            ]
+          ],
+          "ports": [
+            {
+              "name": "left",
+              "bus": "ROTATION",
+              "flow": "IN",
+              "side": "NORTH",
+              "u": 3,
+              "v": 3,
+              "grade": 0
+            },
+            {
+              "name": "right",
+              "bus": "ROTATION",
+              "flow": "IN",
+              "side": "SOUTH",
+              "u": 3,
+              "v": 3,
+              "grade": 0
+            },
+            {
+              "name": "power",
+              "bus": "POWER",
+              "flow": "IN",
+              "side": "UP",
+              "u": 3,
+              "v": 4,
+              "grade": 1
+            },
+            {
+              "name": "data",
+              "bus": "DATA",
+              "flow": "BOTH",
+              "side": "WEST",
+              "u": 1,
+              "v": 6,
+              "grade": 0
+            }
+          ],
+          "joins": [
+            {
+              "a": "left",
+              "b": "right",
+              "ratio": 1.0,
+              "capacity": 2305843009213693951,
+              "loose": false
+            }
+          ]
+        },
+        {
+          "properties": {
+            "active": "false",
+            "facing": "east"
+          },
+          "light": 0,
+          "shape": [
+            [
+              0.0,
+              0.0,
+              0.0,
+              1.0,
+              1.0,
+              1.0
+            ]
+          ],
+          "ports": [
+            {
+              "name": "left",
+              "bus": "ROTATION",
+              "flow": "IN",
+              "side": "SOUTH",
+              "u": 4,
+              "v": 3,
+              "grade": 0
+            },
+            {
+              "name": "right",
+              "bus": "ROTATION",
+              "flow": "IN",
+              "side": "NORTH",
+              "u": 4,
+              "v": 3,
+              "grade": 0
+            },
+            {
+              "name": "power",
+              "bus": "POWER",
+              "flow": "IN",
+              "side": "UP",
+              "u": 4,
+              "v": 3,
+              "grade": 1
+            },
+            {
+              "name": "data",
+              "bus": "DATA",
+              "flow": "BOTH",
+              "side": "EAST",
+              "u": 6,
+              "v": 6,
+              "grade": 0
+            }
+          ],
+          "joins": [
+            {
+              "a": "left",
+              "b": "right",
+              "ratio": 1.0,
+              "capacity": 2305843009213693951,
+              "loose": false
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "subvoid:rod_frame",
+      "material": {
+        "breachTier": 1,
+        "toughness": 25.0,
+        "reflectivity": 0.3,
+        "roughness": 0.5,
+        "wetness": 0.3,
+        "absorbLow": 0.08,
+        "absorbMid": 0.08,
+        "absorbHigh": 0.07,
+        "soundLoss": 22.0
+      },
+      "states": [
+        {
+          "properties": {
+            "waterlogged": "true"
+          },
+          "light": 0,
+          "shape": [
+            [
+              0.0,
+              0.8125,
+              0.0,
+              1.0,
+              1.0,
+              1.0
+            ]
+          ]
+        },
+        {
+          "properties": {
+            "waterlogged": "false"
+          },
+          "default": true,
+          "light": 0,
+          "shape": [
+            [
+              0.0,
+              0.8125,
+              0.0,
+              1.0,
+              1.0,
+              1.0
+            ]
+          ]
+        }
+      ]
+    },
+    {
       "id": "subvoid:rope_pulley",
       "material": {
         "breachTier": 1,
@@ -121298,6 +128085,539 @@
       ]
     },
     {
+      "id": "subvoid:steam_generator",
+      "material": {
+        "breachTier": 1,
+        "toughness": 25.0,
+        "reflectivity": 0.3,
+        "roughness": 0.5,
+        "wetness": 0.3,
+        "absorbLow": 0.08,
+        "absorbMid": 0.08,
+        "absorbHigh": 0.07,
+        "soundLoss": 22.0
+      },
+      "settings": [
+        "name",
+        "water"
+      ],
+      "states": [
+        {
+          "properties": {
+            "active": "true",
+            "facing": "north"
+          },
+          "light": 0,
+          "shape": [
+            [
+              0.0,
+              0.0,
+              0.0,
+              1.0,
+              1.0,
+              1.0
+            ]
+          ],
+          "ports": [
+            {
+              "name": "hot",
+              "bus": "HOT_WATER",
+              "flow": "IN",
+              "side": "WEST",
+              "u": 3,
+              "v": 3,
+              "grade": 0
+            },
+            {
+              "name": "cooled",
+              "bus": "WATER",
+              "flow": "OUT",
+              "side": "EAST",
+              "u": 3,
+              "v": 3,
+              "grade": 0
+            },
+            {
+              "name": "water",
+              "bus": "WATER",
+              "flow": "IN",
+              "side": "SOUTH",
+              "u": 3,
+              "v": 3,
+              "grade": 0
+            },
+            {
+              "name": "steam",
+              "bus": "STEAM",
+              "flow": "OUT",
+              "side": "UP",
+              "u": 3,
+              "v": 3,
+              "grade": 0
+            },
+            {
+              "name": "data",
+              "bus": "DATA",
+              "flow": "OUT",
+              "side": "NORTH",
+              "u": 6,
+              "v": 1,
+              "grade": 0
+            }
+          ]
+        },
+        {
+          "properties": {
+            "active": "true",
+            "facing": "south"
+          },
+          "light": 0,
+          "shape": [
+            [
+              0.0,
+              0.0,
+              0.0,
+              1.0,
+              1.0,
+              1.0
+            ]
+          ],
+          "ports": [
+            {
+              "name": "hot",
+              "bus": "HOT_WATER",
+              "flow": "IN",
+              "side": "EAST",
+              "u": 4,
+              "v": 3,
+              "grade": 0
+            },
+            {
+              "name": "cooled",
+              "bus": "WATER",
+              "flow": "OUT",
+              "side": "WEST",
+              "u": 4,
+              "v": 3,
+              "grade": 0
+            },
+            {
+              "name": "water",
+              "bus": "WATER",
+              "flow": "IN",
+              "side": "NORTH",
+              "u": 4,
+              "v": 3,
+              "grade": 0
+            },
+            {
+              "name": "steam",
+              "bus": "STEAM",
+              "flow": "OUT",
+              "side": "UP",
+              "u": 4,
+              "v": 4,
+              "grade": 0
+            },
+            {
+              "name": "data",
+              "bus": "DATA",
+              "flow": "OUT",
+              "side": "SOUTH",
+              "u": 1,
+              "v": 1,
+              "grade": 0
+            }
+          ]
+        },
+        {
+          "properties": {
+            "active": "true",
+            "facing": "west"
+          },
+          "light": 0,
+          "shape": [
+            [
+              0.0,
+              0.0,
+              0.0,
+              1.0,
+              1.0,
+              1.0
+            ]
+          ],
+          "ports": [
+            {
+              "name": "hot",
+              "bus": "HOT_WATER",
+              "flow": "IN",
+              "side": "SOUTH",
+              "u": 3,
+              "v": 3,
+              "grade": 0
+            },
+            {
+              "name": "cooled",
+              "bus": "WATER",
+              "flow": "OUT",
+              "side": "NORTH",
+              "u": 3,
+              "v": 3,
+              "grade": 0
+            },
+            {
+              "name": "water",
+              "bus": "WATER",
+              "flow": "IN",
+              "side": "EAST",
+              "u": 4,
+              "v": 3,
+              "grade": 0
+            },
+            {
+              "name": "steam",
+              "bus": "STEAM",
+              "flow": "OUT",
+              "side": "UP",
+              "u": 3,
+              "v": 4,
+              "grade": 0
+            },
+            {
+              "name": "data",
+              "bus": "DATA",
+              "flow": "OUT",
+              "side": "WEST",
+              "u": 1,
+              "v": 1,
+              "grade": 0
+            }
+          ]
+        },
+        {
+          "properties": {
+            "active": "true",
+            "facing": "east"
+          },
+          "light": 0,
+          "shape": [
+            [
+              0.0,
+              0.0,
+              0.0,
+              1.0,
+              1.0,
+              1.0
+            ]
+          ],
+          "ports": [
+            {
+              "name": "hot",
+              "bus": "HOT_WATER",
+              "flow": "IN",
+              "side": "NORTH",
+              "u": 4,
+              "v": 3,
+              "grade": 0
+            },
+            {
+              "name": "cooled",
+              "bus": "WATER",
+              "flow": "OUT",
+              "side": "SOUTH",
+              "u": 4,
+              "v": 3,
+              "grade": 0
+            },
+            {
+              "name": "water",
+              "bus": "WATER",
+              "flow": "IN",
+              "side": "WEST",
+              "u": 3,
+              "v": 3,
+              "grade": 0
+            },
+            {
+              "name": "steam",
+              "bus": "STEAM",
+              "flow": "OUT",
+              "side": "UP",
+              "u": 4,
+              "v": 3,
+              "grade": 0
+            },
+            {
+              "name": "data",
+              "bus": "DATA",
+              "flow": "OUT",
+              "side": "EAST",
+              "u": 6,
+              "v": 1,
+              "grade": 0
+            }
+          ]
+        },
+        {
+          "properties": {
+            "active": "false",
+            "facing": "north"
+          },
+          "default": true,
+          "light": 0,
+          "shape": [
+            [
+              0.0,
+              0.0,
+              0.0,
+              1.0,
+              1.0,
+              1.0
+            ]
+          ],
+          "ports": [
+            {
+              "name": "hot",
+              "bus": "HOT_WATER",
+              "flow": "IN",
+              "side": "WEST",
+              "u": 3,
+              "v": 3,
+              "grade": 0
+            },
+            {
+              "name": "cooled",
+              "bus": "WATER",
+              "flow": "OUT",
+              "side": "EAST",
+              "u": 3,
+              "v": 3,
+              "grade": 0
+            },
+            {
+              "name": "water",
+              "bus": "WATER",
+              "flow": "IN",
+              "side": "SOUTH",
+              "u": 3,
+              "v": 3,
+              "grade": 0
+            },
+            {
+              "name": "steam",
+              "bus": "STEAM",
+              "flow": "OUT",
+              "side": "UP",
+              "u": 3,
+              "v": 3,
+              "grade": 0
+            },
+            {
+              "name": "data",
+              "bus": "DATA",
+              "flow": "OUT",
+              "side": "NORTH",
+              "u": 6,
+              "v": 1,
+              "grade": 0
+            }
+          ]
+        },
+        {
+          "properties": {
+            "active": "false",
+            "facing": "south"
+          },
+          "light": 0,
+          "shape": [
+            [
+              0.0,
+              0.0,
+              0.0,
+              1.0,
+              1.0,
+              1.0
+            ]
+          ],
+          "ports": [
+            {
+              "name": "hot",
+              "bus": "HOT_WATER",
+              "flow": "IN",
+              "side": "EAST",
+              "u": 4,
+              "v": 3,
+              "grade": 0
+            },
+            {
+              "name": "cooled",
+              "bus": "WATER",
+              "flow": "OUT",
+              "side": "WEST",
+              "u": 4,
+              "v": 3,
+              "grade": 0
+            },
+            {
+              "name": "water",
+              "bus": "WATER",
+              "flow": "IN",
+              "side": "NORTH",
+              "u": 4,
+              "v": 3,
+              "grade": 0
+            },
+            {
+              "name": "steam",
+              "bus": "STEAM",
+              "flow": "OUT",
+              "side": "UP",
+              "u": 4,
+              "v": 4,
+              "grade": 0
+            },
+            {
+              "name": "data",
+              "bus": "DATA",
+              "flow": "OUT",
+              "side": "SOUTH",
+              "u": 1,
+              "v": 1,
+              "grade": 0
+            }
+          ]
+        },
+        {
+          "properties": {
+            "active": "false",
+            "facing": "west"
+          },
+          "light": 0,
+          "shape": [
+            [
+              0.0,
+              0.0,
+              0.0,
+              1.0,
+              1.0,
+              1.0
+            ]
+          ],
+          "ports": [
+            {
+              "name": "hot",
+              "bus": "HOT_WATER",
+              "flow": "IN",
+              "side": "SOUTH",
+              "u": 3,
+              "v": 3,
+              "grade": 0
+            },
+            {
+              "name": "cooled",
+              "bus": "WATER",
+              "flow": "OUT",
+              "side": "NORTH",
+              "u": 3,
+              "v": 3,
+              "grade": 0
+            },
+            {
+              "name": "water",
+              "bus": "WATER",
+              "flow": "IN",
+              "side": "EAST",
+              "u": 4,
+              "v": 3,
+              "grade": 0
+            },
+            {
+              "name": "steam",
+              "bus": "STEAM",
+              "flow": "OUT",
+              "side": "UP",
+              "u": 3,
+              "v": 4,
+              "grade": 0
+            },
+            {
+              "name": "data",
+              "bus": "DATA",
+              "flow": "OUT",
+              "side": "WEST",
+              "u": 1,
+              "v": 1,
+              "grade": 0
+            }
+          ]
+        },
+        {
+          "properties": {
+            "active": "false",
+            "facing": "east"
+          },
+          "light": 0,
+          "shape": [
+            [
+              0.0,
+              0.0,
+              0.0,
+              1.0,
+              1.0,
+              1.0
+            ]
+          ],
+          "ports": [
+            {
+              "name": "hot",
+              "bus": "HOT_WATER",
+              "flow": "IN",
+              "side": "NORTH",
+              "u": 4,
+              "v": 3,
+              "grade": 0
+            },
+            {
+              "name": "cooled",
+              "bus": "WATER",
+              "flow": "OUT",
+              "side": "SOUTH",
+              "u": 4,
+              "v": 3,
+              "grade": 0
+            },
+            {
+              "name": "water",
+              "bus": "WATER",
+              "flow": "IN",
+              "side": "WEST",
+              "u": 3,
+              "v": 3,
+              "grade": 0
+            },
+            {
+              "name": "steam",
+              "bus": "STEAM",
+              "flow": "OUT",
+              "side": "UP",
+              "u": 4,
+              "v": 3,
+              "grade": 0
+            },
+            {
+              "name": "data",
+              "bus": "DATA",
+              "flow": "OUT",
+              "side": "EAST",
+              "u": 6,
+              "v": 1,
+              "grade": 0
+            }
+          ]
+        }
+      ]
+    },
+    {
       "id": "subvoid:steam_pipe",
       "material": {
         "breachTier": 1,
@@ -142445,6 +149765,563 @@
               0.875,
               0.875
             ]
+          ]
+        }
+      ]
+    },
+    {
+      "id": "subvoid:vessel_inlet",
+      "material": {
+        "breachTier": 1,
+        "toughness": 25.0,
+        "reflectivity": 0.3,
+        "roughness": 0.5,
+        "wetness": 0.3,
+        "absorbLow": 0.08,
+        "absorbMid": 0.08,
+        "absorbHigh": 0.07,
+        "soundLoss": 22.0
+      },
+      "states": [
+        {
+          "properties": {
+            "active": "true",
+            "facing": "north"
+          },
+          "light": 0,
+          "shape": [
+            [
+              0.0,
+              0.0,
+              0.0,
+              1.0,
+              1.0,
+              1.0
+            ]
+          ],
+          "ports": [
+            {
+              "name": "water",
+              "bus": "WATER",
+              "flow": "IN",
+              "side": "NORTH",
+              "u": 3,
+              "v": 3,
+              "grade": 0
+            }
+          ]
+        },
+        {
+          "properties": {
+            "active": "true",
+            "facing": "south"
+          },
+          "light": 0,
+          "shape": [
+            [
+              0.0,
+              0.0,
+              0.0,
+              1.0,
+              1.0,
+              1.0
+            ]
+          ],
+          "ports": [
+            {
+              "name": "water",
+              "bus": "WATER",
+              "flow": "IN",
+              "side": "SOUTH",
+              "u": 4,
+              "v": 3,
+              "grade": 0
+            }
+          ]
+        },
+        {
+          "properties": {
+            "active": "true",
+            "facing": "west"
+          },
+          "light": 0,
+          "shape": [
+            [
+              0.0,
+              0.0,
+              0.0,
+              1.0,
+              1.0,
+              1.0
+            ]
+          ],
+          "ports": [
+            {
+              "name": "water",
+              "bus": "WATER",
+              "flow": "IN",
+              "side": "WEST",
+              "u": 4,
+              "v": 3,
+              "grade": 0
+            }
+          ]
+        },
+        {
+          "properties": {
+            "active": "true",
+            "facing": "east"
+          },
+          "light": 0,
+          "shape": [
+            [
+              0.0,
+              0.0,
+              0.0,
+              1.0,
+              1.0,
+              1.0
+            ]
+          ],
+          "ports": [
+            {
+              "name": "water",
+              "bus": "WATER",
+              "flow": "IN",
+              "side": "EAST",
+              "u": 3,
+              "v": 3,
+              "grade": 0
+            }
+          ]
+        },
+        {
+          "properties": {
+            "active": "false",
+            "facing": "north"
+          },
+          "default": true,
+          "light": 0,
+          "shape": [
+            [
+              0.0,
+              0.0,
+              0.0,
+              1.0,
+              1.0,
+              1.0
+            ]
+          ],
+          "ports": [
+            {
+              "name": "water",
+              "bus": "WATER",
+              "flow": "IN",
+              "side": "NORTH",
+              "u": 3,
+              "v": 3,
+              "grade": 0
+            }
+          ]
+        },
+        {
+          "properties": {
+            "active": "false",
+            "facing": "south"
+          },
+          "light": 0,
+          "shape": [
+            [
+              0.0,
+              0.0,
+              0.0,
+              1.0,
+              1.0,
+              1.0
+            ]
+          ],
+          "ports": [
+            {
+              "name": "water",
+              "bus": "WATER",
+              "flow": "IN",
+              "side": "SOUTH",
+              "u": 4,
+              "v": 3,
+              "grade": 0
+            }
+          ]
+        },
+        {
+          "properties": {
+            "active": "false",
+            "facing": "west"
+          },
+          "light": 0,
+          "shape": [
+            [
+              0.0,
+              0.0,
+              0.0,
+              1.0,
+              1.0,
+              1.0
+            ]
+          ],
+          "ports": [
+            {
+              "name": "water",
+              "bus": "WATER",
+              "flow": "IN",
+              "side": "WEST",
+              "u": 4,
+              "v": 3,
+              "grade": 0
+            }
+          ]
+        },
+        {
+          "properties": {
+            "active": "false",
+            "facing": "east"
+          },
+          "light": 0,
+          "shape": [
+            [
+              0.0,
+              0.0,
+              0.0,
+              1.0,
+              1.0,
+              1.0
+            ]
+          ],
+          "ports": [
+            {
+              "name": "water",
+              "bus": "WATER",
+              "flow": "IN",
+              "side": "EAST",
+              "u": 3,
+              "v": 3,
+              "grade": 0
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "subvoid:vessel_outlet",
+      "material": {
+        "breachTier": 1,
+        "toughness": 25.0,
+        "reflectivity": 0.3,
+        "roughness": 0.5,
+        "wetness": 0.3,
+        "absorbLow": 0.08,
+        "absorbMid": 0.08,
+        "absorbHigh": 0.07,
+        "soundLoss": 22.0
+      },
+      "settings": [
+        "name"
+      ],
+      "states": [
+        {
+          "properties": {
+            "active": "true",
+            "facing": "north"
+          },
+          "light": 0,
+          "shape": [
+            [
+              0.0,
+              0.0,
+              0.0,
+              1.0,
+              1.0,
+              1.0
+            ]
+          ],
+          "ports": [
+            {
+              "name": "hot",
+              "bus": "HOT_WATER",
+              "flow": "OUT",
+              "side": "NORTH",
+              "u": 3,
+              "v": 3,
+              "grade": 0
+            },
+            {
+              "name": "data",
+              "bus": "DATA",
+              "flow": "OUT",
+              "side": "NORTH",
+              "u": 6,
+              "v": 1,
+              "grade": 0
+            }
+          ]
+        },
+        {
+          "properties": {
+            "active": "true",
+            "facing": "south"
+          },
+          "light": 0,
+          "shape": [
+            [
+              0.0,
+              0.0,
+              0.0,
+              1.0,
+              1.0,
+              1.0
+            ]
+          ],
+          "ports": [
+            {
+              "name": "hot",
+              "bus": "HOT_WATER",
+              "flow": "OUT",
+              "side": "SOUTH",
+              "u": 4,
+              "v": 3,
+              "grade": 0
+            },
+            {
+              "name": "data",
+              "bus": "DATA",
+              "flow": "OUT",
+              "side": "SOUTH",
+              "u": 1,
+              "v": 1,
+              "grade": 0
+            }
+          ]
+        },
+        {
+          "properties": {
+            "active": "true",
+            "facing": "west"
+          },
+          "light": 0,
+          "shape": [
+            [
+              0.0,
+              0.0,
+              0.0,
+              1.0,
+              1.0,
+              1.0
+            ]
+          ],
+          "ports": [
+            {
+              "name": "hot",
+              "bus": "HOT_WATER",
+              "flow": "OUT",
+              "side": "WEST",
+              "u": 4,
+              "v": 3,
+              "grade": 0
+            },
+            {
+              "name": "data",
+              "bus": "DATA",
+              "flow": "OUT",
+              "side": "WEST",
+              "u": 1,
+              "v": 1,
+              "grade": 0
+            }
+          ]
+        },
+        {
+          "properties": {
+            "active": "true",
+            "facing": "east"
+          },
+          "light": 0,
+          "shape": [
+            [
+              0.0,
+              0.0,
+              0.0,
+              1.0,
+              1.0,
+              1.0
+            ]
+          ],
+          "ports": [
+            {
+              "name": "hot",
+              "bus": "HOT_WATER",
+              "flow": "OUT",
+              "side": "EAST",
+              "u": 3,
+              "v": 3,
+              "grade": 0
+            },
+            {
+              "name": "data",
+              "bus": "DATA",
+              "flow": "OUT",
+              "side": "EAST",
+              "u": 6,
+              "v": 1,
+              "grade": 0
+            }
+          ]
+        },
+        {
+          "properties": {
+            "active": "false",
+            "facing": "north"
+          },
+          "default": true,
+          "light": 0,
+          "shape": [
+            [
+              0.0,
+              0.0,
+              0.0,
+              1.0,
+              1.0,
+              1.0
+            ]
+          ],
+          "ports": [
+            {
+              "name": "hot",
+              "bus": "HOT_WATER",
+              "flow": "OUT",
+              "side": "NORTH",
+              "u": 3,
+              "v": 3,
+              "grade": 0
+            },
+            {
+              "name": "data",
+              "bus": "DATA",
+              "flow": "OUT",
+              "side": "NORTH",
+              "u": 6,
+              "v": 1,
+              "grade": 0
+            }
+          ]
+        },
+        {
+          "properties": {
+            "active": "false",
+            "facing": "south"
+          },
+          "light": 0,
+          "shape": [
+            [
+              0.0,
+              0.0,
+              0.0,
+              1.0,
+              1.0,
+              1.0
+            ]
+          ],
+          "ports": [
+            {
+              "name": "hot",
+              "bus": "HOT_WATER",
+              "flow": "OUT",
+              "side": "SOUTH",
+              "u": 4,
+              "v": 3,
+              "grade": 0
+            },
+            {
+              "name": "data",
+              "bus": "DATA",
+              "flow": "OUT",
+              "side": "SOUTH",
+              "u": 1,
+              "v": 1,
+              "grade": 0
+            }
+          ]
+        },
+        {
+          "properties": {
+            "active": "false",
+            "facing": "west"
+          },
+          "light": 0,
+          "shape": [
+            [
+              0.0,
+              0.0,
+              0.0,
+              1.0,
+              1.0,
+              1.0
+            ]
+          ],
+          "ports": [
+            {
+              "name": "hot",
+              "bus": "HOT_WATER",
+              "flow": "OUT",
+              "side": "WEST",
+              "u": 4,
+              "v": 3,
+              "grade": 0
+            },
+            {
+              "name": "data",
+              "bus": "DATA",
+              "flow": "OUT",
+              "side": "WEST",
+              "u": 1,
+              "v": 1,
+              "grade": 0
+            }
+          ]
+        },
+        {
+          "properties": {
+            "active": "false",
+            "facing": "east"
+          },
+          "light": 0,
+          "shape": [
+            [
+              0.0,
+              0.0,
+              0.0,
+              1.0,
+              1.0,
+              1.0
+            ]
+          ],
+          "ports": [
+            {
+              "name": "hot",
+              "bus": "HOT_WATER",
+              "flow": "OUT",
+              "side": "EAST",
+              "u": 3,
+              "v": 3,
+              "grade": 0
+            },
+            {
+              "name": "data",
+              "bus": "DATA",
+              "flow": "OUT",
+              "side": "EAST",
+              "u": 6,
+              "v": 1,
+              "grade": 0
+            }
           ]
         }
       ]

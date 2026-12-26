@@ -12,11 +12,14 @@ import net.minecraft.nbt.CompoundTag;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.level.block.LiquidBlock;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.AABB;
 import org.jetbrains.annotations.Nullable;
 import subvoid.api.Frame;
 import subvoid.api.Join;
+import subvoid.api.PowerResult;
+import subvoid.api.PowerSpec;
 import subvoid.api.RotationResult;
 import subvoid.api.RotationSpec;
 import subvoid.blueprint.Welded;
@@ -106,9 +109,12 @@ public final class Pulleys {
                 target = null;
                 return;
             }
-            if (turning().rpm() == 0 || !trouble.isEmpty()) return;
+            if (speed() == 0 || !trouble.isEmpty()) return;
             moving = Moving.start(this, Direction.Axis.Y, load, height, hook - height);
         }
+
+        /** Whether something holds its load still between two blocks. */
+        boolean hanging() { return false; }
 
         /** What it says about floors. */
         String floors() { return ""; }
@@ -116,11 +122,19 @@ public final class Pulleys {
         final boolean moving() { return moving != null; }
         final int height() { return height; }
 
+        final boolean hangsOn() { return height != NOTHING; }
+
+        /** Layers from the lowest block to the one on the rope. */
+        final int rope() { return height == NOTHING ? 0 : moving == null ? hook - height : moving.hook(); }
+
+        /** Where the lowest block of its load is, also between two blocks. */
+        final double at() { return moving == null ? height : moving.along(); }
+
         /** Finds the load below, and what keeps it from moving. */
         private Welded look() {
             BlockPos.MutableBlockPos at = worldPosition.mutable().move(0, -1, 0);
             int lowest = Math.max(level.getMinBuildHeight(), worldPosition.getY() - MAX_DEPTH);
-            while (at.getY() > lowest && level.getBlockState(at).isAir()) at.move(0, -1, 0);
+            while (at.getY() > lowest && (level.getBlockState(at).isAir() || level.getBlockState(at).getBlock() instanceof LiquidBlock)) at.move(0, -1, 0);
             Welded load = Welds.welded(level, at);
             List<BlockPos> blocks = load.blocks().stream().map(Convert::pos).toList();
             trouble = Moving.fault((ServerLevel) level, load, worldPosition);
@@ -149,7 +163,7 @@ public final class Pulleys {
         @Override
         public RotationSpec rotation(String port) {
             if (!port.equals("left")) return RotationSpec.NONE;
-            if (moving == null) return new RotationSpec(0, 0, LOAD_RESTING);
+            if (moving == null || hanging()) return new RotationSpec(0, 0, LOAD_RESTING);
             return new RotationSpec(0, 0, LOAD_EMPTY + LOAD_PER_BLOCK * moving.size() + LOAD_PER_RIDER * moving.riders().keySet().stream().filter(LivingEntity.class::isInstance).count());
         }
 
@@ -164,7 +178,7 @@ public final class Pulleys {
 
         @Override
         public String reading() {
-            String place = moving != null ? "moving" : height == NOTHING ? "no load" : "at height " + height;
+            String place = hanging() ? "hanging" : moving != null ? "moving" : height == NOTHING ? "no load" : "at height " + height;
             return place + ", " + floors() + (trouble.isEmpty() ? "" : trouble + ", ") + super.reading();
         }
 
@@ -259,5 +273,92 @@ public final class Pulleys {
         }
 
         @Override String floors() { return stops.size() + " floors, "; }
+    }
+
+    /**
+     * Holds control rods at any height. A magnet carries them, so they fall as soon as it has no power. A shaft gives it strength and speed, whichever way it turns.
+     */
+    static final class RodDrive extends Pulley {
+        private static final long MAGNET = 20_000;
+        private static final double BLOCKS_PER_TURN = 0.25, FALL = 0.3;
+        /** How long the magnet lasts without power, so that a short dip drops nothing. */
+        private static final int LET_GO = 10, LOOK_TICKS = 10;
+
+        private final Report report = new Report(this);
+        /** How far out the rods should be, in percent. */
+        private int wanted;
+        private int dark;
+        /** Where the lowest block is when they are all the way in, and how long they are. */
+        private int bottom, length;
+
+        RodDrive(BlockPos pos, BlockState state) { super(pos, state); }
+
+        @Override public Set<String> settingNames() { return Set.of(NAME, "rods"); }
+        @Override protected String kind() { return "rods"; }
+        @Override int pulls() { return 0; }
+        @Override public PowerSpec power(String port) { return port.equals("power") ? PowerSpec.load(MAGNET, 2) : PowerSpec.NONE; }
+        @Override public void powered(String port, PowerResult result) { if (port.equals("power")) dark = result.received() * 2 >= MAGNET ? 0 : Math.min(LET_GO, dark + 1); }
+
+        private boolean holds() { return dark < LET_GO; }
+
+        private double wish() {
+            double most = worldPosition.getY() - 1 - rope();
+            return holds() ? Math.min(most, bottom + length * wanted / 100.0) : bottom;
+        }
+
+        @Override public @Nullable Double hangs() { return length == 0 ? null : Double.valueOf(wish()); }
+        @Override public double speed() { return holds() || at() < wish() ? Math.abs(turning().rpm()) * BLOCKS_PER_TURN / 1200 : FALL; }
+
+        @Override boolean hanging() { return moving() && length > 0 && holds() && Math.abs(at() - wish()) < 0.01; }
+
+        @Override
+        protected void run(Outbox outbox) {
+            if (!moving() && level.getGameTime() % LOOK_TICKS == 0) measure();
+            if (!moving() && length > 0 && Math.abs(wish() - height()) > 0.01) go(wish() > height() ? Mth.ceil(wish()) : Mth.floor(wish()));
+            super.run(outbox);
+        }
+
+        private void measure() {
+            Welded load = Welds.welded(level, worldPosition.atY(height() + rope()));
+            int[] rods = load.blocks().stream().map(Convert::pos).filter(pos -> level.getBlockState(pos).is(Content.CONTROL_ROD)).mapToInt(BlockPos::getY).sorted().toArray();
+            length = rods.length == 0 || !hangsOn() ? 0 : rods[rods.length - 1] - rods[0] + 1;
+            if (length > 0) bottom = Moving.reach(this, null, Direction.Axis.Y, load, height(), -1, Math.max(level.getMinBuildHeight(), worldPosition.getY() - MAX_DEPTH + 1));
+        }
+
+        @Override
+        public void arrived(int at) {
+            // What it wanted may have changed on the way
+            ((Pulley) this).target = null;
+            super.arrived(at);
+        }
+
+        @Override
+        public void receive(String port, Frame frame) {
+            Integer percent = Report.percent(frame);
+            if (percent == null) return;
+            wanted = percent;
+            changed();
+        }
+
+        private double out() { return length == 0 ? 0 : Math.clamp(100 * (at() - bottom) / length, 0, 100); }
+
+        @Override protected String state() { return report.of(() -> String.valueOf(Math.round(out()))); }
+        @Override String floors() { return length == 0 ? "no control rods, " : Math.round(out()) + "% out of " + wanted + "%, " + (holds() ? "" : "no power for the magnet, "); }
+
+        @Override
+        protected void saveAdditional(CompoundTag tag, HolderLookup.Provider registries) {
+            super.saveAdditional(tag, registries);
+            tag.putInt("wanted", wanted);
+            tag.putInt("bottom", bottom);
+            tag.putInt("length", length);
+        }
+
+        @Override
+        protected void loadAdditional(CompoundTag tag, HolderLookup.Provider registries) {
+            super.loadAdditional(tag, registries);
+            wanted = Math.clamp(tag.contains("wanted") ? tag.getInt("wanted") : setting("rods", 0), 0, 100);
+            bottom = tag.getInt("bottom");
+            length = tag.getInt("length");
+        }
     }
 }
