@@ -3,5 +3,6 @@
   "package": "subvoid.mod.mixin",
   "compatibilityLevel": "JAVA_21",
   "mixins": ["ContainerMenuMixin", "EntityMixin", "InventoryMenuMixin", "InventoryMixin"],
+  "client": ["PacketListenerMixin"],
   "injectors": { "defaultRequire": 1 }
 }

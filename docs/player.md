@@ -54,7 +54,14 @@ The bag is a very plain test model, until there is concept art.
 
 The inventory of survival mode shows what you wear on the left, and what you carry on the right. The two buttons on the right side switch
 between the numbers of your armor and crafting. Below them are bleeding, the time that painkillers still work, and the weight of your
-armor and backpacks. Point at an icon to read what it means. Creative mode, and windows too small for it, have Minecraft's own inventory.
+armor and backpacks. Point at an icon to read what it means. Windows too small for it have Minecraft's own inventory.
+
+Crates, lockers, safes and loot bags open in the same look, with what is inside on the left and what you carry on the right.
+
+The creative menu lists its sections on the left, those of the mod first and brighter. The buttons on the right side are the search, your own
+inventory with the bin, and saved hotbars. If other mods add more sections than fit, the arrows or the mouse wheel turn the list.
+
+Pictures: `./gradlew :mod:runShowcase -Pviews=screens- -Pshots=/tmp/shots`.
 
 There is no off hand. Its key does nothing, and an item that gets there some other way moves to the inventory.
 

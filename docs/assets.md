@@ -106,5 +106,8 @@ The inventory, the hotbar and the corners of the screen are on one sheet, after 
 takes the one that fits the interface size of the player, so that everything is sharp. The places on it are in `Tactical.java`,
 `FieldInventory.java` and `Hotbar.java`. Icons are white and get their color in the game.
 
+Containers and the creative menu are put together from `tactical_frames_2.png` to `tactical_frames_6.png`: an empty window, a panel, buttons and
+a scroll bar, whose middles stretch. `Frames.java` holds their places. Their slots and armor outlines come from the first sheet.
+
 Letters and numbers are our own too, in `textures/gui/tactical_text_2.png` to `tactical_text_6.png`, with corners that are cut a little.
 `Lettering.java` writes them. Text with letters that they lack comes from Minecraft's font.
