@@ -2,6 +2,7 @@
 
 // Light and air on the finished picture of the world, before the hands are drawn over it
 #moj_import <subvoid:sky.glsl>
+#moj_import <subvoid:haze.glsl>
 #moj_import <subvoid:shadow.glsl>
 #moj_import <subvoid:lamps.glsl>
 #moj_import <subvoid:bright.glsl>
@@ -74,9 +75,7 @@ void main() {
                 }
                 color *= 1.0 + Sunlight.rgb * Sunlight.a * LightAmount * light * (0.25 + 0.75 * facing);
             }
-            // Dusty air swallows what is far away, a little more of it low above the ground
-            float thick = 1.0 - exp(-pow(far * (0.0016 + Air.x * 0.0085), 1.35));
-            color = mix(color, clearSky(vec3(dir.x, max(dir.y, 0.0) * 0.5, dir.z)), clamp(thick, 0.0, 1.0));
+            color = mix(color, hazeColor(dir), haze(far, Air.x));
         }
     }
 
