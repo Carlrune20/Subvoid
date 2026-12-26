@@ -1,0 +1,16 @@
+{
+  "variants": {
+    "axis=y": {
+      "model": "subvoid:block/lattice_truss"
+    },
+    "axis=z": {
+      "model": "subvoid:block/lattice_truss",
+      "x": 90
+    },
+    "axis=x": {
+      "model": "subvoid:block/lattice_truss",
+      "x": 90,
+      "y": 90
+    }
+  }
+}

@@ -33,6 +33,12 @@ The first, rusty set is in `art/worn/`. It is for run-down places later, and is 
 | Generator, breaker, lamp, switch, motor, fan, jammer, door drive, clutch, brake, computer cases, programmer | `<name>.json`, `<name>_active.json` | The second model shows while it is on. Front faces north |
 | Lithium power rig, energy and lapotron crystal accumulators and arrays | `lithium_power_rig.json`, `<kind>_crystal_accumulator.json`, `<kind>_crystal_array.json` | One model with every cell and every light of the gauge in it. The tint index of a face says what it belongs to: 10 plus twice the place for an empty cell, 11 plus twice the place for a charged one, 40 and up for the gauge. `CellModel` leaves out what is not there |
 | Dynamo | `dynamo.json`, `dynamo_active.json` | After the generator in the concept art of 26 December. Front faces north, and the shaft goes through to the back |
+| Solar array | `solar_array.json`, `solar_neck.json`, `solar_frame.json`, `solar_panel.json` | After the solar field in the concept art of 26 December. Only the foot is in the block. The neck turns, the frame leans on it, and there is one panel for each that is on it, made lying flat |
+| Sun sensor | `sun_sensor.json`, `sun_sensor_active.json` | From the same picture |
+| Wind turbine | `wind_turbine.json`, `wind_hub.json`, `wind_blade.json` | From the same picture, and front faces north. The hub and three blades are drawn separately, because they turn. The blade has its foot at the lowest place a model can reach |
+| Upright wind turbine | `upright_wind_turbine.json`, `upright_mast.json`, `upright_blade.json` | From the same picture. The mast and the blades are drawn two blocks higher |
+| Wind gauge | `wind_gauge.json`, `wind_gauge_cups.json` | The cups turn |
+| Tower shaft | `lattice_truss.json`, `tower_shaft_item.json` | The lattice with the bare shaft in it |
 | Junction box, gearbox, corner gearbox, gear case, EMP charge, rope pulley, elevator pulley, keyboard | `<name>.json` | Front faces north |
 | Terminal | `terminal.json`, `terminal_active.json` | The game writes on the glass, which is tilted. `MachineRenderer` holds the numbers. `terminal_item.json` is for the hand |
 | Screen | `screen.json`, `screen_active.json` | The glass and the back. `screen_left.json`, `_right`, `_up` and `_down` are the edges, which are left out where another screen of the same display is |

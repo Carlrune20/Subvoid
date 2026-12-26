@@ -674,5 +674,13 @@
   "item.subvoid.solar_panel": "Solar Panel",
   "block.subvoid.sun_sensor": "Sun Sensor",
   "subvoid.solar.turns": "Turns to %s degrees",
-  "subvoid.solar.room": "It needs free space above, three blocks wide and two high"
+  "subvoid.solar.room": "It needs free space above, three blocks wide and two high",
+  "block.subvoid.wind_turbine": "Wind Turbine",
+  "block.subvoid.upright_wind_turbine": "Upright Wind Turbine",
+  "item.subvoid.rotor_blade": "Rotor Blade",
+  "block.subvoid.wind_gauge": "Wind Gauge",
+  "block.subvoid.tower_shaft": "Tower Shaft",
+  "subvoid.wind.room": "Something is in the way of its blades",
+  "subvoid.wind.auto": "The wind follows the weather again",
+  "subvoid.wind.chosen": "The wind now blows at %s"
 }

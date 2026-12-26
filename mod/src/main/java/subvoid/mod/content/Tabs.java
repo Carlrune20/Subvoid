@@ -80,7 +80,7 @@ final class Tabs {
             case CogwheelItem wheel -> Section.MECHANICAL;
             case ChainItem chain -> Section.MECHANICAL;
             case BlockItem block -> section(block.getBlock());
-            default -> is(item, Content.METER, Content.FUEL_CAN, Content.SOLAR_PANEL) ? Section.ELECTRICITY : Section.MAIN;
+            default -> is(item, Content.METER, Content.FUEL_CAN, Content.SOLAR_PANEL, Content.ROTOR_BLADE) ? Section.ELECTRICITY : Section.MAIN;
         };
     }
 
@@ -91,9 +91,9 @@ final class Tabs {
         if (Content.EXTERNAL_DRIVES.stream().anyMatch(drive -> drive.get() == block)) return Section.COMPUTERS;
         Item item = block.asItem();
         if (is(item, Content.GENERATOR, Content.DYNAMO, Content.JUNCTION, Content.BREAKER, Content.SWITCH, Content.JAMMER, Content.EMP_CHARGE)) return Section.ELECTRICITY;
-        if (is(item, Content.SOLAR_ARRAY, Content.SUN_SENSOR)) return Section.ELECTRICITY;
+        if (is(item, Content.SOLAR_ARRAY, Content.SUN_SENSOR, Content.WIND_TURBINE, Content.UPRIGHT_WIND_TURBINE, Content.WIND_GAUGE)) return Section.ELECTRICITY;
         if (is(item, Content.TERMINAL, Content.DESKTOP_CASE, Content.RACK_CASE, Content.RUGGED_CASE, Content.SCREEN, Content.ARMORED_SCREEN, Content.KEYBOARD, Content.PROGRAMMER, Content.SENSOR, Content.ANTENNA, Content.CALL_PANEL, Content.DATA_SWITCH)) return Section.COMPUTERS;
-        if (is(item, Content.MOTOR, Content.GEARBOX, Content.CORNER_GEARBOX, Content.GEAR_CASE, Content.FAN, Content.SHAFT, Content.COVERED_SHAFT, Content.VALVE_WHEEL, Content.HAND_WINCH, Content.CLUTCH, Content.GEARSHIFT, Content.BRAKE,
+        if (is(item, Content.MOTOR, Content.GEARBOX, Content.CORNER_GEARBOX, Content.GEAR_CASE, Content.FAN, Content.SHAFT, Content.COVERED_SHAFT, Content.TOWER_SHAFT, Content.VALVE_WHEEL, Content.HAND_WINCH, Content.CLUTCH, Content.GEARSHIFT, Content.BRAKE,
                 Content.DOOR_PANEL, Content.DOOR_DRIVE, Content.ROPE_PULLEY, Content.ELEVATOR_PULLEY, Content.BEARING)) return Section.MECHANICAL;
         return Section.MAIN;
     }
