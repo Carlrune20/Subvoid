@@ -67,6 +67,11 @@ public final class CompoundTests {
                 for (Plan.Joint joint : plan.joints()) {
                     Set<String> shared = new HashSet<>(Part.get(plan.spots().get(joint.a()).part()).links().keySet());
                     shared.retainAll(Part.get(plan.spots().get(joint.b()).part()).links().keySet());
+                    if (joint.below()) {
+                        t.assertTrue(plan.spots().get(joint.b()).part().contains("hub"), "A router leads to " + plan.spots().get(joint.b()));
+                        if (Part.get(plan.spots().get(joint.a()).part()).links().containsKey(Part.BELOW)) expected++;
+                        continue;
+                    }
                     // A hall has its own batteries
                     t.assertTrue(shared.contains(Part.POWER) || plan.spots().get(joint.b()).part().endsWith("_deep/hall"), "No power from " + plan.spots().get(joint.a()) + " to " + plan.spots().get(joint.b()));
                     expected += shared.size();
