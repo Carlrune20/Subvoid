@@ -131,6 +131,13 @@ public final class Content {
             power("power", Flow.IN, Side.DOWN, 2, 7), data(Flow.BOTH, Side.DOWN, 5, 7)).leads(Outlets.WALL, "power", "data"));
     public static final DeferredBlock<MachineBlock> ANTENNA = machine("antenna", () -> new MachineBlock.Mounted(machinery(), Devices.Antenna::new, plate(5, 2, 11, 14, 4),
             power("power", Flow.IN, Side.DOWN, 2, 7), data(Flow.BOTH, Side.DOWN, 5, 7)).leads(Outlets.WALL, "power", "data"));
+    /** Joins data networks. Each of its four ports is a network of its own. */
+    public static final DeferredBlock<MachineBlock> ROUTER = machine("router", () -> new MachineBlock.Facing(machinery(), Router::new, new AABB(1, 0, 3, 15, 5, 16),
+            power("power", Flow.IN, Side.WEST, 3, 0), data("1", 1), data("2", 3), data("3", 5), data("4", 7)));
+    public static final DeferredBlock<MachineBlock> ACCESS_POINT = machine("access_point", () -> new MachineBlock.Mounted(machinery(), AccessPoint::new, plate(3, 3, 13, 13, 3),
+            power("power", Flow.IN, Side.DOWN, 2, 7), data(Flow.BOTH, Side.DOWN, 5, 7)).leads(Outlets.WALL, "power", "data"));
+    /** Links networks that are far apart. */
+    public static final DeferredBlock<MachineBlock> DISH = facing("dish", machinery(), Dish::new, power("power", Flow.IN, Side.SOUTH, 2, 0), data(Flow.BOTH, Side.SOUTH, 5, 0));
     public static final DeferredBlock<MachineBlock> JAMMER = facing("jammer", machinery(), Devices.Jammer::new, power("power", Flow.IN, Side.UP), data(Flow.IN, Side.UP, 6, 6));
     public static final DeferredBlock<MachineBlock> EMP_CHARGE = facing("emp_charge", machinery(), Devices.EmpCharge::new, data(Flow.IN, Side.UP, 6, 6));
     private static final Map<Chip, DeferredBlock<MachineBlock>> MICROCONTROLLERS = new EnumMap<>(Chip.class);
@@ -338,6 +345,9 @@ public final class Content {
     private static Port power(String name, Flow flow, Side side, int u, int v) { return new Port(name, Bus.POWER, flow, side, u, v, LOW_VOLTAGE); }
 
     private static Port data(Flow flow, Side side, int u, int v) { return new Port("data", Bus.DATA, flow, side, u, v, 0); }
+
+    /** One of several data ports at the back. */
+    private static Port data(String name, int u) { return new Port(name, Bus.DATA, Flow.BOTH, Side.SOUTH, u, 0, 0); }
 
     private static Port shaft(String name, Flow flow, Side side) { return new Port(name, Bus.ROTATION, flow, side, 3, 3, 0); }
 

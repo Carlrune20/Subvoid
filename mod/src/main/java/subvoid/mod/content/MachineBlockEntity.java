@@ -8,6 +8,7 @@ import java.util.Map;
 import java.util.Objects;
 import java.util.Set;
 import java.util.TreeMap;
+import java.util.concurrent.ThreadLocalRandom;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.HolderLookup;
@@ -172,10 +173,14 @@ public abstract class MachineBlockEntity extends BlockEntity implements Machine 
         run(outbox);
         String state = state();
         if (dataPort == null || state == null || wait-- > 0 && state.equals(reported)) return;
-        wait = REPORT_TICKS - 1;
+        // They take turns from their second report on, or a large network would lose most of them
+        wait = reported.isEmpty() ? ThreadLocalRandom.current().nextInt(REPORT_TICKS) : REPORT_TICKS - 1;
         reported = state;
-        outbox.send(dataPort, new Frame(address(), Frame.EVERYONE, Frame.STATE, kind() + " " + state));
+        report(outbox, dataPort, new Frame(address(), Frame.EVERYONE, Frame.STATE, kind() + " " + state));
     }
+
+    /** Tells the machines on its network how it is doing. */
+    protected void report(Outbox outbox, String port, Frame frame) { outbox.send(port, frame); }
 
     /** Works for one tick, after data has arrived and before power and rotation. */
     protected void run(Outbox outbox) {}

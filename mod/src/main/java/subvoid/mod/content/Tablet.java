@@ -269,7 +269,7 @@ public final class Tablet implements Machine {
     private void look() {
         fit(false);
         clear = !Devices.jammed(level, BlockPos.containing(owner.position()));
-        Radio wanted = computer.on() && clear && build.radio() > 0 ? new Radio(Devices.channel(Math.max(computer.channel(), 1)), build.radio()) : null;
+        Radio wanted = computer.on() && clear && build.radio() > 0 ? AccessPoint.wireless(level, at, computer, new Radio(Devices.channel(Math.max(computer.channel(), 1)), build.radio())) : null;
         String name = computer.on() ? computer.name() : called;
         if (Objects.equals(wanted, radio) && name.equals(called)) return;
         radio = wanted;
