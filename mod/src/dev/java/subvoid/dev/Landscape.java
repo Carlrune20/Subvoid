@@ -47,7 +47,7 @@ final class Landscape {
     private static final long SEED = 1;
     private static final int DISTANCE = Integer.getInteger("subvoid.distance", 12), DRAWING = Integer.getInteger("subvoid.drawing", 35) * 1000, LONGEST = Integer.getInteger("subvoid.wait", 150) * 1000;
 
-    /** @param near a structure that x and z count from, or nothing for the middle of the world */
+    /** @param near a structure or a biome that x and z count from, or nothing for the middle of the world */
     private record View(String near, double x, double z, double up, float yaw, float pitch, String sky, int time) {
         static View read(String text) {
             String near = text.contains("@") ? text.substring(0, text.indexOf('@')) : "";
@@ -142,6 +142,15 @@ final class Landscape {
             BlockPos corner = new BlockPos(x, level.getChunk(x + 20 >> 4, 0).getHeight(Heightmap.Types.OCEAN_FLOOR, x + 20 & 15, 8), 0);
             Builder.warehouse(level, name, corner);
             return corner;
+        }
+        // A kind of land
+        var biome = ResourceKey.create(Registries.BIOME, Subvoid.id(name));
+        if (level.registryAccess().registryOrThrow(Registries.BIOME).containsKey(biome)) {
+            var there = level.findClosestBiome3d(holder -> holder.is(biome), BlockPos.ZERO, 6400, 32, 64);
+            if (there == null) throw new IllegalStateException("There is no " + name + " nearby");
+            LOG.info("LANDSCAPE the closest {} is at {}", name, there.getFirst());
+            // Where the water ends
+            return there.getFirst().atY(0);
         }
         var structure = level.registryAccess().registryOrThrow(Registries.STRUCTURE).getHolderOrThrow(ResourceKey.create(Registries.STRUCTURE, Subvoid.id(name)));
         var found = level.getChunkSource().getGenerator().findNearestMapStructure(level, HolderSet.direct(structure), BlockPos.ZERO, 100, false);

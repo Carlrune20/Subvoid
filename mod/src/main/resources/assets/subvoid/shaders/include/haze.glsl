@@ -11,4 +11,5 @@ float haze(float far, float fog) {
     return clamp(lost, 0.0, 1.0);
 }
 
-vec3 hazeColor(vec3 dir) { return clearSky(vec3(dir.x, max(dir.y, 0.0) * 0.5, dir.z)); }
+// The color of the sky behind it, so that a hill in thick fog has no edge
+vec3 hazeColor(vec3 dir) { return clearSky(vec3(dir.x, max(dir.y, 0.0), dir.z)); }

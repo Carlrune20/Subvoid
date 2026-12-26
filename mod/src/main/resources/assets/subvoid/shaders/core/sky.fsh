@@ -1,6 +1,7 @@
 #version 150
 
 #moj_import <subvoid:sky.glsl>
+#moj_import <subvoid:dome.glsl>
 
 uniform sampler2D Sampler0; // noise that repeats: soft, ridges, puffs, wide
 uniform sampler2D Sampler1; // the moon
@@ -23,6 +24,7 @@ uniform float MoonPhase;   // 0 is full, 0.5 is new
 uniform float SunOut;      // how far the clouds in front of the sun are open right now
 uniform float Clock;       // seconds of wind
 uniform float Flash;       // lightning
+uniform float DomeSize;    // width of the small picture for reflections, or 0 for the sky itself
 
 in vec3 direction;
 
@@ -145,7 +147,7 @@ float cover(vec2 p, vec4 wide, float open) {
 }
 
 void main() {
-    vec3 dir = normalize(direction);
+    vec3 dir = DomeSize > 0.0 ? domeSide(gl_FragCoord.xy / DomeSize) : normalize(direction);
     float up = max(dir.y, 0.0);
     vec3 color = clearSky(dir);
     float haze = exp(-pow(up / max(Horizon.a, 0.005), 1.4));

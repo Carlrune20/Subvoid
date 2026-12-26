@@ -21,7 +21,7 @@ code and [docs/assets.md](docs/assets.md) for the models and textures.
 [docs/power-plants.md](docs/power-plants.md) explains power plants.
 
 [docs/player.md](docs/player.md) explains health, hunger, medicine, loot bags, backpacks, lying down and climbing.
-[docs/skies.md](docs/skies.md) explains the skies and the light on the world.
+[docs/skies.md](docs/skies.md) explains the skies and the light on the world, and [docs/materials.md](docs/materials.md) reflections, relief and shine.
 [docs/terrain.md](docs/terrain.md) explains the land and how to change it, and [docs/far-land.md](docs/far-land.md) how it shows from far away.
 [docs/guns.md](docs/guns.md) explains the guns, their ammo, and what stops a bullet, and [docs/armor-and-melee.md](docs/armor-and-melee.md) armor, pipes and knives. [docs/guards.md](docs/guards.md) explains the armed guards, [docs/warehouses.md](docs/warehouses.md) the warehouses that they keep, and [docs/places.md](docs/places.md) all other places in the world.
 
