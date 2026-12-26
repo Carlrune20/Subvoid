@@ -3,7 +3,7 @@
   "size": [32,15,16],
   "palette": {
     "c": "subvoid:concrete",
-    "s": "subvoid:steel_i_beam[axis=y]",
+    "s": "subvoid:steel_i_beam[axis=y,turned=false]",
     "t": "subvoid:steel_grating_slab[type=top,waterlogged=false]",
     "e": "subvoid:steel_h_column[axis=y]",
     "h": "subvoid:heavy_riveted_armor",
@@ -34,10 +34,10 @@
     "f": "subvoid:gusset_frame",
     "C": "subvoid:ceiling_light[active=false,face=ceiling,facing=north,glass=whole]",
     "N": "subvoid:tinted_glass",
-    "A": "subvoid:cable_tray[axis=z]",
+    "E": "subvoid:steel_i_beam[axis=z,turned=false]",
     "w": "subvoid:bulkhead_wall_lamp[active=false,face=floor,facing=south,glass=whole]",
     "R": "subvoid:corrugated_steel[axis=x]",
-    "E": "subvoid:ceiling_strip_fixture[active=false,face=ceiling,facing=north,glass=whole]"
+    "G": "subvoid:ceiling_strip_fixture[active=false,face=ceiling,facing=north,glass=whole]"
   },
   "layers": [
     [
@@ -120,7 +120,7 @@
       " hh C  h                      v ",
       " hh    h                      v ",
       " hh    h     NNLLLLLLLLL      v ",
-      " hhhAhhh     NN         LL    v ",
+      " hhhEhhh     NN         LL    v ",
       " v           NNLLLLLLLLL      v ",
       " v                            v ",
       " v                            v ",
@@ -246,7 +246,7 @@
       " RRRRRRRRRRRRRRRRRRRRRRRRRRRRRR ",
       " RRRRRRRRRRRRRRRRRRRRRRRRRRRRRR ",
       " R                            R ",
-      " R      E       E       E     R ",
+      " R      G       G       G     R ",
       " R                            R ",
       " RRRRRRRRRRRRRRRRRRRRRRRRRRRRRR ",
       " RRRRRRRRRRRRRRRRRRRRRRRRRRRRRR ",
@@ -320,8 +320,8 @@
     {"type":"subvoid:data_wire","from":"16 11 7 data","to":"24 11 7 data","stops":[],"path":[[136,95,60],[136,95,48],[200,95,48],[200,95,60]]},
     {"type":"subvoid:red_wire","from":"8 11 7 power","to":"4 6 6 power","stops":[],"path":[[63,95,60],[62,95,60],[62,95,48],[16,95,48],[16,48,48],[40,48,48],[40,48,52]]},
     {"type":"subvoid:data_wire","from":"8 11 7 data","to":"4 6 6 data","stops":[],"path":[[72,95,60],[72,95,57],[16,95,57],[16,95,52],[16,48,52],[31,48,52]]},
-    {"type":"subvoid:red_wire","from":"4 6 6 power","to":"4 4 4 power","stops":[],"path":[[40,48,52],[39,48,52],[39,48,64],[39,39,64],[39,39,37],[31,39,37],[31,39,36]]},
-    {"type":"subvoid:data_wire","from":"4 6 6 data","to":"4 4 4 data","stops":[],"path":[[31,48,52],[32,48,52],[32,48,64],[32,39,64],[32,39,55],[40,39,55],[40,39,36]]},
+    {"type":"subvoid:red_wire","from":"4 6 6 power","to":"4 4 4 power","stops":[],"path":[[40,48,52],[39,48,52],[39,48,64],[39,38,64],[39,38,55],[39,39,55],[31,39,55],[31,39,36]]},
+    {"type":"subvoid:data_wire","from":"4 6 6 data","to":"4 4 4 data","stops":[],"path":[[31,48,52],[32,48,52],[32,48,64],[32,38,64],[32,38,55],[32,39,55],[32,39,37],[40,39,37],[40,39,36]]},
     {"type":"subvoid:red_wire","from":"4 4 4 power","to":"6 2 7 power","stops":[],"path":[[31,39,36],[31,39,34],[55,39,34],[55,39,55],[55,16,55],[52,16,55]]},
     {"type":"subvoid:data_wire","from":"4 4 4 data","to":"6 2 7 data","stops":[],"path":[[40,39,36],[41,39,36],[41,39,55],[51,39,55],[51,16,55]]},
     {"type":"subvoid:red_wire","from":"10 1 2 power","to":"8 11 7 power","stops":[],"path":[[84,16,20],[84,16,16],[64,16,16],[64,79,16],[64,79,32],[64,87,32],[61,87,32],[61,87,48],[61,95,48],[61,95,60],[63,95,60]]}

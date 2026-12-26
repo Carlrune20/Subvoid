@@ -4,7 +4,7 @@
   "palette": {
     "i": "subvoid:industrial_floor",
     "h": "subvoid:heavy_riveted_armor",
-    "s": "subvoid:steel_i_beam[axis=y]",
+    "s": "subvoid:steel_i_beam[axis=y,turned=false]",
     "t": "subvoid:steel_grating_slab[type=top,waterlogged=false]",
     "c": "subvoid:cinderblock_wall",
     "e": "subvoid:heavy_bunker_wall",
@@ -18,11 +18,11 @@
     "d": "subvoid:ochre_siding[axis=y]",
     "m": "subvoid:medical_case[facing=south]",
     "k": "subvoid:door_lock[active=false,facing=south,lock=none]",
-    "a": "subvoid:cable_tray[axis=x]",
+    "a": "subvoid:steel_i_beam[axis=x,turned=false]",
     "u": "subvoid:bulkhead_wall_lamp[active=false,face=ceiling,facing=north,glass=whole]",
     "g": "subvoid:ceiling_strip_fixture[active=false,face=ceiling,facing=north,glass=whole]",
     "C": "subvoid:corrugated_steel[axis=z]",
-    "S": "subvoid:steel_i_beam[axis=z]"
+    "S": "subvoid:steel_i_beam[axis=z,turned=false]"
   },
   "layers": [
     [
@@ -229,10 +229,10 @@
     {"type":"subvoid:data_wire","from":"8 1 13 data","to":"6 7 9 data","stops":[],"path":[[65,7,105],[65,7,103],[65,63,103],[65,63,76],[56,63,76]]},
     {"type":"subvoid:red_wire","from":"6 7 9 power","to":"6 7 4 power","stops":[],"path":[[47,63,76],[47,63,36]]},
     {"type":"subvoid:data_wire","from":"6 7 9 data","to":"6 7 4 data","stops":[],"path":[[56,63,76],[56,63,36]]},
-    {"type":"subvoid:red_wire","from":"6 7 4 power","to":"12 3 4 power","stops":[],"path":[[47,63,36],[47,63,16],[71,63,16],[71,31,16],[71,31,32],[95,31,32],[95,31,36]]},
-    {"type":"subvoid:data_wire","from":"6 7 4 data","to":"12 3 4 data","stops":[],"path":[[56,63,36],[72,63,36],[72,63,16],[72,40,16],[72,40,38],[71,40,38],[71,31,38],[104,31,38],[104,31,36]]},
+    {"type":"subvoid:red_wire","from":"6 7 4 power","to":"12 3 4 power","stops":[],"path":[[47,63,36],[47,63,16],[71,63,16],[71,30,16],[71,30,32],[80,30,32],[80,31,32],[80,31,36],[95,31,36]]},
+    {"type":"subvoid:data_wire","from":"6 7 4 data","to":"12 3 4 data","stops":[],"path":[[56,63,36],[56,63,16],[56,32,16],[64,32,16],[64,29,16],[71,29,16],[71,29,32],[80,29,32],[80,29,31],[80,31,31],[104,31,31],[104,31,36]]},
     {"type":"subvoid:red_wire","from":"12 3 4 power","to":"12 2 6 power","stops":[],"path":[[95,31,36],[95,31,47],[100,31,47],[100,16,47]]},
-    {"type":"subvoid:data_wire","from":"12 3 4 data","to":"12 2 6 data","stops":[],"path":[[104,31,36],[105,31,36],[105,31,47],[105,16,47],[99,16,47]]}
+    {"type":"subvoid:data_wire","from":"12 3 4 data","to":"12 2 6 data","stops":[],"path":[[104,31,36],[104,31,47],[104,16,47],[99,16,47]]}
   ],
   "markers": {
     "ammo_1": {"kind":"loot","at":[13,1,2]},
