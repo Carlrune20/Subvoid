@@ -22,17 +22,17 @@ record Deep(String folder, List<Level.Design> levels, int locked) {
     /** A lot with stairs to the first level. Its lowest floor is that of the level. */
     static final String DESCENT = "descent";
     static final String HALL = "hall";
-    private static final String LIFT = "lift", STAIRS_DOWN = "stairs", STAIRS_LOCK = "stairs_lock";
+    /** Lifts from one level to the next, besides the stairs. The level with the locked door never has any. */
+    private static final List<String> LIFTS = List.of("lift", "cage");
+    private static final String STAIRS_DOWN = "stairs", STAIRS_LOCK = "stairs_lock";
     static final int LEVEL = 10;
     private static final int STAIRS = 16, TRIES = 40;
     /** How far the first level may reach out from under the building, and how far the others. The ground there falls away only a little. */
-    private static final int EDGE = 6, WIDER = 20;
+    private static final int EDGE = 6, WIDER = 26;
     /** How far apart the stairs of a level are, and how much room is left around a hall for corridors. */
     private static final int APART = 30, AROUND = 8;
-    /** How many open doorways of a hundred have a door. */
-    private static final int DOOR = 60;
-    /** How many levels of a hundred have a lift to the next, besides the stairs. The one with the locked door never has. */
-    private static final int LIFTS = 65;
+    /** How many levels of a hundred have a second lift. All of them have one if there is room. */
+    private static final int SECOND_LIFT = 50;
 
     private static final String POWER = "power", BATTERIES = "batteries";
     /** Watts that may hang on one wire. It burns above 2,000. */
@@ -45,7 +45,7 @@ record Deep(String folder, List<Level.Design> levels, int locked) {
     static boolean under(String part) { return part.contains("_deep/"); }
 
     /** If a piece fills two levels. */
-    private static boolean tall(String part) { return part.endsWith("/" + HALL) || part.endsWith("/" + LIFT) || part.contains("/stairs"); }
+    private static boolean tall(String part) { return part.endsWith("/" + HALL) || LIFTS.stream().anyMatch(lift -> part.endsWith("/" + lift)) || part.contains("/stairs"); }
 
     /** If corridors lead to a piece from the start, so that no room is behind it. */
     static boolean way(String part) { return tall(part) || part.endsWith("/" + DESCENT); }
@@ -75,18 +75,18 @@ record Deep(String folder, List<Level.Design> levels, int locked) {
      *
      * @param up where the stairs come down
      * @param hall the big one, if it starts here, or null
-     * @param lift one that goes down from here, or null
+     * @param lifts those that go down from here
      * @param cut the one of the ways that has no power wire
      */
-    private record Dug(Level level, BlockKey up, @Nullable Level.Room hall, @Nullable Level.Room lift, List<Way> ways, @Nullable Way cut) {}
+    private record Dug(Level level, BlockKey up, @Nullable Level.Room hall, List<Level.Room> lifts, List<Way> ways, @Nullable Way cut) {}
 
     /** Null if something did not fit. */
     private @Nullable List<Dug> levels(BlockKey at, BlockKey size, RandomSource random) {
         List<Dug> all = new ArrayList<>();
-        Dug above = new Dug(null, at, null, null, List.of(), null);
+        Dug above = new Dug(null, at, null, List.of(), List.of(), null);
         for (int i = 0; i < levels.size(); i++) {
             Dug dug = null;
-            for (int j = 0; dug == null && j < TRIES; j++) dug = level(i, at, size, above, random);
+            for (int j = 0; dug == null && j < TRIES; j++) dug = level(i, at, size, above, j < TRIES / 2, random);
             if (dug == null) return null;
             all.add(dug);
             above = dug;
@@ -94,15 +94,17 @@ record Deep(String folder, List<Level.Design> levels, int locked) {
         return all;
     }
 
-    private @Nullable Dug level(int i, BlockKey at, BlockKey size, Dug above, RandomSource random) {
+    /** @param lifted whether it should have lifts to the next one, which need room */
+    private @Nullable Dug level(int i, BlockKey at, BlockKey size, Dug above, boolean lifted, RandomSource random) {
         int last = levels.size() - 1;
         // Near the ground it stays under the building, because the land beside it can be lower
         int wider = i == 0 ? EDGE : WIDER, west = Math.floorMod(at.x(), 2) - wider, north = Math.floorMod(at.z(), 2) - wider;
         Level level = new Level(folder, west, north, even(size.x() + wider - west), even(size.z() + wider - north), levels.get(i), random);
-        Level.Room in = there(level, stairs(i - 1), above.up.x(), above.up.z(), STAIRS), hall = null, lift = null;
+        Level.Room in = there(level, stairs(i - 1), above.up.x(), above.up.z(), STAIRS), hall = null;
+        List<Level.Room> lifts = new ArrayList<>();
         BlockKey up = above.up;
         List<Level.Room> goals = new ArrayList<>();
-        if (above.lift != null) goals.add(there(level, above.lift.part, above.lift.x, above.lift.z, above.lift.wide));
+        for (Level.Room lift : above.lifts) goals.add(there(level, lift.part, lift.x, lift.z, lift.wide));
         if (i == last - 1) {
             hall = put(level, HALL, null, 0, AROUND, random);
             if (hall == null) return null;
@@ -114,14 +116,19 @@ record Deep(String folder, List<Level.Design> levels, int locked) {
             if (down == null) return null;
             up = new BlockKey(down.x, 0, down.z);
             goals.add(down);
-            if (i != locked && random.nextInt(100) < LIFTS) lift = put(level, LIFT, in, APART / 2, 2, random);
-            if (lift != null) goals.add(lift);
+            // The first level is small, so it has only the small one
+            List<String> kinds = i == locked || !lifted ? List.of() : i == 0 ? LIFTS.subList(0, 1) : Plan.shuffled(LIFTS, random).subList(0, random.nextInt(100) < SECOND_LIFT ? 2 : 1);
+            for (String kind : kinds) {
+                Level.Room lift = put(level, kind, in, APART / 2, 2, random);
+                if (lift != null) lifts.add(lift);
+            }
+            goals.addAll(lifts);
         }
         if (hall != null) goals.add(hall);
         if (!level.dig(in, goals)) return null;
         List<Way> ways = ways(level);
         Way cut = cut(level, ways, levels.get(i));
-        return cut == null ? null : new Dug(level, up, hall, lift, ways, cut);
+        return cut == null ? null : new Dug(level, up, hall, lifts, ways, cut);
     }
 
     /** The lower part of something that starts in the level above. */
@@ -157,17 +164,19 @@ record Deep(String folder, List<Level.Design> levels, int locked) {
             // The number of each lamp and then of each room, in the order of its ways
             List<Integer> numbers = new ArrayList<>();
             for (Level.Lamp lamp : level.lamps) numbers.add(b.put(lamp(design, lamp), new BlockKey(lamp.at().x(), floor + height, lamp.at().z()), lamp.turn()));
+            List<Level.Door> done = new ArrayList<>();
             for (Level.Room room : level.rooms) {
                 // It is there already
                 if (room.there) {
                     numbers.add(null);
-                    doorways(b, room, floor, random);
+                    Doorways.fill(b, folder, room, null, floor, done, random);
                     continue;
                 }
                 int turn = room.part.endsWith("/" + HALL) ? (room.first.side() + 2) % 4 : room.turn, below = tall(room.part) ? LEVEL : 0;
-                numbers.add(b.put(room.part, turned(room.x, floor - below, room.z, Part.get(room.part).size(), turn), turn));
+                Plan.Spot at = new Plan.Spot(room.part, turned(room.x, floor - below, room.z, Part.get(room.part).size(), turn), turn);
+                numbers.add(b.put(at.part(), at.at(), at.quarters()));
                 // Later pieces replace earlier ones
-                doorways(b, room, floor, random);
+                Doorways.fill(b, folder, room, at, floor, done, random);
             }
             for (Way way : dug.get(i).ways) {
                 if (way.equals(dug.get(i).cut)) b.joinData(numbers.get(way.from), numbers.get(way.to));
@@ -228,19 +237,8 @@ record Deep(String folder, List<Level.Design> levels, int locked) {
         return beyond;
     }
 
-    /** Doors where something goes on, and walls where nothing does. */
-    private void doorways(Plan.Builder b, Level.Room room, int floor, RandomSource random) {
-        boolean doors = !way(room.part);
-        for (Level.Door door : room.doors) {
-            boolean open = room.open.contains(door);
-            if (open && (!doors || random.nextInt(100) >= DOOR)) continue;
-            String part = folder + (open ? "/door" : random.nextBoolean() ? "/plug_wall" : "/plug_shut");
-            b.put(part, turned(door.x(), floor + 1, door.z(), Part.get(part).size(), door.side()), door.side());
-        }
-    }
-
     /** Where the lowest corner of a piece goes, so that it fills the ground from this place on after it turns. */
-    private static BlockKey turned(int x, int y, int z, BlockKey size, int quarters) {
+    static BlockKey turned(int x, int y, int z, BlockKey size, int quarters) {
         return switch (quarters) {
             case 0 -> new BlockKey(x, y, z);
             case 1 -> new BlockKey(x + size.z() - 1, y, z);

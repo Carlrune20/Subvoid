@@ -3,8 +3,11 @@ package subvoid.mod.places;
 import java.io.IOException;
 import java.io.InputStream;
 import java.io.UncheckedIOException;
+import java.util.ArrayDeque;
 import java.util.ArrayList;
+import java.util.Deque;
 import java.util.HashMap;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
@@ -25,6 +28,7 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.neoforged.neoforge.server.ServerLifecycleHooks;
 import org.jetbrains.annotations.Nullable;
 import subvoid.api.BlockKey;
+import subvoid.api.Bus;
 import subvoid.api.Wire;
 import subvoid.blueprint.Area;
 import subvoid.blueprint.StructureFile;
@@ -62,8 +66,31 @@ record Part(BlockKey size, List<Placed> blocks, Map<BlockKey, BlockState> states
 
     static Part get(String name) { return Passage.is(name) ? Passage.get(name) : LOADED.computeIfAbsent(name, Part::load); }
 
-    /** How much power everything in a piece takes. */
-    static int watts(String name) { return WATTS.computeIfAbsent(name, part -> get(part).blocks.stream().mapToInt(Part::watts).sum()); }
+    /** How much power a piece takes from others. What has batteries of its own does not count. */
+    static int watts(String name) {
+        return WATTS.computeIfAbsent(name, each -> {
+            Part part = get(each);
+            Set<BlockKey> fed = part.fed();
+            return part.blocks.stream().filter(block -> fed.contains(block.at)).mapToInt(Part::watts).sum();
+        });
+    }
+
+    /** Everything that power wires lead to from the link to other pieces. */
+    private Set<BlockKey> fed() {
+        Set<BlockKey> fed = new HashSet<>();
+        Deque<BlockKey> next = new ArrayDeque<>();
+        if (links.containsKey(POWER)) next.add(links.get(POWER));
+        while (!next.isEmpty()) {
+            BlockKey at = next.remove();
+            if (!fed.add(at)) continue;
+            for (Wire wire : wires) {
+                if (wire.bus() != Bus.POWER) continue;
+                if (wire.a().block().equals(at)) next.add(wire.b().block());
+                if (wire.b().block().equals(at)) next.add(wire.a().block());
+            }
+        }
+        return fed;
+    }
 
     private static int watts(Placed block) {
         if (!(block.state.getBlock() instanceof MachineBlock machine) || !(machine.newBlockEntity(BlockPos.ZERO, block.state) instanceof MachineBlockEntity entity)) return 0;

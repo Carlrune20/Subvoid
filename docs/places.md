@@ -21,9 +21,15 @@ A research complex goes five levels down, and a military base and a power plant 
 - A wide corridor winds from the stairs that come down to those that go on, past open squares. Upper levels are built straight, and the deeper it goes, the more the tunnels wander.
 - Narrow corridors lead from it to areas of rooms that belong together, such as offices, living quarters, or everything around the steam generators. Each area has its own color of light.
 - Rooms are from 8 by 8 to 28 by 12 blocks, and round ones are 20 across. Some are behind other rooms, and most have more than one way in. A level has about 7 to 15 of them.
-- Two thirds of the levels have a lift to the next one besides the stairs, but never past the locked door. A click on its panel calls it, and another one sends it on, also from inside.
-- The big hall is two levels high. In a research complex a sphere of glass hangs there, in a base a rocket stands there, and in a power plant the reactor. Its upper entrances have
-  sliding doors that open for whoever comes close.
+- Most levels have a lift to the next one besides the stairs, and some have two, but never past the locked door. One is a closed car. The other is an open cage for goods behind glass, whose
+  gearing hangs over the people who wait. A click on a panel calls it, and another one sends it on, also from inside.
+- Blast doors of whole blocks close corridors, three blocks high. A switch on either side raises and lowers them, and without power the winch does. One place has about four to thirteen of them.
+- The door of a room tells what is behind it: glass for offices and rooms where people rest, armor for power, weapons and the reactor, corrugated steel for stores and workshops, and steel plates
+  for the rest. They are of whole blocks, slide aside for whoever comes close, and what moves them hangs over them. Small rooms have doors with hinges, or none.
+- Some rooms are there for their machinery. In one, a single motor turns four fans by way of cogwheels and chains, and switches couple the second row and reverse them. In another, a platform on a rope goes up to a loft. In the gear
+  shop a store stays shut, because one wheel of its winding gear is missing. A computer there tells where it is.
+- The big hall is two levels high. In a research complex a sphere of glass hangs there, in a base a rocket stands there, and in a power plant the reactor. Beside the
+  reactor a crane holds a cask, and switches on the floor and on the walkway raise and lower it.
 
 The first level is where people arrived and rested: a reception, a cafeteria, a leisure area, beds and showers. Offices, a meeting room and a gym are on the second.
 
@@ -74,4 +80,7 @@ How often each appears is its weight in `data/subvoid/worldgen/structure_set/pla
 | Rooms and `stairs` | 16 wide, 7 high (`stairs` 18) | They have a doorway in the middle of all four sides, at 7 and 8 and up to three blocks high, so they fit anywhere and in any direction. A lamp in the middle has the `link` markers |
 | `hall` | 32 wide, 20 high | Doorways as in four rooms, on two levels. The link is near the south wall |
 | `hub`, `arm`, `nook` | 8 by 8, and 8 by 4 | The middle of a corridor, a side that goes on, and a side that ends. The style and a number are in the name |
-| `door`, `plug_wall`, `plug_shut` | 2 by 1, 3 high | A door for a doorway, and two ways to close one that leads nowhere |
+| `door_` with `armor`, `glass`, `steel` or `shutter`, and `left` or `right` | 4 by 4, 5 high | A sliding door for a doorway in the north wall, which has its machinery in the room. `Doorways.java` chooses it by the room, and takes it only where those blocks are free |
+| `door_double`, `door_single`, `door_frame` | 2 by 1, 3 high | Doors with hinges, and an open doorway. Wires to the room go through the `cable_port` on top |
+| `gate_`, `gate_slim_` | 8 by 6 and 6 by 6, 10 high | A blast door across a wide or a narrow corridor. What pulls it up is over the ceiling |
+| `plug_wall`, `plug_shut` | 2 by 1, 3 high | Two ways to close a doorway that leads nowhere |

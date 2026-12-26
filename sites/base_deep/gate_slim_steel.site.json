@@ -1,0 +1,128 @@
+{
+  "format": 1,
+  "size": [6,10,6],
+  "palette": {
+    "k": "subvoid:keep_clear_tile",
+    "b": "subvoid:braced_bulkhead",
+    "g": "subvoid:gusset_frame",
+    "s": "subvoid:switch[active=false,facing=north]",
+    "o": "subvoid:orange_blast_panel",
+    "w": "subvoid:switch[active=false,facing=south]",
+    "h": "subvoid:shaft[axis=x]",
+    "a": "subvoid:hand_winch[active=false,face=wall,facing=east]",
+    "t": "subvoid:steel_i_beam[axis=y,turned=false]",
+    "l": "subvoid:blue_steel_hazard",
+    "c": "subvoid:cable_port[axis=z]",
+    "r": "subvoid:raw_cast_concrete",
+    "p": "subvoid:rope_pulley[active=false,facing=south]",
+    "e": "subvoid:gear_case[active=false,face=wall,facing=west]",
+    "i": "subvoid:gearshift[active=false,facing=west,position=r]",
+    "m": "subvoid:motor[active=false,facing=west]",
+    "u": "subvoid:lithium_power_rig[active=false,facing=south]",
+    "n": "subvoid:industrial_microcontroller[active=false,face=floor,facing=west]",
+    "_": "subvoid:steel_grating_slab[type=top,waterlogged=false]"
+  },
+  "layers": [
+    [
+      "......",
+      ".kkkk.",
+      ".kkkk.",
+      ".kkkk.",
+      "......",
+      "......"
+    ],
+    [
+      ".    .",
+      ".    .",
+      ".bbbb.",
+      ".    .",
+      ".g   .",
+      ".    ."
+    ],
+    [
+      ".    .",
+      ".   s.",
+      ".boob.",
+      ".   w.",
+      ".ha  .",
+      ".    ."
+    ],
+    [
+      ".    .",
+      ".   t.",
+      ".bbbb.",
+      ".   t.",
+      ".    .",
+      ".    ."
+    ],
+    [
+      ".    .",
+      ". llt.",
+      ".c  c.",
+      ". llt.",
+      ".    .",
+      ".    ."
+    ],
+    [
+      "......",
+      "....t.",
+      ".   b.",
+      ". ..t.",
+      ". ....",
+      "......"
+    ],
+    [
+      "......",
+      ".rrrt.",
+      ".    .",
+      ". rrt.",
+      ". rrr.",
+      ".rrrr."
+    ],
+    [
+      "......",
+      "rrrr r",
+      "rhpeim",
+      "rrrr r",
+      "rrrrrr",
+      "rrrrrr"
+    ],
+    [
+      "......",
+      "rrrr r",
+      "r u n ",
+      "rrrr r",
+      "rrrrrr",
+      "rrrrrr"
+    ],
+    [
+      "......",
+      "rrrrrr",
+      "rr____",
+      "rrrrrr",
+      "rrrrrr",
+      "rrrrrr"
+    ]
+  ],
+  "wires": [
+    {"type":"subvoid:red_wire","from":"2 8 2 power","to":"5 7 2 power","stops":[],"path":[[20,72,20],[20,72,23],[24,72,23],[24,64,23],[43,64,23],[43,64,20]]},
+    {"type":"subvoid:red_wire","from":"2 8 2 power","to":"4 8 2 power","stops":[],"path":[[20,72,20],[24,72,20],[24,64,20],[24,64,21],[31,64,21]]},
+    {"type":"subvoid:data_wire","from":"4 8 2 data","to":"4 7 2 data","stops":[],"path":[[31,64,18],[31,64,17],[38,64,17]]},
+    {"type":"subvoid:data_wire","from":"4 8 2 data","to":"4 2 1 data","stops":[],"path":[[31,64,18],[32,64,18],[32,64,15],[32,56,15],[32,56,9],[33,56,9],[33,24,9],[35,24,9],[35,24,7],[35,15,7],[35,15,14]]},
+    {"type":"subvoid:data_wire","from":"4 8 2 data","to":"4 2 3 data","stops":[],"path":[[31,64,18],[31,64,20],[32,64,20],[32,64,24],[32,56,24],[32,56,29],[33,56,29],[33,24,29],[36,24,29],[36,24,32],[36,15,32],[36,15,25]]}
+  ],
+  "markers": {},
+  "settings": {
+    "4 2 1": {"name":"north","target":"script"},
+    "4 2 3": {"name":"south","target":"script"},
+    "1 2 4": {"gear":"basic_small_cogwheel"},
+    "1 7 2": {"chain":"0 -5 2","gear":"basic_small_cogwheel"},
+    "3 7 2": {"gears":"5b:basic_small 2b:basic_large 2f:basic_small 5f:basic_large"},
+    "4 7 2": {"name":"shift"},
+    "2 8 2": {"cells":"4","charge":"80","sealed":"true"},
+    "4 8 2": {"/boot":"# Goes up or down when someone turns a switch at either end. 1 turns the shaft backward, which is down\nwas=\nwhile true; do\n  a=$(cat /dev/north)$(cat /dev/south)\n  if [ \"$a\" = 01 ] || [ \"$a\" = 10 ]; then to=0; else to=1; fi\n  if [ \"$to\" != \"$was\" ]; then\n    echo $to > /dev/shift\n    was=$to\n  fi\n  sleep 0.3\ndone\n"}
+  },
+  "welds": [
+    [2,1,2,3,3,2]
+  ]
+}

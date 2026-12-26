@@ -1,0 +1,11 @@
+{
+  "variants": {
+    "axis=z": {
+      "model": "subvoid:block/cable_port"
+    },
+    "axis=x": {
+      "model": "subvoid:block/cable_port",
+      "y": 90
+    }
+  }
+}

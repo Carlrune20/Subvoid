@@ -1,0 +1,23 @@
+{
+  "format": 1,
+  "size": [2,3,1],
+  "palette": {
+    "c": "subvoid:container_door[facing=south,hinge=right,open=false]",
+    "o": "subvoid:container_door[facing=south,hinge=left,open=false]",
+    "b": "subvoid:bolted_steel_plate",
+    "a": "subvoid:cable_port[axis=z]"
+  },
+  "layers": [
+    [
+      "co"
+    ],
+    [
+      "co"
+    ],
+    [
+      "ba"
+    ]
+  ],
+  "wires": [],
+  "markers": {}
+}
