@@ -45,6 +45,7 @@ import subvoid.mod.Convert;
 import subvoid.mod.Subvoid;
 import subvoid.mod.content.ComputerMachine;
 import subvoid.mod.content.Content;
+import subvoid.mod.content.Directory;
 import subvoid.mod.content.Locker;
 import subvoid.mod.content.MachineBlock;
 import subvoid.mod.content.MachineBlockEntity;
@@ -52,6 +53,7 @@ import subvoid.mod.content.Reactor;
 import subvoid.mod.content.Structures;
 import subvoid.mod.guard.Guard;
 import subvoid.mod.wiring.WireStorage;
+import subvoid.sim.net.Net;
 import subvoid.sim.shell.Disk;
 import subvoid.sim.steam.Core;
 
@@ -179,6 +181,31 @@ public final class CompoundTests {
         t.succeed();
     }
 
+    /** A dish finds all computers of a place that nobody visited, and each level has one router. */
+    @GameTest(template = "empty", timeoutTicks = 400)
+    public static void surveyFindsWholePlaces(GameTestHelper t) {
+        for (CompoundKind kind : List.of(CompoundKind.BASE, CompoundKind.PLANT, CompoundKind.LAB)) {
+            RandomSource random = RandomSource.create(41);
+            Plan plan = kind.plan(kind.largest, random);
+            BlockPos origin = new BlockPos(3000, 64, 30000);
+            var pieces = Warehouse.pieces(PartPiece.box(origin, plan.size(), 0), origin, 0, plan, random);
+            Directory directory = new Directory();
+            Survey.note(directory, pieces);
+            List<BlockPos> dishes = new ArrayList<>(), computers = new ArrayList<>();
+            for (var piece : pieces) if (piece instanceof PartPiece part) part.machines((pos, state, settings, level) -> {
+                if (state.is(Content.DISH.get())) dishes.add(pos);
+                if (Directory.computer(state) && !settings.getString(MachineBlockEntity.NAME).isEmpty()) computers.add(pos);
+            });
+            t.assertValueEqual(dishes.size(), 1, "dishes of " + kind);
+            List<Net.Route> nets = directory.behind(dishes.getFirst());
+            int levels = 1 + plan.spots().stream().mapToInt(Deep::level).max().orElseThrow();
+            t.assertValueEqual(nets.size(), levels, "routers of " + kind);
+            t.assertValueEqual((int) nets.stream().map(Net.Route::net).distinct().count(), levels, "subnets of " + kind);
+            for (BlockPos pos : computers) t.assertTrue(directory.knows(pos), "The computer at " + pos.subtract(origin) + " of " + kind + " was not found");
+        }
+        t.succeed();
+    }
+
     @GameTest(template = "empty", batch = "outpost", timeoutTicks = 400)
     public static void outpostWorks(GameTestHelper t) { build(t, CompoundKind.OUTPOST, 1, new BlockPos(3000, 0, 9000), 21); }
 
@@ -265,6 +292,20 @@ public final class CompoundTests {
                 reports.put(computer.address(), text.lines().filter(line -> line.contains(" letters")).count());
             }
             t.assertTrue(reports.size() == 4 && reports.values().stream().allMatch(count -> count > 0), "Computers do not talk: " + reports);
+            // The routers gave each computer an address, and the dish on the roof knows the way to all levels
+            Directory directory = Directory.of(level);
+            List<String> lost = new ArrayList<>();
+            List<Net.Route> nets = List.of();
+            for (var piece : pieces) if (piece instanceof PartPiece part) for (Part.Placed block : Part.get(part.part()).blocks()) {
+                if (!block.state().is(Content.DISH.get())) continue;
+                nets = directory.behind(part.world(block.at()));
+            }
+            for (ChunkPos at : chunks) for (BlockEntity entity : level.getChunk(at.x, at.z).getBlockEntities().values()) {
+                if (entity instanceof ComputerMachine computer && Directory.computer(entity.getBlockState()) && !computer.address().isEmpty() && !directory.knows(entity.getBlockPos())) lost.add(computer.address());
+            }
+            LOG.info("PLACES the dish knows {}, and without an address are {}", nets, lost);
+            t.assertTrue(lost.isEmpty(), "Computers without an address: " + lost);
+            t.assertValueEqual(nets.size(), 1 + plan.spots().stream().mapToInt(Deep::level).max().orElseThrow(), "networks behind the dish");
         }).thenExecute(() -> {
             level.getEntitiesOfClass(Guard.class, AABB.of(whole).inflate(30)).forEach(Guard::discard);
             for (ChunkPos chunk : chunks) level.setChunkForced(chunk.x, chunk.z, false);
