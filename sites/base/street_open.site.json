@@ -1,0 +1,95 @@
+{
+  "format": 1,
+  "size": [16,7,8],
+  "palette": {
+    "c": "subvoid:concrete",
+    "s": "subvoid:steel_grating_slab[type=top,waterlogged=false]",
+    "t": "subvoid:steel_i_beam[axis=y,turned=false]",
+    "l": "subvoid:lane_concrete[axis=x]",
+    "o": "subvoid:concrete_step_light[active=false,facing=south,glass=whole]",
+    "i": "subvoid:industrial_floodlight[active=false,face=floor,facing=south,glass=whole]"
+  },
+  "layers": [
+    [
+      "ccccccccstcccccc",
+      "lllllllls llllll",
+      "llllllllslllllll",
+      "llllllllslllllll",
+      "ssssssssssssssss",
+      "lllllllsllllllll",
+      "lllllllsllllllll",
+      "cccccccscccccccc"
+    ],
+    [
+      "         t      ",
+      "         o      ",
+      "                ",
+      "                ",
+      "                ",
+      "                ",
+      "                ",
+      "                "
+    ],
+    [
+      "         t      ",
+      "                ",
+      "                ",
+      "                ",
+      "                ",
+      "                ",
+      "                ",
+      "                "
+    ],
+    [
+      "         t      ",
+      "                ",
+      "                ",
+      "                ",
+      "                ",
+      "                ",
+      "                ",
+      "                "
+    ],
+    [
+      "         t      ",
+      "                ",
+      "                ",
+      "                ",
+      "                ",
+      "                ",
+      "                ",
+      "                "
+    ],
+    [
+      "         i      ",
+      "                ",
+      "                ",
+      "                ",
+      "                ",
+      "                ",
+      "                ",
+      "                "
+    ],
+    [
+      "                ",
+      "                ",
+      "                ",
+      "                ",
+      "                ",
+      "                ",
+      "                ",
+      "                "
+    ]
+  ],
+  "wires": [
+    {"type":"subvoid:red_wire","from":"9 1 1 power","to":"9 5 0 power","stops":[],"path":[[78,7,9],[78,7,5],[78,39,5],[78,39,6],[78,40,6],[79,40,6],[79,40,4],[80,40,4]]},
+    {"type":"subvoid:data_wire","from":"9 1 1 data","to":"9 5 0 data","stops":[],"path":[[73,7,9],[73,7,5],[73,39,5],[73,39,6],[73,40,6],[71,40,6],[71,40,4]]}
+  ],
+  "markers": {
+    "data": {"kind":"link","at":[9,1,1]},
+    "power": {"kind":"link","at":[9,1,1]}
+  },
+  "settings": {
+    "9 5 0": {"brightness":"60"}
+  }
+}

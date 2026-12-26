@@ -1,0 +1,7 @@
+{
+  "parent": "subvoid:block/edge_light_floor",
+  "textures": {
+    "particle": "subvoid:block/edge_light_floor_cracked",
+    "t": "subvoid:block/edge_light_floor_cracked"
+  }
+}

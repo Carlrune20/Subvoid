@@ -21,8 +21,8 @@ import subvoid.mod.content.MachineBlock;
 
 /** The parts of machines that turn with their shafts, which their own models leave out. */
 final class Rotors {
-    private static final ModelResourceLocation END = model("shaft_end"), AXLE = model("motor_axle"), HALF = model("clutch_half"), DRUM = model("brake_drum"), PULLEY = model("pulley_drum"), WHEEL = model("door_wheel"), PINION = model("door_pinion");
-    static final List<ModelResourceLocation> MODELS = List.of(END, AXLE, HALF, DRUM, PULLEY, WHEEL, PINION);
+    private static final ModelResourceLocation END = model("shaft_end"), AXLE = model("motor_axle"), HALF = model("clutch_half"), DRUM = model("brake_drum"), PULLEY = model("pulley_drum"), WHEEL = model("door_wheel"), PINION = model("door_pinion"), BLADES = model("steam_turbine_rotor");
+    static final List<ModelResourceLocation> MODELS = List.of(END, AXLE, HALF, DRUM, PULLEY, WHEEL, PINION, BLADES);
 
     /**
      * @param port the shaft that it turns with
@@ -36,15 +36,17 @@ final class Rotors {
     }
 
     private static final Map<Block, List<Part>> PARTS = Map.of(
+            Content.STEAM_TURBINE.get(), List.of(new Part(BLADES, "front", Direction.NORTH)),
             Content.MOTOR.get(), List.of(new Part(AXLE, "shaft", Direction.NORTH)),
             Content.CLUTCH.get(), List.of(new Part(HALF, "front", Direction.NORTH), new Part(HALF, "back", Direction.SOUTH)),
             Content.BRAKE.get(), List.of(new Part(DRUM, "front", Direction.NORTH)),
             Content.ROPE_PULLEY.get(), List.of(new Part(PULLEY, "left", Direction.NORTH, true, 8, 8, 1)),
             Content.ELEVATOR_PULLEY.get(), List.of(new Part(PULLEY, "left", Direction.NORTH, true, 8, 8, 1)),
+            Content.ROD_DRIVE.get(), List.of(new Part(PULLEY, "left", Direction.NORTH, true, 8, 8, 1)),
             // The small wheel runs on the rim of the big one.
             Content.DOOR_DRIVE.get(), List.of(new Part(WHEEL, "shaft", Direction.NORTH, false, 9.6, 6.3, 1), new Part(PINION, "shaft", Direction.NORTH, false, 3.2, 6.2, -8.2 / 4.4)));
     /** Machines where the end of a shaft shows in their sides. */
-    private static final List<Block> ENDS = List.of(Content.GEARSHIFT.get(), Content.COVERED_SHAFT.get(), Content.BEARING.get(), Content.ROPE_PULLEY.get(), Content.ELEVATOR_PULLEY.get(), Content.DOOR_DRIVE.get(), Content.FAN.get());
+    private static final List<Block> ENDS = List.of(Content.GEARSHIFT.get(), Content.COVERED_SHAFT.get(), Content.BEARING.get(), Content.ROPE_PULLEY.get(), Content.ELEVATOR_PULLEY.get(), Content.ROD_DRIVE.get(), Content.DOOR_DRIVE.get(), Content.FAN.get(), Content.DYNAMO.get(), Content.WIND_TURBINE.get(), Content.UPRIGHT_WIND_TURBINE.get());
 
     private Rotors() {}
 

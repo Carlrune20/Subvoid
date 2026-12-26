@@ -16,6 +16,8 @@ public enum Housing {
     INDUSTRIAL_MICROCONTROLLER(Chip.INDUSTRIAL, List.of(Socket.CARD, Socket.USB)),
     MILITARY_MICROCONTROLLER(Chip.MILITARY, List.of(Socket.CARD, Socket.USB)),
     ADVANCED_MICROCONTROLLER(Chip.ADVANCED, List.of(Socket.CARD, Socket.USB)),
+    /** Has its own processor, memory and power supply, and no screen. */
+    ROUTER(60, 1, List.of(Socket.SATA, Socket.USB)),
     /** Has its own processor, memory, drive, screen and battery. */
     TABLET(60, 1, List.of(Socket.CARD, Socket.USB));
 

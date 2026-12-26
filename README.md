@@ -16,15 +16,16 @@ Build with `./gradlew build`. Run the in-game tests with `./gradlew :mod:runGame
 code and [docs/assets.md](docs/assets.md) for the models and textures.
 
 [docs/hardware.md](docs/hardware.md) explains computers made of parts, [docs/terminals.md](docs/terminals.md) the shell they run, and [docs/microcontrollers.md](docs/microcontrollers.md) microcontrollers and tablets.
-[docs/wires.md](docs/wires.md) explains wires, [docs/data-switch.md](docs/data-switch.md) the data switch and the meter, [docs/batteries.md](docs/batteries.md) batteries, and [docs/moving-blocks.md](docs/moving-blocks.md) elevators, doors and things that turn, which are welded from ordinary blocks.
+[docs/wires.md](docs/wires.md) explains wires, [docs/data-switch.md](docs/data-switch.md) the data switch and the meter, [docs/networks.md](docs/networks.md) routers, addresses and mail, [docs/batteries.md](docs/batteries.md) batteries, and [docs/moving-blocks.md](docs/moving-blocks.md) elevators, doors and things that turn, which are welded from ordinary blocks.
 [docs/gears.md](docs/gears.md) explains gears, clutches, gearshifts and brakes, and [docs/lights.md](docs/lights.md) lights in any color.
+[docs/power-plants.md](docs/power-plants.md) explains power plants.
 
-[docs/player.md](docs/player.md) explains health, hunger, medicine, loot bags, lying down and climbing.
+[docs/player.md](docs/player.md) explains health, hunger, medicine, loot bags, backpacks, lying down and climbing.
 [docs/skies.md](docs/skies.md) explains the skies and the light on the world.
 [docs/terrain.md](docs/terrain.md) explains the land and how to change it.
-[docs/guns.md](docs/guns.md) explains the guns, their ammo, and what stops a bullet, and [docs/armor-and-melee.md](docs/armor-and-melee.md) armor, pipes and knives.
+[docs/guns.md](docs/guns.md) explains the guns, their ammo, and what stops a bullet, and [docs/armor-and-melee.md](docs/armor-and-melee.md) armor, pipes and knives. [docs/guards.md](docs/guards.md) explains the armed guards, [docs/warehouses.md](docs/warehouses.md) the warehouses that they keep, and [docs/places.md](docs/places.md) all other places in the world.
 
-[docs/building.md](docs/building.md) lists the building blocks: walls, floors, glass, ladders and containers.
+[docs/building.md](docs/building.md) lists the building blocks: walls, floors, glass, ladders and container walls. [docs/containers.md](docs/containers.md) explains crates, lockers, racks and safes, their locks, and the ways into them.
 
 [docs/showcase.md](docs/showcase.md) explains the world that shows everything in one building.
 

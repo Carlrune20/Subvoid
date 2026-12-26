@@ -1,0 +1,81 @@
+{
+  "format": 1,
+  "size": [8,6,8],
+  "palette": {
+    "l": "subvoid:lab_tile",
+    "a": "subvoid:lab_tile_hazard",
+    "b": "subvoid:lab_service_wall",
+    "s": "subvoid:steel_storage_crate[facing=south]",
+    "_": "subvoid:lab_panel_bolted",
+    "t": "subvoid:teal_panel",
+    "c": "subvoid:ceiling_strip_fixture[active=false,face=ceiling,facing=north,glass=whole]"
+  },
+  "layers": [
+    [
+      "llllllll",
+      "llllllll",
+      "llllllll",
+      "lllaalll",
+      "lllaalll",
+      "llllllll",
+      "llllllll",
+      "llllllll"
+    ],
+    [
+      "bb    bb",
+      "bs     b",
+      "        ",
+      "        ",
+      "        ",
+      "        ",
+      "b      b",
+      "bb    bb"
+    ],
+    [
+      "__    __",
+      "_      _",
+      "        ",
+      "        ",
+      "        ",
+      "        ",
+      "_      _",
+      "__    __"
+    ],
+    [
+      "__    __",
+      "_      _",
+      "        ",
+      "        ",
+      "        ",
+      "        ",
+      "_      _",
+      "__    __"
+    ],
+    [
+      "tt    tt",
+      "t      t",
+      "        ",
+      "        ",
+      "    c   ",
+      "        ",
+      "t      t",
+      "tt    tt"
+    ],
+    [
+      "llllllll",
+      "llllllll",
+      "llllllll",
+      "llllllll",
+      "llllllll",
+      "llllllll",
+      "llllllll",
+      "llllllll"
+    ]
+  ],
+  "wires": [],
+  "markers": {
+    "data": {"kind":"link","at":[4,4,4]},
+    "guard_1": {"kind":"spawn","at":[3,1,3]},
+    "power": {"kind":"link","at":[4,4,4]}
+  }
+}

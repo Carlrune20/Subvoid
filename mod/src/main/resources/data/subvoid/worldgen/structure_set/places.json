@@ -1,0 +1,38 @@
+{
+  "structures": [
+    {
+      "structure": "subvoid:warehouse",
+      "weight": 4
+    },
+    {
+      "structure": "subvoid:outpost",
+      "weight": 5
+    },
+    {
+      "structure": "subvoid:base",
+      "weight": 2
+    },
+    {
+      "structure": "subvoid:station",
+      "weight": 3
+    },
+    {
+      "structure": "subvoid:plant",
+      "weight": 2
+    },
+    {
+      "structure": "subvoid:lab",
+      "weight": 1
+    },
+    {
+      "structure": "subvoid:airfield",
+      "weight": 2
+    }
+  ],
+  "placement": {
+    "type": "minecraft:random_spread",
+    "spacing": 28,
+    "separation": 12,
+    "salt": 518203764
+  }
+}

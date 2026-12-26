@@ -73,6 +73,10 @@ work lantern, and on the left and right of all others. A wrench moves those too.
 
 All but the lamp and the lantern can stand on a floor or hang on a wall or a ceiling.
 
+## Broken lights
+
+[Bullets](guns.md#lights-and-screens) break lights. A cracked one flickers and a broken one stays dark, until someone clicks it with a wrench.
+
 ## Colored light
 
 The light on walls, floors, people and things has the color of the lamps near it, and mixes where they overlap. Screens and charged crystals color their

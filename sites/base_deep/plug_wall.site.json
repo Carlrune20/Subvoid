@@ -1,0 +1,21 @@
+{
+  "format": 1,
+  "size": [2,3,1],
+  "palette": {
+    "h": "subvoid:hazard_base_concrete",
+    "t": "subvoid:tie_hole_concrete"
+  },
+  "layers": [
+    [
+      "hh"
+    ],
+    [
+      "tt"
+    ],
+    [
+      "tt"
+    ]
+  ],
+  "wires": [],
+  "markers": {}
+}

@@ -1,0 +1,113 @@
+{
+  "type": "minecraft:chest",
+  "pools": [
+    {
+      "rolls": 1,
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "name": "subvoid:energy_crystal",
+          "weight": 1,
+          "functions": [
+            {
+              "function": "minecraft:set_components",
+              "components": {
+                "subvoid:energy": 518400000
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "rolls": 1,
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "name": "subvoid:lithium_cell",
+          "weight": 1,
+          "functions": [
+            {
+              "function": "minecraft:set_count",
+              "count": {
+                "type": "minecraft:uniform",
+                "min": 2,
+                "max": 4
+              }
+            },
+            {
+              "function": "minecraft:set_components",
+              "components": {
+                "subvoid:energy": 64800000
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "rolls": {
+        "type": "minecraft:uniform",
+        "min": 1,
+        "max": 2
+      },
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "name": "subvoid:cs_pd9",
+          "weight": 3
+        },
+        {
+          "type": "minecraft:item",
+          "name": "subvoid:cs_p04",
+          "weight": 2
+        },
+        {
+          "type": "minecraft:item",
+          "name": "subvoid:vx_k19",
+          "weight": 2
+        },
+        {
+          "type": "minecraft:item",
+          "name": "subvoid:meter",
+          "weight": 3
+        },
+        {
+          "type": "minecraft:item",
+          "name": "subvoid:programmer",
+          "weight": 2
+        },
+        {
+          "type": "minecraft:item",
+          "name": "subvoid:tablet",
+          "weight": 2
+        },
+        {
+          "type": "minecraft:item",
+          "name": "subvoid:ssd_disk",
+          "weight": 1
+        }
+      ]
+    },
+    {
+      "rolls": {
+        "type": "minecraft:uniform",
+        "min": 0,
+        "max": 1
+      },
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "name": "subvoid:medkit",
+          "weight": 2
+        },
+        {
+          "type": "minecraft:item",
+          "name": "subvoid:recon_pack",
+          "weight": 1
+        }
+      ]
+    }
+  ],
+  "random_sequence": "subvoid:places/plant_safe"
+}

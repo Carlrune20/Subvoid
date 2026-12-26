@@ -3,6 +3,7 @@ package subvoid.mod.arms;
 import io.netty.buffer.ByteBuf;
 import java.util.LinkedHashMap;
 import java.util.Map;
+import java.util.function.Predicate;
 import java.util.function.Supplier;
 import net.minecraft.core.particles.BlockParticleOption;
 import net.minecraft.core.particles.ParticleTypes;
@@ -14,6 +15,7 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
@@ -23,6 +25,7 @@ import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.neoforge.attachment.AttachmentType;
+import net.neoforged.neoforge.common.NeoForge;
 import net.neoforged.neoforge.event.tick.EntityTickEvent;
 import net.neoforged.neoforge.event.tick.PlayerTickEvent;
 import net.neoforged.neoforge.network.PacketDistributor;
@@ -36,6 +39,7 @@ import subvoid.mod.content.PowerCellItem;
 import subvoid.sim.arms.Ammo;
 import subvoid.sim.arms.Figure;
 import subvoid.sim.arms.Gun;
+import subvoid.sim.arms.Mod;
 import subvoid.sim.arms.Trigger;
 
 /** The server's side of shooting. It decides who is hit, and what is left in the gun. */
@@ -46,7 +50,7 @@ public final class Shooting {
 
     /** What someone does with their gun, for everyone who sees them. */
     public record Stance(boolean aiming, boolean reloading) {
-        static final Stance EASY = new Stance(false, false);
+        public static final Stance EASY = new Stance(false, false);
         private static final StreamCodec<ByteBuf, Stance> STREAM = StreamCodec.composite(ByteBufCodecs.BOOL, Stance::aiming, ByteBufCodecs.BOOL, Stance::reloading, Stance::new);
     }
 
@@ -69,10 +73,10 @@ public final class Shooting {
 
     public static Stance stance(LivingEntity entity) { return entity.getExistingData(STANCE).orElse(Stance.EASY); }
 
-    private static void stance(ServerPlayer player, Stance stance) {
-        if (stance.equals(stance(player))) return;
-        player.setData(STANCE, stance);
-        player.syncData(STANCE);
+    public static void stance(LivingEntity entity, Stance stance) {
+        if (stance.equals(stance(entity))) return;
+        entity.setData(STANCE, stance);
+        entity.syncData(STANCE);
     }
 
     /** Whether someone could hold and work a gun now. */
@@ -98,15 +102,36 @@ public final class Shooting {
         stopReloading(player);
         Guns.load(stack, loaded.fire());
 
-        ServerLevel level = player.serverLevel();
-        Vec3 from = believable(player, aimed.from());
-        double time = fair(level, seen);
-        GunInput.Aimed fair = new GunInput.Aimed(from, aimed.yaw(), aimed.pitch(), (float) Math.clamp(aimed.spread(), 0, 2 * gun.aim().spread()));
+        GunInput.Aimed fair = new GunInput.Aimed(believable(player, aimed.from()), aimed.yaw(), aimed.pitch(), (float) Math.clamp(aimed.spread(), 0, 2 * gun.aim().spread()));
+        fire(player.serverLevel(), player, stack, gun, ammo, loaded, fair, fair(player.serverLevel(), seen), body -> true);
+        return true;
+    }
+
+    /** One shot of someone who is no player, if there is a round in their gun. Those who are spared cannot be hit. */
+    public static boolean shoot(Mob shooter, GunInput.Aimed aimed, Predicate<LivingEntity> spared) {
+        ItemStack stack = shooter.getMainHandItem();
+        Gun gun = Guns.gun(stack);
+        Loaded loaded = Guns.loaded(stack);
+        Ammo ammo = Guns.ammo(loaded.ammo());
+        if (gun == null || ammo == null || loaded.rounds() <= 0 || !(shooter.level() instanceof ServerLevel level)) return false;
+        Guns.load(stack, loaded.fire());
+        fire(level, shooter, stack, gun, ammo, loaded, aimed, level.getGameTime(), spared.negate());
+        return true;
+    }
+
+    /** @param loaded what was in the gun before this shot @param time when everyone was where the shooter saw them */
+    private static void fire(ServerLevel level, LivingEntity shooter, ItemStack stack, Gun gun, Ammo ammo, Loaded loaded, GunInput.Aimed aimed, double time, Predicate<LivingEntity> mayHit) {
         record Wound(double damage, double stopped, Figure.Zone worst) {}
         Map<LivingEntity, Wound> wounds = new LinkedHashMap<>();
-        for (Vec3 direction : Bullets.directions(fair.yaw(), fair.pitch(), loaded.shots(), fair.spread(), ammo.pellets(), ammo.scatter()))
-            for (Bullets.Struck struck : Bullets.fly(level, player, gun, ammo.power(gun), from, direction, body -> then(body, time)).struck()) {
-                if (struck.body() == null) continue;
+        Vec3 end = aimed.from();
+        for (Vec3 direction : Bullets.directions(aimed.yaw(), aimed.pitch(), loaded.shots(), aimed.spread(), ammo.pellets(), ammo.scatter())) {
+            Bullets.Path path = Bullets.fly(level, shooter, gun, ammo.power(gun), aimed.from(), direction, body -> mayHit.test(body) ? then(body, time) : null);
+            end = path.end();
+            for (Bullets.Struck struck : path.struck()) {
+                if (struck.body() == null) {
+                    Bullets.damage(level, struck, ammo.power(gun), ammo.damage(gun));
+                    continue;
+                }
                 boolean stopped = Protection.stops(struck.body(), struck.zone(), ammo.power(gun));
                 double bare = ammo.damage(gun) * struck.left() * struck.zone().damage, left = Protection.bullet(struck.body(), struck.zone(), ammo.power(gun), bare);
                 if (!stopped) bleed(level, struck);
@@ -115,13 +140,15 @@ public final class Shooting {
                 wounds.merge(struck.body(), new Wound(left, bare - left, struck.zone()), (a, b) -> new Wound(a.damage + b.damage, a.stopped + b.stopped, a.worst.damage > b.worst.damage ? a.worst : b.worst));
                 if (stopped) break;
             }
-        DamageSource source = new DamageSource(level.registryAccess().registryOrThrow(Registries.DAMAGE_TYPE).getHolderOrThrow(Guns.BULLET), player);
+        }
+        DamageSource source = new DamageSource(level.registryAccess().registryOrThrow(Registries.DAMAGE_TYPE).getHolderOrThrow(Guns.BULLET), shooter);
         wounds.forEach((body, wound) -> {
             if (body instanceof Target target) target.struck(wound.worst, wound.damage, wound.stopped);
             body.hurt(source, (float) wound.damage);
         });
-        PacketDistributor.sendToPlayersTrackingEntity(player, new GunInput.Shot(player.getId(), fair, loaded.shots(), stack.getItem(), loaded.ammo()));
-        return true;
+        boolean quiet = Guns.mods(stack).has(Mod.SUPPRESSOR);
+        PacketDistributor.sendToPlayersTrackingEntity(shooter, new GunInput.Shot(shooter.getId(), aimed, loaded.shots(), stack.getItem(), loaded.ammo(), quiet));
+        NeoForge.EVENT_BUS.post(new ShotEvent(level, shooter, aimed.from(), end, quiet));
     }
 
     /** Whether the weapon in someone's hand can be used again. If so, it is used now. */
@@ -150,7 +177,8 @@ public final class Shooting {
 
     static void bleed(ServerLevel level, Bullets.Struck struck) {
         Vec3 at = struck.at();
-        level.sendParticles(new BlockParticleOption(ParticleTypes.BLOCK, Blocks.REDSTONE_BLOCK.defaultBlockState()), at.x, at.y, at.z, BLOOD, 0.05, 0.05, 0.05, 0.05);
+        // Whoever was hit would have it right in front of their eyes.
+        for (ServerPlayer player : level.players()) if (player != struck.body()) level.sendParticles(player, new BlockParticleOption(ParticleTypes.BLOCK, Blocks.REDSTONE_BLOCK.defaultBlockState()), false, at.x, at.y, at.z, BLOOD, 0.05, 0.05, 0.05, 0.05);
         level.playSound(null, at.x, at.y, at.z, Guns.sound("impact.flesh"), SoundSource.PLAYERS, 1, 1);
     }
 

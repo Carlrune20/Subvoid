@@ -2,6 +2,7 @@ package subvoid.dev;
 
 import com.mojang.authlib.GameProfile;
 import java.util.List;
+import java.util.Map;
 import java.util.OptionalInt;
 import java.util.UUID;
 import java.util.function.Consumer;
@@ -137,6 +138,40 @@ public final class CellTests {
         bank.loadWithComponents(bank.saveWithFullMetadata(registries), registries);
         t.assertTrue(bank.reading().equals("600,000 of 1,200,000 mAh, 0 W, 6 of 9 cells") && inside(t).get(2).isEmpty() && !inside(t).get(6).isEmpty(), "Loaded again: " + bank.reading());
         t.succeed();
+    }
+
+    /** The battery of a place that nobody has found keeps its charge, and loses it once someone opens it or puts a cable on its wires. */
+    @GameTest(template = "empty")
+    public static void sealedBatteriesLastUntilSomeoneTouchesThem(GameTestHelper t) {
+        BusTests.floor(t);
+        t.setBlock(BANK, Content.POWER_RIG.get());
+        BusTests.onWall(t, LAMP, Content.LAMP.get());
+        MachineBlockEntity bank = machine(t, BANK);
+        var registries = t.getLevel().registryAccess();
+        Runnable seal = () -> {
+            for (var setting : Map.of("cells", "4", "charge", "50", "sealed", "true").entrySet()) bank.configure(setting.getKey(), setting.getValue());
+            var saved = bank.saveWithFullMetadata(registries);
+            saved.remove("Items");
+            saved.remove("sealed");
+            bank.loadWithComponents(saved, registries);
+            bank.loadWithComponents(bank.saveWithFullMetadata(registries), registries);
+        };
+        seal.run();
+        BusTests.connect(t, BANK, "power", LAMP, "power", WIRE);
+        long full = 4_000 * MAH;
+        FakePlayer player = player(t, Content.cell(PowerCell.ENERGY));
+        t.startSequence().thenIdle(40).thenExecute(() -> {
+            BusTests.active(t, LAMP, true);
+            t.assertTrue(energy(inside(t)) == full, "It lost charge: " + bank.reading());
+            plug(t, player, LAMP, false);
+        }).thenIdle(20).thenExecute(() -> {
+            t.assertTrue(energy(inside(t)) < full, "Someone gets power from it without end: " + bank.reading());
+            plug(t, player, LAMP, false);
+            seal.run();
+        }).thenIdle(20).thenExecute(() -> {
+            t.assertTrue(energy(inside(t)) == full, "It lost charge again: " + bank.reading());
+            bank.use(player);
+        }).thenIdle(20).thenExecute(() -> t.assertTrue(energy(inside(t)) < full, "It is still sealed: " + bank.reading())).thenSucceed();
     }
 
     /** A cell in the hand charges at any machine with power, until its owner walks away. */

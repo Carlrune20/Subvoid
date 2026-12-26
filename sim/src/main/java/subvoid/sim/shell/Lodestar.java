@@ -14,9 +14,11 @@ import java.util.TreeSet;
 
 /** The system that computers run: the files that make a disk start one, and how they get there. */
 public final class Lodestar {
-    static final String FILE = "boot/lodestar.sys", SETTINGS = "boot/settings", NAME = "etc/name", GREETING = "etc/motd", STARTUP = "etc/startup",
-            PASSWORD = "etc/password", USERS = "etc/users", TRUSTED = "etc/trusted", PROFILE = "etc/profile", SERVICES = "etc/service", FOUND = "var/log/boot", LOG = "var/log/system", CHANNEL = "etc/channel", COLOR = "etc/color", TEMPORARY = "tmp",
-            VERSION_FILE = "boot/version", VERSION = "5";
+    /** Files that the world around a computer has to know too. */
+    public static final String NAME = "etc/name", USERS = "etc/users", ADDRESS = "etc/ip", SUBNETS = "etc/network", FIREWALL = "etc/firewall", SHARE = Post.SHARE;
+    static final String FILE = "boot/lodestar.sys", SETTINGS = "boot/settings", GREETING = "etc/motd", STARTUP = "etc/startup",
+            PASSWORD = "etc/password", TRUSTED = "etc/trusted", PROFILE = "etc/profile", SERVICES = "etc/service", FOUND = "var/log/boot", LOG = "var/log/system", CHANNEL = "etc/channel", COLOR = "etc/color", LEASES = "etc/leases", WIFI = "etc/wifi", TEMPORARY = "tmp",
+            VERSION_FILE = "boot/version", VERSION = "7";
     /** Files that only administrators can read. */
     static final Set<String> SECRET = Set.of(PASSWORD, USERS);
     /** What the name of a service ends in if it does not start with the computer. */
@@ -25,12 +27,12 @@ public final class Lodestar {
     private static final String SYSTEM = "LODESTAR SYSTEM 1\nLoads /bin and runs /etc/startup.\n", INSTALLER = "LODESTAR INSTALLER 1\nPuts Lodestar on another disk.\n";
     /** A file that starts with this and a name runs that program. */
     private static final String PROGRAM = "#!program ";
-    private static final List<String> FOLDERS = List.of("bin", "boot", "etc", "etc/service", "home", "tmp", "usr", "usr/bin", "usr/pkg", "var", "var/log");
-    /** Programs that came with the second version, the third and the fourth. */
+    private static final List<String> FOLDERS = List.of("bin", "boot", "etc", "etc/service", "home", Post.SHARE, "tmp", "usr", "usr/bin", "usr/pkg", "var", "var/log");
+    /** Programs that came with the second version, the third, the fourth, the sixth and the seventh. */
     private static final List<String> SECOND = List.of("ps", "top", "fsck", "log", "ping", "mount", "unmount", "files", "dash", "ssh", "scp", "pkg", "service", "user", "whoami", "date", "cut", "tr", "uniq",
-            "printf", "less", "tree", "devices"), THIRD = List.of("flash", "channel"), FOURTH = List.of("color");
+            "printf", "less", "tree", "devices"), THIRD = List.of("flash", "channel"), FOURTH = List.of("color"), SIXTH = List.of("tap"), SEVENTH = List.of("ip", "scan", "trace", "networks", "wifi", "mail", "fetch");
     /** What each version added, from the second on. */
-    private static final List<List<String>> ADDED = List.of(SECOND, THIRD, FOURTH);
+    private static final List<List<String>> ADDED = List.of(SECOND, THIRD, FOURTH, List.of(), SIXTH, SEVENTH);
     /** Programs that come with it. Without its file in /bin, a program cannot be used. */
     static final TreeSet<String> PROGRAMS = new TreeSet<>(List.of("ls", "cat", "nano", "journal", "cp", "mv", "rm", "mkdir", "grep", "head", "tail", "wc", "sort", "seq", "sh", "sleep",
             "clear", "name", "passwd", "uptime", "parts", "df", "label", "format", "eject", "sync", "recover", "install"));
@@ -103,7 +105,7 @@ public final class Lodestar {
             List<String> programs = new ArrayList<>();
             for (int i = 0; i < ADDED.size(); i++) {
                 // Before version 5, a system from an older install disk claimed to be new although all the programs of a version were missing.
-                if (had < i + 2 || had < 5 && ADDED.get(i).stream().noneMatch(program -> files.kind("bin/" + program) != null)) programs.addAll(ADDED.get(i));
+                if (had < i + 2 || had < 5 && !ADDED.get(i).isEmpty() && ADDED.get(i).stream().noneMatch(program -> files.kind("bin/" + program) != null)) programs.addAll(ADDED.get(i));
             }
             for (String folder : FOLDERS) if (files.kind(folder) == null) files.makeFolder(folder);
             for (String program : programs) if (files.kind("bin/" + program) == null) files.write("bin/" + program, PROGRAM + program + "\n");
@@ -124,6 +126,9 @@ public final class Lodestar {
     static String setting(String settings, String name, String otherwise) {
         return settings.lines().filter(line -> line.startsWith(name + "=")).map(line -> line.substring(name.length() + 1).strip()).findFirst().orElse(otherwise);
     }
+
+    /** Sets the password of the owner. */
+    public static void lock(Disk disk, String password) { disk.fill(Map.of(PASSWORD, scramble(password) + "\n")); }
 
     /** What is saved instead of a password. */
     static String scramble(String password) {

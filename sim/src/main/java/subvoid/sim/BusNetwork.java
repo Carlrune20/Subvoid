@@ -5,6 +5,8 @@ import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Collection;
 import java.util.Collections;
+import java.util.EnumMap;
+import java.util.EnumSet;
 import java.util.HashMap;
 import java.util.HashSet;
 import java.util.IdentityHashMap;
@@ -23,6 +25,7 @@ import subvoid.api.Frame;
 import subvoid.api.Gear;
 import subvoid.api.Join;
 import subvoid.api.Machine;
+import subvoid.api.Pipe;
 import subvoid.api.Port;
 import subvoid.api.PortKey;
 import subvoid.api.PowerResult;
@@ -74,6 +77,7 @@ public final class BusNetwork {
         RotationResult[] rotation;
         double[] meshed, angles;
         DataRouter data;
+        PipeRun pipes;
 
         Group(Bus bus) { this.bus = bus; }
 
@@ -150,11 +154,15 @@ public final class BusNetwork {
         for (Group g : current) if (g.bus == Bus.DATA) g.data.tick((node, frame) -> {
             Terminal t = g.terminals.get(node);
             t.machine.receive(t.port.name(), frame);
-        });
+        }, (node, frame) -> {
+            Terminal t = g.terminals.get(node);
+            t.machine.overhear(t.port.name(), frame);
+        }, (node, address) -> g.terminals.get(node).machine.reaches(address));
         for (Machine machine : ticking) {
             BlockKey at = positions.get(machine);
             machine.control((port, frame) -> send(new PortKey(at, port), frame));
         }
+        for (Group g : current) if (g.bus.fluid()) tickFluid(g);
         for (Group g : current) if (g.bus == Bus.POWER) tickPower(g);
         for (Group g : current) if (g.bus == Bus.ROTATION) tickRotation(g);
     }
@@ -189,6 +197,26 @@ public final class BusNetwork {
             g.lastPower = specs;
         }
         for (int i = 0; i < specs.length; i++) g.terminals.get(i).machine.powered(g.terminals.get(i).port.name(), g.power[i]);
+    }
+
+    private static void tickFluid(Group g) {
+        PowerSpec[] specs = new PowerSpec[g.pipes.places().length];
+        boolean pressed = false;
+        for (int i = 0; i < specs.length; i++) {
+            Terminal t = g.terminals.get(g.pipes.places()[i]);
+            Pipe pipe = t.machine.pipe(g.bus);
+            specs[i] = pipe != null && !pipe.holds() ? PowerSpec.NONE : t.machine.flow(t.port.name());
+            pressed |= specs[i].pressed() && specs[i].demand() > 0;
+        }
+        if (pressed) for (int i = 0; i < specs.length; i++) if (!specs[i].pressed()) specs[i] = new PowerSpec(0, specs[i].demand(), specs[i].priority(), 0, specs[i].charge());
+        if (!Arrays.equals(specs, g.lastPower)) {
+            g.power = PowerSolver.solve(specs, g.pipes.links()).results();
+            g.lastPower = specs;
+        }
+        for (int i = 0; i < specs.length; i++) {
+            Terminal t = g.terminals.get(g.pipes.places()[i]);
+            t.machine.flowed(t.port.name(), g.power[i]);
+        }
     }
 
     private void warm(Wire wire, boolean overloaded) {
@@ -272,7 +300,10 @@ public final class BusNetwork {
         positions = new IdentityHashMap<>();
         machines.forEach((at, machine) -> {
             positions.put(machine, at);
+            Set<Bus> piped = EnumSet.noneOf(Bus.class);
             for (Port port : Stream.concat(machine.ports().stream(), machine.inner().stream()).toList()) {
+                // All these are one place, which has the name of the first.
+                if (port.bus().fluid() && machine.pipe(port.bus()) != null && !piped.add(port.bus())) continue;
                 PortKey key = new PortKey(at, port.name());
                 index.put(key, keys.size());
                 if (machine.inner().contains(port)) inner.add(keys.size());
@@ -292,6 +323,7 @@ public final class BusNetwork {
             if (a != null && b != null && terminals.get(a).port.fits(terminals.get(b).port)) edges.add(new Edge(a, b, wire.capacity(), 1, wire, null));
         }
         addContacts(keys, terminals, inner, edges);
+        addPipes(index, edges);
         addChains(index, terminals, edges);
         addRadio(keys, terminals, edges);
 
@@ -322,9 +354,11 @@ public final class BusNetwork {
             int[] before = places.get(firstKeys.get(i));
             if (before != null && groups.get(before[0]).same(built.get(i))) built.set(i, groups.get(before[0]));
         }
+        for (Group group : built) if (group.bus.fluid() && group.pipes == null) group.pipes = PipeRun.of(group.terminals.stream().map(t -> t.machine.pipe(group.bus) != null && !t.machine.pipe(group.bus).holds()).toList(),
+                group.edges.stream().map(e -> new PowerSolver.Link(e.a, e.b, e.capacity)).toList());
         for (Group group : built) if (group.bus == Bus.DATA && group.data == null) group.data = new DataRouter(
                 group.terminals.stream().map(Terminal::address).toArray(String[]::new),
-                group.edges.stream().map(e -> new DataRouter.Link(e.a, e.b, e.capacity)).toList());
+                group.edges.stream().map(e -> new DataRouter.Link(e.a, e.b, e.capacity, e.join != null)).toList());
         places.forEach((key, at) -> {
             Group old = groups.get(at[0]);
             int[] now = placed.get(key);
@@ -362,7 +396,7 @@ public final class BusNetwork {
                 Radio other = terminals.get(j).machine.radio();
                 BlockKey d = keys.get(j).block().minus(at);
                 double range = Math.min(mine.range(), other.range());
-                if (mine.channel() == other.channel() && (double) d.x() * d.x() + (double) d.y() * d.y() + (double) d.z() * d.z() <= range * range)
+                if (mine.fits(other) && (double) d.x() * d.x() + (double) d.y() * d.y() + (double) d.z() * d.z() <= range * range)
                     edges.add(new Edge(j, i, Radio.BANDWIDTH, 1, null, null));
             }
             radios.add(i);
@@ -390,6 +424,27 @@ public final class BusNetwork {
                 if (other == null || !across(terminals.get(i).port, way) || !across(terminals.get(other).port, way) || !along(terminals.get(other).port, terminals.get(i).port.side())) continue;
                 int mine = terminals.get(i).machine.teeth(), theirs = terminals.get(other).machine.teeth();
                 if (mine + theirs == Gear.between(way)) edges.add(new Edge(i, other, 0, -(double) mine / theirs, null, null, true));
+            }
+        });
+    }
+
+    private record Opening(BlockKey block, Side side, Bus bus) {}
+
+    private record Mouth(int terminal, long capacity) {}
+
+    /** Joins ports for water or steam that touch. */
+    private void addPipes(Map<PortKey, Integer> index, List<Edge> edges) {
+        Map<Opening, Mouth> open = new HashMap<>();
+        machines.forEach((at, machine) -> {
+            Map<Bus, Integer> places = new EnumMap<>(Bus.class);
+            for (Port port : machine.ports()) {
+                if (!port.bus().fluid()) continue;
+                Pipe pipe = machine.pipe(port.bus());
+                int place = pipe == null ? index.get(new PortKey(at, port.name())) : places.computeIfAbsent(port.bus(), bus -> index.get(new PortKey(at, port.name())));
+                if (pipe != null && pipe.shut().contains(port.side())) continue;
+                Mouth here = new Mouth(place, pipe == null ? Pipe.WIDE : pipe.capacity()), there = open.get(new Opening(at.next(port.side()), port.side().opposite(), port.bus()));
+                if (there != null) edges.add(new Edge(there.terminal, here.terminal, Math.min(here.capacity, there.capacity), 1, null, null));
+                open.put(new Opening(at, port.side(), port.bus()), here);
             }
         });
     }

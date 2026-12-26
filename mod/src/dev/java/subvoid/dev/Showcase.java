@@ -53,6 +53,7 @@ import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import net.minecraft.world.level.levelgen.WorldOptions;
 import net.minecraft.world.level.levelgen.presets.WorldPresets;
 import net.minecraft.world.phys.AABB;
+import net.minecraft.world.phys.Vec3;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
@@ -66,6 +67,7 @@ import subvoid.mod.Convert;
 import subvoid.mod.Subvoid;
 import subvoid.mod.arms.Guns;
 import subvoid.mod.arms.Loaded;
+import subvoid.mod.body.Backpacks;
 import subvoid.mod.body.Body;
 import subvoid.mod.body.LootBag;
 import subvoid.mod.body.SupplyItem;
@@ -73,6 +75,7 @@ import subvoid.mod.content.Arms;
 import subvoid.mod.content.CellBank;
 import subvoid.mod.content.CellCaseItem;
 import subvoid.mod.content.Content;
+import subvoid.mod.content.Glass;
 import subvoid.mod.content.MachineBlock;
 import subvoid.mod.content.MachineBlockEntity;
 import subvoid.mod.content.Peripherals;
@@ -105,8 +108,12 @@ public final class Showcase {
     private static final BlockPos LIT = new BlockPos(60, 60, 0);
     /** A data switch in the open. */
     private static final BlockPos PINS = new BlockPos(80, 110, 0);
+    /** Where guards stand. */
+    private static final BlockPos POST = ROOM.offset(100, 110, 0);
     /** Building blocks, in daylight. */
     private static final BlockPos YARDS = new BlockPos(-60, 60, 40);
+    private static final BlockPos PLANTS = ROOM.offset(-60, 60, 80);
+    private static final BlockPos POOL = PLANTS.offset(0, 0, 40);
     private static final String TAB = "inventory-tab-";
     private static final int WAIT = 50, FIRST = 160;
     private static final int LENGTH = 15, HEIGHT = 5, WIDTH = 9;
@@ -120,7 +127,7 @@ public final class Showcase {
     }
 
     /** Every picture, or only those with one of these words in their names. */
-    private static final List<View> VIEWS = Stream.of(
+    private static final List<View> VIEWS = Stream.concat(Screens.VIEWS.stream().map(name -> new View(Screens.PREFIX + name, 14, 72.7, 13, 180, 8).after(80, level -> Screens.prepare(level, name))), Stream.of(
             new View("room", 13.6, 2.6, 8, 122, 4), new View("lamps", 8.5, 2.4, 7, 158, -4), new View("motor", 7.6, 2.4, 4.6, 58, 22),
             // The same view of the editor's test room as this preview: picture x.png from 9.3 2.7 7.3 to 2.5 2 1.5
             // The Phase 3 hall, from its way in to the elevator
@@ -170,6 +177,8 @@ public final class Showcase {
             new View("monitors", 28.5, 113.1, 8.3, 180, 3).after(120, Showcase::monitors),
             new View("monitors-own", 28.5, 113.1, 8.3, 180, 3).after(60, level -> { panel(level, 27).type("clear; help; tty"); panel(level, 30).type("sleep 90 & sleep 99 & top"); }),
             new View("monitors-same", 28.5, 113.1, 8.3, 180, 3).after(60, level -> { panel(level, 30).interrupt(); panel(level, 30).type("tty1"); }),
+            new View("glass-lights", LIT.getX() + 11.5, LIT.getY() + 4, LIT.getZ() + 26, 180, 2).after(130, Showcase::shotLights), new View("glass-close", LIT.getX() + 9.5, LIT.getY() + 3.6, LIT.getZ() + 20, 180, 0),
+            new View("glass-screens", 28.5, 113, 8, 180, 8).after(160, Showcase::shotScreens),
             hall("hand-lithium_cell_case", 33, 3.6, 5.5, 28, 2.6, 1), hall("hand-lithium_cell", 33, 3.6, 5.5, 28, 2.6, 1), hall("hand-energy_crystal_case", 33, 3.6, 5.5, 28, 2.6, 1), hall("hand-lapotron_crystal", 33, 3.6, 5.5, 28, 2.6, 1),
             new View("inventory-arms", 14, 72.7, 13, 180, 8).after(60, level -> fillInventory(level, BuiltInRegistries.ITEM.stream().filter(item -> BuiltInRegistries.ITEM.getKey(item).getNamespace().equals(Subvoid.ID)).toList().indexOf(Arms.GUNS.getFirst().get()))),
             new View("building-rows", YARDS.getX() + 13, YARDS.getY() + 7, YARDS.getZ() + 16, 180, 2).after(110, level -> Yard.rows(level, ROOM.offset(YARDS))),
@@ -178,6 +187,9 @@ public final class Showcase {
             new View("building-rooms", YARDS.getX() + 13, YARDS.getY() + 1.6, YARDS.getZ() + 16, 180, 0).after(130, level -> Yard.rooms(level, ROOM.offset(YARDS))),
             room("lab", 0), room("workshop", 1), room("tunnel", 2), room("corridor", 3),
             lane("one"), lane("two"), lane("two-and-a-half"), lane("three"), lane("vent"), lane("low-vent"), lane("pipe"),
+            guards("lineup", 0, 5.2, 180, 6), guards("faces", 0.9, 2.6, 180, 2), guards("back", 0, -4.6, 0, 6), guards("squad", -1.6, 5.4, 172, 4).after(70, level -> Post.build(level, POST, "squad")), guards("leader", 0.5, 2.1, 172, -4).after(70, level -> Post.build(level, POST, "squad")),
+            guards("thin", 0, 4.5, 180, 6), guards("thin-side", 5.5, -2.6, 72, 10), guards("kneel", 1.7, 1.7, 135, 25), guards("kneel-side", -2.4, 0.3, 262, 22),
+            guards("cover", 5, 3.2, 140, 12).after(60, level -> Post.build(level, POST, "cover")), guards("fight", 0, 9, 180, 6).after(150, level -> Post.build(level, POST, "fight")), guards("fitted", 1.3, -1.2, 155, 14).after(60, level -> Post.build(level, POST, "fitted")),
             range("walking").after(Range.TICKS, level -> Range.build(level, RANGE, "walking")), range("spray").after(Range.TICKS, level -> Range.build(level, RANGE, "spray")),
             range("empty").after(Range.TICKS, level -> Range.build(level, RANGE, "empty")),
             range("melee").after(Range.TICKS, level -> Range.build(level, RANGE, "melee")), range("armored"), range("scrap"), range("lever").after(Range.TICKS, level -> Range.build(level, RANGE, "lever")), range("hip"), range("steel"), range("loading"), range("aim-cs_p04"), range("aim-br_r50"), range("aim-vx_k19"), range("aim-vx_sm2"), range("aim-cs_pd9"), range("aim-br_sg12"), range("aim-cs_sg8"), range("aim-cs_cr3"), range("aim-kd_ar14"), range("aim-cs_ar20"),
@@ -192,6 +204,7 @@ public final class Showcase {
             new View("body-dead", 13, 92.7, 12.6, 180, 10).after(60, level -> level.players().getFirst().kill()),
             new View("body-bag", 14, 92.4, 14.6, 160, 22).after(110, level -> {}), new View("body-bag-open", 14, 92.4, 14.6, 160, 22).after(60, level -> bag(level).interact(level.players().getFirst(), InteractionHand.MAIN_HAND)),
             new View("arms-front", 13, 92.7, 12.6, 180, 10).after(60, level -> stage(level)), new View("arms-back", 13, 92.7, 5.4, 0, 10), new View("arms-side", 9, 92.7, 12, 215, 10),
+            new View("packs-back", 13, 92.7, 12.6, 180, 10).after(60, level -> stage(level)), new View("packs-front", 13, 92.7, 12.6, 180, 10),
             new View("arms-row0", 13, 92.7, 24, 180, 10), new View("arms-row1", 13, 92.7, 34, 180, 10), new View("arms-row2", 13, 92.7, 44, 180, 10), new View("arms-row3", 13, 92.7, 54, 180, 10),
             sky("hills", 6000), new View("sky-shadows", Scenery.LOOKOUT.getX() - ROOM.getX() - 3, Scenery.LOOKOUT.getY() - ROOM.getY() + 4, -12, 210, 28).after(60, level -> { level.setDayTime(8500); Skies.set(level, "clear_haze"); }),
             new View("sky-indoors", Scenery.LOOKOUT.getX() - ROOM.getX() + 24, Scenery.LOOKOUT.getY() - ROOM.getY() - 11, 11, 70, 8).after(60, level -> { level.setDayTime(10300); Skies.set(level, "low_sun"); }), sky("sulphur_dawn", 23700), sky("rust_dawn", 23600), sky("pale_fog", 23900), sky("cold_blue_dawn", 23600), sky("violet_dawn", 23600),
@@ -204,7 +217,20 @@ public final class Showcase {
                 level.setDayTime(18000);
                 Skies.set(level, "nebula_night");
             }),
-            new View("site", SITE.getX() + 9.3, SITE.getY() + 2.7, SITE.getZ() + 7.3, 130.46f, 4.48f)).filter(v -> Arrays.stream(System.getProperty("subvoid.views", "").split(",")).anyMatch(v.name::contains)).toList();
+            new View("solar-field", YARDS.getX() + 1, YARDS.getY() + 5, YARDS.getZ() + 17, -145, 18).after(130, level -> PowerYard.solar(level, ROOM.offset(YARDS))), new View("solar-near", YARDS.getX() + 6.5, YARDS.getY() + 2.2, YARDS.getZ() + 11.5, 150, 6), new View("solar-back", YARDS.getX() + 1, YARDS.getY() + 2.2, YARDS.getZ() + 1, -50, 6),
+            new View("wind-field", YARDS.getX() + 1, YARDS.getY() + 2.5, YARDS.getZ() - 6, -35, -8).after(200, level -> PowerYard.wind(level, ROOM.offset(YARDS))), new View("wind-near", YARDS.getX() + 1.5, YARDS.getY() + 8, YARDS.getZ() + 1, -40, 5), new View("wind-gears", YARDS.getX() + 2, YARDS.getY() + 2.2, YARDS.getZ() + 12.5, -145, 14),
+            container("all", 7.5, 2.3, 7.6, 180, 16).after(130, level -> Yard.containers(level, ROOM.offset(YARDS))),
+            container("open", 7.5, 2.3, 7.6, 180, 16).after(30, level -> { for (String name : List.of("rack", "fridge")) Yard.locker(level, ROOM.offset(YARDS), name.equals("rack") ? Yard.RACK : Yard.FRIDGE).receive("data", new Frame("lab", name, Frame.SET, "4821")); }),
+            container("crates", 3.7, 1.7, 5, 180, 14), container("locker", 6.5, 1.4, 4.9, 180, 8), container("weapons", 9.3, 1.3, 4.5, 180, 6), container("cage", 8.3, 1.2, 4.3, 178, 8), container("safe", 12, 1.2, 4.6, 180, 16),
+            container("keys", 12.5, 1.2, 5, 180, 12).after(30, level -> {
+                ServerPlayer player = level.players().getFirst();
+                Yard.locker(level, ROOM.offset(YARDS), Yard.SAFE).use(player, Vec3.ZERO);
+                for (int number : new int[] {4, 8, 2}) player.containerMenu.clickMenuButton(player, number);
+            }),
+            steam("reactor", 6.5, 5.2, 11.5, 183, 26).after(1500, level -> Plant.show(level, PLANTS)), steam("core", 2.6, 2.6, 8.4, 200, 14), steam("turbines", 11.5, 3.9, 8.2, 145, 22), steam("well", 21, 3.6, 10, 185, 16),
+            pool("hall", 7, 8.5, 15, 188, 26).after(1500, level -> Plant.showPool(level, POOL)), pool("fuel", 1.6, 2.7, 7.4, 222, 4), pool("above", 1.5, 8.6, 9.5, 215, 48), pool("loops", 16.5, 4.6, 10.5, 125, 24),
+            steam("window", 3.5, 2.6, 7.5, 180, 14).after(30, level -> ((MachineBlockEntity) level.getBlockEntity(PLANTS.offset(Plant.CORE))).use(level.players().getFirst())),
+            new View("site", SITE.getX() + 9.3, SITE.getY() + 2.7, SITE.getZ() + 7.3, 130.46f, 4.48f))).filter(v -> Arrays.stream(System.getProperty("subvoid.views", "").split(",")).anyMatch(v.name::contains)).toList();
     private static int ticks, view, due, inventoryAt = -1;
     /** The test hall, relative to the showcase room. */
     private static final BlockPos HALL = new BlockPos(0, 39, 0);
@@ -271,9 +297,28 @@ public final class Showcase {
         return new View("shoot-" + name, at.getX() + 4.5, at.getY() + 1.62, at.getZ() + 1.5, 0, 0).after(50, level -> Range.build(level, RANGE, name));
     }
 
+    /** Guards, seen from somewhere around the middle of {@link Post}. */
+    private static View guards(String name, double x, double z, float yaw, float pitch) {
+        BlockPos at = POST.subtract(ROOM);
+        return new View("guards-" + name, at.getX() + 0.5 + x, at.getY() + 1.62, at.getZ() + 0.5 + z, yaw, pitch).after(60, level -> Post.build(level, POST, name));
+    }
+
     /** One section of the creative menu. */
     /** One of the rooms of {@link Yard}, from its open side. */
     private static View room(String name, int number) { return new View("building-room-" + name, YARDS.getX() + number * 7 + 2.5, YARDS.getY() + 1.9, YARDS.getZ() + 8.6, 180, 6); }
+
+    /** The power plants of {@link Plant}. */
+    private static View steam(String name, double x, double y, double z, float yaw, float pitch) {
+        BlockPos at = PLANTS.subtract(ROOM);
+        return new View("steam-" + name, at.getX() + x, at.getY() + y, at.getZ() + z, yaw, pitch);
+    }
+
+    private static View pool(String name, double x, double y, double z, float yaw, float pitch) {
+        BlockPos at = POOL.subtract(ROOM);
+        return new View("steam-pool-" + name, at.getX() + x, at.getY() + y, at.getZ() + z, yaw, pitch);
+    }
+
+    private static View container(String name, double x, double y, double z, float yaw, float pitch) { return new View("containers-" + name, YARDS.getX() + x, YARDS.getY() + y, YARDS.getZ() + z, yaw, pitch); }
 
     private static View tab(String name) { return new View(TAB + name, 14, 72.7, 13, 180, 8).after(60, Showcase::openCreative); }
 
@@ -297,6 +342,15 @@ public final class Showcase {
         for (int i = 0; i < weapons.size(); i++) person(mc, 4 + i, 9 + i % 6 * 1.6, 20 + i / 6 * 10, 50).setItemSlot(EquipmentSlot.MAINHAND, weapons.get(i));
     }
 
+    /** Every backpack, some of them over armor. */
+    private static void carriers(Minecraft mc, float turn) {
+        for (int i = 0; i < Content.BACKPACKS.size(); i++) {
+            RemotePlayer person = person(mc, 900 + i, 10.4 + 1.7 * i, 9, turn);
+            if (i % 2 == 1) for (var piece : Arms.ARMOR) if (piece.get().set.equals(i == 1 ? "rifleman" : "comms")) person.setItemSlot(piece.get().getEquipmentSlot(), piece.toStack());
+            Backpacks.show(person, Content.BACKPACKS.get(i).get());
+        }
+    }
+
     private static RemotePlayer person(Minecraft mc, int number, double x, double z, float turn) {
         RemotePlayer person = new RemotePlayer(mc.level, new GameProfile(new UUID(7, number), "Person" + number));
         person.setId(-1000 - number);
@@ -307,7 +361,7 @@ public final class Showcase {
     }
 
     /** Someone on their way somewhere, with a bit of everything. */
-    private static void equip(ServerLevel level) {
+    static void equip(ServerLevel level) {
         level.getServer().tickRateManager().setFrozen(false);
         ServerPlayer player = level.players().getFirst();
         player.setGameMode(GameType.SURVIVAL);
@@ -324,6 +378,9 @@ public final class Showcase {
                 item("ammo_5_56mm_ap", 12), item("ammo_7_62mm_hp", 12), item("ammo_9mm_ap", 36), item("crowbar", 1), item("cs_p04", 1));
         for (int i = 0; i < hotbar.size(); i++) player.getInventory().setItem(i, hotbar.get(i));
         for (int i = 0; i < rest.size(); i++) player.getInventory().setItem(9 + i, rest.get(i));
+        Backpacks.pack(player).setItem(0, item("assault_pack", 1));
+        List<ItemStack> packed = List.of(item("water", 8), item("canned_food", 8), item("energy_crystal", 1), item("ammo_buckshot", 24), item("kd_sr40", 1), item("medkit", 1), item("fuel_can", 6), item("basic_large_gear", 5), item("scrap_machete", 1));
+        for (int i = 0; i < packed.size(); i++) if (!packed.get(i).isEmpty()) Backpacks.pack(player).setItem(1 + i, packed.get(i));
         player.getInventory().selected = 1;
         player.setItemInHand(InteractionHand.OFF_HAND, new ItemStack(Items.TORCH, 7)); // Moves to the inventory at once
     }
@@ -448,6 +505,7 @@ public final class Showcase {
         ServerPlayer player = level.players().getFirst();
         player.setGameMode(GameType.SURVIVAL);
         player.getInventory().clearContent();
+        Backpacks.pack(player).clearContent();
         List<Item> items = BuiltInRegistries.ITEM.stream().filter(item -> BuiltInRegistries.ITEM.getKey(item).getNamespace().equals(Subvoid.ID)).skip(from).limit(36).toList();
         for (int i = 0; i < items.size(); i++) player.getInventory().setItem(i, new ItemStack(items.get(i)));
     }
@@ -551,11 +609,11 @@ public final class Showcase {
             return;
         }
         if (Landscape.asked()) {
-            mc.setScreen(null);
+            if (!Landscape.reading()) mc.setScreen(null);
             mc.getSingleplayerServer().getPlayerList().getPlayers().stream().findFirst().ifPresent(player -> Landscape.tick(mc, player));
             return;
         }
-        if (mc.screen != null && !VIEWS.get(Math.max(view - 1, 0)).name.startsWith(TAB) && !VIEWS.get(Math.max(view - 1, 0)).name.startsWith("hall-system-") && !VIEWS.get(Math.max(view - 1, 0)).name.startsWith("hall-tablet-") && !List.of("hall-screen", "hall-install", "hall-installing", "hall-password", "hall-parts", "hall-typing", "inventory", "inventory-more", "inventory-field", "inventory-crafting", "inventory-small", "inventory-large", "inventory-hd", "inventory-creative", "inventory-disks", "inventory-arms", "body-dead", "body-bag", "body-bag-open", "cell-inventory", "cell-case", "cell-menu").contains(VIEWS.get(Math.max(view - 1, 0)).name)) mc.setScreen(null);
+        if (mc.screen != null && !VIEWS.get(Math.max(view - 1, 0)).name.startsWith(Screens.PREFIX) && !VIEWS.get(Math.max(view - 1, 0)).name.startsWith(TAB) && !VIEWS.get(Math.max(view - 1, 0)).name.startsWith("hall-system-") && !VIEWS.get(Math.max(view - 1, 0)).name.startsWith("hall-tablet-") && !List.of("hall-screen", "hall-install", "hall-installing", "hall-password", "hall-parts", "hall-typing", "inventory", "inventory-more", "inventory-field", "inventory-crafting", "inventory-small", "inventory-large", "inventory-hd", "inventory-creative", "inventory-disks", "inventory-arms", "body-dead", "body-bag", "body-bag-open", "cell-inventory", "cell-case", "cell-menu", "containers-keys", "steam-window").contains(VIEWS.get(Math.max(view - 1, 0)).name)) mc.setScreen(null);
         ServerPlayer player = mc.getSingleplayerServer().getPlayerList().getPlayer(mc.player.getUUID());
         if (player == null) return;
         ticks++;
@@ -569,6 +627,7 @@ public final class Showcase {
             Course.slowDown(mc);
             Range.run(mc, player, VIEWS.get(view - 1).name.substring(6), due - ticks);
         }
+        if (view > 0 && VIEWS.get(view - 1).name.startsWith(Screens.PREFIX)) Screens.run(mc, player, VIEWS.get(view - 1).name.substring(Screens.PREFIX.length()), ticks - due + VIEWS.get(view - 1).delay);
         if (ticks == 40) mc.getSingleplayerServer().execute(() -> prepare(player));
         if (inventoryAt > 0 && view > 0 && VIEWS.get(view - 1).name.equals("inventory-field")) point(mc, 1, 1);
         if (inventoryAt > 0 && view > 0 && VIEWS.get(view - 1).name.equals("inventory-crafting")) craft(mc, player, ticks - inventoryAt);
@@ -576,8 +635,8 @@ public final class Showcase {
         String shown = VIEWS.get(Math.max(view - 1, 0)).name;
         if (ticks == inventoryAt && (shown.startsWith(TAB) || List.of("inventory-disks", "inventory-creative").contains(shown))) {
             // Opening the creative menu fills its search.
-            var menu = new CreativeModeInventoryScreen(mc.player, mc.player.connection.enabledFeatures(), true);
-            mc.setScreen(menu);
+            mc.setScreen(new CreativeModeInventoryScreen(mc.player, mc.player.connection.enabledFeatures(), true));
+            var menu = (CreativeModeInventoryScreen) mc.screen;
             for (String words : List.of("disk", "disc", "bluray"))
                 LogUtils.getLogger().info("SEARCH {}: {}", words, mc.player.connection.searchTrees().creativeNameSearch().search(words).stream().map(stack -> stack.getHoverName().getString()).toList());
             try {
@@ -627,6 +686,7 @@ public final class Showcase {
         if (next.name.equals("hall-typing")) MachineBlock.OPENER.accept((MachineBlockEntity) mc.level.getBlockEntity(ROOM.offset(HALL).offset(25, 3, 9)));
         if (next.name.equals("hall-parts")) mc.getSingleplayerServer().execute(() -> ((MachineBlockEntity) player.level().getBlockEntity(ROOM.offset(HALL).offset(31, 2, 10))).use(player));
         if (next.name.startsWith("arms-")) people(mc);
+        if (next.name.startsWith("packs-")) carriers(mc, next.name.equals("packs-back") ? 205 : 25);
         if (next.name.equals("lying")) for (int i = 0; i < 3; i++) {
             RemotePlayer person = person(mc, 40 + i, COURSE.getX() - ROOM.getX() + (i == 1 ? 13.5 : 17.5), 0, 180);
             person.moveTo(person.getX(), COURSE.getY() + (i == 1 ? 1.5 : 0), COURSE.getZ() + (i == 0 ? 6.5 : 4.4), 180, 0);
@@ -854,6 +914,28 @@ public final class Showcase {
             if (!wire(level, before[i / 8], "power", place, "power")) hang(level, before[i / 8], "power", place, "power", 0);
             before[i / 8] = place;
         }
+    }
+
+    /** The same wall after a fight: of each three lights one is whole, one is cracked and one is broken. */
+    private static void shotLights(ServerLevel level) {
+        everyLight(level);
+        int i = 0;
+        for (BlockPos at : BlockPos.betweenClosed(ROOM.offset(LIT).offset(-1, 0, 15), ROOM.offset(LIT).offset(24, 6, 16))) {
+            BlockState state = level.getBlockState(at);
+            if (state.hasProperty(Glass.STATE)) level.setBlockAndUpdate(at, state.setValue(Glass.STATE, Glass.State.values()[i++ % 3]));
+        }
+    }
+
+    /** Two displays that work, one with a broken corner and one of armored screens with a crack, and a broken terminal below. */
+    private static void shotScreens(ServerLevel level) {
+        monitors(level);
+        for (int x : new int[] {29, 30}) for (int y = 112; y < 114; y++) put(level, x, y, 5, Content.ARMORED_SCREEN.get(), Direction.SOUTH);
+        for (int x : new int[] {26, 30}) {
+            BlockPos at = ROOM.offset(x, 112, 5);
+            level.setBlockAndUpdate(at, level.getBlockState(at).setValue(Glass.STATE, x == 26 ? Glass.State.BROKEN : Glass.State.CRACKED));
+        }
+        BlockPos terminal = put(level, 27, 111, 6, Content.TERMINAL.get(), Direction.SOUTH);
+        level.setBlockAndUpdate(terminal, level.getBlockState(terminal).setValue(Glass.STATE, Glass.State.BROKEN));
     }
 
     private static void lamp(ServerLevel level, BlockPos at, Block block, AttachFace face, String color, BlockPos generator) {

@@ -1,0 +1,8 @@
+{
+  "type": "subvoid:compound",
+  "kind": "station",
+  "biomes": "#subvoid:has_structure/station",
+  "step": "surface_structures",
+  "spawn_overrides": {},
+  "terrain_adaptation": "none"
+}

@@ -393,12 +393,12 @@ final class Exhibition {
         for (int i = 0; i < guns.size(); i++) show(level, 50.5 - i % 7 * 2.1, 6.4 - i / 7 * 1.65, 31.9, Direction.NORTH, 1.5, guns.get(i));
         for (int i = 0; i < melee.size(); i++) show(level, 37.1, 5.6 - i % 2 * 2, 29.5 - i / 2 * 2.2, Direction.EAST, 1.7, melee.get(i));
         for (int set = 0; set < Arms.ARMOR.size() / 4; set++) {
-            ArmorStand stand = new ArmorStand(level, corner.getX() + 50.5, corner.getY() + 2, corner.getZ() + 22.5 + 2 * set);
+            ArmorStand stand = new ArmorStand(level, corner.getX() + 50.5, corner.getY() + 2, corner.getZ() + 22.2 + 1.15 * set);
             stand.setYRot(90);
             for (var piece : Arms.ARMOR.subList(4 * set, 4 * set + 4)) stand.setItemSlot(piece.get().getEquipmentSlot(), piece.toStack());
             level.addFreshEntity(stand);
         }
-        label(level, 51.95, 4.8, 25.5, Direction.WEST, 7, "Leather, plated, kevlar and composite armor");
+        label(level, 51.95, 4.8, 25.5, Direction.WEST, 7, "Four sets of armor for anyone, and four that guards wear");
         List<ItemStack> armor = Arms.ARMOR.stream().map(DeferredItem::toStack).toList();
         crate(level, 40, 2, 25, melee);
         crate(level, 42, 2, 25, armor);
@@ -477,6 +477,7 @@ final class Exhibition {
         List<ItemStack> supplies = new ArrayList<>(), tools = new ArrayList<>();
         for (var supply : subvoid.mod.body.SupplyItem.Supply.values()) supplies.add(new ItemStack(Content.supply(supply), 8));
         for (String tool : List.of("welder", "meter", "tablet", "data_wire", "usb_cable", "red_wire", "blue_wire", "drive_chain")) tools.add(item(tool, 64));
+        for (var pack : Content.BACKPACKS) tools.add(pack.toStack());
         for (var tool : Arms.MELEE) if (subvoid.mod.arms.MeleeItem.wrench(tool.toStack())) tools.add(tool.toStack());
         crate(level, 105, 2, 26, supplies);
         crate(level, 111, 2, 26, tools);

@@ -1,0 +1,7 @@
+{
+  "parent": "subvoid:block/lab_pinlight_wall_active",
+  "textures": {
+    "particle": "subvoid:block/lab_pinlight_wall_cracked",
+    "t": "subvoid:block/lab_pinlight_wall_cracked"
+  }
+}

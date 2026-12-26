@@ -7,6 +7,7 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.nbt.CompoundTag;
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.entity.player.Player;
@@ -14,10 +15,12 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.state.BlockState;
 import subvoid.api.Frame;
 import subvoid.api.Join;
+import subvoid.api.PortKey;
 import subvoid.api.PowerResult;
 import subvoid.api.PowerSpec;
 import subvoid.api.RotationResult;
 import subvoid.api.RotationSpec;
+import subvoid.mod.Convert;
 
 /** Machines for power, rotation and light. Power is in milliwatts and stored energy in millijoules, which people see in mAh. */
 final class Machines {
@@ -142,8 +145,18 @@ final class Machines {
         @Override public Set<String> settingNames() { return Set.of(NAME, "limit"); }
         @Override public List<Join> joins() { return active() ? List.of(Join.limited("in", "out", Math.max(1, setting("limit", 1000)) * 1000L)) : List.of(); }
         @Override public boolean usable() { return true; }
-        @Override public void use() { turn(!active()); }
+
+        @Override
+        public void use() {
+            // Otherwise people could connect something behind an open breaker, where a sealed battery does not notice it
+            if (level instanceof ServerLevel server) for (String port : List.of("in", "out")) CellBank.touch(server, new PortKey(Convert.key(worldPosition), port));
+            turn(!active());
+        }
+
         @Override public void receive(String port, Frame frame) { if (frame.topic().equals(Frame.SET)) turn(isOn(frame)); }
+
+        /** Whether it switched itself off. */
+        boolean tripped() { return tripped; }
 
         private void turn(boolean on) {
             tripped = false;

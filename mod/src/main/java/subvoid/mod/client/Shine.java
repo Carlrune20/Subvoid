@@ -43,6 +43,7 @@ final class Shine {
     private static RenderTarget glow;
     /** Whether anything was drawn since it was last cleared. */
     private static boolean used;
+    private static boolean collecting;
 
     /** For models. Only the parts of them that glow are drawn. */
     static final RenderType PARTS = new RenderType("subvoid_glow", DefaultVertexFormat.BLOCK, VertexFormat.Mode.QUADS, RenderType.SMALL_BUFFER_SIZE, false, false, () -> {
@@ -63,6 +64,9 @@ final class Shine {
 
     /** Whether there is a picture to draw into. */
     static boolean active() { return glow != null && WorldLight.active(Minecraft.getInstance().level); }
+
+    /** Whether what is drawn into {@link #BUFFERS} now will be in the picture of the world. People in the inventory would leave their glow in the world otherwise. */
+    static boolean collecting() { return collecting && active(); }
 
     static void forget() { INTO.clear(); }
 
@@ -114,8 +118,15 @@ final class Shine {
         used = false;
     }
 
+    /** The world is about to be drawn. */
+    static void collect() {
+        clear();
+        collecting = true;
+    }
+
     /** Draws what machines left in {@link #BUFFERS}. */
     static void machines(Matrix4f view) {
+        collecting = false;
         var stack = RenderSystem.getModelViewStack();
         stack.pushMatrix().mul(view);
         RenderSystem.applyModelViewMatrix();

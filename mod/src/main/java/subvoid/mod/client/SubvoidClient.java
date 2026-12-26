@@ -11,6 +11,7 @@ import net.minecraft.client.renderer.BiomeColors;
 import net.minecraft.client.renderer.LevelRenderer;
 import net.minecraft.client.renderer.RenderType;
 import net.minecraft.client.renderer.block.BlockModelShaper;
+import net.minecraft.client.renderer.entity.player.PlayerRenderer;
 import net.minecraft.client.renderer.item.ItemProperties;
 import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.client.renderer.texture.TextureAtlasSprite;
@@ -18,6 +19,7 @@ import net.minecraft.client.resources.model.ModelResourceLocation;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.SectionPos;
+import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.inventory.InventoryMenu;
@@ -64,13 +66,16 @@ import subvoid.mod.content.MachineBlock;
 import subvoid.mod.content.MachineBlockEntity;
 import subvoid.mod.content.MeterItem;
 import subvoid.mod.content.Moving;
+import subvoid.mod.content.NoteItem;
 import subvoid.mod.content.Peripherals;
 import subvoid.mod.content.PowerCellItem;
 import subvoid.mod.content.Swinging;
 import subvoid.mod.content.TabletItem;
 import subvoid.mod.content.Terminal;
 import subvoid.mod.content.WireSpoolItem;
+import subvoid.mod.guard.Guards;
 import subvoid.mod.wiring.WireStorage;
+import subvoid.sim.arms.Mod;
 import subvoid.sim.light.Glow;
 
 /** Draws wires as part of the chunk, shows ports while the player holds a wire spool, and sets up everything else that is drawn. */
@@ -113,6 +118,7 @@ public final class SubvoidClient {
             Lights.clientListener = LampLight::changed;
             Moving.partsListener = Events::addParts;
             Swinging.partsListener = Events::addParts;
+            NoteItem.OPENER = text -> Minecraft.getInstance().setScreen(new NoteScreen(text));
             TabletItem.OPENER = () -> Minecraft.getInstance().setScreen(TerminalScreen.tablet());
             event.enqueueWork(SkyShaders::loadPictures);
             event.enqueueWork(() -> ItemProperties.register(Content.TABLET.get(), Subvoid.id("on"), (stack, level, holder, seed) -> stack.has(Content.SWITCHED_ON) ? 1 : 0));
@@ -120,6 +126,10 @@ public final class SubvoidClient {
             MachineBlock.OPENER = machine -> {
                 Minecraft minecraft = Minecraft.getInstance();
                 if (minecraft.player == null || minecraft.player.isSecondaryUseActive()) return;
+                if (machine.shattered()) {
+                    minecraft.player.displayClientMessage(Component.translatable("subvoid.glass.broken"), true);
+                    return;
+                }
                 switch (machine) {
                     case Terminal terminal -> minecraft.setScreen(new TerminalScreen(terminal));
                     case Peripherals.Panel panel -> minecraft.setScreen(new TerminalScreen(panel));
@@ -136,7 +146,15 @@ public final class SubvoidClient {
             event.registerEntityRenderer(Content.SWINGING.get(), SwingingRenderer::new);
             event.registerEntityRenderer(Content.LOOT_BAG.get(), LootBagRenderer::new);
             event.registerEntityRenderer(Guns.TARGET.get(), TargetRenderer::new);
+            event.registerEntityRenderer(Guards.GUARD.get(), GuardRenderer::new);
         }
+
+        /** Players can wear what glows too, and backpacks. */
+        @SubscribeEvent
+        static void onLayers(EntityRenderersEvent.AddLayers event) { for (var skin : event.getSkins()) if (event.getSkin(skin) instanceof PlayerRenderer renderer) {
+            renderer.addLayer(new VisorLayer<>(renderer));
+            renderer.addLayer(new BackpackLayer(renderer));
+        } }
 
         @SubscribeEvent
         static void onSky(RegisterDimensionSpecialEffectsEvent event) {
@@ -158,6 +176,8 @@ public final class SubvoidClient {
         static void onItemColors(RegisterColorHandlersEvent.Item event) {
             // Warm, so that people can tell the glass from the metal in the small pictures
             for (Block lamp : lamps()) event.register((stack, layer) -> 0xFF000000 | (lamp == Content.EMERGENCY_LIGHT.get() ? Glow.COLORS.get("red") : ICON), lamp);
+            for (var piece : Arms.ARMOR) event.register((stack, layer) -> 0xFF000000 | (layer == 1 ? Arms.visor(stack) : 0xFFFFFF), piece.get());
+            for (var gun : Arms.GUNS) event.register((stack, layer) -> 0xFF000000 | (layer == 1 ? Guns.mods(stack).laser() : 0xFFFFFF), gun.get());
         }
 
         private static List<Block> lamps() { return Content.everyLight().<Block>map(DeferredBlock::get).toList(); }
@@ -172,6 +192,8 @@ public final class SubvoidClient {
         static void onMenus(RegisterMenuScreensEvent event) { 
             event.register(Content.PARTS_MENU.get(), PartsScreen::new);
             event.register(Content.CELL_MENU.get(), CellScreen::new);
+            event.register(Content.REACTOR_MENU.get(), ReactorScreen::new);
+            event.register(Content.LOCK_MENU.get(), LockScreen::new);
         }
 
         @SubscribeEvent
@@ -196,8 +218,13 @@ public final class SubvoidClient {
             event.register(MachineRenderer.SHAFT_PANEL);
             event.register(MachineRenderer.PLAIN_PANEL);
             event.register(MachineRenderer.BEACON_MIRROR);
+            event.register(MachineRenderer.SOLAR_NECK);
+            event.register(MachineRenderer.SOLAR_FRAME);
+            event.register(MachineRenderer.SOLAR_PANEL);
+            MachineRenderer.WIND.forEach(event::register);
             Rotors.MODELS.forEach(event::register);
             event.register(LootBagRenderer.MODEL);
+            for (Mod mod : Mod.values()) event.register(GunModel.part(mod));
         }
 
         @SubscribeEvent
@@ -210,6 +237,7 @@ public final class SubvoidClient {
             }
             LampLight.forgetModels();
             for (var item : Content.cellCases()) event.getModels().computeIfPresent(ModelResourceLocation.inventory(item.getId()), (at, model) -> new CellModel(model));
+            for (var gun : Arms.GUNS) event.getModels().computeIfPresent(ModelResourceLocation.inventory(gun.getId()), (at, model) -> GunModel.of(model, at.id().getPath(), event.getModels()));
             event.getModels().replaceAll((at, model) -> at.id().getNamespace().equals(Subvoid.ID) && at.getVariant().equals(ModelResourceLocation.INVENTORY_VARIANT) ? new GlowModel(model) : model);
         }
 
@@ -291,7 +319,7 @@ public final class SubvoidClient {
             VertexConsumer lines = event.getMultiBufferSource().getBuffer(RenderType.lines());
             Port aim = MeterItem.aim(tool, machine, camera, event.getTarget().getLocation());
             for (Port port : machine.ports()) {
-                if (port.bus() == Bus.ROTATION || tool.getItem() instanceof WireSpoolItem spool && port.bus() != spool.bus) continue;
+                if (port.bus().touches() || tool.getItem() instanceof WireSpoolItem spool && port.bus() != spool.bus) continue;
                 boolean aimed = port.equals(aim);
                 Cell cell = port.cell(Convert.key(pos));
                 double x = (double) cell.x() / Cell.PER_BLOCK - camera.x, y = (double) cell.y() / Cell.PER_BLOCK - camera.y, z = (double) cell.z() / Cell.PER_BLOCK - camera.z;

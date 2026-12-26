@@ -1,0 +1,51 @@
+{
+  "format": 1,
+  "size": [8,6,4],
+  "palette": {
+    "i": "subvoid:industrial_floor",
+    "h": "subvoid:hazard_base_concrete",
+    "l": "subvoid:lab_panel_clamped",
+    "o": "subvoid:louvered_vent[axis=z]",
+    "r": "subvoid:raw_cast_concrete"
+  },
+  "layers": [
+    [
+      ".iiiiii.",
+      ".iiiiii.",
+      ".iiiiii.",
+      ".iiiiii."
+    ],
+    [
+      " hhhhhh ",
+      " hloolh ",
+      " h    h ",
+      " h    h "
+    ],
+    [
+      " rrrrrr ",
+      " rloolr ",
+      " r    r ",
+      " r    r "
+    ],
+    [
+      " rrrrrr ",
+      " rloolr ",
+      " r    r ",
+      " r    r "
+    ],
+    [
+      " rrrrrr ",
+      " rrrrrr ",
+      " r    r ",
+      " r    r "
+    ],
+    [
+      " rrrrrr ",
+      " rrrrrr ",
+      " rrrrrr ",
+      " rrrrrr "
+    ]
+  ],
+  "wires": [],
+  "markers": {}
+}

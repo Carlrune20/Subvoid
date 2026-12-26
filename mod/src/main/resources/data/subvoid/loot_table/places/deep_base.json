@@ -1,0 +1,198 @@
+{
+  "type": "minecraft:chest",
+  "pools": [
+    {
+      "rolls": 1,
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "name": "subvoid:energy_crystal",
+          "weight": 1,
+          "functions": [
+            {
+              "function": "minecraft:set_components",
+              "components": {
+                "subvoid:energy": 518400000
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "rolls": 1,
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "name": "subvoid:kd_dm11",
+          "weight": 3
+        },
+        {
+          "type": "minecraft:item",
+          "name": "subvoid:br_r50",
+          "weight": 2
+        },
+        {
+          "type": "minecraft:item",
+          "name": "subvoid:br_rl2",
+          "weight": 2
+        },
+        {
+          "type": "minecraft:item",
+          "name": "subvoid:vx_sm2",
+          "weight": 2
+        },
+        {
+          "type": "minecraft:item",
+          "name": "subvoid:br_mg6",
+          "weight": 2
+        }
+      ]
+    },
+    {
+      "rolls": 2,
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "name": "subvoid:vanguard_chest",
+          "weight": 2
+        },
+        {
+          "type": "minecraft:item",
+          "name": "subvoid:vanguard_helmet",
+          "weight": 2
+        },
+        {
+          "type": "minecraft:item",
+          "name": "subvoid:vanguard_legs",
+          "weight": 2
+        },
+        {
+          "type": "minecraft:item",
+          "name": "subvoid:vanguard_boots",
+          "weight": 2
+        },
+        {
+          "type": "minecraft:item",
+          "name": "subvoid:breach_chest",
+          "weight": 2
+        },
+        {
+          "type": "minecraft:item",
+          "name": "subvoid:breach_helmet",
+          "weight": 2
+        },
+        {
+          "type": "minecraft:item",
+          "name": "subvoid:breach_legs",
+          "weight": 2
+        },
+        {
+          "type": "minecraft:item",
+          "name": "subvoid:breach_boots",
+          "weight": 2
+        }
+      ]
+    },
+    {
+      "rolls": {
+        "type": "minecraft:uniform",
+        "min": 2,
+        "max": 4
+      },
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "name": "subvoid:ammo_5_56mm_ap",
+          "weight": 4,
+          "functions": [
+            {
+              "function": "minecraft:set_count",
+              "count": {
+                "type": "minecraft:uniform",
+                "min": 10,
+                "max": 24
+              }
+            }
+          ]
+        },
+        {
+          "type": "minecraft:item",
+          "name": "subvoid:ammo_7_62mm_ap",
+          "weight": 3,
+          "functions": [
+            {
+              "function": "minecraft:set_count",
+              "count": {
+                "type": "minecraft:uniform",
+                "min": 8,
+                "max": 16
+              }
+            }
+          ]
+        },
+        {
+          "type": "minecraft:item",
+          "name": "subvoid:ammo_9mm_ap",
+          "weight": 3,
+          "functions": [
+            {
+              "function": "minecraft:set_count",
+              "count": {
+                "type": "minecraft:uniform",
+                "min": 10,
+                "max": 24
+              }
+            }
+          ]
+        },
+        {
+          "type": "minecraft:item",
+          "name": "subvoid:ammo_slug",
+          "weight": 2,
+          "functions": [
+            {
+              "function": "minecraft:set_count",
+              "count": {
+                "type": "minecraft:uniform",
+                "min": 4,
+                "max": 10
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "rolls": 1,
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "name": "subvoid:emp_charge",
+          "weight": 3,
+          "functions": [
+            {
+              "function": "minecraft:set_count",
+              "count": {
+                "type": "minecraft:uniform",
+                "min": 1,
+                "max": 2
+              }
+            }
+          ]
+        },
+        {
+          "type": "minecraft:item",
+          "name": "subvoid:jammer",
+          "weight": 2
+        },
+        {
+          "type": "minecraft:item",
+          "name": "subvoid:heavy_rucksack",
+          "weight": 2
+        }
+      ]
+    }
+  ],
+  "random_sequence": "subvoid:places/deep_base"
+}

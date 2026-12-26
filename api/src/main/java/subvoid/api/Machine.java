@@ -19,8 +19,14 @@ public interface Machine {
     /** Links this machine's first data port by radio, or null. Must stay the same until the machine is added again. */
     default Radio radio() { return null; }
 
+    /** Whether it passes on frames to a machine with this address, which is not on these wires. */
+    default boolean reaches(String address) { return false; }
+
     /** Data has arrived. */
     default void receive(String port, Frame frame) {}
+
+    /** A frame for someone else went past, on a wire that this machine is on too. */
+    default void overhear(String port, Frame frame) {}
 
     /** Decide what to do this tick, and send any data. Sent frames travel next tick. */
     default void control(Outbox outbox) {}
@@ -28,6 +34,14 @@ public interface Machine {
     default PowerSpec power(String port) { return PowerSpec.NONE; }
 
     default void powered(String port, PowerResult result) {}
+
+    /** What a port for water or steam does this tick, in milliliters. */
+    default PowerSpec flow(String port) { return PowerSpec.NONE; }
+
+    default void flowed(String port, PowerResult result) {}
+
+    /** How its ports for water or steam are one, or null if each is for itself. Must stay the same until the machine is added again. */
+    default Pipe pipe(Bus bus) { return null; }
 
     /** Ticks that passed while this machine was unloaded and still have to be made up for. */
     default int owed() { return 0; }

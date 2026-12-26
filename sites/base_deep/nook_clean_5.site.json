@@ -1,0 +1,54 @@
+{
+  "format": 1,
+  "size": [8,6,4],
+  "palette": {
+    "c": "subvoid:concrete",
+    "h": "subvoid:hazard_base_concrete",
+    "e": "subvoid:heavy_pipe[down=true,east=false,north=true,south=true,up=true,west=false]",
+    "g": "subvoid:gusset_frame",
+    "r": "subvoid:rusty_cargo_crate[facing=south]",
+    "t": "subvoid:tie_hole_concrete",
+    "b": "subvoid:blue_steel_plates",
+    "i": "subvoid:reinforced_concrete"
+  },
+  "layers": [
+    [
+      "cccccccc",
+      "cccccccc",
+      "cccccccc",
+      "cccccccc"
+    ],
+    [
+      "hhhhhhhh",
+      "he e grh",
+      "h      h",
+      "hhh  hhh"
+    ],
+    [
+      "tttttttt",
+      "te e g t",
+      "t      t",
+      "ttt  ttt"
+    ],
+    [
+      "tttttttt",
+      "te e   t",
+      "t      t",
+      "ttt  ttt"
+    ],
+    [
+      "bbbbbbbb",
+      "be e   b",
+      "b      b",
+      "bttttttb"
+    ],
+    [
+      "iiiiiiii",
+      "iiiiiiii",
+      "iiiiiiii",
+      "iiiiiiii"
+    ]
+  ],
+  "wires": [],
+  "markers": {}
+}

@@ -1,0 +1,49 @@
+{
+  "format": 1,
+  "size": [8,6,4],
+  "palette": {
+    "i": "subvoid:industrial_floor",
+    "h": "subvoid:hazard_base_concrete",
+    "r": "subvoid:raw_cast_concrete"
+  },
+  "layers": [
+    [
+      ".iiiiii.",
+      ".iiiiii.",
+      ".iiiiii.",
+      ".iiiiii."
+    ],
+    [
+      " hhhhhh ",
+      " hhhhhh ",
+      " h    h ",
+      " h    h "
+    ],
+    [
+      " rrrrrr ",
+      " rrrrrr ",
+      " r    r ",
+      " r    r "
+    ],
+    [
+      " rrrrrr ",
+      " rrrrrr ",
+      " r    r ",
+      " r    r "
+    ],
+    [
+      " rrrrrr ",
+      " rrrrrr ",
+      " r    r ",
+      " r    r "
+    ],
+    [
+      " rrrrrr ",
+      " rrrrrr ",
+      " rrrrrr ",
+      " rrrrrr "
+    ]
+  ],
+  "wires": [],
+  "markers": {}
+}

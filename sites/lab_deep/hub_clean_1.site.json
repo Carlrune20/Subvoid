@@ -1,0 +1,78 @@
+{
+  "format": 1,
+  "size": [8,6,8],
+  "palette": {
+    "l": "subvoid:lab_tile",
+    "a": "subvoid:lab_service_wall",
+    "b": "subvoid:lab_panel_bolted",
+    "t": "subvoid:teal_panel",
+    "c": "subvoid:ceiling_strip_fixture[active=false,face=ceiling,facing=north,glass=whole]"
+  },
+  "layers": [
+    [
+      "llllllll",
+      "llllllll",
+      "llllllll",
+      "llllllll",
+      "llllllll",
+      "llllllll",
+      "llllllll",
+      "llllllll"
+    ],
+    [
+      "aa    aa",
+      "a      a",
+      "        ",
+      "        ",
+      "        ",
+      "        ",
+      "a      a",
+      "aa    aa"
+    ],
+    [
+      "bb    bb",
+      "b      b",
+      "        ",
+      "        ",
+      "        ",
+      "        ",
+      "b      b",
+      "bb    bb"
+    ],
+    [
+      "bb    bb",
+      "b      b",
+      "        ",
+      "        ",
+      "        ",
+      "        ",
+      "b      b",
+      "bb    bb"
+    ],
+    [
+      "tt    tt",
+      "t      t",
+      "        ",
+      "        ",
+      "    c   ",
+      "        ",
+      "t      t",
+      "tt    tt"
+    ],
+    [
+      "llllllll",
+      "llllllll",
+      "llllllll",
+      "llllllll",
+      "llllllll",
+      "llllllll",
+      "llllllll",
+      "llllllll"
+    ]
+  ],
+  "wires": [],
+  "markers": {
+    "data": {"kind":"link","at":[4,4,4]},
+    "power": {"kind":"link","at":[4,4,4]}
+  }
+}

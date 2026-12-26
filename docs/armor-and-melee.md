@@ -11,6 +11,12 @@ goes through with full damage. Armor does not wear out.
 | Plated Armor, with Welding Visor, Plated Leggings and Plated Boots | 1 | 75% | 70% | 50% | 16% slower, and it rattles | 32% slower |
 | Kevlar | 1 | 80% | 50% | 25% | 5% slower | 10% slower |
 | Composite | 2 | 80% | 65% | 45% | 12% slower | 24% slower |
+| Rifleman | 1 | 80% | 60% | 35% | 8% slower | 16% slower |
+| Comms | 1 | 75% | 50% | 30% | 6% slower | 13% slower |
+| Vanguard | 2 | 75% | 60% | 40% | 10% slower | 20% slower |
+| Breach | 2 | 85% | 75% | 60% | 17% slower, and it can be heard | 34% slower |
+
+The last four belong to the [guards](guards.md). Their visors glow in any color.
 
 Weight also makes running, climbing and
 blows cost more breath. Rattling can be heard by others, and makes you easier to notice.
@@ -34,7 +40,7 @@ walls stop them, and the same zones count as for bullets.
 | Combat knife | 18 | 2.4 | 2.5 | Quiet. Causes bleeding |
 | Machete | 30 | 3 | 1.3 | Causes bleeding |
 
-The crowbar opens the doors in the tag `subvoid:weak_doors`, which are Minecraft's doors and trapdoors, with iron ones.
+The crowbar opens the doors in the tag `subvoid:weak_doors`, which are Minecraft's doors and trapdoors, with iron ones, and works on [locked containers](containers.md).
 
 ## Numbers and lag
 

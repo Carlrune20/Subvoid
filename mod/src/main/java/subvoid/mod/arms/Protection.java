@@ -12,6 +12,7 @@ import net.minecraft.tags.TagKey;
 import net.minecraft.world.damagesource.DamageType;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.neoforged.bus.api.EventPriority;
@@ -23,6 +24,7 @@ import net.neoforged.neoforge.registries.datamaps.DataMapType;
 import net.neoforged.neoforge.registries.datamaps.RegisterDataMapTypesEvent;
 import org.jetbrains.annotations.Nullable;
 import subvoid.mod.Subvoid;
+import subvoid.mod.body.Backpacks;
 import subvoid.mod.body.Body;
 import subvoid.sim.arms.Armor;
 import subvoid.sim.arms.Figure;
@@ -93,7 +95,8 @@ public final class Protection {
         return new Overall(bullets, blades, blunt);
     }
 
-    public static double weight(LivingEntity wearer) { return pieces(wearer).stream().mapToDouble(piece -> armor(piece).weight()).sum(); }
+    /** The weight of armor and backpacks. */
+    public static double weight(LivingEntity wearer) { return pieces(wearer).stream().mapToDouble(piece -> armor(piece).weight()).sum() + (wearer instanceof Player player ? Backpacks.weight(player) : 0); }
 
     public static double noise(LivingEntity wearer) { return pieces(wearer).stream().mapToDouble(piece -> armor(piece).noise()).sum(); }
 

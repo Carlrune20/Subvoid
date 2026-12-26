@@ -1,0 +1,54 @@
+{
+  "format": 1,
+  "size": [8,6,4],
+  "palette": {
+    "l": "subvoid:lab_tile",
+    "a": "subvoid:lab_service_wall",
+    "s": "subvoid:steel_storage_crate[facing=east]",
+    "r": "subvoid:rusty_cargo_crate[facing=east]",
+    "b": "subvoid:lab_panel_bolted",
+    "t": "subvoid:teal_panel"
+  },
+  "layers": [
+    [
+      ".llllll.",
+      ".llllll.",
+      ".llllll.",
+      ".llllll."
+    ],
+    [
+      " a    a ",
+      " as   a ",
+      " ar   a ",
+      " a    a "
+    ],
+    [
+      " b    b ",
+      " b    b ",
+      " b    b ",
+      " b    b "
+    ],
+    [
+      " b    b ",
+      " b    b ",
+      " b    b ",
+      " b    b "
+    ],
+    [
+      " t    t ",
+      " t    t ",
+      " t    t ",
+      " t    t "
+    ],
+    [
+      " llllll ",
+      " llllll ",
+      " llllll ",
+      " llllll "
+    ]
+  ],
+  "wires": [],
+  "markers": {
+    "electrics_1": {"kind":"loot","at":[2,1,1]}
+  }
+}

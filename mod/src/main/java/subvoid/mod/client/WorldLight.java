@@ -53,7 +53,7 @@ public final class WorldLight {
     static void onLevelDrawn(RenderLevelStageEvent event) {
         Minecraft minecraft = Minecraft.getInstance();
         ClientLevel level = minecraft.level;
-        if (event.getStage() == RenderLevelStageEvent.Stage.AFTER_SKY && active(level)) Shine.clear();
+        if (event.getStage() == RenderLevelStageEvent.Stage.AFTER_SKY && active(level)) Shine.collect();
         if (event.getStage() != RenderLevelStageEvent.Stage.AFTER_LEVEL || !active(level)) return;
         float partialTick = event.getPartialTick().getGameTimeDeltaPartialTick(false);
         Vector3f sun = SkyView.sun(level, partialTick), light = sun.y > -0.02f ? sun : SkyView.moon(level, partialTick);

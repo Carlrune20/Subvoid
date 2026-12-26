@@ -3,6 +3,7 @@ package subvoid.mod.content;
 import java.util.Set;
 import java.util.function.Consumer;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.core.component.DataComponentMap;
 import net.minecraft.nbt.CompoundTag;
@@ -10,9 +11,14 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.block.state.StateDefinition;
+import net.minecraft.world.phys.AABB;
+import org.jetbrains.annotations.Nullable;
 import subvoid.api.Frame;
+import subvoid.api.Port;
 import subvoid.api.PowerResult;
 import subvoid.api.PowerSpec;
+import subvoid.sim.light.Flicker;
 import subvoid.sim.light.Glow;
 
 /** Electric lights. Each can shine in any color and at any brightness, and does what it is told over a data wire. See {@link Glow#told}. */
@@ -28,9 +34,38 @@ public final class Lights {
      * @param demand milliwatts at full brightness
      * @param reach light level at full brightness. It stays below 15, which is for surfaces that glow by themselves
      * @param color what it shines like until someone tells it otherwise
+     * @param strength the damage that breaks its glass
+     * @param side the only side with glass in it when it faces north, or null if there is glass all around
      */
-    record Kind(long demand, int reach, String color) {
+    record Kind(long demand, int reach, String color, double strength, @Nullable Direction side) {
+        Kind(long demand, int reach, String color) { this(demand, reach, color, Glass.THIN, null); }
+
+        /** The same behind bars. */
+        Kind guarded() { return new Kind(demand, reach, color, Glass.GUARDED, side); }
+
         Glow fresh() { return new Glow(true, Glow.COLORS.get(color), Glow.FULL); }
+    }
+
+    /** A light that stands on the floor, or is a whole block. */
+    static final class Standing extends MachineBlock.Facing {
+        Standing(Properties properties, Factory factory, AABB shape, Port... ports) { super(properties, factory, shape, ports); }
+
+        @Override
+        protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> builder) {
+            super.createBlockStateDefinition(builder);
+            builder.add(Glass.STATE);
+        }
+    }
+
+    /** A light on a wall, a floor or a ceiling. */
+    static final class Hanging extends MachineBlock.Mounted {
+        Hanging(Properties properties, Factory factory, AABB shape, Port... ports) { super(properties, factory, shape, ports); }
+
+        @Override
+        protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> builder) {
+            super.createBlockStateDefinition(builder);
+            builder.add(Glass.STATE);
+        }
     }
 
     /** Runs on the power from its wire. */
@@ -41,6 +76,7 @@ public final class Lights {
         private static final int PAUSE = 4;
 
         final Kind kind;
+        private final Glass glass;
         private Glow glow, wanted;
         private int wait;
         private long received;
@@ -49,7 +85,13 @@ public final class Lights {
             super(pos, state);
             this.kind = kind;
             glow = wanted = kind.fresh();
+            glass = new Glass(this, kind.strength, 0, face -> kind.side == null || face == (kind.side.getAxis().isVertical() ? kind.side : getBlockState().getValue(MachineBlock.Facing.FACING)));
         }
+
+        @Override final Glass glass() { return glass; }
+
+        /** Whether it would shine if it had power. */
+        final boolean burns() { return glow.on() && !glass.broken(); }
 
         public final Glow glow() { return glow; }
 
@@ -77,17 +119,18 @@ public final class Lights {
 
         final long demand() { return Math.max(1, kind.demand * glow.brightness() / Glow.FULL); }
 
-        @Override public PowerSpec power(String port) { return glow.on() && port.equals("power") ? PowerSpec.load(demand(), 0) : PowerSpec.NONE; }
+        @Override public PowerSpec power(String port) { return burns() && port.equals("power") ? PowerSpec.load(demand(), 0) : PowerSpec.NONE; }
 
         @Override
         public void powered(String port, PowerResult result) {
             if (!port.equals("power")) return;
             received = result.received();
-            lit(glow.on() && received * 2 >= demand());
+            lit(received * 2 >= demand());
         }
 
-        final void lit(boolean on) {
-            active(on);
+        /** @param powered whether it has enough power to shine */
+        final void lit(boolean powered) {
+            active(powered && burns() && !(glass.damaged() && Flicker.dark(worldPosition.asLong(), level.getGameTime())));
             shine();
         }
 
@@ -99,7 +142,10 @@ public final class Lights {
 
         final String color() { return glow.name() + (glow.brightness() == Glow.FULL ? "" : " " + glow.brightness() + "%"); }
 
-        @Override public String reading() { return glow.on() ? Machines.watts(received) + " of " + Machines.watts(demand()) + ", " + color() : "switched off"; }
+        @Override public final String reading() { return shattered() ? "broken" : damaged() ? report() + ", cracked" : report(); }
+
+        /** What the meter says while its glass is whole. */
+        String report() { return glow.on() ? Machines.watts(received) + " of " + Machines.watts(demand()) + ", " + color() : "switched off"; }
 
         // Saving, and what clients see
 
@@ -177,12 +223,12 @@ public final class Lights {
             if (!port.equals("power")) return;
             powered = result.received() * 2 >= CHARGING;
             int before = stored;
-            stored = Math.clamp(stored + (powered ? 2 : glow().on() ? -1 : 0), 0, CAPACITY);
+            stored = Math.clamp(stored + (powered ? 2 : burns() ? -1 : 0), 0, CAPACITY);
             if (stored != before) changed();
-            lit(!powered && glow().on() && stored > 0);
+            lit(!powered && stored > 0);
         }
 
-        @Override public String reading() { return (powered ? "standing by" : !glow().on() ? "switched off" : stored > 0 ? "on" : "empty") + ", " + stored * 100 / CAPACITY + "%, " + color(); }
+        @Override String report() { return (powered ? "standing by" : !glow().on() ? "switched off" : stored > 0 ? "on" : "empty") + ", " + stored * 100 / CAPACITY + "%, " + color(); }
 
         @Override
         protected void saveAdditional(CompoundTag tag, HolderLookup.Provider registries) {
@@ -210,19 +256,19 @@ public final class Lights {
         @Override public boolean usable() { return true; }
         @Override public void use(Player player) { tell(glow().on() ? "0" : "1"); }
 
-        @Override public PowerSpec power(String port) { return port.equals("power") && (stored < CAPACITY || glow().on()) ? PowerSpec.load(CHARGING, 0) : PowerSpec.NONE; }
+        @Override public PowerSpec power(String port) { return port.equals("power") && (stored < CAPACITY || burns()) ? PowerSpec.load(CHARGING, 0) : PowerSpec.NONE; }
 
         @Override
         public void powered(String port, PowerResult result) {
             if (!port.equals("power")) return;
             powered = result.received() * 2 >= CHARGING;
             int before = stored;
-            stored = Math.clamp(stored + (powered ? 4 * Glow.FULL : glow().on() ? -glow().brightness() : 0), 0, CAPACITY);
+            stored = Math.clamp(stored + (powered ? 4 * Glow.FULL : burns() ? -glow().brightness() : 0), 0, CAPACITY);
             if (stored != before) changed();
-            lit(glow().on() && (powered || stored > 0));
+            lit(powered || stored > 0);
         }
 
-        @Override public String reading() { return (glow().on() ? stored > 0 || powered ? "on" : "empty" : "switched off") + ", " + (int) (stored * 100L / CAPACITY) + "%, " + color(); }
+        @Override String report() { return (glow().on() ? stored > 0 || powered ? "on" : "empty" : "switched off") + ", " + (int) (stored * 100L / CAPACITY) + "%, " + color(); }
 
         // The item remembers what is left
 

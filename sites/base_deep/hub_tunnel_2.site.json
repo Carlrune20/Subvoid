@@ -1,0 +1,80 @@
+{
+  "format": 1,
+  "size": [8,6,8],
+  "palette": {
+    "i": "subvoid:industrial_floor",
+    "b": "subvoid:blue_steel_hazard",
+    "h": "subvoid:hazard_base_concrete",
+    "s": "subvoid:steel_storage_crate[facing=south]",
+    "r": "subvoid:raw_cast_concrete",
+    "c": "subvoid:caged_hanging_pendant[active=false,face=ceiling,facing=north,glass=whole]"
+  },
+  "layers": [
+    [
+      "iiiiiiii",
+      "iiiiiiii",
+      "iiiiiiii",
+      "iiibbiii",
+      "iiibbiii",
+      "iiiiiiii",
+      "iiiiiiii",
+      "iiiiiiii"
+    ],
+    [
+      "hh    hh",
+      "hs     h",
+      "        ",
+      "        ",
+      "        ",
+      "        ",
+      "h      h",
+      "hh    hh"
+    ],
+    [
+      "rr    rr",
+      "r      r",
+      "        ",
+      "        ",
+      "        ",
+      "        ",
+      "r      r",
+      "rr    rr"
+    ],
+    [
+      "rr    rr",
+      "r      r",
+      "        ",
+      "        ",
+      "        ",
+      "        ",
+      "r      r",
+      "rr    rr"
+    ],
+    [
+      "rr    rr",
+      "r      r",
+      "        ",
+      "        ",
+      "    c   ",
+      "        ",
+      "r      r",
+      "rr    rr"
+    ],
+    [
+      "rrrrrrrr",
+      "rrrrrrrr",
+      "rrrrrrrr",
+      "rrrrrrrr",
+      "rrrrrrrr",
+      "rrrrrrrr",
+      "rrrrrrrr",
+      "rrrrrrrr"
+    ]
+  ],
+  "wires": [],
+  "markers": {
+    "data": {"kind":"link","at":[4,4,4]},
+    "guard_1": {"kind":"spawn","at":[3,1,3]},
+    "power": {"kind":"link","at":[4,4,4]}
+  }
+}

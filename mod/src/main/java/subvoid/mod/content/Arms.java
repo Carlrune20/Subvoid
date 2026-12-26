@@ -1,13 +1,17 @@
 package subvoid.mod.content;
 
+import com.mojang.serialization.Codec;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
+import java.util.function.Supplier;
 import java.util.stream.Stream;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.Holder;
+import net.minecraft.core.component.DataComponentType;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.network.chat.Component;
+import net.minecraft.network.codec.ByteBufCodecs;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.world.entity.Entity;
@@ -28,7 +32,9 @@ import subvoid.mod.arms.AmmoItem;
 import subvoid.mod.arms.GunItem;
 import subvoid.mod.arms.Guns;
 import subvoid.mod.arms.MeleeItem;
+import subvoid.mod.arms.Mods;
 import subvoid.mod.arms.Protection;
+import subvoid.mod.guard.GuardEgg;
 
 /** Weapons and armor. Their numbers are in the data files. Guns without any cannot shoot yet. */
 public final class Arms {
@@ -44,12 +50,16 @@ public final class Arms {
         @Override
         public void appendHoverText(ItemStack stack, TooltipContext context, List<Component> lines, TooltipFlag flag) { lines.add(Component.translatable("subvoid.target").withStyle(ChatFormatting.GRAY)); }
     });
+    public static final DeferredItem<GuardEgg> GUARD = ITEMS.registerItem("guard_spawner", GuardEgg::new);
     public static final List<DeferredItem<MeleeItem>> MELEE = List.of(melee("steel_pipe", MeleeItem.Tool.NONE), melee("wrench", MeleeItem.Tool.WRENCH), melee("crowbar", MeleeItem.Tool.CROWBAR), melee("combat_knife", MeleeItem.Tool.NONE), melee("scrap_machete", MeleeItem.Tool.NONE));
+
+    private static final DeferredRegister.DataComponents COMPONENTS = DeferredRegister.createDataComponents(Registries.DATA_COMPONENT_TYPE, Subvoid.ID);
+    private static final Supplier<DataComponentType<Integer>> VISOR = COMPONENTS.registerComponentType("visor", b -> b.persistent(Codec.INT).networkSynchronized(ByteBufCodecs.INT));
 
     private static final Holder<ArmorMaterial> MATERIAL = MATERIALS.register("armor", () -> new ArmorMaterial(Map.of(), 0, SoundEvents.ARMOR_EQUIP_LEATHER,
             () -> Ingredient.EMPTY, List.of(new ArmorMaterial.Layer(Subvoid.id("armor"))), 0, 0));
     /** Every piece, set by set, from head to feet. */
-    public static final List<DeferredItem<Armor>> ARMOR = armor("scavenger", "scrap", "kevlar", "composite");
+    public static final List<DeferredItem<Armor>> ARMOR = armor("scavenger", "scrap", "kevlar", "composite", "rifleman", "breach", "comms", "vanguard");
 
     static {
         TABS.register("arms", () -> CreativeModeTab.builder().title(Component.translatable("itemGroup.subvoid.arms")).withTabsBefore(Subvoid.id("main"))
@@ -59,8 +69,14 @@ public final class Arms {
 
     private Arms() {}
 
+    /** The color of what glows on a piece of armor, such as a visor. */
+    public static int visor(ItemStack armor) { return armor.getOrDefault(VISOR, Mods.GREEN) & 0xFFFFFF; }
+
+    public static void visor(ItemStack armor, int color) { armor.set(VISOR, color); }
+
     public static void register(IEventBus bus) {
         ITEMS.register(bus);
+        COMPONENTS.register(bus);
         MATERIALS.register(bus);
         TABS.register(bus);
     }

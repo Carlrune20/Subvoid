@@ -1,0 +1,56 @@
+{
+  "format": 1,
+  "size": [8,6,4],
+  "palette": {
+    "i": "subvoid:industrial_floor",
+    "h": "subvoid:hazard_base_concrete",
+    "s": "subvoid:steel_storage_crate[facing=south]",
+    "r": "subvoid:rusty_cargo_crate[facing=south]",
+    "c": "subvoid:container_door[facing=south,hinge=left,open=false]",
+    "o": "subvoid:container_door[facing=south,hinge=right,open=false]",
+    "a": "subvoid:raw_cast_concrete"
+  },
+  "layers": [
+    [
+      "iiiiiiii",
+      "iiiiiiii",
+      "iiiiiiii",
+      "iiiiiiii"
+    ],
+    [
+      "hhhhhhhh",
+      "hss  rsh",
+      "h      h",
+      "hhhcohhh"
+    ],
+    [
+      "aaaaaaaa",
+      "a r    a",
+      "a      a",
+      "aaacoaaa"
+    ],
+    [
+      "aaaaaaaa",
+      "a      a",
+      "a      a",
+      "aaaaaaaa"
+    ],
+    [
+      "aaaaaaaa",
+      "a      a",
+      "a      a",
+      "aaaaaaaa"
+    ],
+    [
+      "aaaaaaaa",
+      "aaaaaaaa",
+      "aaaaaaaa",
+      "aaaaaaaa"
+    ]
+  ],
+  "wires": [],
+  "markers": {
+    "machinery_1": {"kind":"loot","at":[5,1,1]},
+    "parts_1": {"kind":"loot","at":[1,1,1]}
+  }
+}

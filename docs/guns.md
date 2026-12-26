@@ -25,7 +25,27 @@ Bullets drop, and past their full range they lose damage, down to 35%. Power dec
 | 4 | Steel |
 
 A wall of the same tier as the bullet only lets it through when it is thinner than about 70 cm. One tier more is enough for a whole block, with
-part of the damage. Bullets do not break blocks yet.
+part of the damage. Bullets break lights and screens. They do not
+break other blocks yet.
+
+## Lights and screens
+
+| Target | What it takes |
+| --- | --- |
+| Most lights, screens, terminals | One bullet |
+| Lights behind bars: Reinforced Cage Light, Bulkhead Wall Lamp, Caged Hanging Pendant, Industrial Floodlight, Flush Ground Marker, Portable Work Lantern | 45 damage, which is three shots of a pistol. They crack first, and flicker until they break |
+| Bullet-Resistant Screen | 150 damage from bullets with a power of 4 or more: two shots of the railgun, or five armor-piercing rounds of a marksman rifle. Weaker bullets do nothing to it, and do not get through |
+
+Click a cracked or broken one with a wrench to repair it. Taking it down and putting it up again repairs it too.
+
+- A broken light is dark and takes no power. Its battery, if it has one, keeps its charge. The meter and `cat /dev/lamp0` say `broken`.
+- Screens of one display break one by one, and the others go on. When all are broken, the keyboard moves on to the next display of its computer.
+- A computer keeps running behind a broken screen, a terminal too. Others can still reach it over the network. A terminal only breaks from the front.
+- Walls and floors with lights in them break only on the side where the lights are.
+- Lights and screens on moving elevators and doors do not break.
+
+In a [site](editor.md), the block state `glass` is `whole`, `cracked` or `broken`, for places that have seen a fight. The numbers are in `Glass.java` and `Content.java`. Whoever
+shoots, `Bullets.damage` is what does this to a block.
 
 ## Loading
 
@@ -35,6 +55,20 @@ Armor-piercing rounds have 1 more power and 25% less damage. Hollow-point rounds
 The railgun takes its shots out of [lithium cells](batteries.md), which stay when they are empty.
 
 Guns do not wear out or jam.
+
+## Parts
+
+The CS-CR3, KD-AR14, CS-AR20, KD-BR7, KD-DM11 and the pump shotgun can have parts on them. For now they only come on the guns of [guards](guards.md), who drop them sometimes.
+
+| Part | What it does |
+| --- | --- |
+| Laser | 40% less spread from the hip. The line is only there while someone aims |
+| Holographic sight | 15% less spread and a little zoom |
+| Scope | Three times closer and 40% less spread, but slower to get up |
+| Suppressor | Shots are heard up to 14 blocks away instead of 64, without a flash. 10% less range |
+| Foregrip | 20% less kick |
+
+They are the component `subvoid:mods`: `/give @s subvoid:cs_cr3[subvoid:mods={fitted:["laser","sight"],laser:65280}]`. Their models are `models/item/mod_*.json`.
 
 ## Numbers
 

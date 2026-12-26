@@ -4,6 +4,7 @@ import java.util.Set;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.nbt.CompoundTag;
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.Container;
 import net.minecraft.world.ContainerHelper;
 import net.minecraft.world.Containers;
@@ -14,8 +15,12 @@ import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.state.BlockState;
 import net.neoforged.neoforge.client.model.data.ModelData;
 import net.neoforged.neoforge.client.model.data.ModelProperty;
+import subvoid.api.BlockKey;
+import subvoid.api.PortKey;
 import subvoid.api.PowerResult;
 import subvoid.api.PowerSpec;
+import subvoid.mod.wiring.LevelNetwork;
+import subvoid.sim.BusNetwork;
 
 /** A battery made of the cells that people put in it. */
 public final class CellBank extends Machines.Lasting {
@@ -28,6 +33,8 @@ public final class CellBank extends Machines.Lasting {
     private final Cells cells;
     private long flow;
     private PowerCell.Shown shown = PowerCell.Shown.EMPTY;
+    /** Whether nobody has touched it since the world made it. It gives power until then, but keeps its charge, so that a place that people find still has light. */
+    private boolean sealed;
 
     CellBank(BlockPos pos, BlockState state, PowerCell kind, int places) {
         super(pos, state);
@@ -76,12 +83,30 @@ public final class CellBank extends Machines.Lasting {
 
     // People
 
+    /** From now on its charge is used up. */
+    private void touch() {
+        if (!sealed) return;
+        sealed = false;
+        changed();
+    }
+
+    /** Someone puts a cable on this port. If a sealed battery on the same wires stayed sealed, it would be a source of power without end. */
+    static void touch(ServerLevel level, PortKey port) {
+        BusNetwork bus = LevelNetwork.of(level).bus;
+        if (bus.machine(port.block()) instanceof CellBank bank) bank.touch();
+        for (BlockKey at : bus.connected(port)) if (bus.machine(at) instanceof CellBank bank) bank.touch();
+    }
+
     @Override public boolean usable() { return true; }
-    @Override public void use(Player player) { CellMenu.open(player, this); }
+    @Override public void use(Player player) {
+        touch();
+        CellMenu.open(player, this);
+    }
     @Override public boolean accepts(ItemStack stack) { return cells.canPlaceItem(0, stack) && cells.getItems().stream().anyMatch(ItemStack::isEmpty); }
 
     @Override
     public void insert(Player player, ItemStack stack) {
+        touch();
         for (int i = 0; i < cells.getContainerSize(); i++) {
             if (!cells.getItem(i).isEmpty()) continue;
             cells.setItem(i, stack.split(1));
@@ -98,7 +123,7 @@ public final class CellBank extends Machines.Lasting {
     @Override
     public void powered(String port, PowerResult result) {
         flow = result.charged();
-        if (flow == 0) return;
+        if (flow == 0 || sealed) return;
         PowerCell.flow(cells.getItems(), flow);
         refresh();
     }
@@ -106,23 +131,25 @@ public final class CellBank extends Machines.Lasting {
     @Override
     public String reading() {
         long count = cells.getItems().stream().filter(PowerCell::is).count();
-        return PowerCell.mah(PowerCell.stored(cells.getItems()), PowerCell.capacity(cells.getItems())) + ", " + Machines.watts(flow) + ", " + count + " of " + cells.getContainerSize() + " cells";
+        return PowerCell.mah(PowerCell.stored(cells.getItems()), PowerCell.capacity(cells.getItems())) + ", " + Machines.watts(flow) + ", " + count + " of " + cells.getContainerSize() + " cells" + (sealed ? ", sealed" : "");
     }
 
     // Saving, and what clients see
 
-    /** Sites say how many cells it starts with, and how full they are in percent. */
-    @Override public Set<String> settingNames() { return Set.of("cells", "charge"); }
+    /** Sites say how many cells it starts with, how full they are in percent, and whether it is sealed. */
+    @Override public Set<String> settingNames() { return Set.of("cells", "charge", "sealed"); }
 
     @Override
     protected void saveAdditional(CompoundTag tag, HolderLookup.Provider registries) {
         super.saveAdditional(tag, registries);
         ContainerHelper.saveAllItems(tag, cells.getItems(), registries);
+        tag.putBoolean("sealed", sealed);
     }
 
     @Override
     protected void loadAdditional(CompoundTag tag, HolderLookup.Provider registries) {
         super.loadAdditional(tag, registries);
+        sealed = tag.contains("sealed") ? tag.getBoolean("sealed") : setting("sealed").equals("true");
         cells.getItems().clear();
         if (tag.contains("Items")) ContainerHelper.loadAllItems(tag, cells.getItems(), registries);
         else {

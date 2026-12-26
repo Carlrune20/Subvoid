@@ -1,15 +1,18 @@
 package subvoid.mod.content;
 
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.EnumMap;
 import java.util.List;
 import java.util.Map;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
+import net.minecraft.network.chat.Component;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.context.BlockPlaceContext;
 import net.minecraft.world.level.BlockGetter;
@@ -26,10 +29,12 @@ import net.minecraft.world.level.block.state.properties.BooleanProperty;
 import net.minecraft.world.level.block.state.properties.DirectionProperty;
 import net.minecraft.world.level.block.state.properties.DoorHingeSide;
 import net.minecraft.world.level.block.state.properties.EnumProperty;
+import net.minecraft.world.level.pathfinder.PathType;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.shapes.CollisionContext;
 import net.minecraft.world.phys.shapes.Shapes;
 import net.minecraft.world.phys.shapes.VoxelShape;
+import org.jetbrains.annotations.Nullable;
 
 /** The ways in which building blocks stand, and those that open. Shapes are given for a block that faces north. */
 public final class Structures {
@@ -202,23 +207,44 @@ public final class Structures {
         @Override protected BlockState updateShape(BlockState state, Direction side, BlockState neighbor, LevelAccessor level, BlockPos pos, BlockPos at) { return Ends.changed(state, side, neighbor); }
     }
 
-    /** Lies with its flanges at the top and the bottom. */
+    /** Lies with its flanges at the top and the bottom. An upright one is open to the north and the south, or to the east and the west if it is turned. */
     public static final class Beam extends RotatedPillarBlock {
-        private final VoxelShape upright;
-        private final Map<Direction, VoxelShape> lying;
+        public static final BooleanProperty TURNED = BooleanProperty.create("turned");
+
+        private final Map<Direction, VoxelShape> upright, lying;
 
         /** @param lying along z */
         public Beam(Properties properties, VoxelShape upright, VoxelShape lying) {
             super(properties);
-            this.upright = upright;
+            this.upright = around(upright);
             this.lying = around(lying);
+            registerDefaultState(defaultBlockState().setValue(TURNED, false));
+        }
+
+        @Override
+        protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> builder) {
+            super.createBlockStateDefinition(builder);
+            builder.add(TURNED);
+        }
+
+        /** An upright one is open to whoever puts it down. */
+        @Override
+        public BlockState getStateForPlacement(BlockPlaceContext context) {
+            BlockState state = super.getStateForPlacement(context);
+            return state.setValue(TURNED, state.getValue(AXIS) == Direction.Axis.Y && context.getHorizontalDirection().getAxis() == Direction.Axis.X);
+        }
+
+        @Override
+        protected BlockState rotate(BlockState state, Rotation rotation) {
+            boolean quarter = rotation == Rotation.CLOCKWISE_90 || rotation == Rotation.COUNTERCLOCKWISE_90;
+            return quarter && state.getValue(AXIS) == Direction.Axis.Y ? state.cycle(TURNED) : super.rotate(state, rotation);
         }
 
         @Override
         protected VoxelShape getShape(BlockState state, BlockGetter level, BlockPos pos, CollisionContext context) {
             return switch (state.getValue(AXIS)) {
                 case X -> lying.get(Direction.EAST);
-                case Y -> upright;
+                case Y -> upright.get(state.getValue(TURNED) ? Direction.EAST : Direction.NORTH);
                 case Z -> lying.get(Direction.NORTH);
             };
         }
@@ -337,7 +363,7 @@ public final class Structures {
         private static DoorHingeSide other(DoorHingeSide hinge) { return hinge == DoorHingeSide.LEFT ? DoorHingeSide.RIGHT : DoorHingeSide.LEFT; }
 
         /** Whatever opens together with one block of a door. */
-        private List<BlockPos> leaves(Level level, BlockPos pos, BlockState state) {
+        private List<BlockPos> leaves(BlockGetter level, BlockPos pos, BlockState state) {
             Direction free = state.getValue(HINGE) == DoorHingeSide.LEFT ? left(state).getOpposite() : left(state);
             List<BlockPos> all = new ArrayList<>();
             for (Direction way : List.of(Direction.UP, Direction.DOWN))
@@ -355,10 +381,42 @@ public final class Structures {
         @Override
         protected InteractionResult useWithoutItem(BlockState state, Level level, BlockPos pos, Player player, BlockHitResult hit) {
             if (level.isClientSide) return InteractionResult.SUCCESS;
-            boolean open = !state.getValue(OPEN);
-            for (BlockPos at : leaves(level, pos, state)) level.setBlock(at, level.getBlockState(at).setValue(OPEN, open), UPDATE_CLIENTS | UPDATE_NEIGHBORS);
-            level.playSound(null, pos, open ? SoundEvents.IRON_DOOR_OPEN : SoundEvents.IRON_DOOR_CLOSE, SoundSource.BLOCKS, 1, 0.7f);
+            if (!state.getValue(OPEN) && locked(level, pos, state)) {
+                player.displayClientMessage(Component.translatable("subvoid.lock.door"), true);
+                level.playSound(null, pos, SoundEvents.CHAIN_PLACE, SoundSource.BLOCKS, 0.8f, 0.6f);
+                return InteractionResult.CONSUME;
+            }
+            open(level, pos, state, !state.getValue(OPEN));
             return InteractionResult.CONSUME;
         }
+
+        /** Opens or closes all of a door, which can be several blocks high and have two leaves. */
+        public void open(Level level, BlockPos pos, BlockState state, boolean open) {
+            for (BlockPos at : leaves(level, pos, state)) level.setBlock(at, level.getBlockState(at).setValue(OPEN, open), UPDATE_CLIENTS | UPDATE_NEIGHBORS);
+            level.playSound(null, pos, open ? SoundEvents.IRON_DOOR_OPEN : SoundEvents.IRON_DOOR_CLOSE, SoundSource.BLOCKS, 1, 0.7f);
+        }
+
+        /** Whether a door lock beside any block of it is shut. */
+        private boolean locked(BlockGetter level, BlockPos pos, BlockState state) {
+            return leaves(level, pos, state).stream().anyMatch(at -> Arrays.stream(Direction.values()).anyMatch(side -> level.getBlockEntity(at.relative(side)) instanceof Locker lock && lock.kind.door() && lock.shut()));
+        }
+
+        /** Opens the door that a lock is beside. */
+        static void openBeside(Level level, BlockPos lock) {
+            for (Direction side : Direction.values()) {
+                BlockPos at = lock.relative(side);
+                BlockState state = level.getBlockState(at);
+                if (!(state.getBlock() instanceof ContainerDoor door)) continue;
+                if (!state.getValue(OPEN)) door.open(level, at, state, true);
+                return;
+            }
+        }
+
+        /** A locked door cannot be dug up. */
+        @Override
+        protected float getDestroyProgress(BlockState state, Player player, BlockGetter level, BlockPos pos) { return !state.getValue(OPEN) && locked(level, pos, state) ? 0 : super.getDestroyProgress(state, player, level, pos); }
+
+        /** Those who can open doors can plan a way through. */
+        @Override public PathType getBlockPathType(BlockState state, BlockGetter level, BlockPos pos, @Nullable Mob mob) { return state.getValue(OPEN) ? PathType.DOOR_OPEN : PathType.DOOR_WOOD_CLOSED; }
     }
 }

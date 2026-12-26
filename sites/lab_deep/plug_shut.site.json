@@ -1,0 +1,20 @@
+{
+  "format": 1,
+  "size": [2,3,1],
+  "palette": {
+    "l": "subvoid:lab_panel_clamped"
+  },
+  "layers": [
+    [
+      "ll"
+    ],
+    [
+      "ll"
+    ],
+    [
+      "ll"
+    ]
+  ],
+  "wires": [],
+  "markers": {}
+}

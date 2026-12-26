@@ -1,0 +1,102 @@
+{
+  "format": 1,
+  "size": [12,8,8],
+  "palette": {
+    "k": "subvoid:keep_clear_tile",
+    "a": "subvoid:alloy_deck",
+    "s": "subvoid:steel_i_beam[axis=z,turned=false]",
+    "r": "subvoid:raw_cast_concrete",
+    "t": "subvoid:steel_grating_slab[type=top,waterlogged=false]",
+    "e": "subvoid:retaining_wall[axis=x,down=false,up=false]",
+    "l": "subvoid:steel_h_column[axis=y]",
+    "b": "subvoid:blue_steel_hazard",
+    "u": "subvoid:status_light_wall[active=false,facing=north,glass=whole]"
+  },
+  "layers": [
+    [
+      "kasasaasasak",
+      "krsrsrrsrsrk",
+      "kasasaasasak",
+      "kasasaasasak",
+      "krsrsrrsrsrk",
+      "kasasaasasak",
+      "kasas asasak",
+      "krsrsttsrsrk"
+    ],
+    [
+      "eeeeeeeeeeee",
+      "  l l  l l  ",
+      "  bbb  bbb  ",
+      "            ",
+      "            ",
+      "            ",
+      "     u      ",
+      "            "
+    ],
+    [
+      "eeeeeeeeeeee",
+      "            ",
+      "  bbb  bbb  ",
+      "            ",
+      "            ",
+      "            ",
+      "            ",
+      "            "
+    ],
+    [
+      "            ",
+      "            ",
+      "            ",
+      "            ",
+      "            ",
+      "            ",
+      "            ",
+      "            "
+    ],
+    [
+      "            ",
+      "            ",
+      "            ",
+      "            ",
+      "            ",
+      "            ",
+      "            ",
+      "            "
+    ],
+    [
+      "            ",
+      "            ",
+      "            ",
+      "            ",
+      "            ",
+      "            ",
+      "            ",
+      "            "
+    ],
+    [
+      "            ",
+      "            ",
+      "            ",
+      "            ",
+      "            ",
+      "            ",
+      "            ",
+      "            "
+    ],
+    [
+      "            ",
+      "            ",
+      "            ",
+      "            ",
+      "            ",
+      "            ",
+      "            ",
+      "            "
+    ]
+  ],
+  "wires": [],
+  "markers": {
+    "data": {"kind":"link","at":[5,1,6]},
+    "power": {"kind":"link","at":[5,1,6]}
+  }
+}

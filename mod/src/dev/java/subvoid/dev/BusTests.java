@@ -495,14 +495,14 @@ public final class BusTests {
     private static boolean damaged(Disk disk) { return disk.contents().values().stream().anyMatch(text -> text != null && text.indexOf(Disk.LOST) >= 0); }
 
     /** Puts a terminal with power here, set up from saved data. */
-    static Terminal terminal(GameTestHelper t, BlockPos at, CompoundTag saved) {
+    public static Terminal terminal(GameTestHelper t, BlockPos at, CompoundTag saved) {
         t.setBlock(at, Content.TERMINAL.get().defaultBlockState());
         machine(t, at).loadWithComponents(saved, t.getLevel().registryAccess());
         connect(t, SOURCE, "power", at, "power", 2_000_000);
         return (Terminal) machine(t, at);
     }
 
-    private static CompoundTag settings(String... pairs) {
+    static CompoundTag settings(String... pairs) {
         CompoundTag settings = new CompoundTag(), all = new CompoundTag();
         for (int i = 0; i < pairs.length; i += 2) settings.putString(pairs[i], pairs[i + 1]);
         all.put("settings", settings);
@@ -635,14 +635,14 @@ public final class BusTests {
         }).thenIdle(3).thenExecute(() -> t.assertTrue(hung(t).spans().isEmpty(), "It still hangs: " + hung(t).spans())).thenSucceed();
     }
 
-    static void floor(GameTestHelper t) {
+    public static void floor(GameTestHelper t) {
         for (int x = 0; x < 16; x++) for (int z = 0; z < 16; z++) t.setBlock(x, 1, z, Content.CONCRETE.get());
     }
 
     /** Fills the space under the lamp, where its wire ends, so that there is no way around. */
     private static void bury(GameTestHelper t, Block block) { t.setBlock(LAMP.below(), block); }
 
-    static void generator(GameTestHelper t) {
+    public static void generator(GameTestHelper t) {
         t.setBlock(SOURCE, Content.GENERATOR.get().defaultBlockState());
         machine(t, SOURCE).use();
     }

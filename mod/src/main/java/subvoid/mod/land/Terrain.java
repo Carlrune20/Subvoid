@@ -12,17 +12,20 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.util.KeyDispatchDataCodec;
 import net.minecraft.util.StringRepresentable;
 import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.chunk.ChunkGenerator;
 import net.minecraft.world.level.dimension.LevelStem;
 import net.minecraft.world.level.levelgen.Aquifer;
 import net.minecraft.world.level.levelgen.DensityFunction;
 import net.minecraft.world.level.levelgen.NoiseBasedChunkGenerator;
 import net.minecraft.world.level.levelgen.NoiseGeneratorSettings;
+import net.minecraft.world.level.levelgen.RandomState;
 import net.minecraft.world.level.levelgen.SurfaceRules;
 import net.minecraft.world.level.levelgen.synth.NormalNoise;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.neoforge.common.NeoForge;
 import net.neoforged.neoforge.event.server.ServerAboutToStartEvent;
 import net.neoforged.neoforge.registries.DeferredRegister;
+import org.jetbrains.annotations.Nullable;
 import subvoid.mod.Subvoid;
 import subvoid.sim.land.Land;
 
@@ -65,6 +68,9 @@ public final class Terrain {
 
     /** The land of a world. */
     public static Land of(ServerLevel level) { return landOf(level.getChunkSource().randomState().getOrCreateNoise(SEED)); }
+
+    /** The land that this generator makes, or null if it is not that of our planet. */
+    public static @Nullable Land of(ChunkGenerator generator, RandomState random) { return generator instanceof NoiseBasedChunkGenerator noise && noise.stable(PLANET) ? landOf(random.getOrCreateNoise(SEED)) : null; }
 
     /** The land of the world that this noise belongs to. */
     static Land landOf(NormalNoise noise) {

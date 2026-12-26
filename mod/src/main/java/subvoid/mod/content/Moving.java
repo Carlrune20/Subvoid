@@ -236,8 +236,9 @@ public final class Moving extends Entity implements IEntityWithComplexSpawn {
             assembly = assembly.lift(server, origin);
         }
         Integer goal = machine == null ? null : machine.goal();
+        Double hangs = machine == null ? null : machine.hangs();
         // Without its rope or a goal it settles at the nearest place where blocks can stand.
-        double to = goal == null ? nearest() : goal, way = to - along();
+        double to = hangs != null ? hangs : goal == null ? nearest() : goal, way = to - along();
         double step = Math.copySign(Math.min(Math.abs(way), machine == null ? Math.abs(way) : machine.speed()), way);
         boolean blocked = step != 0 && blocked(server, step);
         if (machine != null) machine.trouble(blocked ? "something is in the way" : "");
@@ -245,7 +246,7 @@ public final class Moving extends Entity implements IEntityWithComplexSpawn {
         entityData.set(END, (float) to);
         entityData.set(SPEED, (float) step);
         if (step != 0) move(step);
-        if (Math.abs(to - along()) < 1e-4 || machine == null) land(server, machine);
+        if (Math.abs(to - along()) < 1e-4 && Math.abs(to - nearest()) < 1e-4 || machine == null) land(server, machine);
     }
 
     /** Remembers which players are on board, even if their computers lag behind. */
@@ -394,6 +395,9 @@ public final class Moving extends Entity implements IEntityWithComplexSpawn {
 
         /** Where the blocks should go, or null to let them settle where they are. */
         @Nullable Integer goal();
+
+        /** An exact place where it holds them, which may be between two blocks. They only stand on their own at a whole one. Null if it has none. */
+        default @Nullable Double hangs() { return null; }
 
         /** Blocks per tick. */
         double speed();

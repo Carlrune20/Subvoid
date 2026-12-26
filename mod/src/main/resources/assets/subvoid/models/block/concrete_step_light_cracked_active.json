@@ -1,0 +1,7 @@
+{
+  "parent": "subvoid:block/concrete_step_light_active",
+  "textures": {
+    "particle": "subvoid:block/concrete_step_light_cracked",
+    "t": "subvoid:block/concrete_step_light_cracked"
+  }
+}

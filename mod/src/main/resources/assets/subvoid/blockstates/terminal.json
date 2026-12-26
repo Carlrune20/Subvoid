@@ -1,94 +1,207 @@
 {
-  "variants": {
-    "active=false,facing=north,phosphor=white": {
-      "model": "subvoid:block/terminal"
+  "multipart": [
+    {
+      "when": {
+        "facing": "north",
+        "active": "false"
+      },
+      "apply": {
+        "model": "subvoid:block/terminal"
+      }
     },
-    "active=false,facing=north,phosphor=green": {
-      "model": "subvoid:block/terminal"
+    {
+      "when": {
+        "facing": "north",
+        "active": "true",
+        "glass": "whole|cracked"
+      },
+      "apply": {
+        "model": "subvoid:block/terminal_active"
+      }
     },
-    "active=false,facing=north,phosphor=cyan": {
-      "model": "subvoid:block/terminal"
+    {
+      "when": {
+        "facing": "north",
+        "active": "true",
+        "glass": "broken"
+      },
+      "apply": {
+        "model": "subvoid:block/terminal"
+      }
     },
-    "active=true,facing=north,phosphor=white": {
-      "model": "subvoid:block/terminal_active"
+    {
+      "when": {
+        "facing": "east",
+        "active": "false"
+      },
+      "apply": {
+        "model": "subvoid:block/terminal",
+        "y": 90
+      }
     },
-    "active=true,facing=north,phosphor=green": {
-      "model": "subvoid:block/terminal_active"
+    {
+      "when": {
+        "facing": "east",
+        "active": "true",
+        "glass": "whole|cracked"
+      },
+      "apply": {
+        "model": "subvoid:block/terminal_active",
+        "y": 90
+      }
     },
-    "active=true,facing=north,phosphor=cyan": {
-      "model": "subvoid:block/terminal_active"
+    {
+      "when": {
+        "facing": "east",
+        "active": "true",
+        "glass": "broken"
+      },
+      "apply": {
+        "model": "subvoid:block/terminal",
+        "y": 90
+      }
     },
-    "active=false,facing=east,phosphor=white": {
-      "model": "subvoid:block/terminal",
-      "y": 90
+    {
+      "when": {
+        "facing": "south",
+        "active": "false"
+      },
+      "apply": {
+        "model": "subvoid:block/terminal",
+        "y": 180
+      }
     },
-    "active=false,facing=east,phosphor=green": {
-      "model": "subvoid:block/terminal",
-      "y": 90
+    {
+      "when": {
+        "facing": "south",
+        "active": "true",
+        "glass": "whole|cracked"
+      },
+      "apply": {
+        "model": "subvoid:block/terminal_active",
+        "y": 180
+      }
     },
-    "active=false,facing=east,phosphor=cyan": {
-      "model": "subvoid:block/terminal",
-      "y": 90
+    {
+      "when": {
+        "facing": "south",
+        "active": "true",
+        "glass": "broken"
+      },
+      "apply": {
+        "model": "subvoid:block/terminal",
+        "y": 180
+      }
     },
-    "active=true,facing=east,phosphor=white": {
-      "model": "subvoid:block/terminal_active",
-      "y": 90
+    {
+      "when": {
+        "facing": "west",
+        "active": "false"
+      },
+      "apply": {
+        "model": "subvoid:block/terminal",
+        "y": 270
+      }
     },
-    "active=true,facing=east,phosphor=green": {
-      "model": "subvoid:block/terminal_active",
-      "y": 90
+    {
+      "when": {
+        "facing": "west",
+        "active": "true",
+        "glass": "whole|cracked"
+      },
+      "apply": {
+        "model": "subvoid:block/terminal_active",
+        "y": 270
+      }
     },
-    "active=true,facing=east,phosphor=cyan": {
-      "model": "subvoid:block/terminal_active",
-      "y": 90
+    {
+      "when": {
+        "facing": "west",
+        "active": "true",
+        "glass": "broken"
+      },
+      "apply": {
+        "model": "subvoid:block/terminal",
+        "y": 270
+      }
     },
-    "active=false,facing=south,phosphor=white": {
-      "model": "subvoid:block/terminal",
-      "y": 180
+    {
+      "when": {
+        "facing": "north",
+        "glass": "cracked"
+      },
+      "apply": {
+        "model": "subvoid:block/terminal_cracks"
+      }
     },
-    "active=false,facing=south,phosphor=green": {
-      "model": "subvoid:block/terminal",
-      "y": 180
+    {
+      "when": {
+        "facing": "north",
+        "glass": "broken"
+      },
+      "apply": {
+        "model": "subvoid:block/terminal_broken"
+      }
     },
-    "active=false,facing=south,phosphor=cyan": {
-      "model": "subvoid:block/terminal",
-      "y": 180
+    {
+      "when": {
+        "facing": "east",
+        "glass": "cracked"
+      },
+      "apply": {
+        "model": "subvoid:block/terminal_cracks",
+        "y": 90
+      }
     },
-    "active=true,facing=south,phosphor=white": {
-      "model": "subvoid:block/terminal_active",
-      "y": 180
+    {
+      "when": {
+        "facing": "east",
+        "glass": "broken"
+      },
+      "apply": {
+        "model": "subvoid:block/terminal_broken",
+        "y": 90
+      }
     },
-    "active=true,facing=south,phosphor=green": {
-      "model": "subvoid:block/terminal_active",
-      "y": 180
+    {
+      "when": {
+        "facing": "south",
+        "glass": "cracked"
+      },
+      "apply": {
+        "model": "subvoid:block/terminal_cracks",
+        "y": 180
+      }
     },
-    "active=true,facing=south,phosphor=cyan": {
-      "model": "subvoid:block/terminal_active",
-      "y": 180
+    {
+      "when": {
+        "facing": "south",
+        "glass": "broken"
+      },
+      "apply": {
+        "model": "subvoid:block/terminal_broken",
+        "y": 180
+      }
     },
-    "active=false,facing=west,phosphor=white": {
-      "model": "subvoid:block/terminal",
-      "y": 270
+    {
+      "when": {
+        "facing": "west",
+        "glass": "cracked"
+      },
+      "apply": {
+        "model": "subvoid:block/terminal_cracks",
+        "y": 270
+      }
     },
-    "active=false,facing=west,phosphor=green": {
-      "model": "subvoid:block/terminal",
-      "y": 270
-    },
-    "active=false,facing=west,phosphor=cyan": {
-      "model": "subvoid:block/terminal",
-      "y": 270
-    },
-    "active=true,facing=west,phosphor=white": {
-      "model": "subvoid:block/terminal_active",
-      "y": 270
-    },
-    "active=true,facing=west,phosphor=green": {
-      "model": "subvoid:block/terminal_active",
-      "y": 270
-    },
-    "active=true,facing=west,phosphor=cyan": {
-      "model": "subvoid:block/terminal_active",
-      "y": 270
+    {
+      "when": {
+        "facing": "west",
+        "glass": "broken"
+      },
+      "apply": {
+        "model": "subvoid:block/terminal_broken",
+        "y": 270
+      }
     }
-  }
+  ]
 }

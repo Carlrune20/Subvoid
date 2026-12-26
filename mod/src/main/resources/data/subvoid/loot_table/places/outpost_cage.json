@@ -1,0 +1,150 @@
+{
+  "type": "minecraft:chest",
+  "pools": [
+    {
+      "rolls": 1,
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "name": "subvoid:cs_p04",
+          "weight": 6
+        },
+        {
+          "type": "minecraft:item",
+          "name": "subvoid:vx_k19",
+          "weight": 4
+        },
+        {
+          "type": "minecraft:item",
+          "name": "subvoid:cs_pd9",
+          "weight": 2
+        },
+        {
+          "type": "minecraft:item",
+          "name": "subvoid:br_sg12",
+          "weight": 1
+        }
+      ]
+    },
+    {
+      "rolls": {
+        "type": "minecraft:uniform",
+        "min": 1,
+        "max": 2
+      },
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "name": "subvoid:ammo_9mm",
+          "weight": 5,
+          "functions": [
+            {
+              "function": "minecraft:set_count",
+              "count": {
+                "type": "minecraft:uniform",
+                "min": 10,
+                "max": 24
+              }
+            }
+          ]
+        },
+        {
+          "type": "minecraft:item",
+          "name": "subvoid:ammo_buckshot",
+          "weight": 2,
+          "functions": [
+            {
+              "function": "minecraft:set_count",
+              "count": {
+                "type": "minecraft:uniform",
+                "min": 4,
+                "max": 8
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "rolls": {
+        "type": "minecraft:uniform",
+        "min": 0,
+        "max": 1
+      },
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "name": "subvoid:kevlar_chest",
+          "weight": 2
+        },
+        {
+          "type": "minecraft:item",
+          "name": "subvoid:kevlar_helmet",
+          "weight": 2
+        },
+        {
+          "type": "minecraft:item",
+          "name": "subvoid:scrap_chest",
+          "weight": 3
+        },
+        {
+          "type": "minecraft:item",
+          "name": "subvoid:scrap_helmet",
+          "weight": 3
+        }
+      ]
+    },
+    {
+      "rolls": 1,
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "name": "subvoid:bandage",
+          "weight": 4,
+          "functions": [
+            {
+              "function": "minecraft:set_count",
+              "count": {
+                "type": "minecraft:uniform",
+                "min": 1,
+                "max": 2
+              }
+            }
+          ]
+        },
+        {
+          "type": "minecraft:item",
+          "name": "subvoid:painkillers",
+          "weight": 2
+        },
+        {
+          "type": "minecraft:item",
+          "name": "subvoid:lithium_cell",
+          "weight": 2,
+          "functions": [
+            {
+              "function": "minecraft:set_count",
+              "count": {
+                "type": "minecraft:uniform",
+                "min": 1,
+                "max": 2
+              }
+            },
+            {
+              "function": "minecraft:set_components",
+              "components": {
+                "subvoid:energy": 64800000
+              }
+            }
+          ]
+        },
+        {
+          "type": "minecraft:item",
+          "name": "subvoid:patrol_pack",
+          "weight": 2
+        }
+      ]
+    }
+  ],
+  "random_sequence": "subvoid:places/outpost_cage"
+}

@@ -1,0 +1,346 @@
+package subvoid.mod.places;
+
+import java.util.ArrayDeque;
+import java.util.ArrayList;
+import java.util.Comparator;
+import java.util.Deque;
+import java.util.HashMap;
+import java.util.HashSet;
+import java.util.List;
+import java.util.Map;
+import java.util.Set;
+import java.util.TreeMap;
+import java.util.TreeSet;
+import java.util.UUID;
+import java.util.stream.Collectors;
+import java.util.stream.Stream;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.gametest.framework.GameTest;
+import net.minecraft.gametest.framework.GameTestHelper;
+import net.minecraft.nbt.CompoundTag;
+import net.minecraft.nbt.ListTag;
+import net.minecraft.nbt.Tag;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.util.RandomSource;
+import net.minecraft.world.RandomizableContainer;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.level.ChunkPos;
+import net.minecraft.world.level.EmptyBlockGetter;
+import net.minecraft.world.level.block.Rotation;
+import net.minecraft.world.level.block.entity.BlockEntity;
+import net.minecraft.world.level.levelgen.structure.BoundingBox;
+import net.minecraft.world.level.storage.loot.LootTable;
+import net.minecraft.world.phys.AABB;
+import net.minecraft.world.phys.shapes.BooleanOp;
+import net.minecraft.world.phys.shapes.Shapes;
+import net.minecraft.world.phys.shapes.VoxelShape;
+import net.neoforged.neoforge.gametest.GameTestHolder;
+import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+import subvoid.api.BlockKey;
+import subvoid.api.Wire;
+import subvoid.mod.Convert;
+import subvoid.mod.Subvoid;
+import subvoid.mod.content.ComputerMachine;
+import subvoid.mod.content.Content;
+import subvoid.mod.content.Directory;
+import subvoid.mod.content.Locker;
+import subvoid.mod.content.MachineBlock;
+import subvoid.mod.content.MachineBlockEntity;
+import subvoid.mod.content.Reactor;
+import subvoid.mod.content.Structures;
+import subvoid.mod.guard.Guard;
+import subvoid.mod.wiring.WireStorage;
+import subvoid.sim.net.Net;
+import subvoid.sim.shell.Disk;
+import subvoid.sim.steam.Core;
+
+/** All kinds of {@link Compound}. They stand far away from the usual place of a test, like the warehouses in {@link PlaceTests}. */
+@GameTestHolder(Subvoid.ID)
+@PrefixGameTestTemplate(false)
+public final class CompoundTests {
+    private static final Logger LOG = LoggerFactory.getLogger(CompoundTests.class);
+    private static final int SEEDS = 12, PLANS = 300;
+    /** What the grid of the reactor under a power plant has: six columns, and water channels everywhere except where fuel goes. */
+    private static final int COLUMNS = 6, CHANNELS = 28;
+    /** Ticks until all computers sent a report, and the collected ones are in a file. */
+    private static final int REPORTS = 3000;
+
+    private CompoundTests() {}
+
+    /** Whatever pieces a compound has, power and data get from each to the next. */
+    @GameTest(template = "empty", timeoutTicks = 2000)
+    public static void allCompoundsFitTogether(GameTestHelper t) {
+        for (CompoundKind kind : CompoundKind.values()) {
+            Set<String> used = new HashSet<>();
+            for (int seed = 0; seed < SEEDS; seed++) {
+                int size = kind.smallest + seed % (kind.largest - kind.smallest + 1);
+                Plan plan = kind.plan(size, RandomSource.create(seed));
+                int expected = 0;
+                for (Plan.Joint joint : plan.joints()) {
+                    Set<String> shared = new HashSet<>(Part.get(plan.spots().get(joint.a()).part()).links().keySet());
+                    shared.retainAll(Part.get(plan.spots().get(joint.b()).part()).links().keySet());
+                    if (joint.below()) {
+                        t.assertTrue(plan.spots().get(joint.b()).part().contains("hub"), "A router leads to " + plan.spots().get(joint.b()));
+                        if (Part.get(plan.spots().get(joint.a()).part()).links().containsKey(Part.BELOW)) expected++;
+                        continue;
+                    }
+                    // A hall has its own batteries
+                    t.assertTrue(shared.contains(Part.POWER) || plan.spots().get(joint.b()).part().endsWith("_deep/hall"), "No power from " + plan.spots().get(joint.a()) + " to " + plan.spots().get(joint.b()));
+                    expected += shared.size();
+                }
+                t.assertValueEqual(Joiner.join(plan, RandomSource.create(seed)).size(), expected, "wires in the compound " + plan.spots());
+                String settings = plan.spots().stream().flatMap(spot -> Part.get(spot.part()).blocks().stream()).filter(block -> block.settings() != null).map(block -> block.settings().toString()).collect(Collectors.joining());
+                for (String computer : List.of(Puzzle.CAGE, Puzzle.SAFE, Puzzle.STORE, Puzzle.VAULT)) {
+                    String code = "{code:" + (computer.equals(Puzzle.CAGE) ? "armory" : computer) + "}";
+                    t.assertTrue(!settings.contains(code) || settings.contains(ComputerMachine.ARCHIVE + ":\"" + computer), "No computer knows " + code + " in " + plan.spots());
+                    boolean paper = plan.spots().stream().flatMap(spot -> Part.get(spot.part()).loot().stream()).anyMatch(mark -> mark.name().equals(Puzzle.NOTE + computer));
+                    // The password for these is in the files of another computer
+                    boolean files = computer.equals(Puzzle.SAFE) || computer.equals(Puzzle.VAULT);
+                    t.assertTrue(!settings.contains(code) || paper || kind.strength == Puzzle.EASIEST || files && settings.contains(ComputerMachine.ARCHIVE + ":\"" + Puzzle.CAGE), "No paper has the password for " + code + " in " + plan.spots());
+                }
+                for (Plan.Spot spot : plan.spots()) {
+                    used.add(spot.part());
+                    BoundingBox box = PartPiece.box(Convert.pos(spot.at()), Part.get(spot.part()).size(), spot.quarters());
+                    t.assertTrue(spot.at().y() < 0 || box.minX() >= 0 && box.minZ() >= 0 && box.maxX() < plan.size().x() && box.maxZ() < plan.size().z(), spot + " stands out of the compound");
+                }
+                Set<String> names = new HashSet<>();
+                for (Plan.Spot spot : plan.spots()) for (Part.Placed block : Part.get(spot.part()).blocks()) {
+                    if (!(block.state().getBlock() instanceof MachineBlock) || block.settings() == null || !block.settings().contains(ComputerMachine.ARCHIVE)) continue;
+                    String name = new Story(0, 1, "site", Deep.level(spot), 0).fill(block.settings().getString(MachineBlockEntity.NAME));
+                    t.assertTrue(name.matches(Disk.NAME) && names.add(name), "Two computers have the name " + name + ", or it is not a name, in " + plan.spots());
+                }
+                Set<BlockKey> walked = walked(plan);
+                for (Plan.Spot spot : plan.spots()) {
+                    if (!Deep.under(spot.part())) continue;
+                    for (Part.Mark guard : Part.get(spot.part()).spawns()) t.assertTrue(walked.contains(spot.in(guard.at())), "Nobody can walk to " + guard + " in " + spot + ", seed " + seed + " of " + kind);
+                }
+            }
+            LOG.info("PLACES {} uses {} pieces: {}", kind.getSerializedName(), used.size(), used.stream().sorted().toList());
+        }
+        t.succeed();
+    }
+
+    /** The levels under a place find room, whatever comes out. */
+    @GameTest(template = "empty", timeoutTicks = 2000)
+    public static void deepLevelsAlwaysFit(GameTestHelper t) {
+        for (CompoundKind kind : List.of(CompoundKind.BASE, CompoundKind.PLANT, CompoundKind.LAB)) for (int size = kind.smallest; size <= kind.largest; size++) {
+            int fewest = Integer.MAX_VALUE, most = 0;
+            for (int seed = 0; seed < PLANS; seed++) {
+                Plan plan = kind.plan(size, RandomSource.create(seed));
+                Set<BlockKey> taken = new HashSet<>();
+                for (Plan.Spot spot : plan.spots()) t.assertTrue(taken.add(new BlockKey(spot.at().x() * 4 + spot.quarters(), spot.at().y(), spot.at().z())), "Two pieces are at " + spot);
+                int rooms = (int) plan.spots().stream().filter(spot -> Deep.under(spot.part()) && Part.get(spot.part()).size().x() == Deep.CELL).count();
+                fewest = Math.min(fewest, rooms);
+                most = Math.max(most, rooms);
+            }
+            LOG.info("PLACES {} with {} columns has {} to {} rooms under it", kind.getSerializedName(), size, fewest, most);
+            t.assertTrue(fewest > 0, "Nothing is under it");
+        }
+        t.succeed();
+    }
+
+    /** Everywhere under the ground that one can walk to from the way down, and nothing if there is none. Every door counts as open. */
+    private static Set<BlockKey> walked(Plan plan) {
+        Plan.Spot descent = plan.spots().stream().filter(spot -> spot.part().endsWith("/" + Deep.DESCENT)).findFirst().orElse(null);
+        if (descent == null) return Set.of();
+        Set<BlockKey> full = new HashSet<>();
+        for (Plan.Spot spot : plan.spots()) {
+            if (spot.at().y() >= 0) continue;
+            for (Part.Placed block : Part.get(spot.part()).blocks()) {
+                if (block.state().getBlock() instanceof Structures.ContainerDoor || block.state().getCollisionShape(EmptyBlockGetter.INSTANCE, BlockPos.ZERO).isEmpty()) full.remove(spot.in(block.at()));
+                else full.add(spot.in(block.at()));
+            }
+        }
+        BlockKey start = Part.get(descent.part()).spawns().stream().map(mark -> descent.in(mark.at())).min(Comparator.comparingInt(BlockKey::y)).orElseThrow();
+        Set<BlockKey> seen = new HashSet<>(Set.of(start));
+        Deque<BlockKey> next = new ArrayDeque<>(seen);
+        while (!next.isEmpty()) {
+            BlockKey at = next.remove();
+            for (int side = 0; side < 4; side++) for (int up = -1; up <= 1; up++) {
+                BlockKey to = new BlockKey(at.x() + (side == 0 ? 1 : side == 1 ? -1 : 0), at.y() + up, at.z() + (side == 2 ? 1 : side == 3 ? -1 : 0));
+                boolean fits = !full.contains(to) && !full.contains(new BlockKey(to.x(), to.y() + 1, to.z())), stands = full.contains(new BlockKey(to.x(), to.y() - 1, to.z()));
+                if (fits && stands && seen.add(to)) next.add(to);
+            }
+        }
+        return seen;
+    }
+
+    /** The shape of every block turns with its building. Otherwise what stands beside it, like a wire in the channel of a beam, would be in its way. */
+    @GameTest(template = "empty")
+    public static void allBlocksTurn(GameTestHelper t) {
+        Set<String> stuck = new TreeSet<>();
+        BuiltInRegistries.BLOCK.stream().filter(block -> BuiltInRegistries.BLOCK.getKey(block).getNamespace().equals(Subvoid.ID)).flatMap(block -> block.getStateDefinition().getPossibleStates().stream()).forEach(state -> {
+            VoxelShape before = state.getShape(t.getLevel(), BlockPos.ZERO), after = state.rotate(t.getLevel(), BlockPos.ZERO, Rotation.CLOCKWISE_90).getShape(t.getLevel(), BlockPos.ZERO);
+            VoxelShape turned = before.toAabbs().stream().map(box -> Shapes.box(1 - box.maxZ, box.minY, box.minX, 1 - box.minZ, box.maxY, box.maxX)).reduce(Shapes.empty(), Shapes::or);
+            if (Shapes.joinIsNotEmpty(turned, after, BooleanOp.NOT_SAME)) stuck.add(state.toString());
+        });
+        t.assertTrue(stuck.isEmpty(), "These do not turn: " + stuck);
+        t.succeed();
+    }
+
+    /** A dish finds all computers of a place that nobody visited, and each level has one router. */
+    @GameTest(template = "empty", timeoutTicks = 400)
+    public static void surveyFindsWholePlaces(GameTestHelper t) {
+        for (CompoundKind kind : List.of(CompoundKind.BASE, CompoundKind.PLANT, CompoundKind.LAB)) {
+            RandomSource random = RandomSource.create(41);
+            Plan plan = kind.plan(kind.largest, random);
+            BlockPos origin = new BlockPos(3000, 64, 30000);
+            var pieces = Warehouse.pieces(PartPiece.box(origin, plan.size(), 0), origin, 0, plan, random);
+            Directory directory = new Directory();
+            Survey.note(directory, pieces);
+            List<BlockPos> dishes = new ArrayList<>(), computers = new ArrayList<>();
+            for (var piece : pieces) if (piece instanceof PartPiece part) part.machines((pos, state, settings, level) -> {
+                if (state.is(Content.DISH.get())) dishes.add(pos);
+                if (Directory.computer(state) && !settings.getString(MachineBlockEntity.NAME).isEmpty()) computers.add(pos);
+            });
+            t.assertValueEqual(dishes.size(), 1, "dishes of " + kind);
+            List<Net.Route> nets = directory.behind(dishes.getFirst());
+            int levels = 1 + plan.spots().stream().mapToInt(Deep::level).max().orElseThrow();
+            t.assertValueEqual(nets.size(), levels, "routers of " + kind);
+            t.assertValueEqual((int) nets.stream().map(Net.Route::net).distinct().count(), levels, "subnets of " + kind);
+            for (BlockPos pos : computers) t.assertTrue(directory.knows(pos), "The computer at " + pos.subtract(origin) + " of " + kind + " was not found");
+        }
+        t.succeed();
+    }
+
+    @GameTest(template = "empty", batch = "outpost", timeoutTicks = 400)
+    public static void outpostWorks(GameTestHelper t) { build(t, CompoundKind.OUTPOST, 1, new BlockPos(3000, 0, 9000), 21); }
+
+    @GameTest(template = "empty", batch = "base", timeoutTicks = 400)
+    public static void baseWorks(GameTestHelper t) { build(t, CompoundKind.BASE, 0, new BlockPos(3000, 0, 12000), 22); }
+
+    @GameTest(template = "empty", batch = "station", timeoutTicks = 400)
+    public static void stationWorks(GameTestHelper t) { build(t, CompoundKind.STATION, 3, new BlockPos(3000, 0, 15000), 23); }
+
+    @GameTest(template = "empty", batch = "plant", timeoutTicks = 3500)
+    public static void plantWorks(GameTestHelper t) { build(t, CompoundKind.PLANT, 2, new BlockPos(3000, 0, 18000), 24); }
+
+    @GameTest(template = "empty", batch = "lab", timeoutTicks = 400)
+    public static void labWorks(GameTestHelper t) { build(t, CompoundKind.LAB, 1, new BlockPos(3000, 0, 21000), 25); }
+
+    @GameTest(template = "empty", batch = "airfield", timeoutTicks = 400)
+    public static void airfieldWorks(GameTestHelper t) { build(t, CompoundKind.AIRFIELD, 3, new BlockPos(3000, 0, 24000), 26); }
+
+    /** @param seed another one than any other test has. Wires get their ids from it, and two with the same id cannot be loaded at once */
+    private static void build(GameTestHelper t, CompoundKind kind, int quarters, BlockPos corner, long seed) {
+        ServerLevel level = t.getLevel();
+        // A building on top of another one would cut its wires
+        BlockPos ground = corner.offset(level.random.nextInt(4000) * 16, 0, 0).atY(t.absolutePos(BlockPos.ZERO).getY() + 4);
+        RandomSource random = RandomSource.create(seed);
+        Plan plan = kind.plan(kind.largest, random);
+        // There is little under the ground in the world of the tests, so whatever goes down starts higher
+        BlockPos origin = ground.above(-plan.spots().stream().mapToInt(spot -> spot.at().y()).min().orElseThrow());
+        BoundingBox box = PartPiece.box(origin, kind.size(kind.largest), quarters);
+        var pieces = Warehouse.pieces(box, origin, quarters, plan, random);
+        // The first one is the ground, which reaches as far as all others
+        BoundingBox whole = pieces.getFirst().getBoundingBox();
+        List<ChunkPos> chunks = ChunkPos.rangeClosed(new ChunkPos(whole.minX() >> 4, whole.minZ() >> 4), new ChunkPos(whole.maxX() >> 4, whole.maxZ() >> 4)).toList();
+        for (ChunkPos chunk : chunks) level.setChunkForced(chunk.x, chunk.z, true);
+        for (ChunkPos chunk : chunks) {
+            level.getChunk(chunk.x, chunk.z);
+            BoundingBox reach = new BoundingBox(chunk.getMinBlockX(), level.getMinBuildHeight(), chunk.getMinBlockZ(), chunk.getMaxBlockX(), level.getMaxBuildHeight() - 1, chunk.getMaxBlockZ());
+            for (var piece : pieces) if (piece.getBoundingBox().intersects(reach)) piece.postProcess(level, level.structureManager(), level.getChunkSource().getGenerator(), level.random, reach, chunk, origin);
+        }
+        t.startSequence().thenIdle(100).thenExecute(() -> {
+            Map<UUID, Wire> wires = new HashMap<>();
+            Map<String, Integer> states = new TreeMap<>(), loot = new TreeMap<>();
+            Set<String> dark = new HashSet<>();
+            int computers = 0, locked = 0;
+            for (ChunkPos at : chunks) {
+                for (Wire wire : level.getChunk(at.x, at.z).getData(WireStorage.WIRES)) wires.put(wire.id(), wire);
+                for (BlockEntity entity : level.getChunk(at.x, at.z).getBlockEntities().values()) {
+                    if (!whole.isInside(entity.getBlockPos())) continue;
+                    if (entity instanceof RandomizableContainer container && container.getLootTable() != null) {
+                        t.assertTrue(level.getServer().reloadableRegistries().getLootTable(container.getLootTable()) != LootTable.EMPTY, "There is no " + container.getLootTable());
+                        loot.merge(container.getLootTable().location().getPath().replace("places/", ""), 1, Integer::sum);
+                    }
+                    if (entity instanceof Locker locker && locker.shut()) locked++;
+                    if (entity instanceof ComputerMachine) computers++;
+                    if (entity instanceof MachineBlockEntity machine) {
+                        String name = entity.getBlockState().getBlock().getDescriptionId().replace("block.subvoid.", "") + ": " + machine.reading();
+                        states.merge(name, 1, Integer::sum);
+                        if (name.contains(": 0 W of")) dark.add(name + " at " + entity.getBlockPos().subtract(origin).toShortString());
+                    }
+                }
+            }
+            List<String> torn = new ArrayList<>();
+            for (Wire wire : wires.values()) for (var end : List.of(wire.a(), wire.b())) {
+                if (level.getBlockEntity(Convert.pos(end.block())) instanceof MachineBlockEntity) continue;
+                torn.add(wire.type() + " from " + Stream.of(wire.a(), wire.b()).filter(other -> !other.port().isEmpty()).map(other -> Convert.pos(other.block()).subtract(origin).toShortString() + " " + other.port()).toList());
+            }
+            t.assertTrue(torn.isEmpty(), "Wires end in the air: " + torn);
+            int guards = level.getEntitiesOfClass(Guard.class, AABB.of(whole)).size();
+            LOG.info("PLACES {}: {} wires, {} computers, {} locked, {} guards, loot {}", kind.getSerializedName(), wires.size(), computers, locked, guards, loot);
+            states.forEach((state, count) -> LOG.info("PLACES   {} x {}", count, state));
+            t.assertTrue(dark.isEmpty(), "Something has no power: " + dark);
+            t.assertTrue(guards > 0, "Nobody guards it");
+            t.assertTrue(states.keySet().stream().noneMatch(state -> state.contains("crystal")), "Crystals power it: " + states.keySet());
+            t.assertTrue(states.keySet().stream().filter(state -> state.startsWith("lithium_power_rig")).allMatch(state -> state.endsWith("sealed")), "The batteries are in use: " + states.keySet());
+            if (kind == CompoundKind.PLANT) startReactor(t, machines(level, chunks));
+        }).thenIdle(kind == CompoundKind.PLANT ? REPORTS : 0).thenExecute(() -> {
+            if (kind != CompoundKind.PLANT) return;
+            checkReactor(t, machines(level, chunks));
+            // By now the computers of each level sent something to the one that collects reports
+            Map<String, Long> reports = new TreeMap<>();
+            for (ChunkPos at : chunks) for (BlockEntity entity : level.getChunk(at.x, at.z).getBlockEntities().values()) {
+                if (!(entity instanceof ComputerMachine computer) || !computer.address().startsWith(Desk.GATE)) continue;
+                String text = computer.disks().getFirst().contents().getOrDefault("home/reports", "");
+                LOG.info("PLACES {} has {}", computer.address(), text.replace("\n", " | "));
+                reports.put(computer.address(), text.lines().filter(line -> line.contains(" letters")).count());
+            }
+            t.assertTrue(reports.size() == 4 && reports.values().stream().allMatch(count -> count > 0), "Computers do not talk: " + reports);
+            // The routers gave each computer an address, and the dish on the roof knows the way to all levels
+            Directory directory = Directory.of(level);
+            List<String> lost = new ArrayList<>();
+            List<Net.Route> nets = List.of();
+            for (var piece : pieces) if (piece instanceof PartPiece part) for (Part.Placed block : Part.get(part.part()).blocks()) {
+                if (!block.state().is(Content.DISH.get())) continue;
+                nets = directory.behind(part.world(block.at()));
+            }
+            for (ChunkPos at : chunks) for (BlockEntity entity : level.getChunk(at.x, at.z).getBlockEntities().values()) {
+                if (entity instanceof ComputerMachine computer && Directory.computer(entity.getBlockState()) && !computer.address().isEmpty() && !directory.knows(entity.getBlockPos())) lost.add(computer.address());
+            }
+            LOG.info("PLACES the dish knows {}, and without an address are {}", nets, lost);
+            t.assertTrue(lost.isEmpty(), "Computers without an address: " + lost);
+            t.assertValueEqual(nets.size(), 1 + plan.spots().stream().mapToInt(Deep::level).max().orElseThrow(), "networks behind the dish");
+        }).thenExecute(() -> {
+            level.getEntitiesOfClass(Guard.class, AABB.of(whole).inflate(30)).forEach(Guard::discard);
+            for (ChunkPos chunk : chunks) level.setChunkForced(chunk.x, chunk.z, false);
+        }).thenSucceed();
+    }
+
+    private static List<MachineBlockEntity> machines(ServerLevel level, List<ChunkPos> chunks) {
+        return chunks.stream().flatMap(at -> level.getChunk(at.x, at.z).getBlockEntities().values().stream()).filter(MachineBlockEntity.class::isInstance).map(MachineBlockEntity.class::cast).toList();
+    }
+
+    private static List<String> readings(List<MachineBlockEntity> machines, MachineBlock block) { return machines.stream().filter(machine -> machine.getBlockState().is(block)).map(MachineBlockEntity::reading).toList(); }
+
+    /** Does what the note in the reactor hall says: rods into the gaps, pumps on, control rods out. */
+    private static void startReactor(GameTestHelper t, List<MachineBlockEntity> machines) {
+        MachineBlockEntity core = machines.stream().filter(machine -> machine.getBlockState().is(Content.REACTOR_CORE.get())).findFirst().orElseThrow();
+        CompoundTag tag = core.saveWithoutMetadata(t.getLevel().registryAccess());
+        ListTag parts = tag.getList("Items", Tag.TAG_COMPOUND);
+        t.assertTrue(parts.size() == CHANNELS, "The core lost parts: " + tag);
+        Set<Integer> taken = parts.stream().map(part -> ((CompoundTag) part).getByte("Slot") & 255).collect(Collectors.toSet());
+        for (int slot = 0; slot < Reactor.MOST * Core.ROWS; slot++) {
+            if (slot % Reactor.MOST >= COLUMNS || taken.contains(slot)) continue;
+            CompoundTag rod = (CompoundTag) new ItemStack(Content.FUEL_ROD.get()).save(t.getLevel().registryAccess());
+            rod.putByte("Slot", (byte) slot);
+            parts.add(rod);
+        }
+        core.loadWithComponents(tag, t.getLevel().registryAccess());
+        machines.stream().filter(ComputerMachine.class::isInstance).map(ComputerMachine.class::cast).filter(computer -> computer.address().startsWith("reactor-")).findFirst().orElseThrow()
+                .act(ComputerMachine.Action.TYPE, "echo 100 > /dev/pump_a; echo 100 > /dev/pump_b; echo 100 > /dev/core");
+    }
+
+    /** It makes power, and nobody has to watch it. */
+    private static void checkReactor(GameTestHelper t, List<MachineBlockEntity> machines) {
+        List<String> core = readings(machines, Content.REACTOR_CORE.get()), dynamos = readings(machines, Content.DYNAMO.get());
+        LOG.info("PLACES the reactor: {}, dynamos {}, pumps {}, turbines {}, tanks {}", core, dynamos, readings(machines, Content.WATER_PUMP.get()), readings(machines, Content.STEAM_TURBINE.get()), readings(machines, Content.WATER_TANK.get()));
+        t.assertTrue(core.size() == 1 && Integer.parseInt(core.getFirst().split(" ")[0]) < 300, "The reactor is too hot: " + core);
+        t.assertTrue(dynamos.size() == 2 && dynamos.stream().noneMatch(reading -> reading.startsWith("0 W")), "The dynamos make nothing: " + dynamos);
+    }
+}

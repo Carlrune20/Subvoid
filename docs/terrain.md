@@ -49,4 +49,5 @@ To change the bottom or the top, change `min_y` and `height` in the first two an
 ## Pictures
 
 `./gradlew :mod:runShowcase -Pshots=/some/folder "-Pviews=land:4010,-3630,40,-132,-8,cold_blue_dawn,23700" -Pdistance=18` makes a new world and takes a
-picture of it. The numbers are x, z, blocks above the ground, the two angles of the view, the sky and the time. Several views are separated by `;`.
+picture of it. The numbers are x, z, blocks above the ground, the two angles of the view, the sky and the time. Several views are separated by `;`. With
+`outpost@` before the numbers they count from the floor in the middle of the closest outpost, and so on for every other structure.

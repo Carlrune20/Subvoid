@@ -1,0 +1,195 @@
+{
+  "multipart": [
+    {
+      "when": {
+        "facing": "north"
+      },
+      "apply": {
+        "model": "subvoid:block/armory_safe"
+      }
+    },
+    {
+      "when": {
+        "facing": "east"
+      },
+      "apply": {
+        "model": "subvoid:block/armory_safe",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "facing": "south"
+      },
+      "apply": {
+        "model": "subvoid:block/armory_safe",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "facing": "west"
+      },
+      "apply": {
+        "model": "subvoid:block/armory_safe",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "facing": "north",
+        "lock": "dark"
+      },
+      "apply": {
+        "model": "subvoid:block/armory_safe_dark"
+      }
+    },
+    {
+      "when": {
+        "facing": "north",
+        "lock": "locked"
+      },
+      "apply": {
+        "model": "subvoid:block/armory_safe_locked"
+      }
+    },
+    {
+      "when": {
+        "facing": "north",
+        "lock": "open"
+      },
+      "apply": {
+        "model": "subvoid:block/armory_safe_open"
+      }
+    },
+    {
+      "when": {
+        "facing": "north",
+        "lock": "none"
+      },
+      "apply": {
+        "model": "subvoid:block/armory_safe_none"
+      }
+    },
+    {
+      "when": {
+        "facing": "east",
+        "lock": "dark"
+      },
+      "apply": {
+        "model": "subvoid:block/armory_safe_dark",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "facing": "east",
+        "lock": "locked"
+      },
+      "apply": {
+        "model": "subvoid:block/armory_safe_locked",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "facing": "east",
+        "lock": "open"
+      },
+      "apply": {
+        "model": "subvoid:block/armory_safe_open",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "facing": "east",
+        "lock": "none"
+      },
+      "apply": {
+        "model": "subvoid:block/armory_safe_none",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "facing": "south",
+        "lock": "dark"
+      },
+      "apply": {
+        "model": "subvoid:block/armory_safe_dark",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "facing": "south",
+        "lock": "locked"
+      },
+      "apply": {
+        "model": "subvoid:block/armory_safe_locked",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "facing": "south",
+        "lock": "open"
+      },
+      "apply": {
+        "model": "subvoid:block/armory_safe_open",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "facing": "south",
+        "lock": "none"
+      },
+      "apply": {
+        "model": "subvoid:block/armory_safe_none",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "facing": "west",
+        "lock": "dark"
+      },
+      "apply": {
+        "model": "subvoid:block/armory_safe_dark",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "facing": "west",
+        "lock": "locked"
+      },
+      "apply": {
+        "model": "subvoid:block/armory_safe_locked",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "facing": "west",
+        "lock": "open"
+      },
+      "apply": {
+        "model": "subvoid:block/armory_safe_open",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "facing": "west",
+        "lock": "none"
+      },
+      "apply": {
+        "model": "subvoid:block/armory_safe_none",
+        "y": 270
+      }
+    }
+  ]
+}

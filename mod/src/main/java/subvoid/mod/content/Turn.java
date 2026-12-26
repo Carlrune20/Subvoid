@@ -85,8 +85,8 @@ final class Turn {
         Set<Object> wanted = new HashSet<>(), found = new HashSet<>();
         BlockKey here = new BlockKey(0, 0, 0);
         // Shafts sit in the middle of a side, and the ends of one are alike.
-        for (Port port : machine.ports(from)) wanted.add(port.bus() == Bus.ROTATION ? port.side().about(front, quarters) : List.of(port.name(), port.cell(here).about(front, quarters)));
-        for (Port port : machine.ports(to)) found.add(port.bus() == Bus.ROTATION ? port.side() : List.of(port.name(), port.cell(here)));
+        for (Port port : machine.ports(from)) wanted.add(port.bus().touches() ? port.side().about(front, quarters) : List.of(port.name(), port.cell(here).about(front, quarters)));
+        for (Port port : machine.ports(to)) found.add(port.bus().touches() ? port.side() : List.of(port.name(), port.cell(here)));
         return wanted.equals(found);
     }
 }

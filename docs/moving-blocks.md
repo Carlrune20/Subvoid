@@ -37,7 +37,7 @@ exactly the right angle. See [gears.md](gears.md#clutch-gearshift-and-brake).
 ## Rope pulleys: big doors and platforms
 
 1. Build the load out of any blocks, and weld it.
-2. Put a rope pulley straight above any block of it, up to 64 blocks up, with only air between them.
+2. Put a rope pulley straight above any block of it, up to 64 blocks up, with only air or water between them.
 3. Turn the drum by a shaft at its left or right end. The turning goes through to the other end, so several pulleys in a row lift
    together.
 

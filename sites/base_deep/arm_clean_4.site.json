@@ -1,0 +1,54 @@
+{
+  "format": 1,
+  "size": [8,6,4],
+  "palette": {
+    "c": "subvoid:concrete",
+    "h": "subvoid:hazard_base_concrete",
+    "r": "subvoid:retaining_wall[axis=x,down=false,up=false]",
+    "t": "subvoid:tie_hole_concrete",
+    "b": "subvoid:blue_steel_plates",
+    "e": "subvoid:reinforced_concrete"
+  },
+  "layers": [
+    [
+      ".cccccc.",
+      ".cccccc.",
+      ".cccccc.",
+      ".cccccc."
+    ],
+    [
+      " h    h ",
+      " hrr  h ",
+      " h    h ",
+      " h    h "
+    ],
+    [
+      " t    t ",
+      " t    t ",
+      " t    t ",
+      " t    t "
+    ],
+    [
+      " t    t ",
+      " t    t ",
+      " t    t ",
+      " t    t "
+    ],
+    [
+      " b    b ",
+      " b    b ",
+      " b    b ",
+      " b    b "
+    ],
+    [
+      " eeeeee ",
+      " eeeeee ",
+      " eeeeee ",
+      " eeeeee "
+    ]
+  ],
+  "wires": [],
+  "markers": {
+    "guard_1": {"kind":"spawn","at":[4,1,2]}
+  }
+}

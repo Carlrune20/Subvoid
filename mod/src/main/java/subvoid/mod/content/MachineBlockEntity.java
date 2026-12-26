@@ -8,6 +8,7 @@ import java.util.Map;
 import java.util.Objects;
 import java.util.Set;
 import java.util.TreeMap;
+import java.util.concurrent.ThreadLocalRandom;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.HolderLookup;
@@ -104,7 +105,7 @@ public abstract class MachineBlockEntity extends BlockEntity implements Machine 
     final boolean leads() { return block().outlets() != null; }
 
     /** The ports that a click with a wrench would move, in their new places. */
-    public final List<Port> preview(Vec3 point) { return leads() ? moved(chosen(point)) : List.of(); }
+    public final List<Port> preview(Vec3 point) { return leads() && !damaged() ? moved(chosen(point)) : List.of(); }
 
     /** Moves the ports as {@link #preview} shows, and their wires follow. */
     final void lead(Player player, Vec3 point) {
@@ -172,10 +173,14 @@ public abstract class MachineBlockEntity extends BlockEntity implements Machine 
         run(outbox);
         String state = state();
         if (dataPort == null || state == null || wait-- > 0 && state.equals(reported)) return;
-        wait = REPORT_TICKS - 1;
+        // They take turns from their second report on, or a large network would lose most of them
+        wait = reported.isEmpty() ? ThreadLocalRandom.current().nextInt(REPORT_TICKS) : REPORT_TICKS - 1;
         reported = state;
-        outbox.send(dataPort, new Frame(address(), Frame.EVERYONE, Frame.STATE, kind() + " " + state));
+        report(outbox, dataPort, new Frame(address(), Frame.EVERYONE, Frame.STATE, kind() + " " + state));
     }
+
+    /** Tells the machines on its network how it is doing. */
+    protected void report(Outbox outbox, String port, Frame frame) { outbox.send(port, frame); }
 
     /** Works for one tick, after data has arrived and before power and rotation. */
     protected void run(Outbox outbox) {}
@@ -213,6 +218,26 @@ public abstract class MachineBlockEntity extends BlockEntity implements Machine 
     /** Takes an electromagnetic pulse, measured like {@link #shock}. */
     public void pulse(double strength) {}
 
+    // Glass
+
+    /** Its glass, if bullets can break it. */
+    @Nullable Glass glass() { return null; }
+
+    /** Whether its glass is broken, so that nobody can see or use what is behind it. */
+    public final boolean shattered() { return glass() != null && glass().broken(); }
+
+    /** Whether a wrench has to repair its glass. */
+    final boolean damaged() { return glass() != null && glass().damaged(); }
+
+    /**
+     * A bullet hits it. Only the server calls this.
+     *
+     * @param face the side of the block where the bullet goes in
+     * @param power what the bullet gets through, like the breach tier of materials
+     * @param damage what it would do to a person
+     */
+    public final void shot(Direction face, int power, double damage) { if (glass() != null) glass().shot(face, power, damage); }
+
     // Block state
 
     protected final boolean active() {
@@ -227,7 +252,9 @@ public abstract class MachineBlockEntity extends BlockEntity implements Machine 
     protected final void shine(int light) {
         if (level == null) return;
         AuxiliaryLightManager lights = level.getAuxLightManager(worldPosition);
-        if (lights != null && lights.getLightAt(worldPosition) != light) lights.setLightAt(worldPosition, light);
+        if (lights == null || lights.getLightAt(worldPosition) == light) return;
+        lights.setLightAt(worldPosition, light);
+        if (level instanceof ServerLevel server) FreshLight.changed(server, worldPosition);
     }
 
     /** Marks the chunk to be saved, without telling the blocks around it. */
@@ -288,6 +315,7 @@ public abstract class MachineBlockEntity extends BlockEntity implements Machine 
         settings.forEach(saved::putString);
         if (!saved.isEmpty()) tag.put("settings", saved);
         writeSide(tag);
+        if (glass() != null) glass().save(tag);
     }
 
     @Override
@@ -297,6 +325,7 @@ public abstract class MachineBlockEntity extends BlockEntity implements Machine 
         CompoundTag saved = tag.getCompound("settings");
         for (String name : saved.getAllKeys()) settings.put(name, saved.getString(name));
         readSide(tag);
+        if (glass() != null) glass().load(tag);
         rejoin();
     }
 
