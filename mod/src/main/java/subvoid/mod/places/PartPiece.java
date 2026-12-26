@@ -91,6 +91,8 @@ final class PartPiece extends StructurePiece {
         tag.putInt("strength", strength);
     }
 
+    String part() { return name; }
+
     /** What something of this size fills after it turns about its lowest corner. */
     static BoundingBox box(BlockPos origin, BlockKey size, int quarters) {
         return BoundingBox.fromCorners(origin, Convert.pos(new BlockKey(size.x() - 1, size.y() - 1, size.z() - 1).turned(quarters).plus(Convert.key(origin))));
