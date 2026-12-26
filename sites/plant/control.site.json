@@ -329,7 +329,7 @@
     "12 1 2": {"cells":"4","charge":"80","sealed":"true"},
     "8 2 3": {"archive":"cage","name":"plant_office"},
     "12 6 3": {"code":"{code:safe}","name":"safe"},
-    "6 7 10": {"/etc/motd":"Control\nLoad 0 MW. Demand unknown.\n","/home/log/last":"Everything that could be switched off is switched off.\nThe line to the base still hums some nights.\nWe do not feed it. Something does.\n  {name:e}\n","archive":"work_machines","name":"reactor"},
+    "6 7 10": {"/etc/motd":"Control\nThe reactor runs. It feeds itself and the lamps below.\n","/home/log/last":"Up here everything is switched off, so that nobody sees us from the road.\nBelow it runs on, and nobody has to touch it.\nThe line to the base is down. It still hums some nights.\nWe do not feed it. Something does.\n  {name:e}\n","archive":"work_machines","name":"reactor"},
     "10 7 10": {"archive":"safe","name":"control"}
   }
 }

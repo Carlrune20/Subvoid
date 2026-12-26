@@ -18,13 +18,9 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.gametest.framework.GameTest;
 import net.minecraft.gametest.framework.GameTestHelper;
-import net.minecraft.nbt.CompoundTag;
-import net.minecraft.nbt.ListTag;
-import net.minecraft.nbt.Tag;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.RandomizableContainer;
-import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.EmptyBlockGetter;
 import net.minecraft.world.level.block.Rotation;
@@ -49,7 +45,6 @@ import subvoid.mod.content.Directory;
 import subvoid.mod.content.Locker;
 import subvoid.mod.content.MachineBlock;
 import subvoid.mod.content.MachineBlockEntity;
-import subvoid.mod.content.Reactor;
 import subvoid.mod.content.Structures;
 import subvoid.mod.guard.Guard;
 import subvoid.mod.wiring.WireStorage;
@@ -63,8 +58,6 @@ import subvoid.sim.steam.Core;
 public final class CompoundTests {
     private static final Logger LOG = LoggerFactory.getLogger(CompoundTests.class);
     private static final int SEEDS = 12, PLANS = 300;
-    /** What the grid of the reactor under a power plant has: six columns, and water channels everywhere except where fuel goes. */
-    private static final int COLUMNS = 6, CHANNELS = 28;
     /** Ticks until all computers sent a report, and the collected ones are in a file. */
     private static final int REPORTS = 3000;
 
@@ -215,7 +208,7 @@ public final class CompoundTests {
     @GameTest(template = "empty", batch = "station", timeoutTicks = 400)
     public static void stationWorks(GameTestHelper t) { build(t, CompoundKind.STATION, 3, new BlockPos(3000, 0, 15000), 23); }
 
-    @GameTest(template = "empty", batch = "plant", timeoutTicks = 3500)
+    @GameTest(template = "empty", batch = "plant", timeoutTicks = 7000)
     public static void plantWorks(GameTestHelper t) { build(t, CompoundKind.PLANT, 2, new BlockPos(3000, 0, 18000), 24); }
 
     @GameTest(template = "empty", batch = "lab", timeoutTicks = 400)
@@ -269,7 +262,7 @@ public final class CompoundTests {
             List<String> torn = new ArrayList<>();
             for (Wire wire : wires.values()) for (var end : List.of(wire.a(), wire.b())) {
                 if (level.getBlockEntity(Convert.pos(end.block())) instanceof MachineBlockEntity) continue;
-                torn.add(wire.type() + " from " + Stream.of(wire.a(), wire.b()).filter(other -> !other.port().isEmpty()).map(other -> Convert.pos(other.block()).subtract(origin).toShortString() + " " + other.port()).toList());
+                torn.add(wire.type() + " from " + Stream.of(wire.a(), wire.b()).filter(other -> !other.port().isEmpty()).map(other -> Convert.pos(other.block()).subtract(origin).toShortString() + " " + other.port()).toList() + " to " + Convert.pos(end.block()).subtract(origin).toShortString() + " where " + level.getBlockState(Convert.pos(end.block())) + " is");
             }
             t.assertTrue(torn.isEmpty(), "Wires end in the air: " + torn);
             int guards = level.getEntitiesOfClass(Guard.class, AABB.of(whole)).size();
@@ -279,10 +272,8 @@ public final class CompoundTests {
             t.assertTrue(guards > 0, "Nobody guards it");
             t.assertTrue(states.keySet().stream().noneMatch(state -> state.contains("crystal")), "Crystals power it: " + states.keySet());
             t.assertTrue(states.keySet().stream().filter(state -> state.startsWith("lithium_power_rig")).allMatch(state -> state.endsWith("sealed")), "The batteries are in use: " + states.keySet());
-            if (kind == CompoundKind.PLANT) startReactor(t, machines(level, chunks));
         }).thenIdle(kind == CompoundKind.PLANT ? REPORTS : 0).thenExecute(() -> {
             if (kind != CompoundKind.PLANT) return;
-            checkReactor(t, machines(level, chunks));
             // By now the computers of each level sent something to the one that collects reports
             Map<String, Long> reports = new TreeMap<>();
             for (ChunkPos at : chunks) for (BlockEntity entity : level.getChunk(at.x, at.z).getBlockEntities().values()) {
@@ -306,6 +297,10 @@ public final class CompoundTests {
             LOG.info("PLACES the dish knows {}, and without an address are {}", nets, lost);
             t.assertTrue(lost.isEmpty(), "Computers without an address: " + lost);
             t.assertValueEqual(nets.size(), 1 + plan.spots().stream().mapToInt(Deep::level).max().orElseThrow(), "networks behind the dish");
+            checkReactor(t, machines(level, chunks));
+            watch(machines(level, chunks)).act(ComputerMachine.Action.TYPE, "echo 0 > /dev/pump_a; echo 0 > /dev/pump_b");
+        }).thenWaitUntil(() -> {
+            if (kind == CompoundKind.PLANT) checkStop(t, machines(level, chunks));
         }).thenExecute(() -> {
             level.getEntitiesOfClass(Guard.class, AABB.of(whole).inflate(30)).forEach(Guard::discard);
             for (ChunkPos chunk : chunks) level.setChunkForced(chunk.x, chunk.z, false);
@@ -318,29 +313,27 @@ public final class CompoundTests {
 
     private static List<String> readings(List<MachineBlockEntity> machines, MachineBlock block) { return machines.stream().filter(machine -> machine.getBlockState().is(block)).map(MachineBlockEntity::reading).toList(); }
 
-    /** Does what the note in the reactor hall says: rods into the gaps, pumps on, control rods out. */
-    private static void startReactor(GameTestHelper t, List<MachineBlockEntity> machines) {
-        MachineBlockEntity core = machines.stream().filter(machine -> machine.getBlockState().is(Content.REACTOR_CORE.get())).findFirst().orElseThrow();
-        CompoundTag tag = core.saveWithoutMetadata(t.getLevel().registryAccess());
-        ListTag parts = tag.getList("Items", Tag.TAG_COMPOUND);
-        t.assertTrue(parts.size() == CHANNELS, "The core lost parts: " + tag);
-        Set<Integer> taken = parts.stream().map(part -> ((CompoundTag) part).getByte("Slot") & 255).collect(Collectors.toSet());
-        for (int slot = 0; slot < Reactor.MOST * Core.ROWS; slot++) {
-            if (slot % Reactor.MOST >= COLUMNS || taken.contains(slot)) continue;
-            CompoundTag rod = (CompoundTag) new ItemStack(Content.FUEL_ROD.get()).save(t.getLevel().registryAccess());
-            rod.putByte("Slot", (byte) slot);
-            parts.add(rod);
-        }
-        core.loadWithComponents(tag, t.getLevel().registryAccess());
-        machines.stream().filter(ComputerMachine.class::isInstance).map(ComputerMachine.class::cast).filter(computer -> computer.address().startsWith("reactor-")).findFirst().orElseThrow()
-                .act(ComputerMachine.Action.TYPE, "echo 100 > /dev/pump_a; echo 100 > /dev/pump_b; echo 100 > /dev/core");
+    private static ComputerMachine watch(List<MachineBlockEntity> machines) {
+        return machines.stream().filter(ComputerMachine.class::isInstance).map(ComputerMachine.class::cast).filter(computer -> computer.address().startsWith("reactor-")).findFirst().orElseThrow();
     }
 
-    /** It makes power, and nobody has to watch it. */
+    /** It has run since the place was made, makes power, and its computer has the numbers. Nobody touched it. */
     private static void checkReactor(GameTestHelper t, List<MachineBlockEntity> machines) {
-        List<String> core = readings(machines, Content.REACTOR_CORE.get()), dynamos = readings(machines, Content.DYNAMO.get());
-        LOG.info("PLACES the reactor: {}, dynamos {}, pumps {}, turbines {}, tanks {}", core, dynamos, readings(machines, Content.WATER_PUMP.get()), readings(machines, Content.STEAM_TURBINE.get()), readings(machines, Content.WATER_TANK.get()));
-        t.assertTrue(core.size() == 1 && Integer.parseInt(core.getFirst().split(" ")[0]) < 300, "The reactor is too hot: " + core);
+        List<String> core = readings(machines, Content.REACTOR_CORE.get()), dynamos = readings(machines, Content.DYNAMO.get()), vent = readings(machines, Content.STEAM_VENT.get());
+        String status = watch(machines).disks().getFirst().contents().getOrDefault("home/status", "");
+        LOG.info("PLACES the reactor: {}, dynamos {}, pumps {}, vent {}, tanks {}, status {}", core, dynamos, readings(machines, Content.WATER_PUMP.get()), vent, readings(machines, Content.WATER_TANK.get()), status.replace("\n", " | "));
+        t.assertTrue(core.size() == 1 && degrees(core) < Core.HOT && core.getFirst().contains("rods 80% out"), "The reactor does not run as it should: " + core);
         t.assertTrue(dynamos.size() == 2 && dynamos.stream().noneMatch(reading -> reading.startsWith("0 W")), "The dynamos make nothing: " + dynamos);
+        t.assertTrue(vent.size() == 1 && vent.getFirst().startsWith("0% open"), "It loses its steam: " + vent);
+        t.assertTrue(status.contains("normal") && status.contains("Rods    80 %"), "Its computer does not watch it: " + status);
+    }
+
+    private static int degrees(List<String> core) { return Integer.parseInt(core.getFirst().split(" ")[0].replace(",", "")); }
+
+    /** Without water its computer drops the control rods before anything gets hot. */
+    private static void checkStop(GameTestHelper t, List<MachineBlockEntity> machines) {
+        List<String> core = readings(machines, Content.REACTOR_CORE.get());
+        t.assertTrue(degrees(core) < Core.HOT, "It got hot without water: " + core);
+        t.assertTrue(core.getFirst().contains("rods 0% out"), "Nobody stops it: " + core);
     }
 }

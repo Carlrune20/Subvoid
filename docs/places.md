@@ -24,9 +24,10 @@ The first level is where people arrived and rested: a reception, a cafeteria, a 
 - The last room, on the lowest level, has the best loot of the place and its second energy crystal. The computer in the watch room one level above knows the code, and its password is
   hidden in the files of the computer that knows the code of the weapon cage.
 - Each level has its own room with batteries and generators, and the hall has its own batteries too. All of one level hangs on one wire, which burns above 2000 W.
-- The reactor under a power plant works. It is cold, with its water channels in place and gaps for eight fuel rods, which lie in the cask room, the steam room and the hall. Its pumps
-  stand still, so that they do not empty the batteries. `cat /home/start` on the computer in the hall says how to start it. Then its two rows of turbines give about 1,380 W, and nobody
-  has to watch it. See [power plants](power-plants.md#reactor).
+- The reactor under a power plant runs when a player finds it, and looks after itself. It has eight fuel rods, each with water channels around it, so it stays cold even with its control rods
+  all the way out. They are 80 percent out. Two pumps run, and one of them is enough. The hall takes the power, and its batteries keep the pumps going. A service on the computer in the hall
+  drops the control rods when water runs low, and opens the vent when there is too much steam. It writes the numbers to `/home/status`, where the info screens in the hall, the control room
+  and the reception get them. `cat /home/start` there says how to do it by hand. Fuel lasts about two and a half hours while somebody is near. See [power plants](power-plants.md#reactor).
 
 ## Computers
 
