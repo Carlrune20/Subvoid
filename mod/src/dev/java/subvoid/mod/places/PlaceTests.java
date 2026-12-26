@@ -177,15 +177,11 @@ public final class PlaceTests {
         // The world stays from one run to the next, and a building on top of itself would cut its own wires
         BlockPos origin = corner.offset(level.random.nextInt(4000) * 16, 0, 0).atY(t.absolutePos(BlockPos.ZERO).getY() + 4);
         BoundingBox box = PartPiece.box(origin, Plan.size(bays), quarters);
-        List<ChunkPos> chunks = ChunkPos.rangeClosed(new ChunkPos(box.minX() - GroundPiece.SLOPE >> 4, box.minZ() - GroundPiece.SLOPE >> 4), new ChunkPos(box.maxX() + GroundPiece.SLOPE >> 4, box.maxZ() + GroundPiece.SLOPE >> 4)).toList();
+        List<ChunkPos> chunks = Builder.chunks(box);
         for (ChunkPos chunk : chunks) level.setChunkForced(chunk.x, chunk.z, true);
         RandomSource random = RandomSource.create(seed);
         var pieces = Warehouse.pieces(box, origin, quarters, kind == null ? Plan.of(0, random) : Plan.warehouse(kind, bays, random), random);
-        for (ChunkPos chunk : chunks) {
-            level.getChunk(chunk.x, chunk.z);
-            BoundingBox reach = new BoundingBox(chunk.getMinBlockX(), level.getMinBuildHeight(), chunk.getMinBlockZ(), chunk.getMaxBlockX(), level.getMaxBuildHeight() - 1, chunk.getMaxBlockZ());
-            for (var piece : pieces) if (piece.getBoundingBox().intersects(reach)) piece.postProcess(level, level.structureManager(), level.getChunkSource().getGenerator(), level.random, reach, chunk, origin);
-        }
+        Builder.build(level, chunks, pieces, origin);
         t.startSequence().thenIdle(100).thenExecute(() -> {
             Map<UUID, Wire> wires = new HashMap<>();
             Map<String, Integer> states = new HashMap<>();
