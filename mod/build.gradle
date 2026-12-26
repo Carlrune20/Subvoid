@@ -90,6 +90,8 @@ neoForge {
             gameDirectory = file('run/gametest')
             systemProperty 'neoforge.enabledGameTestNamespaces', 'subvoid'
             systemProperty 'subvoid.catalog', rootProject.file('catalog/blocks.json').path
+            // Only some of the tests: -Ptests=SteamTests
+            systemProperty 'subvoid.tests', findProperty('tests') ?: ''
         }
     }
 }

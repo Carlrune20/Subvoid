@@ -667,5 +667,6 @@
   "subvoid.lock.door": "The door is locked",
   "block.subvoid.weapon_rack": "Weapon Rack",
   "block.subvoid.lab_fridge": "Laboratory Fridge",
-  "block.subvoid.armory_safe": "Armory Safe"
+  "block.subvoid.armory_safe": "Armory Safe",
+  "block.subvoid.dynamo": "Dynamo"
 }
