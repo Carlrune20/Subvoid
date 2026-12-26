@@ -34,6 +34,7 @@ import subvoid.mod.Convert;
 import subvoid.mod.Subvoid;
 import subvoid.mod.content.Building;
 import subvoid.mod.content.Locker;
+import subvoid.mod.content.MachineBlock;
 import subvoid.mod.guard.Guard;
 import subvoid.mod.wiring.Welds;
 import subvoid.mod.wiring.Wiring;
@@ -105,11 +106,11 @@ final class PartPiece extends StructurePiece {
 
     private Story story() { return new Story(seed, strength, name.substring(0, name.indexOf('/')).replace("_deep", ""), depth, region); }
 
-    /** Every machine with settings, as it will be. */
+    /** Every machine, as it will be. */
     void machines(MachineReader reader) {
         Part part = Part.get(name);
         Story story = story();
-        for (Part.Placed block : part.blocks()) if (block.settings() != null) reader.read(world(block.at()), block.state(), story.settings(block.settings()), block.at().equals(part.links().get(Part.BELOW)) ? depth + 1 : depth);
+        for (Part.Placed block : part.blocks()) if (block.state().getBlock() instanceof MachineBlock) reader.read(world(block.at()), block.state(), block.settings() == null ? new CompoundTag() : story.settings(block.settings()), block.at().equals(part.links().get(Part.BELOW)) ? depth + 1 : depth);
     }
 
     interface MachineReader {
@@ -122,7 +123,7 @@ final class PartPiece extends StructurePiece {
         return BoundingBox.fromCorners(origin, Convert.pos(new BlockKey(size.x() - 1, size.y() - 1, size.z() - 1).turned(quarters).plus(Convert.key(origin))));
     }
 
-    private BlockPos world(BlockKey at) { return Convert.pos(at.turned(quarters).plus(Convert.key(origin))); }
+    BlockPos world(BlockKey at) { return Convert.pos(at.turned(quarters).plus(Convert.key(origin))); }
 
     /** Different for each block and each building, and the same whenever it is asked for. */
     private long luck(BlockPos pos) { return seed ^ HashCommon.mix(pos.asLong()); }
