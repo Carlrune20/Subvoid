@@ -15,6 +15,7 @@
     "i": "subvoid:steel_i_beam[axis=y,turned=false]",
     "n": "subvoid:steel_grating_slab[type=top,waterlogged=false]",
     "o": "subvoid:bolted_locker[active=false,facing=east,lock=none]",
+    "p": "subvoid:lab_panel_clamped",
     "c": "subvoid:steel_storage_crate[facing=west]",
     "m": "subvoid:medical_case[facing=east]",
     "w": "subvoid:retaining_wall[axis=z,down=false,up=false]",
@@ -22,8 +23,10 @@
     "C": "subvoid:container_door[facing=south,hinge=right,open=false]",
     "h": "subvoid:status_light_wall[active=false,facing=south,glass=whole]",
     "v": "subvoid:heavy_bunker_wall",
-    "p": "subvoid:ceiling_strip_fixture[active=false,face=ceiling,facing=north,glass=whole]",
-    "f": "subvoid:gusset_frame"
+    "R": "subvoid:router[active=false,facing=south]",
+    "f": "subvoid:ceiling_strip_fixture[active=false,face=ceiling,facing=north,glass=whole]",
+    "G": "subvoid:gusset_frame",
+    "D": "subvoid:dish[active=false,facing=south]"
   },
   "layers": [
     [
@@ -228,7 +231,7 @@
       "                ",
       " aaaaaaaaaaaaaa ",
       " a            a ",
-      " ao          ca ",
+      " ao       pppca ",
       " am           a ",
       " a    w  w    a ",
       " a    w  w    a ",
@@ -246,7 +249,7 @@
       "                ",
       " vvvvvvvvvvvvvv ",
       " v            v ",
-      " v            v ",
+      " v        R R v ",
       " v            v ",
       " v            v ",
       " v            v ",
@@ -305,7 +308,7 @@
       " v            v ",
       " v            v ",
       " v            v ",
-      " v         p  v ",
+      " v         f  v ",
       " v            v ",
       " v            v ",
       " v            v ",
@@ -324,7 +327,7 @@
       " vvvvvvvvvvvvvv ",
       " vvvvvvvvvvvvvv ",
       " vvvvvvvvvvvvvv ",
-      " vvvvvvvvvvvvvv ",
+      " vvvvvvvvvvvivv ",
       " vvvvvvvvvvvvvv ",
       " vvvvvvvvvvvvvv ",
       " vvvvvvvvvvvvvv ",
@@ -338,12 +341,12 @@
       "                ",
       "                ",
       "                ",
-      "      ffff      ",
-      "      ffff      ",
-      "      ffff      ",
-      "      ffff      ",
+      "      GGGG      ",
+      "      GGGG      ",
+      "      GGGG      ",
+      "      GGGG      ",
       "                ",
-      "                ",
+      "            D   ",
       "                ",
       "                ",
       "                ",
@@ -393,9 +396,16 @@
     {"type":"subvoid:red_wire","from":"11 15 8 power","to":"10 8 8 power","stops":[],"path":[[87,127,68],[72,127,68],[72,127,103],[72,88,103],[72,88,68],[71,88,68],[71,71,68],[79,71,68]]},
     {"type":"subvoid:data_wire","from":"11 15 8 data","to":"10 8 8 data","stops":[],"path":[[96,127,68],[111,127,68],[111,88,68],[111,88,39],[72,88,39],[72,88,64],[71,88,64],[71,71,64],[88,71,64],[88,71,68]]},
     {"type":"subvoid:red_wire","from":"10 8 8 power","to":"5 8 8 power","stops":[],"path":[[79,71,68],[79,71,50],[39,71,50],[39,71,68]]},
-    {"type":"subvoid:data_wire","from":"10 8 8 data","to":"5 8 8 data","stops":[],"path":[[88,71,68],[89,71,68],[89,71,47],[48,71,47],[48,71,68]]}
+    {"type":"subvoid:data_wire","from":"10 8 8 data","to":"5 8 8 data","stops":[],"path":[[88,71,68],[89,71,68],[89,71,47],[48,71,47],[48,71,68]]},
+    {"type":"subvoid:red_wire","from":"11 15 8 power","to":"10 12 3 power","stops":[],"path":[[87,127,68],[87,127,16],[87,88,16],[87,88,23],[87,96,23],[87,96,28],[88,96,28]]},
+    {"type":"subvoid:data_wire","from":"11 15 8 data","to":"10 12 3 2","stops":[],"path":[[96,127,68],[96,127,16],[84,127,16],[84,88,16],[84,88,23],[84,96,23]]},
+    {"type":"subvoid:red_wire","from":"11 15 8 power","to":"12 12 3 power","stops":[],"path":[[87,127,68],[87,126,68],[87,126,65],[88,126,65],[88,127,65],[111,127,65],[111,127,28],[111,96,28],[104,96,28]]},
+    {"type":"subvoid:data_wire","from":"11 15 8 data","to":"12 12 3 1","stops":[],"path":[[96,127,68],[97,127,68],[97,127,16],[102,127,16],[102,88,16],[102,88,23],[102,96,23]]},
+    {"type":"subvoid:red_wire","from":"11 15 8 power","to":"12 17 10 power","stops":[],"path":[[87,127,68],[87,127,69],[88,127,69],[88,127,79],[97,127,79],[97,136,79],[101,136,79]]},
+    {"type":"subvoid:data_wire","from":"12 12 3 4","to":"12 17 10 data","stops":[],"path":[[96,96,23],[95,96,23],[95,96,30],[111,96,30],[111,96,66],[111,127,66],[111,127,79],[102,127,79],[102,135,79],[98,135,79],[98,136,79]]}
   ],
   "markers": {
+    "below": {"kind":"link","at":[10,12,3]},
     "data": {"kind":"link","at":[8,11,13]},
     "electrics_1": {"kind":"loot","at":[13,11,3]},
     "guard_1": {"kind":"spawn","at":[4,11,11]},
@@ -404,5 +414,9 @@
     "locker_1": {"kind":"loot","at":[2,11,3]},
     "machinery_1": {"kind":"loot","at":[14,1,1]},
     "power": {"kind":"link","at":[8,11,13]}
+  },
+  "settings": {
+    "10 12 3": {"/etc/network":"place {place}\n1 10.{region}.{below}.1/24 level{below}\n2 - level above\n","name":"router-{below}"},
+    "12 12 3": {"/etc/network":"place {place}\n1 10.{region}.0.1/24 surface\n","name":"router-0"}
   }
 }

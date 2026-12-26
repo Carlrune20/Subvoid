@@ -52,9 +52,16 @@ final class Desk {
             "medical", new Job("patients", List.of("%d patients", "%p came with a headache", "%p came with a headache again", "gave out %d bandages", "slept %d hours", "counted the pills, %d short", "bed %d is free"),
                     List.of("That makes %d people with the same dream.", "%q should not work on the lower levels for some days.", "We are out of painkillers. Sleep helps, a little.", "Please send the patient from bed %d back. They walked off."),
                     List.of("%p    headache    %d pills", "%p    no sleep    since day %d", "%p    burn, left hand    bandage", "%p    hears a pump    nothing found", "%p    healthy", "%q    does not answer questions")),
-            GATEKEEPER, new Job("wires", List.of("%d computers answered", "%d computers answered, one more than there are", "line to the next level is cut", "restarted, %d seconds", "load at %d percent", "wrong password, %d times", "nothing to report"),
-                    List.of("The line between the levels stays cut until someone finds out who else is on it.", "Every computer here sends its report to this one. Look in /home/inbox.", "Please do not switch this off. %q cries every time.", "%d reports came last night. We have fewer computers."),
+            GATEKEEPER, new Job("wires", List.of("%d computers answered", "%d computers answered, one more than there are", "router to the next level restarted by itself", "restarted, %d seconds", "load at %d percent", "wrong password, %d times", "nothing to report"),
+                    List.of("Something on the next level answers before we ask it. Leave that router alone.", "Every computer here sends its report to this one. Look in /home/inbox.", "Please do not switch this off. %q cries every time.", "%d reports came last night. We have fewer computers."),
                     List.of("line %d    in use", "line %d    free", "line %d    cut on day %d", "line %d    in use, by nobody we know", "port %n    shut")));
+
+    /** The first lines of what some of them share, which help whoever looks around. */
+    private static final Map<String, String> SHARED = Map.of(
+            GATEKEEPER, "networks shows all levels that answer. ssh and fetch take a name with its level, as in fetch gate-2.level2 notes.\n",
+            "front", "Visitors get no codes. The code for the stores is on paper, in somebody's locker.\n",
+            "office", "Do not send codes by mail. Whoever keeps the list of them has it on their own computer, between a thousand other lines. Use grep.\n",
+            "guards", "The stairs further down are locked. It is the same code as for the stores.\n");
 
     private final Story story;
     private final long seed;
@@ -87,7 +94,9 @@ final class Desk {
         }));
         for (int day = 1; day <= DAYS; day++) files.put("/home/log/day-%02d".formatted(day), lines(LINES, line -> "%02d%02d  ".formatted(6 + 2 * line, random.nextInt(60)) + sentence(work.events, random)));
         for (int i = 1; i <= PAPERS; i++) files.put("/home/" + work.folder + "/" + "%04d".formatted(1000 + random.nextInt(9000)), lines(LINES, line -> sentence(work.papers, random)));
-        // The levels are apart, and on the ground nobody collects anything
+        // Anyone who can reach the computer may fetch these, also from another place
+        files.put("/share/notes", SHARED.getOrDefault(job, "") + lines(3, line -> sentence(line == 0 ? work.letters : work.papers, random)));
+        // Reports stay on their level, and on the ground nobody collects anything
         if (level > 0) files.put("/etc/service/report", job.equals(GATEKEEPER) ? collect() : report(level));
         return files;
     }
