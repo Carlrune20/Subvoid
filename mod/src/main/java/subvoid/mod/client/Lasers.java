@@ -18,6 +18,7 @@ import subvoid.mod.Subvoid;
 import subvoid.mod.arms.Guns;
 import subvoid.mod.arms.Mods;
 import subvoid.mod.arms.Shooting;
+import subvoid.mod.guard.Guard;
 import subvoid.sim.arms.Mod;
 
 /** The lines of lasers. They are only on while someone aims, so that a line in the dark is a warning. */
@@ -39,7 +40,7 @@ final class Lasers {
             if (!(entity instanceof LivingEntity holder) || !holder.isAlive() || holder.distanceToSqr(eye) > SEEN * SEEN) continue;
             Mods mods = Guns.mods(holder.getMainHandItem());
             boolean own = holder == minecraft.player;
-            if (!mods.has(Mod.LASER) || !(own ? GunControls.aim() > 0.5 : Shooting.stance(holder).aiming())) continue;
+            if (!mods.has(Mod.LASER) || !(own ? GunControls.aim() > 0.5 : Shooting.stance(holder).aiming()) || holder instanceof Guard guard && guard.raised(part) > 0) continue;
             boolean firstPerson = own && minecraft.options.getCameraType().isFirstPerson();
             if (firstPerson && GunControls.scoped()) continue;
             Held.Gun held = Held.of(holder);

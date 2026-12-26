@@ -185,6 +185,7 @@ public final class Showcase {
             room("lab", 0), room("workshop", 1), room("tunnel", 2), room("corridor", 3),
             lane("one"), lane("two"), lane("two-and-a-half"), lane("three"), lane("vent"), lane("low-vent"), lane("pipe"),
             guards("lineup", 0, 5.2, 180, 6), guards("faces", 0.9, 2.6, 180, 2), guards("back", 0, -4.6, 0, 6), guards("squad", -1.6, 5.4, 172, 4).after(70, level -> Post.build(level, POST, "squad")), guards("leader", 0.5, 2.1, 172, -4).after(70, level -> Post.build(level, POST, "squad")),
+            guards("thin", 0, 4.5, 180, 6), guards("thin-side", 5.5, -2.6, 72, 10), guards("kneel", 1.7, 1.7, 135, 25), guards("kneel-side", -2.4, 0.3, 262, 22),
             guards("cover", 5, 3.2, 140, 12).after(60, level -> Post.build(level, POST, "cover")), guards("fight", 0, 9, 180, 6).after(150, level -> Post.build(level, POST, "fight")), guards("fitted", 1.3, -1.2, 155, 14).after(60, level -> Post.build(level, POST, "fitted")),
             range("walking").after(Range.TICKS, level -> Range.build(level, RANGE, "walking")), range("spray").after(Range.TICKS, level -> Range.build(level, RANGE, "spray")),
             range("empty").after(Range.TICKS, level -> Range.build(level, RANGE, "empty")),

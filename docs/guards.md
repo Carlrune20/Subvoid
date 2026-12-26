@@ -21,7 +21,8 @@ They have 100 health like players, and their armor counts like that of anyone el
 * **Notice.** They see up to 40 blocks ahead of them, and to the sides, but not behind them. Darkness, distance, cover, standing still, crouching and
   lying down all help you. They hear running steps through walls, and shots up to 64 blocks away, or 14 with a suppressor.
   Someone who is not sure goes to look.
-* **Fight.** They run to something that stops bullets, duck behind it or stand at its corner, come out to shoot in bursts, and hide again to reload.
+* **Fight.** They run to something that stops bullets, duck behind it or stand at its corner, come out to shoot in bursts, and hide again to reload. Behind something low they kneel,
+  with the top of the helmet just over a wall of one block. Close to a wall they turn the gun up, so that nothing of them sticks through.
   After a while, or when someone comes around the corner, they change their place. The first shots mostly miss. Distance, fear, your speed and their own
   wounds make their aim worse.
 * **Search.** When they lose you they shoot at where you were, then spread out and look for you, and go back in the end.

@@ -1,6 +1,8 @@
 package subvoid.mod.client;
 
 import com.mojang.blaze3d.vertex.PoseStack;
+import com.mojang.math.Axis;
+import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.model.HumanoidModel;
 import net.minecraft.client.model.geom.ModelLayers;
@@ -12,6 +14,8 @@ import net.minecraft.client.renderer.entity.HumanoidMobRenderer;
 import net.minecraft.client.renderer.entity.layers.HumanoidArmorLayer;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
+import net.minecraft.util.Mth;
+import net.minecraft.world.entity.HumanoidArm;
 import subvoid.mod.Subvoid;
 import subvoid.mod.arms.Shooting;
 import subvoid.mod.guard.Guard;
@@ -54,8 +58,11 @@ final class GuardRenderer extends HumanoidMobRenderer<Guard, GuardRenderer.Model
         font.drawInBatch8xOutline(words.getVisualOrderText(), -font.width(words) / 2f, y, color, EDGE, pose.last().pose(), buffers, LightTexture.FULL_BRIGHT);
     }
 
-    /** A person who carries a gun across the chest until it is needed, and can crouch low behind a wall. */
+    /** A person who carries a gun across the chest until it is needed, and can kneel behind a wall. */
     static final class Model extends HumanoidModel<Guard> {
+        private static final float RAISED = -0.85f, UPRIGHT = -2.8f, HAND = 10 / 16f, AHEAD = 1.8f / 16;
+        private float raised;
+
         Model(ModelPart root) { super(root); }
 
         @Override
@@ -67,30 +74,44 @@ final class GuardRenderer extends HumanoidMobRenderer<Guard, GuardRenderer.Model
             super.setupAnim(guard, walk, speed, age, yaw, pitch);
             if (rightArmPose == ArmPose.EMPTY) {
                 float sway = rightArm.xRot * 0.15f;
-                rightArm.xRot = -0.75f + sway;
-                rightArm.yRot = -0.55f;
-                rightArm.zRot = 0;
-                leftArm.xRot = -1.05f + sway;
-                leftArm.yRot = 0.75f;
-                leftArm.zRot = 0;
+                turn(rightArm, 1, -0.75f + sway, -0.55f);
+                turn(leftArm, 1, -1.05f + sway, 0.75f);
             }
-            if (guard.isCrouching()) duck();
+            raised = guard.raised(Minecraft.getInstance().getTimer().getGameTimeDeltaPartialTick(false));
+            turn(rightArm, raised, RAISED, -0.3f);
+            // The free hand works on the gun while they load it.
+            turn(leftArm, raised, stance.reloading() ? -0.8f + 0.2f * Mth.sin(age * 0.35f) : -0.95f, 0.6f);
+            if (guard.isCrouching()) kneel();
             hat.copyFrom(head);
         }
 
-        private void duck() {
-            float down = 14.5f, ahead = -4;
-            body.xRot = 0.95f;
-            body.y = head.y = down;
-            body.z = head.z = ahead;
-            rightArm.y = leftArm.y = down + 2;
-            rightArm.z = leftArm.z = ahead + 1;
-            rightLeg.y = leftLeg.y = 20.5f;
-            rightLeg.z = leftLeg.z = 5;
-            rightLeg.xRot = -1.35f;
-            leftLeg.xRot = -1.5f;
-            rightLeg.yRot = 0.25f;
-            leftLeg.yRot = -0.25f;
+        private static void turn(ModelPart arm, float much, float x, float y) {
+            arm.xRot = Mth.lerp(much, arm.xRot, x);
+            arm.yRot = Mth.lerp(much, arm.yRot, y);
+            arm.zRot = Mth.lerp(much, arm.zRot, 0);
+        }
+
+        /** On one knee with a straight back, so that all of them is where bullets can hit them, and nothing goes through the wall ahead. */
+        private void kneel() {
+            body.xRot = 0.22f;
+            body.y = 11.5f;
+            head.y = 12.5f;
+            body.z = head.z = -1.5f;
+            rightArm.y = leftArm.y = 13.8f;
+            rightArm.z = leftArm.z = 0.8f;
+            rightLeg.setPos(-2.1f, 21.6f, -3);
+            rightLeg.setRotation(1.5f, 0, 0);
+            leftLeg.setPos(2.5f, 15.6f, 3);
+            leftLeg.setRotation(-0.75f, -0.1f, 0);
+        }
+
+        /** Before a wall the muzzle points up, close to the chest. */
+        @Override
+        public void translateToHand(HumanoidArm side, PoseStack pose) {
+            super.translateToHand(side, pose);
+            if (side != HumanoidArm.RIGHT || raised == 0) return;
+            pose.translate(0, 0, raised * -AHEAD);
+            pose.rotateAround(Axis.XP.rotation(raised * (UPRIGHT - RAISED)), 0, HAND, 0);
         }
     }
 }

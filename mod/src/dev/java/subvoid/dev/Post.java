@@ -3,6 +3,7 @@ package subvoid.dev;
 import java.util.List;
 import java.util.Set;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
@@ -13,11 +14,13 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.GameType;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import net.minecraft.world.phys.AABB;
 import subvoid.mod.Subvoid;
 import subvoid.mod.arms.Guns;
 import subvoid.mod.arms.Mods;
 import subvoid.mod.arms.Shooting;
+import subvoid.mod.content.Building;
 import subvoid.mod.content.Content;
 import subvoid.mod.guard.Guard;
 import subvoid.mod.guard.Guards;
@@ -57,6 +60,16 @@ final class Post {
                 down.setPose(Pose.CROUCHING);
                 Shooting.stance(up, new Shooting.Stance(true, false));
             }
+            // Close to steel doors that are only a fifth of a block thick, as they stand in containers.
+            case "thin", "thin-side" -> {
+                for (int x = -4; x <= 4; x++) for (int y = 0; y < 3; y++) level.setBlock(at.offset(x, y, 0), Building.CONTAINER_DOOR.get().defaultBlockState().setValue(BlockStateProperties.HORIZONTAL_FACING, Direction.SOUTH), Block.UPDATE_CLIENTS);
+                for (int i = 0; i < 3; i++) {
+                    Guard guard = guard(level, at.offset(3 * i - 3, 0, -1), OUTFITS.get(i), false, 0);
+                    guard.moveTo(guard.getX(), guard.getY(), at.getZ() + 0.35, 0, 0);
+                    if (i == 0) guard.setPose(Pose.CROUCHING);
+                    if (i == 2) Shooting.stance(guard, new Shooting.Stance(true, false));
+                }
+            }
             case "fight" -> {
                 for (int x : new int[] {-6, -5, -1, 0, 4, 5, 6}) level.setBlock(at.offset(x, 0, -4), Content.CONCRETE.get().defaultBlockState(), Block.UPDATE_CLIENTS);
                 for (int i = 0; i < 4; i++) guard(level, at.offset(i * 3 - 5, 0, -8), OUTFITS.get(i), i == 1, 0).setNoAi(false);
@@ -64,6 +77,7 @@ final class Post {
                 player.removeEffect(MobEffects.INVISIBILITY);
                 player.addEffect(new net.minecraft.world.effect.MobEffectInstance(MobEffects.DAMAGE_RESISTANCE, 1_000_000, 4, false, false));
             }
+            case "kneel", "kneel-side" -> guard(level, at, "rifleman", false, -20).setPose(Pose.CROUCHING);
             case "fitted" -> {
                 player.removeEffect(MobEffects.INVISIBILITY);
                 ItemStack gun = new ItemStack(BuiltInRegistries.ITEM.get(Subvoid.id("cs_cr3")));

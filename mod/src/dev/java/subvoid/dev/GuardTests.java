@@ -17,11 +17,14 @@ import net.minecraft.world.level.block.ButtonBlock;
 import net.minecraft.world.level.block.DoorBlock;
 import net.minecraft.world.level.block.state.properties.DoorHingeSide;
 import net.minecraft.world.level.block.state.properties.DoubleBlockHalf;
+import net.minecraft.world.phys.Vec3;
 import net.neoforged.neoforge.gametest.GameTestHolder;
 import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
 import subvoid.mod.Subvoid;
+import subvoid.mod.arms.Bullets;
 import subvoid.mod.arms.Guns;
 import subvoid.mod.arms.Mods;
+import subvoid.mod.arms.Past;
 import subvoid.mod.content.Arms;
 import subvoid.mod.content.Content;
 import subvoid.mod.content.Terminal;
@@ -29,6 +32,7 @@ import subvoid.mod.content.Building;
 import subvoid.mod.content.Structures.ContainerDoor;
 import subvoid.mod.guard.Guard;
 import subvoid.mod.guard.Guards;
+import subvoid.sim.arms.Gun;
 import subvoid.sim.arms.Mod;
 
 /** Guards and what they do. Each test has a batch of its own, because guards see and hear those of the tests next to them. */
@@ -217,6 +221,35 @@ public final class GuardTests {
         t.startSequence().thenWaitUntil(() -> t.assertTrue(t.getBlockState(door.above()).getValue(ContainerDoor.OPEN), "The door is shut"))
                 .thenWaitUntil(() -> t.assertTrue(t.relativePos(guard.blockPosition()).getZ() < 7, "It is still at " + t.relativePos(guard.blockPosition()).toShortString()))
                 .thenWaitUntil(() -> t.assertTrue(!t.getBlockState(door.above()).getValue(ContainerDoor.OPEN), "The door is still open")).thenSucceed();
+    }
+
+    /** Nobody stays right at a wall, or their arms would stick out on the other side. */
+    @GameTest(template = "empty", batch = "guard_walls")
+    public static void guardsKeepAwayFromWalls(GameTestHelper t) {
+        BusTests.floor(t);
+        for (int z = 4; z < 12; z++) for (int y = 2; y < 5; y++) t.setBlock(6, y, z, Content.CONCRETE.get());
+        Guard guard = guard(t, new BlockPos(7, 2, 8), false);
+        double wall = t.absolutePos(new BlockPos(7, 2, 8)).getX();
+        guard.setPos(wall + 0.3, guard.getY(), guard.getZ());
+        t.startSequence().thenIdle(20).thenExecute(() -> t.assertTrue(guard.getX() - wall > 0.42, "It is " + (guard.getX() - wall) + " from the wall")).thenSucceed();
+    }
+
+    /** Whoever kneels can be hit where they are seen: in the head, but not over it or in front of it. */
+    @GameTest(template = "empty", batch = "guard_kneels")
+    public static void kneelingGuardsCanBeHit(GameTestHelper t) {
+        BusTests.floor(t);
+        Guard guard = guard(t, new BlockPos(8, 2, 8), false);
+        guard.setNoAi(true);
+        guard.setPose(net.minecraft.world.entity.Pose.CROUCHING);
+        Gun gun = Guns.gun(new ItemStack(GunTests.item("cs_cr3")));
+        t.startSequence().thenIdle(3).thenExecute(() -> {
+            var player = t.makeMockPlayer(net.minecraft.world.level.GameType.SURVIVAL);
+            for (double[] shot : new double[][] {{1, 0, 1}, {0.6, 0, 1}, {1.25, 0, 0}, {1, 0.6, 0}}) {
+                Vec3 from = guard.position().add(-4, shot[0], shot[1]);
+                boolean struck = Bullets.fly(t.getLevel(), player, gun, 1, from, new Vec3(1, 0, 0), Past.Moment::of).struck().stream().anyMatch(hit -> hit.body() == guard);
+                t.assertTrue(struck == (shot[2] == 1), "A bullet " + shot[0] + " up and " + shot[1] + " aside " + (struck ? "struck" : "missed"));
+            }
+        }).thenSucceed();
     }
 
     /** Guards who come with a building are dressed and armed, and only one of them leads. */

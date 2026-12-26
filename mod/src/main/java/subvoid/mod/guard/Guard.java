@@ -8,6 +8,7 @@ import java.util.Map;
 import java.util.Optional;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.ListTag;
 import net.minecraft.nbt.NbtUtils;
@@ -20,6 +21,7 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundEvents;
+import net.minecraft.util.Mth;
 import net.minecraft.world.DifficultyInstance;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.EntityDimensions;
@@ -37,12 +39,16 @@ import net.minecraft.world.entity.ai.goal.OpenDoorGoal;
 import net.minecraft.world.entity.ai.navigation.GroundPathNavigation;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.level.ClipContext;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.ServerLevelAccessor;
 import net.minecraft.world.phys.AABB;
+import net.minecraft.world.phys.HitResult;
+import net.minecraft.world.phys.Vec3;
 import org.jetbrains.annotations.Nullable;
 import subvoid.mod.arms.Guns;
 import subvoid.mod.arms.Mods;
+import subvoid.mod.arms.Shooting;
 import subvoid.sim.guard.Nerves;
 import subvoid.sim.guard.Skill;
 
@@ -64,7 +70,10 @@ public final class Guard extends PathfinderMob {
             "Drake", "Silva", "Voss", "Adler", "Rourke", "Mbeki"};
     private static final int HEALTH = 100;
     private static final double PACE = 0.28, SQUAD = 48;
-    private static final float DUCKED = 1, DUCKED_EYES = 0.8f;
+    private static final float DUCKED = 1.15f, DUCKED_EYES = 0.8f;
+    /** How far ahead of their eyes a gun reaches, how fast they turn it up, how close to a wall they stand still, and how fast they step away. */
+    private static final double GUN = 1.35, APART = 0.15, AWAY = 0.03;
+    private static final float TURN = 0.2f;
     private static final int SHOWN = 70, BREATH = 30, POLITE = 18, OVERLAP = 6;
     /** One in this many guards without a leader near them is one. The fourth always is. */
     private static final int LEADERS = 4;
@@ -74,6 +83,8 @@ public final class Guard extends PathfinderMob {
     private Outfit outfit = Outfit.RIFLEMAN;
     private String faction = USUAL, alias = "";
     private boolean dressed;
+    /** Only where they are drawn: how far the gun is turned up, from 0 to 1, now and a tick ago. */
+    private float raised, raisedBefore;
     private @Nullable BlockPos home;
     private final List<BlockPos> route = new ArrayList<>();
     /** When each thing was last said by them or someone they heard. */
@@ -257,7 +268,35 @@ public final class Guard extends PathfinderMob {
         if (shown > 0 && --shown == 0) entityData.set(SPEECH, Optional.empty());
         if (nerves.tick()) say(Call.STEADY);
         mind.tick();
+        if (getNavigation().isDone() && onGround()) stepAway();
     }
+
+    /** Shoulders and arms are wider than what cannot go through walls. Whoever stands still keeps a little distance, or they would stick out on the other side. */
+    private void stepAway() {
+        for (Direction side : Direction.Plane.HORIZONTAL) {
+            Vec3 way = Vec3.atLowerCornerOf(side.getNormal());
+            if (!free(way.scale(APART)) && free(way.scale(-APART))) setDeltaMovement(getDeltaMovement().subtract(way.scale(AWAY)));
+        }
+    }
+
+    private boolean free(Vec3 step) { return level().noCollision(this, getBoundingBox().move(step).deflate(0, 0.01, 0)); }
+
+    @Override
+    public void tick() {
+        super.tick();
+        if (!level().isClientSide) return;
+        raisedBefore = raised;
+        raised = Mth.clamp(raised + (ducked() || blocked() ? TURN : -TURN), 0, 1);
+    }
+
+    /** Whether something is so close ahead that the gun would stick through it. */
+    private boolean blocked() {
+        Vec3 ahead = Shooting.stance(this).aiming() ? getViewVector(1) : Vec3.directionFromRotation(0, yBodyRot);
+        return level().clip(new ClipContext(getEyePosition(), getEyePosition().add(ahead.scale(GUN)), ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, this)).getType() != HitResult.Type.MISS;
+    }
+
+    /** How far they turned the gun up before a wall or behind cover, from 0 to 1. */
+    public float raised(float partialTick) { return Mth.lerp(partialTick, raisedBefore, raised); }
 
     /** Hides behind something low, or stands up again. */
     void duck(boolean down) { setPose(down ? Pose.CROUCHING : Pose.STANDING); }
