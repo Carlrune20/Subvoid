@@ -158,14 +158,16 @@ record Deep(String folder, List<Level.Design> levels, int locked) {
             List<Integer> numbers = new ArrayList<>();
             for (Level.Lamp lamp : level.lamps) numbers.add(b.put(lamp(design, lamp), new BlockKey(lamp.at().x(), floor + height, lamp.at().z()), lamp.turn()));
             for (Level.Room room : level.rooms) {
-                doorways(b, room, floor, random);
                 // It is there already
                 if (room.there) {
                     numbers.add(null);
+                    doorways(b, room, floor, random);
                     continue;
                 }
                 int turn = room.part.endsWith("/" + HALL) ? (room.first.side() + 2) % 4 : room.turn, below = tall(room.part) ? LEVEL : 0;
                 numbers.add(b.put(room.part, turned(room.x, floor - below, room.z, Part.get(room.part).size(), turn), turn));
+                // Later pieces replace earlier ones
+                doorways(b, room, floor, random);
             }
             for (Way way : dug.get(i).ways) {
                 if (way.equals(dug.get(i).cut)) b.joinData(numbers.get(way.from), numbers.get(way.to));

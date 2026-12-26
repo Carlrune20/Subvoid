@@ -154,7 +154,7 @@
       "eeeeeeeeeeee",
       "e   r      e",
       "e   r      e",
-      "e   r      e",
+      "e   r   n  e",
       "errrr      e",
       "e          e",
       "e          e",
@@ -252,7 +252,7 @@
       "eeeeeeeeeeee",
       "e   r      e",
       "e   r      e",
-      "e   r      e",
+      "e   r   n  e",
       "errrr      e",
       "e          e",
       "e          e",
@@ -280,6 +280,10 @@
   "wires": [
     {"type":"subvoid:red_wire","from":"8 16 8 power","to":"8 9 8 power","stops":[],"path":[[63,135,68],[63,135,69],[87,135,69],[87,88,69],[78,88,69],[78,80,69],[73,80,69],[73,79,69],[63,79,69],[63,79,68]]},
     {"type":"subvoid:data_wire","from":"8 16 8 data","to":"8 9 8 data","stops":[],"path":[[72,135,68],[87,135,68],[87,88,68],[87,88,65],[78,88,65],[78,79,65],[78,79,68],[72,79,68]]},
+    {"type":"subvoid:red_wire","from":"8 16 8 power","to":"8 16 3 power","stops":[],"path":[[63,135,68],[63,135,28]]},
+    {"type":"subvoid:data_wire","from":"8 16 8 data","to":"8 16 3 data","stops":[],"path":[[72,135,68],[72,135,28]]},
+    {"type":"subvoid:red_wire","from":"8 9 8 power","to":"8 9 3 power","stops":[],"path":[[63,79,68],[63,79,28]]},
+    {"type":"subvoid:data_wire","from":"8 9 8 data","to":"8 9 3 data","stops":[],"path":[[72,79,68],[72,79,28]]},
     {"type":"subvoid:red_wire","from":"9 11 1 power","to":"2 15 1 power","stops":[],"path":[[76,96,12],[76,96,8],[76,127,8],[24,127,8],[24,128,8],[20,128,8],[20,128,12]]},
     {"type":"subvoid:data_wire","from":"5 12 3 data","to":"2 15 2 data","stops":[],"path":[[43,95,31],[32,95,31],[32,127,31],[32,127,8],[32,126,8],[24,126,8],[24,126,22]]},
     {"type":"subvoid:data_wire","from":"5 12 3 data","to":"5 2 3 data","stops":[],"path":[[43,95,31],[43,88,31],[49,88,31],[49,88,32],[49,79,32],[40,79,32],[40,32,32],[40,32,31],[40,15,31],[43,15,31]]}
@@ -292,9 +296,11 @@
     "power": {"kind":"link","at":[8,16,8]}
   },
   "settings": {
+    "8 9 3": {"color":"amber"},
     "8 9 8": {"color":"amber"},
     "9 11 1": {"cells":"4","charge":"80","sealed":"true"},
     "2 15 2": {"name":"lift"},
+    "8 16 3": {"color":"warm"},
     "8 16 8": {"color":"warm"}
   },
   "welds": [

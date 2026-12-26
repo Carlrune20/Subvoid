@@ -133,6 +133,10 @@ public final class CompoundTests {
                 Plan plan = kind.plan(size, RandomSource.create(seed));
                 Set<BlockKey> taken = new HashSet<>();
                 for (Plan.Spot spot : plan.spots()) t.assertTrue(taken.add(new BlockKey(spot.at().x() * 4 + spot.quarters(), spot.at().y(), spot.at().z())), "Two pieces are at " + spot);
+                // Later pieces replace earlier ones, so what closes a doorway has to come after its room
+                List<BoundingBox> boxes = plan.spots().stream().map(spot -> PartPiece.box(Convert.pos(spot.at()), Part.get(spot.part()).size(), spot.quarters())).toList();
+                for (int i = 0; i < boxes.size(); i++) if (plan.spots().get(i).part().contains("/plug_"))
+                    for (int j = i + 1; j < boxes.size(); j++) t.assertFalse(boxes.get(i).intersects(boxes.get(j)), plan.spots().get(j) + " opens " + plan.spots().get(i));
                 int rooms = (int) plan.spots().stream().filter(spot -> Deep.under(spot.part()) && Part.get(spot.part()).size().x() > 1 && !Passage.is(spot.part()) && Stream.of("/lamp_", "/plug_", "/door", "/alcove_", "/square_").noneMatch(spot.part()::contains)).count();
                 fewest = Math.min(fewest, rooms);
                 most = Math.max(most, rooms);

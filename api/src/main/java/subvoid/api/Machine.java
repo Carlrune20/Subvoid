@@ -7,6 +7,9 @@ import java.util.List;
  * rotation and back again always works from the previous tick.
  */
 public interface Machine {
+    /** Whether it works right now. A network stands still while all of its machines sleep. */
+    default boolean awake() { return true; }
+
     /** Must stay the same until the machine is added again. */
     List<Port> ports();
 

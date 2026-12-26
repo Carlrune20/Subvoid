@@ -169,10 +169,12 @@ public abstract class MachineBlockEntity extends BlockEntity implements Machine 
         return taken;
     }
 
-    /** Like other blocks, it stands still where no player is near. If it went on there, it would look at the world and so keep its chunk loaded forever. */
+    /** Like other blocks, it sleeps where no player is near. If it went on there, it would look at the world and so keep its chunk loaded forever. */
+    @Override
+    public final boolean awake() { return level.shouldTickBlocksAt(worldPosition); }
+
     @Override
     public final void control(Outbox outbox) {
-        if (!level.shouldTickBlocksAt(worldPosition)) return;
         run(outbox);
         String state = state();
         if (dataPort == null || state == null || wait-- > 0 && state.equals(reported)) return;

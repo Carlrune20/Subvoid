@@ -150,7 +150,7 @@ public final class BusNetwork {
 
     public void tick() {
         if (changed) rebuild();
-        List<Group> current = groups;
+        List<Group> current = groups.stream().filter(g -> g.terminals.stream().anyMatch(t -> t.machine.awake())).toList();
         for (Group g : current) if (g.bus == Bus.DATA) g.data.tick((node, frame) -> {
             Terminal t = g.terminals.get(node);
             t.machine.receive(t.port.name(), frame);
@@ -159,6 +159,7 @@ public final class BusNetwork {
             t.machine.overhear(t.port.name(), frame);
         }, (node, address) -> g.terminals.get(node).machine.reaches(address));
         for (Machine machine : ticking) {
+            if (!machine.awake()) continue;
             BlockKey at = positions.get(machine);
             machine.control((port, frame) -> send(new PortKey(at, port), frame));
         }
