@@ -249,7 +249,7 @@ public final class CompoundTests {
             BoundingBox reach = new BoundingBox(chunk.getMinBlockX(), level.getMinBuildHeight(), chunk.getMinBlockZ(), chunk.getMaxBlockX(), level.getMaxBuildHeight() - 1, chunk.getMaxBlockZ());
             for (var piece : pieces) if (piece.getBoundingBox().intersects(reach)) piece.postProcess(level, level.structureManager(), level.getChunkSource().getGenerator(), level.random, reach, chunk, origin);
         }
-        t.startSequence().thenIdle(100).thenExecute(() -> {
+        t.startSequence().thenIdle(100).thenWaitUntil(() -> Builder.awaitPeople(t, chunks)).thenExecute(() -> {
             Map<UUID, Wire> wires = new HashMap<>();
             Map<String, Integer> states = new TreeMap<>(), loot = new TreeMap<>();
             Set<String> dark = new HashSet<>();

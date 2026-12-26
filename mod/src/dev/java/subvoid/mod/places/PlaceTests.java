@@ -82,6 +82,7 @@ public final class PlaceTests {
                 expected += shared.size();
             }
             t.assertValueEqual(Joiner.join(plan, RandomSource.create(seed)).size(), expected, "wires in the building " + plan.spots());
+            t.assertTrue(plan.spots().stream().anyMatch(spot -> Part.get(spot.part()).spawns().stream().anyMatch(mark -> mark.name().equals("leader"))), "It can stand empty: " + plan.spots());
             for (Plan.Spot spot : plan.spots()) {
                 used.add(spot.part());
                 var size = Part.get(spot.part()).size();
@@ -219,7 +220,7 @@ public final class PlaceTests {
         RandomSource random = RandomSource.create(seed);
         var pieces = Warehouse.pieces(box, origin, quarters, kind == null ? Plan.of(0, random) : Plan.warehouse(kind, bays, random), random);
         Builder.build(level, chunks, pieces, origin);
-        t.startSequence().thenIdle(100).thenExecute(() -> {
+        t.startSequence().thenIdle(100).thenWaitUntil(() -> Builder.awaitPeople(t, chunks)).thenExecute(() -> {
             Map<UUID, Wire> wires = new HashMap<>();
             Map<String, Integer> states = new HashMap<>();
             int containers = 0, computers = 0, locked = 0;
