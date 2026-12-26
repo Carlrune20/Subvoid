@@ -215,6 +215,8 @@ public final class Showcase {
                 level.setDayTime(18000);
                 Skies.set(level, "nebula_night");
             }),
+            new View("solar-field", YARDS.getX() + 1, YARDS.getY() + 5, YARDS.getZ() + 17, -145, 18).after(130, level -> PowerYard.solar(level, ROOM.offset(YARDS))), new View("solar-near", YARDS.getX() + 6.5, YARDS.getY() + 2.2, YARDS.getZ() + 11.5, 150, 6), new View("solar-back", YARDS.getX() + 1, YARDS.getY() + 2.2, YARDS.getZ() + 1, -50, 6),
+            new View("wind-field", YARDS.getX() + 1, YARDS.getY() + 2.5, YARDS.getZ() - 6, -35, -8).after(200, level -> PowerYard.wind(level, ROOM.offset(YARDS))), new View("wind-near", YARDS.getX() + 1.5, YARDS.getY() + 8, YARDS.getZ() + 1, -40, 5), new View("wind-gears", YARDS.getX() + 2, YARDS.getY() + 2.2, YARDS.getZ() + 12.5, -145, 14),
             container("all", 7.5, 2.3, 7.6, 180, 16).after(130, level -> Yard.containers(level, ROOM.offset(YARDS))),
             container("open", 7.5, 2.3, 7.6, 180, 16).after(30, level -> { for (String name : List.of("rack", "fridge")) Yard.locker(level, ROOM.offset(YARDS), name.equals("rack") ? Yard.RACK : Yard.FRIDGE).receive("data", new Frame("lab", name, Frame.SET, "4821")); }),
             container("crates", 3.7, 1.7, 5, 180, 14), container("locker", 6.5, 1.4, 4.9, 180, 8), container("weapons", 9.3, 1.3, 4.5, 180, 6), container("cage", 8.3, 1.2, 4.3, 178, 8), container("safe", 12, 1.2, 4.6, 180, 16),
