@@ -1,0 +1,14 @@
+{
+  "parent": "minecraft:block/block",
+  "textures": {"particle": "subvoid:block/solar_frame", "t": "subvoid:block/solar_frame"},
+  "elements": [
+    { "from": [6, 6, 6], "to": [10, 10, 10], "faces": {
+      "down": {"texture": "#t"},
+      "up": {"texture": "#t"},
+      "north": {"texture": "#t"},
+      "south": {"texture": "#t"},
+      "west": {"texture": "#t"},
+      "east": {"texture": "#t"}
+    } }
+  ]
+}

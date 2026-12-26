@@ -95,7 +95,6 @@ public final class SteamTests {
         double[] water = new double[1];
         t.startSequence().thenIdle(1200).thenExecute(() -> water[0] = first(t, tank)).thenIdle(600).thenExecute(() -> {
             String all = reads(t, tap) + " | " + reads(t, dynamo.west()) + " | " + reads(t, dynamo.west().below()) + " | " + reads(t, dynamo) + " | " + reads(t, tank) + " | " + reads(t, new BlockPos(5, 10, 8));
-            System.out.println("WELL " + all);
             t.assertTrue(first(t, dynamo) > 250 && first(t, dynamo) < 780, all);
             t.assertTrue(first(t, tank) >= water[0] - 5, "It loses water, from " + water[0] + ": " + all);
         }).thenSucceed();
@@ -114,7 +113,6 @@ public final class SteamTests {
         tell(t, core, "100");
         t.startSequence().thenIdle(2400).thenExecute(() -> {
             String all = reads(t, core) + " | " + reads(t, dynamo.west()) + " | " + reads(t, dynamo.west().below()) + " | " + reads(t, dynamo) + " | " + reads(t, pump);
-            System.out.println("CORE " + all);
             t.assertTrue(first(t, core) < 300 && first(t, dynamo) > 650, all);
             // Nothing is lost when the world is closed
             String before = reads(t, core);
@@ -122,7 +120,6 @@ public final class SteamTests {
             t.assertTrue(reads(t, core).startsWith("20 degrees") && reads(t, core).contains("rods 100% out, water 100%"), before + ", and after loading " + reads(t, core));
             tell(t, pump, "0");
         }).thenWaitUntil(() -> t.assertTrue(first(t, core) > 700, "It is at " + reads(t, core))).thenExecute(() -> {
-            System.out.println("DRY " + t.getTick() + " " + reads(t, core));
             tell(t, core, "0");
             tell(t, pump, "100");
         }).thenIdle(100).thenExecute(() -> t.assertTrue(first(t, core) < 900, "It got to " + reads(t, core))).thenWaitUntil(() -> t.assertTrue(first(t, core) < 300, "It stays at " + reads(t, core))).thenSucceed();
@@ -141,7 +138,6 @@ public final class SteamTests {
         t.startSequence().thenIdle(4000).thenExecute(() -> {
             StringBuilder all = new StringBuilder("most " + most[0]);
             for (BlockPos at : List.of(core, core.east(), core.east().north(3), Plant.TANK.above(), Plant.CHIP.above(), Plant.DYNAMOS.get(0).above(), Plant.DYNAMOS.get(1).above(), Plant.DYNAMOS.get(0).above().west(), Plant.DYNAMOS.get(1).above().west(), Plant.DYNAMOS.get(0).west(), Plant.BATTERY.above())) all.append("\n   ").append(reads(t, at));
-            System.out.println("HOLD " + all);
             t.assertTrue(first(t, core) > 500 && most[0] < 800 && both(t) > 2000, all.toString());
         }).thenSucceed();
     }
@@ -155,7 +151,8 @@ public final class SteamTests {
         put(t, core, Content.REACTOR_CORE.get(), Direction.NORTH);
         settings(t, core, "layout", "FFFF FFFF WWWW FFFF FFFF WWWW", "rods", "100");
         t.startSequence().thenIdle(200).thenExecute(() -> t.assertTrue(first(t, core) > 25, "It is cold: " + reads(t, core)))
-                .thenWaitUntil(() -> t.assertTrue(t.getBlockState(core).isAir() && t.getBlockState(core.west()).isAir(), "It still stands")).thenExecute(() -> System.out.println("MELT " + t.getTick())).thenSucceed();
+                // Fire may burn in their place
+                .thenWaitUntil(() -> t.assertTrue(!t.getBlockState(core).is(Content.REACTOR_CORE) && !t.getBlockState(core.west()).is(Content.REACTOR_CHAMBER), "It still stands")).thenSucceed();
     }
 
     /** One that is shut down stays cold, and what comes out of it when it breaks is what was in it. */

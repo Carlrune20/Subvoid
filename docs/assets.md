@@ -37,6 +37,12 @@ The first, rusty set is in `art/worn/`. It is for run-down places later, and is 
 | Steam turbine | `steam_turbine.json`, `steam_turbine_rotor.json` | After the turbines there. The rotor turns, and is centered in its block |
 | Condenser, pump, tank, geothermal tap | `condenser.json`, `water_pump.json`, `water_tank_0.json` to `_4.json`, `geothermal_tap.json` | After the machines around them there |
 | Pipes, valves and vent | `water_pipe_*.json`, `steam_pipe_*.json`, `water_valve.json`, `steam_valve.json`, `steam_vent.json` | Gray with orange bands for steam and blue ones for water |
+| Solar array | `solar_array.json`, `solar_neck.json`, `solar_frame.json`, `solar_panel.json` | After the solar field in the concept art of 26 December. Only the foot is in the block. The neck turns, the frame leans on it, and there is one panel for each that is on it, made lying flat |
+| Sun sensor | `sun_sensor.json`, `sun_sensor_active.json` | From the same picture |
+| Wind turbine | `wind_turbine.json`, `wind_hub.json`, `wind_blade.json` | From the same picture, and front faces north. The hub and three blades are drawn separately, because they turn. The blade has its foot at the lowest place a model can reach |
+| Upright wind turbine | `upright_wind_turbine.json`, `upright_mast.json`, `upright_blade.json` | From the same picture. The mast and the blades are drawn two blocks higher |
+| Wind gauge | `wind_gauge.json`, `wind_gauge_cups.json` | The cups turn |
+| Tower shaft | `lattice_truss.json`, `tower_shaft_item.json` | The lattice with the bare shaft in it |
 | Junction box, gearbox, corner gearbox, gear case, EMP charge, rope pulley, elevator pulley, keyboard | `<name>.json` | Front faces north |
 | Terminal | `terminal.json`, `terminal_active.json` | The game writes on the glass, which is tilted. `MachineRenderer` holds the numbers. `terminal_item.json` is for the hand |
 | Screen | `screen.json`, `screen_active.json` | The glass and the back. `screen_left.json`, `_right`, `_up` and `_down` are the edges, which are left out where another screen of the same display is |

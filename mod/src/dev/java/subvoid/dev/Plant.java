@@ -4,8 +4,10 @@ import java.util.List;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.phys.AABB;
 import net.neoforged.neoforge.registries.DeferredBlock;
 import subvoid.api.PortKey;
 import subvoid.mod.Convert;
@@ -122,6 +124,8 @@ final class Plant {
     static void show(ServerLevel level, BlockPos at) {
         for (BlockPos pos : BlockPos.betweenClosed(at.offset(-3, 0, -3), at.offset(30, 14, 14))) level.setBlock(pos, (pos.getY() == at.getY() ? Content.CONCRETE.get() : Blocks.AIR).defaultBlockState(), Block.UPDATE_CLIENTS);
         for (BlockPos pos : BlockPos.betweenClosed(at.offset(-3, 1, -3), at.offset(30, 6, -3))) level.setBlock(pos, Content.STEEL_PLATE.get().defaultBlockState(), Block.UPDATE_CLIENTS);
+        // What an older plant in the same world has dropped
+        level.getEntitiesOfClass(ItemEntity.class, new AABB(at).inflate(40)).forEach(ItemEntity::discard);
         level.getServer().tickRateManager().setFrozen(false);
         level.setDayTime(3000);
         reactor(level, at, SCRIPT);

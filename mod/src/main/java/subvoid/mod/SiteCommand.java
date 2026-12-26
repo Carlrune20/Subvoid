@@ -22,6 +22,7 @@ import net.minecraft.world.level.block.Rotation;
 import net.neoforged.fml.loading.FMLPaths;
 import net.neoforged.neoforge.event.RegisterCommandsEvent;
 import subvoid.mod.sky.Skies;
+import subvoid.mod.sky.Winds;
 import subvoid.mod.wiring.SitePlacer;
 
 /** {@code /subvoid place <name> [position] [rotation]} builds a site that was exported to the game folder's {@code sites} folder. */
@@ -39,7 +40,7 @@ final class SiteCommand {
                         .then(Commands.argument("position", BlockPosArgument.blockPos())
                                 .executes(c -> place(c, BlockPosArgument.getLoadedBlockPos(c, "position"), Rotation.NONE))
                                 .then(Commands.argument("rotation", TemplateRotationArgument.templateRotation())
-                                        .executes(c -> place(c, BlockPosArgument.getLoadedBlockPos(c, "position"), TemplateRotationArgument.getRotation(c, "rotation"))))))).then(Skies.command()));
+                                        .executes(c -> place(c, BlockPosArgument.getLoadedBlockPos(c, "position"), TemplateRotationArgument.getRotation(c, "rotation"))))))).then(Skies.command()).then(Winds.command()));
     }
 
     private static Path folder() { return FMLPaths.GAMEDIR.get().resolve("sites"); }
