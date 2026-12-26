@@ -30,6 +30,7 @@ import subvoid.mod.land.NoMobs;
 import subvoid.mod.land.Terrain;
 import subvoid.mod.places.Places;
 import subvoid.mod.sky.Skies;
+import subvoid.mod.sky.Winds;
 import subvoid.mod.wiring.LevelNetwork;
 import subvoid.mod.wiring.Tripwires;
 import subvoid.mod.wiring.WireStorage;
@@ -46,6 +47,7 @@ public final class Subvoid {
         Body.register(bus);
         Movement.register(bus);
         Skies.register(bus);
+        Winds.register(bus);
         Terrain.register(bus);
         Places.register(bus);
         WireStorage.ATTACHMENTS.register(bus);

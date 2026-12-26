@@ -91,6 +91,10 @@ public final class Content {
     static final DeferredBlock<Solar.Table> SOLAR_TABLE = BLOCKS.register("solar_table", () -> new Solar.Table(metal()));
     public static final DeferredItem<Item> SOLAR_PANEL = ITEMS.registerSimpleItem("solar_panel", new Item.Properties().stacksTo(16));
     public static final DeferredBlock<MachineBlock> SUN_SENSOR = machine("sun_sensor", () -> new MachineBlock.Facing(machinery(), Solar.Sensor::new, new AABB(4, 0, 4, 12, 12, 12), data(Flow.OUT, Side.SOUTH, 3, 0)).leads(Outlets.STANDING, "data"));
+    /** Rotors turn the shaft below them in the wind, once people have put blades on. One has them in front of its tower, and the other around a mast. */
+    public static final DeferredBlock<MachineBlock> WIND_TURBINE = turbine("wind_turbine", WindPower.Kind.LONG), UPRIGHT_WIND_TURBINE = turbine("upright_wind_turbine", WindPower.Kind.UPRIGHT);
+    public static final DeferredItem<Item> ROTOR_BLADE = ITEMS.registerSimpleItem("rotor_blade", new Item.Properties().stacksTo(16));
+    public static final DeferredBlock<MachineBlock> WIND_GAUGE = machine("wind_gauge", () -> new MachineBlock.Facing(machinery(), WindPower.Gauge::new, new AABB(4, 0, 4, 12, 14, 12), data(Flow.OUT, Side.SOUTH, 3, 0)).leads(Outlets.STANDING, "data"));
     public static final DeferredBlock<MachineBlock> JUNCTION = facing("junction", machinery(), Machines.Junction::new,
             power("up", Flow.BOTH, Side.UP), power("down", Flow.BOTH, Side.DOWN), power("front", Flow.BOTH, Side.NORTH),
             power("back", Flow.BOTH, Side.SOUTH), power("left", Flow.BOTH, Side.WEST), power("right", Flow.BOTH, Side.EAST));
@@ -164,6 +168,8 @@ public final class Content {
     public static final DeferredBlock<MachineBlock> FAN = facing("fan", machinery(), Machines.Fan::new, shaft("shaft", Flow.IN, Side.SOUTH));
     public static final DeferredBlock<MachineBlock> SHAFT = machine("shaft", () -> new MachineBlock.Shaft(machinery(), GearedShaft::new, false));
     public static final DeferredBlock<MachineBlock> COVERED_SHAFT = machine("covered_shaft", () -> new MachineBlock.Shaft(machinery(), Machines.Gears::shaft, true));
+    /** A shaft inside of a lattice, for the towers of wind turbines. */
+    public static final DeferredBlock<MachineBlock> TOWER_SHAFT = machine("tower_shaft", () -> new MachineBlock.Shaft(machinery(), Machines.Gears::shaft, true));
 
     /** People turn these. One person turns the valve wheel, and two can turn the winch together. */
     public static final DeferredBlock<MachineBlock> VALVE_WHEEL = mounted("valve_wheel", machinery(), Crank::valve, plate(2, 2, 14, 14, 9), shaft("shaft", Flow.OUT, Side.SOUTH)),
@@ -440,6 +446,8 @@ public final class Content {
     private static DeferredBlock<MachineBlock> standing(String name, LightMaker maker, Lights.Kind kind, AABB shape, Port... ports) {
         return machine(name, () -> new Lights.Standing(machinery(), (pos, state) -> maker.create(pos, state, kind), shape, ports).dimmed(kind.reach()).leads(shape == FULL ? Outlets.CUBE : Outlets.STANDING, "power", "data"));
     }
+
+    private static DeferredBlock<MachineBlock> turbine(String name, WindPower.Kind kind) { return facing(name, machinery(), (pos, state) -> new WindPower.Turbine(pos, state, kind), shaft("down", Flow.OUT, Side.DOWN)); }
 
     private static DeferredBlock<MachineBlock> facing(String name, BlockBehaviour.Properties properties, MachineBlock.Factory factory, Port... ports) {
         return machine(name, () -> new MachineBlock.Facing(properties, factory, FULL, ports));

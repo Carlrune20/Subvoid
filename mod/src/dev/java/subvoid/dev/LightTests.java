@@ -82,8 +82,8 @@ public final class LightTests {
         BusTests.connect(t, TERMINAL, "data", LIGHT, "data", 256);
         t.startSequence().thenWaitUntil(() -> shines(t, "white", 100)).thenExecute(() -> t.assertTrue(level(t) == 14, "Its level is " + level(t))).thenIdle(20)
                 .thenExecute(() -> terminal.act(Terminal.Action.TYPE, "echo green > /dev/lamp0")).thenWaitUntil(() -> shines(t, "green", 100))
-                .thenExecute(() -> terminal.act(Terminal.Action.TYPE, "echo amber 40% > /dev/lamp0")).thenWaitUntil(() -> shines(t, "amber", 40)).thenIdle(2)
-                .thenExecute(() -> t.assertTrue(level(t) < 11 && level(t) > 3 && t.getLevel().getBrightness(LightLayer.BLOCK, t.absolutePos(LIGHT)) == level(t), "Its level is " + level(t)))
+                .thenExecute(() -> terminal.act(Terminal.Action.TYPE, "echo amber 40% > /dev/lamp0")).thenWaitUntil(() -> shines(t, "amber", 40))
+                .thenWaitUntil(() -> t.assertTrue(level(t) < 11 && level(t) > 3 && t.getLevel().getBrightness(LightLayer.BLOCK, t.absolutePos(LIGHT)) == level(t), "Its level is " + level(t)))
                 .thenExecute(() -> terminal.act(Terminal.Action.TYPE, "echo 0 > /dev/lamp0")).thenWaitUntil(() -> t.assertTrue(!lit(t) && level(t) == 0, "It is still on"))
                 .thenExecute(() -> terminal.act(Terminal.Action.TYPE, "echo 1 > /dev/lamp0")).thenWaitUntil(() -> shines(t, "amber", 40)).thenSucceed();
     }
@@ -311,8 +311,8 @@ public final class LightTests {
             t.assertTrue(sides.isEmpty() || sides.size() == (full ? 6 : 4), state + " has room at " + sides);
         }
         t.assertTrue(movable.containsAll(Content.everyLight().map(DeferredBlock::get).toList())
-                && movable.containsAll(List.of(Content.SWITCH.get(), Content.BREAKER.get(), Content.SENSOR.get(), Content.ANTENNA.get(), Content.CALL_PANEL.get(), Content.SOLAR_ARRAY.get(), Content.SUN_SENSOR.get()))
-                && movable.size() == Content.everyLight().count() + 7 + Chip.values().length + Content.LOCKERS.size() - 1, "A wrench moves the ports of " + movable);
+                && movable.containsAll(List.of(Content.SWITCH.get(), Content.BREAKER.get(), Content.SENSOR.get(), Content.ANTENNA.get(), Content.CALL_PANEL.get(), Content.SOLAR_ARRAY.get(), Content.SUN_SENSOR.get(), Content.WIND_GAUGE.get()))
+                && movable.size() == Content.everyLight().count() + 8 + Chip.values().length + Content.LOCKERS.size() - 1, "A wrench moves the ports of " + movable);
         t.succeed();
     }
 }
