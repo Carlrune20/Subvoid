@@ -67,6 +67,7 @@ import subvoid.mod.Convert;
 import subvoid.mod.Subvoid;
 import subvoid.mod.arms.Guns;
 import subvoid.mod.arms.Loaded;
+import subvoid.mod.body.Backpacks;
 import subvoid.mod.body.Body;
 import subvoid.mod.body.LootBag;
 import subvoid.mod.body.SupplyItem;
@@ -201,6 +202,7 @@ public final class Showcase {
             new View("body-dead", 13, 92.7, 12.6, 180, 10).after(60, level -> level.players().getFirst().kill()),
             new View("body-bag", 14, 92.4, 14.6, 160, 22).after(110, level -> {}), new View("body-bag-open", 14, 92.4, 14.6, 160, 22).after(60, level -> bag(level).interact(level.players().getFirst(), InteractionHand.MAIN_HAND)),
             new View("arms-front", 13, 92.7, 12.6, 180, 10).after(60, level -> stage(level)), new View("arms-back", 13, 92.7, 5.4, 0, 10), new View("arms-side", 9, 92.7, 12, 215, 10),
+            new View("packs-back", 13, 92.7, 12.6, 180, 10).after(60, level -> stage(level)), new View("packs-front", 13, 92.7, 12.6, 180, 10),
             new View("arms-row0", 13, 92.7, 24, 180, 10), new View("arms-row1", 13, 92.7, 34, 180, 10), new View("arms-row2", 13, 92.7, 44, 180, 10), new View("arms-row3", 13, 92.7, 54, 180, 10),
             sky("hills", 6000), new View("sky-shadows", Scenery.LOOKOUT.getX() - ROOM.getX() - 3, Scenery.LOOKOUT.getY() - ROOM.getY() + 4, -12, 210, 28).after(60, level -> { level.setDayTime(8500); Skies.set(level, "clear_haze"); }),
             new View("sky-indoors", Scenery.LOOKOUT.getX() - ROOM.getX() + 24, Scenery.LOOKOUT.getY() - ROOM.getY() - 11, 11, 70, 8).after(60, level -> { level.setDayTime(10300); Skies.set(level, "low_sun"); }), sky("sulphur_dawn", 23700), sky("rust_dawn", 23600), sky("pale_fog", 23900), sky("cold_blue_dawn", 23600), sky("violet_dawn", 23600),
@@ -322,6 +324,15 @@ public final class Showcase {
         for (int i = 0; i < weapons.size(); i++) person(mc, 4 + i, 9 + i % 6 * 1.6, 20 + i / 6 * 10, 50).setItemSlot(EquipmentSlot.MAINHAND, weapons.get(i));
     }
 
+    /** Every backpack, some of them over armor. */
+    private static void carriers(Minecraft mc, float turn) {
+        for (int i = 0; i < Content.BACKPACKS.size(); i++) {
+            RemotePlayer person = person(mc, 900 + i, 10.4 + 1.7 * i, 9, turn);
+            if (i % 2 == 1) for (var piece : Arms.ARMOR) if (piece.get().set.equals(i == 1 ? "rifleman" : "comms")) person.setItemSlot(piece.get().getEquipmentSlot(), piece.toStack());
+            Backpacks.show(person, Content.BACKPACKS.get(i).get());
+        }
+    }
+
     private static RemotePlayer person(Minecraft mc, int number, double x, double z, float turn) {
         RemotePlayer person = new RemotePlayer(mc.level, new GameProfile(new UUID(7, number), "Person" + number));
         person.setId(-1000 - number);
@@ -349,6 +360,9 @@ public final class Showcase {
                 item("ammo_5_56mm_ap", 12), item("ammo_7_62mm_hp", 12), item("ammo_9mm_ap", 36), item("crowbar", 1), item("cs_p04", 1));
         for (int i = 0; i < hotbar.size(); i++) player.getInventory().setItem(i, hotbar.get(i));
         for (int i = 0; i < rest.size(); i++) player.getInventory().setItem(9 + i, rest.get(i));
+        Backpacks.pack(player).setItem(0, item("assault_pack", 1));
+        List<ItemStack> packed = List.of(item("water", 8), item("canned_food", 8), item("energy_crystal", 1), item("ammo_buckshot", 24), item("kd_sr40", 1), item("medkit", 1), item("fuel_can", 6), item("basic_large_gear", 5), item("scrap_machete", 1));
+        for (int i = 0; i < packed.size(); i++) if (!packed.get(i).isEmpty()) Backpacks.pack(player).setItem(1 + i, packed.get(i));
         player.getInventory().selected = 1;
         player.setItemInHand(InteractionHand.OFF_HAND, new ItemStack(Items.TORCH, 7)); // Moves to the inventory at once
     }
@@ -473,6 +487,7 @@ public final class Showcase {
         ServerPlayer player = level.players().getFirst();
         player.setGameMode(GameType.SURVIVAL);
         player.getInventory().clearContent();
+        Backpacks.pack(player).clearContent();
         List<Item> items = BuiltInRegistries.ITEM.stream().filter(item -> BuiltInRegistries.ITEM.getKey(item).getNamespace().equals(Subvoid.ID)).skip(from).limit(36).toList();
         for (int i = 0; i < items.size(); i++) player.getInventory().setItem(i, new ItemStack(items.get(i)));
     }
@@ -653,6 +668,7 @@ public final class Showcase {
         if (next.name.equals("hall-typing")) MachineBlock.OPENER.accept((MachineBlockEntity) mc.level.getBlockEntity(ROOM.offset(HALL).offset(25, 3, 9)));
         if (next.name.equals("hall-parts")) mc.getSingleplayerServer().execute(() -> ((MachineBlockEntity) player.level().getBlockEntity(ROOM.offset(HALL).offset(31, 2, 10))).use(player));
         if (next.name.startsWith("arms-")) people(mc);
+        if (next.name.startsWith("packs-")) carriers(mc, next.name.equals("packs-back") ? 205 : 25);
         if (next.name.equals("lying")) for (int i = 0; i < 3; i++) {
             RemotePlayer person = person(mc, 40 + i, COURSE.getX() - ROOM.getX() + (i == 1 ? 13.5 : 17.5), 0, 180);
             person.moveTo(person.getX(), COURSE.getY() + (i == 1 ? 1.5 : 0), COURSE.getZ() + (i == 0 ? 6.5 : 4.4), 180, 0);

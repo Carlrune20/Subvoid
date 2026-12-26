@@ -477,6 +477,7 @@ final class Exhibition {
         List<ItemStack> supplies = new ArrayList<>(), tools = new ArrayList<>();
         for (var supply : subvoid.mod.body.SupplyItem.Supply.values()) supplies.add(new ItemStack(Content.supply(supply), 8));
         for (String tool : List.of("welder", "meter", "tablet", "data_wire", "usb_cable", "red_wire", "blue_wire", "drive_chain")) tools.add(item(tool, 64));
+        for (var pack : Content.BACKPACKS) tools.add(pack.toStack());
         for (var tool : Arms.MELEE) if (subvoid.mod.arms.MeleeItem.wrench(tool.toStack())) tools.add(tool.toStack());
         crate(level, 105, 2, 26, supplies);
         crate(level, 111, 2, 26, tools);
