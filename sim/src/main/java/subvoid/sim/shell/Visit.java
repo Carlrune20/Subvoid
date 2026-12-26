@@ -63,6 +63,21 @@ final class Visit {
     }
 
     private void take(String what, String text) throws ShellError {
+        if (stream.topic.equals(Stream.POST)) {
+            String[] parts = text.split("\n", 2);
+            switch (what) {
+                case "mail" -> {
+                    String[] ends = parts[0].split(" ", 2);
+                    if (parts.length < 2 || ends.length < 2) throw new ShellError("bad request");
+                    Post.deliver(computer, ends[0], ends[1] + " (" + stream.peer + ")", computer.clock(), parts[1]);
+                    stream.send("done 0");
+                }
+                case "share" -> stream.send(Post.share(Post.shared(computer), text));
+                default -> throw new ShellError("bad request");
+            }
+            leaving = true;
+            return;
+        }
         switch (what) {
             case "login" -> login(text.split(" "));
             case "open" -> {

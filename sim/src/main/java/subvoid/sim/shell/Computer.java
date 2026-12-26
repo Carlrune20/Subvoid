@@ -17,6 +17,10 @@ import java.util.function.Consumer;
 import java.util.function.Supplier;
 import java.util.stream.Stream;
 import subvoid.api.Frame;
+import subvoid.sim.net.Address;
+import subvoid.sim.net.Firewall;
+import subvoid.sim.net.Ip;
+import subvoid.sim.net.Net;
 
 /**
  * A small computer that runs shell scripts, a fixed number of steps each tick. Everything it can reach is in memory: the files
@@ -33,6 +37,8 @@ public final class Computer extends Seat {
     public static final String BOOT = "boot", GREETING = "motd";
     /** The file with the radio channel on a computer that needs no disk. */
     private static final String CHANNEL = "channel";
+    /** The same for the address that someone chose. */
+    private static final String ADDRESS = "ip";
     /** The same for the color of the screen. */
     private static final String COLOR = "color";
     static final String MEDIA = "media", DEV = "dev";
@@ -77,6 +83,12 @@ public final class Computer extends Seat {
     final Accounts accounts = new Accounts(this);
     final Log log = new Log(this);
     final Wire wire;
+    /** Its place in the networks, which reach further than its own wires. */
+    public final Net net;
+    private Net.Line line;
+    /** What it last read about its networks. */
+    private String subnets, rules, chosen;
+    private int leaseChanges;
     private final Deque<Frame> inbox = new ArrayDeque<>();
     private List<Drive> drives = List.of();
     /** The name of the drive to start from next, or null for the first that works. */
@@ -109,8 +121,16 @@ public final class Computer extends Seat {
         this.stepsPerTick = stepsPerTick;
         this.memory = memory;
         this.hardware = hardware;
-        devices = new Devices(network);
-        wire = new Wire(this, network);
+        net = new Net((port, frame) -> { if (line == null) network.accept(frame); else line.send(port, frame); }, frame -> { if (inbox.size() < MAX_INBOX) inbox.add(frame); });
+        devices = new Devices(net::send);
+        wire = new Wire(this, net::send);
+        net.log(log::add);
+    }
+
+    /** Makes it a router. @param line sends frames from its ports */
+    public void router(List<String> ports, Net.Line line) {
+        this.line = line;
+        net.router(ports);
     }
 
     /** What is wrong with a script, or null if it can run. */
@@ -139,7 +159,10 @@ public final class Computer extends Seat {
     /** Goes up each time the files of a simple computer change. */
     public int fileChanges() { return own == null ? 0 : own.changes; }
 
-    public void address(String address) { devices.self = address; }
+    public void address(String address) {
+        devices.self = address;
+        net.self(address);
+    }
 
     /** Sets its clock, in ticks since the first morning. */
     public void time(long time) { this.time = time; }
@@ -226,6 +249,89 @@ public final class Computer extends Seat {
         return channel.matches("[0-9]{1,3}") ? Integer.parseInt(channel) : 0;
     }
 
+    /** An access point that its radio hears. */
+    public record Station(String name, boolean locked, int distance) {}
+
+    private List<Station> stations = List.of();
+    private String linked = "";
+
+    /** Takes note of the access points near its radio. @param linked the name of the one that it is connected to, or nothing */
+    public void stations(List<Station> near, String linked) {
+        stations = List.copyOf(near);
+        this.linked = linked;
+    }
+
+    List<Station> stations() { return stations; }
+
+    String linked() { return linked; }
+
+    String wifiFile() { return own != null ? "wifi" : Lodestar.WIFI; }
+
+    /** The name and the key of the wireless network it wants, or null. */
+    public String[] wifi() {
+        String[] words = line(wifiFile()).split("\\s+");
+        return words[0].isEmpty() ? null : new String[] {words[0], words.length > 1 ? words[1] : ""};
+    }
+
+    /** What it shares with everyone, by the path in that folder. */
+    public Map<String, String> shared() { return system == null ? Map.of() : Post.shared(this); }
+
+    /** Everyone who has a mailbox on it. */
+    public List<String> mailboxes() { return Stream.concat(Stream.of(User.OWNER.name()), accounts.all().stream().map(line -> line[0])).toList(); }
+
+    /** The names in a file with users, and the owner. */
+    public static List<String> mailboxes(String users) { return Stream.concat(Stream.of(User.OWNER.name()), Accounts.lines(users).map(line -> line[0])).toList(); }
+
+    /** The rules of a router about who may talk to whom. */
+    public String guards() { return line(Lodestar.FIREWALL); }
+
+    /** Puts a letter into the mailbox of someone. Returns whether that worked. */
+    public boolean deliver(String user, String from, String when, String text) {
+        try {
+            Post.deliver(this, user, from, when, text);
+            return true;
+        } catch (ShellError e) {
+            log.add("mail from " + from + ": " + e.getMessage());
+            return false;
+        }
+    }
+
+    /** Reads the files about its networks, if someone changed them, and writes down whom a router gave an address. */
+    private void network() {
+        if (!net.router()) {
+            String now = line(addressFile());
+            if (now.equals(chosen)) return;
+            chosen = now;
+            net.choose(Address.parse(now));
+            return;
+        }
+        if (system == null) return;
+        if (subnets == null) for (String line : line(Lodestar.LEASES).lines().toList()) {
+            String[] words = line.split(" ");
+            if (words.length == 3 && Ip.parse(words[2]) != null) net.leases().put(words[0] + " " + words[1], new Net.Lease(words[1], Ip.parse(words[2])));
+        }
+        String nets = line(Lodestar.SUBNETS), guards = line(Lodestar.FIREWALL);
+        if (!nets.equals(subnets)) for (String mistake : net.subnets(nets)) log.add("/" + Lodestar.SUBNETS + ": " + mistake + "?");
+        if (!nets.equals(subnets) || !guards.equals(rules)) {
+            Firewall firewall = new Firewall(guards, net::area);
+            net.firewall(firewall);
+            for (String mistake : firewall.mistakes) log.add("/" + Lodestar.FIREWALL + ": " + mistake + "?");
+        }
+        subnets = nets;
+        rules = guards;
+        if (leaseChanges == net.leaseChanges()) return;
+        leaseChanges = net.leaseChanges();
+        StringBuilder text = new StringBuilder();
+        net.leases().forEach((key, lease) -> text.append(key).append(' ').append(lease.ip()).append('\n'));
+        try {
+            system.volume().write(Lodestar.LEASES, text.toString());
+        } catch (ShellError e) {
+            log.add("/" + Lodestar.LEASES + ": " + e.getMessage());
+        }
+    }
+
+    String addressFile() { return own != null ? ADDRESS : Lodestar.ADDRESS; }
+
     /** The color someone chose for its screen, or null. */
     public Ink color() { return Ink.named(line(colorFile())); }
 
@@ -247,7 +353,7 @@ public final class Computer extends Seat {
     }
 
     /** Its name for people. One without a name is only known by its place, which says nothing. */
-    String host() { return address().isEmpty() || address().contains(",") ? "localhost" : address(); }
+    public String host() { return address().isEmpty() || address().contains(",") ? "localhost" : address(); }
 
     // Sessions. Each has a screen of its own, and all of them share everything else.
 
@@ -461,6 +567,8 @@ public final class Computer extends Seat {
         services.clear();
         inbox.clear();
         wire.reset();
+        net.reset();
+        subnets = rules = chosen = null;
         log.forget();
         devices.forget();
         taps.clear();
@@ -480,17 +588,25 @@ public final class Computer extends Seat {
     long time() { return time; }
 
     /** Day and time, as in "Day 3 14:05". */
-    String clock() {
+    String clock() { return clock(time); }
+
+    /** The same for this many ticks since the first morning. */
+    public static String clock(long time) {
         long now = time + MORNING, minutes = Math.floorMod(now, DAY) * (long) MINUTES / DAY;
         return String.format(Locale.ROOT, "Day %d %02d:%02d", Math.floorDiv(now, DAY) + 1, minutes / 60, minutes % 60);
     }
 
     /** Takes a frame from the network. */
-    public void heard(Frame frame) {
+    public void heard(Frame frame) { heard(net.ports().getFirst(), frame); }
+
+    /** @param port where it came in */
+    public void heard(String port, Frame frame) {
         if (!on) return;
+        net.meet(port, frame.from());
         if (frame.topic().equals(Frame.STATE)) devices.heard(frame);
         else if (frame.topic().equals(Frame.PIN)) devices.plugged(frame);
         else if (frame.topic().equals(Frame.SET)) overheard(frame);
+        else if (Net.TOPICS.contains(frame.topic())) net.heard(port, frame);
         else if (Wire.TOPICS.contains(frame.topic()) && !frame.from().equals(address()) && inbox.size() < MAX_INBOX) inbox.add(frame);
     }
 
@@ -508,6 +624,8 @@ public final class Computer extends Seat {
         if (!on) return;
         uptime++;
         devices.tick();
+        if (uptime % TICKS == 1) network();
+        net.tick();
         for (Disk disk : disks()) disk.tick();
         if (restart) {
             log.add(Log.RESTARTING);

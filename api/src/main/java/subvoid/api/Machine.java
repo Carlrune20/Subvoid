@@ -19,6 +19,9 @@ public interface Machine {
     /** Links this machine's first data port by radio, or null. Must stay the same until the machine is added again. */
     default Radio radio() { return null; }
 
+    /** Whether it passes on frames to a machine with this address, which is not on these wires. */
+    default boolean reaches(String address) { return false; }
+
     /** Data has arrived. */
     default void receive(String port, Frame frame) {}
 

@@ -59,6 +59,8 @@ public abstract class ComputerMachine extends MachineBlockEntity {
     public static final String ARCHIVE = "archive";
     /** How often it checks its radio and its USB cables. */
     private static final int LOOK_TICKS = 10;
+    /** How often the world takes note of what others can ask it for, and gives it its mail. */
+    private static final int RECORD_TICKS = 40;
     /** Goes up when the places in a housing change. Computers saved without it kept their own files. */
     private static final int LAYOUT = 2;
     /** After the kind of a disk in a site: one that installs the system. */
@@ -345,6 +347,9 @@ public abstract class ComputerMachine extends MachineBlockEntity {
         refit();
     }
 
+    /** Files that every new one has, unless its site has others. */
+    Map<String, String> usual() { return Map.of(); }
+
     /** Everything that the site asks for is in it now. */
     void ready() {}
 
@@ -376,6 +381,7 @@ public abstract class ComputerMachine extends MachineBlockEntity {
             if (parts.length == 3 && parts[0].equals("media") && folders.containsKey(parts[1])) folders.get(parts[1]).fill(Map.of(parts[2], text));
             else own.put(path, text);
         });
+        usual().forEach(own::putIfAbsent);
         if (boot != null) Lodestar.fill(boot, own);
         if (boot != null && !setting(PASSWORD).isEmpty()) Lodestar.lock(boot, setting(PASSWORD));
     }
@@ -392,8 +398,11 @@ public abstract class ComputerMachine extends MachineBlockEntity {
 
     @Override public void overhear(String port, Frame frame) { if (rig.build().network() || radio != null) computer.overheard(frame); }
 
+    final void emit(String port, Frame frame) { if (outbox != null) outbox.send(port, frame); }
+
     /** Sends what the computer has to say, straight to a machine that touches it if there is a control card. */
     private void send(Frame frame) {
+        if (outbox == null) return;
         if (rig.build().control() > 0) for (Direction side : Direction.values())
             if (level.getBlockEntity(worldPosition.relative(side)) instanceof MachineBlockEntity machine && machine.address().equals(frame.to())) {
                 machine.receive("data", frame);
@@ -421,6 +430,7 @@ public abstract class ComputerMachine extends MachineBlockEntity {
         if (rig.build().ttys() > 0) computer.ttys(rig.build().ttys());
         computer.address(address());
         computer.tick();
+        if ((level.getGameTime() + worldPosition.hashCode()) % RECORD_TICKS == 0) Directory.of((ServerLevel) level).record(worldPosition, computer);
         if (savedChanges != computer.fileChanges()) changed();
         savedChanges = computer.fileChanges();
         String name = computer.on() ? computer.name() : called;
@@ -439,10 +449,16 @@ public abstract class ComputerMachine extends MachineBlockEntity {
             if (level.getBlockEntity(worldPosition.relative(side)) instanceof MachineBlockEntity machine && machine.state() != null)
                 computer.heard(new Frame(machine.address(), Frame.EVERYONE, Frame.STATE, machine.kind() + " " + machine.state()));
         if (level.getGameTime() % LOOK_TICKS == 0) clear = !Devices.jammed((ServerLevel) level, worldPosition);
-        Radio wanted = on && clear && rig.build().radio() > 0 ? new Radio(computer.channel() > 0 ? Devices.channel(computer.channel()) : Devices.channel(this), rig.build().radio()) : null;
+        Radio wanted = on && clear && rig.build().radio() > 0 ? wireless(new Radio(computer.channel() > 0 ? Devices.channel(computer.channel()) : Devices.channel(this), rig.build().radio())) : null;
         if (Objects.equals(wanted, radio)) return;
         radio = wanted;
         rejoin();
+    }
+
+    /** What its radio does: it is on a wireless network, or else on a channel. */
+    private Radio wireless(Radio channel) {
+        if (level.getGameTime() % LOOK_TICKS != 0) return radio == null || radio.network().isEmpty() ? channel : radio;
+        return AccessPoint.wireless((ServerLevel) level, Convert.key(worldPosition), computer, channel);
     }
 
     @Override public Radio radio() { return radio; }
@@ -491,7 +507,11 @@ public abstract class ComputerMachine extends MachineBlockEntity {
         if (!old.isEmpty()) player.getInventory().placeItemBackInInventory(old);
     }
 
-    @Override protected void broken() { Containers.dropContents(level, worldPosition, parts); }
+    @Override
+    protected void broken() {
+        Containers.dropContents(level, worldPosition, parts);
+        if (level instanceof ServerLevel server) Directory.of(server).forget(worldPosition);
+    }
 
     @Override
     public void shock(double strength) {
