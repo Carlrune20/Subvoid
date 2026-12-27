@@ -19,7 +19,8 @@
     "m": "subvoid:medical_case[facing=east]",
     "T": "subvoid:terminal[active=false,facing=north,glass=whole,phosphor=green]",
     "_": "subvoid:slate_siding[axis=y]",
-    "c": "subvoid:ceiling_strip_fixture[active=false,face=ceiling,facing=north,glass=whole]",
+    "c": "subvoid:ceiling_light[active=false,face=ceiling,facing=north,glass=whole]",
+    "p": "subvoid:ceiling_strip_fixture[active=false,face=ceiling,facing=north,glass=whole]",
     "w": "subvoid:raw_cast_concrete"
   },
   "layers": [
@@ -118,14 +119,14 @@
       "b              b",
       "b              b",
       "b              b",
+      "b   c      c   b",
       "b              b",
       "b              b",
       "b              b",
-      "b              b",
-      "b       c      b",
-      "b              b",
+      "b       p      b",
       "b              b",
       "b              b",
+      "b   c      c   b",
       "b              b",
       "b              b",
       "b              b",
@@ -152,7 +153,11 @@
   ],
   "wires": [
     {"type":"subvoid:red_wire","from":"8 5 8 power","to":"12 2 14 power","stops":[],"path":[[63,47,68],[63,47,119],[95,47,119],[95,16,119],[95,16,118]]},
-    {"type":"subvoid:data_wire","from":"8 5 8 data","to":"12 2 14 data","stops":[],"path":[[72,47,68],[104,47,68],[104,47,119],[104,16,119],[104,16,118]]}
+    {"type":"subvoid:data_wire","from":"8 5 8 data","to":"12 2 14 data","stops":[],"path":[[72,47,68],[104,47,68],[104,47,119],[104,16,119],[104,16,118]]},
+    {"type":"subvoid:red_wire","from":"8 5 8 power","to":"4 5 4 power","stops":[],"path":[[63,47,68],[63,47,37],[31,47,37],[31,47,36]]},
+    {"type":"subvoid:red_wire","from":"8 5 8 power","to":"11 5 11 power","stops":[],"path":[[63,47,68],[63,47,69],[87,47,69],[87,47,92]]},
+    {"type":"subvoid:red_wire","from":"8 5 8 power","to":"11 5 4 power","stops":[],"path":[[63,47,68],[62,47,68],[62,47,65],[87,47,65],[87,47,36]]},
+    {"type":"subvoid:red_wire","from":"8 5 8 power","to":"4 5 11 power","stops":[],"path":[[63,47,68],[31,47,68],[31,47,92]]}
   ],
   "markers": {
     "data": {"kind":"link","at":[8,5,8]},
@@ -167,6 +172,10 @@
   },
   "settings": {
     "14 1 12": {"locked":"true"},
-    "12 2 14": {"archive":"work_machines","name":"tools-{level}"}
+    "12 2 14": {"archive":"work_machines","name":"tools-{level}"},
+    "4 5 4": {"color":"white","spare":"true"},
+    "11 5 4": {"color":"white","spare":"true"},
+    "4 5 11": {"color":"white","spare":"true"},
+    "11 5 11": {"color":"white","spare":"true"}
   }
 }

@@ -13,7 +13,8 @@
     "i": "subvoid:olive_cargo_crate[facing=west]",
     "r": "subvoid:terminal[active=false,facing=north,glass=whole,phosphor=green]",
     "a": "subvoid:slate_siding[axis=y]",
-    "n": "subvoid:ceiling_strip_fixture[active=false,face=ceiling,facing=north,glass=whole]",
+    "n": "subvoid:ceiling_light[active=false,face=ceiling,facing=north,glass=whole]",
+    "g": "subvoid:ceiling_strip_fixture[active=false,face=ceiling,facing=north,glass=whole]",
     "w": "subvoid:raw_cast_concrete"
   },
   "layers": [
@@ -112,14 +113,14 @@
       "b              b",
       "b              b",
       "b              b",
+      "b   n      n   b",
       "b              b",
       "b              b",
       "b              b",
-      "b              b",
-      "b       n      b",
-      "b              b",
+      "b       g      b",
       "b              b",
       "b              b",
+      "b   n      n   b",
       "b              b",
       "b              b",
       "b              b",
@@ -146,7 +147,11 @@
   ],
   "wires": [
     {"type":"subvoid:red_wire","from":"8 5 8 power","to":"11 2 14 power","stops":[],"path":[[63,47,68],[63,47,119],[87,47,119],[87,16,119],[87,16,118]]},
-    {"type":"subvoid:data_wire","from":"8 5 8 data","to":"11 2 14 data","stops":[],"path":[[72,47,68],[96,47,68],[96,47,119],[96,16,119],[96,16,118]]}
+    {"type":"subvoid:data_wire","from":"8 5 8 data","to":"11 2 14 data","stops":[],"path":[[72,47,68],[96,47,68],[96,47,119],[96,16,119],[96,16,118]]},
+    {"type":"subvoid:red_wire","from":"8 5 8 power","to":"4 5 4 power","stops":[],"path":[[63,47,68],[63,47,37],[31,47,37],[31,47,36]]},
+    {"type":"subvoid:red_wire","from":"8 5 8 power","to":"11 5 11 power","stops":[],"path":[[63,47,68],[63,47,69],[87,47,69],[87,47,92]]},
+    {"type":"subvoid:red_wire","from":"8 5 8 power","to":"11 5 4 power","stops":[],"path":[[63,47,68],[62,47,68],[62,47,65],[87,47,65],[87,47,36]]},
+    {"type":"subvoid:red_wire","from":"8 5 8 power","to":"4 5 11 power","stops":[],"path":[[63,47,68],[31,47,68],[31,47,92]]}
   ],
   "markers": {
     "data": {"kind":"link","at":[8,5,8]},
@@ -163,6 +168,10 @@
   },
   "settings": {
     "11 2 14": {"archive":"work_office","name":"beds-{level}"},
-    "8 5 8": {"color":"warm"}
+    "4 5 4": {"color":"warm","spare":"true"},
+    "11 5 4": {"color":"warm","spare":"true"},
+    "8 5 8": {"color":"warm"},
+    "4 5 11": {"color":"warm","spare":"true"},
+    "11 5 11": {"color":"warm","spare":"true"}
   }
 }

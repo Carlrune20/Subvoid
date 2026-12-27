@@ -40,17 +40,17 @@ import org.lwjgl.BufferUtils;
 import org.lwjgl.opengl.GL11;
 import org.lwjgl.opengl.GL12;
 import org.lwjgl.opengl.GL13;
-import org.lwjgl.opengl.GL30;
 import org.lwjgl.system.MemoryUtil;
 import subvoid.mod.content.CellBank;
 import subvoid.mod.content.Lights;
 import subvoid.mod.content.PowerCell;
 import subvoid.mod.content.ScreenView;
 import subvoid.sim.light.LightField;
+import subvoid.sim.light.Lumens;
 
 /**
- * Follows the lamps around the camera and gives the shaders the color of their light in every block, as two pictures with three
- * dimensions. How bright the light is stays up to Minecraft. {@code lamps.glsl} brings both together.
+ * Follows the lamps around the camera and gives the shaders the color and the strength of their light in every block, as two pictures with
+ * three dimensions. {@code lamps.glsl} corrects with them what Minecraft makes of the light.
  */
 final class LampLight {
     /** Lights that have no color of their own, such as torches. */
@@ -70,14 +70,14 @@ final class LampLight {
     private static final LongSet GLOWING = new LongOpenHashSet(), WITH_SCREEN = new LongOpenHashSet();
     private static final Map<BlockState, Boolean> GLOWS = new IdentityHashMap<>();
     private static final Map<BakedModel, Boolean> MODELS = new IdentityHashMap<>();
-    private static final byte[] COLOR = new byte[4 * LightField.BLOCKS], AIR = new byte[2 * LightField.BLOCKS];
+    private static final byte[] COLOR = new byte[4 * LightField.BLOCKS], AIR = new byte[4 * LightField.BLOCKS];
     private static final ByteBuffer UPLOAD = BufferUtils.createByteBuffer(4 * LightField.BLOCKS);
 
     private static ClientLevel world;
     private static int lamps, room;
     private static long last, screensAt;
     private static BlockPos eye = BlockPos.ZERO;
-    private static float[] atEye = {1, 1, 1, 0};
+    private static float[] atEye = {1, 1, 1, 0, 0};
     private static long eyeAt;
 
     private LampLight() {}
@@ -130,7 +130,7 @@ final class LampLight {
         }
         if (lamps == 0) {
             lamps = picture(LAMPS_UNIT, GL11.GL_RGBA8, GL11.GL_RGBA);
-            room = picture(ROOM_UNIT, GL30.GL_RG8, GL30.GL_RG);
+            room = picture(ROOM_UNIT, GL11.GL_RGBA8, GL11.GL_RGBA);
         }
         eye = BlockPos.containing(camera);
         // The lower edge is half a height below the middle, so this keeps the camera in the middle of it
@@ -152,7 +152,7 @@ final class LampLight {
             int[] at = FIELD.next(COLOR, AIR);
             if (at == null) continue;
             send(LAMPS_UNIT, lamps, at, GL11.GL_RGBA, COLOR);
-            send(ROOM_UNIT, room, at, GL30.GL_RG, AIR);
+            send(ROOM_UNIT, room, at, GL11.GL_RGBA, AIR);
         }
         restoreUnit();
         GlStateManager._pixelStore(GL11.GL_UNPACK_ALIGNMENT, 4);
@@ -188,7 +188,7 @@ final class LampLight {
             cells[LightField.index(bx, by, bz)] = same;
             if (!shining || !shines(state)) continue;
             int light = state.getLightEmission(world, pos);
-            if (light > 0) found.add(new LightField.Lamp(bx, by, bz, light, color(pos, key)));
+            if (light > 0) found.add(new LightField.Lamp(bx, by, bz, light, color(pos, key), world.getBlockEntity(pos) instanceof Lights.Light lamp ? lamp.strength() : 1));
         }
         FIELD.put(x, y, z, cells, sky, List.copyOf(found));
     }
@@ -298,9 +298,9 @@ final class LampLight {
             eyeAt = level.getGameTime();
             atEye = FIELD.at(eye.getX(), eye.getY(), eye.getZ());
         }
-        float lamp = atEye[3] * atEye[3], sky = level.getBrightness(LightLayer.SKY, eye) / 15f * level.getSkyDarken(1) + 0.02f;
+        float even = Lumens.even(atEye[4]), usual = atEye[3] * atEye[3], lamp = even * even, sky = level.getBrightness(LightLayer.SKY, eye) / 15f * level.getSkyDarken(1) + 0.02f;
         float[] tint = new float[3];
-        for (int i = 0; i < 3; i++) tint[i] = (sky + lamp * atEye[i]) / (sky + lamp);
+        for (int i = 0; i < 3; i++) tint[i] = (sky + lamp * atEye[i]) / (sky + usual);
         return tint;
     }
 }

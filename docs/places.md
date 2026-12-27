@@ -20,6 +20,7 @@ A research complex goes five levels down, and a military base and a power plant 
 
 - A wide corridor winds from the stairs that come down to those that go on, past open squares. Upper levels are built straight, and the deeper it goes, the more the tunnels wander.
 - Narrow corridors lead from it to areas of rooms that belong together, such as offices, living quarters, or everything around the steam generators. Each area has its own color of light.
+- The upper levels are bright, with many lamps in every room and corridor. Further down there are fewer, they are dimmer, and some are off. See [lumens](lights.md#lumens).
 - Rooms are from 8 by 8 to 28 by 12 blocks, and round ones are 20 across. Some are behind other rooms, and most have more than one way in. A level has about 7 to 15 of them.
 - Most levels have a lift to the next one besides the stairs, and some have two, but never past the locked door. One is a closed car. The other is an open cage for goods behind glass, whose
   gearing hangs over the people who wait. A click on a panel calls it, and another one sends it on, also from inside.

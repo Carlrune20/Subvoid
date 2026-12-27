@@ -34,6 +34,7 @@ import subvoid.blueprint.Area;
 import subvoid.blueprint.StructureFile;
 import subvoid.mod.Subvoid;
 import subvoid.mod.content.ComputerMachine;
+import subvoid.mod.content.Lights;
 import subvoid.mod.content.MachineBlock;
 import subvoid.mod.content.MachineBlockEntity;
 import subvoid.mod.wiring.WireStorage;
@@ -66,12 +67,12 @@ record Part(BlockKey size, List<Placed> blocks, Map<BlockKey, BlockState> states
 
     static Part get(String name) { return Passage.is(name) ? Passage.get(name) : LOADED.computeIfAbsent(name, Part::load); }
 
-    /** How much power a piece takes from others. What has batteries of its own does not count. */
-    static int watts(String name) {
-        return WATTS.computeIfAbsent(name, each -> {
-            Part part = get(each);
+    /** How much power a piece takes from others on such a level. What has batteries of its own does not count. */
+    static int watts(String name, Level.Design design) {
+        return WATTS.computeIfAbsent(name + " " + design.bright(), each -> {
+            Part part = get(name);
             Set<BlockKey> fed = part.fed();
-            return part.blocks.stream().filter(block -> fed.contains(block.at)).mapToInt(Part::watts).sum();
+            return part.blocks.stream().filter(block -> fed.contains(block.at)).mapToInt(block -> watts(block, design)).sum();
         });
     }
 
@@ -92,13 +93,19 @@ record Part(BlockKey size, List<Placed> blocks, Map<BlockKey, BlockState> states
         return fed;
     }
 
-    private static int watts(Placed block) {
+    private static int watts(Placed block, Level.Design design) {
         if (!(block.state.getBlock() instanceof MachineBlock machine) || !(machine.newBlockEntity(BlockPos.ZERO, block.state) instanceof MachineBlockEntity entity)) return 0;
         // A computer takes nothing before it runs
         if (entity instanceof ComputerMachine) return COMPUTER;
-        int bright = block.settings != null && block.settings.contains("brightness") ? Integer.parseInt(block.settings.getString("brightness")) : 100;
-        return (int) (entity.power(POWER).demand() * bright / 100 / 1000);
+        if (!(entity instanceof Lights.Light)) return (int) (entity.power(POWER).demand() / 1000);
+        return off(block.settings, design) ? 0 : (int) (entity.power(POWER).demand() * design.light(bright(block.settings)) / 100 / 1000);
     }
+
+    /** How bright a lamp is by its settings, in percent. */
+    static int bright(@Nullable CompoundTag settings) { return settings != null && settings.contains(Lights.Light.BRIGHTNESS) ? Integer.parseInt(settings.getString(Lights.Light.BRIGHTNESS)) : 100; }
+
+    /** Whether a lamp is switched off on such a level. */
+    static boolean off(@Nullable CompoundTag settings, Level.Design design) { return design.gloomy() && settings != null && settings.contains(Lights.Light.SPARE); }
 
     static void forget() {
         LOADED.clear();

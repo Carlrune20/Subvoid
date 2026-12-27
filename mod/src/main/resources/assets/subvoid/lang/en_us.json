@@ -384,6 +384,7 @@
   "subvoid.ammo.damage": "%s%% damage, power %s",
   "subvoid.ammo.pellets": "%s pellets",
   "subvoid.ammo.fits": "Fits: %s",
+  "subvoid.light": "%s lm, %s",
   "subvoid.target": "Walks to and fro and shows what hits it. Click it to make it stop or go, or with armor to dress it. Sneak and click to take it away",
   "subvoid.target.hit": "%s: %s damage (%s of %s left)",
   "subvoid.zone.head": "Head",

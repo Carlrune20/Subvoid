@@ -5,6 +5,7 @@ import java.util.List;
 import java.util.Locale;
 import net.minecraft.util.RandomSource;
 import net.minecraft.util.StringRepresentable;
+import org.jetbrains.annotations.Nullable;
 import subvoid.api.BlockKey;
 
 /** The kinds of {@link Compound}, and which pieces they have. */
@@ -43,53 +44,53 @@ enum CompoundKind implements StringRepresentable {
     /** What lies under the big ones. The codes for the locked stairs and for the last room are on the computers of the office and the watch. */
     private static final class Under {
         static final Deep BASE = new Deep("base_deep", List.of(
-                level("clean", 0.1, "white", List.of("closet", "bath", "duty"),
+                level("clean", 0.1, "white", 125, 5, List.of("closet", "bath", "duty"),
                         zone("warm", List.of("reception", "canteen", "batteries"), List.of("lounge"), 4),
                         zone("amber", List.of("power"), List.of("storage", "quarters", "washroom"), 3)),
-                level("clean", 0.25, "white", List.of("closet", "nook", "duty"),
+                level("clean", 0.25, "white", 115, 6, List.of("closet", "nook", "duty"),
                         zone("green", List.of("office", "operations", "batteries"), List.of("meeting", "desks", "records", "clinic"), 5),
                         zone("warm", List.of("court"), List.of("quarters", "gym", "washroom", "lounge"), 3),
                         zone("red", List.of("power"), List.of("cells", "ammo", "garage", "storage", "range", "gearworks"), 3)),
-                level("tunnel", 0.6, "amber", List.of("pipes", "closet", "duty"),
+                level("tunnel", 0.6, "amber", 80, 7, List.of("pipes", "closet", "duty"),
                         zone("red", List.of("watch", "batteries"), List.of("cells", "ammo", "records"), 4),
                         zone("orange", List.of("power"), List.of("depot", "pumps", "storage", "gallery", "fans", "hoist"), 3)),
-                level("tunnel", 0.8, "red", List.of("pipes", "closet"),
+                level("tunnel", 0.8, "red", 70, 7, List.of("pipes", "closet"),
                         zone("magenta", List.of("vault", "batteries"), List.of("ammo", "records"), 3),
                         zone("orange", List.of("power", "gallery"), List.of("pumps", "hoist", "gearworks", "workshop"), 4))), 1);
         static final Deep PLANT = new Deep("plant_deep", List.of(
-                level("clean", 0.1, "white", List.of("closet", "bath", "duty"),
+                level("clean", 0.1, "white", 125, 5, List.of("closet", "bath", "duty"),
                         zone("warm", List.of("reception", "canteen", "batteries"), List.of("lounge"), 4),
                         zone("white", List.of("power", "desks"), List.of("quarters", "washroom"), 3)),
-                level("clean", 0.25, "white", List.of("closet", "nook", "bath"),
+                level("clean", 0.25, "white", 115, 6, List.of("closet", "nook", "bath"),
                         zone("warm", List.of("office", "batteries"), List.of("meeting", "desks", "records", "court"), 4),
                         zone("cyan", List.of("control", "power", "fans"), List.of("switchgear", "workshop", "storage"), 5),
                         zone("green", List.of("gym"), List.of("clinic", "washroom", "lounge"), 2)),
-                level("tunnel", 0.5, "cyan", List.of("pipes", "closet", "duty"),
+                level("tunnel", 0.5, "cyan", 80, 7, List.of("pipes", "closet", "duty"),
                         zone("red", List.of("watch", "batteries", "hoist"), List.of("casks", "storage"), 4),
                         zone("orange", List.of("steam", "power"), List.of("gallery", "pumps", "switchgear"), 4)),
-                level("tunnel", 0.7, "orange", List.of("pipes", "closet"),
+                level("tunnel", 0.7, "orange", 70, 7, List.of("pipes", "closet"),
                         zone("red", List.of("vault", "batteries"), List.of("casks"), 3),
                         zone("amber", List.of("power", "steam", "gearworks"), List.of("depot", "workshop", "fans"), 4),
                         zone("green", List.of("pumps"), List.of("gallery", "storage"), 2))), 1);
         static final Deep LAB = new Deep("lab_deep", List.of(
-                level("clean", 0.1, "white", List.of("closet", "bath", "duty"),
+                level("clean", 0.1, "white", 125, 5, List.of("closet", "bath", "duty"),
                         zone("warm", List.of("reception", "canteen", "batteries"), List.of("lounge"), 4),
                         zone("cyan", List.of("power"), List.of("storage", "quarters", "washroom"), 3)),
-                level("clean", 0.25, "cyan", List.of("closet", "nook", "duty"),
+                level("clean", 0.25, "white", 120, 5, List.of("closet", "nook", "duty"),
                         zone("green", List.of("office", "chemistry", "batteries"), List.of("desks", "meeting", "records"), 5),
                         zone("blue", List.of("power"), List.of("cold", "servers", "clinic"), 3),
                         zone("warm", List.of("court"), List.of("gym", "beds_dark"), 2)),
-                level("clean", 0.45, "blue", List.of("nook", "closet", "bath"),
+                level("clean", 0.45, "blue", 100, 6, List.of("nook", "closet", "bath"),
                         zone("green", List.of("specimens", "gallery", "batteries"), List.of("chemistry", "cold"), 4),
                         zone("purple", List.of("power"), List.of("beds_dark", "records", "servers", "desks", "workshop", "fans"), 4)),
-                level("tunnel", 0.6, "cyan", List.of("pipes", "closet", "duty"),
+                level("tunnel", 0.6, "cyan", 75, 7, List.of("pipes", "closet", "duty"),
                         zone("red", List.of("watch", "batteries"), List.of("specimens", "records"), 4),
                         zone("green", List.of("power"), List.of("pumps", "cold", "hoist", "gallery", "fans"), 3)),
-                level("tunnel", 0.85, "purple", List.of("pipes", "closet"),
+                level("tunnel", 0.85, "purple", 65, 7, List.of("pipes", "closet"),
                         zone("red", List.of("vault", "batteries"), List.of("beds_dark"), 3),
                         zone("magenta", List.of("power"), List.of("specimens", "pumps", "gearworks", "gallery"), 4))), 2);
 
-        private static Level.Design level(String style, double wild, String light, List<String> small, Level.Zone... zones) { return new Level.Design(style, wild, light, List.of(zones), small); }
+        private static Level.Design level(String style, double wild, String light, int bright, int apart, List<String> small, Level.Zone... zones) { return new Level.Design(style, wild, light, bright, apart, List.of(zones), small); }
 
         private static Level.Zone zone(String light, List<String> must, List<String> may, int rooms) { return new Level.Zone(light, must, may, rooms); }
     }
@@ -120,6 +121,13 @@ enum CompoundKind implements StringRepresentable {
     }
 
     @Override public String getSerializedName() { return name().toLowerCase(Locale.ROOT); }
+
+    /** What the level is like that a piece is on, or null if it is not under the ground. */
+    static @Nullable Level.Design design(String part, int depth) {
+        if (!Deep.under(part)) return null;
+        for (CompoundKind kind : values()) if (kind.deep() && part.startsWith(kind.street.deep().folder() + "/")) return depth < 1 || depth > kind.street.deep().levels().size() ? null : kind.street.deep().levels().get(depth - 1);
+        return null;
+    }
 
     /** Whether there are levels under it. */
     boolean deep() { return street != null && street.deep() != null; }

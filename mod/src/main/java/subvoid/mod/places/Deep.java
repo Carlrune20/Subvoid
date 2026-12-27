@@ -209,13 +209,13 @@ record Deep(String folder, List<Level.Design> levels, int locked) {
      */
     private @Nullable Way cut(Level level, List<Way> ways, Level.Design design) {
         List<Integer> watts = new ArrayList<>();
-        for (Level.Lamp lamp : level.lamps) watts.add(Part.watts(lamp(design, lamp)));
+        for (Level.Lamp lamp : level.lamps) watts.add(Part.watts(lamp(design, lamp), design));
         int one = -1, other = -1;
         for (Level.Room room : level.rooms) {
             if (room.part.endsWith("/" + POWER)) one = watts.size();
             if (room.part.endsWith("/" + BATTERIES)) other = watts.size();
             // A hall has batteries of its own
-            watts.add(room.there || room.part.endsWith("/" + HALL) ? 0 : Part.watts(room.part));
+            watts.add(room.there || room.part.endsWith("/" + HALL) ? 0 : Part.watts(room.part, design));
         }
         int all = watts.stream().mapToInt(Integer::intValue).sum(), least = MOST + 1;
         Way best = null;

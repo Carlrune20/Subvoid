@@ -15,7 +15,8 @@
     "_": "subvoid:lab_panel_bolted",
     "m": "subvoid:terminal[active=false,facing=north,glass=whole,phosphor=green]",
     "p": "subvoid:teal_panel",
-    "c": "subvoid:ceiling_strip_fixture[active=false,face=ceiling,facing=north,glass=whole]",
+    "c": "subvoid:ceiling_light[active=false,face=ceiling,facing=north,glass=whole]",
+    "n": "subvoid:ceiling_strip_fixture[active=false,face=ceiling,facing=north,glass=whole]",
     "L": "subvoid:lab_tile"
   },
   "layers": [
@@ -114,14 +115,14 @@
       "_              _",
       "_             h_",
       "_              _",
-      "_             h_",
+      "_   c      c  h_",
       "_              _",
       "_     s  s     _",
       "_              _",
-      "_       c      _",
+      "_       n      _",
       "_     s  s     _",
       "_              _",
-      "_              _",
+      "_   c      c   _",
       "_             h_",
       "_              _",
       "_           h h_",
@@ -154,7 +155,11 @@
     {"type":"subvoid:red_wire","from":"13 1 2 power","to":"4 1 1 power","stops":[],"path":[[107,16,20],[103,16,20],[103,8,20],[103,8,8],[40,8,8],[40,16,8],[36,16,8],[36,16,12]]},
     {"type":"subvoid:red_wire","from":"13 1 4 power","to":"13 1 2 power","stops":[],"path":[[107,16,36],[107,16,31],[107,8,31],[107,8,24],[107,16,24],[107,16,20]]},
     {"type":"subvoid:red_wire","from":"8 5 8 power","to":"4 2 14 power","stops":[],"path":[[63,47,68],[63,47,119],[31,47,119],[31,16,119],[31,16,118]]},
-    {"type":"subvoid:data_wire","from":"8 5 8 data","to":"4 2 14 data","stops":[],"path":[[72,47,68],[72,47,71],[71,47,71],[71,47,119],[71,32,119],[40,32,119],[40,16,119],[40,16,118]]}
+    {"type":"subvoid:data_wire","from":"8 5 8 data","to":"4 2 14 data","stops":[],"path":[[72,47,68],[72,47,71],[71,47,71],[71,47,119],[71,32,119],[40,32,119],[40,16,119],[40,16,118]]},
+    {"type":"subvoid:red_wire","from":"8 5 8 power","to":"4 5 4 power","stops":[],"path":[[63,47,68],[63,47,47],[31,47,47],[31,47,36]]},
+    {"type":"subvoid:red_wire","from":"8 5 8 power","to":"11 5 11 power","stops":[],"path":[[63,47,68],[63,47,69],[87,47,69],[87,47,92]]},
+    {"type":"subvoid:red_wire","from":"8 5 8 power","to":"11 5 4 power","stops":[],"path":[[63,47,68],[63,46,68],[63,46,65],[71,46,65],[71,47,65],[71,47,47],[87,47,47],[87,47,36]]},
+    {"type":"subvoid:red_wire","from":"8 5 8 power","to":"4 5 11 power","stops":[],"path":[[63,47,68],[63,47,69],[56,47,69],[56,47,80],[31,47,80],[31,47,92]]}
   ],
   "markers": {
     "data": {"kind":"link","at":[8,5,8]},
@@ -173,6 +178,10 @@
     "13 1 4": {"fuel":"100"},
     "1 1 11": {"locked":"true"},
     "4 2 14": {"/home/inbox/readme":"Reports arrive here.\n","archive":"work_gate","name":"gate-{level}"},
-    "8 5 8": {"color":"amber"}
+    "4 5 4": {"color":"amber","spare":"true"},
+    "11 5 4": {"color":"amber","spare":"true"},
+    "8 5 8": {"color":"amber"},
+    "4 5 11": {"color":"amber","spare":"true"},
+    "11 5 11": {"color":"amber","spare":"true"}
   }
 }

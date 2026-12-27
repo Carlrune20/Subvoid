@@ -1,13 +1,19 @@
 package subvoid.mod.content;
 
+import java.util.List;
 import java.util.Set;
 import java.util.function.Consumer;
+import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.core.component.DataComponentMap;
 import net.minecraft.nbt.CompoundTag;
+import net.minecraft.network.chat.Component;
 import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.Item;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.TooltipFlag;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
@@ -20,6 +26,7 @@ import subvoid.api.PowerResult;
 import subvoid.api.PowerSpec;
 import subvoid.sim.light.Flicker;
 import subvoid.sim.light.Glow;
+import subvoid.sim.light.Lumens;
 
 /** Electric lights. Each can shine in any color and at any brightness, and does what it is told over a data wire. See {@link Glow#told}. */
 public final class Lights {
@@ -32,23 +39,34 @@ public final class Lights {
      * What sets one kind of light apart.
      *
      * @param demand milliwatts at full brightness
+     * @param lumens how much light it gives off at full brightness. The light of all lamps in a room adds up
      * @param reach light level at full brightness. It stays below 15, which is for surfaces that glow by themselves
      * @param color what it shines like until someone tells it otherwise
      * @param strength the damage that breaks its glass
      * @param side the only side with glass in it when it faces north, or null if there is glass all around
      */
-    record Kind(long demand, int reach, String color, double strength, @Nullable Direction side) {
-        Kind(long demand, int reach, String color) { this(demand, reach, color, Glass.THIN, null); }
+    record Kind(long demand, int lumens, int reach, String color, double strength, @Nullable Direction side) {
+        Kind(long demand, int lumens, int reach, String color) { this(demand, lumens, reach, color, Glass.THIN, null); }
 
         /** The same behind bars. */
-        Kind guarded() { return new Kind(demand, reach, color, Glass.GUARDED, side); }
+        Kind guarded() { return new Kind(demand, lumens, reach, color, Glass.GUARDED, side); }
 
         Glow fresh() { return new Glow(true, Glow.COLORS.get(color), Glow.FULL); }
+
+        void describe(List<Component> lines) { lines.add(Component.translatable("subvoid.light", lumens, Machines.watts(demand)).withStyle(ChatFormatting.GRAY)); }
     }
 
     /** A light that stands on the floor, or is a whole block. */
     static final class Standing extends MachineBlock.Facing {
-        Standing(Properties properties, Factory factory, AABB shape, Port... ports) { super(properties, factory, shape, ports); }
+        private final Kind kind;
+
+        Standing(Properties properties, Factory factory, Kind kind, AABB shape, Port... ports) {
+            super(properties, factory, shape, ports);
+            this.kind = kind;
+            dimmed(kind.reach);
+        }
+
+        @Override public void appendHoverText(ItemStack stack, Item.TooltipContext context, List<Component> lines, TooltipFlag flag) { kind.describe(lines); }
 
         @Override
         protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> builder) {
@@ -59,7 +77,15 @@ public final class Lights {
 
     /** A light on a wall, a floor or a ceiling. */
     static final class Hanging extends MachineBlock.Mounted {
-        Hanging(Properties properties, Factory factory, AABB shape, Port... ports) { super(properties, factory, shape, ports); }
+        private final Kind kind;
+
+        Hanging(Properties properties, Factory factory, Kind kind, AABB shape, Port... ports) {
+            super(properties, factory, shape, ports);
+            this.kind = kind;
+            dimmed(kind.reach);
+        }
+
+        @Override public void appendHoverText(ItemStack stack, Item.TooltipContext context, List<Component> lines, TooltipFlag flag) { kind.describe(lines); }
 
         @Override
         protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> builder) {
@@ -71,7 +97,12 @@ public final class Lights {
     /** Runs on the power from its wire. */
     public static class Light extends MachineBlockEntity {
         /** Site files can choose these. Whatever comes over the data wire later counts more. */
-        private static final String COLOR = "color", BRIGHTNESS = "brightness";
+        private static final String COLOR = "color";
+        public static final String BRIGHTNESS = "brightness";
+        /** Marks a lamp of a generated place that is only on where the place is meant to be bright. */
+        public static final String SPARE = "spare";
+        /** Says in what is saved that someone switched it off. */
+        public static final String DISABLED = "disabled";
         /** The least ticks between two changes, so that many lights in a script do not slow the game down. The last order wins. */
         private static final int PAUSE = 4;
 
@@ -95,9 +126,15 @@ public final class Lights {
 
         public final Glow glow() { return glow; }
 
+        /** How much light it gives off while it shines. */
+        final int lumens() { return kind.lumens * glow.brightness() / Glow.FULL; }
+
+        /** How many times as bright it is as other things of its level. Its level already says how far it is turned down. */
+        public final float strength() { return Lumens.strength(kind.lumens, kind.reach); }
+
         // Orders
 
-        @Override public Set<String> settingNames() { return Set.of(NAME, COLOR, BRIGHTNESS); }
+        @Override public Set<String> settingNames() { return Set.of(NAME, COLOR, BRIGHTNESS, SPARE); }
 
         @Override public void receive(String port, Frame frame) { if (frame.topic().equals(Frame.SET)) tell(frame.body()); }
 
@@ -140,7 +177,7 @@ public final class Lights {
         /** The color of its glass. */
         public final int tint() { return active() ? glow.tint() : Glow.DARK; }
 
-        final String color() { return glow.name() + (glow.brightness() == Glow.FULL ? "" : " " + glow.brightness() + "%"); }
+        final String color() { return glow.name() + (glow.brightness() == Glow.FULL ? "" : " " + glow.brightness() + "%") + (active() ? ", " + lumens() + " lm" : ""); }
 
         @Override public final String reading() { return shattered() ? "broken" : damaged() ? report() + ", cracked" : report(); }
 
@@ -153,8 +190,8 @@ public final class Lights {
         protected void saveAdditional(CompoundTag tag, HolderLookup.Provider registries) {
             super.saveAdditional(tag, registries);
             // Only what someone changed, so that a site file still counts
-            if (wanted.on()) tag.remove("disabled");
-            else tag.putBoolean("disabled", true);
+            if (wanted.on()) tag.remove(DISABLED);
+            else tag.putBoolean(DISABLED, true);
             if (!wanted.equals(chosen())) write(tag, wanted);
         }
 
@@ -168,7 +205,7 @@ public final class Lights {
         @Override
         protected void loadAdditional(CompoundTag tag, HolderLookup.Provider registries) {
             super.loadAdditional(tag, registries);
-            wanted = new Glow(!tag.getBoolean("disabled"), 0, Glow.FULL);
+            wanted = new Glow(!tag.getBoolean(DISABLED), 0, Glow.FULL);
             glow = wanted = tag.contains(COLOR) ? read(tag, wanted.on()) : chosen();
         }
 

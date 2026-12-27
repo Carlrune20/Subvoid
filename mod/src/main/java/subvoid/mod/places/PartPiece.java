@@ -34,6 +34,7 @@ import subvoid.api.Chain;
 import subvoid.mod.Convert;
 import subvoid.mod.Subvoid;
 import subvoid.mod.content.Building;
+import subvoid.mod.content.Lights;
 import subvoid.mod.content.Locker;
 import subvoid.mod.content.MachineBlock;
 import subvoid.mod.guard.Guard;
@@ -194,6 +195,11 @@ final class PartPiece extends StructurePiece {
         // Where the other end of a chain is
         if (settings.contains(CHAIN)) settings.putString(CHAIN, Chain.write(Chain.parse(settings.getString(CHAIN)).stream().map(plan -> new Chain.Plan(plan.from(), plan.way().turned(quarters), plan.to())).toList()));
         if (note != null) settings.putString(Locker.NOTE, note);
+        Level.Design design = CompoundKind.design(name, depth);
+        if (design != null && entity instanceof Lights.Light) {
+            settings.putString(Lights.Light.BRIGHTNESS, String.valueOf(design.light(Part.bright(settings))));
+            if (Part.off(settings, design)) tag.putBoolean(Lights.Light.DISABLED, true);
+        }
         if (!settings.isEmpty()) tag.put("settings", settings);
         if (entity instanceof RandomizableContainer container && container.getContainerSize() > 0) {
             String usual = CONTENTS.getOrDefault(BuiltInRegistries.BLOCK.getKey(state.getBlock()).getPath(), GOODS);

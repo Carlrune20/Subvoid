@@ -17,7 +17,8 @@
     "o": "subvoid:steel_storage_crate[facing=west]",
     "m": "subvoid:terminal[active=false,facing=north,glass=whole,phosphor=green]",
     "p": "subvoid:blue_steel_plates",
-    "n": "subvoid:ceiling_strip_fixture[active=false,face=ceiling,facing=north,glass=whole]",
+    "n": "subvoid:ceiling_light[active=false,face=ceiling,facing=north,glass=whole]",
+    "g": "subvoid:ceiling_strip_fixture[active=false,face=ceiling,facing=north,glass=whole]",
     "f": "subvoid:reinforced_concrete"
   },
   "layers": [
@@ -116,14 +117,14 @@
       "i              i",
       "i              i",
       "i              i",
-      "i              i",
+      "i   n      n   i",
       "i              i",
       "i     t  t     i",
       "i              i",
-      "i       n      i",
+      "i       g      i",
       "i     t  t     i",
       "i              i",
-      "i              i",
+      "i   n      n   i",
       "i              i",
       "i              i",
       "i              i",
@@ -150,7 +151,11 @@
   ],
   "wires": [
     {"type":"subvoid:red_wire","from":"8 5 8 power","to":"11 2 14 power","stops":[],"path":[[63,47,68],[63,47,119],[87,47,119],[87,16,119],[87,16,118]]},
-    {"type":"subvoid:data_wire","from":"8 5 8 data","to":"11 2 14 data","stops":[],"path":[[72,47,68],[72,47,71],[96,47,71],[96,47,119],[96,16,119],[96,16,118]]}
+    {"type":"subvoid:data_wire","from":"8 5 8 data","to":"11 2 14 data","stops":[],"path":[[72,47,68],[72,47,71],[96,47,71],[96,47,119],[96,16,119],[96,16,118]]},
+    {"type":"subvoid:red_wire","from":"8 5 8 power","to":"4 5 4 power","stops":[],"path":[[63,47,68],[63,47,47],[31,47,47],[31,47,36]]},
+    {"type":"subvoid:red_wire","from":"8 5 8 power","to":"11 5 11 power","stops":[],"path":[[63,47,68],[63,47,69],[71,47,69],[71,47,80],[87,47,80],[87,47,92]]},
+    {"type":"subvoid:red_wire","from":"8 5 8 power","to":"11 5 4 power","stops":[],"path":[[63,47,68],[62,47,68],[62,47,65],[71,47,65],[71,47,47],[87,47,47],[87,47,36]]},
+    {"type":"subvoid:red_wire","from":"8 5 8 power","to":"4 5 11 power","stops":[],"path":[[63,47,68],[56,47,68],[56,47,80],[31,47,80],[31,47,92]]}
   ],
   "markers": {
     "data": {"kind":"link","at":[8,5,8]},
@@ -164,6 +169,10 @@
   },
   "settings": {
     "14 1 13": {"locked":"true"},
-    "11 2 14": {"archive":"work_machines","name":"vehicles-{level}"}
+    "11 2 14": {"archive":"work_machines","name":"vehicles-{level}"},
+    "4 5 4": {"color":"white","spare":"true"},
+    "11 5 4": {"color":"white","spare":"true"},
+    "4 5 11": {"color":"white","spare":"true"},
+    "11 5 11": {"color":"white","spare":"true"}
   }
 }

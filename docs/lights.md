@@ -10,7 +10,7 @@ Every electric light can shine in any color. Give it power and it is white. Conn
 | Choose how bright it is | `echo 40% > /dev/lamp0` |
 | Do both at once | `echo amber 40% > /dev/lamp0` |
 | Switch it off and on again | `echo 0 > /dev/lamp0`, `echo 1 > /dev/lamp0`. It keeps its color |
-| See how it is doing | `cat /dev/lamp0` answers `24 W of 24 W, amber 40%` |
+| See how it is doing | `cat /dev/lamp0` answers `24 W of 24 W, amber 40%, 2400 lm` |
 
 The names are white, warm, red, orange, amber, yellow, green, cyan, blue, purple, magenta and pink. Write the six digits without a `#`, because the
 shell takes everything after a `#` for a comment. An order that a light does not understand changes nothing.
@@ -50,28 +50,40 @@ work lantern, and on the left and right of all others. A wrench moves those too.
 
 ## Kinds of lights
 
-| Light | Power | Light level | Good for |
-| --- | --- | --- | --- |
-| Lamp | 60 W | 14 | A room |
-| Ceiling Light | 40 W | 13 | Ceilings |
-| Ceiling Strip Fixture | 50 W | 14 | Halls and corridors |
-| Thin Light Rod | 15 W | 9 | Edges and shelves |
-| Standard Light Rod | 30 W | 12 | Walls |
-| Frosted Industrial Cube, Reinforced Cage Light | 60 W | 14 | A part of a wall, floor or ceiling |
-| Industrial Floodlight | 150 W | 14 | Work outdoors |
-| Bulkhead Wall Lamp | 40 W | 12 | Doors and tunnels |
-| Caged Hanging Pendant | 50 W | 13 | Hangs from a ceiling |
-| Flush Ground Marker | 15 W | 8 | Paths and landing places |
-| Indicator Signal Bar | 10 W | 6 | Showing what a machine does |
-| Rotating Hazard Beacon | 40 W | 11 | Warnings. Its mirror turns while it is on |
-| Emergency Light | 10 W | 9 | Shines from its own battery for three minutes when the power fails. It is red until told otherwise |
-| Portable Work Lantern | 60 W | 13 | Shines for two hours at full brightness without a wire. Click it to switch it. A wire charges it |
-| Lab Ceiling with Lights | 40 W | 13 | A part of a ceiling |
-| Lab Wall with Skirting Light, Blue Steel with Slot Light, Concrete with Step Light | 10 to 12 W | 9 | The lowest part of a wall |
-| Lab Wall with Pin Lights, Dark Alloy Floor with Stud Lights, Diamond Plate with Edge Lights | 6 W | 7 | Small lights in walls and floors |
-| Bunker Wall with Status Lights | 3 W | 5 | Showing what a machine does |
+| Light | Power | Lumens | Light level | Good for |
+| --- | --- | --- | --- | --- |
+| Lamp | 60 W | 6,000 | 14 | A room |
+| Ceiling Light | 40 W | 4,000 | 13 | Ceilings |
+| Ceiling Strip Fixture | 50 W | 5,500 | 14 | Halls and corridors |
+| Thin Light Rod | 15 W | 1,500 | 9 | Edges and shelves |
+| Standard Light Rod | 30 W | 3,000 | 12 | Walls |
+| Frosted Industrial Cube, Reinforced Cage Light | 60 W | 6,000 and 5,400 | 14 | A part of a wall, floor or ceiling |
+| Industrial Floodlight | 150 W | 18,000 | 14 | Work outdoors |
+| Bulkhead Wall Lamp | 40 W | 2,800 | 12 | Doors and tunnels |
+| Caged Hanging Pendant | 50 W | 4,000 | 13 | Hangs from a ceiling |
+| Flush Ground Marker | 15 W | 900 | 8 | Paths and landing places |
+| Indicator Signal Bar | 10 W | 350 | 6 | Showing what a machine does |
+| Rotating Hazard Beacon | 40 W | 1,800 | 11 | Warnings. Its mirror turns while it is on |
+| Emergency Light | 10 W | 1,000 | 9 | Shines from its own battery for three minutes when the power fails. It is red until told otherwise |
+| Portable Work Lantern | 60 W | 4,500 | 13 | Shines for two hours at full brightness without a wire. Click it to switch it. A wire charges it |
+| Lab Ceiling with Lights | 40 W | 4,500 | 13 | A part of a ceiling |
+| Lab Wall with Skirting Light, Blue Steel with Slot Light, Concrete with Step Light | 10 to 12 W | 1,000 to 1,200 | 9 | The lowest part of a wall |
+| Lab Wall with Pin Lights, Dark Alloy Floor with Stud Lights, Diamond Plate with Edge Lights | 6 W | 500 | 7 | Small lights in walls and floors |
+| Bunker Wall with Status Lights | 3 W | 200 | 5 | Showing what a machine does |
 
 All but the lamp and the lantern can stand on a floor or hang on a wall or a ceiling.
+
+## Lumens
+
+A light has a number of lumens, which its item shows. That is how much light it gives off, and the light of all lamps in a room adds up: two lamps make it brighter than one, and a floodlight does
+more than three ceiling lights. A light that is turned down to 40% gives off 40% of its lumens.
+
+The light level says how far a light reaches, and never adds up, as in plain Minecraft. Monsters and plants go by the level alone.
+
+A room of 16 by 16 blocks is dim with one Ceiling Strip Fixture, and bright with five.
+
+The first levels [under the ground](places.md#under-the-ground) are bright and the deep ones are gloomy. `CompoundKind.java` says for each level how bright its lamps are, in percent of what the piece says, and how far apart those in
+corridors are. A lamp with the setting `spare` in a [site](editor.md) is off on levels below 100%.
 
 ## Broken lights
 
@@ -83,10 +95,9 @@ The light on walls, floors, people and things has the color of the lamps near it
 surroundings too. Lamps, status lights, letters on screens, crystals and the glowing parts of guns have a glow around them. They also glow through [water and glass](materials.md#glow-through-water-and-glass). "Glow strength" in the settings below makes it weaker or stronger, from 0 to 300 percent.
 
 This is part of the world light, which has its switch in the list of mods, under Subvoid, Config. Without it lamps light everything in the same warm white, as in
-plain Minecraft, although their glass still has its color.
+plain Minecraft, although their glass still has its color, and more lamps do not make a room brighter.
 
-How bright a place is stays up to Minecraft, so monsters and plants see no difference. The mod follows only the color, for about 80 blocks to each side and 40 up and down
-(`LightField.java`), and corrects the picture with it (`lamps.glsl`). What glows is drawn once more into a picture of its own (`Shine.java`), so it stays bright in light of any color.
+The mod follows the color and the lumens for about 80 blocks to each side and 40 up and down (`LightField.java`, `Lumens.java`), and corrects the picture with them (`lamps.glsl`). What glows is drawn once more into a picture of its own (`Shine.java`), so it stays bright in light of any color.
 
 To make a part of a model glow, give its element `"neoforge_data": {"block_light": 15, "sky_light": 15}`. To give it the color of the light, give its faces
 `"tintindex": 0` and paint it in greys.

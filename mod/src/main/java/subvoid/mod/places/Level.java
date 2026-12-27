@@ -17,6 +17,7 @@ import java.util.stream.IntStream;
 import net.minecraft.util.RandomSource;
 import org.jetbrains.annotations.Nullable;
 import subvoid.api.BlockKey;
+import subvoid.mod.content.Lights;
 
 /**
  * One level under the ground while it is planned. A wide corridor winds from the stairs that come from above to those that go on, with open squares on its way. From it a
@@ -37,9 +38,17 @@ final class Level {
      * @param style what the corridors look like
      * @param wild how much the corridors wind, from 0 for long straight ones to 1
      * @param light the color of the lamps along the wide corridor
+     * @param bright how bright its lamps are compared to how the pieces are drawn, in percent. No lamp gets brighter than it can be
+     * @param apart walking distance that a lamp in a corridor is for
      * @param small little rooms that fill what is left, each at most once
      */
-    record Design(String style, double wild, String light, List<Zone> zones, List<String> small) {}
+    record Design(String style, double wild, String light, int bright, int apart, List<Zone> zones, List<String> small) {
+        /** How bright a lamp of a piece is on this level, in percent. */
+        int light(int own) { return Math.clamp((long) own * bright / 100, 1, 100); }
+
+        /** Whether some of its lamps are off, see {@link Lights.Light#SPARE}. */
+        boolean gloomy() { return bright < 100; }
+    }
 
     /** One of the doorways of a room.
      * @param x the first of its two blocks in the wall
@@ -123,8 +132,6 @@ final class Level {
     private static final int LOW = 7;
     private static final String GATE = "gate_";
     private static final List<String> GATE_KINDS = List.of("armor", "steel");
-    /** Walking distance that a lamp is for. */
-    private static final int LIT = 7;
 
     private final String folder;
     private final int west, north, wide, deep;
@@ -537,16 +544,16 @@ final class Level {
             }
             lit.add(dark);
             Spot found = best;
-            if (!lamps.isEmpty() && (middles.contains(found) || room(found) == 0 || lamps.stream().anyMatch(lamp -> lamp.at.far(found) < LIT))) continue;
+            if (!lamps.isEmpty() && (middles.contains(found) || room(found) == 0 || lamps.stream().anyMatch(lamp -> lamp.at.far(found) < design.apart))) continue;
             int before = -1;
-            Map<Spot, Integer> near = walk(best, 4 * LIT);
+            Map<Spot, Integer> near = walk(best, 4 * design.apart);
             for (int i = 0, least = Integer.MAX_VALUE; i < lamps.size(); i++) {
                 int walk = near.getOrDefault(lamps.get(i).at, Integer.MAX_VALUE);
                 if (walk >= least) continue;
                 least = walk;
                 before = i;
             }
-            near.forEach((at, walk) -> { if (walk <= LIT) lit.add(at); });
+            near.forEach((at, walk) -> { if (walk <= design.apart) lit.add(at); });
             Spot at = best;
             boolean main = kind(at.x, at.z) == WIDE;
             lamps.add(new Lamp(at, main ? design.light : lights.entrySet().stream().min(Comparator.comparingInt(zone -> zone.getKey().far(at))).map(Map.Entry::getValue).orElse(design.light), run(at, 1) + run(at, 3) >= run(at, 0) + run(at, 2) ? 0 : 1, before));
@@ -556,7 +563,7 @@ final class Level {
     /** How far one can go in a direction. */
     private int run(Spot at, int side) {
         int far = 0;
-        for (Spot next = at.next(side); floor(next) && far < 2 * LIT; next = next.next(side)) far++;
+        for (Spot next = at.next(side); floor(next) && far < 2 * design.apart; next = next.next(side)) far++;
         return far;
     }
 

@@ -16,7 +16,8 @@
     "a": "subvoid:slate_siding[axis=y]",
     "g": "subvoid:gusset_frame",
     "c": "subvoid:cable_tray[axis=x]",
-    "n": "subvoid:ceiling_strip_fixture[active=false,face=ceiling,facing=north,glass=whole]",
+    "n": "subvoid:ceiling_light[active=false,face=ceiling,facing=north,glass=whole]",
+    "_": "subvoid:ceiling_strip_fixture[active=false,face=ceiling,facing=north,glass=whole]",
     "w": "subvoid:raw_cast_concrete"
   },
   "layers": [
@@ -115,14 +116,14 @@
       "u              u",
       "ucccc      ccccu",
       "u              u",
-      "u              u",
+      "u   n      n   u",
       "u              u",
       "u     s  s     u",
       "u              u",
-      "u       n      u",
+      "u       _      u",
       "u     s  s     u",
       "u              u",
-      "u              u",
+      "u   n      n   u",
       "u              u",
       "ucccc          u",
       "u              u",
@@ -149,7 +150,11 @@
   ],
   "wires": [
     {"type":"subvoid:red_wire","from":"8 5 8 power","to":"11 2 14 power","stops":[],"path":[[63,47,68],[63,47,119],[87,47,119],[87,16,119],[87,16,118]]},
-    {"type":"subvoid:data_wire","from":"8 5 8 data","to":"11 2 14 data","stops":[],"path":[[72,47,68],[72,47,71],[96,47,71],[96,47,119],[96,16,119],[96,16,118]]}
+    {"type":"subvoid:data_wire","from":"8 5 8 data","to":"11 2 14 data","stops":[],"path":[[72,47,68],[72,47,71],[96,47,71],[96,47,119],[96,16,119],[96,16,118]]},
+    {"type":"subvoid:red_wire","from":"8 5 8 power","to":"4 5 4 power","stops":[],"path":[[63,47,68],[63,47,47],[31,47,47],[31,47,36]]},
+    {"type":"subvoid:red_wire","from":"8 5 8 power","to":"11 5 11 power","stops":[],"path":[[63,47,68],[63,47,69],[71,47,69],[71,47,80],[87,47,80],[87,47,92]]},
+    {"type":"subvoid:red_wire","from":"8 5 8 power","to":"11 5 4 power","stops":[],"path":[[63,47,68],[62,47,68],[62,47,65],[71,47,65],[71,47,47],[87,47,47],[87,47,36]]},
+    {"type":"subvoid:red_wire","from":"8 5 8 power","to":"4 5 11 power","stops":[],"path":[[63,47,68],[56,47,68],[56,47,80],[31,47,80],[31,47,92]]}
   ],
   "markers": {
     "data": {"kind":"link","at":[8,5,8]},
@@ -163,6 +168,10 @@
   "settings": {
     "14 1 11": {"locked":"true"},
     "11 2 14": {"archive":"work_machines","name":"switches-{level}"},
-    "8 5 8": {"color":"cyan"}
+    "4 5 4": {"color":"cyan","spare":"true"},
+    "11 5 4": {"color":"cyan","spare":"true"},
+    "8 5 8": {"color":"cyan"},
+    "4 5 11": {"color":"cyan","spare":"true"},
+    "11 5 11": {"color":"cyan","spare":"true"}
   }
 }
