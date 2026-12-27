@@ -1,0 +1,7 @@
+{
+  "parent": "subvoid:block/lamp",
+  "textures": {
+    "particle": "subvoid:block/lamp_cracked",
+    "t": "subvoid:block/lamp_cracked"
+  }
+}

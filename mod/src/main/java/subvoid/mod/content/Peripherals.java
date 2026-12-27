@@ -2,6 +2,7 @@ package subvoid.mod.content;
 
 import java.util.ArrayDeque;
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.Collection;
 import java.util.Comparator;
 import java.util.HashMap;
@@ -44,6 +45,9 @@ public final class Peripherals {
 
     /** A computer that needs a screen and a keyboard. */
     static final class Case extends ComputerMachine {
+        private static final String LETTERS = "letters";
+        /** Letters across or down a screen, however large they are. */
+        private static final int FEWEST = 4;
         private final Monitors<BlockPos> monitors = new Monitors<>(computer);
         private final Map<BlockPos, Long> keyboards = new HashMap<>();
         /** Which session each display showed when it was last checked. */
@@ -55,10 +59,14 @@ public final class Peripherals {
         public Set<String> settingNames() {
             Set<String> names = new HashSet<>(super.settingNames());
             names.add("phosphor");
+            names.add(LETTERS);
             return names;
         }
 
         @Override protected String kind() { return "computer"; }
+
+        /** How many times as large as usual its letters are, for screens that people read from far away. */
+        private int larger() { return setting(LETTERS).matches("[1-9]") ? Integer.parseInt(setting(LETTERS)) : 1; }
 
         void show(BlockPos at, Collection<BlockPos> screens, Panels.Display size) { monitors.report(at, screens, size.wide(), size.high(), level.getGameTime()); }
 
@@ -87,7 +95,7 @@ public final class Peripherals {
                 saved = sessions;
             }
             Build build = rig.build();
-            if (build.graphics() != null) monitors.fit(build::resolution);
+            if (build.graphics() != null) monitors.fit((wide, high) -> Arrays.stream(build.resolution(wide, high)).map(letters -> Math.max(FEWEST, letters / larger())).toArray());
             super.run(outbox);
         }
 
@@ -218,17 +226,27 @@ public final class Peripherals {
         @Override
         protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> builder) {
             super.createBlockStateDefinition(builder);
-            builder.add(LEFT, RIGHT, UP, DOWN);
+            builder.add(LEFT, RIGHT, UP, DOWN, Glass.STATE);
         }
     }
 
-    /** One screen. The top left one of each display does the work for all of it. */
+    /** One screen. The top left one of each display does the work for all of it, even when its own glass is broken. */
     public static final class Panel extends Peripheral implements ScreenView.Source {
         private Panels.Display display = new Panels.Display(0, 0, 1, 1);
         private long sent = -1;
         private ScreenView view = ScreenView.OFF;
 
-        Panel(BlockPos pos, BlockState state) { super(pos, state); }
+        private final Glass glass;
+        /** Whether all screens of its display are broken. The computer then does without the display. */
+        private boolean dead;
+
+        /** @param strength the damage that breaks it @param tier the least power of a bullet that does anything to it */
+        Panel(BlockPos pos, BlockState state, double strength, int tier) {
+            super(pos, state);
+            glass = new Glass(this, strength, tier, face -> true);
+        }
+
+        @Override Glass glass() { return glass; }
 
         /** The way to the right for someone who looks at it. */
         private Direction right() { return getBlockState().getValue(MachineBlock.Facing.FACING).getCounterClockWise(); }
@@ -260,9 +278,10 @@ public final class Peripherals {
             if (main == this) {
                 if (now % LOOK_TICKS == 0) {
                     look();
-                    if (computer() != null) computer().show(worldPosition, blocks(), display);
+                    dead = blocks().stream().allMatch(at -> level.getBlockEntity(at) instanceof Panel panel && panel.shattered());
+                    if (computer() != null && !dead) computer().show(worldPosition, blocks(), display);
                 }
-                long version = computer() == null ? -1 : computer().version(worldPosition);
+                long version = computer() == null || dead ? -1 : computer().version(worldPosition);
                 if (version != sent && now % Terminal.SYNC_TICKS == 0) {
                     sent = version;
                     view = version < 0 ? ScreenView.OFF : computer().current(worldPosition);
@@ -273,7 +292,7 @@ public final class Peripherals {
                 sent = -1;
                 sync();
             }
-            active(main != null && main.view.on());
+            active(main != null && main.view.on() && !shattered());
         }
 
         /** Finds the screens around it that make up one display. */
@@ -318,6 +337,7 @@ public final class Peripherals {
 
         @Override
         public String reading() {
+            if (shattered()) return "broken";
             Panel main = main();
             return main == null || main.computer() == null ? "no computer" : display.wide() + " by " + display.high() + ", " + (main.view.on() ? main.view.columns() + " by " + main.view.rows() + " letters, tty" + main.computer().seat(main.worldPosition).tty() : "off");
         }

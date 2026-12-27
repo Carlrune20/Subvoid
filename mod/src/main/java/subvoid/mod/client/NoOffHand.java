@@ -37,6 +37,6 @@ final class NoOffHand {
         var screen = event.getContainerScreen();
         int x = screen.getGuiLeft(), y = screen.getGuiTop();
         if (screen instanceof InventoryScreen) event.getGuiGraphics().fill(x + 76, y + 61, x + 76 + SLOT, y + 61 + SLOT, PANEL);
-        else if (screen instanceof CreativeModeInventoryScreen creative && creative.isInventoryOpen()) event.getGuiGraphics().fill(x + 34, y + 19, x + 34 + SLOT, y + 19 + SLOT, PANEL);
+        else if (screen instanceof CreativeModeInventoryScreen creative && !(screen instanceof CreativeScreen) && creative.isInventoryOpen()) event.getGuiGraphics().fill(x + 34, y + 19, x + 34 + SLOT, y + 19 + SLOT, PANEL);
     }
 }

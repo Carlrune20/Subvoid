@@ -1,0 +1,195 @@
+{
+  "multipart": [
+    {
+      "when": {
+        "facing": "north"
+      },
+      "apply": {
+        "model": "subvoid:block/weapon_rack"
+      }
+    },
+    {
+      "when": {
+        "facing": "east"
+      },
+      "apply": {
+        "model": "subvoid:block/weapon_rack",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "facing": "south"
+      },
+      "apply": {
+        "model": "subvoid:block/weapon_rack",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "facing": "west"
+      },
+      "apply": {
+        "model": "subvoid:block/weapon_rack",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "facing": "north",
+        "lock": "locked|dark"
+      },
+      "apply": {
+        "model": "subvoid:block/weapon_rack_bar"
+      }
+    },
+    {
+      "when": {
+        "facing": "east",
+        "lock": "locked|dark"
+      },
+      "apply": {
+        "model": "subvoid:block/weapon_rack_bar",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "facing": "south",
+        "lock": "locked|dark"
+      },
+      "apply": {
+        "model": "subvoid:block/weapon_rack_bar",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "facing": "west",
+        "lock": "locked|dark"
+      },
+      "apply": {
+        "model": "subvoid:block/weapon_rack_bar",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "facing": "north",
+        "lock": "dark"
+      },
+      "apply": {
+        "model": "subvoid:block/weapon_rack_lock_dark"
+      }
+    },
+    {
+      "when": {
+        "facing": "north",
+        "lock": "locked"
+      },
+      "apply": {
+        "model": "subvoid:block/weapon_rack_lock_locked"
+      }
+    },
+    {
+      "when": {
+        "facing": "north",
+        "lock": "open"
+      },
+      "apply": {
+        "model": "subvoid:block/weapon_rack_lock_open"
+      }
+    },
+    {
+      "when": {
+        "facing": "east",
+        "lock": "dark"
+      },
+      "apply": {
+        "model": "subvoid:block/weapon_rack_lock_dark",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "facing": "east",
+        "lock": "locked"
+      },
+      "apply": {
+        "model": "subvoid:block/weapon_rack_lock_locked",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "facing": "east",
+        "lock": "open"
+      },
+      "apply": {
+        "model": "subvoid:block/weapon_rack_lock_open",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "facing": "south",
+        "lock": "dark"
+      },
+      "apply": {
+        "model": "subvoid:block/weapon_rack_lock_dark",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "facing": "south",
+        "lock": "locked"
+      },
+      "apply": {
+        "model": "subvoid:block/weapon_rack_lock_locked",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "facing": "south",
+        "lock": "open"
+      },
+      "apply": {
+        "model": "subvoid:block/weapon_rack_lock_open",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "facing": "west",
+        "lock": "dark"
+      },
+      "apply": {
+        "model": "subvoid:block/weapon_rack_lock_dark",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "facing": "west",
+        "lock": "locked"
+      },
+      "apply": {
+        "model": "subvoid:block/weapon_rack_lock_locked",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "facing": "west",
+        "lock": "open"
+      },
+      "apply": {
+        "model": "subvoid:block/weapon_rack_lock_open",
+        "y": 270
+      }
+    }
+  ]
+}

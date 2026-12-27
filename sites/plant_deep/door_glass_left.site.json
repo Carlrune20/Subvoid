@@ -1,0 +1,66 @@
+{
+  "format": 1,
+  "size": [4,5,4],
+  "palette": {
+    "r": "subvoid:reinforced_glass",
+    "s": "subvoid:slate_siding[axis=y]",
+    "c": "subvoid:cable_port[axis=z]",
+    "d": "subvoid:door_drive[active=false,facing=north]",
+    "g": "subvoid:gearshift[active=false,facing=north,position=f]",
+    "m": "subvoid:motor[active=false,facing=north]",
+    "e": "subvoid:sensor[active=false,face=ceiling,facing=north]",
+    "i": "subvoid:industrial_microcontroller[active=false,face=floor,facing=north]",
+    "l": "subvoid:lithium_power_rig[active=false,facing=south]",
+    "t": "subvoid:steel_plate"
+  },
+  "layers": [
+    [
+      "  ..",
+      "rr  ",
+      "....",
+      "...."
+    ],
+    [
+      "  ..",
+      "rr  ",
+      "....",
+      "...."
+    ],
+    [
+      "sc..",
+      "d ..",
+      "g ..",
+      "m .."
+    ],
+    [
+      "....",
+      " e..",
+      "i ..",
+      " l.."
+    ],
+    [
+      "....",
+      "tt..",
+      "tt..",
+      "  .."
+    ]
+  ],
+  "wires": [
+    {"type":"subvoid:red_wire","from":"1 3 3 power","to":"0 2 3 power","stops":[],"path":[[12,32,28],[7,32,28],[7,24,28],[7,24,27],[3,24,27]]},
+    {"type":"subvoid:red_wire","from":"0 2 3 power","to":"1 3 1 power","stops":[],"path":[[3,24,27],[3,24,23],[10,24,23],[10,31,23],[10,31,16]]},
+    {"type":"subvoid:red_wire","from":"1 3 1 power","to":"0 3 2 power","stops":[],"path":[[10,31,16],[7,31,16],[7,31,24],[7,24,24],[7,24,15],[2,24,15]]},
+    {"type":"subvoid:data_wire","from":"0 3 2 data","to":"1 3 1 data","stops":[],"path":[[5,24,15],[5,24,14],[8,24,14],[8,23,14],[8,23,23],[13,23,23],[13,31,23],[13,31,16]]},
+    {"type":"subvoid:data_wire","from":"0 3 2 data","to":"0 2 2 data","stops":[],"path":[[5,24,15],[5,24,17],[6,24,17],[6,24,22]]}
+  ],
+  "markers": {},
+  "settings": {
+    "0 2 1": {"slide":"left"},
+    "0 2 2": {"name":"shift"},
+    "1 3 1": {"name":"eye"},
+    "0 3 2": {"/boot":"# Opens for everyone who comes close, and closes again\nn=9\nwhile true; do\n  if [ \"$(cat /dev/eye)\" = 1 ]; then n=0; else n=$((n + 1)); fi\n  if [ $n -lt 6 ]; then echo 1 > /dev/shift; else echo 0 > /dev/shift; fi\n  sleep 0.5\ndone\n"},
+    "1 3 3": {"cells":"4","charge":"80","sealed":"true"}
+  },
+  "welds": [
+    [0,0,1,1,1,1]
+  ]
+}

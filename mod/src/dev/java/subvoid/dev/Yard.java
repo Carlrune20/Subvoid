@@ -6,6 +6,8 @@ import java.util.stream.Stream;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.world.entity.item.ItemEntity;
+import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.PipeBlock;
@@ -14,6 +16,7 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import net.minecraft.world.level.block.state.properties.DoorHingeSide;
 import net.minecraft.world.level.block.state.properties.Property;
+import net.minecraft.world.phys.AABB;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.neoforged.neoforge.registries.DeferredBlock;
@@ -21,8 +24,10 @@ import subvoid.api.Frame;
 import subvoid.api.PortKey;
 import subvoid.mod.Convert;
 import subvoid.mod.Subvoid;
+import subvoid.mod.content.Arms;
 import subvoid.mod.content.Building;
 import subvoid.mod.content.Content;
+import subvoid.mod.content.Locker;
 import subvoid.mod.content.MachineBlockEntity;
 import subvoid.mod.sky.Skies;
 import subvoid.mod.wiring.Wiring;
@@ -179,6 +184,47 @@ final class Yard {
         LogUtils.getLogger().warn("No wire to {} at {}", name, pos);
     }
 
+    /** Lamps behind every kind of glass, in the air above and under water below. */
+    static void glows(ServerLevel level, BlockPos at) {
+        Yard yard = new Yard(level, at);
+        yard.clear(16);
+        List<BlockState> panes = List.of(Blocks.AIR.defaultBlockState(), named("reinforced_glass"), named("tinted_glass"), named("containment_glass"), named("wire_mesh_glass"), named("framed_window"), named("armored_viewport"),
+                Blocks.GLASS.defaultBlockState(), Blocks.RED_STAINED_GLASS.defaultBlockState(), Blocks.LIME_STAINED_GLASS.defaultBlockState(), Blocks.TINTED_GLASS.defaultBlockState(), Blocks.BLUE_STAINED_GLASS.defaultBlockState());
+        for (int x = 0; x < 26; x++) for (int y = 0; y < 7; y++) for (int z = 1; z < 4; z++) {
+            boolean pillar = x % 2 == 0 || x > 23, floor = y == 0 || y == 3 || y == 6;
+            BlockState pane = panes.get(Math.min(x / 2, panes.size() - 1));
+            yard.set(x, y, z, z == 1 || pillar || floor ? named("concrete") : z < 3 ? (y < 3 ? Blocks.WATER : Blocks.AIR).defaultBlockState() : y < 3 && pane.isAir() ? Blocks.GLASS.defaultBlockState() : pane);
+        }
+        String[] colors = {"white", "cyan", "white", "green", "white", "red", "white", "amber", "white", "white", "white", "blue"};
+        for (int i = 0; i < panes.size(); i++) for (int y : new int[] {1, 4}) yard.lit(2 * i + 1, y, 1, "frosted_industrial_cube", Direction.SOUTH, colors[i], Direction.NORTH);
+        level.setDayTime(18000);
+        Skies.set(level, "nebula_night");
+        level.getServer().tickRateManager().setFrozen(false);
+    }
+
+    /** Water, glass and one of everything that shines, with a row of lamps. */
+    static void mirrors(ServerLevel level, BlockPos at, boolean night) {
+        Yard yard = new Yard(level, at);
+        yard.clear(16);
+        for (int x = 0; x < 26; x++) for (int z = 0; z < 16; z++) {
+            boolean pool = x > 1 && x < 13 && z > 3 && z < 13;
+            for (int y = -3; y < 0; y++) yard.set(x, y, z, pool && y > -3 ? Blocks.WATER.defaultBlockState() : y == -1 && x > 13 ? named(z < 6 ? "steel_plate" : z < 11 ? "lab_tile" : "diamond_plate") : named("concrete"));
+        }
+        Block[] shown = {Blocks.IRON_BLOCK, Blocks.GOLD_BLOCK, Blocks.COPPER_BLOCK, Blocks.POLISHED_BLACKSTONE, Blocks.STONE_BRICKS, Blocks.OAK_PLANKS, Blocks.DEEPSLATE_TILES, Blocks.OBSIDIAN, Blocks.DIAMOND_BLOCK, Blocks.COBBLESTONE};
+        for (int i = 0; i < shown.length; i++) for (int y = 0; y < 3; y++) yard.set(14 + i, y, 1, shown[i].defaultBlockState());
+        String[] walls = {"corrugated_steel", "olive_siding", "blue_steel_plates", "tie_hole_concrete", "heavy_riveted_armor", "orange_blast_panel"};
+        for (int x = 1; x < 13; x++) for (int y = 0; y < 5; y++) yard.set(x, y, 1, named(walls[(x - 1) / 2]));
+        for (int i = 0; i < 3; i++) yard.lit(3 + 4 * i, 3, 2, "bulkhead_wall_lamp", Direction.SOUTH, List.of("cyan", "white", "red").get(i), Direction.NORTH);
+        yard.lit(17, 2, 2, "bulkhead_wall_lamp", Direction.SOUTH, "warm", Direction.NORTH);
+        yard.lit(21, 2, 2, "bulkhead_wall_lamp", Direction.SOUTH, "white", Direction.NORTH);
+        for (int z = 6; z < 12; z++) for (int y = 0; y < 3; y++) yard.set(25, y, z, z < 8 ? named("reinforced_glass") : z < 10 ? named("tinted_glass") : Blocks.GLASS.defaultBlockState());
+        yard.set(11, 3, 8, Blocks.WATER.defaultBlockState());
+        for (int x : new int[] {15, 19, 23}) yard.set(x, 0, 3, Blocks.LANTERN.defaultBlockState());
+        level.setDayTime(night ? 18000 : 10600);
+        Skies.set(level, night ? "nebula_night" : "low_sun");
+        level.getServer().tickRateManager().setFrozen(false);
+    }
+
     /** Four rooms side by side: a laboratory, a workshop, a tunnel and an old corridor, all lit only by the lights in their walls and floors. */
     static void rooms(ServerLevel level, BlockPos at) {
         Yard yard = new Yard(level, at);
@@ -209,4 +255,52 @@ final class Yard {
         level.setDayTime(18000);
         level.getServer().tickRateManager().setFrozen(false);
     }
+
+    /** What is in the containers of {@link #containers}, by their places in the row. */
+    static final int CRATES = 2, LOCKER = 6, CAGE = 8, RACK = 9, FRIDGE = 11, SAFE = 12;
+
+    /** A storeroom with every container. The generators for the locks are below the floor. */
+    static void containers(ServerLevel level, BlockPos at) {
+        Yard yard = new Yard(level, at);
+        yard.clear(16);
+        // From the last time
+        level.getEntitiesOfClass(ItemEntity.class, new AABB(at).inflate(LONG)).forEach(ItemEntity::discard);
+        yard.fill(-1, -1, 0, 14, -1, 9, Building.INDUSTRIAL_FLOOR.get());
+        for (int x = -1; x < 15; x++) for (int y = 0; y < 4; y++) yard.set(x, y, 0, named(y == 0 ? "blue_steel_hazard" : y == 3 ? "blue_steel_ribbed" : "blue_steel_plates"));
+        for (int x : new int[] {2, 7, 12}) yard.lit(x, 3, 0, "blue_steel_slot_light", Direction.SOUTH, "warm", Direction.NORTH);
+        level.setDayTime(5000);
+        yard.set(CRATES, 0, 2, facing(Building.STORAGE_CRATE, Direction.SOUTH));
+        yard.set(CRATES, 1, 2, facing(Building.OLIVE_CRATE, Direction.SOUTH));
+        yard.set(CRATES + 1, 0, 2, facing(Building.RUSTY_CRATE, Direction.SOUTH));
+        yard.set(CRATES + 1, 1, 2, facing(Building.MEDICAL_CASE, Direction.SOUTH));
+        yard.set(CRATES + 2, 0, 2, facing(Building.AMMO_CASE, Direction.SOUTH));
+        yard.locker(LOCKER, 0, Content.BOLTED_LOCKER, List.of(), "locked", "true");
+        yard.locker(LOCKER, 1, Content.BOLTED_LOCKER, List.of());
+        yard.locker(CAGE, 0, Content.CAGE_LOCKER, List.of("medkit", "ammo_5_56mm", "crowbar", "lithium_cell", "water", "hdd_disk"), "code", "4821");
+        yard.locker(CAGE, 1, Content.CAGE_LOCKER, List.of("canned_food", "fuel_can", "bandage", "ration"));
+        yard.locker(RACK, 0, Content.WEAPON_RACK, Arms.GUNS.stream().limit(4).map(gun -> gun.getId().getPath()).toList(), "code", "4821", "name", "rack");
+        yard.locker(RACK, 1, Content.WEAPON_RACK, java.util.stream.Stream.concat(Arms.GUNS.stream().skip(4).limit(3), Arms.MELEE.stream().limit(2)).map(gun -> gun.getId().getPath()).toList(), "code", "4821");
+        yard.locker(FRIDGE, 0, Content.LAB_FRIDGE, java.util.Collections.nCopies(14, "water"), "code", "4821", "name", "fridge");
+        yard.locker(SAFE, 0, Content.ARMORY_SAFE, List.of("lapotron_crystal"), "code", "4821");
+    }
+
+    private void locker(int x, int y, DeferredBlock<?> block, List<String> items, String... settings) {
+        set(x, y, 2, facing(block, Direction.SOUTH));
+        Locker locker = (Locker) level.getBlockEntity(at.offset(x, y, 2));
+        for (int i = 0; i < settings.length; i += 2) locker.configure(settings[i], settings[i + 1]);
+        for (int i = 0; i < items.size(); i++) locker.setItem(i, new ItemStack(BuiltInRegistries.ITEM.get(Subvoid.id(items.get(i)))));
+        if (block == Content.BOLTED_LOCKER) return;
+        var wire = Content.POWER_WIRES.getFirst();
+        BlockPos generator = at.offset(x, -3, 1);
+        set(x, -1, 1, Blocks.AIR.defaultBlockState());
+        if (y == 0) {
+            set(x, -3, 1, Blocks.AIR.defaultBlockState());
+            set(x, -3, 1, Content.GENERATOR.get().defaultBlockState());
+            ((MachineBlockEntity) level.getBlockEntity(generator)).use();
+        }
+        var outcome = Wiring.connect(level, new PortKey(Convert.key(generator), "power"), new PortKey(Convert.key(locker.getBlockPos()), "power"), List.of(), false, wire.getId().toString(), wire.get().capacity);
+        if (outcome != Wiring.Outcome.CONNECTED) LogUtils.getLogger().warn("No wire to {}: {}", block.getId(), outcome);
+    }
+
+    static Locker locker(ServerLevel level, BlockPos at, int x) { return (Locker) level.getBlockEntity(at.offset(x, 0, 2)); }
 }

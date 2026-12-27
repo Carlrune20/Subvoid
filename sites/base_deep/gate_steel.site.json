@@ -1,0 +1,133 @@
+{
+  "format": 1,
+  "size": [8,10,6],
+  "palette": {
+    "k": "subvoid:keep_clear_tile",
+    "b": "subvoid:braced_bulkhead",
+    "g": "subvoid:gusset_frame",
+    "s": "subvoid:switch[active=false,facing=north]",
+    "o": "subvoid:orange_blast_panel",
+    "w": "subvoid:switch[active=false,facing=south]",
+    "h": "subvoid:shaft[axis=x]",
+    "a": "subvoid:hand_winch[active=false,face=wall,facing=east]",
+    "t": "subvoid:steel_i_beam[axis=y,turned=false]",
+    "l": "subvoid:blue_steel_hazard",
+    "c": "subvoid:cable_port[axis=z]",
+    "r": "subvoid:rotating_hazard_beacon[active=false,face=ceiling,facing=north,glass=whole]",
+    "e": "subvoid:steel_plate",
+    "_": "subvoid:raw_cast_concrete",
+    "p": "subvoid:rope_pulley[active=false,facing=south]",
+    "G": "subvoid:gear_case[active=false,face=wall,facing=west]",
+    "i": "subvoid:gearshift[active=false,facing=west,position=r]",
+    "m": "subvoid:motor[active=false,facing=west]",
+    "u": "subvoid:lithium_power_rig[active=false,facing=south]",
+    "n": "subvoid:industrial_microcontroller[active=false,face=floor,facing=west]",
+    "S": "subvoid:steel_grating_slab[type=top,waterlogged=false]"
+  },
+  "layers": [
+    [
+      "........",
+      ".kkkkkk.",
+      ".kkkkkk.",
+      ".kkkkkk.",
+      "........",
+      "........"
+    ],
+    [
+      ".      .",
+      ".      .",
+      ".bbbbbb.",
+      ".      .",
+      ".g     .",
+      ".      ."
+    ],
+    [
+      ".      .",
+      ".     s.",
+      ".boooob.",
+      ".     w.",
+      ".ha    .",
+      ".      ."
+    ],
+    [
+      ".      .",
+      ".     t.",
+      ".bbbbbb.",
+      ".     t.",
+      ".      .",
+      ".      ."
+    ],
+    [
+      ".      .",
+      ". bllbt.",
+      ".c    c.",
+      ". bllbt.",
+      ".   r  .",
+      ".      ."
+    ],
+    [
+      "..eeeee.",
+      "......t.",
+      ".     b.",
+      ". ....t.",
+      ". eeeee.",
+      "........"
+    ],
+    [
+      "........",
+      "._____t.",
+      ".      .",
+      ". ____t.",
+      ". _____.",
+      ".______."
+    ],
+    [
+      "........",
+      "______ _",
+      "_hphGim_",
+      "______ _",
+      "________",
+      "________"
+    ],
+    [
+      "........",
+      "________",
+      "_ u n  _",
+      "________",
+      "________",
+      "________"
+    ],
+    [
+      "........",
+      "________",
+      "_SSSSSS_",
+      "________",
+      "________",
+      "________"
+    ]
+  ],
+  "wires": [
+    {"type":"subvoid:red_wire","from":"2 8 2 power","to":"6 7 2 power","stops":[],"path":[[20,72,20],[20,72,23],[24,72,23],[24,64,23],[51,64,23],[51,64,20]]},
+    {"type":"subvoid:red_wire","from":"2 8 2 power","to":"4 8 2 power","stops":[],"path":[[20,72,20],[24,72,20],[24,61,20],[31,61,20],[31,61,21],[31,64,21]]},
+    {"type":"subvoid:data_wire","from":"4 8 2 data","to":"5 7 2 data","stops":[],"path":[[31,64,18],[31,64,17],[46,64,17]]},
+    {"type":"subvoid:data_wire","from":"4 8 2 data","to":"6 2 1 data","stops":[],"path":[[31,64,18],[31,63,18],[31,63,16],[31,55,16],[49,55,16],[49,55,13],[49,56,13],[49,56,9],[49,24,9],[51,24,9],[51,24,7],[51,15,7],[51,15,14]]},
+    {"type":"subvoid:data_wire","from":"4 8 2 data","to":"6 2 3 data","stops":[],"path":[[31,64,18],[31,58,18],[31,58,23],[31,55,23],[49,55,23],[49,55,25],[49,56,25],[49,56,29],[49,24,29],[52,24,29],[52,24,32],[52,15,32],[52,15,25]]},
+    {"type":"subvoid:red_wire","from":"4 8 2 power","to":"4 4 4 power","stops":[],"path":[[31,64,21],[31,64,22],[31,63,22],[31,63,23],[24,63,23],[24,55,23],[15,55,23],[15,55,32],[15,39,32],[31,39,32],[31,39,36]]},
+    {"type":"subvoid:data_wire","from":"4 8 2 data","to":"4 4 4 data","stops":[],"path":[[31,64,18],[31,64,17],[31,55,17],[50,55,17],[50,55,24],[50,56,24],[48,56,24],[48,56,31],[49,56,31],[49,39,31],[49,39,32],[40,39,32],[40,39,36]]}
+  ],
+  "markers": {},
+  "settings": {
+    "6 2 1": {"name":"north","target":"script"},
+    "6 2 3": {"name":"south","target":"script"},
+    "1 2 4": {"gear":"basic_small_cogwheel"},
+    "4 4 4": {"color":"amber","name":"warn"},
+    "1 7 2": {"chain":"0 -5 2","gear":"basic_small_cogwheel"},
+    "4 7 2": {"gears":"5b:basic_small 2b:basic_large 2f:basic_small 5f:basic_large"},
+    "5 7 2": {"name":"shift"},
+    "2 8 2": {"cells":"4","charge":"80","sealed":"true"},
+    "4 8 2": {"/boot":"# Goes up or down when someone turns a switch at either end. 1 turns the shaft backward, which is down\nwas=\nwhile true; do\n  a=$(cat /dev/north)$(cat /dev/south)\n  if [ \"$a\" = 01 ] || [ \"$a\" = 10 ]; then to=0; else to=1; fi\n  if [ \"$to\" != \"$was\" ]; then\n    echo 1 > /dev/warn\n    echo $to > /dev/shift\n    was=$to\n    sleep 6\n    echo 0 > /dev/warn\n  fi\n  sleep 0.3\ndone\n"}
+  },
+  "welds": [
+    [2,1,2,5,3,2]
+  ]
+}

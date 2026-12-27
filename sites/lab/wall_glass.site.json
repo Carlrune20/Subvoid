@@ -1,0 +1,48 @@
+{
+  "format": 1,
+  "size": [8,8,2],
+  "palette": {
+    "r": "subvoid:reinforced_concrete",
+    "l": "subvoid:lab_panel_raised",
+    "a": "subvoid:lab_service_wall",
+    "m": "subvoid:armored_screen[active=false,down=false,facing=north,glass=whole,left=false,right=false,up=false]",
+    "b": "subvoid:lab_panel_clamped",
+    "w": "subvoid:wire_mesh_glass"
+  },
+  "layers": [
+    [
+      "rrrrrrrr",
+      "........"
+    ],
+    [
+      "laaaaaaa",
+      "        "
+    ],
+    [
+      "lmmmmmmm",
+      "        "
+    ],
+    [
+      "lmmmmmmm",
+      "        "
+    ],
+    [
+      "lmmmmmmm",
+      "        "
+    ],
+    [
+      "lbbbbbbb",
+      "        "
+    ],
+    [
+      "lwwwwwww",
+      "        "
+    ],
+    [
+      "        ",
+      "        "
+    ]
+  ],
+  "wires": [],
+  "markers": {}
+}

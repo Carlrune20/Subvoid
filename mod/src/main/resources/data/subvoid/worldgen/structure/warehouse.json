@@ -1,0 +1,7 @@
+{
+  "type": "subvoid:warehouse",
+  "biomes": "#subvoid:has_structure/warehouse",
+  "step": "surface_structures",
+  "spawn_overrides": {},
+  "terrain_adaptation": "none"
+}

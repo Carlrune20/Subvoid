@@ -27,12 +27,32 @@ The first, rusty set is in `art/worn/`. It is for run-down places later, and is 
 
 | Block | Model files in `models/block/` | Notes |
 | --- | --- | --- |
+| Crates, cases | `*_cargo_crate.json`, `ammo_case.json`, `medical_case.json` | The sign for medicine is ours, because the red cross belongs to someone |
+| Lockers, rack, fridge, safe | `bolted_locker*.json`, `cage_locker*.json`, `weapon_rack*.json`, `lab_fridge*.json`, `armory_safe*.json` | Made of parts: the box, the bolts or the open door, and the lock. `electronic_lock_*.json` is the lock of the cage and the fridge, in dark, amber and green |
 | Concrete, steel plate | `concrete.json`, `steel_plate.json` | The same picture on every side, which repeats without a seam |
 | Generator, breaker, lamp, switch, motor, fan, jammer, door drive, clutch, brake, computer cases, programmer | `<name>.json`, `<name>_active.json` | The second model shows while it is on. Front faces north |
 | Lithium power rig, energy and lapotron crystal accumulators and arrays | `lithium_power_rig.json`, `<kind>_crystal_accumulator.json`, `<kind>_crystal_array.json` | One model with every cell and every light of the gauge in it. The tint index of a face says what it belongs to: 10 plus twice the place for an empty cell, 11 plus twice the place for a charged one, 40 and up for the gauge. `CellModel` leaves out what is not there |
+| Dynamo | `dynamo.json`, `dynamo_active.json` | After the generator in the concept art of 26 December. Front faces north, and the shaft goes through to the back |
+| Reactor core and chamber | `reactor_core.json`, `reactor_chamber.json` | After the fission hall in the concept art of 26 December. The rods stand above the core |
+| Fuel assembly | `fuel_assembly_0.json` to `_4.json`, and `_active` | One for each number of rods. The rods shine blue while they react |
+| Control rod, its frame and drive | `control_rod.json`, `rod_frame.json`, `rod_drive.json` | The rods after those on the reactor in the same picture. The drive is the elevator pulley with a magnet on top |
+| Vessel inlet and outlet, steam generator, hot water pipe | `vessel_inlet.json`, `vessel_outlet.json`, `steam_generator.json`, `hot_water_pipe_*.json` | After the vessel and the pipes there |
+| Steam turbine | `steam_turbine.json`, `steam_turbine_rotor.json` | After the turbines there. The rotor turns, and is centered in its block |
+| Condenser, pump, tank, geothermal tap | `condenser.json`, `water_pump.json`, `water_tank_0.json` to `_4.json`, `geothermal_tap.json` | After the machines around them there |
+| Pipes, valves and vent | `water_pipe_*.json`, `steam_pipe_*.json`, `water_valve.json`, `steam_valve.json`, `steam_vent.json` | Gray with orange bands for steam and blue ones for water |
+| Solar array | `solar_array.json`, `solar_neck.json`, `solar_frame.json`, `solar_panel.json` | After the solar field in the concept art of 26 December. Only the foot is in the block. The neck turns, the frame leans on it, and there is one panel for each that is on it, made lying flat |
+| Sun sensor | `sun_sensor.json`, `sun_sensor_active.json` | From the same picture |
+| Wind turbine | `wind_turbine.json`, `wind_hub.json`, `wind_blade.json` | From the same picture, and front faces north. The hub and three blades are drawn separately, because they turn. The blade has its foot at the lowest place a model can reach |
+| Upright wind turbine | `upright_wind_turbine.json`, `upright_mast.json`, `upright_blade.json` | From the same picture. The mast and the blades are drawn two blocks higher |
+| Wind gauge | `wind_gauge.json`, `wind_gauge_cups.json` | The cups turn |
+| Tower shaft | `lattice_truss.json`, `tower_shaft_item.json` | The lattice with the bare shaft in it |
 | Junction box, gearbox, corner gearbox, gear case, EMP charge, rope pulley, elevator pulley, keyboard | `<name>.json` | Front faces north |
+| Router, dish | `<name>.json`, `<name>_active.json` | Plain test models until there is concept art. The ports of the router and of the dish are at the back, near the floor |
+| Access point | `access_point.json`, `access_point_active.json` | A plain test model, drawn hanging on a wall behind it, facing north |
 | Terminal | `terminal.json`, `terminal_active.json` | The game writes on the glass, which is tilted. `MachineRenderer` holds the numbers. `terminal_item.json` is for the hand |
 | Screen | `screen.json`, `screen_active.json` | The glass and the back. `screen_left.json`, `_right`, `_up` and `_down` are the edges, which are left out where another screen of the same display is |
+| Bullet-Resistant Screen | `armored_screen.json` and so on | The models of the screen with a sheet of its own |
+| Cracked and broken glass | `<light>_cracked.json`, `<light>_cracked_active.json`, `<light>_broken.json`, `screen_cracks.json`, `screen_broken.json`, and the same for the terminal | Lights use their own models with another sheet. Screens get a pane in front of the letters. All are painted over the whole ones by a script, so change those first |
 | Ceiling light, emergency light, sensor, antenna, the four microcontrollers, elevator call panel | `<name>.json`, `<name>_active.json` | Drawn hanging on a wall behind them, facing north. The game tips them onto floors and ceilings |
 | The twelve lights from the concept art of 25 December | `<name>.json`, `<name>_active.json` | Drawn on a wall behind them, facing north, except for the work lantern, which stands. The floodlight shines down there, and sideways when it is on a floor. `rotating_hazard_beacon_mirror.json` is drawn separately, because it turns |
 | Fan rotor | `fan_rotor.json` | Drawn separately inside the fan's housing, because it turns about the middle of the block. `fan_item.json` is the fan with its rotor, for the hand |
@@ -50,6 +70,10 @@ The first, rusty set is in `art/worn/`. It is for run-down places later, and is 
 Items carried in hand are models too, in `models/item/`. Computer parts are `<tier>_<part>.json`. Basic parts are light grey and
 green, industrial ones dark with orange, military ones olive, and advanced ones white and blue. Wires in the world are plain colors
 in `textures/block/`, one for data and eight for power.
+
+Backpacks are `patrol_pack.json`, `recon_pack.json`, `assault_pack.json` and `heavy_rucksack.json`, after the concept art of 26 December, with
+hard shells, clamps and green lights. The same model is on the back of whoever wears it: its outer side faces north, the shoulders are 13 pixels
+up, and the back is 10 pixels from the north side. `BackpackLayer` holds these numbers.
 
 Lithium cells and crystals are `<name>.json` when empty and `<name>_charged.json` with charge. Field cases, `<name>_case.json`, have all
 four in the model, marked with tint indexes like in the blocks for them.
@@ -97,6 +121,9 @@ The inventory, the hotbar and the corners of the screen are on one sheet, after 
 `textures/gui/tactical_2.png` to `tactical_6.png`: the number says how many pixels of the screen one pixel of the interface has. The game
 takes the one that fits the interface size of the player, so that everything is sharp. The places on it are in `Tactical.java`,
 `FieldInventory.java` and `Hotbar.java`. Icons are white and get their color in the game.
+
+Containers and the creative menu are put together from `tactical_frames_2.png` to `tactical_frames_6.png`: an empty window, a panel, buttons and
+a scroll bar, whose middles stretch. `Frames.java` holds their places. Their slots and armor outlines come from the first sheet.
 
 Letters and numbers are our own too, in `textures/gui/tactical_text_2.png` to `tactical_text_6.png`, with corners that are cut a little.
 `Lettering.java` writes them. Text with letters that they lack comes from Minecraft's font.

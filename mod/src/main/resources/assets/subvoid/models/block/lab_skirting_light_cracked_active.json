@@ -1,0 +1,7 @@
+{
+  "parent": "subvoid:block/lab_skirting_light_active",
+  "textures": {
+    "particle": "subvoid:block/lab_skirting_light_cracked",
+    "t": "subvoid:block/lab_skirting_light_cracked"
+  }
+}

@@ -1,0 +1,71 @@
+{
+  "format": 1,
+  "size": [8,8,4],
+  "palette": {
+    "c": "subvoid:concrete",
+    "o": "subvoid:concrete_pillar[down=false,up=false]",
+    "h": "subvoid:hazard_base_concrete",
+    "r": "subvoid:raw_cast_concrete",
+    "s": "subvoid:steel_ladder[facing=south]",
+    "t": "subvoid:steel_h_column[axis=y]",
+    "n": "subvoid:concrete_formwork",
+    "e": "subvoid:steel_grating",
+    "b": "subvoid:bunker_embrasure[axis=z]",
+    "i": "subvoid:reinforced_concrete",
+    "w": "subvoid:wire_mesh_glass"
+  },
+  "layers": [
+    [
+      "cccccccc",
+      "cccccccc",
+      "........",
+      "........"
+    ],
+    [
+      "o      o",
+      "hhhhhhhh",
+      "r  s   r",
+      " t    t "
+    ],
+    [
+      "o      o",
+      "nnnnnnnn",
+      "r  s   r",
+      " t    t "
+    ],
+    [
+      "o      o",
+      "nnnnnnnn",
+      " eeseee ",
+      " eeeeee "
+    ],
+    [
+      "        ",
+      "nnbbbbnn",
+      "        ",
+      "        "
+    ],
+    [
+      "        ",
+      "iiiiiiii",
+      "        ",
+      "        "
+    ],
+    [
+      "        ",
+      "wwwwwwww",
+      "        ",
+      "        "
+    ],
+    [
+      "        ",
+      "        ",
+      "        ",
+      "        "
+    ]
+  ],
+  "wires": [],
+  "markers": {
+    "guard_1": {"kind":"spawn","at":[4,4,2]}
+  }
+}

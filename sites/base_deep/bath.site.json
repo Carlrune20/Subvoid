@@ -1,0 +1,99 @@
+{
+  "format": 1,
+  "size": [8,7,8],
+  "palette": {
+    "l": "subvoid:lab_tile_small",
+    "d": "subvoid:drain_concrete[axis=x]",
+    "h": "subvoid:hazard_base_concrete",
+    "c": "subvoid:cream_tile",
+    "w": "subvoid:wire_mesh_glass",
+    "b": "subvoid:bolted_locker[active=false,facing=north,lock=none]",
+    "m": "subvoid:medical_case[facing=west]",
+    "t": "subvoid:tie_hole_concrete",
+    "u": "subvoid:blue_steel_plates",
+    "p": "subvoid:pipe[axis=y]",
+    "e": "subvoid:ceiling_light[active=false,face=ceiling,facing=north,glass=whole]",
+    "r": "subvoid:reinforced_concrete"
+  },
+  "layers": [
+    [
+      "llllllll",
+      "llllllll",
+      "llllllll",
+      "llllllll",
+      "llllllll",
+      "lddlllll",
+      "lddlllll",
+      "llllllll"
+    ],
+    [
+      "hhh  hhh",
+      "hc    ch",
+      "hw    wh",
+      "        ",
+      "        ",
+      "h      h",
+      "h    bmh",
+      "hhh  hhh"
+    ],
+    [
+      "ttt  ttt",
+      "t      t",
+      "tw    wt",
+      "        ",
+      "        ",
+      "t      t",
+      "t      t",
+      "ttt  ttt"
+    ],
+    [
+      "ttt  ttt",
+      "t      t",
+      "t      t",
+      "        ",
+      "        ",
+      "t      t",
+      "t      t",
+      "ttt  ttt"
+    ],
+    [
+      "uuuuuuuu",
+      "u      u",
+      "u      u",
+      "u      u",
+      "u      u",
+      "u      u",
+      "up     u",
+      "uuuuuuuu"
+    ],
+    [
+      "tttttttt",
+      "t      t",
+      "t      t",
+      "t      t",
+      "t   e  t",
+      "t      t",
+      "tp     t",
+      "tttttttt"
+    ],
+    [
+      "rrrrrrrr",
+      "rrrrrrrr",
+      "rrrrrrrr",
+      "rrrrrrrr",
+      "rrrrrrrr",
+      "rrrrrrrr",
+      "rrrrrrrr",
+      "rrrrrrrr"
+    ]
+  ],
+  "wires": [],
+  "markers": {
+    "data": {"kind":"link","at":[4,5,4]},
+    "locker_1": {"kind":"loot","at":[5,1,6]},
+    "power": {"kind":"link","at":[4,5,4]}
+  },
+  "settings": {
+    "4 5 4": {"color":"cyan"}
+  }
+}

@@ -1,0 +1,38 @@
+{
+  "format": 1,
+  "size": [8,6,2],
+  "palette": {
+    "c": "subvoid:concrete",
+    "s": "subvoid:steel_h_column[axis=y]",
+    "r": "subvoid:retaining_wall[axis=x,down=false,up=false]",
+    "w": "subvoid:wire_mesh_glass"
+  },
+  "layers": [
+    [
+      "cccccccc",
+      "........"
+    ],
+    [
+      "srrrsrrr",
+      "        "
+    ],
+    [
+      "swwwswww",
+      "        "
+    ],
+    [
+      "swwwswww",
+      "        "
+    ],
+    [
+      "swwwswww",
+      "        "
+    ],
+    [
+      "s   s   ",
+      "        "
+    ]
+  ],
+  "wires": [],
+  "markers": {}
+}

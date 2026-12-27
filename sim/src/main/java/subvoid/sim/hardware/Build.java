@@ -28,7 +28,7 @@ public record Build(String problem, int steps, int memory, long constant, long w
                     boolean network, int radio, int control, boolean shielded) {
     /** Sessions for each graphics card, and for a computer with a screen of its own. */
     public static final int CARD_TTYS = 2;
-    private static final int TABLET_STEPS = 80, TABLET_MEMORY = 32_768, TABLET_WATTS = 4, SCREEN_WATTS = 22;
+    private static final int TABLET_STEPS = 80, TABLET_MEMORY = 32_768, TABLET_WATTS = 4, SCREEN_WATTS = 22, ROUTER_STEPS = 60, ROUTER_MEMORY = 16_384, ROUTER_WATTS = 12;
     private static final long MILLI = 1000, UNLIMITED = Long.MAX_VALUE / 4;
 
     /**
@@ -55,6 +55,11 @@ public record Build(String problem, int steps, int memory, long constant, long w
             memory = TABLET_MEMORY;
             constant += TABLET_WATTS;
         }
+        if (housing == Housing.ROUTER) {
+            steps = ROUTER_STEPS;
+            memory = ROUTER_MEMORY;
+            constant += ROUTER_WATTS;
+        }
         if (housing == Housing.TERMINAL) constant += SCREEN_WATTS;
         Fitted supply = best(working, Role.SUPPLY), radio = best(working, Role.RADIO);
         String problem = housing.open() && sockets == null ? "no mainboard" : housing.open() && supply == null ? "no power supply" : steps == 0 ? "no processor" : memory == 0 ? "no memory" : null;
@@ -74,7 +79,7 @@ public record Build(String problem, int steps, int memory, long constant, long w
 
     private static int ttys(Housing housing, List<Fitted> working) {
         if (housing == Housing.TERMINAL || housing == Housing.TABLET) return CARD_TTYS;
-        return housing.chip != null ? 1 : CARD_TTYS * (int) working.stream().filter(f -> f.part().role == Role.GRAPHICS).count();
+        return housing.chip != null || housing == Housing.ROUTER ? 1 : CARD_TTYS * (int) working.stream().filter(f -> f.part().role == Role.GRAPHICS).count();
     }
 
     private static int sum(List<Fitted> parts, Role role, ToIntFunction<Fitted> number) { return parts.stream().filter(f -> f.part().role == role).mapToInt(number).sum(); }

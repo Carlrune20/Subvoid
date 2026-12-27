@@ -233,6 +233,84 @@
         "model": "subvoid:block/screen_down",
         "y": 270
       }
+    },
+    {
+      "when": {
+        "facing": "north",
+        "glass": "cracked"
+      },
+      "apply": {
+        "model": "subvoid:block/screen_cracks"
+      }
+    },
+    {
+      "when": {
+        "facing": "north",
+        "glass": "broken"
+      },
+      "apply": {
+        "model": "subvoid:block/screen_broken"
+      }
+    },
+    {
+      "when": {
+        "facing": "east",
+        "glass": "cracked"
+      },
+      "apply": {
+        "model": "subvoid:block/screen_cracks",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "facing": "east",
+        "glass": "broken"
+      },
+      "apply": {
+        "model": "subvoid:block/screen_broken",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "facing": "south",
+        "glass": "cracked"
+      },
+      "apply": {
+        "model": "subvoid:block/screen_cracks",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "facing": "south",
+        "glass": "broken"
+      },
+      "apply": {
+        "model": "subvoid:block/screen_broken",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "facing": "west",
+        "glass": "cracked"
+      },
+      "apply": {
+        "model": "subvoid:block/screen_cracks",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "facing": "west",
+        "glass": "broken"
+      },
+      "apply": {
+        "model": "subvoid:block/screen_broken",
+        "y": 270
+      }
     }
   ]
 }

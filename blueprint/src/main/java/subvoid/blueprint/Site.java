@@ -6,6 +6,7 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.TreeMap;
+import java.util.function.UnaryOperator;
 import subvoid.api.BlockKey;
 import subvoid.api.Side;
 
@@ -68,6 +69,17 @@ public final class Site {
     void put(BlockKey at, BlockRef block) { cells[index(at)] = number(block); }
 
     void putMarkers(Map<String, Marker> changed) { markers = java.util.Collections.unmodifiableMap(new TreeMap<>(changed)); }
+
+    /** Puts others in the place of blocks everywhere. They keep their letters in the file. */
+    void replace(UnaryOperator<BlockRef> change) {
+        short[] now = new short[states.size()];
+        for (short i = 1; i < now.length; i++) {
+            BlockRef before = states.get(i), after = change.apply(before);
+            now[i] = number(after);
+            if (!after.equals(before) && letters.containsKey(before)) letters.putIfAbsent(after, letters.remove(before));
+        }
+        for (int i = 0; i < cells.length; i++) cells[i] = now[cells[i]];
+    }
 
     private int index(BlockKey at) { return (at.y() * size.z() + at.z()) * size.x() + at.x(); }
 

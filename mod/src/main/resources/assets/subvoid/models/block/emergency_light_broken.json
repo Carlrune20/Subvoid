@@ -1,0 +1,7 @@
+{
+  "parent": "subvoid:block/emergency_light",
+  "textures": {
+    "particle": "subvoid:block/emergency_light_broken",
+    "t": "subvoid:block/emergency_light_broken"
+  }
+}

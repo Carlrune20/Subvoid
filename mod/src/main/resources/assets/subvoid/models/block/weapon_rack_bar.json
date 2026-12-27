@@ -1,0 +1,22 @@
+{
+  "parent": "minecraft:block/block",
+  "textures": {"particle": "subvoid:block/weapon_rack", "t": "subvoid:block/weapon_rack"},
+  "elements": [
+    { "from": [-0.2, 7.6, 1.8], "to": [16.2, 8.8, 3], "faces": {
+      "down": {"texture": "#t", "uv": [0.125, 13.0, 4.25, 13.5]},
+      "up": {"texture": "#t", "uv": [0.125, 13.0, 4.25, 13.5]},
+      "north": {"texture": "#t", "uv": [0.125, 13.0, 4.25, 13.5]},
+      "south": {"texture": "#t", "uv": [0.125, 13.0, 4.25, 13.5]},
+      "west": {"texture": "#t", "uv": [8.625, 13.0, 8.875, 13.5]},
+      "east": {"texture": "#t", "uv": [8.625, 13.0, 8.875, 13.5]}
+    } },
+    { "from": [14.4, 7.2, 1.6], "to": [16.2, 9.2, 3.4], "faces": {
+      "down": {"texture": "#t", "uv": [6.375, 10.25, 6.875, 11.25]},
+      "up": {"texture": "#t", "uv": [6.375, 10.25, 6.875, 11.25]},
+      "north": {"texture": "#t", "uv": [6.375, 10.25, 6.875, 11.25]},
+      "south": {"texture": "#t", "uv": [6.375, 10.25, 6.875, 11.25]},
+      "west": {"texture": "#t", "uv": [6.375, 10.25, 6.875, 11.25]},
+      "east": {"texture": "#t", "uv": [6.375, 10.25, 6.875, 11.25]}
+    } }
+  ]
+}

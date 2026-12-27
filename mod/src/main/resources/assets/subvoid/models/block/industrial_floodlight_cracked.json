@@ -1,0 +1,7 @@
+{
+  "parent": "subvoid:block/industrial_floodlight",
+  "textures": {
+    "particle": "subvoid:block/industrial_floodlight_cracked",
+    "t": "subvoid:block/industrial_floodlight_cracked"
+  }
+}

@@ -17,6 +17,7 @@ import subvoid.api.Flow;
 import subvoid.api.Frame;
 import subvoid.api.Join;
 import subvoid.api.Machine;
+import subvoid.api.Pipe;
 import subvoid.api.Port;
 import subvoid.api.PortKey;
 import subvoid.api.PowerResult;
@@ -32,7 +33,7 @@ class BusNetworkTest {
 
     private static class Box implements Machine {
         final List<Port> ports;
-        final List<Frame> outbox = new ArrayList<>(), inbox = new ArrayList<>();
+        final List<Frame> outbox = new ArrayList<>(), inbox = new ArrayList<>(), overheard = new ArrayList<>();
         String address = "";
         PowerSpec power = PowerSpec.NONE;
         PowerResult powered = PowerResult.NONE;
@@ -54,6 +55,7 @@ class BusNetworkTest {
         @Override public void overloaded(Join join) { overloads++; }
         @Override public String address() { return address; }
         @Override public void receive(String port, Frame frame) { inbox.add(frame); }
+        @Override public void overhear(String port, Frame frame) { overheard.add(frame); }
         @Override public PowerSpec power(String port) { return power; }
         @Override public void powered(String port, PowerResult result) {
             powered = result;
@@ -212,6 +214,39 @@ class BusNetworkTest {
         network.tick();
         assertEquals(List.of("hello", "all"), c.inbox.stream().map(Frame::topic).toList());
         assertEquals(List.of("all"), b.inbox.stream().map(Frame::topic).toList());
+    }
+
+    @Test
+    void neighborsOverhearFramesButNotThroughASwitch() {
+        Box a = data(0, "a"), b = data(5, "b"), tap = data(9, "tap"), far = data(13, "far");
+        network.add(wire(Bus.DATA, 0, 5, 1000));
+        network.add(wire(Bus.DATA, 5, 9, 1000));
+        network.add(wire(Bus.DATA, 9, 13, 1000));
+        a.outbox.add(new Frame("a", "b", "hello", ""));
+        a.outbox.add(new Frame("a", Frame.EVERYONE, "all", ""));
+        network.tick();
+        network.tick();
+        assertEquals(List.of("hello"), tap.overheard.stream().map(Frame::topic).toList());
+        assertTrue(far.overheard.isEmpty() && a.overheard.isEmpty() && b.overheard.isEmpty());
+
+        // One machine with three ports, and the first joins the others.
+        BusNetwork other = new BusNetwork();
+        List<Box> around = new ArrayList<>();
+        Box box = new Box(new Port("0", Bus.DATA, Flow.BOTH, Side.UP, 1, 3, 0), new Port("1", Bus.DATA, Flow.BOTH, Side.UP, 3, 3, 0), new Port("2", Bus.DATA, Flow.BOTH, Side.UP, 5, 3, 0));
+        box.joins = List.of(Join.direct("0", "1"), Join.direct("0", "2"));
+        other.add(new BlockKey(0, 0, 0), box);
+        for (int i = 0; i < 3; i++) {
+            Box end = new Box(new Port("p", Bus.DATA, Flow.BOTH, Side.UP, 3, 3, 0));
+            end.address = "end" + i;
+            around.add(end);
+            other.add(new BlockKey(5 + i, 0, 0), end);
+            other.add(new Wire(UUID.randomUUID(), "wire", Bus.DATA, new PortKey(new BlockKey(0, 0, 0), "" + i), new PortKey(new BlockKey(5 + i, 0, 0), "p"), 1000, List.of(new Cell(1 + 2 * i, 8, 3), new Cell((5 + i) * 8 + 3, 8, 3))));
+        }
+        around.get(1).outbox.add(new Frame("end1", "end2", "hello", ""));
+        other.tick();
+        other.tick();
+        assertEquals(1, around.get(2).inbox.size());
+        assertTrue(around.getFirst().overheard.isEmpty());
     }
 
     @Test
@@ -387,5 +422,58 @@ class BusNetworkTest {
     private static Wire wire(Bus bus, int fromX, int toX, long capacity) {
         return new Wire(UUID.randomUUID(), "wire", bus, new PortKey(new BlockKey(fromX, 0, 0), "p"), new PortKey(new BlockKey(toX, 0, 0), "p"),
                 capacity, List.of(new Cell(fromX * 8 + 3, 8, 3), new Cell(toX * 8 + 3, 8, 3)));
+    }
+
+    /** A box that holds and wants water or steam. */
+    private static class Vessel extends Box {
+        PowerSpec flow = PowerSpec.NONE;
+        PowerResult flowed = PowerResult.NONE;
+        Pipe pipe;
+
+        Vessel(Pipe pipe, Port... ports) {
+            super(ports);
+            this.pipe = pipe;
+        }
+
+        @Override public Pipe pipe(Bus bus) { return pipe; }
+        @Override public PowerSpec flow(String port) { return flow; }
+        @Override public void flowed(String port, PowerResult result) { flowed = result; }
+    }
+
+    private static Port[] around(Bus bus) { return java.util.Arrays.stream(Side.values()).map(side -> new Port(side.name(), bus, Flow.BOTH, side, 3, 3, 0)).toArray(Port[]::new); }
+
+    /** Pipes along x from 1 on, with a source at 0, a sink at the end and another one on a branch in the middle. */
+    @Test
+    void pipesShareWhatTheirNarrowestPartLetsThrough() {
+        Vessel end = new Vessel(Pipe.vessel(), around(Bus.WATER)), branch = new Vessel(Pipe.vessel(), around(Bus.WATER)), steam = new Vessel(Pipe.vessel(), around(Bus.STEAM));
+        end.flow = branch.flow = steam.flow = PowerSpec.load(3000, 0);
+        network.add(new BlockKey(0, 0, 0), new Vessel(null, new Port("out", Bus.WATER, Flow.OUT, Side.EAST, 3, 3, 0)) {
+            { flow = PowerSpec.source(5000); }
+        });
+        for (int x = 1; x < 9; x++) network.add(new BlockKey(x, 0, 0), new Vessel(new Pipe(x == 2 ? 1000 : 2000, false), around(Bus.WATER)));
+        network.add(new BlockKey(9, 0, 0), end);
+        network.add(new BlockKey(5, 1, 0), branch);
+        network.add(new BlockKey(5, -1, 0), steam);
+        network.tick();
+        assertEquals(500, end.flowed.received(), 5);
+        assertEquals(1000, end.flowed.received() + branch.flowed.received());
+        assertEquals(0, steam.flowed.received());
+    }
+
+    @Test
+    void aBoilerOnlyTakesWaterUnderPressure() {
+        Vessel tank = new Vessel(Pipe.vessel(), around(Bus.WATER)), boiler = new Vessel(Pipe.vessel(), around(Bus.WATER)), pump = new Vessel(null, new Port("out", Bus.WATER, Flow.OUT, Side.WEST, 3, 3, 0));
+        tank.flow = PowerSpec.battery(500, 500);
+        boiler.flow = PowerSpec.load(100, 0).underPressure();
+        network.add(new BlockKey(0, 0, 0), tank);
+        network.add(new BlockKey(1, 0, 0), new Vessel(new Pipe(2000, false), around(Bus.WATER)));
+        network.add(new BlockKey(2, 0, 0), boiler);
+        network.tick();
+        assertEquals(0, boiler.flowed.received());
+        pump.flow = PowerSpec.source(300).underPressure();
+        network.add(new BlockKey(3, 0, 0), pump);
+        network.tick();
+        assertEquals(100, boiler.flowed.received());
+        assertEquals(200, tank.flowed.charged());
     }
 }

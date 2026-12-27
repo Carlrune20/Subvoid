@@ -1,0 +1,43 @@
+{
+  "format": 1,
+  "size": [4,5,4],
+  "palette": {
+    "s": "subvoid:steel_grating_slab[type=bottom,waterlogged=false]",
+    "b": "subvoid:braced_bulkhead",
+    "l": "subvoid:blue_steel_plates"
+  },
+  "layers": [
+    [
+      "....",
+      "....",
+      "....",
+      "...."
+    ],
+    [
+      "ssss",
+      "sbbs",
+      "sbbs",
+      "ssss"
+    ],
+    [
+      "    ",
+      " ll ",
+      " ll ",
+      "    "
+    ],
+    [
+      "    ",
+      " bb ",
+      " bb ",
+      "    "
+    ],
+    [
+      "    ",
+      " bb ",
+      " bb ",
+      "    "
+    ]
+  ],
+  "wires": [],
+  "markers": {}
+}

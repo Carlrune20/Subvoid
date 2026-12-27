@@ -1,108 +1,320 @@
 {
   "variants": {
-    "active=false,face=wall,facing=north": {
+    "active=false,face=wall,facing=north,glass=whole": {
       "model": "subvoid:block/emergency_light"
     },
-    "active=true,face=wall,facing=north": {
+    "active=false,face=wall,facing=north,glass=cracked": {
+      "model": "subvoid:block/emergency_light_cracked"
+    },
+    "active=false,face=wall,facing=north,glass=broken": {
+      "model": "subvoid:block/emergency_light_broken"
+    },
+    "active=true,face=wall,facing=north,glass=whole": {
       "model": "subvoid:block/emergency_light_active"
     },
-    "active=false,face=wall,facing=east": {
+    "active=true,face=wall,facing=north,glass=cracked": {
+      "model": "subvoid:block/emergency_light_cracked_active"
+    },
+    "active=true,face=wall,facing=north,glass=broken": {
+      "model": "subvoid:block/emergency_light_broken"
+    },
+    "active=false,face=wall,facing=east,glass=whole": {
       "model": "subvoid:block/emergency_light",
       "y": 90
     },
-    "active=true,face=wall,facing=east": {
+    "active=false,face=wall,facing=east,glass=cracked": {
+      "model": "subvoid:block/emergency_light_cracked",
+      "y": 90
+    },
+    "active=false,face=wall,facing=east,glass=broken": {
+      "model": "subvoid:block/emergency_light_broken",
+      "y": 90
+    },
+    "active=true,face=wall,facing=east,glass=whole": {
       "model": "subvoid:block/emergency_light_active",
       "y": 90
     },
-    "active=false,face=wall,facing=south": {
+    "active=true,face=wall,facing=east,glass=cracked": {
+      "model": "subvoid:block/emergency_light_cracked_active",
+      "y": 90
+    },
+    "active=true,face=wall,facing=east,glass=broken": {
+      "model": "subvoid:block/emergency_light_broken",
+      "y": 90
+    },
+    "active=false,face=wall,facing=south,glass=whole": {
       "model": "subvoid:block/emergency_light",
       "y": 180
     },
-    "active=true,face=wall,facing=south": {
+    "active=false,face=wall,facing=south,glass=cracked": {
+      "model": "subvoid:block/emergency_light_cracked",
+      "y": 180
+    },
+    "active=false,face=wall,facing=south,glass=broken": {
+      "model": "subvoid:block/emergency_light_broken",
+      "y": 180
+    },
+    "active=true,face=wall,facing=south,glass=whole": {
       "model": "subvoid:block/emergency_light_active",
       "y": 180
     },
-    "active=false,face=wall,facing=west": {
+    "active=true,face=wall,facing=south,glass=cracked": {
+      "model": "subvoid:block/emergency_light_cracked_active",
+      "y": 180
+    },
+    "active=true,face=wall,facing=south,glass=broken": {
+      "model": "subvoid:block/emergency_light_broken",
+      "y": 180
+    },
+    "active=false,face=wall,facing=west,glass=whole": {
       "model": "subvoid:block/emergency_light",
       "y": 270
     },
-    "active=true,face=wall,facing=west": {
+    "active=false,face=wall,facing=west,glass=cracked": {
+      "model": "subvoid:block/emergency_light_cracked",
+      "y": 270
+    },
+    "active=false,face=wall,facing=west,glass=broken": {
+      "model": "subvoid:block/emergency_light_broken",
+      "y": 270
+    },
+    "active=true,face=wall,facing=west,glass=whole": {
       "model": "subvoid:block/emergency_light_active",
       "y": 270
     },
-    "active=false,face=ceiling,facing=north": {
+    "active=true,face=wall,facing=west,glass=cracked": {
+      "model": "subvoid:block/emergency_light_cracked_active",
+      "y": 270
+    },
+    "active=true,face=wall,facing=west,glass=broken": {
+      "model": "subvoid:block/emergency_light_broken",
+      "y": 270
+    },
+    "active=false,face=ceiling,facing=north,glass=whole": {
       "model": "subvoid:block/emergency_light",
       "x": 90
     },
-    "active=true,face=ceiling,facing=north": {
+    "active=false,face=ceiling,facing=north,glass=cracked": {
+      "model": "subvoid:block/emergency_light_cracked",
+      "x": 90
+    },
+    "active=false,face=ceiling,facing=north,glass=broken": {
+      "model": "subvoid:block/emergency_light_broken",
+      "x": 90
+    },
+    "active=true,face=ceiling,facing=north,glass=whole": {
       "model": "subvoid:block/emergency_light_active",
       "x": 90
     },
-    "active=false,face=ceiling,facing=east": {
+    "active=true,face=ceiling,facing=north,glass=cracked": {
+      "model": "subvoid:block/emergency_light_cracked_active",
+      "x": 90
+    },
+    "active=true,face=ceiling,facing=north,glass=broken": {
+      "model": "subvoid:block/emergency_light_broken",
+      "x": 90
+    },
+    "active=false,face=ceiling,facing=east,glass=whole": {
       "model": "subvoid:block/emergency_light",
       "x": 90,
       "y": 90
     },
-    "active=true,face=ceiling,facing=east": {
+    "active=false,face=ceiling,facing=east,glass=cracked": {
+      "model": "subvoid:block/emergency_light_cracked",
+      "x": 90,
+      "y": 90
+    },
+    "active=false,face=ceiling,facing=east,glass=broken": {
+      "model": "subvoid:block/emergency_light_broken",
+      "x": 90,
+      "y": 90
+    },
+    "active=true,face=ceiling,facing=east,glass=whole": {
       "model": "subvoid:block/emergency_light_active",
       "x": 90,
       "y": 90
     },
-    "active=false,face=ceiling,facing=south": {
+    "active=true,face=ceiling,facing=east,glass=cracked": {
+      "model": "subvoid:block/emergency_light_cracked_active",
+      "x": 90,
+      "y": 90
+    },
+    "active=true,face=ceiling,facing=east,glass=broken": {
+      "model": "subvoid:block/emergency_light_broken",
+      "x": 90,
+      "y": 90
+    },
+    "active=false,face=ceiling,facing=south,glass=whole": {
       "model": "subvoid:block/emergency_light",
       "x": 90,
       "y": 180
     },
-    "active=true,face=ceiling,facing=south": {
+    "active=false,face=ceiling,facing=south,glass=cracked": {
+      "model": "subvoid:block/emergency_light_cracked",
+      "x": 90,
+      "y": 180
+    },
+    "active=false,face=ceiling,facing=south,glass=broken": {
+      "model": "subvoid:block/emergency_light_broken",
+      "x": 90,
+      "y": 180
+    },
+    "active=true,face=ceiling,facing=south,glass=whole": {
       "model": "subvoid:block/emergency_light_active",
       "x": 90,
       "y": 180
     },
-    "active=false,face=ceiling,facing=west": {
+    "active=true,face=ceiling,facing=south,glass=cracked": {
+      "model": "subvoid:block/emergency_light_cracked_active",
+      "x": 90,
+      "y": 180
+    },
+    "active=true,face=ceiling,facing=south,glass=broken": {
+      "model": "subvoid:block/emergency_light_broken",
+      "x": 90,
+      "y": 180
+    },
+    "active=false,face=ceiling,facing=west,glass=whole": {
       "model": "subvoid:block/emergency_light",
       "x": 90,
       "y": 270
     },
-    "active=true,face=ceiling,facing=west": {
+    "active=false,face=ceiling,facing=west,glass=cracked": {
+      "model": "subvoid:block/emergency_light_cracked",
+      "x": 90,
+      "y": 270
+    },
+    "active=false,face=ceiling,facing=west,glass=broken": {
+      "model": "subvoid:block/emergency_light_broken",
+      "x": 90,
+      "y": 270
+    },
+    "active=true,face=ceiling,facing=west,glass=whole": {
       "model": "subvoid:block/emergency_light_active",
       "x": 90,
       "y": 270
     },
-    "active=false,face=floor,facing=north": {
+    "active=true,face=ceiling,facing=west,glass=cracked": {
+      "model": "subvoid:block/emergency_light_cracked_active",
+      "x": 90,
+      "y": 270
+    },
+    "active=true,face=ceiling,facing=west,glass=broken": {
+      "model": "subvoid:block/emergency_light_broken",
+      "x": 90,
+      "y": 270
+    },
+    "active=false,face=floor,facing=north,glass=whole": {
       "model": "subvoid:block/emergency_light",
       "x": 270
     },
-    "active=true,face=floor,facing=north": {
+    "active=false,face=floor,facing=north,glass=cracked": {
+      "model": "subvoid:block/emergency_light_cracked",
+      "x": 270
+    },
+    "active=false,face=floor,facing=north,glass=broken": {
+      "model": "subvoid:block/emergency_light_broken",
+      "x": 270
+    },
+    "active=true,face=floor,facing=north,glass=whole": {
       "model": "subvoid:block/emergency_light_active",
       "x": 270
     },
-    "active=false,face=floor,facing=east": {
+    "active=true,face=floor,facing=north,glass=cracked": {
+      "model": "subvoid:block/emergency_light_cracked_active",
+      "x": 270
+    },
+    "active=true,face=floor,facing=north,glass=broken": {
+      "model": "subvoid:block/emergency_light_broken",
+      "x": 270
+    },
+    "active=false,face=floor,facing=east,glass=whole": {
       "model": "subvoid:block/emergency_light",
       "x": 270,
       "y": 90
     },
-    "active=true,face=floor,facing=east": {
+    "active=false,face=floor,facing=east,glass=cracked": {
+      "model": "subvoid:block/emergency_light_cracked",
+      "x": 270,
+      "y": 90
+    },
+    "active=false,face=floor,facing=east,glass=broken": {
+      "model": "subvoid:block/emergency_light_broken",
+      "x": 270,
+      "y": 90
+    },
+    "active=true,face=floor,facing=east,glass=whole": {
       "model": "subvoid:block/emergency_light_active",
       "x": 270,
       "y": 90
     },
-    "active=false,face=floor,facing=south": {
+    "active=true,face=floor,facing=east,glass=cracked": {
+      "model": "subvoid:block/emergency_light_cracked_active",
+      "x": 270,
+      "y": 90
+    },
+    "active=true,face=floor,facing=east,glass=broken": {
+      "model": "subvoid:block/emergency_light_broken",
+      "x": 270,
+      "y": 90
+    },
+    "active=false,face=floor,facing=south,glass=whole": {
       "model": "subvoid:block/emergency_light",
       "x": 270,
       "y": 180
     },
-    "active=true,face=floor,facing=south": {
+    "active=false,face=floor,facing=south,glass=cracked": {
+      "model": "subvoid:block/emergency_light_cracked",
+      "x": 270,
+      "y": 180
+    },
+    "active=false,face=floor,facing=south,glass=broken": {
+      "model": "subvoid:block/emergency_light_broken",
+      "x": 270,
+      "y": 180
+    },
+    "active=true,face=floor,facing=south,glass=whole": {
       "model": "subvoid:block/emergency_light_active",
       "x": 270,
       "y": 180
     },
-    "active=false,face=floor,facing=west": {
+    "active=true,face=floor,facing=south,glass=cracked": {
+      "model": "subvoid:block/emergency_light_cracked_active",
+      "x": 270,
+      "y": 180
+    },
+    "active=true,face=floor,facing=south,glass=broken": {
+      "model": "subvoid:block/emergency_light_broken",
+      "x": 270,
+      "y": 180
+    },
+    "active=false,face=floor,facing=west,glass=whole": {
       "model": "subvoid:block/emergency_light",
       "x": 270,
       "y": 270
     },
-    "active=true,face=floor,facing=west": {
+    "active=false,face=floor,facing=west,glass=cracked": {
+      "model": "subvoid:block/emergency_light_cracked",
+      "x": 270,
+      "y": 270
+    },
+    "active=false,face=floor,facing=west,glass=broken": {
+      "model": "subvoid:block/emergency_light_broken",
+      "x": 270,
+      "y": 270
+    },
+    "active=true,face=floor,facing=west,glass=whole": {
       "model": "subvoid:block/emergency_light_active",
+      "x": 270,
+      "y": 270
+    },
+    "active=true,face=floor,facing=west,glass=cracked": {
+      "model": "subvoid:block/emergency_light_cracked_active",
+      "x": 270,
+      "y": 270
+    },
+    "active=true,face=floor,facing=west,glass=broken": {
+      "model": "subvoid:block/emergency_light_broken",
       "x": 270,
       "y": 270
     }

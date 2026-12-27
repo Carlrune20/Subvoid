@@ -1,0 +1,7 @@
+{
+  "parent": "subvoid:block/status_light_wall",
+  "textures": {
+    "particle": "subvoid:block/status_light_wall_cracked",
+    "t": "subvoid:block/status_light_wall_cracked"
+  }
+}

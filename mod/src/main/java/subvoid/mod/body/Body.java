@@ -76,6 +76,7 @@ public final class Body {
 
     public static void register(IEventBus bus) {
         ATTACHMENTS.register(bus);
+        Backpacks.register(bus);
         bus.addListener((EntityAttributeModificationEvent event) -> event.add(EntityType.PLAYER, Attributes.MAX_HEALTH, MAX_HEALTH));
     }
 

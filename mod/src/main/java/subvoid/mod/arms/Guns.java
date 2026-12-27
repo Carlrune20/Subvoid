@@ -54,6 +54,7 @@ public final class Guns {
 
     private static final DeferredRegister.DataComponents COMPONENTS = DeferredRegister.createDataComponents(Registries.DATA_COMPONENT_TYPE, Subvoid.ID);
     private static final Supplier<DataComponentType<Loaded>> LOADED = COMPONENTS.registerComponentType("loaded", b -> b.persistent(Loaded.CODEC).networkSynchronized(Loaded.STREAM));
+    private static final Supplier<DataComponentType<Mods>> MODS = COMPONENTS.registerComponentType("mods", b -> b.persistent(Mods.CODEC).networkSynchronized(Mods.STREAM));
 
     private static final DeferredRegister<EntityType<?>> ENTITIES = DeferredRegister.create(Registries.ENTITY_TYPE, Subvoid.ID);
     public static final Supplier<EntityType<Target>> TARGET = ENTITIES.register("target", () -> EntityType.Builder.of(Target::new, MobCategory.MISC).sized(0.6f, 1.8f).eyeHeight(1.62f).clientTrackingRange(10).build("target"));
@@ -65,7 +66,7 @@ public final class Guns {
 
     static {
         for (String name : List.of("gun.pistol", "gun.revolver", "gun.smg", "gun.shotgun", "gun.rifle", "gun.marksman", "gun.sniper", "gun.machine_gun", "gun.coil", "gun.empty", "gun.reload_start", "gun.reload_end", "gun.shell",
-                "impact.concrete", "impact.metal", "impact.soft", "impact.flesh", "bullet.flyby",
+                "impact.concrete", "impact.metal", "impact.soft", "impact.flesh", "bullet.flyby", "glass.crack", "glass.break",
                 "armor.hit", "armor.rattle", "melee.swing", "melee.cut", "melee.thud", "melee.wall", "melee.pry", "melee.wrench", "melee.forced")) SOUNDS.put(name, SOUND_EVENTS.register(name, () -> SoundEvent.createVariableRangeEvent(Subvoid.id(name))));
     }
 
@@ -88,8 +89,15 @@ public final class Guns {
         event.register(MeleeItem.TYPE);
     }
 
-    /** The numbers of a gun, or null for anything that does not shoot. */
-    public static @Nullable Gun gun(ItemStack stack) { return stack.getItemHolder().getData(GUNS); }
+    /** The numbers of a gun with everything that is fitted to it, or null for anything that does not shoot. */
+    public static @Nullable Gun gun(ItemStack stack) {
+        Gun gun = stack.getItemHolder().getData(GUNS);
+        return gun == null ? null : mods(stack).on(gun);
+    }
+
+    public static Mods mods(ItemStack gun) { return gun.getOrDefault(MODS, Mods.NONE); }
+
+    public static void fit(ItemStack gun, Mods mods) { gun.set(MODS, mods); }
 
     public static @Nullable Ammo ammo(Item item) { return BuiltInRegistries.ITEM.wrapAsHolder(item).getData(ROUNDS); }
 

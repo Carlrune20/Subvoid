@@ -1,0 +1,142 @@
+{
+  "format": 1,
+  "size": [8,7,14],
+  "palette": {
+    "r": "subvoid:raw_cast_concrete",
+    "l": "subvoid:lane_concrete[axis=z]",
+    "d": "subvoid:drain_concrete[axis=x]",
+    "s": "subvoid:steel_h_column[axis=y]",
+    "c": "subvoid:concrete_formwork",
+    "h": "subvoid:hazard_base_concrete",
+    "o": "subvoid:container_corner_post",
+    "n": "subvoid:container_door[facing=south,hinge=left,open=false]",
+    "t": "subvoid:container_door[facing=south,hinge=right,open=false]",
+    "b": "subvoid:bulkhead_wall_lamp[active=false,face=wall,facing=south,glass=whole]",
+    "i": "subvoid:industrial_floodlight[active=false,face=floor,facing=north,glass=whole]"
+  },
+  "layers": [
+    [
+      "rrllllrr",
+      "rrllllrr",
+      "rrllllrr",
+      "rrllllrr",
+      "rrllllrr",
+      "rrllllrr",
+      "ddlllldd",
+      "rrllllrr",
+      "rrllllrr",
+      "rrllllrr",
+      "rrllllrr",
+      "rrllllrr",
+      "rrllllrr",
+      "rrllllrr"
+    ],
+    [
+      "    s   ",
+      "        ",
+      "        ",
+      "        ",
+      "        ",
+      "        ",
+      "        ",
+      "        ",
+      "      cc",
+      "c       ",
+      "c       ",
+      "        ",
+      " s      ",
+      "hontntoh"
+    ],
+    [
+      "    s   ",
+      "        ",
+      "        ",
+      "        ",
+      "        ",
+      "        ",
+      "        ",
+      "        ",
+      "        ",
+      "        ",
+      "        ",
+      "        ",
+      " s      ",
+      "hontntoh"
+    ],
+    [
+      "    s   ",
+      "        ",
+      "        ",
+      "        ",
+      "        ",
+      "        ",
+      "        ",
+      "        ",
+      "        ",
+      "        ",
+      "        ",
+      "        ",
+      " s      ",
+      "hontntoh"
+    ],
+    [
+      "    s   ",
+      "        ",
+      "        ",
+      "        ",
+      "        ",
+      "        ",
+      "        ",
+      "        ",
+      "        ",
+      "        ",
+      "        ",
+      "        ",
+      " s      ",
+      " o    o "
+    ],
+    [
+      "    s   ",
+      "    b   ",
+      "        ",
+      "        ",
+      "        ",
+      "        ",
+      "        ",
+      "        ",
+      "        ",
+      "        ",
+      "        ",
+      "        ",
+      " i      ",
+      "        "
+    ],
+    [
+      "        ",
+      "        ",
+      "        ",
+      "        ",
+      "        ",
+      "        ",
+      "        ",
+      "        ",
+      "        ",
+      "        ",
+      "        ",
+      "        ",
+      "        ",
+      "        "
+    ]
+  ],
+  "wires": [
+    {"type":"subvoid:red_wire","from":"4 5 1 power","to":"1 5 12 power","stops":[],"path":[[40,43,8],[39,43,8],[39,8,8],[8,8,8],[8,8,95],[7,8,95],[7,8,99],[7,40,99]]}
+  ],
+  "markers": {
+    "gate_1": {"kind":"spawn","at":[3,1,11]},
+    "gate_2": {"kind":"spawn","at":[5,1,6]},
+    "power": {"kind":"link","at":[4,5,1]}
+  },
+  "settings": {
+    "1 5 12": {"brightness":"60"}
+  }
+}

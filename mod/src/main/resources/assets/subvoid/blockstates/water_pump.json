@@ -1,0 +1,110 @@
+{
+  "variants": {
+    "active=false,face=wall,facing=north": {
+      "model": "subvoid:block/water_pump"
+    },
+    "active=true,face=wall,facing=north": {
+      "model": "subvoid:block/water_pump_active"
+    },
+    "active=false,face=wall,facing=east": {
+      "model": "subvoid:block/water_pump",
+      "y": 90
+    },
+    "active=true,face=wall,facing=east": {
+      "model": "subvoid:block/water_pump_active",
+      "y": 90
+    },
+    "active=false,face=wall,facing=south": {
+      "model": "subvoid:block/water_pump",
+      "y": 180
+    },
+    "active=true,face=wall,facing=south": {
+      "model": "subvoid:block/water_pump_active",
+      "y": 180
+    },
+    "active=false,face=wall,facing=west": {
+      "model": "subvoid:block/water_pump",
+      "y": 270
+    },
+    "active=true,face=wall,facing=west": {
+      "model": "subvoid:block/water_pump_active",
+      "y": 270
+    },
+    "active=false,face=ceiling,facing=north": {
+      "model": "subvoid:block/water_pump",
+      "x": 90
+    },
+    "active=true,face=ceiling,facing=north": {
+      "model": "subvoid:block/water_pump_active",
+      "x": 90
+    },
+    "active=false,face=ceiling,facing=east": {
+      "model": "subvoid:block/water_pump",
+      "x": 90,
+      "y": 90
+    },
+    "active=true,face=ceiling,facing=east": {
+      "model": "subvoid:block/water_pump_active",
+      "x": 90,
+      "y": 90
+    },
+    "active=false,face=ceiling,facing=south": {
+      "model": "subvoid:block/water_pump",
+      "x": 90,
+      "y": 180
+    },
+    "active=true,face=ceiling,facing=south": {
+      "model": "subvoid:block/water_pump_active",
+      "x": 90,
+      "y": 180
+    },
+    "active=false,face=ceiling,facing=west": {
+      "model": "subvoid:block/water_pump",
+      "x": 90,
+      "y": 270
+    },
+    "active=true,face=ceiling,facing=west": {
+      "model": "subvoid:block/water_pump_active",
+      "x": 90,
+      "y": 270
+    },
+    "active=false,face=floor,facing=north": {
+      "model": "subvoid:block/water_pump",
+      "x": 270
+    },
+    "active=true,face=floor,facing=north": {
+      "model": "subvoid:block/water_pump_active",
+      "x": 270
+    },
+    "active=false,face=floor,facing=east": {
+      "model": "subvoid:block/water_pump",
+      "x": 270,
+      "y": 90
+    },
+    "active=true,face=floor,facing=east": {
+      "model": "subvoid:block/water_pump_active",
+      "x": 270,
+      "y": 90
+    },
+    "active=false,face=floor,facing=south": {
+      "model": "subvoid:block/water_pump",
+      "x": 270,
+      "y": 180
+    },
+    "active=true,face=floor,facing=south": {
+      "model": "subvoid:block/water_pump_active",
+      "x": 270,
+      "y": 180
+    },
+    "active=false,face=floor,facing=west": {
+      "model": "subvoid:block/water_pump",
+      "x": 270,
+      "y": 270
+    },
+    "active=true,face=floor,facing=west": {
+      "model": "subvoid:block/water_pump_active",
+      "x": 270,
+      "y": 270
+    }
+  }
+}

@@ -1,0 +1,47 @@
+{
+  "format": 1,
+  "size": [4,6,3],
+  "palette": {
+    "c": "subvoid:concrete",
+    "i": "subvoid:industrial_floor",
+    "h": "subvoid:hazard_base_concrete",
+    "b": "subvoid:blue_steel_plates",
+    "l": "subvoid:blue_framed_concrete",
+    "s": "subvoid:slate_siding[axis=y]",
+    "r": "subvoid:raw_cast_concrete"
+  },
+  "layers": [
+    [
+      "cccc",
+      "iiii",
+      "cccc"
+    ],
+    [
+      "hhhh",
+      "    ",
+      "    "
+    ],
+    [
+      "blll",
+      "    ",
+      "    "
+    ],
+    [
+      "blll",
+      "    ",
+      "    "
+    ],
+    [
+      "ssss",
+      "    ",
+      "    "
+    ],
+    [
+      "rrrr",
+      "bbbb",
+      "rrrr"
+    ]
+  ],
+  "wires": [],
+  "markers": {}
+}

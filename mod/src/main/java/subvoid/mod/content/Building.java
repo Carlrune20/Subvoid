@@ -69,7 +69,10 @@ public final class Building {
     public static final DeferredBlock<Structures.TurnedStack> OLIVE_CONTAINER = block("olive_container_wall", Building::container), SLATE_CONTAINER = block("slate_container_wall", Building::container);
     public static final DeferredBlock<Structures.ContainerDoor> CONTAINER_DOOR = block("container_door", () -> new Structures.ContainerDoor(gaps()));
     public static final DeferredBlock<Block> CONTAINER_POST = cube("container_corner_post", Building::gaps);
-    public static final DeferredBlock<StorageCrate.CrateBlock> STORAGE_CRATE = block("steel_storage_crate", () -> new StorageCrate.CrateBlock(metal()));
+    /** Without a lock. The crates hold 27 stacks and the cases 18. */
+    public static final DeferredBlock<StorageCrate.CrateBlock> STORAGE_CRATE = crate("steel_storage_crate"), OLIVE_CRATE = crate("olive_cargo_crate"), RUSTY_CRATE = crate("rusty_cargo_crate"),
+            AMMO_CASE = block("ammo_case", () -> new StorageCrate.CrateBlock(gaps(), 2, box(1, 0, 3, 15, 12, 13))), MEDICAL_CASE = block("medical_case", () -> new StorageCrate.CrateBlock(gaps(), 2, box(1, 0, 2, 15, 12, 14)));
+    public static final List<DeferredBlock<StorageCrate.CrateBlock>> CRATES = List.of(STORAGE_CRATE, OLIVE_CRATE, RUSTY_CRATE, AMMO_CASE, MEDICAL_CASE);
 
     // Pipes and tanks
 
@@ -78,6 +81,8 @@ public final class Building {
     /** Its blades always turn, and need no power. */
     public static final DeferredBlock<Structures.Turned> EXHAUST_FAN = block("industrial_exhaust_fan", () -> new Structures.Turned(metal(), true, Shapes.block()));
     public static final DeferredBlock<Conduit> VENT_DUCT = block("vent_duct", () -> new Conduit(gaps(), 2, 1)), HEAVY_PIPE = block("heavy_pipe", () -> new Conduit(gaps(), 2.4, 0.4));
+    /** A plate with an opening that wires fit through, for walls and over doors. */
+    public static final DeferredBlock<Structures.Along> CABLE_PORT = block("cable_port", () -> new Structures.Along(gaps(), Direction.Axis.Z, Shapes.or(box(0, 0, 0, 16, 5, 16), box(0, 11, 0, 16, 16, 16), box(0, 5, 0, 4, 11, 16), box(12, 5, 0, 16, 11, 16))));
     public static final DeferredBlock<Structures.Along> CABLE_TRAY = block("cable_tray", () -> new Structures.Along(gaps(), Direction.Axis.Z, Shapes.or(box(0, 0, 0, 16, 2.7, 16), box(0, 2.7, 0, 1.4, 7.4, 16), box(14.6, 2.7, 0, 16, 7.4, 16))));
 
     // Laboratories, workshops and tunnels. Most are plain cubes, which nothing else needs to know by name
@@ -127,6 +132,8 @@ public final class Building {
         ALL.add(block);
         return block;
     }
+
+    private static DeferredBlock<StorageCrate.CrateBlock> crate(String name) { return block(name, () -> new StorageCrate.CrateBlock(metal(), 3, Shapes.block())); }
 
     private static DeferredBlock<Block> cube(String name, Supplier<BlockBehaviour.Properties> properties) { return block(name, () -> new Block(properties.get())); }
 

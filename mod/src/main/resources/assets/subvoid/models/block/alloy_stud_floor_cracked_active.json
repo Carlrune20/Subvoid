@@ -1,0 +1,7 @@
+{
+  "parent": "subvoid:block/alloy_stud_floor_active",
+  "textures": {
+    "particle": "subvoid:block/alloy_stud_floor_cracked",
+    "t": "subvoid:block/alloy_stud_floor_cracked"
+  }
+}

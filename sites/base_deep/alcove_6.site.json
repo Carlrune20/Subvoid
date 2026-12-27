@@ -1,0 +1,31 @@
+{
+  "format": 1,
+  "size": [4,4,2],
+  "palette": {
+    "s": "subvoid:steel_plate",
+    "m": "subvoid:medical_case[facing=south]",
+    "t": "subvoid:steel_storage_crate[facing=south]"
+  },
+  "layers": [
+    [
+      "....",
+      "...."
+    ],
+    [
+      "ssss",
+      "    "
+    ],
+    [
+      " m t",
+      "    "
+    ],
+    [
+      "    ",
+      "    "
+    ]
+  ],
+  "wires": [],
+  "markers": {
+    "goods_1": {"kind":"loot","at":[3,2,0]}
+  }
+}

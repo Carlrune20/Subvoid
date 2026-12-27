@@ -7,8 +7,9 @@ import java.util.Comparator;
 import java.util.List;
 
 /**
- * The color of the light from lamps in every block around someone. Light spreads the way Minecraft's does: it loses one level from
- * block to block and stops at walls. Where the light of several lamps meets, their colors mix.
+ * The color and the strength of the light from lamps in every block around someone. Light spreads the way Minecraft's does: it loses one
+ * level from block to block and stops at walls. Where the light of several lamps meets, their colors mix and their light adds up, which
+ * it does not in Minecraft.
  *
  * <p>The space is divided into sections of 16 blocks. When someone moves, sections that fall out behind them make room for those ahead,
  * so everything has a fixed place that repeats every {@link #WIDTH} blocks. Only what changed is worked out again.
@@ -26,8 +27,15 @@ public final class LightField {
 
     private static final int[][] SIDES = {{0, -1, 0}, {0, 1, 0}, {0, 0, -1}, {0, 0, 1}, {-1, 0, 0}, {1, 0, 0}};
 
-    /** Something that shines. Its place counts from the corner of its section. */
-    public record Lamp(int x, int y, int z, int level, int color) {}
+    /**
+     * Something that shines. Its place counts from the corner of its section.
+     *
+     * @param strength how bright it is compared to what Minecraft makes of its level, see {@link Lumens#strength}
+     */
+    public record Lamp(int x, int y, int z, int level, int color, float strength) {
+        /** As bright as Minecraft makes it. */
+        public Lamp(int x, int y, int z, int level, int color) { this(x, y, z, level, color, 1); }
+    }
 
     private static final class Source {
         final Lamp lamp;
@@ -62,7 +70,7 @@ public final class LightField {
     // Used again for every lamp and section
     private final byte[] levels = new byte[SPAN * SPAN * SPAN];
     private int[] queue = new int[SPAN * SPAN * SPAN];
-    private final float[] red = new float[BLOCKS], green = new float[BLOCKS], blue = new float[BLOCKS];
+    private final float[] red = new float[BLOCKS], green = new float[BLOCKS], blue = new float[BLOCKS], bright = new float[BLOCKS];
     private final byte[] highest = new byte[BLOCKS];
 
     private static int slot(int x, int y, int z) { return (Math.floorMod(y, HIGH) * WIDE + Math.floorMod(z, WIDE)) * WIDE + Math.floorMod(x, WIDE); }
@@ -175,7 +183,8 @@ public final class LightField {
      * Writes the next section that changed.
      *
      * @param color for each block the red, green and blue of its light, times its level, and the level, where 255 is level 15
-     * @param air for each block the light from the sky, and 255 if light can be there at all. Both are 0 in walls
+     * @param air for each block the light from the sky, 255 if light can be there at all, how bright all lamps together make it as {@link Lumens#pack} says it, and
+     *     nothing. All are 0 in walls
      * @return where in the field it belongs, in sections, or null if it is gone already
      */
     public int[] next(byte[] color, byte[] air) {
@@ -193,7 +202,7 @@ public final class LightField {
             if (near == null) continue;
             for (Source source : near.sources) {
                 if (!reaches(near, source.lamp, part)) continue;
-                if (!lit) for (float[] sum : List.of(red, green, blue)) Arrays.fill(sum, 0);
+                if (!lit) for (float[] sum : List.of(red, green, blue, bright)) Arrays.fill(sum, 0);
                 if (!lit) Arrays.fill(highest, (byte) 0);
                 lit = true;
                 add(source, near, dx * SIZE, dy * SIZE, dz * SIZE);
@@ -201,21 +210,22 @@ public final class LightField {
         }
         for (int i = 0; i < BLOCKS; i++) {
             if ((part.cells[i] & WALL) == WALL) continue;
-            air[2 * i] = (byte) (part.sky[i] * 17);
-            air[2 * i + 1] = (byte) 255;
+            air[4 * i] = (byte) (part.sky[i] * 17);
+            air[4 * i + 1] = (byte) 255;
             if (!lit || highest[i] == 0) continue;
             float level = highest[i] * 17, scale = level / Math.max(red[i], Math.max(green[i], blue[i]));
             color[4 * i] = (byte) Math.round(red[i] * scale);
             color[4 * i + 1] = (byte) Math.round(green[i] * scale);
             color[4 * i + 2] = (byte) Math.round(blue[i] * scale);
             color[4 * i + 3] = (byte) level;
+            air[4 * i + 2] = (byte) Lumens.pack(bright[i]);
         }
         return place;
     }
 
-    /** The color of the light in one block as red, green, blue and level, all from 0 to 1. The colors are not dimmed by the level. */
+    /** The color of the light in one block as red, green, blue and level, all from 0 to 1, and how bright it is. The colors are not dimmed by the level. */
     public float[] at(int x, int y, int z) {
-        float[] sum = new float[4];
+        float[] sum = new float[5];
         float all = 0;
         for (int dy = -1; dy <= 1; dy++) for (int dz = -1; dz <= 1; dz++) for (int dx = -1; dx <= 1; dx++) {
             Part near = part((x >> 4) + dx, (y >> 4) + dy, (z >> 4) + dz);
@@ -227,8 +237,9 @@ public final class LightField {
                 for (int cell : source.reached) {
                     if (cell >> 4 != (cx << 10 | cy << 5 | cz)) continue;
                     int level = cell & 15;
-                    for (int i = 0; i < 3; i++) sum[i] += (lamp.color >> 16 - 8 * i & 255) * level * level;
+                    for (int i = 0; i < 3; i++) sum[i] += (lamp.color >> 16 - 8 * i & 255) * level * level * lamp.strength;
                     sum[3] = Math.max(sum[3], level / 15f);
+                    sum[4] += Lumens.ofLevel(level) * lamp.strength;
                     break;
                 }
             }
@@ -247,10 +258,11 @@ public final class LightField {
             int x = lamp.x + (cell >> 14 & 31) - MOST + offX, y = lamp.y + (cell >> 9 & 31) - MOST + offY, z = lamp.z + (cell >> 4 & 31) - MOST + offZ, level = cell & 15;
             if ((x | y | z) < 0 || x >= SIZE || y >= SIZE || z >= SIZE) continue;
             int i = index(x, y, z);
-            float share = level * level;
+            float share = level * level * lamp.strength;
             red[i] += r * share;
             green[i] += g * share;
             blue[i] += b * share;
+            bright[i] += Lumens.ofLevel(level) * lamp.strength;
             if (level > highest[i]) highest[i] = (byte) level;
         }
     }

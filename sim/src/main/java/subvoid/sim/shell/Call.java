@@ -17,6 +17,7 @@ final class Call extends Shell.Task {
     /** Scrambled, or - for none. */
     private String password = "-";
 
+    /** @param user who they are there, or null for what anyone may do */
     Call(Shell shell, String user, String name, String request, Io io, Receiver receiver) {
         this.shell = shell;
         this.user = user;
@@ -29,8 +30,8 @@ final class Call extends Shell.Task {
     @Override
     boolean step() throws ShellError {
         if (stream == null) {
-            stream = shell.computer.wire.connect(name);
-            stream.send("login " + user + " " + password);
+            stream = shell.computer.wire.connect(name, user == null ? Stream.POST : Stream.TOPIC);
+            if (user != null) stream.send("login " + user + " " + password);
             stream.send(request);
         }
         for (String message = stream.receive(); message != null; message = stream.receive()) {
@@ -44,6 +45,10 @@ final class Call extends Shell.Task {
                     return false;
                 }
                 case "error" -> throw new ShellError(name + ": " + text);
+                case "list" -> {
+                    shell.out(io, text);
+                    return true;
+                }
                 case "out" -> shell.out(io, text);
                 case "file" -> {
                     int end = text.indexOf('\n');

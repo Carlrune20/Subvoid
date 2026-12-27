@@ -1,0 +1,75 @@
+{
+  "format": 1,
+  "size": [8,7,6],
+  "palette": {
+    "r": "subvoid:raw_cast_concrete",
+    "l": "subvoid:lane_concrete[axis=z]",
+    "d": "subvoid:drain_concrete[axis=x]",
+    "s": "subvoid:steel_h_column[axis=y]",
+    "c": "subvoid:concrete_formwork",
+    "b": "subvoid:bulkhead_wall_lamp[active=false,face=wall,facing=south,glass=whole]"
+  },
+  "layers": [
+    [
+      "rllrrllr",
+      "rllrrllr",
+      "rllrrllr",
+      "rllrrllr",
+      "rllrrllr",
+      "dllddlld"
+    ],
+    [
+      "    s   ",
+      "        ",
+      "        ",
+      "        ",
+      "c      c",
+      "        "
+    ],
+    [
+      "    s   ",
+      "        ",
+      "        ",
+      "        ",
+      "        ",
+      "        "
+    ],
+    [
+      "    s   ",
+      "        ",
+      "        ",
+      "        ",
+      "        ",
+      "        "
+    ],
+    [
+      "    s   ",
+      "        ",
+      "        ",
+      "        ",
+      "        ",
+      "        "
+    ],
+    [
+      "    s   ",
+      "    b   ",
+      "        ",
+      "        ",
+      "        ",
+      "        "
+    ],
+    [
+      "        ",
+      "        ",
+      "        ",
+      "        ",
+      "        ",
+      "        "
+    ]
+  ],
+  "wires": [],
+  "markers": {
+    "gate_1": {"kind":"spawn","at":[4,1,3]},
+    "power": {"kind":"link","at":[4,5,1]}
+  }
+}

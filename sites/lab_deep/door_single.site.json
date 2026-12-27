@@ -1,0 +1,24 @@
+{
+  "format": 1,
+  "size": [2,3,1],
+  "palette": {
+    "c": "subvoid:container_door[facing=south,hinge=right,open=false]",
+    "l": "subvoid:lab_service_wall",
+    "a": "subvoid:armored_viewport[axis=z]",
+    "b": "subvoid:bolted_steel_plate",
+    "e": "subvoid:cable_port[axis=z]"
+  },
+  "layers": [
+    [
+      "cl"
+    ],
+    [
+      "ca"
+    ],
+    [
+      "be"
+    ]
+  ],
+  "wires": [],
+  "markers": {}
+}

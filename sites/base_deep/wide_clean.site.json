@@ -1,0 +1,47 @@
+{
+  "format": 1,
+  "size": [4,6,3],
+  "palette": {
+    "c": "subvoid:concrete",
+    "i": "subvoid:industrial_floor",
+    "h": "subvoid:hazard_base_concrete",
+    "b": "subvoid:braced_bulkhead",
+    "t": "subvoid:tie_hole_concrete",
+    "l": "subvoid:blue_steel_plates",
+    "r": "subvoid:reinforced_concrete"
+  },
+  "layers": [
+    [
+      "cccc",
+      "iiii",
+      "cccc"
+    ],
+    [
+      "hhhh",
+      "    ",
+      "    "
+    ],
+    [
+      "bttt",
+      "    ",
+      "    "
+    ],
+    [
+      "bttt",
+      "    ",
+      "    "
+    ],
+    [
+      "llll",
+      "    ",
+      "    "
+    ],
+    [
+      "rrrr",
+      "bbbb",
+      "rrrr"
+    ]
+  ],
+  "wires": [],
+  "markers": {}
+}

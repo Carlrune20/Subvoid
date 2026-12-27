@@ -155,6 +155,17 @@ class SiteTest {
         Area.of(site.size()).each(at -> assertEquals(site.get(at), loaded.get(at)));
     }
 
+    /** The mod can give a block another property later. */
+    @Test
+    void oldFilesGetTheUsualValueOfNewProperties() throws IOException {
+        String text = SiteFile.print(site), old = text.replace(",glass=whole", "").replace("glass=whole,", "");
+        assertTrue(!old.equals(text), text);
+        Site loaded = SiteFile.parse(old);
+        new SiteEditor(loaded, catalog);
+        assertEquals(site.get(LAMP), loaded.get(LAMP));
+        assertEquals(text, SiteFile.print(loaded));
+    }
+
     @Test
     void smallEditsChangeFewLinesOfTheFile() throws IOException {
         Site loaded = SiteFile.parse(SiteFile.print(site));

@@ -15,6 +15,22 @@
     "subvoid:composite_helmet": {"class": 2, "bullets": 0.8, "blades": 0.65, "blunt": 0.45, "weight": 1.8, "noise": 0.015},
     "subvoid:composite_chest": {"class": 2, "bullets": 0.8, "blades": 0.65, "blunt": 0.45, "weight": 6.0, "noise": 0.05},
     "subvoid:composite_legs": {"class": 2, "bullets": 0.8, "blades": 0.65, "blunt": 0.45, "weight": 3.0, "noise": 0.025},
-    "subvoid:composite_boots": {"class": 2, "bullets": 0.8, "blades": 0.65, "blunt": 0.45, "weight": 1.2, "noise": 0.01}
+    "subvoid:composite_boots": {"class": 2, "bullets": 0.8, "blades": 0.65, "blunt": 0.45, "weight": 1.2, "noise": 0.01},
+    "subvoid:rifleman_helmet": {"class": 1, "bullets": 0.8, "blades": 0.6, "blunt": 0.35, "weight": 1.2, "noise": 0.007},
+    "subvoid:rifleman_chest": {"class": 1, "bullets": 0.8, "blades": 0.6, "blunt": 0.35, "weight": 4.0, "noise": 0.025},
+    "subvoid:rifleman_legs": {"class": 1, "bullets": 0.8, "blades": 0.6, "blunt": 0.35, "weight": 2.0, "noise": 0.013},
+    "subvoid:rifleman_boots": {"class": 1, "bullets": 0.8, "blades": 0.6, "blunt": 0.35, "weight": 0.8, "noise": 0.005},
+    "subvoid:breach_helmet": {"class": 2, "bullets": 0.85, "blades": 0.75, "blunt": 0.6, "weight": 2.55, "noise": 0.03},
+    "subvoid:breach_chest": {"class": 2, "bullets": 0.85, "blades": 0.75, "blunt": 0.6, "weight": 8.5, "noise": 0.1},
+    "subvoid:breach_legs": {"class": 2, "bullets": 0.85, "blades": 0.75, "blunt": 0.6, "weight": 4.25, "noise": 0.05},
+    "subvoid:breach_boots": {"class": 2, "bullets": 0.85, "blades": 0.75, "blunt": 0.6, "weight": 1.7, "noise": 0.02},
+    "subvoid:comms_helmet": {"class": 1, "bullets": 0.75, "blades": 0.5, "blunt": 0.3, "weight": 0.97, "noise": 0.007},
+    "subvoid:comms_chest": {"class": 1, "bullets": 0.75, "blades": 0.5, "blunt": 0.3, "weight": 3.25, "noise": 0.025},
+    "subvoid:comms_legs": {"class": 1, "bullets": 0.75, "blades": 0.5, "blunt": 0.3, "weight": 1.62, "noise": 0.013},
+    "subvoid:comms_boots": {"class": 1, "bullets": 0.75, "blades": 0.5, "blunt": 0.3, "weight": 0.65, "noise": 0.005},
+    "subvoid:vanguard_helmet": {"class": 2, "bullets": 0.75, "blades": 0.6, "blunt": 0.4, "weight": 1.5, "noise": 0.006},
+    "subvoid:vanguard_chest": {"class": 2, "bullets": 0.75, "blades": 0.6, "blunt": 0.4, "weight": 5.0, "noise": 0.02},
+    "subvoid:vanguard_legs": {"class": 2, "bullets": 0.75, "blades": 0.6, "blunt": 0.4, "weight": 2.5, "noise": 0.01},
+    "subvoid:vanguard_boots": {"class": 2, "bullets": 0.75, "blades": 0.6, "blunt": 0.4, "weight": 1.0, "noise": 0.004}
   }
 }

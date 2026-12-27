@@ -1,0 +1,99 @@
+{
+  "format": 1,
+  "size": [8,7,8],
+  "palette": {
+    "c": "subvoid:concrete",
+    "h": "subvoid:hazard_base_concrete",
+    "s": "subvoid:steel_storage_crate[facing=east]",
+    "r": "subvoid:rusty_cargo_crate[facing=south]",
+    "u": "subvoid:rusty_cargo_crate[facing=west]",
+    "b": "subvoid:bolted_locker[active=false,facing=west,lock=none]",
+    "o": "subvoid:olive_cargo_crate[facing=east]",
+    "t": "subvoid:steel_h_column[axis=y]",
+    "l": "subvoid:blue_framed_concrete",
+    "a": "subvoid:slate_siding[axis=y]",
+    "e": "subvoid:ceiling_light[active=false,face=ceiling,facing=north,glass=whole]",
+    "w": "subvoid:raw_cast_concrete"
+  },
+  "layers": [
+    [
+      "cccccccc",
+      "cccccccc",
+      "cccccccc",
+      "cccccccc",
+      "cccccccc",
+      "cccccccc",
+      "cccccccc",
+      "cccccccc"
+    ],
+    [
+      "hhh  hhh",
+      "hsr   uh",
+      "h     bh",
+      "        ",
+      "        ",
+      "h      h",
+      "ho    th",
+      "hhh  hhh"
+    ],
+    [
+      "lll  lll",
+      "ls     l",
+      "l      l",
+      "        ",
+      "        ",
+      "l      l",
+      "l     tl",
+      "lll  lll"
+    ],
+    [
+      "lll  lll",
+      "l      l",
+      "l      l",
+      "        ",
+      "        ",
+      "l      l",
+      "l     tl",
+      "lll  lll"
+    ],
+    [
+      "aaaaaaaa",
+      "a      a",
+      "a      a",
+      "a      a",
+      "a      a",
+      "a      a",
+      "a      a",
+      "aaaaaaaa"
+    ],
+    [
+      "llllllll",
+      "l      l",
+      "l      l",
+      "l      l",
+      "l   e  l",
+      "l      l",
+      "l      l",
+      "llllllll"
+    ],
+    [
+      "wwwwwwww",
+      "wwwwwwww",
+      "wwwwwwww",
+      "wwwwwwww",
+      "wwwwwwww",
+      "wwwwwwww",
+      "wwwwwwww",
+      "wwwwwwww"
+    ]
+  ],
+  "wires": [],
+  "markers": {
+    "data": {"kind":"link","at":[4,5,4]},
+    "electrics_1": {"kind":"loot","at":[1,1,1]},
+    "goods_1": {"kind":"loot","at":[1,1,6]},
+    "locker_1": {"kind":"loot","at":[6,1,2]},
+    "machinery_1": {"kind":"loot","at":[6,1,1]},
+    "power": {"kind":"link","at":[4,5,4]}
+  }
+}

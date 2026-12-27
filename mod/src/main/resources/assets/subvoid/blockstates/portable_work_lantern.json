@@ -1,33 +1,93 @@
 {
   "variants": {
-    "active=false,facing=north": {
+    "active=false,facing=north,glass=whole": {
       "model": "subvoid:block/portable_work_lantern"
     },
-    "active=true,facing=north": {
+    "active=false,facing=north,glass=cracked": {
+      "model": "subvoid:block/portable_work_lantern_cracked"
+    },
+    "active=false,facing=north,glass=broken": {
+      "model": "subvoid:block/portable_work_lantern_broken"
+    },
+    "active=true,facing=north,glass=whole": {
       "model": "subvoid:block/portable_work_lantern_active"
     },
-    "active=false,facing=east": {
+    "active=true,facing=north,glass=cracked": {
+      "model": "subvoid:block/portable_work_lantern_cracked_active"
+    },
+    "active=true,facing=north,glass=broken": {
+      "model": "subvoid:block/portable_work_lantern_broken"
+    },
+    "active=false,facing=east,glass=whole": {
       "model": "subvoid:block/portable_work_lantern",
       "y": 90
     },
-    "active=true,facing=east": {
+    "active=false,facing=east,glass=cracked": {
+      "model": "subvoid:block/portable_work_lantern_cracked",
+      "y": 90
+    },
+    "active=false,facing=east,glass=broken": {
+      "model": "subvoid:block/portable_work_lantern_broken",
+      "y": 90
+    },
+    "active=true,facing=east,glass=whole": {
       "model": "subvoid:block/portable_work_lantern_active",
       "y": 90
     },
-    "active=false,facing=south": {
+    "active=true,facing=east,glass=cracked": {
+      "model": "subvoid:block/portable_work_lantern_cracked_active",
+      "y": 90
+    },
+    "active=true,facing=east,glass=broken": {
+      "model": "subvoid:block/portable_work_lantern_broken",
+      "y": 90
+    },
+    "active=false,facing=south,glass=whole": {
       "model": "subvoid:block/portable_work_lantern",
       "y": 180
     },
-    "active=true,facing=south": {
+    "active=false,facing=south,glass=cracked": {
+      "model": "subvoid:block/portable_work_lantern_cracked",
+      "y": 180
+    },
+    "active=false,facing=south,glass=broken": {
+      "model": "subvoid:block/portable_work_lantern_broken",
+      "y": 180
+    },
+    "active=true,facing=south,glass=whole": {
       "model": "subvoid:block/portable_work_lantern_active",
       "y": 180
     },
-    "active=false,facing=west": {
+    "active=true,facing=south,glass=cracked": {
+      "model": "subvoid:block/portable_work_lantern_cracked_active",
+      "y": 180
+    },
+    "active=true,facing=south,glass=broken": {
+      "model": "subvoid:block/portable_work_lantern_broken",
+      "y": 180
+    },
+    "active=false,facing=west,glass=whole": {
       "model": "subvoid:block/portable_work_lantern",
       "y": 270
     },
-    "active=true,facing=west": {
+    "active=false,facing=west,glass=cracked": {
+      "model": "subvoid:block/portable_work_lantern_cracked",
+      "y": 270
+    },
+    "active=false,facing=west,glass=broken": {
+      "model": "subvoid:block/portable_work_lantern_broken",
+      "y": 270
+    },
+    "active=true,facing=west,glass=whole": {
       "model": "subvoid:block/portable_work_lantern_active",
+      "y": 270
+    },
+    "active=true,facing=west,glass=cracked": {
+      "model": "subvoid:block/portable_work_lantern_cracked_active",
+      "y": 270
+    },
+    "active=true,facing=west,glass=broken": {
+      "model": "subvoid:block/portable_work_lantern_broken",
       "y": 270
     }
   }

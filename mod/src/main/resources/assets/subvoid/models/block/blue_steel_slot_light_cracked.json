@@ -1,0 +1,7 @@
+{
+  "parent": "subvoid:block/blue_steel_slot_light",
+  "textures": {
+    "particle": "subvoid:block/blue_steel_slot_light_cracked",
+    "t": "subvoid:block/blue_steel_slot_light_cracked"
+  }
+}

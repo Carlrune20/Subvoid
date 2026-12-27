@@ -1,0 +1,31 @@
+{
+  "format": 1,
+  "size": [4,4,2],
+  "palette": {
+    "h": "subvoid:heavy_pipe[down=true,east=false,north=true,south=true,up=true,west=false]",
+    "g": "subvoid:gusset_frame",
+    "s": "subvoid:steel_storage_crate[facing=south]"
+  },
+  "layers": [
+    [
+      "....",
+      "...."
+    ],
+    [
+      "hhgs",
+      "    "
+    ],
+    [
+      "hh  ",
+      "    "
+    ],
+    [
+      "hh  ",
+      "    "
+    ]
+  ],
+  "wires": [],
+  "markers": {
+    "fittings_1": {"kind":"loot","at":[3,1,0]}
+  }
+}

@@ -1,0 +1,21 @@
+{
+  "format": 1,
+  "size": [2,3,1],
+  "palette": {
+    "l": "subvoid:lab_service_wall",
+    "a": "subvoid:lab_panel_bolted"
+  },
+  "layers": [
+    [
+      "ll"
+    ],
+    [
+      "aa"
+    ],
+    [
+      "aa"
+    ]
+  ],
+  "wires": [],
+  "markers": {}
+}

@@ -1,0 +1,142 @@
+{
+  "format": 1,
+  "size": [8,7,14],
+  "palette": {
+    "r": "subvoid:raw_cast_concrete",
+    "d": "subvoid:drain_concrete[axis=x]",
+    "s": "subvoid:steel_h_column[axis=y]",
+    "c": "subvoid:concrete_formwork",
+    "t": "subvoid:steel_storage_crate[facing=south]",
+    "o": "subvoid:olive_cargo_crate[facing=north]",
+    "e": "subvoid:steel_storage_crate[facing=west]",
+    "i": "subvoid:cinderblock_wall",
+    "u": "subvoid:rusty_cargo_crate[facing=west]",
+    "l": "subvoid:lattice_cross_brace",
+    "b": "subvoid:bulkhead_wall_lamp[active=false,face=wall,facing=south,glass=whole]",
+    "n": "subvoid:industrial_floodlight[active=false,face=floor,facing=north,glass=whole]"
+  },
+  "layers": [
+    [
+      "rrrrrrrr",
+      "rrrrrrrr",
+      "rrrrrrrr",
+      "rrrrrrrr",
+      "rrrrrrrr",
+      "rrrrrrrr",
+      "dddddddd",
+      "rrrrrrrr",
+      "rrrrrrrr",
+      "rrrrrrrr",
+      "rrrrrrrr",
+      "rrrrrrrr",
+      "rrrrrrrr",
+      "rrrrrrrr"
+    ],
+    [
+      "    s   ",
+      "        ",
+      "        ",
+      "     c  ",
+      "  t  c  ",
+      "     c  ",
+      "        ",
+      "        ",
+      "        ",
+      " ooo  e ",
+      " ooo  e ",
+      "      e ",
+      "    s   ",
+      "siiisiii"
+    ],
+    [
+      "    s   ",
+      "        ",
+      "        ",
+      "        ",
+      "        ",
+      "        ",
+      "        ",
+      "        ",
+      "        ",
+      "        ",
+      " oo   u ",
+      "        ",
+      "    s   ",
+      "slllslll"
+    ],
+    [
+      "    s   ",
+      "        ",
+      "        ",
+      "        ",
+      "        ",
+      "        ",
+      "        ",
+      "        ",
+      "        ",
+      "        ",
+      "        ",
+      "        ",
+      "    s   ",
+      "slllslll"
+    ],
+    [
+      "    s   ",
+      "        ",
+      "        ",
+      "        ",
+      "        ",
+      "        ",
+      "        ",
+      "        ",
+      "        ",
+      "        ",
+      "        ",
+      "        ",
+      "    s   ",
+      "s   s   "
+    ],
+    [
+      "    s   ",
+      "    b   ",
+      "        ",
+      "        ",
+      "        ",
+      "        ",
+      "        ",
+      "        ",
+      "        ",
+      "        ",
+      "        ",
+      "        ",
+      "    n   ",
+      "        "
+    ],
+    [
+      "        ",
+      "        ",
+      "        ",
+      "        ",
+      "        ",
+      "        ",
+      "        ",
+      "        ",
+      "        ",
+      "        ",
+      "        ",
+      "        ",
+      "        ",
+      "        "
+    ]
+  ],
+  "wires": [
+    {"type":"subvoid:red_wire","from":"4 5 1 power","to":"4 5 12 power","stops":[],"path":[[40,43,8],[39,43,8],[39,8,8],[39,8,95],[31,8,95],[31,8,99],[31,40,99]]}
+  ],
+  "markers": {
+    "guard_1": {"kind":"spawn","at":[4,1,7]},
+    "power": {"kind":"link","at":[4,5,1]}
+  },
+  "settings": {
+    "4 5 12": {"brightness":"60"}
+  }
+}

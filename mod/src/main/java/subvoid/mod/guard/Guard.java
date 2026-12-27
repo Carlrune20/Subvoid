@@ -1,0 +1,368 @@
+package subvoid.mod.guard;
+
+import java.util.ArrayList;
+import java.util.EnumMap;
+import java.util.List;
+import java.util.Locale;
+import java.util.Map;
+import java.util.Optional;
+import net.minecraft.ChatFormatting;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
+import net.minecraft.nbt.CompoundTag;
+import net.minecraft.nbt.ListTag;
+import net.minecraft.nbt.NbtUtils;
+import net.minecraft.nbt.Tag;
+import net.minecraft.network.chat.Component;
+import net.minecraft.network.syncher.EntityDataAccessor;
+import net.minecraft.network.syncher.EntityDataSerializers;
+import net.minecraft.network.syncher.SynchedEntityData;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.sounds.SoundEvent;
+import net.minecraft.sounds.SoundEvents;
+import net.minecraft.util.Mth;
+import net.minecraft.world.DifficultyInstance;
+import net.minecraft.world.damagesource.DamageSource;
+import net.minecraft.world.entity.EntityDimensions;
+import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.Mob;
+import net.minecraft.world.entity.MobSpawnType;
+import net.minecraft.world.entity.PathfinderMob;
+import net.minecraft.world.entity.Pose;
+import net.minecraft.world.entity.SpawnGroupData;
+import net.minecraft.world.entity.ai.attributes.AttributeSupplier;
+import net.minecraft.world.entity.ai.attributes.Attributes;
+import net.minecraft.world.entity.ai.goal.FloatGoal;
+import net.minecraft.world.entity.ai.goal.OpenDoorGoal;
+import net.minecraft.world.entity.ai.navigation.GroundPathNavigation;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.level.ClipContext;
+import net.minecraft.world.level.Level;
+import net.minecraft.world.level.ServerLevelAccessor;
+import net.minecraft.world.phys.AABB;
+import net.minecraft.world.phys.HitResult;
+import net.minecraft.world.phys.Vec3;
+import org.jetbrains.annotations.Nullable;
+import subvoid.mod.arms.Guns;
+import subvoid.mod.arms.Mods;
+import subvoid.mod.arms.Shooting;
+import subvoid.sim.guard.Nerves;
+import subvoid.sim.guard.Skill;
+
+/**
+ * An armed guard. Guards of one faction who are close to each other are a squad: they only know what they saw themselves and what someone
+ * near them called out. What they decide is in {@link Mind}.
+ */
+public final class Guard extends PathfinderMob {
+    private static final EntityDataAccessor<Optional<Component>> SPEECH = SynchedEntityData.defineId(Guard.class, EntityDataSerializers.OPTIONAL_COMPONENT);
+    private static final EntityDataAccessor<Boolean> LEADER = SynchedEntityData.defineId(Guard.class, EntityDataSerializers.BOOLEAN);
+
+    /** Visors are green like a uniform. Leaders have red ones, and very few guards one of the others. */
+    public static final int RED = 0xFF2A1C;
+    private static final int[] OUTLIERS = {0xFFA51F, 0x37C8FF, 0xB06BFF, 0xE8F0FF};
+    /** One in this many. */
+    private static final int ODD = 20;
+    static final String USUAL = "guards";
+    private static final String[] NAMES = {"Vale", "Okafor", "Brandt", "Reyes", "Holt", "Sato", "Kerr", "Novak", "Diaz", "Lund", "Ames", "Petrov", "Quinn", "Moreau", "Tan", "Weiss", "Haddad", "Cole", "Ibarra", "Frost", "Yoon", "Marsh", "Castell", "Obi",
+            "Drake", "Silva", "Voss", "Adler", "Rourke", "Mbeki"};
+    private static final int HEALTH = 100;
+    private static final double PACE = 0.28, SQUAD = 48;
+    private static final float DUCKED = 1.15f, DUCKED_EYES = 0.8f;
+    /** How far ahead of their eyes a gun reaches, how fast they turn it up, how close to a wall they stand still, and how fast they step away. */
+    private static final double GUN = 1.35, APART = 0.15, AWAY = 0.03;
+    private static final float TURN = 0.2f;
+    private static final int SHOWN = 70, BREATH = 30, POLITE = 18, OVERLAP = 6;
+    /** One in this many guards without a leader near them is one. The fourth always is. */
+    private static final int LEADERS = 4;
+
+    final Mind mind = new Mind(this);
+    final Nerves nerves = new Nerves();
+    private Outfit outfit = Outfit.RIFLEMAN;
+    private String faction = USUAL, alias = "";
+    private boolean dressed;
+    /** Only where they are drawn: how far the gun is turned up, from 0 to 1, now and a tick ago. */
+    private float raised, raisedBefore;
+    private @Nullable BlockPos home;
+    private final List<BlockPos> route = new ArrayList<>();
+    /** When each thing was last said by them or someone they heard. */
+    private final Map<Call, Long> heard = new EnumMap<>(Call.class);
+    private long mayTalk;
+    private int shown;
+    private List<Guard> mates = List.of();
+
+    public Guard(EntityType<? extends Guard> type, Level level) {
+        super(type, level);
+        setPersistenceRequired();
+        ((GroundPathNavigation) getNavigation()).setCanOpenDoors(true);
+    }
+
+    static AttributeSupplier.Builder attributes() { return Mob.createMobAttributes().add(Attributes.MAX_HEALTH, HEALTH).add(Attributes.MOVEMENT_SPEED, PACE).add(Attributes.FOLLOW_RANGE, 48); }
+
+    @Override
+    protected void registerGoals() {
+        goalSelector.addGoal(0, new FloatGoal(this));
+        goalSelector.addGoal(1, new OpenDoorGoal(this, true));
+        goalSelector.addGoal(1, new HeavyDoorGoal(this));
+    }
+
+    @Override
+    protected void defineSynchedData(SynchedEntityData.Builder builder) {
+        super.defineSynchedData(builder);
+        builder.define(SPEECH, Optional.empty());
+        builder.define(LEADER, false);
+    }
+
+    // Who they are
+
+    public boolean leader() { return entityData.get(LEADER); }
+
+    Skill skill() { return leader() ? Skill.LEADER : Skill.GUARD; }
+
+    Outfit outfit() { return outfit; }
+
+    String alias() { return alias; }
+
+    /** What they are saying, or null. */
+    public @Nullable Component speech() { return entityData.get(SPEECH).orElse(null); }
+
+    /** Those who fight together. Guards of different factions shoot at each other. */
+    public void faction(String faction) { this.faction = faction; }
+
+    BlockPos home() { return home == null ? blockPosition() : home; }
+
+    /** Where they walk around, instead of where they were put. */
+    public void home(BlockPos home) { this.home = home.immutable(); }
+
+    /** Places that they walk to one after the other, instead of around their home. */
+    public void route(List<BlockPos> places) {
+        route.clear();
+        places.forEach(place -> route.add(place.immutable()));
+    }
+
+    List<BlockPos> route() { return route; }
+
+    /** Makes a leader of someone, with a red visor and better aim, or a plain guard. */
+    public void lead(boolean leads) {
+        if (!dressed) dress();
+        if (leads != leader()) visor(leads ? RED : Mods.GREEN);
+        entityData.set(LEADER, leads);
+        name();
+    }
+
+    /** Dresses them as rifleman, breach, comms or vanguard, with another gun. */
+    public void outfit(String name) {
+        dress();
+        outfit = Outfit.of(name);
+        outfit.wear(this, leader() ? RED : Mods.GREEN);
+        name();
+    }
+
+    /** Changes the color of everything on them that glows, and of their laser. */
+    public void visor(int color) {
+        for (ItemStack piece : getArmorSlots()) if (!piece.isEmpty()) subvoid.mod.content.Arms.visor(piece, color);
+        ItemStack gun = getMainHandItem();
+        if (Guns.gun(gun) != null) Guns.fit(gun, new Mods(Guns.mods(gun).fitted(), color));
+    }
+
+    @Override
+    @SuppressWarnings("deprecation")
+    public @Nullable SpawnGroupData finalizeSpawn(ServerLevelAccessor level, DifficultyInstance difficulty, MobSpawnType type, @Nullable SpawnGroupData group) {
+        dress();
+        return super.finalizeSpawn(level, difficulty, type, group);
+    }
+
+    /**
+     * Puts one down while the world is being made, where nobody may look at other entities. It walks around there, together with all others
+     * of its faction who are near.
+     */
+    public static void post(ServerLevelAccessor level, BlockPos at, boolean leader) {
+        Guard guard = Guards.GUARD.get().create(level.getLevel());
+        if (guard == null) return;
+        guard.moveTo(at.getX() + 0.5, at.getY(), at.getZ() + 0.5, guard.random.nextInt(360), 0);
+        guard.home(at);
+        guard.dress(leader);
+        level.addFreshEntityWithPassengers(guard);
+    }
+
+    /** Chooses everything about them that nobody has chosen. */
+    private void dress() {
+        if (dressed) return;
+        List<Guard> near = near();
+        dress(leader() || near.stream().noneMatch(Guard::leader) && (near.size() >= LEADERS - 1 || random.nextInt(LEADERS) == 0));
+    }
+
+    private void dress(boolean leads) {
+        dressed = true;
+        if (alias.isEmpty()) alias = NAMES[random.nextInt(NAMES.length)];
+        entityData.set(LEADER, leads);
+        if (getMainHandItem().isEmpty()) {
+            outfit = Outfit.any(random);
+            outfit.wear(this, leads ? RED : random.nextInt(ODD) == 0 ? OUTLIERS[random.nextInt(OUTLIERS.length)] : Mods.GREEN);
+        }
+        name();
+    }
+
+    private void name() { setCustomName(Component.translatable("subvoid.guard." + (leader() ? "leader" : outfit.id()), alias)); }
+
+    /** What they are up to: calm, curious, fighting or searching. */
+    public String mood() { return mind.mood().name().toLowerCase(Locale.ROOT); }
+
+    /** Sends them to the next computer to raise the alarm. Returns whether there is one. */
+    public boolean raiseAlarm() { return mind.raiseAlarm(); }
+
+    /** Whether they have lost their nerve, which happens when their leader dies. */
+    public boolean panics() { return nerves.panics(); }
+
+    // The squad
+
+    private List<Guard> near() { return level().getEntitiesOfClass(Guard.class, new AABB(blockPosition()).inflate(SQUAD), other -> other != this && other.isAlive() && other.faction.equals(faction)); }
+
+    List<Guard> mates() {
+        mates = mates.stream().filter(LivingEntity::isAlive).toList();
+        return mates;
+    }
+
+    boolean friend(LivingEntity other) { return other instanceof Guard guard && guard.faction.equals(faction); }
+
+    /** Whether they shoot at someone on sight. */
+    boolean hostile(LivingEntity other) {
+        if (other == this || !other.isAlive() || friend(other)) return false;
+        if (other instanceof Player player) return !player.isCreative() && !player.isSpectator();
+        return other instanceof Guard || mind.grudge(other);
+    }
+
+    /**
+     * Says something. It stands over their head, everyone close enough to hear it reads it in the chat, and so do their mates learn it.
+     *
+     * @return whether they said it. Nobody repeats what was just said, or talks over others
+     */
+    boolean say(Call call, Object... words) {
+        long now = level().getGameTime();
+        if (now < mayTalk && !call.urgent() || now - heard.getOrDefault(call, Long.MIN_VALUE / 2) < call.pause()) return false;
+        Component said = Component.translatable(call.key() + random.nextInt(call.ways), words);
+        entityData.set(SPEECH, Optional.of(said));
+        shown = SHOWN;
+        heard.put(call, now);
+        mayTalk = now + BREATH;
+        for (Guard mate : mates()) if (mate.distanceTo(this) < call.reach()) {
+            mate.heard.put(call, now);
+            mate.mayTalk = Math.max(mate.mayTalk, now + POLITE + random.nextInt(OVERLAP));
+        }
+        for (ServerPlayer player : ((ServerLevel) level()).players()) if (player.distanceTo(this) < call.reach()) player.sendSystemMessage(Component.translatable("subvoid.guard.says", alias, said).withStyle(ChatFormatting.GREEN));
+        return true;
+    }
+
+    // Living
+
+    @Override
+    protected void customServerAiStep() {
+        dress();
+        if (home == null) home = blockPosition();
+        if (tickCount % 20 == getId() % 20 || mates.isEmpty() && tickCount < 5) {
+            mates = near();
+            if (nerves.leaderless() && mates.stream().anyMatch(Guard::leader)) nerves.led();
+        }
+        if (shown > 0 && --shown == 0) entityData.set(SPEECH, Optional.empty());
+        if (nerves.tick()) say(Call.STEADY);
+        mind.tick();
+        if (getNavigation().isDone() && onGround()) stepAway();
+    }
+
+    /** Shoulders and arms are wider than what cannot go through walls. Whoever stands still keeps a little distance, or they would stick out on the other side. */
+    private void stepAway() {
+        for (Direction side : Direction.Plane.HORIZONTAL) {
+            Vec3 way = Vec3.atLowerCornerOf(side.getNormal());
+            if (!free(way.scale(APART)) && free(way.scale(-APART))) setDeltaMovement(getDeltaMovement().subtract(way.scale(AWAY)));
+        }
+    }
+
+    private boolean free(Vec3 step) { return level().noCollision(this, getBoundingBox().move(step).deflate(0, 0.01, 0)); }
+
+    @Override
+    public void tick() {
+        super.tick();
+        if (!level().isClientSide) return;
+        raisedBefore = raised;
+        raised = Mth.clamp(raised + (ducked() || blocked() ? TURN : -TURN), 0, 1);
+    }
+
+    /** Whether something is so close ahead that the gun would stick through it. */
+    private boolean blocked() {
+        Vec3 ahead = Shooting.stance(this).aiming() ? getViewVector(1) : Vec3.directionFromRotation(0, yBodyRot);
+        return level().clip(new ClipContext(getEyePosition(), getEyePosition().add(ahead.scale(GUN)), ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, this)).getType() != HitResult.Type.MISS;
+    }
+
+    /** How far they turned the gun up before a wall or behind cover, from 0 to 1. */
+    public float raised(float partialTick) { return Mth.lerp(partialTick, raisedBefore, raised); }
+
+    /** Hides behind something low, or stands up again. */
+    void duck(boolean down) { setPose(down ? Pose.CROUCHING : Pose.STANDING); }
+
+    boolean ducked() { return hasPose(Pose.CROUCHING); }
+
+    @Override
+    protected EntityDimensions getDefaultDimensions(Pose pose) { return pose == Pose.CROUCHING ? EntityDimensions.scalable(0.6f, DUCKED).withEyeHeight(DUCKED_EYES) : super.getDefaultDimensions(pose); }
+
+    @Override
+    public boolean hurt(DamageSource source, float amount) {
+        if (source.getEntity() instanceof LivingEntity attacker && friend(attacker)) return false;
+        boolean hurt = super.hurt(source, amount);
+        if (hurt && isAlive() && !level().isClientSide) mind.hurt(source);
+        return hurt;
+    }
+
+    @Override
+    public void die(DamageSource source) {
+        super.die(source);
+        if (level().isClientSide || !dead) return;
+        entityData.set(SPEECH, Optional.empty());
+        for (Guard mate : near()) mate.mind.lost(this, source);
+    }
+
+    @Override
+    protected void dropCustomDeathLoot(ServerLevel level, DamageSource source, boolean byPlayer) {
+        ItemStack gun = getMainHandItem();
+        if (byPlayer && Guns.gun(gun) != null && Guns.ammo(Guns.loaded(gun).ammo()) != null) spawnAtLocation(new ItemStack(Guns.loaded(gun).ammo(), 4 + random.nextInt(Math.max(1, Guns.gun(gun).magazine()))));
+        super.dropCustomDeathLoot(level, source, byPlayer);
+    }
+
+    // There are no voices yet. They sound like players when they are hurt, and are silent otherwise.
+    @Override protected SoundEvent getHurtSound(DamageSource source) { return SoundEvents.PLAYER_HURT; }
+    @Override protected SoundEvent getDeathSound() { return SoundEvents.PLAYER_DEATH; }
+
+    @Override protected boolean shouldDespawnInPeaceful() { return false; }
+    @Override public boolean canBeLeashed() { return false; }
+    @Override public int getMaxFallDistance() { return 3; }
+
+    // Saving
+
+    @Override
+    public void addAdditionalSaveData(CompoundTag tag) {
+        super.addAdditionalSaveData(tag);
+        tag.putBoolean("Dressed", dressed);
+        tag.putBoolean("Leader", leader());
+        tag.putString("Outfit", outfit.id());
+        tag.putString("Faction", faction);
+        tag.putString("Alias", alias);
+        if (home != null) tag.put("Home", NbtUtils.writeBlockPos(home));
+        ListTag places = new ListTag();
+        for (BlockPos place : route) places.add(NbtUtils.writeBlockPos(place));
+        if (!places.isEmpty()) tag.put("Route", places);
+    }
+
+    @Override
+    public void readAdditionalSaveData(CompoundTag tag) {
+        super.readAdditionalSaveData(tag);
+        dressed = tag.getBoolean("Dressed");
+        entityData.set(LEADER, tag.getBoolean("Leader"));
+        outfit = Outfit.of(tag.getString("Outfit"));
+        faction = tag.contains("Faction") ? tag.getString("Faction") : USUAL;
+        alias = tag.getString("Alias");
+        home = NbtUtils.readBlockPos(tag, "Home").orElse(null);
+        route.clear();
+        for (Tag place : tag.getList("Route", Tag.TAG_INT_ARRAY)) if (place instanceof net.minecraft.nbt.IntArrayTag at && at.size() == 3) route.add(new BlockPos(at.get(0).getAsInt(), at.get(1).getAsInt(), at.get(2).getAsInt()));
+    }
+}

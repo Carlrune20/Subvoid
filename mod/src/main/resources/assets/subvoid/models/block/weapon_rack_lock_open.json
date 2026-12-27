@@ -1,0 +1,25 @@
+{
+  "parent": "minecraft:block/block",
+  "textures": {"particle": "subvoid:block/weapon_rack_lock", "t": "subvoid:block/weapon_rack_lock"},
+  "elements": [
+    { "from": [-0.2, 5.2, 1], "to": [3.7, 11.4, 3], "faces": {
+      "down": {"texture": "#t", "uv": [5.25, 7.5, 7.25, 9.5]},
+      "up": {"texture": "#t", "uv": [5.25, 7.5, 7.25, 9.5]},
+      "north": {"texture": "#t", "uv": [0.25, 0.5, 2.25, 6.5]},
+      "south": {"texture": "#t", "uv": [7.75, 0.5, 9.75, 6.5]},
+      "west": {"texture": "#t", "uv": [13.25, 0.5, 14.25, 6.5]},
+      "east": {"texture": "#t", "uv": [13.25, 0.5, 14.25, 6.5]}
+    } },
+    { "from": [0.2, 10.4, 0.88], "to": [3.3, 11, 1.1], "neoforge_data": {"block_light": 15, "sky_light": 15}, "shade": false, "faces": {
+      "down": {"texture": "#t", "uv": [2.25, 10.5, 3.75, 11.0]},
+      "up": {"texture": "#t", "uv": [2.25, 10.5, 3.75, 11.0]},
+      "north": {"texture": "#t", "uv": [2.25, 10.5, 3.75, 11.0]},
+      "south": {"texture": "#t", "uv": [2.25, 10.5, 3.75, 11.0]},
+      "west": {"texture": "#t", "uv": [5.75, 10.5, 6.0, 11.0]},
+      "east": {"texture": "#t", "uv": [5.75, 10.5, 6.0, 11.0]}
+    } },
+    { "from": [0.2, 9, 0.94], "to": [3.3, 9.8, 1.1], "neoforge_data": {"block_light": 15, "sky_light": 15}, "shade": false, "faces": {
+      "north": {"texture": "#t", "uv": [11.75, 7.5, 13.25, 8.5]}
+    } }
+  ]
+}

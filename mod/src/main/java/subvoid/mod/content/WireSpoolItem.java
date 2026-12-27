@@ -108,7 +108,10 @@ public final class WireSpoolItem extends Item {
         }
         Wiring.Outcome outcome = level instanceof ServerLevel server ? Wiring.connect(server, draft.start, port, draft.stops, draft.hang, BuiltInRegistries.ITEM.getKey(this).toString(), capacity)
                 : Wiring.plan(level, draft.start, port, draft.stops, draft.hang).outcome();
-        if (outcome == Wiring.Outcome.CONNECTED) keep.accept(null);
+        if (outcome == Wiring.Outcome.CONNECTED) {
+            if (level instanceof ServerLevel server) for (PortKey end : List.of(draft.start, port)) CellBank.touch(server, end);
+            keep.accept(null);
+        }
         return message(outcome.key);
     }
 

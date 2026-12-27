@@ -197,6 +197,28 @@
     ],
     "subtitle": "subvoid.subtitle.bullet"
   },
+  "glass.crack": {
+    "sounds": [
+      {
+        "type": "event",
+        "name": "minecraft:block.glass.hit",
+        "volume": 1,
+        "pitch": 1.3
+      }
+    ],
+    "subtitle": "subvoid.subtitle.glass"
+  },
+  "glass.break": {
+    "sounds": [
+      {
+        "type": "event",
+        "name": "minecraft:block.glass.break",
+        "volume": 1,
+        "pitch": 1
+      }
+    ],
+    "subtitle": "subvoid.subtitle.glass"
+  },
   "armor.hit": {
     "sounds": [
       {

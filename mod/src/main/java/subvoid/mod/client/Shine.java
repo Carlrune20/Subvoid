@@ -22,6 +22,7 @@ import net.minecraft.client.renderer.chunk.SectionRenderDispatcher.RenderSection
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.inventory.InventoryMenu;
 import net.minecraft.world.phys.Vec3;
+import org.jetbrains.annotations.Nullable;
 import org.joml.Matrix4f;
 import org.lwjgl.opengl.GL11;
 import org.lwjgl.opengl.GL30;
@@ -40,9 +41,12 @@ final class Shine {
     private static final Map<RenderType, RenderType> INTO = new IdentityHashMap<>();
     /** For what the renderers of machines draw into it. All of it waits here, so that the game's own buffers do not change back and forth. */
     static final MultiBufferSource.BufferSource BUFFERS = MultiBufferSource.immediate(new ByteBufferBuilder(RenderType.SMALL_BUFFER_SIZE));
+    /** What glows, without the parts of it that are out of sight, and how far away everything is but water and glass. */
+    private static RenderTarget shown, solid;
     private static RenderTarget glow;
     /** Whether anything was drawn since it was last cleared. */
     private static boolean used;
+    private static boolean collecting;
 
     /** For models. Only the parts of them that glow are drawn. */
     static final RenderType PARTS = new RenderType("subvoid_glow", DefaultVertexFormat.BLOCK, VertexFormat.Mode.QUADS, RenderType.SMALL_BUFFER_SIZE, false, false, () -> {
@@ -63,6 +67,9 @@ final class Shine {
 
     /** Whether there is a picture to draw into. */
     static boolean active() { return glow != null && WorldLight.active(Minecraft.getInstance().level); }
+
+    /** Whether what is drawn into {@link #BUFFERS} now will be in the picture of the world. People in the inventory would leave their glow in the world otherwise. */
+    static boolean collecting() { return collecting && active(); }
 
     static void forget() { INTO.clear(); }
 
@@ -95,8 +102,8 @@ final class Shine {
     }
 
     /** The same with finer steps of brightness, because the glow is made much stronger after it is blurred and would show them as squares. */
-    private static RenderTarget fine(RenderTarget target, int width, int height) {
-        RenderTarget fine = fitted(target, width, height, false);
+    static RenderTarget fine(RenderTarget target, int width, int height, boolean depth) {
+        RenderTarget fine = fitted(target, width, height, depth);
         if (fine == target) return fine;
         RenderSystem.bindTexture(fine.getColorTextureId());
         GL11.glTexImage2D(GL11.GL_TEXTURE_2D, 0, GL30.GL_RGBA16F, width, height, 0, GL11.GL_RGBA, GL11.GL_FLOAT, (java.nio.ByteBuffer) null);
@@ -114,8 +121,33 @@ final class Shine {
         used = false;
     }
 
+    /** The world is about to be drawn. */
+    static void collect() {
+        clear();
+        collecting = true;
+    }
+
+    /** Keeps how far away things are before water and glass are drawn in front of them. */
+    static void keepDepth(Minecraft minecraft) {
+        // Some of the machines may still wait to be drawn
+        minecraft.renderBuffers().bufferSource().endLastBatch();
+        RenderTarget main = minecraft.getMainRenderTarget();
+        solid = fitted(solid, main.width, main.height, true);
+        // Only pictures of the same kind can be copied
+        if (main.isStencilEnabled() && !solid.isStencilEnabled()) solid.enableStencil();
+        solid.copyDepthFrom(main);
+        main.bindWrite(true);
+    }
+
+    /** How far away everything is but water and glass. */
+    static int solidDepth() { return (solid == null ? Minecraft.getInstance().getMainRenderTarget() : solid).getDepthTextureId(); }
+
+    /** What glows, without the parts of it that are out of sight. */
+    static int shown() { return shown.getColorTextureId(); }
+
     /** Draws what machines left in {@link #BUFFERS}. */
     static void machines(Matrix4f view) {
+        collecting = false;
         var stack = RenderSystem.getModelViewStack();
         stack.pushMatrix().mul(view);
         RenderSystem.applyModelViewMatrix();
@@ -150,8 +182,7 @@ final class Shine {
 
     /** Gives a shader the picture of what glows, and the blurred ones. */
     static void set(ShaderInstance shader) {
-        shader.setSampler("Bright", glow.getColorTextureId());
-        shader.setSampler("BrightDepth", glow.getDepthTextureId());
+        shader.setSampler("Bright", shown.getColorTextureId());
         shader.safeGetUniform("Bloom").set(WorldLight.GLOW.get() / 100f);
         for (int i = 0; i < BLURRED.length; i++) shader.setSampler("Halo" + i, BLURRED[i].getColorTextureId());
     }
@@ -161,19 +192,31 @@ final class Shine {
      *
      * @param hidden whether things in the main picture can stand in front of it
      * @param haze how thick the air is, from 0 to 1
+     * @param fromScreen from the picture to the world, if it is the world, where light comes through water and glass
      */
-    static void blur(boolean hidden, float haze) {
+    static void blur(boolean hidden, float haze, @Nullable Matrix4f fromScreen) {
         RenderTarget main = Minecraft.getInstance().getMainRenderTarget();
         for (int i = 0; i < SMALLER.length; i++) {
-            BLURRED[i] = fine(BLURRED[i], Math.max(main.width / SMALLER[i], 1), Math.max(main.height / SMALLER[i], 1));
-            SPARE[i] = fine(SPARE[i], BLURRED[i].width, BLURRED[i].height);
+            BLURRED[i] = fine(BLURRED[i], Math.max(main.width / SMALLER[i], 1), Math.max(main.height / SMALLER[i], 1), false);
+            SPARE[i] = fine(SPARE[i], BLURRED[i].width, BLURRED[i].height, false);
+        }
+        shown = hidden ? fitted(shown, main.width, main.height, false) : glow;
+        if (hidden) {
+            ShaderInstance veil = SkyShaders.veil;
+            veil.setSampler("Glows", glow.getColorTextureId());
+            veil.setSampler("GlowsDepth", glow.getDepthTextureId());
+            veil.setSampler("Color", main.getColorTextureId());
+            veil.setSampler("Depth", main.getDepthTextureId());
+            veil.setSampler("SolidDepth", (fromScreen == null || solid == null ? main : solid).getDepthTextureId());
+            if (fromScreen != null) veil.safeGetUniform("FromScreen").set(fromScreen);
+            WorldLight.draw(veil, shown);
         }
         ShaderInstance gather = SkyShaders.gather;
-        gather.setSampler("Bright", glow.getColorTextureId());
+        gather.setSampler("Bright", shown.getColorTextureId());
         gather.setSampler("BrightDepth", glow.getDepthTextureId());
-        gather.setSampler("Depth", main.getDepthTextureId());
         gather.safeGetUniform("Hidden").set(hidden ? 1f : 0f);
         gather.safeGetUniform("Haze").set(haze);
+        FarLand.set(gather);
         WorldLight.draw(gather, BLURRED[0]);
         for (int i = 0; i < SMALLER.length; i++) {
             if (i > 0) WorldLight.blur(BLURRED[i - 1], BLURRED[i], 0.36f / BLURRED[i - 1].width, 0.36f / BLURRED[i - 1].height);
@@ -190,7 +233,7 @@ final class Shine {
         RenderSystem.disableCull();
         RenderSystem.disableDepthTest();
         RenderSystem.depthMask(false);
-        blur(hidden, 0);
+        blur(hidden, 0, null);
         RenderSystem.enableBlend();
         RenderSystem.blendFunc(GlStateManager.SourceFactor.ONE, GlStateManager.DestFactor.ONE);
         set(SkyShaders.halo);

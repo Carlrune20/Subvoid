@@ -1,0 +1,7 @@
+{
+  "parent": "subvoid:block/frosted_industrial_cube",
+  "textures": {
+    "particle": "subvoid:block/frosted_industrial_cube_cracked",
+    "t": "subvoid:block/frosted_industrial_cube_cracked"
+  }
+}

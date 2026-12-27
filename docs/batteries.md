@@ -39,6 +39,7 @@ Click one with a cell or a crystal to put it in, or with an empty hand to open i
 from the front, with a green light on what has charge and a red one on an empty one. When the block is broken, what is in it drops and keeps
 its charge.
 
-In the block editor, `cells` is how many it starts with and `charge` how full they are, in percent.
+In the block editor, `cells` is how many it starts with and `charge` how full they are, in percent. With `sealed` set to `true` it gives power without
+losing charge, until someone opens it works a breaker on its wires or connects something new to them. The [warehouses](warehouses.md) have such batteries.
 
 The numbers are in `PowerCell.java`. A battery from before there were cells becomes a power rig with four of them, which hold what it held.

@@ -1,0 +1,195 @@
+{
+  "multipart": [
+    {
+      "when": {
+        "facing": "north"
+      },
+      "apply": {
+        "model": "subvoid:block/cage_locker"
+      }
+    },
+    {
+      "when": {
+        "facing": "east"
+      },
+      "apply": {
+        "model": "subvoid:block/cage_locker",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "facing": "south"
+      },
+      "apply": {
+        "model": "subvoid:block/cage_locker",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "facing": "west"
+      },
+      "apply": {
+        "model": "subvoid:block/cage_locker",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "facing": "north",
+        "lock": "none"
+      },
+      "apply": {
+        "model": "subvoid:block/cage_locker_latch"
+      }
+    },
+    {
+      "when": {
+        "facing": "east",
+        "lock": "none"
+      },
+      "apply": {
+        "model": "subvoid:block/cage_locker_latch",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "facing": "south",
+        "lock": "none"
+      },
+      "apply": {
+        "model": "subvoid:block/cage_locker_latch",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "facing": "west",
+        "lock": "none"
+      },
+      "apply": {
+        "model": "subvoid:block/cage_locker_latch",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "facing": "north",
+        "lock": "dark"
+      },
+      "apply": {
+        "model": "subvoid:block/electronic_lock_dark"
+      }
+    },
+    {
+      "when": {
+        "facing": "north",
+        "lock": "locked"
+      },
+      "apply": {
+        "model": "subvoid:block/electronic_lock_locked"
+      }
+    },
+    {
+      "when": {
+        "facing": "north",
+        "lock": "open"
+      },
+      "apply": {
+        "model": "subvoid:block/electronic_lock_open"
+      }
+    },
+    {
+      "when": {
+        "facing": "east",
+        "lock": "dark"
+      },
+      "apply": {
+        "model": "subvoid:block/electronic_lock_dark",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "facing": "east",
+        "lock": "locked"
+      },
+      "apply": {
+        "model": "subvoid:block/electronic_lock_locked",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "facing": "east",
+        "lock": "open"
+      },
+      "apply": {
+        "model": "subvoid:block/electronic_lock_open",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "facing": "south",
+        "lock": "dark"
+      },
+      "apply": {
+        "model": "subvoid:block/electronic_lock_dark",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "facing": "south",
+        "lock": "locked"
+      },
+      "apply": {
+        "model": "subvoid:block/electronic_lock_locked",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "facing": "south",
+        "lock": "open"
+      },
+      "apply": {
+        "model": "subvoid:block/electronic_lock_open",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "facing": "west",
+        "lock": "dark"
+      },
+      "apply": {
+        "model": "subvoid:block/electronic_lock_dark",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "facing": "west",
+        "lock": "locked"
+      },
+      "apply": {
+        "model": "subvoid:block/electronic_lock_locked",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "facing": "west",
+        "lock": "open"
+      },
+      "apply": {
+        "model": "subvoid:block/electronic_lock_open",
+        "y": 270
+      }
+    }
+  ]
+}

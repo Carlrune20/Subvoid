@@ -29,6 +29,7 @@ import subvoid.mod.arms.Loaded;
 import subvoid.mod.arms.Shooting;
 import subvoid.mod.body.Movement;
 import subvoid.sim.arms.Gun;
+import subvoid.sim.arms.Mod;
 
 /** Aiming, shooting and loading with mouse and keyboard. Shots happen here at once, and the server checks them. */
 @EventBusSubscriber(modid = Subvoid.ID, value = Dist.CLIENT)
@@ -163,7 +164,7 @@ final class GunControls {
         kickUp += gun.aim().kick() * steady;
         kickSide += gun.aim().sway() * steady * (2 * player.getRandom().nextDouble() - 1);
         GunView.kick();
-        Shots.show(new GunInput.Shot(player.getId(), aimed, number, held.getItem(), loaded.ammo()));
+        Shots.show(new GunInput.Shot(player.getId(), aimed, number, held.getItem(), loaded.ammo(), Guns.mods(held).has(Mod.SUPPRESSOR)));
     }
 
     private static void empty(LocalPlayer player) {

@@ -52,13 +52,13 @@ public final class Circuit {
             for (Port port : state.ports()) {
                 PortKey key = new PortKey(at, port.name());
                 parents.put(key, key);
-                if (port.bus() == Bus.ROTATION) shafts.put(List.of(at, port.side()), key);
+                if (port.bus().touches()) shafts.put(List.of(port.bus(), at, port.side()), key);
             }
             for (Join join : joins(state, site.settings(at), chained.getOrDefault(at, Set.of()))) unite(new PortKey(at, join.a()), new PortKey(at, join.b()));
         });
         machines.forEach((at, state) -> {
             for (Port port : state.ports()) {
-                PortKey other = port.bus() == Bus.ROTATION ? shafts.get(List.of(at.next(port.side()), port.side().opposite())) : null;
+                PortKey other = port.bus().touches() ? shafts.get(List.of(port.bus(), at.next(port.side()), port.side().opposite())) : null;
                 if (other != null) unite(new PortKey(at, port.name()), other);
             }
             for (BlockKey way : Gear.REACH) if (mesh(site, at, way) == Gear.between(way)) unite(new PortKey(at, "a"), new PortKey(at.plus(way), "a"));

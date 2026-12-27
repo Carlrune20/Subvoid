@@ -54,7 +54,7 @@ final class TerminalScreen extends Screen {
     private Editor editor;
 
     <T extends MachineBlockEntity & ScreenView.Source> TerminalScreen(T machine) {
-        this(machine.getBlockState().getBlock().getName(), machine, Optional.of(machine.getBlockPos()), player -> !machine.isRemoved() && player.canInteractWithBlock(machine.getBlockPos(), 2));
+        this(machine.getBlockState().getBlock().getName(), machine, Optional.of(machine.getBlockPos()), player -> !machine.isRemoved() && !machine.shattered() && player.canInteractWithBlock(machine.getBlockPos(), 2));
     }
 
     private TerminalScreen(Component title, ScreenView.Source source, Optional<BlockPos> pos, Predicate<Player> near) {

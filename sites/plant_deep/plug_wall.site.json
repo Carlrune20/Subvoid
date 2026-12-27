@@ -1,0 +1,21 @@
+{
+  "format": 1,
+  "size": [2,3,1],
+  "palette": {
+    "h": "subvoid:hazard_base_concrete",
+    "b": "subvoid:blue_framed_concrete"
+  },
+  "layers": [
+    [
+      "hh"
+    ],
+    [
+      "bb"
+    ],
+    [
+      "bb"
+    ]
+  ],
+  "wires": [],
+  "markers": {}
+}

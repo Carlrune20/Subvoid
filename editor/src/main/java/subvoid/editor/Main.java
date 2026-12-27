@@ -17,12 +17,19 @@ public final class Main {
             subvoid-editor [site file]                 Open the editor window
             subvoid-editor <site file> -c <command>    Run a command and save. Repeat -c for more
             subvoid-editor <site file> -f <script>     Run a file of commands, one to a line, and save
+            subvoid-editor --export <folder> <folder>  Export every site of the first folder to the second. More pairs can follow
 
             A new site file needs "new x y z" as its first command, with the size in blocks.""";
+
+    private static final String ENDING = ".site.json";
 
     private Main() {}
 
     public static void main(String[] args) throws IOException {
+        if (args.length >= 3 && args.length % 2 == 1 && args[0].equals("--export")) {
+            for (int i = 1; i < args.length; i += 2) exportAll(Path.of(args[i]), Path.of(args[i + 1]));
+            return;
+        }
         Path file = null;
         List<String> lines = new ArrayList<>();
         boolean window = true;
@@ -46,6 +53,23 @@ public final class Main {
             System.exit(2);
         }
         System.exit(script(assets, assets.catalog(), file, lines) ? 0 : 1);
+    }
+
+    private static void exportAll(Path sites, Path target) throws IOException {
+        Catalog catalog = new Assets(Path.of("")).catalog();
+        List<Path> files;
+        try (java.util.stream.Stream<Path> all = Files.list(sites)) {
+            files = all.filter(file -> file.toString().endsWith(ENDING)).sorted().toList();
+        }
+        for (Path file : files) {
+            String name = file.getFileName().toString();
+            try {
+                // Opening it gives older pieces the properties that blocks got since then
+                Commands.export(new SiteEditor(SiteFile.read(file), catalog).site(), catalog, target.resolve(name.substring(0, name.length() - ENDING.length()) + ".nbt"));
+            } catch (IllegalArgumentException e) {
+                throw new IllegalArgumentException(name + ": " + e.getMessage(), e);
+            }
+        }
     }
 
     /** Runs commands in order. Stops at the first mistake, and then saves nothing. Leaves the file alone if no command changed the site. */

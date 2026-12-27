@@ -1,0 +1,99 @@
+{
+  "format": 1,
+  "size": [8,7,8],
+  "palette": {
+    "l": "subvoid:lab_tile_small",
+    "d": "subvoid:drain_concrete[axis=x]",
+    "a": "subvoid:lab_service_wall",
+    "c": "subvoid:cream_tile",
+    "r": "subvoid:reinforced_glass",
+    "b": "subvoid:bolted_locker[active=false,facing=north,lock=none]",
+    "m": "subvoid:medical_case[facing=west]",
+    "_": "subvoid:lab_panel_bolted",
+    "t": "subvoid:teal_panel",
+    "p": "subvoid:pipe[axis=y]",
+    "e": "subvoid:ceiling_light[active=false,face=ceiling,facing=north,glass=whole]",
+    "i": "subvoid:lab_tile"
+  },
+  "layers": [
+    [
+      "llllllll",
+      "llllllll",
+      "llllllll",
+      "llllllll",
+      "llllllll",
+      "lddlllll",
+      "lddlllll",
+      "llllllll"
+    ],
+    [
+      "aaa  aaa",
+      "ac    ca",
+      "ar    ra",
+      "        ",
+      "        ",
+      "a      a",
+      "a    bma",
+      "aaa  aaa"
+    ],
+    [
+      "___  ___",
+      "_      _",
+      "_r    r_",
+      "        ",
+      "        ",
+      "_      _",
+      "_      _",
+      "___  ___"
+    ],
+    [
+      "___  ___",
+      "_      _",
+      "_      _",
+      "        ",
+      "        ",
+      "_      _",
+      "_      _",
+      "___  ___"
+    ],
+    [
+      "tttttttt",
+      "t      t",
+      "t      t",
+      "t      t",
+      "t      t",
+      "t      t",
+      "tp     t",
+      "tttttttt"
+    ],
+    [
+      "________",
+      "_      _",
+      "_      _",
+      "_      _",
+      "_   e  _",
+      "_      _",
+      "_p     _",
+      "________"
+    ],
+    [
+      "iiiiiiii",
+      "iiiiiiii",
+      "iiiiiiii",
+      "iiiiiiii",
+      "iiiiiiii",
+      "iiiiiiii",
+      "iiiiiiii",
+      "iiiiiiii"
+    ]
+  ],
+  "wires": [],
+  "markers": {
+    "data": {"kind":"link","at":[4,5,4]},
+    "locker_1": {"kind":"loot","at":[5,1,6]},
+    "power": {"kind":"link","at":[4,5,4]}
+  },
+  "settings": {
+    "4 5 4": {"color":"cyan"}
+  }
+}

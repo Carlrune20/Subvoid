@@ -1,0 +1,48 @@
+{
+  "format": 1,
+  "size": [8,8,2],
+  "palette": {
+    "r": "subvoid:reinforced_concrete",
+    "l": "subvoid:lab_panel_raised",
+    "a": "subvoid:lab_service_wall",
+    "b": "subvoid:lab_panel_bolted",
+    "_": "subvoid:lab_panel_clamped",
+    "w": "subvoid:wire_mesh_glass"
+  },
+  "layers": [
+    [
+      "rrrrrrrr",
+      "........"
+    ],
+    [
+      "laaaaaaa",
+      "        "
+    ],
+    [
+      "lbbbbbbb",
+      "        "
+    ],
+    [
+      "lbbbbbbb",
+      "        "
+    ],
+    [
+      "lbbbbbbb",
+      "        "
+    ],
+    [
+      "l_______",
+      "        "
+    ],
+    [
+      "lwwwwwww",
+      "        "
+    ],
+    [
+      "        ",
+      "        "
+    ]
+  ],
+  "wires": [],
+  "markers": {}
+}

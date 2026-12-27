@@ -1,13 +1,9 @@
 package subvoid.blueprint;
 
 import java.util.ArrayList;
-import java.util.Collections;
-import java.util.HashMap;
 import java.util.HashSet;
 import java.util.List;
-import java.util.Map;
 import java.util.Optional;
-import java.util.PriorityQueue;
 import java.util.Set;
 import subvoid.api.Cell;
 import subvoid.api.CellBox;
@@ -188,47 +184,10 @@ public final class WireRouter {
         };
     }
 
-    private record Step(Cell cell, Side arrived) {}
-
-    private record Entry(Step step, int cost, int estimate) {}
-
     private static List<Cell> leg(Space space, Cell from, Cell to, int maxCells, int effort) {
         if (space.solid(from) || space.solid(to) || space.closed(from) || space.closed(to) || from.distance(to) > maxCells) return null;
-        Map<Step, Integer> best = new HashMap<>();
-        Map<Step, Step> before = new HashMap<>();
-        Map<Cell, Integer> costs = new HashMap<>();
-        PriorityQueue<Entry> open = new PriorityQueue<>((a, b) ->
-                a.estimate != b.estimate ? Integer.compare(a.estimate, b.estimate) : Integer.compare(b.cost, a.cost));
-        Step start = new Step(from, null);
-        best.put(start, 0);
-        open.add(new Entry(start, 0, 0));
-        while (!open.isEmpty() && best.size() < effort) {
-            Entry entry = open.poll();
-            Step at = entry.step;
-            if (entry.cost > best.get(at)) continue;
-            if (at.cell.equals(to)) {
-                List<Cell> path = new ArrayList<>();
-                for (Step s = at; s != null; s = before.get(s)) path.add(s.cell);
-                Collections.reverse(path);
-                return path.size() - 1 <= maxCells ? path : null;
-            }
-            for (int i = 0; i < 6; i++) {
-                Side side = Side.of(i);
-                if (at.arrived == side.opposite()) continue;
-                Cell cell = at.cell.next(side);
-                int step = costs.computeIfAbsent(cell, c -> price(space, c));
-                if (cell.equals(to)) step = CORNER;
-                else if (step == 0) continue;
-                int cost = entry.cost + step + (at.arrived == null || at.arrived == side ? 0 : TURN);
-                Step next = new Step(cell, side);
-                Integer old = best.get(next);
-                if (old != null && old <= cost) continue;
-                best.put(next, cost);
-                before.put(next, at);
-                open.add(new Entry(next, cost, cost + CORNER * cell.distance(to)));
-            }
-        }
-        return null;
+        List<Cell> path = new WireSearch(from, to, CORNER, TURN, cell -> price(space, cell)).run(effort);
+        return path != null && path.size() - 1 <= maxCells ? path : null;
     }
 
     /** What a step into a cell costs, or 0 if no wire can go there. */

@@ -17,7 +17,9 @@ import net.minecraft.sounds.SoundSource;
 import net.minecraft.util.Mth;
 import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.level.WorldGenLevel;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.chunk.ChunkAccess;
 import net.minecraft.world.level.chunk.LevelChunk;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
@@ -312,6 +314,25 @@ public final class Wiring {
             chunk.setData(WireStorage.WIRES, List.copyOf(wires));
             LevelNetwork.of(level).bus.add(wire);
         }
+    }
+
+    /** A wire of a site that turns about its lowest corner and goes here. No two wires in a world have the same id. */
+    public static Wire moved(Wire wire, UUID id, int quarters, BlockKey origin) {
+        return new Wire(id, wire.type(), wire.bus(), moved(wire.a(), quarters, origin), moved(wire.b(), quarters, origin), wire.capacity(), wire.corners().stream().map(cell -> cell.turned(quarters).plus(origin)).toList());
+    }
+
+    private static PortKey moved(PortKey port, int quarters, BlockKey origin) { return new PortKey(port.block().turned(quarters).plus(origin), port.port()); }
+
+    /** Puts wires into one chunk while the world is being made. Each chunk that they reach has to get them too, with the same ids. */
+    public static void generate(WorldGenLevel level, ChunkPos at, List<Wire> wires) {
+        List<Wire> here = wires.stream().filter(wire -> chunks(wire).contains(at)).toList();
+        if (here.isEmpty()) return;
+        ChunkAccess chunk = level.getChunk(at.x, at.z);
+        List<Wire> all = new ArrayList<>(chunk.getData(WireStorage.WIRES));
+        all.addAll(here);
+        chunk.setData(WireStorage.WIRES, List.copyOf(all));
+        // A command can also place a building in chunks that are already there
+        if (level instanceof ServerLevel server) here.forEach(LevelNetwork.of(server).bus::add);
     }
 
     private static void remove(ServerLevel level, Wire wire) {

@@ -1,0 +1,14 @@
+{
+  "parent": "minecraft:block/block",
+  "textures": {"particle": "subvoid:block/hot_water_pipe", "t": "subvoid:block/hot_water_pipe"},
+  "elements": [
+    { "from": [4.4, 4.4, 4.4], "to": [11.6, 11.6, 11.6], "faces": {
+      "down": {"texture": "#t", "uv": [4.5, 0.25, 8.0, 3.75]},
+      "up": {"texture": "#t", "uv": [4.5, 0.25, 8.0, 3.75]},
+      "north": {"texture": "#t", "uv": [4.5, 0.25, 8.0, 3.75]},
+      "south": {"texture": "#t", "uv": [4.5, 0.25, 8.0, 3.75]},
+      "west": {"texture": "#t", "uv": [4.5, 0.25, 8.0, 3.75]},
+      "east": {"texture": "#t", "uv": [4.5, 0.25, 8.0, 3.75]}
+    } }
+  ]
+}

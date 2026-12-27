@@ -1,0 +1,7 @@
+{
+  "parent": "subvoid:block/bulkhead_wall_lamp",
+  "textures": {
+    "particle": "subvoid:block/bulkhead_wall_lamp_broken",
+    "t": "subvoid:block/bulkhead_wall_lamp_broken"
+  }
+}

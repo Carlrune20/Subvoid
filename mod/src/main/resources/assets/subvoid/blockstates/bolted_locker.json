@@ -1,0 +1,117 @@
+{
+  "multipart": [
+    {
+      "when": {
+        "facing": "north"
+      },
+      "apply": {
+        "model": "subvoid:block/bolted_locker"
+      }
+    },
+    {
+      "when": {
+        "facing": "east"
+      },
+      "apply": {
+        "model": "subvoid:block/bolted_locker",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "facing": "south"
+      },
+      "apply": {
+        "model": "subvoid:block/bolted_locker",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "facing": "west"
+      },
+      "apply": {
+        "model": "subvoid:block/bolted_locker",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "facing": "north",
+        "lock": "locked"
+      },
+      "apply": {
+        "model": "subvoid:block/bolted_locker_bolted"
+      }
+    },
+    {
+      "when": {
+        "facing": "north",
+        "lock": "none"
+      },
+      "apply": {
+        "model": "subvoid:block/bolted_locker_free"
+      }
+    },
+    {
+      "when": {
+        "facing": "east",
+        "lock": "locked"
+      },
+      "apply": {
+        "model": "subvoid:block/bolted_locker_bolted",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "facing": "east",
+        "lock": "none"
+      },
+      "apply": {
+        "model": "subvoid:block/bolted_locker_free",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "facing": "south",
+        "lock": "locked"
+      },
+      "apply": {
+        "model": "subvoid:block/bolted_locker_bolted",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "facing": "south",
+        "lock": "none"
+      },
+      "apply": {
+        "model": "subvoid:block/bolted_locker_free",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "facing": "west",
+        "lock": "locked"
+      },
+      "apply": {
+        "model": "subvoid:block/bolted_locker_bolted",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "facing": "west",
+        "lock": "none"
+      },
+      "apply": {
+        "model": "subvoid:block/bolted_locker_free",
+        "y": 270
+      }
+    }
+  ]
+}

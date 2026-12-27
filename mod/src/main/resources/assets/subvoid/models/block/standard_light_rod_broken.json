@@ -1,0 +1,7 @@
+{
+  "parent": "subvoid:block/standard_light_rod",
+  "textures": {
+    "particle": "subvoid:block/standard_light_rod_broken",
+    "t": "subvoid:block/standard_light_rod_broken"
+  }
+}

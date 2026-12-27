@@ -1,0 +1,112 @@
+{
+  "format": 1,
+  "size": [4,15,4],
+  "palette": {
+    "c": "subvoid:concrete",
+    "h": "subvoid:hazard_base_concrete",
+    "s": "subvoid:steel_ladder[facing=south]",
+    "b": "subvoid:bolted_locker[active=false,facing=south,lock=none]",
+    "o": "subvoid:container_door[facing=south,hinge=left,open=false]",
+    "e": "subvoid:heavy_bunker_wall",
+    "r": "subvoid:reinforced_concrete",
+    "a": "subvoid:ammo_case[facing=south]",
+    "u": "subvoid:bunker_embrasure[axis=z]",
+    "n": "subvoid:bunker_embrasure[axis=x]"
+  },
+  "layers": [
+    [
+      "cccc",
+      "cccc",
+      "cccc",
+      "cccc"
+    ],
+    [
+      "hhhh",
+      "hsbh",
+      "h  h",
+      "hhoh"
+    ],
+    [
+      "eeee",
+      "es e",
+      "e  e",
+      "eeoe"
+    ],
+    [
+      "eeee",
+      "es e",
+      "e  e",
+      "eeee"
+    ],
+    [
+      "eeee",
+      "es e",
+      "e  e",
+      "eeee"
+    ],
+    [
+      "eeee",
+      "es e",
+      "e  e",
+      "eeee"
+    ],
+    [
+      "eeee",
+      "es e",
+      "e  e",
+      "eeee"
+    ],
+    [
+      "eeee",
+      "es e",
+      "e  e",
+      "eeee"
+    ],
+    [
+      "eeee",
+      "es e",
+      "e  e",
+      "eeee"
+    ],
+    [
+      "rrrr",
+      "rsrr",
+      "rrrr",
+      "rrrr"
+    ],
+    [
+      "eeee",
+      "e ae",
+      "e  e",
+      "eeee"
+    ],
+    [
+      "euue",
+      "n  n",
+      "n  n",
+      "euue"
+    ],
+    [
+      "eeee",
+      "e  e",
+      "e  e",
+      "eeee"
+    ],
+    [
+      "rrrr",
+      "rrrr",
+      "rrrr",
+      "rrrr"
+    ],
+    [
+      "    ",
+      "    ",
+      "    ",
+      "    "
+    ]
+  ],
+  "wires": [],
+  "markers": {
+    "guard_1": {"kind":"spawn","at":[2,10,2]}
+  }
+}

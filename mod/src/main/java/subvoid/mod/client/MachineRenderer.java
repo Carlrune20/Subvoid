@@ -4,12 +4,15 @@ import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import com.mojang.math.Axis;
 import java.util.List;
+import java.util.Map;
+import java.util.WeakHashMap;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.renderer.LevelRenderer;
 import net.minecraft.client.renderer.LightTexture;
 import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.RenderType;
+import net.minecraft.client.renderer.block.model.BakedQuad;
 import net.minecraft.client.renderer.blockentity.BlockEntityRenderer;
 import net.minecraft.client.renderer.blockentity.BlockEntityRendererProvider;
 import net.minecraft.client.resources.model.BakedModel;
@@ -17,6 +20,8 @@ import net.minecraft.client.resources.model.ModelResourceLocation;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.util.Mth;
+import net.minecraft.util.RandomSource;
+import net.minecraft.world.item.ItemDisplayContext;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.AABB;
@@ -26,6 +31,7 @@ import net.minecraft.world.phys.Vec3;
 import net.neoforged.neoforge.client.model.data.ModelData;
 import org.joml.Matrix3f;
 import org.joml.Quaternionf;
+import org.joml.Vector3f;
 import subvoid.api.NineShafts;
 import subvoid.api.Side;
 import subvoid.mod.Subvoid;
@@ -43,6 +49,7 @@ import subvoid.mod.content.GearCase;
 import subvoid.mod.content.Gearbox;
 import subvoid.mod.content.GearedShaft;
 import subvoid.mod.content.Lights;
+import subvoid.mod.content.Locker;
 import subvoid.mod.content.Look;
 import subvoid.mod.content.LooseGear;
 import subvoid.mod.content.MachineBlock;
@@ -51,9 +58,12 @@ import subvoid.mod.content.Peripherals;
 import subvoid.mod.content.PowerCell;
 import subvoid.mod.content.Pulleys;
 import subvoid.mod.content.ScreenView;
+import subvoid.mod.content.Solar;
 import subvoid.mod.content.Terminal;
 import subvoid.mod.content.Toothed;
+import subvoid.mod.content.WindPower;
 import subvoid.sim.hardware.Panels;
+import subvoid.sim.sky.Sun;
 
 /** Draws the parts of machines that move or change: shafts, fan rotors, ropes and terminal screens. */
 final class MachineRenderer implements BlockEntityRenderer<MachineBlockEntity> {
@@ -65,16 +75,28 @@ final class MachineRenderer implements BlockEntityRenderer<MachineBlockEntity> {
             CHAIN_LINK = ModelResourceLocation.standalone(Subvoid.id("block/chain_link")),
             SHAFT_PANEL = ModelResourceLocation.standalone(Subvoid.id("block/gearbox_shaft_panel")),
             PLAIN_PANEL = ModelResourceLocation.standalone(Subvoid.id("block/gearbox_panel")),
+            SOLAR_NECK = ModelResourceLocation.standalone(Subvoid.id("block/solar_neck")),
+            SOLAR_FRAME = ModelResourceLocation.standalone(Subvoid.id("block/solar_frame")),
+            SOLAR_PANEL = ModelResourceLocation.standalone(Subvoid.id("block/solar_panel")),
             BEACON_MIRROR = ModelResourceLocation.standalone(Subvoid.id("block/rotating_hazard_beacon_mirror"));
+    private static final ModelResourceLocation WIND_HUB = ModelResourceLocation.standalone(Subvoid.id("block/wind_hub")), WIND_BLADE = ModelResourceLocation.standalone(Subvoid.id("block/wind_blade")),
+            UPRIGHT_MAST = ModelResourceLocation.standalone(Subvoid.id("block/upright_mast")), UPRIGHT_BLADE = ModelResourceLocation.standalone(Subvoid.id("block/upright_blade")), CUPS = ModelResourceLocation.standalone(Subvoid.id("block/wind_gauge_cups"));
+    static final List<ModelResourceLocation> WIND = List.of(WIND_HUB, WIND_BLADE, UPRIGHT_MAST, UPRIGHT_BLADE, CUPS);
+    /** How far away people still see the blades of a turbine. */
+    private static final int WIND_RANGE = 192;
     /** The top left corner and the width of a terminal's text, in pixels, before its screen is tilted. */
     private static final float SCREEN_X = 13.6f, SCREEN_Y = 14.8f, SCREEN_Z = 5.9f, SCREEN_WIDTH = 11.4f;
     /** What the screen of a terminal is tilted around, in pixels, and how far. */
     private static final float HINGE_Y = 6.6f, HINGE_Z = 6, TILT = 22.5f;
     /** The edge around the glass of a display, and how far back the glass is, in blocks. */
     private static final float FRAME = 1.25f / 16, GLASS = 12.5f / 16;
-    private static final int TEXT_RANGE = 12, GEAR_RANGE = 32;
+    private static final int TEXT_RANGE = 12, GEAR_RANGE = 32, THING_RANGE = 40;
     /** Thickness of a gear in a nine-shaft and in a corner gearbox, and of the shafts in the latter, compared to their models. */
     private static final float GEAR_DEPTH = 0.62f, CORNER_DEPTH = 0.35f, CORNER_SHAFT = 1.5f;
+    /** How many things a rack holds, and how big they and those in a cage are drawn. */
+    private static final int RACK_PLACES = 5;
+    private static final float RACK_SIZE = 0.5f, RACK_HEIGHT = 12.4f / 16, CAGE_SIZE = 0.3f;
+    private static final Map<BakedModel, AABB> SIZES = new WeakHashMap<>();
     /** From one link of a chain to the next, in blocks, and the size of links that fit a gearbox, compared to those. */
     private static final double LINK = 0.2;
     private static final float SMALL_LINK = 0.45f;
@@ -145,6 +167,12 @@ final class MachineRenderer implements BlockEntityRenderer<MachineBlockEntity> {
                 aim(box, partialTick, pose, buffers);
                 pose.popPose();
             }
+            case Locker locker when !locker.shown().isEmpty() && near(locker, THING_RANGE) -> {
+                pose.pushPose();
+                face(pose, state.getValue(MachineBlock.Facing.FACING));
+                things(locker, pose, buffers, light, overlay);
+                pose.popPose();
+            }
             case Lights.Light beacon when state.is(Content.HAZARD_BEACON) -> {
                 pose.pushPose();
                 mounted(pose, state);
@@ -163,6 +191,22 @@ final class MachineRenderer implements BlockEntityRenderer<MachineBlockEntity> {
                 model(Minecraft.getInstance().getModelManager().getModel(FAN_ROTOR), state, pose, buffers, LevelRenderer.getLightColor(machine.getLevel(), ahead), overlay);
                 pose.popPose();
             }
+            case Solar.Array array -> solar(array, partialTick, pose, buffers, overlay);
+            case WindPower.Turbine turbine -> turbine(turbine, partialTick, pose, buffers, overlay);
+            case MachineBlockEntity gauge when state.is(Content.WIND_GAUGE) -> {
+                pose.pushPose();
+                spin(pose, Direction.Axis.Y, degrees(gauge.angle("cups", partialTick)));
+                model(Minecraft.getInstance().getModelManager().getModel(CUPS), state, pose, buffers, light, overlay);
+                pose.popPose();
+            }
+            case MachineBlockEntity tower when state.is(Content.TOWER_SHAFT) -> {
+                Direction.Axis axis = state.getValue(MachineBlock.Shaft.AXIS);
+                BlockState shaft = Content.SHAFT.get().defaultBlockState().setValue(MachineBlock.Shaft.AXIS, axis);
+                pose.pushPose();
+                spin(pose, axis, degrees(tower.angle("a", partialTick)));
+                model(Minecraft.getInstance().getBlockRenderer().getBlockModel(shaft), shaft, pose, buffers, light, overlay);
+                pose.popPose();
+            }
             default -> {}
         }
         Rotors.draw(state, port -> machine.angle(port, partialTick), side -> brighter(light, LevelRenderer.getLightColor(machine.getLevel(), machine.getBlockPos().relative(side))), pose, buffers, overlay);
@@ -170,6 +214,92 @@ final class MachineRenderer implements BlockEntityRenderer<MachineBlockEntity> {
             if (near(machine, CHAIN_RANGE)) for (int wheel : chained.chains().first()) chain(machine, chained, wheel, partialTick, pose, buffers, overlay);
             tying(machine, chained, pose, buffers);
         }
+    }
+
+    /** The table and its panels, which are made lying flat and facing north. */
+    private static void solar(Solar.Array array, float partialTick, PoseStack pose, MultiBufferSource buffers, int overlay) {
+        BlockState state = array.getBlockState();
+        var models = Minecraft.getInstance().getModelManager();
+        int light = LevelRenderer.getLightColor(array.getLevel(), array.getBlockPos().above());
+        pose.pushPose();
+        pose.translate(0.5, Solar.MIDDLE / 16, 0.5);
+        pose.mulPose(Axis.YP.rotationDegrees((float) -array.bearing(array.getLevel().getGameTime() + partialTick)));
+        pose.translate(-0.5, -0.5, -0.5);
+        model(models.getModel(SOLAR_NECK), state, pose, buffers, light, overlay);
+        pose.translate(0.5, 0.5, 0.5);
+        pose.mulPose(Axis.XP.rotation((float) -Sun.LEAN));
+        pose.translate(-0.5, -0.5, -0.5);
+        model(models.getModel(SOLAR_FRAME), state, pose, buffers, light, overlay);
+        for (int i = 0; i < array.panels(); i++) {
+            pose.pushPose();
+            pose.translate((i % Solar.WIDE - (Solar.WIDE - 1) / 2.0) * Solar.PANEL / 16, 0, ((Solar.HIGH - 1) / 2.0 - i / Solar.WIDE) * Solar.PANEL / 16);
+            model(models.getModel(SOLAR_PANEL), state, pose, buffers, light, overlay);
+            pose.popPose();
+        }
+        pose.popPose();
+    }
+
+    /** The hub and the blades that are on it. The first one points up while its shaft is at 0. */
+    private static void turbine(WindPower.Turbine turbine, float partialTick, PoseStack pose, MultiBufferSource buffers, int overlay) {
+        BlockState state = turbine.getBlockState();
+        Direction front = state.getValue(MachineBlock.Facing.FACING);
+        boolean upright = turbine.kind == WindPower.Kind.UPRIGHT;
+        var models = Minecraft.getInstance().getModelManager();
+        int light = LevelRenderer.getLightColor(turbine.getLevel(), upright ? turbine.getBlockPos().above(2) : turbine.getBlockPos().relative(front));
+        pose.pushPose();
+        face(pose, front);
+        if (upright) pose.translate(0, 2, 0);
+        spin(pose, upright ? Direction.Axis.Y : Direction.Axis.Z, degrees(turbine.angle("down", partialTick)));
+        model(models.getModel(upright ? UPRIGHT_MAST : WIND_HUB), state, pose, buffers, light, overlay);
+        for (int i = 0; i < turbine.blades(); i++) {
+            pose.pushPose();
+            spin(pose, upright ? Direction.Axis.Y : Direction.Axis.Z, 360f / WindPower.BLADES * i);
+            // A model cannot be longer than three blocks, so the long blade is made with its foot at the lowest place
+            if (!upright) pose.translate(0, 1.5, 0);
+            model(models.getModel(upright ? UPRIGHT_BLADE : WIND_BLADE), state, pose, buffers, light, overlay);
+            pose.popPose();
+        }
+        pose.popPose();
+    }
+
+    /** What people see on a rack or behind the wire of a cage. */
+    private static void things(Locker locker, PoseStack pose, MultiBufferSource buffers, int light, int overlay) {
+        boolean rack = locker.kind.shows() == RACK_PLACES;
+        for (int i = 0; i < locker.shown().size(); i++) {
+            ItemStack stack = locker.shown().get(i);
+            if (stack.isEmpty()) continue;
+            pose.pushPose();
+            if (rack) {
+                // Upright against the back, one beside the other, from the left of whoever stands in front. Guns are made lying down, with the barrel to the north
+                AABB size = size(Minecraft.getInstance().getItemRenderer().getModel(stack, locker.getLevel(), null, i));
+                boolean lies = size.getZsize() > size.getYsize();
+                float scale = (float) Math.min(RACK_SIZE, RACK_HEIGHT / Math.max(size.getZsize(), size.getYsize()));
+                pose.translate((13 - 2.5f * i) / 16, 3.3 / 16 + scale * (lies ? size.maxZ : -size.minY), 13.4 / 16 - scale * (lies ? size.maxY : size.maxZ));
+                if (lies) pose.mulPose(Axis.XP.rotationDegrees(90));
+                pose.scale(scale, scale, scale);
+                pose.translate(-size.getCenter().x, 0, 0);
+            } else {
+                pose.translate((12.2f - 4.2f * (i % 3)) / 16, (i < 3 ? 10.2f : 3.5f) / 16, (7.5f + i % 2 * 1.6f) / 16);
+                pose.mulPose(Axis.YP.rotationDegrees(180 + (i * 37 % 40 - 20)));
+                pose.scale(CAGE_SIZE, CAGE_SIZE, CAGE_SIZE);
+            }
+            Minecraft.getInstance().getItemRenderer().renderStatic(stack, rack ? ItemDisplayContext.NONE : ItemDisplayContext.FIXED, light, overlay, pose, buffers, locker.getLevel(), i);
+            pose.popPose();
+        }
+    }
+
+    /** The space that a model takes up around the middle of its block. */
+    private static AABB size(BakedModel model) {
+        return SIZES.computeIfAbsent(model, m -> {
+            Vector3f min = new Vector3f(Float.MAX_VALUE), max = new Vector3f(-Float.MAX_VALUE);
+            for (BakedQuad quad : m.getQuads(null, null, RandomSource.create(0), ModelData.EMPTY, null)) for (int i = 0; i < 4; i++) {
+                int at = i * quad.getVertices().length / 4;
+                Vector3f corner = new Vector3f(Float.intBitsToFloat(quad.getVertices()[at]), Float.intBitsToFloat(quad.getVertices()[at + 1]), Float.intBitsToFloat(quad.getVertices()[at + 2]));
+                min.min(corner);
+                max.max(corner);
+            }
+            return min.x > max.x ? new AABB(-0.5, -0.5, -0.5, 0.5, 0.5, 0.5) : new AABB(min.x, min.y, min.z, max.x, max.y, max.z).move(-0.5, -0.5, -0.5);
+        });
     }
 
     /** Where someone points at this machine, or null. */
@@ -486,6 +616,8 @@ final class MachineRenderer implements BlockEntityRenderer<MachineBlockEntity> {
         AABB box = new AABB(machine.getBlockPos());
         return switch (machine) {
             case Pulleys.Pulley pulley -> box.expandTowards(0, -64, 0);
+            case Solar.Array array -> box.inflate(1, 0, 1).expandTowards(0, 2, 0);
+            case WindPower.Turbine turbine -> turbine.kind == WindPower.Kind.UPRIGHT ? box.inflate(1, 0, 1).expandTowards(0, 3, 0) : box.inflate(3);
             case Peripherals.Panel panel -> box.inflate(Math.max(panel.display().wide(), panel.display().high()));
             // As far as a cogwheel or a chain around one reaches.
             case Chained chained -> {
@@ -495,6 +627,9 @@ final class MachineRenderer implements BlockEntityRenderer<MachineBlockEntity> {
             default -> box.inflate(0.1);
         };
     }
+
+    @Override
+    public boolean shouldRender(MachineBlockEntity machine, Vec3 camera) { return machine instanceof WindPower.Turbine ? machine.getBlockPos().closerToCenterThan(camera, WIND_RANGE) : BlockEntityRenderer.super.shouldRender(machine, camera); }
 
     @Override public boolean shouldRenderOffScreen(MachineBlockEntity machine) { return machine instanceof Pulleys.Pulley || machine instanceof Chained chained && (!chained.chains().first().isEmpty() || ChainItem.start(Minecraft.getInstance().player, machine.getBlockPos()) >= 0); }
 }

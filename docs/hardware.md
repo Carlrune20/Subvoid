@@ -2,7 +2,7 @@
 
 A computer is a case with parts in it. Click a case to open it, or click it with a part in hand to put the part in. It needs a
 mainboard, a power supply, a CPU, DRAM and a [disk with the system](terminals.md#starting-a-computer). Everything else is a choice. A terminal has its own mainboard, power supply,
-screen and network card, and comes with a basic CPU and basic DRAM. [Microcontrollers and tablets](microcontrollers.md) only take a card and a flash drive.
+screen and network card, and comes with a basic CPU and basic DRAM. [Microcontrollers and tablets](microcontrollers.md) only take a card and a flash drive, and a [router](networks.md) only a SATA disk and a flash drive.
 
 | Case | CPUs | DRAM | Cards | Coolers | SATA | M.2 | Bays | USB | Loses by itself |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
@@ -53,6 +53,8 @@ nearest one within 32 blocks on their data wires. The `computer` setting names a
 
 ## More than one monitor
 
+The Bullet-Resistant Screen works the same. The two kinds do not join. [Bullets](guns.md#lights-and-screens) break screens, and a wrench repairs them.
+
 Screens that do not touch are separate monitors, and each shows a session of its own: tty1, tty2 and so on. A session has its own
 login, folder and programs, and all of them share the CPU, the memory and the disks. Each graphics card runs 2 sessions, so a rack
 with three has 6. A new monitor gets the first session that no other one shows. When all are taken, it shows tty1.
@@ -74,4 +76,5 @@ session show exactly the same, in letters that fit the larger one. The computer 
 | `scratches` | How many of 100 places on its floppies, CDs and Blu-ray discs are scratched |
 | `label` | The label of the disk in an external drive |
 | `phosphor` | `white`, `green` or `cyan`, unless someone picks another with the `color` command |
+| `letters` | `3` makes the letters on its screens three times as large, for signs that people read from far away. 1 to 9 |
 | `channel` | The radio channel, 1 to 16 |

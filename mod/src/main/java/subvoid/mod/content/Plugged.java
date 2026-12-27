@@ -68,6 +68,7 @@ public final class Plugged implements Machine {
             if (before == null || before.stack != stack || before.machine != machine) {
                 Plugged now = new Plugged(player, stack, machine, port);
                 CABLES.put(player.getUUID(), now);
+                CellBank.touch(now.level, now.wire.b());
                 LevelNetwork.of(now.level).bus.add(now.at, now);
                 LevelNetwork.of(now.level).bus.add(now.wire);
                 player.displayClientMessage(Component.translatable("subvoid.tablet.plugged", machine.getBlockState().getBlock().getName()), true);

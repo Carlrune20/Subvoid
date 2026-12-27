@@ -1,0 +1,43 @@
+{
+  "format": 1,
+  "size": [4,5,4],
+  "palette": {
+    "s": "subvoid:steel_grating",
+    "t": "subvoid:steel_h_column[axis=y]",
+    "h": "subvoid:heavy_pipe[down=true,east=false,north=true,south=true,up=true,west=false]"
+  },
+  "layers": [
+    [
+      "ssss",
+      "ssss",
+      "ssss",
+      "ssss"
+    ],
+    [
+      "t  t",
+      " hh ",
+      " hh ",
+      "t  t"
+    ],
+    [
+      "t  t",
+      " hh ",
+      " hh ",
+      "t  t"
+    ],
+    [
+      "t  t",
+      " hh ",
+      " hh ",
+      "t  t"
+    ],
+    [
+      "t  t",
+      " hh ",
+      " hh ",
+      "t  t"
+    ]
+  ],
+  "wires": [],
+  "markers": {}
+}

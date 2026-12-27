@@ -1,0 +1,123 @@
+{
+  "format": 1,
+  "size": [16,9,8],
+  "palette": {
+    "h": "subvoid:hazard_base_concrete",
+    "s": "subvoid:steel_grating_slab[type=top,waterlogged=false]",
+    "t": "subvoid:steel_i_beam[axis=y,turned=false]",
+    "c": "subvoid:concrete",
+    "e": "subvoid:steel_h_column[axis=y]",
+    "r": "subvoid:rusty_cargo_crate[facing=south]",
+    "l": "subvoid:steel_storage_crate[facing=south]",
+    "b": "subvoid:blue_steel_slot_light[active=false,facing=south,glass=whole]",
+    "a": "subvoid:retaining_wall[axis=x,down=false,up=false]",
+    "u": "subvoid:bulkhead_wall_lamp[active=false,face=floor,facing=south,glass=whole]",
+    "_": "subvoid:steel_i_beam[axis=z,turned=false]",
+    "v": "subvoid:heavy_pipe[down=false,east=true,north=true,south=true,up=false,west=true]",
+    "p": "subvoid:pipe[axis=x]",
+    "n": "subvoid:vent_duct[down=false,east=true,north=true,south=true,up=false,west=true]",
+    "y": "subvoid:cable_tray[axis=x]"
+  },
+  "layers": [
+    [
+      "hhhhhhhhsthhhhhh",
+      "ccccccccs cccccc",
+      "ccccccccsccccccc",
+      "ccccccccsccccccc",
+      "ssssssssssssssss",
+      "cccccccscccccccc",
+      "cccccccscccccccc",
+      "hhhhhhhshhhhhhhh"
+    ],
+    [
+      "  e      t   e  ",
+      "    rl   b      ",
+      "                ",
+      "                ",
+      "                ",
+      "                ",
+      "           aaa  ",
+      "  e          e  "
+    ],
+    [
+      "  e      t   e  ",
+      "    l           ",
+      "                ",
+      "                ",
+      "                ",
+      "                ",
+      "                ",
+      "  e          e  "
+    ],
+    [
+      "  e      t   e  ",
+      "                ",
+      "                ",
+      "                ",
+      "                ",
+      "                ",
+      "                ",
+      "  e          e  "
+    ],
+    [
+      "  e      t   e  ",
+      "                ",
+      "                ",
+      "                ",
+      "                ",
+      "                ",
+      "                ",
+      "  e          e  "
+    ],
+    [
+      "  e      u   e  ",
+      "                ",
+      "                ",
+      "                ",
+      "                ",
+      "                ",
+      "                ",
+      "  e          e  "
+    ],
+    [
+      "  _          _  ",
+      "  _          _  ",
+      "  _          _  ",
+      "  _          _  ",
+      "  _          _  ",
+      "  _          _  ",
+      "  _          _  ",
+      "  _          _  "
+    ],
+    [
+      "                ",
+      "vvvvvvvvvvvvvvvv",
+      "vvvvvvvvvvvvvvvv",
+      "pppppppppppppppp",
+      "                ",
+      "nnnnnnnnnnnnnnnn",
+      "yyyyyyyyyyyyyyyy",
+      "                "
+    ],
+    [
+      "                ",
+      "                ",
+      "                ",
+      "                ",
+      "                ",
+      "                ",
+      "                ",
+      "                "
+    ]
+  ],
+  "wires": [
+    {"type":"subvoid:red_wire","from":"9 1 1 power","to":"9 5 0 power","stops":[],"path":[[78,7,9],[78,7,5],[78,39,5],[78,39,6],[78,40,6],[79,40,6],[79,40,4],[80,40,4]]},
+    {"type":"subvoid:data_wire","from":"9 1 1 data","to":"9 5 0 data","stops":[],"path":[[73,7,9],[73,7,5],[73,39,5],[73,39,6],[73,40,6],[72,40,6],[72,40,4],[71,40,4]]}
+  ],
+  "markers": {
+    "data": {"kind":"link","at":[9,1,1]},
+    "electrics_1": {"kind":"loot","at":[5,1,1]},
+    "guard_1": {"kind":"spawn","at":[6,1,3]},
+    "power": {"kind":"link","at":[9,1,1]}
+  }
+}

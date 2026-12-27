@@ -11,7 +11,7 @@ class LightFieldTest {
     private static final int GREEN = 0x00FF00, RED = 0xFF0000;
     private static final byte[] DARK = new byte[LightField.BLOCKS];
     private final LightField field = new LightField();
-    private final byte[] color = new byte[4 * LightField.BLOCKS], air = new byte[2 * LightField.BLOCKS];
+    private final byte[] color = new byte[4 * LightField.BLOCKS], air = new byte[4 * LightField.BLOCKS];
     /** The colors of the whole field, as the game keeps them. */
     private final byte[][] kept = new byte[LightField.WIDE * LightField.HIGH * LightField.WIDE][];
 
@@ -120,5 +120,32 @@ class LightFieldTest {
         update();
         assertEquals(10, at(8, 8, 8)[3]);
         assertEquals(0, at(6 * 16 + 8, 8, 8)[3]);
+    }
+
+    @Test
+    void addsTheLightOfAllLamps() {
+        open();
+        field.put(0, 0, 0, LightField.EMPTY, DARK, List.of(lamp(4, 8, 8, 12, RED)));
+        update();
+        // A single usual lamp is as bright as its level
+        float one = field.at(7, 8, 8)[4];
+        assertEquals(Lumens.ofLevel(9), one, 1e-6);
+        field.put(0, 0, 0, LightField.EMPTY, DARK, List.of(lamp(4, 8, 8, 12, RED), lamp(10, 8, 8, 12, RED)));
+        update();
+        assertEquals(2 * one, field.at(7, 8, 8)[4], 1e-6);
+        assertEquals(9, at(7, 8, 8)[3]);
+        field.put(0, 0, 0, LightField.EMPTY, DARK, List.of(new LightField.Lamp(4, 8, 8, 12, RED, 3)));
+        update();
+        assertEquals(3 * one, field.at(7, 8, 8)[4], 1e-6);
+    }
+
+    @Test
+    void lumensMatchTheLevelsOfMinecraft() {
+        for (int level = 1; level <= 15; level++) {
+            assertEquals(1, Lumens.strength(Lumens.usual(level), level), 1e-6);
+            assertEquals(level / 15f, Lumens.even(Lumens.ofLevel(level)), 1e-6);
+        }
+        assertEquals(255, Lumens.pack(10_000));
+        assertEquals(0, Lumens.pack(0));
     }
 }

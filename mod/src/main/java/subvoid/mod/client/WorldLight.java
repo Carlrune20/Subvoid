@@ -33,6 +33,14 @@ public final class WorldLight {
     static final ModConfigSpec.IntValue GLOW = OPTIONS.comment("How strongly lamps, screens and crystals glow, in percent.").defineInRange("glow_strength", 100, 0, 300);
     private static final ModConfigSpec.IntValue DISTANCE = OPTIONS.comment("How many blocks away shadows are drawn.").defineInRange("shadow_distance", 80, 32, 128);
     private static final ModConfigSpec.IntValue PIXELS = OPTIONS.comment("How sharp shadows are: the width of their two pictures in pixels. 2048 is quicker, 8192 is sharper.").defineInRange("shadow_pixels", 4096, 1024, 8192);
+    static final ModConfigSpec.BooleanValue REFLECTIONS = OPTIONS.comment("Water, glass and smooth things mirror what is around them. Part of the world light.").define("reflections", true);
+    static final ModConfigSpec.IntValue REFLECTION_STEPS = OPTIONS.comment("How finely reflections look for things in the picture. 12 is quicker, 40 finds thin things far away.").defineInRange("reflection_steps", 28, 8, 48);
+    static final ModConfigSpec.BooleanValue CLEAR_WATER = OPTIONS.comment("Water has waves and depth instead of the usual texture. Only together with reflections.").define("clear_water", true);
+    static final ModConfigSpec.BooleanValue MATERIALS = OPTIONS.comment("All blocks have relief and shine by what they are made of, such as steel, wet clay or polished stone. Part of the world light.").define("materials", true);
+    static final ModConfigSpec.IntValue MATERIAL_DISTANCE = OPTIONS.comment("How many blocks away relief and shine are drawn.").defineInRange("material_distance", 64, 16, 256);
+    static final ModConfigSpec.BooleanValue FAR_LAND = OPTIONS.comment("Land far beyond the render distance, in a simpler shape.").define("far_land", true);
+    static final ModConfigSpec.IntValue FAR_DISTANCE = OPTIONS.comment("How many chunks away the far land ends.").defineInRange("far_distance", 256, 64, 512);
+    static final ModConfigSpec.IntValue FAR_DETAIL = OPTIONS.comment("How fine the far land is, in percent. Twice as much needs about four times the memory of the graphics card.").defineInRange("far_detail", 100, 50, 200);
     public static final ModConfigSpec CONFIG = OPTIONS.build();
 
     /** Shadows this close have a picture of their own, so that they are sharp right in front of the eyes. */
@@ -53,7 +61,13 @@ public final class WorldLight {
     static void onLevelDrawn(RenderLevelStageEvent event) {
         Minecraft minecraft = Minecraft.getInstance();
         ClientLevel level = minecraft.level;
-        if (event.getStage() == RenderLevelStageEvent.Stage.AFTER_SKY && active(level)) Shine.clear();
+        if (event.getStage() == RenderLevelStageEvent.Stage.AFTER_SKY && active(level)) Shine.collect();
+        if (event.getStage() == RenderLevelStageEvent.Stage.AFTER_BLOCK_ENTITIES && active(level)) {
+            Shine.keepDepth(minecraft);
+            Matrix4f fromScreen = new Matrix4f(event.getProjectionMatrix()).mul(event.getModelViewMatrix()).invert();
+            Mirror.beforeWater(minecraft, level, event.getCamera().getPosition(), fromScreen, !SkyView.clearView(event.getCamera()), event.getPartialTick().getGameTimeDeltaPartialTick(false));
+        }
+        if (event.getStage() == RenderLevelStageEvent.Stage.AFTER_TRANSLUCENT_BLOCKS) Mirror.afterWater();
         if (event.getStage() != RenderLevelStageEvent.Stage.AFTER_LEVEL || !active(level)) return;
         float partialTick = event.getPartialTick().getGameTimeDeltaPartialTick(false);
         Vector3f sun = SkyView.sun(level, partialTick), light = sun.y > -0.02f ? sun : SkyView.moon(level, partialTick);
@@ -66,6 +80,7 @@ public final class WorldLight {
         Shine.blocks(minecraft, LampLight.glowing(minecraft, event.getFrustum()), camera, event.getModelViewMatrix(), event.getProjectionMatrix());
         RenderSystem.disableBlend();
         RenderSystem.disableCull();
+        boolean surfaces = Mirror.surfaces(minecraft, level, camera, event.getModelViewMatrix(), event.getProjectionMatrix(), partialTick);
         if (amount > 0) {
             NEAR.fit(NEAR_REACH, PIXELS.get());
             FAR.fit(DISTANCE.get(), PIXELS.get());
@@ -82,6 +97,7 @@ public final class WorldLight {
         Matrix4f fromScreen = new Matrix4f(event.getProjectionMatrix()).mul(event.getModelViewMatrix()).invert();
         for (ShaderInstance shader : List.of(SkyShaders.air, SkyShaders.light)) {
             SkyShaders.set(shader, sky);
+            FarLand.set(shader);
             shader.setSampler("Color", main.getColorTextureId());
             shader.setSampler("Depth", main.getDepthTextureId());
             shader.setSampler("Shadow", FAR.picture(main));
@@ -101,16 +117,33 @@ public final class WorldLight {
             blur(soft, softer, (float) spread / soft.width, 0);
             blur(softer, soft, 0, (float) spread / soft.height);
         }
-        Shine.blur(true, sky[SkyPart.AIR.start()]);
+        Mirror.set(SkyShaders.veil, surfaces);
+        Shine.blur(true, sky[SkyPart.AIR.start()], fromScreen);
         Shine.set(SkyShaders.light);
         LampLight.set(SkyShaders.light, camera);
         SkyShaders.light.setSampler("Soft", soft.getColorTextureId());
         SkyShaders.light.safeGetUniform("Pixel").set(1f / main.width, 1f / main.height);
         SkyShaders.light.safeGetUniform("InFluid").set(SkyView.clearView(event.getCamera()) ? 0f : 1f);
+        SkyShaders.light.setSampler("SolidDepth", Shine.solidDepth());
+        SkyShaders.light.safeGetUniform("ClearWater").set(surfaces && Mirror.clearWater() ? 1f : 0f);
+        Mirror.setWaves(SkyShaders.light, level, camera, partialTick);
+        Mirror.set(SkyShaders.light, surfaces);
         draw(SkyShaders.light, copy);
-        GlStateManager._glBindFramebuffer(36008, copy.frameBufferId);
-        GlStateManager._glBindFramebuffer(36009, main.frameBufferId);
-        GlStateManager._glBlitFrameBuffer(0, 0, copy.width, copy.height, 0, 0, main.width, main.height, GL11.GL_COLOR_BUFFER_BIT, GL11.GL_NEAREST);
+        if (surfaces && Mirror.on() && SkyView.clearView(event.getCamera())) {
+            SkyShaders.set(SkyShaders.mirror, sky);
+            SkyShaders.mirror.setSampler("Depth", main.getDepthTextureId());
+            SkyShaders.mirror.safeGetUniform("FromScreen").set(fromScreen);
+            SkyShaders.mirror.safeGetUniform("ToScreen").set(new Matrix4f(event.getProjectionMatrix()).mul(event.getModelViewMatrix()));
+            SkyShaders.mirror.safeGetUniform("SunDirection").set(sun);
+            LampLight.set(SkyShaders.mirror, camera);
+            LampLight.setList(SkyShaders.mirror, level, camera);
+            FarLand.set(SkyShaders.mirror);
+            Mirror.draw(copy, main);
+        } else {
+            GlStateManager._glBindFramebuffer(36008, copy.frameBufferId);
+            GlStateManager._glBindFramebuffer(36009, main.frameBufferId);
+            GlStateManager._glBlitFrameBuffer(0, 0, copy.width, copy.height, 0, 0, main.width, main.height, GL11.GL_COLOR_BUFFER_BIT, GL11.GL_NEAREST);
+        }
 
         main.bindWrite(true);
         RenderSystem.depthMask(true);

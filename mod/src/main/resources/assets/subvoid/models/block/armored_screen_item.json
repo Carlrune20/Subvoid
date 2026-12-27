@@ -1,0 +1,7 @@
+{
+  "parent": "subvoid:block/screen_item",
+  "textures": {
+    "particle": "subvoid:block/armored_screen",
+    "t": "subvoid:block/armored_screen"
+  }
+}

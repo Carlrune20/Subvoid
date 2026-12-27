@@ -18,6 +18,7 @@ import subvoid.api.Cell;
 import subvoid.api.CellBox;
 import subvoid.api.Span;
 import subvoid.api.Wire;
+import subvoid.mod.guard.Guard;
 
 /** What hanging wires do to people. They stop someone who walks into them, and break under someone who falls on them. */
 public final class Tripwires {
@@ -28,9 +29,9 @@ public final class Tripwires {
 
     private Tripwires() {}
 
-    /** Adds the wires in someone's way to the other things that stop them. */
+    /** Adds the wires in someone's way to the other things that stop them. Guards know their way around wires. */
     public static List<VoxelShape> add(Entity entity, Vec3 way, List<VoxelShape> shapes) {
-        if (!(entity instanceof LivingEntity) || way.y < 0 && entity.fallDistance > FALL) return shapes;
+        if (!(entity instanceof LivingEntity) || entity instanceof Guard || way.y < 0 && entity.fallDistance > FALL) return shapes;
         AABB near = entity.getBoundingBox().expandTowards(way).inflate(1e-3);
         List<Wire> wires = Wiring.hanging(entity.level(), near);
         if (wires.isEmpty()) return shapes;

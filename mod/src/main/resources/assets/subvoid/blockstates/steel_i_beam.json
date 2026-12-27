@@ -1,7 +1,11 @@
 {
   "variants": {
-    "axis=y": {
+    "axis=y,turned=false": {
       "model": "subvoid:block/steel_i_beam"
+    },
+    "axis=y,turned=true": {
+      "model": "subvoid:block/steel_i_beam",
+      "y": 90
     },
     "axis=z": {
       "model": "subvoid:block/steel_i_beam_horizontal"

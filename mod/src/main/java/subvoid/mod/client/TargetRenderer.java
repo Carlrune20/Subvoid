@@ -17,6 +17,7 @@ final class TargetRenderer extends HumanoidMobRenderer<Target, HumanoidModel<Tar
     TargetRenderer(EntityRendererProvider.Context context) {
         super(context, new HumanoidModel<>(context.bakeLayer(ModelLayers.PLAYER)), SHADOW);
         addLayer(new HumanoidArmorLayer<>(this, new HumanoidModel<>(context.bakeLayer(ModelLayers.PLAYER_INNER_ARMOR)), new HumanoidModel<>(context.bakeLayer(ModelLayers.PLAYER_OUTER_ARMOR)), context.getModelManager()));
+        addLayer(new VisorLayer<>(this));
     }
 
     @Override public ResourceLocation getTextureLocation(Target target) { return TEXTURE; }

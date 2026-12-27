@@ -73,7 +73,7 @@ public final class MeterItem extends Item {
         ServerLevel level = (ServerLevel) player.level();
         Vec3 eye = player.getEyePosition();
         BlockHitResult hit = player.pick(player.blockInteractionRange(), 1, false) instanceof BlockHitResult block && block.getType() == HitResult.Type.BLOCK ? block : null;
-        MachineBlockEntity machine = hit != null && level.getBlockEntity(hit.getBlockPos()) instanceof MachineBlockEntity found ? found : null;
+        MachineBlockEntity machine = hit == null ? null : Solar.at(level, hit.getBlockPos());
         Port port = machine == null ? null : aim(player.getMainHandItem(), machine, eye, hit.getLocation());
         // A wire covers the pin that it ends at.
         if (port != null) return pin(level, machine, port);
@@ -90,7 +90,7 @@ public final class MeterItem extends Item {
         double best = Double.MAX_VALUE;
         Vec3 end = hit.add(hit.subtract(eye).normalize().scale(Wiring.MARGIN));
         for (Port port : machine.ports()) {
-            if (port.bus() == Bus.ROTATION) continue;
+            if (port.bus().touches()) continue;
             Cell cell = port.cell(Convert.key(machine.getBlockPos()));
             Vec3 point = Wiring.blocks(CellBox.between(cell, cell)).inflate(NEAR).clip(eye, end).orElse(null);
             if (point == null || point.distanceTo(eye) >= best) continue;
@@ -132,6 +132,9 @@ public final class MeterItem extends Item {
             case DATA -> "Data";
             case USB -> "USB";
             case ROTATION -> "Shaft";
+            case WATER -> "Water";
+            case STEAM -> "Steam";
+            case HOT_WATER -> "Hot water";
         };
     }
 

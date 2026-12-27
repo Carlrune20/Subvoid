@@ -12,6 +12,7 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.state.BlockState;
 import subvoid.sim.arms.Ammo;
 import subvoid.sim.arms.Gun;
+import subvoid.sim.arms.Mod;
 
 /** A gun. Those without numbers in the data files cannot shoot yet. */
 public final class GunItem extends Item {
@@ -34,6 +35,8 @@ public final class GunItem extends Item {
         lines.add(Component.translatable("subvoid.gun.ammo", caliber(gun.caliber()), loaded.rounds() + "/" + gun.magazine()).withStyle(ChatFormatting.GRAY));
         lines.add(Component.translatable("subvoid.gun.damage", Math.round(ammo == null ? gun.damage() : ammo.damage(gun)), ammo == null ? gun.power() : ammo.power(gun)).withStyle(ChatFormatting.GRAY));
         lines.add(Component.translatable("subvoid.gun.rate", gun.rate()).withStyle(ChatFormatting.GRAY));
+        Mods mods = Guns.mods(stack);
+        for (Mod mod : Mod.values()) if (mods.has(mod)) lines.add(Component.translatable("subvoid.gun.mod." + Mods.name(mod)).withStyle(ChatFormatting.DARK_GREEN));
     }
 
     static Component caliber(String caliber) { return Component.translatable("subvoid.caliber." + caliber); }

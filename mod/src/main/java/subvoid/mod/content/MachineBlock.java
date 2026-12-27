@@ -107,7 +107,7 @@ public abstract class MachineBlock extends Block implements EntityBlock {
         if (most == 0) return super.getLightEmission(state, level, pos);
         AuxiliaryLightManager lights = level.getAuxLightManager(pos);
         // The block editor asks without a world
-        return lights != null ? lights.getLightAt(pos) : state.hasProperty(ACTIVE) && state.getValue(ACTIVE) ? most : 0;
+        return lights != null ? lights.getLightAt(pos) : state.hasProperty(ACTIVE) && state.getValue(ACTIVE) && Glass.works(state) ? most : 0;
     }
 
     @Override
@@ -129,6 +129,10 @@ public abstract class MachineBlock extends Block implements EntityBlock {
 
     @Override
     protected ItemInteractionResult useItemOn(ItemStack stack, BlockState state, Level level, BlockPos pos, Player player, InteractionHand hand, BlockHitResult hit) {
+        if (MeleeItem.wrench(stack) && level.getBlockEntity(pos) instanceof MachineBlockEntity cracked && cracked.damaged()) {
+            if (!level.isClientSide) cracked.glass().repair();
+            return ItemInteractionResult.sidedSuccess(level.isClientSide);
+        }
         if (outlets != null && MeleeItem.wrench(stack) && level.getBlockEntity(pos) instanceof MachineBlockEntity led) {
             if (!level.isClientSide) led.lead(player, hit.getLocation());
             return ItemInteractionResult.sidedSuccess(level.isClientSide);

@@ -1,0 +1,7 @@
+{
+  "parent": "subvoid:block/ceiling_light_active",
+  "textures": {
+    "particle": "subvoid:block/ceiling_light_cracked",
+    "t": "subvoid:block/ceiling_light_cracked"
+  }
+}

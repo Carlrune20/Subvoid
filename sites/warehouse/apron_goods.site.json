@@ -1,0 +1,74 @@
+{
+  "format": 1,
+  "size": [8,7,6],
+  "palette": {
+    "r": "subvoid:raw_cast_concrete",
+    "d": "subvoid:drain_concrete[axis=x]",
+    "s": "subvoid:steel_h_column[axis=y]",
+    "u": "subvoid:rusty_cargo_crate[facing=south]",
+    "o": "subvoid:olive_cargo_crate[facing=south]",
+    "b": "subvoid:bulkhead_wall_lamp[active=false,face=wall,facing=south,glass=whole]"
+  },
+  "layers": [
+    [
+      "rrrrrrrr",
+      "rrrrrrrr",
+      "rrrrrrrr",
+      "rrrrrrrr",
+      "rrrrrrrr",
+      "dddddddd"
+    ],
+    [
+      "    s   ",
+      "        ",
+      " uu     ",
+      " uu  o  ",
+      "        ",
+      "        "
+    ],
+    [
+      "    s   ",
+      "        ",
+      " u      ",
+      "        ",
+      "        ",
+      "        "
+    ],
+    [
+      "    s   ",
+      "        ",
+      "        ",
+      "        ",
+      "        ",
+      "        "
+    ],
+    [
+      "    s   ",
+      "        ",
+      "        ",
+      "        ",
+      "        ",
+      "        "
+    ],
+    [
+      "    s   ",
+      "    b   ",
+      "        ",
+      "        ",
+      "        ",
+      "        "
+    ],
+    [
+      "        ",
+      "        ",
+      "        ",
+      "        ",
+      "        ",
+      "        "
+    ]
+  ],
+  "wires": [],
+  "markers": {
+    "power": {"kind":"link","at":[4,5,1]}
+  }
+}

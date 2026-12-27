@@ -1,0 +1,46 @@
+{
+  "format": 1,
+  "size": [4,6,3],
+  "palette": {
+    "c": "subvoid:concrete",
+    "h": "subvoid:hazard_base_concrete",
+    "t": "subvoid:tie_hole_concrete",
+    "b": "subvoid:blue_steel_plates",
+    "p": "subvoid:pipe[axis=x]",
+    "r": "subvoid:reinforced_concrete"
+  },
+  "layers": [
+    [
+      "cccc",
+      "cccc",
+      "cccc"
+    ],
+    [
+      "hhhh",
+      "    ",
+      "    "
+    ],
+    [
+      "tttt",
+      "    ",
+      "    "
+    ],
+    [
+      "tttt",
+      "    ",
+      "    "
+    ],
+    [
+      "bbbb",
+      "pppp",
+      "    "
+    ],
+    [
+      "rrrr",
+      "rrrr",
+      "rrrr"
+    ]
+  ],
+  "wires": [],
+  "markers": {}
+}

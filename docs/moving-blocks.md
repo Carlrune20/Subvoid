@@ -37,7 +37,7 @@ exactly the right angle. See [gears.md](gears.md#clutch-gearshift-and-brake).
 ## Rope pulleys: big doors and platforms
 
 1. Build the load out of any blocks, and weld it.
-2. Put a rope pulley straight above any block of it, up to 64 blocks up, with only air between them.
+2. Put a rope pulley straight above any block of it, up to 64 blocks up, with only air or water between them.
 3. Turn the drum by a shaft at its left or right end. The turning goes through to the other end, so several pulleys in a row lift
    together.
 
@@ -51,6 +51,7 @@ When the shaft stops, the load settles at the nearest block. It also stops when 
 
 An elevator pulley hangs and turns like a rope pulley, but goes to floors. Put call panels at the floors, and join them to its data port
 at the front. The shaft only gives it strength and speed, whichever way it turns, and the car goes to the floor that someone calls.
+A panel at the floor where the car already stands sends it on to the next one, and from the top to the bottom, so a panel that you can reach from inside the car is all it takes to ride.
 `echo 2 > /dev/elevator0` sends it to floor 2, and `cat /dev/elevator0` says where it is, or 0 while it moves. The lowest layer of the
 car lines up with the floor under the call panel.
 

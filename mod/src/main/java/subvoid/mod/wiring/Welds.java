@@ -14,6 +14,7 @@ import net.minecraft.core.Direction;
 import net.minecraft.network.codec.ByteBufCodecs;
 import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.level.WorldGenLevel;
 import net.minecraft.world.level.block.BasePressurePlateBlock;
 import net.minecraft.world.level.block.BaseRailBlock;
 import net.minecraft.world.level.block.BaseTorchBlock;
@@ -29,6 +30,7 @@ import net.minecraft.world.level.block.WallSignBlock;
 import net.minecraft.world.level.block.WallTorchBlock;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
+import net.minecraft.world.level.chunk.ChunkAccess;
 import net.minecraft.world.level.chunk.LevelChunk;
 import net.neoforged.neoforge.attachment.AttachmentType;
 import org.jetbrains.annotations.Nullable;
@@ -102,6 +104,19 @@ public final class Welds {
             welds.add(area);
             chunk.setData(WELDS, List.copyOf(welds));
         }
+    }
+
+    /** The box of a site that turns about its lowest corner and goes here. */
+    public static Area moved(Area area, int quarters, BlockKey origin) { return Area.between(area.min().turned(quarters).plus(origin), area.max().turned(quarters).plus(origin)); }
+
+    /** Puts boxes into one chunk while the world is being made. Each chunk that they reach has to get them too. */
+    public static void generate(WorldGenLevel level, ChunkPos at, List<Area> areas) {
+        List<Area> here = areas.stream().filter(area -> area.max().x() >> 4 >= at.x && area.min().x() >> 4 <= at.x && area.max().z() >> 4 >= at.z && area.min().z() >> 4 <= at.z).toList();
+        if (here.isEmpty()) return;
+        ChunkAccess chunk = level.getChunk(at.x, at.z);
+        List<Area> all = new ArrayList<>(chunk.getData(WELDS));
+        all.addAll(here);
+        chunk.setData(WELDS, List.copyOf(all));
     }
 
     public static void remove(Level level, Area area) {

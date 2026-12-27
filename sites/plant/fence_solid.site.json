@@ -1,0 +1,38 @@
+{
+  "format": 1,
+  "size": [8,6,2],
+  "palette": {
+    "c": "subvoid:concrete",
+    "s": "subvoid:steel_h_column[axis=y]",
+    "h": "subvoid:hazard_base_concrete",
+    "l": "subvoid:slate_siding[axis=y]"
+  },
+  "layers": [
+    [
+      "cccccccc",
+      "........"
+    ],
+    [
+      "shhhshhh",
+      "        "
+    ],
+    [
+      "slllslll",
+      "        "
+    ],
+    [
+      "slllslll",
+      "        "
+    ],
+    [
+      "slllslll",
+      "        "
+    ],
+    [
+      "s   s   ",
+      "        "
+    ]
+  ],
+  "wires": [],
+  "markers": {}
+}

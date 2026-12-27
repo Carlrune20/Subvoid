@@ -1,0 +1,7 @@
+{
+  "parent": "subvoid:block/lab_ceiling_panel",
+  "textures": {
+    "particle": "subvoid:block/lab_ceiling_panel_broken",
+    "t": "subvoid:block/lab_ceiling_panel_broken"
+  }
+}

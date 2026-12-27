@@ -6,6 +6,7 @@ import java.util.List;
 import java.util.function.Function;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.tags.BlockTags;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
@@ -22,6 +23,7 @@ import subvoid.api.MaterialProfile;
 import subvoid.mod.content.Materials;
 import subvoid.mod.content.Moving;
 import subvoid.mod.content.Look;
+import subvoid.mod.content.MachineBlockEntity;
 import subvoid.mod.content.Swinging;
 import subvoid.sim.arms.Figure;
 import subvoid.sim.arms.Flight;
@@ -38,17 +40,18 @@ public final class Bullets {
     private static final int STRONGEST = 5, STEEL = 4;
     private static final float VERY_HARD = 25;
 
-    /** Something in the way of a bullet. Either a block or someone. */
-    private record Thing(@Nullable BlockState block, Direction face, @Nullable LivingEntity body, Figure.@Nullable Zone zone) {}
+    /** Something in the way of a bullet. Either a block or someone. Blocks that move have no place of their own. */
+    private record Thing(@Nullable BlockState block, @Nullable BlockPos pos, Direction face, @Nullable LivingEntity body, Figure.@Nullable Zone zone) {}
 
     /**
      * A place where a bullet struck something.
      *
      * @param block what it struck, or null if it was a body
+     * @param pos where that block is, or null for a body and for blocks that move
      * @param way where the bullet was going
      * @param left the share of its damage that it still had
      */
-    public record Struck(Vec3 at, Vec3 way, @Nullable BlockState block, Direction face, @Nullable LivingEntity body, Figure.@Nullable Zone zone, double left) {
+    public record Struck(Vec3 at, Vec3 way, @Nullable BlockState block, @Nullable BlockPos pos, Direction face, @Nullable LivingEntity body, Figure.@Nullable Zone zone, double left) {
         public boolean metal() { return block != null && tier(block) == STEEL; }
     }
 
@@ -97,9 +100,14 @@ public final class Bullets {
         for (Strike<Thing> strike : strikes) {
             Thing thing = strike.obstacle().what();
             double at = strike.obstacle().enter();
-            struck.add(new Struck(along(gun, from, direction, at), direction, thing.block, thing.face, thing.body, thing.zone, strike.left() * gun.damageLeft(at)));
+            struck.add(new Struck(along(gun, from, direction, at), direction, thing.block, thing.pos, thing.face, thing.body, thing.zone, strike.left() * gun.damageLeft(at)));
         }
         return new Path(points, struck);
+    }
+
+    /** What a bullet does to a block that it struck. The server calls this, whoever shoots. @param damage of the whole bullet */
+    public static void damage(ServerLevel level, Struck struck, int power, double damage) {
+        if (struck.pos() != null && level.getBlockEntity(struck.pos()) instanceof MachineBlockEntity machine) machine.shot(struck.face(), power, damage * struck.left());
     }
 
     /** The first thing in reach of an arm, or null. */
@@ -108,7 +116,7 @@ public final class Bullets {
         Vec3 end = from.add(direction.scale(reach));
         blocks(level, attacker, from, end, 0, obstacles);
         entities(level, attacker, from, end, 0, where, obstacles);
-        return obstacles.stream().min(Comparator.comparingDouble(Obstacle::enter)).map(o -> new Struck(from.add(direction.scale(o.enter())), direction, o.what().block, o.what().face, o.what().body, o.what().zone, 1)).orElse(null);
+        return obstacles.stream().min(Comparator.comparingDouble(Obstacle::enter)).map(o -> new Struck(from.add(direction.scale(o.enter())), direction, o.what().block, o.what().pos, o.what().face, o.what().body, o.what().zone, 1)).orElse(null);
     }
 
     private static Vec3 along(Gun gun, Vec3 from, Vec3 direction, double distance) { return from.add(direction.scale(distance)).subtract(0, gun.drop(distance), 0); }
@@ -120,7 +128,7 @@ public final class Bullets {
             if (state.isAir()) return null;
             for (AABB box : state.getCollisionShape(level, pos, c).toAabbs()) {
                 Span span = Span.of(start, end, box.move(pos));
-                if (span != null) obstacles.add(new Obstacle<>(done + span.enter, done + span.exit, tier(state), new Thing(state, span.face, null, null)));
+                if (span != null) obstacles.add(new Obstacle<>(done + span.enter, done + span.exit, tier(state), new Thing(state, pos.immutable(), span.face, null, null)));
             }
             return null;
         }, c -> null);
@@ -132,7 +140,7 @@ public final class Bullets {
                 Past.Moment moment = where.apply(body);
                 if (moment != null) body(body, moment, start, end, done, obstacles);
             } else if (entity instanceof PartEntity<?> part && Span.of(start, end, part.getBoundingBox()) instanceof Span span && strongest(part.getParent()) instanceof BlockState state)
-                obstacles.add(new Obstacle<>(done + span.enter, done + span.exit, tier(state), new Thing(state, span.face, null, null)));
+                obstacles.add(new Obstacle<>(done + span.enter, done + span.exit, tier(state), new Thing(state, null, span.face, null, null)));
         }
     }
 
@@ -151,7 +159,7 @@ public final class Bullets {
             enter = span.enter;
             zone = Figure.Zone.BODY;
         }
-        obstacles.add(new Obstacle<>(done + enter, done + enter + BODY, Flight.BODY, new Thing(null, Direction.UP, body, zone)));
+        obstacles.add(new Obstacle<>(done + enter, done + enter + BODY, Flight.BODY, new Thing(null, null, Direction.UP, body, zone)));
     }
 
     /** Moving doors and elevators are as strong as the strongest block in them. */

@@ -14,6 +14,7 @@ import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.world.level.EmptyBlockGetter;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.Property;
 import net.minecraft.world.phys.AABB;
@@ -47,6 +48,7 @@ public final class CatalogExporter {
         JsonArray blocks = new JsonArray();
         BuiltInRegistries.BLOCK.entrySet().stream().filter(e -> e.getKey().location().getNamespace().equals(Subvoid.ID))
                 .sorted((a, b) -> a.getKey().location().compareTo(b.getKey().location())).forEach(e -> blocks.add(block(e.getValue())));
+        blocks.add(water());
         JsonObject catalog = new JsonObject();
         catalog.addProperty("format", Catalog.FORMAT);
         catalog.addProperty("dataVersion", SharedConstants.getCurrentVersion().getDataVersion().getVersion());
@@ -63,6 +65,17 @@ public final class CatalogExporter {
         for (Item item : BuiltInRegistries.ITEM)
             if (item instanceof WireSpoolItem spool) wires.add(GSON.toJsonTree(new Catalog.WireType(BuiltInRegistries.ITEM.getKey(item).toString(), spool.bus, spool.capacity)));
         return wires;
+    }
+
+    /** The one block of the game itself that sites need, for basins. Only still water, because the rest flows from it. */
+    private static JsonObject water() {
+        JsonObject out = new JsonObject();
+        out.addProperty("id", Catalog.WATER);
+        out.add("material", GSON.toJsonTree(new MaterialProfile(0, 0, 0.6f, 0.1f, 1, 0.01f, 0.02f, 0.05f, 6)));
+        JsonArray states = new JsonArray();
+        states.add(state(Blocks.WATER, Blocks.WATER.defaultBlockState()));
+        out.add("states", states);
+        return out;
     }
 
     private static JsonObject block(Block block) {

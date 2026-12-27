@@ -116,6 +116,9 @@ final class Devices implements Volume {
         return devices.containsKey(plain) ? devices.get(plain).address : plain;
     }
 
+    /** What this computer calls the machine at an address. */
+    String name(String address) { return names.getOrDefault(address, address); }
+
     /** Machines on the network, without the drives. */
     Collection<String> machines() { return devices.keySet(); }
 

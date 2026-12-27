@@ -22,7 +22,7 @@ final class Remote extends Shell.Task implements Mirror {
         console = shell.console;
         if (!shell.front() || shell.sink != null) throw new ShellError("needs a screen. Start it without &");
         shell.print("Connecting to " + name + "\n");
-        stream = shell.computer.wire.connect(name);
+        stream = shell.computer.wire.connect(name, Stream.TOPIC);
         columns = console.columns();
         high = console.rows();
         stream.send("login " + user + " -");

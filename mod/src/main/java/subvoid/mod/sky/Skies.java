@@ -30,6 +30,7 @@ import subvoid.sim.sky.SkyPart;
 import subvoid.sim.sky.SkySchedule;
 import subvoid.sim.sky.SkySchedule.When;
 import subvoid.sim.sky.SkyWeather;
+import subvoid.sim.sky.Sun;
 
 /** The skies of a world: which one is up, by the time or by a command. */
 public final class Skies {
@@ -37,6 +38,8 @@ public final class Skies {
     /** The sky a command asked for, or an empty text while the time decides. */
     private static final Supplier<AttachmentType<String>> CHOSEN = ATTACHMENTS.register("sky", () -> AttachmentType.builder(() -> "").serialize(Codec.STRING, name -> !name.isEmpty()).sync(ByteBufCodecs.STRING_UTF8).build());
     private static final String AUTO = "auto";
+    /** Sunlight of a clear day, and how much of it rain takes away. */
+    private static final double BRIGHT = 1.2, RAIN_TAKES = 0.9;
 
     private Skies() {}
 
@@ -56,6 +59,17 @@ public final class Skies {
         float[] before = values(skies, moment.before()), now = values(skies, moment.now());
         for (int i = 0; i < now.length; i++) now[i] = before[i] + (now[i] - before[i]) * moment.faded();
         return now;
+    }
+
+    /** Where the sun is at a time of day from 0 to 1, as {@link Level#getTimeOfDay} counts it. */
+    public static Sun.Way sun(float timeOfDay) { return Sun.at(timeOfDay * 2 * Math.PI); }
+
+    /** How much of its light the clouds and the rain let through now, from 0 to 1. The sky that people see decides. */
+    public static double sunlight(Level level) {
+        if (!level.dimensionType().hasSkyLight()) return 0;
+        float[] sky = values(level, 0);
+        SkyWeather.breakThrough(sky, SkyWeather.sunOut(level.getGameTime()));
+        return Math.clamp(sky[SkyPart.SUNLIGHT.firstNumber()] / BRIGHT * (1 - RAIN_TAKES * level.getRainLevel(1)), 0, 1);
     }
 
     /** A data pack could take away every sky of some part of the day. That leaves a black one. */

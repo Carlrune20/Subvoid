@@ -1,0 +1,60 @@
+{
+  "format": 1,
+  "size": [8,8,2],
+  "palette": {
+    "l": "subvoid:lane_concrete[axis=z]",
+    "s": "subvoid:steel_i_beam[axis=y,turned=false]",
+    "t": "subvoid:steel_grating_slab[type=top,waterlogged=false]",
+    "b": "subvoid:blue_steel_hazard",
+    "u": "subvoid:blue_steel_slot_light[active=false,facing=south,glass=whole]",
+    "e": "subvoid:blue_steel_plates",
+    "r": "subvoid:rotating_hazard_beacon[active=false,face=ceiling,facing=south,glass=whole]",
+    "_": "subvoid:blue_steel_ribbed"
+  },
+  "layers": [
+    [
+      "llllllsl",
+      "lttttt l"
+    ],
+    [
+      "bb    sb",
+      "      u "
+    ],
+    [
+      "ee    se",
+      "        "
+    ],
+    [
+      "ee    se",
+      "        "
+    ],
+    [
+      "ee    se",
+      "        "
+    ],
+    [
+      "ee     e",
+      "    r   "
+    ],
+    [
+      "________",
+      "________"
+    ],
+    [
+      "        ",
+      "        "
+    ]
+  ],
+  "wires": [
+    {"type":"subvoid:red_wire","from":"6 1 1 power","to":"4 5 1 power","stops":[],"path":[[54,7,9],[54,7,5],[54,40,5],[55,40,5],[55,47,5],[55,47,11],[40,47,11]]},
+    {"type":"subvoid:data_wire","from":"6 1 1 data","to":"4 5 1 data","stops":[],"path":[[49,7,9],[49,7,5],[49,40,5],[49,40,4],[55,40,4],[55,47,4],[31,47,4],[31,47,11]]}
+  ],
+  "markers": {
+    "data": {"kind":"link","at":[6,1,1]},
+    "gate_1": {"kind":"spawn","at":[3,1,1]},
+    "power": {"kind":"link","at":[6,1,1]}
+  },
+  "settings": {
+    "4 5 1": {"color":"amber"}
+  }
+}

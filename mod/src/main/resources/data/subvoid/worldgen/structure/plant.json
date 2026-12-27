@@ -1,0 +1,8 @@
+{
+  "type": "subvoid:compound",
+  "kind": "plant",
+  "biomes": "#subvoid:has_structure/plant",
+  "step": "surface_structures",
+  "spawn_overrides": {},
+  "terrain_adaptation": "none"
+}

@@ -6,7 +6,10 @@ import it.unimi.dsi.fastutil.longs.LongLinkedOpenHashSet;
 import it.unimi.dsi.fastutil.longs.LongOpenHashSet;
 import it.unimi.dsi.fastutil.longs.LongSet;
 import java.nio.ByteBuffer;
+import java.nio.FloatBuffer;
 import java.util.ArrayList;
+import java.util.Comparator;
+import java.util.HashMap;
 import java.util.IdentityHashMap;
 import java.util.List;
 import java.util.Map;
@@ -31,6 +34,7 @@ import net.minecraft.world.level.chunk.LevelChunkSection;
 import net.minecraft.world.level.chunk.status.ChunkStatus;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
+import net.minecraft.world.phys.shapes.VoxelShape;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.neoforge.client.event.AddSectionGeometryEvent;
 import net.neoforged.neoforge.client.model.data.ModelData;
@@ -47,10 +51,11 @@ import subvoid.mod.content.Lights;
 import subvoid.mod.content.PowerCell;
 import subvoid.mod.content.ScreenView;
 import subvoid.sim.light.LightField;
+import subvoid.sim.light.Lumens;
 
 /**
- * Follows the lamps around the camera and gives the shaders the color of their light in every block, as two pictures with three
- * dimensions. How bright the light is stays up to Minecraft. {@code lamps.glsl} brings both together.
+ * Follows the lamps around the camera and gives the shaders the color and the strength of their light in every block, as two pictures with
+ * three dimensions. {@code lamps.glsl} corrects with them what Minecraft makes of the light.
  */
 final class LampLight {
     /** Lights that have no color of their own, such as torches. */
@@ -70,14 +75,29 @@ final class LampLight {
     private static final LongSet GLOWING = new LongOpenHashSet(), WITH_SCREEN = new LongOpenHashSet();
     private static final Map<BlockState, Boolean> GLOWS = new IdentityHashMap<>();
     private static final Map<BakedModel, Boolean> MODELS = new IdentityHashMap<>();
-    private static final byte[] COLOR = new byte[4 * LightField.BLOCKS], AIR = new byte[2 * LightField.BLOCKS];
+    private static final byte[] COLOR = new byte[4 * LightField.BLOCKS], AIR = new byte[4 * LightField.BLOCKS];
     private static final ByteBuffer UPLOAD = BufferUtils.createByteBuffer(4 * LightField.BLOCKS);
 
+    /** One lamp that leaves a spot on shiny things. */
+    private record Spot(float x, float y, float z, float size, int level, int color, float strength) {
+        double away(Vec3 from) { return from.distanceToSqr(x, y, z); }
+    }
+
+    /** The most lamps in the list for the shader, and how many blocks away they may be. */
+    private static final int LISTED = 48, LIST_REACH = 32;
+    /** How many times as bright as usual the spot of a strong lamp gets. */
+    private static final float BRIGHTEST = 1.3f;
+    private static final Map<Long, List<Spot>> SPOTS = new HashMap<>();
+    private static final FloatBuffer LIST = BufferUtils.createFloatBuffer(8 * LISTED);
+
     private static ClientLevel world;
-    private static int lamps, room;
+    private static int lamps, room, list, listed;
+    /** Where the places in the list are counted from, and when it was made. */
+    private static Vec3 listFrom = Vec3.ZERO;
+    private static long listAt;
     private static long last, screensAt;
     private static BlockPos eye = BlockPos.ZERO;
-    private static float[] atEye = {1, 1, 1, 0};
+    private static float[] atEye = {1, 1, 1, 0, 0};
     private static long eyeAt;
 
     private LampLight() {}
@@ -127,10 +147,11 @@ final class LampLight {
             WAITING.clear();
             GLOWING.clear();
             WITH_SCREEN.clear();
+            SPOTS.clear();
         }
         if (lamps == 0) {
             lamps = picture(LAMPS_UNIT, GL11.GL_RGBA8, GL11.GL_RGBA);
-            room = picture(ROOM_UNIT, GL30.GL_RG8, GL30.GL_RG);
+            room = picture(ROOM_UNIT, GL11.GL_RGBA8, GL11.GL_RGBA);
         }
         eye = BlockPos.containing(camera);
         // The lower edge is half a height below the middle, so this keeps the camera in the middle of it
@@ -152,7 +173,7 @@ final class LampLight {
             int[] at = FIELD.next(COLOR, AIR);
             if (at == null) continue;
             send(LAMPS_UNIT, lamps, at, GL11.GL_RGBA, COLOR);
-            send(ROOM_UNIT, room, at, GL30.GL_RG, AIR);
+            send(ROOM_UNIT, room, at, GL11.GL_RGBA, AIR);
         }
         restoreUnit();
         GlStateManager._pixelStore(GL11.GL_UNPACK_ALIGNMENT, 4);
@@ -163,6 +184,7 @@ final class LampLight {
         int x = SectionPos.x(key), y = SectionPos.y(key), z = SectionPos.z(key);
         GLOWING.remove(key);
         WITH_SCREEN.remove(key);
+        SPOTS.remove(key);
         if (!FIELD.covers(x, y, z) || world.getChunkSource().getChunk(x, z, ChunkStatus.FULL, false) == null) return;
         LevelChunkSection section = section(x, y, z);
         byte[] sky = sky(x, y, z);
@@ -174,6 +196,7 @@ final class LampLight {
         boolean shining = section.maybeHas(LampLight::shines);
         short[] cells = new short[LightField.BLOCKS];
         List<LightField.Lamp> found = new ArrayList<>();
+        List<Spot> spots = new ArrayList<>();
         BlockPos.MutableBlockPos pos = new BlockPos.MutableBlockPos();
         BlockState before = null;
         short same = 0;
@@ -188,9 +211,71 @@ final class LampLight {
             cells[LightField.index(bx, by, bz)] = same;
             if (!shining || !shines(state)) continue;
             int light = state.getLightEmission(world, pos);
-            if (light > 0) found.add(new LightField.Lamp(bx, by, bz, light, color(pos, key)));
+            if (light == 0) continue;
+            int color = color(pos, key);
+            float strength = world.getBlockEntity(pos) instanceof Lights.Light lamp ? lamp.strength() : 1;
+            found.add(new LightField.Lamp(bx, by, bz, light, color, strength));
+            spots.add(spot(state, pos, light, color, strength));
         }
+        if (!spots.isEmpty()) SPOTS.put(key, spots);
         FIELD.put(x, y, z, cells, sky, List.copyOf(found));
+    }
+
+    private static Spot spot(BlockState state, BlockPos pos, int light, int color, float strength) {
+        VoxelShape shape = state.getShape(world, pos);
+        AABB box = shape.isEmpty() ? new AABB(0.3, 0.3, 0.3, 0.7, 0.7, 0.7) : shape.bounds();
+        Vec3 middle = box.getCenter();
+        double size = (box.getXsize() + box.getYsize() + box.getZsize() - Math.max(box.getXsize(), Math.max(box.getYsize(), box.getZsize()))) / 4;
+        return new Spot((float) (pos.getX() + middle.x), (float) (pos.getY() + middle.y), (float) (pos.getZ() + middle.z), (float) Mth.clamp(size, 0.05, 0.4), light, color, strength);
+    }
+
+    /** Gives a shader the list of the lamps that are closest. */
+    static void setList(ShaderInstance shader, ClientLevel level, Vec3 camera) {
+        if (list == 0) {
+            list = GL11.glGenTextures();
+            RenderSystem.bindTexture(list);
+            for (int name : new int[] {GL11.GL_TEXTURE_MIN_FILTER, GL11.GL_TEXTURE_MAG_FILTER}) GL11.glTexParameteri(GL11.GL_TEXTURE_2D, name, GL11.GL_NEAREST);
+            GL11.glTexImage2D(GL11.GL_TEXTURE_2D, 0, GL30.GL_RGBA32F, LISTED, 2, 0, GL11.GL_RGBA, GL11.GL_FLOAT, (FloatBuffer) null);
+            listAt = Long.MIN_VALUE;
+        }
+        if (level.getGameTime() != listAt) {
+            listAt = level.getGameTime();
+            makeList(camera);
+        }
+        shader.setSampler("LampList", list);
+        shader.safeGetUniform("LampCount").set(listed);
+        shader.safeGetUniform("LampsFrom").set((float) (listFrom.x - camera.x), (float) (listFrom.y - camera.y), (float) (listFrom.z - camera.z));
+    }
+
+    private static void makeList(Vec3 camera) {
+        List<Spot> near = new ArrayList<>();
+        int reach = LIST_REACH / 16 + 1, x = SectionPos.blockToSectionCoord(camera.x), y = SectionPos.blockToSectionCoord(camera.y), z = SectionPos.blockToSectionCoord(camera.z);
+        for (int dx = -reach; dx <= reach; dx++) for (int dy = -reach; dy <= reach; dy++) for (int dz = -reach; dz <= reach; dz++)
+            for (Spot spot : SPOTS.getOrDefault(SectionPos.asLong(x + dx, y + dy, z + dz), List.of())) if (spot.away(camera) < LIST_REACH * LIST_REACH) near.add(spot);
+        near.sort(Comparator.comparingDouble(spot -> spot.away(camera)));
+        listed = Math.min(near.size(), LISTED);
+        // The last ones are faint, so that nobody sees them come and go
+        double end = near.size() > LISTED ? near.get(LISTED).away(camera) : LIST_REACH * LIST_REACH;
+        listFrom = Vec3.atLowerCornerOf(BlockPos.containing(camera));
+        LIST.clear();
+        for (int i = 0; i < LISTED; i++) {
+            Spot spot = near.isEmpty() ? null : near.get(Math.min(i, listed - 1));
+            if (spot == null) LIST.put(0).put(0).put(0).put(0);
+            else LIST.put((float) (spot.x - listFrom.x)).put((float) (spot.y - listFrom.y)).put((float) (spot.z - listFrom.z)).put(spot.size);
+        }
+        for (int i = 0; i < LISTED; i++) {
+            Spot spot = near.isEmpty() ? null : near.get(Math.min(i, listed - 1));
+            float strong = spot == null ? 0 : (float) Math.min(4 * (1 - spot.away(camera) / end), 1) * spot.level / 15 * Math.min(spot.strength, BRIGHTEST);
+            int color = spot == null ? 0 : spot.color;
+            LIST.put((color >> 16 & 255) / 255f * strong).put((color >> 8 & 255) / 255f * strong).put((color & 255) / 255f * strong).put(spot == null ? 0 : spot.level);
+        }
+        LIST.flip();
+        RenderSystem.bindTexture(list);
+        GlStateManager._pixelStore(GL11.GL_UNPACK_ROW_LENGTH, 0);
+        GlStateManager._pixelStore(GL11.GL_UNPACK_SKIP_PIXELS, 0);
+        GlStateManager._pixelStore(GL11.GL_UNPACK_SKIP_ROWS, 0);
+        GL11.glTexSubImage2D(GL11.GL_TEXTURE_2D, 0, 0, 0, LISTED, 2, GL11.GL_RGBA, GL11.GL_FLOAT, LIST);
+        RenderSystem.bindTexture(0);
     }
 
     /** What light does at a block, as {@link LightField#put} wants it. */
@@ -298,9 +383,9 @@ final class LampLight {
             eyeAt = level.getGameTime();
             atEye = FIELD.at(eye.getX(), eye.getY(), eye.getZ());
         }
-        float lamp = atEye[3] * atEye[3], sky = level.getBrightness(LightLayer.SKY, eye) / 15f * level.getSkyDarken(1) + 0.02f;
+        float even = Lumens.even(atEye[4]), usual = atEye[3] * atEye[3], lamp = even * even, sky = level.getBrightness(LightLayer.SKY, eye) / 15f * level.getSkyDarken(1) + 0.02f;
         float[] tint = new float[3];
-        for (int i = 0; i < 3; i++) tint[i] = (sky + lamp * atEye[i]) / (sky + lamp);
+        for (int i = 0; i < 3; i++) tint[i] = (sky + lamp * atEye[i]) / (sky + usual);
         return tint;
     }
 }

@@ -1,0 +1,45 @@
+{
+  "format": 1,
+  "size": [4,6,3],
+  "palette": {
+    "l": "subvoid:lab_tile",
+    "a": "subvoid:lab_service_wall",
+    "b": "subvoid:lab_panel_bolted",
+    "t": "subvoid:teal_panel",
+    "p": "subvoid:pipe[axis=x]"
+  },
+  "layers": [
+    [
+      "llll",
+      "llll",
+      "llll"
+    ],
+    [
+      "aaaa",
+      "    ",
+      "    "
+    ],
+    [
+      "bbbb",
+      "    ",
+      "    "
+    ],
+    [
+      "bbbb",
+      "    ",
+      "    "
+    ],
+    [
+      "tttt",
+      "pppp",
+      "    "
+    ],
+    [
+      "llll",
+      "llll",
+      "llll"
+    ]
+  ],
+  "wires": [],
+  "markers": {}
+}
