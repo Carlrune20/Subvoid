@@ -50,7 +50,7 @@ final class Level {
         int bulb(int own) { return Math.max(own * bright / 100, 100); }
 
         /** Whether some of its lamps are off, see {@link Lights.Light#SPARE}. */
-        boolean gloomy() { return bright < 100; }
+        boolean gloomy() { return bright <= 100; }
     }
 
     /** One of the doorways of a room.

@@ -51,10 +51,10 @@ enum CompoundKind implements StringRepresentable {
                         zone("white", List.of("office", "operations", "batteries"), List.of("meeting", "desks", "records", "clinic"), 5),
                         zone("warm", List.of("court"), List.of("quarters", "gym", "washroom", "lounge"), 3),
                         zone("amber", List.of("power"), List.of("cells", "ammo", "garage", "storage", "range", "gearworks"), 3)),
-                level("tunnel", 0.6, "amber", 95, 7, List.of("pipes", "closet", "duty"),
+                level("tunnel", 0.6, "amber", 100, 7, List.of("pipes", "closet", "duty"),
                         zone("red", List.of("watch", "batteries"), List.of("cells", "ammo", "records"), 4),
                         zone("orange", List.of("power"), List.of("depot", "pumps", "storage", "gallery", "fans", "hoist"), 3)),
-                level("tunnel", 0.8, "red", 90, 7, List.of("pipes", "closet"),
+                level("tunnel", 0.8, "red", 100, 7, List.of("pipes", "closet"),
                         zone("magenta", List.of("vault", "batteries"), List.of("ammo", "records"), 3),
                         zone("orange", List.of("power", "gallery"), List.of("pumps", "hoist", "gearworks", "workshop"), 4))), 1);
         static final Deep PLANT = new Deep("plant_deep", List.of(
@@ -65,10 +65,10 @@ enum CompoundKind implements StringRepresentable {
                         zone("warm", List.of("office", "batteries"), List.of("meeting", "desks", "records", "court"), 4),
                         zone("cyan", List.of("control", "power", "fans"), List.of("switchgear", "workshop", "storage"), 5),
                         zone("white", List.of("gym"), List.of("clinic", "washroom", "lounge"), 2)),
-                level("tunnel", 0.5, "cyan", 95, 7, List.of("pipes", "closet", "duty"),
+                level("tunnel", 0.5, "cyan", 100, 7, List.of("pipes", "closet", "duty"),
                         zone("red", List.of("watch", "batteries", "hoist"), List.of("casks", "storage"), 4),
                         zone("orange", List.of("steam", "power"), List.of("gallery", "pumps", "switchgear"), 4)),
-                level("tunnel", 0.7, "orange", 90, 7, List.of("pipes", "closet"),
+                level("tunnel", 0.7, "orange", 100, 7, List.of("pipes", "closet"),
                         zone("red", List.of("vault", "batteries"), List.of("casks"), 3),
                         zone("amber", List.of("power", "steam", "gearworks"), List.of("depot", "workshop", "fans"), 4),
                         zone("green", List.of("pumps"), List.of("gallery", "storage"), 2))), 1);
@@ -83,10 +83,10 @@ enum CompoundKind implements StringRepresentable {
                 level("clean", 0.45, "blue", 120, 6, List.of("nook", "closet", "bath"),
                         zone("green", List.of("specimens", "gallery", "batteries"), List.of("chemistry", "cold"), 4),
                         zone("purple", List.of("power"), List.of("beds_dark", "records", "servers", "desks", "workshop", "fans"), 4)),
-                level("tunnel", 0.6, "cyan", 95, 7, List.of("pipes", "closet", "duty"),
+                level("tunnel", 0.6, "cyan", 100, 7, List.of("pipes", "closet", "duty"),
                         zone("red", List.of("watch", "batteries"), List.of("specimens", "records"), 4),
                         zone("green", List.of("power"), List.of("pumps", "cold", "hoist", "gallery", "fans"), 3)),
-                level("tunnel", 0.85, "purple", 90, 7, List.of("pipes", "closet"),
+                level("tunnel", 0.85, "purple", 100, 7, List.of("pipes", "closet"),
                         zone("red", List.of("vault", "batteries"), List.of("beds_dark"), 3),
                         zone("magenta", List.of("power"), List.of("specimens", "pumps", "gearworks", "gallery"), 4))), 2);
 

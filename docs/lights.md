@@ -83,7 +83,7 @@ The light level says how far a light reaches, and never adds up, as in plain Min
 A room of 16 by 16 blocks is dim with one Ceiling Strip Fixture, and bright with five.
 
 The first levels [under the ground](places.md#under-the-ground) are bright and the deep ones are gloomy. `CompoundKind.java` says for each level how bright its lamps are, in percent of what the piece says, and how far apart those in
-corridors are. Above 100% the lamps get stronger bulbs, which is the setting `bulb`, without needing more power. A lamp with the setting `spare` in a [site](editor.md) is off on levels below 100%.
+corridors are. Above 100% the lamps get stronger bulbs, which is the setting `bulb`, without needing more power. A lamp with the setting `spare` in a [site](editor.md) is off on levels that have no more than 100%.
 
 ## Broken lights
 
