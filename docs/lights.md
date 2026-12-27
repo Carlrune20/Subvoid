@@ -53,8 +53,8 @@ work lantern, and on the left and right of all others. A wrench moves those too.
 | Light | Power | Lumens | Light level | Good for |
 | --- | --- | --- | --- | --- |
 | Lamp | 60 W | 6,000 | 14 | A room |
-| Ceiling Light | 40 W | 4,000 | 13 | Ceilings |
-| Ceiling Strip Fixture | 50 W | 5,500 | 14 | Halls and corridors |
+| Ceiling Light | 25 W | 4,000 | 13 | Ceilings |
+| Ceiling Strip Fixture | 30 W | 5,500 | 14 | Halls and corridors |
 | Thin Light Rod | 15 W | 1,500 | 9 | Edges and shelves |
 | Standard Light Rod | 30 W | 3,000 | 12 | Walls |
 | Frosted Industrial Cube, Reinforced Cage Light | 60 W | 6,000 and 5,400 | 14 | A part of a wall, floor or ceiling |
@@ -66,7 +66,7 @@ work lantern, and on the left and right of all others. A wrench moves those too.
 | Rotating Hazard Beacon | 40 W | 1,800 | 11 | Warnings. Its mirror turns while it is on |
 | Emergency Light | 10 W | 1,000 | 9 | Shines from its own battery for three minutes when the power fails. It is red until told otherwise |
 | Portable Work Lantern | 60 W | 4,500 | 13 | Shines for two hours at full brightness without a wire. Click it to switch it. A wire charges it |
-| Lab Ceiling with Lights | 40 W | 4,500 | 13 | A part of a ceiling |
+| Lab Ceiling with Lights | 28 W | 4,500 | 13 | A part of a ceiling |
 | Lab Wall with Skirting Light, Blue Steel with Slot Light, Concrete with Step Light | 10 to 12 W | 1,000 to 1,200 | 9 | The lowest part of a wall |
 | Lab Wall with Pin Lights, Dark Alloy Floor with Stud Lights, Diamond Plate with Edge Lights | 6 W | 500 | 7 | Small lights in walls and floors |
 | Bunker Wall with Status Lights | 3 W | 200 | 5 | Showing what a machine does |
@@ -83,7 +83,7 @@ The light level says how far a light reaches, and never adds up, as in plain Min
 A room of 16 by 16 blocks is dim with one Ceiling Strip Fixture, and bright with five.
 
 The first levels [under the ground](places.md#under-the-ground) are bright and the deep ones are gloomy. `CompoundKind.java` says for each level how bright its lamps are, in percent of what the piece says, and how far apart those in
-corridors are. A lamp with the setting `spare` in a [site](editor.md) is off on levels below 100%.
+corridors are. Above 100% the lamps get stronger bulbs, which is the setting `bulb`, without needing more power. A lamp with the setting `spare` in a [site](editor.md) is off on levels below 100%.
 
 ## Broken lights
 

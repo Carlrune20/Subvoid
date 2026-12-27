@@ -77,7 +77,7 @@ public final class HallTests {
                 machine(crank).use(player);
             } });
             GameTestSequence s = t.startSequence().thenIdle(60);
-            check(s, "Ceiling light", new BlockKey(36, 6, 5), r -> r.equals("40 W of 40 W, white, 4000 lm"));
+            check(s, "Ceiling light", new BlockKey(36, 6, 5), r -> r.equals("25 W of 25 W, white, 4000 lm"));
             check(s, "Battery", new BlockKey(2, 2, 1), r -> r.contains("of 8,000 mAh"));
             check(s, "Empty generator", new BlockKey(7, 2, 1), r -> r.equals("off, no fuel"));
             check(s, "Lamp without power", new BlockKey(7, 4, 1), r -> r.equals("0 W of 60 W, white"));
@@ -231,7 +231,7 @@ public final class HallTests {
             s.thenExecute(() -> machine(new BlockKey(42, 3, 1)).use());
             wait(s, "Elevator back at its floor", ELEVATOR, r -> r.startsWith("at height " + (origin.getY() + 1) + ","));
 
-            check(s, "Light in the car, which came along with its wire", new BlockKey(44, 3, 5), r -> r.equals("40 W of 40 W, white, 4000 lm"));
+            check(s, "Light in the car, which came along with its wire", new BlockKey(44, 3, 5), r -> r.equals("25 W of 25 W, white, 4000 lm"));
 
             // The big door stops above a pig, closes once it is gone, and is made of its own blocks again.
             s.thenExecute(() -> machine(new BlockKey(52, 3, 10)).use());

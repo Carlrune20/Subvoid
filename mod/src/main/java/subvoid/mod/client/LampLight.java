@@ -44,6 +44,7 @@ import org.lwjgl.BufferUtils;
 import org.lwjgl.opengl.GL11;
 import org.lwjgl.opengl.GL12;
 import org.lwjgl.opengl.GL13;
+import org.lwjgl.opengl.GL30;
 import org.lwjgl.system.MemoryUtil;
 import subvoid.mod.content.CellBank;
 import subvoid.mod.content.Lights;
@@ -85,7 +86,7 @@ final class LampLight {
     /** The most lamps in the list for the shader, and how many blocks away they may be. */
     private static final int LISTED = 48, LIST_REACH = 32;
     /** How many times as bright as usual the spot of a strong lamp gets. */
-    private static final float BRIGHTEST = 2;
+    private static final float BRIGHTEST = 1.3f;
     private static final Map<Long, List<Spot>> SPOTS = new HashMap<>();
     private static final FloatBuffer LIST = BufferUtils.createFloatBuffer(8 * LISTED);
 

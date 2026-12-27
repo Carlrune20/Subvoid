@@ -117,14 +117,14 @@
       "u              u",
       "u              u",
       "u              u",
-      "u   i          u",
+      "u   i      i   u",
       "u              u",
       "u              u",
       "u              u",
       "u       n      u",
       "u              u",
       "u              u",
-      "u          i   u",
+      "u   i      i   u",
       "u              u",
       "u              u",
       "u              u",
@@ -158,7 +158,9 @@
     {"type":"subvoid:data_wire","from":"8 5 8 data","to":"14 2 2 data","stops":[],"path":[[72,47,68],[73,47,68],[73,47,8],[119,47,8],[119,16,8],[119,16,15],[118,16,15]]},
     {"type":"subvoid:red_wire","from":"8 5 8 power","to":"14 2 4 power","stops":[],"path":[[63,47,68],[63,47,71],[119,47,71],[119,32,71],[119,32,40],[119,16,40],[118,16,40]]},
     {"type":"subvoid:data_wire","from":"8 5 8 data","to":"14 2 4 data","stops":[],"path":[[72,47,68],[119,47,68],[119,33,68],[119,33,31],[119,16,31],[118,16,31]]},
-    {"type":"subvoid:red_wire","from":"8 5 8 power","to":"13 1 14 power","stops":[],"path":[[63,47,68],[62,47,68],[62,47,119],[112,47,119],[112,8,119],[112,8,116]]}
+    {"type":"subvoid:red_wire","from":"8 5 8 power","to":"13 1 14 power","stops":[],"path":[[63,47,68],[62,47,68],[62,47,119],[112,47,119],[112,8,119],[112,8,116]]},
+    {"type":"subvoid:red_wire","from":"8 5 8 power","to":"11 5 4 power","stops":[],"path":[[63,47,68],[63,46,68],[63,46,65],[71,46,65],[71,47,65],[71,47,36],[87,47,36]]},
+    {"type":"subvoid:red_wire","from":"8 5 8 power","to":"4 5 11 power","stops":[],"path":[[63,47,68],[31,47,68],[31,47,92]]}
   ],
   "markers": {
     "data": {"kind":"link","at":[8,5,8]},
@@ -173,7 +175,9 @@
     "14 2 2": {"/etc/motd":"One game each, then the next one.\n","/etc/startup":"pkg install safe\nsafe\n","disk":"hdd floppy:safe","name":"game1-{level}"},
     "14 2 4": {"/etc/motd":"One game each, then the next one.\n","/etc/startup":"pkg install safe\nsafe\n","disk":"hdd floppy:safe","name":"game2-{level}"},
     "4 5 4": {"color":"amber"},
+    "11 5 4": {"color":"amber","spare":"true"},
     "8 5 8": {"color":"amber"},
+    "4 5 11": {"color":"amber","spare":"true"},
     "11 5 11": {"color":"amber"}
   }
 }

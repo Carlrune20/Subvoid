@@ -38,13 +38,16 @@ final class Level {
      * @param style what the corridors look like
      * @param wild how much the corridors wind, from 0 for long straight ones to 1
      * @param light the color of the lamps along the wide corridor
-     * @param bright how bright its lamps are compared to how the pieces are drawn, in percent. No lamp gets brighter than it can be
+     * @param bright how bright its lamps are compared to how the pieces are drawn, in percent. What a lamp cannot do by itself its bulb does
      * @param apart walking distance that a lamp in a corridor is for
      * @param small little rooms that fill what is left, each at most once
      */
     record Design(String style, double wild, String light, int bright, int apart, List<Zone> zones, List<String> small) {
         /** How bright a lamp of a piece is on this level, in percent. */
         int light(int own) { return Math.clamp((long) own * bright / 100, 1, 100); }
+
+        /** How strong the bulb of such a lamp has to be, in percent. */
+        int bulb(int own) { return Math.max(own * bright / 100, 100); }
 
         /** Whether some of its lamps are off, see {@link Lights.Light#SPARE}. */
         boolean gloomy() { return bright < 100; }

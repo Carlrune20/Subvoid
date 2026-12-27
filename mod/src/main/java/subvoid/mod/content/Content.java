@@ -106,12 +106,12 @@ public final class Content {
     // Electric lights. Every one can have any color. The ports given here are for those that no one put down by hand. See Outlets
 
     public static final DeferredBlock<MachineBlock> LAMP = standing("lamp", Lights.Light::new, new Lights.Kind(60_000, 6_000, 14, "white"), FULL, power("power", Flow.IN, Side.DOWN, 1, 6), data(Flow.IN, Side.DOWN, 6, 6));
-    public static final DeferredBlock<MachineBlock> CEILING_LIGHT = light("ceiling_light", 40_000, 4_000, 13, plate(1, 6, 15, 10, 2));
+    public static final DeferredBlock<MachineBlock> CEILING_LIGHT = light("ceiling_light", 25_000, 4_000, 13, plate(1, 6, 15, 10, 2));
     public static final DeferredBlock<MachineBlock> EMERGENCY_LIGHT = light("emergency_light", Lights.Emergency::new, new Lights.Kind(10_000, 1_000, 9, "red"), plate(3, 5, 13, 11, 4),
             power("power", Flow.IN, Side.DOWN, 3, 7), data(Flow.IN, Side.DOWN, 6, 7));
     public static final DeferredBlock<MachineBlock> FROSTED_CUBE = light("frosted_industrial_cube", 60_000, 6_000, 14, FULL), CAGE_LIGHT = guarded("reinforced_cage_light_block", 60_000, 5_400, 14, FULL);
     public static final DeferredBlock<MachineBlock> THIN_ROD = light("thin_light_rod", 15_000, 1_500, 9, plate(0, 6, 16, 10, 5)), STANDARD_ROD = light("standard_light_rod", 30_000, 3_000, 12, plate(0, 5, 16, 11, 7));
-    public static final DeferredBlock<MachineBlock> STRIP_FIXTURE = light("ceiling_strip_fixture", 50_000, 5_500, 14, plate(0, 5, 16, 11, 6)), BULKHEAD_LAMP = guarded("bulkhead_wall_lamp", 40_000, 2_800, 12, plate(2, 3, 14, 13, 8));
+    public static final DeferredBlock<MachineBlock> STRIP_FIXTURE = light("ceiling_strip_fixture", 30_000, 5_500, 14, plate(0, 5, 16, 11, 6)), BULKHEAD_LAMP = guarded("bulkhead_wall_lamp", 40_000, 2_800, 12, plate(2, 3, 14, 13, 8));
     public static final DeferredBlock<MachineBlock> SIGNAL_BAR = light("indicator_signal_bar", 10_000, 350, 6, plate(1, 5, 15, 11, 6)), GROUND_MARKER = guarded("flush_ground_marker", 15_000, 900, 8, plate(1, 1, 15, 15, 3));
     /** Its light comes out sideways, toward whoever puts it on the floor, and down when it hangs on a wall. */
     public static final DeferredBlock<MachineBlock> FLOODLIGHT = guarded("industrial_floodlight", 150_000, 18_000, 14, plate(1, 3, 15, 13, 16));
@@ -124,7 +124,7 @@ public final class Content {
             HAZARD_BEACON, EMERGENCY_LIGHT, WORK_LANTERN);
     /** Walls, floors and a ceiling with small lights in them. They stand like any wall, with the lights toward whoever puts them down, or on top, or below. */
     public static final List<DeferredBlock<MachineBlock>> LIT_BLOCKS = List.of(litBlock("lab_pinlight_wall", 6_000, 500, 7, Direction.NORTH), litBlock("blue_steel_slot_light", 10_000, 1_000, 9, Direction.NORTH), litBlock("lab_skirting_light", 12_000, 1_200, 9, Direction.NORTH), litBlock("concrete_step_light", 10_000, 1_000, 9, Direction.NORTH),
-            litBlock("status_light_wall", 3_000, 200, 5, Direction.NORTH), litBlock("alloy_stud_floor", 6_000, 500, 7, Direction.UP), litBlock("edge_light_floor", 6_000, 500, 7, Direction.UP), litBlock("lab_ceiling_panel", 40_000, 4_500, 13, Direction.DOWN));
+            litBlock("status_light_wall", 3_000, 200, 5, Direction.NORTH), litBlock("alloy_stud_floor", 6_000, 500, 7, Direction.UP), litBlock("edge_light_floor", 6_000, 500, 7, Direction.UP), litBlock("lab_ceiling_panel", 28_000, 4_500, 13, Direction.DOWN));
 
     public static final DeferredBlock<MachineBlock> SWITCH = machine("switch", () -> new MachineBlock.Facing(machinery(), Machines.Switch::new, FULL, data(Flow.OUT, Side.DOWN, 3, 6)).leads(Outlets.CUBE, "data"));
     public static final DeferredBlock<MachineBlock> SENSOR = machine("sensor", () -> new MachineBlock.Mounted(machinery(), Devices.Sensor::new, plate(5, 5, 11, 11, 4),

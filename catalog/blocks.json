@@ -1975,6 +1975,7 @@
       },
       "settings": [
         "brightness",
+        "bulb",
         "color",
         "name",
         "spare"
@@ -19995,6 +19996,7 @@
       },
       "settings": [
         "brightness",
+        "bulb",
         "color",
         "name",
         "spare"
@@ -22506,6 +22508,7 @@
       },
       "settings": [
         "brightness",
+        "bulb",
         "color",
         "name",
         "spare"
@@ -26981,6 +26984,7 @@
       },
       "settings": [
         "brightness",
+        "bulb",
         "color",
         "name",
         "spare"
@@ -30705,6 +30709,7 @@
       },
       "settings": [
         "brightness",
+        "bulb",
         "color",
         "name",
         "spare"
@@ -33536,6 +33541,7 @@
       },
       "settings": [
         "brightness",
+        "bulb",
         "color",
         "name",
         "spare"
@@ -37049,6 +37055,7 @@
       },
       "settings": [
         "brightness",
+        "bulb",
         "color",
         "name",
         "spare"
@@ -50623,6 +50630,7 @@
       },
       "settings": [
         "brightness",
+        "bulb",
         "color",
         "name",
         "spare"
@@ -52018,6 +52026,7 @@
       },
       "settings": [
         "brightness",
+        "bulb",
         "color",
         "name",
         "spare"
@@ -57191,6 +57200,7 @@
       },
       "settings": [
         "brightness",
+        "bulb",
         "color",
         "name",
         "spare"
@@ -60152,6 +60162,7 @@
       },
       "settings": [
         "brightness",
+        "bulb",
         "color",
         "name",
         "spare"
@@ -78161,6 +78172,7 @@
       },
       "settings": [
         "brightness",
+        "bulb",
         "color",
         "name",
         "spare"
@@ -81073,6 +81085,7 @@
       },
       "settings": [
         "brightness",
+        "bulb",
         "color",
         "name",
         "spare"
@@ -86364,6 +86377,7 @@
       },
       "settings": [
         "brightness",
+        "bulb",
         "color",
         "name",
         "spare"
@@ -92408,6 +92422,7 @@
       },
       "settings": [
         "brightness",
+        "bulb",
         "color",
         "name",
         "spare"
@@ -93374,6 +93389,7 @@
       },
       "settings": [
         "brightness",
+        "bulb",
         "color",
         "name",
         "spare"
@@ -94464,6 +94480,7 @@
       },
       "settings": [
         "brightness",
+        "bulb",
         "color",
         "name",
         "spare"
@@ -98596,6 +98613,7 @@
       },
       "settings": [
         "brightness",
+        "bulb",
         "color",
         "name",
         "spare"
@@ -101548,6 +101566,7 @@
       },
       "settings": [
         "brightness",
+        "bulb",
         "color",
         "name",
         "spare"
@@ -105601,6 +105620,7 @@
       },
       "settings": [
         "brightness",
+        "bulb",
         "color",
         "name",
         "spare"
@@ -124452,6 +124472,7 @@
       },
       "settings": [
         "brightness",
+        "bulb",
         "color",
         "name",
         "spare"
@@ -127283,6 +127304,7 @@
       },
       "settings": [
         "brightness",
+        "bulb",
         "color",
         "name",
         "spare"
@@ -141789,6 +141811,7 @@
       },
       "settings": [
         "brightness",
+        "bulb",
         "color",
         "name",
         "spare"

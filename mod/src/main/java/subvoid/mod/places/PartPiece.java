@@ -197,7 +197,9 @@ final class PartPiece extends StructurePiece {
         if (note != null) settings.putString(Locker.NOTE, note);
         Level.Design design = CompoundKind.design(name, depth);
         if (design != null && entity instanceof Lights.Light) {
-            settings.putString(Lights.Light.BRIGHTNESS, String.valueOf(design.light(Part.bright(settings))));
+            int own = Part.bright(settings);
+            settings.putString(Lights.Light.BRIGHTNESS, String.valueOf(design.light(own)));
+            settings.putString(Lights.Light.BULB, String.valueOf(design.bulb(own)));
             if (Part.off(settings, design)) tag.putBoolean(Lights.Light.DISABLED, true);
         }
         if (!settings.isEmpty()) tag.put("settings", settings);

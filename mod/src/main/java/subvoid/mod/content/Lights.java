@@ -99,6 +99,9 @@ public final class Lights {
         /** Site files can choose these. Whatever comes over the data wire later counts more. */
         private static final String COLOR = "color";
         public static final String BRIGHTNESS = "brightness";
+        /** How many lumens it has compared to a usual one, in percent, for a place that is meant to be bright. It needs no more power. */
+        public static final String BULB = "bulb";
+        private static final int USUAL_BULB = 100, BEST_BULB = 400;
         /** Marks a lamp of a generated place that is only on where the place is meant to be bright. */
         public static final String SPARE = "spare";
         /** Says in what is saved that someone switched it off. */
@@ -109,7 +112,7 @@ public final class Lights {
         final Kind kind;
         private final Glass glass;
         private Glow glow, wanted;
-        private int wait;
+        private int wait, bulb = USUAL_BULB;
         private long received;
 
         Light(BlockPos pos, BlockState state, Kind kind) {
@@ -127,14 +130,14 @@ public final class Lights {
         public final Glow glow() { return glow; }
 
         /** How much light it gives off while it shines. */
-        final int lumens() { return kind.lumens * glow.brightness() / Glow.FULL; }
+        final int lumens() { return kind.lumens * bulb / USUAL_BULB * glow.brightness() / Glow.FULL; }
 
         /** How many times as bright it is as other things of its level. Its level already says how far it is turned down. */
-        public final float strength() { return Lumens.strength(kind.lumens, kind.reach); }
+        public final float strength() { return Lumens.strength((double) kind.lumens * bulb / USUAL_BULB, kind.reach); }
 
         // Orders
 
-        @Override public Set<String> settingNames() { return Set.of(NAME, COLOR, BRIGHTNESS, SPARE); }
+        @Override public Set<String> settingNames() { return Set.of(NAME, COLOR, BRIGHTNESS, BULB, SPARE); }
 
         @Override public void receive(String port, Frame frame) { if (frame.topic().equals(Frame.SET)) tell(frame.body()); }
 
@@ -206,6 +209,7 @@ public final class Lights {
         protected void loadAdditional(CompoundTag tag, HolderLookup.Provider registries) {
             super.loadAdditional(tag, registries);
             wanted = new Glow(!tag.getBoolean(DISABLED), 0, Glow.FULL);
+            bulb = Math.clamp(setting(BULB, USUAL_BULB), 1, BEST_BULB);
             glow = wanted = tag.contains(COLOR) ? read(tag, wanted.on()) : chosen();
         }
 
@@ -220,12 +224,14 @@ public final class Lights {
         protected void writeClient(CompoundTag tag) {
             write(tag, glow);
             tag.putBoolean("on", glow.on());
+            tag.putShort(BULB, (short) bulb);
         }
 
         @Override
         protected void readClient(CompoundTag tag) {
             if (!tag.contains(COLOR)) return;
             glow = read(tag, tag.getBoolean("on"));
+            if (tag.contains(BULB)) bulb = tag.getShort(BULB);
             if (level == null) return;
             shine();
             clientListener.accept(worldPosition);
