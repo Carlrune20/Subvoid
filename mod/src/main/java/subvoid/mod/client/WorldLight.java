@@ -34,7 +34,8 @@ public final class WorldLight {
     private static final ModConfigSpec.IntValue DISTANCE = OPTIONS.comment("How many blocks away shadows are drawn.").defineInRange("shadow_distance", 80, 32, 128);
     private static final ModConfigSpec.IntValue PIXELS = OPTIONS.comment("How sharp shadows are: the width of their two pictures in pixels. 2048 is quicker, 8192 is sharper.").defineInRange("shadow_pixels", 4096, 1024, 8192);
     static final ModConfigSpec.BooleanValue REFLECTIONS = OPTIONS.comment("Water, glass and smooth things mirror what is around them. Part of the world light.").define("reflections", true);
-    static final ModConfigSpec.IntValue REFLECTION_STEPS = OPTIONS.comment("How far reflections look for things in the picture. 12 is quicker and shows only what is close, 40 reaches the horizon.").defineInRange("reflection_steps", 28, 8, 48);
+    static final ModConfigSpec.IntValue REFLECTION_STEPS = OPTIONS.comment("How finely reflections look for things in the picture. 12 is quicker, 40 finds thin things far away.").defineInRange("reflection_steps", 28, 8, 48);
+    static final ModConfigSpec.BooleanValue CLEAR_WATER = OPTIONS.comment("Water has waves and depth instead of the usual texture. Only together with reflections.").define("clear_water", true);
     static final ModConfigSpec.BooleanValue MATERIALS = OPTIONS.comment("All blocks have relief and shine by what they are made of, such as steel, wet clay or polished stone. Part of the world light.").define("materials", true);
     static final ModConfigSpec.IntValue MATERIAL_DISTANCE = OPTIONS.comment("How many blocks away relief and shine are drawn.").defineInRange("material_distance", 64, 16, 256);
     static final ModConfigSpec.BooleanValue FAR_LAND = OPTIONS.comment("Land far beyond the render distance, in a simpler shape.").define("far_land", true);
@@ -61,7 +62,12 @@ public final class WorldLight {
         Minecraft minecraft = Minecraft.getInstance();
         ClientLevel level = minecraft.level;
         if (event.getStage() == RenderLevelStageEvent.Stage.AFTER_SKY && active(level)) Shine.collect();
-        if (event.getStage() == RenderLevelStageEvent.Stage.AFTER_BLOCK_ENTITIES && active(level)) Shine.keepDepth(minecraft);
+        if (event.getStage() == RenderLevelStageEvent.Stage.AFTER_BLOCK_ENTITIES && active(level)) {
+            Shine.keepDepth(minecraft);
+            Matrix4f fromScreen = new Matrix4f(event.getProjectionMatrix()).mul(event.getModelViewMatrix()).invert();
+            Mirror.beforeWater(minecraft, level, event.getCamera().getPosition(), fromScreen, !SkyView.clearView(event.getCamera()), event.getPartialTick().getGameTimeDeltaPartialTick(false));
+        }
+        if (event.getStage() == RenderLevelStageEvent.Stage.AFTER_TRANSLUCENT_BLOCKS) Mirror.afterWater();
         if (event.getStage() != RenderLevelStageEvent.Stage.AFTER_LEVEL || !active(level)) return;
         float partialTick = event.getPartialTick().getGameTimeDeltaPartialTick(false);
         Vector3f sun = SkyView.sun(level, partialTick), light = sun.y > -0.02f ? sun : SkyView.moon(level, partialTick);
@@ -118,6 +124,9 @@ public final class WorldLight {
         SkyShaders.light.setSampler("Soft", soft.getColorTextureId());
         SkyShaders.light.safeGetUniform("Pixel").set(1f / main.width, 1f / main.height);
         SkyShaders.light.safeGetUniform("InFluid").set(SkyView.clearView(event.getCamera()) ? 0f : 1f);
+        SkyShaders.light.setSampler("SolidDepth", Shine.solidDepth());
+        SkyShaders.light.safeGetUniform("ClearWater").set(surfaces && Mirror.clearWater() ? 1f : 0f);
+        Mirror.setWaves(SkyShaders.light, level, camera, partialTick);
         Mirror.set(SkyShaders.light, surfaces);
         draw(SkyShaders.light, copy);
         if (surfaces && Mirror.on() && SkyView.clearView(event.getCamera())) {
@@ -127,6 +136,7 @@ public final class WorldLight {
             SkyShaders.mirror.safeGetUniform("ToScreen").set(new Matrix4f(event.getProjectionMatrix()).mul(event.getModelViewMatrix()));
             SkyShaders.mirror.safeGetUniform("SunDirection").set(sun);
             LampLight.set(SkyShaders.mirror, camera);
+            LampLight.setList(SkyShaders.mirror, level, camera);
             FarLand.set(SkyShaders.mirror);
             Mirror.draw(copy, main);
         } else {

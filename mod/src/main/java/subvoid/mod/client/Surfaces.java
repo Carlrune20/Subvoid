@@ -9,6 +9,7 @@ import com.mojang.logging.LogUtils;
 import java.io.IOException;
 import java.io.InputStream;
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.HashMap;
 import java.util.HashSet;
 import java.util.List;
@@ -56,6 +57,8 @@ final class Surfaces {
     private static final ResourceLocation LIST = Subvoid.id("materials.json");
     /** What stands in blue for each kind of thing. The shader says the same numbers. */
     private static final int WATER = 128, GLASS = 255;
+    /** How smooth flowing water is, which tells it from still water and from water behind glass. */
+    private static final float FLOWS = 0.9f;
     private static final int OPAQUE = 250;
     /** Larger textures are sheets with many sides on them, whose edges do not meet. */
     private static final int WHOLE_SIDE = 32;
@@ -113,11 +116,13 @@ final class Surfaces {
         String text = name.toString();
         boolean water = name.getPath().startsWith("block/water_") && name.getNamespace().equals(ResourceLocation.DEFAULT_NAMESPACE);
         Rule rule = rules.stream().filter(r -> r.names.matcher(text).matches()).findFirst().orElse(null);
-        Material material = water ? new Material(1, 0.05f, 0) : rule != null ? rule.material : profiles.getOrDefault(name, PLAIN);
+        Material material = water ? new Material(name.getPath().equals("block/water_flow") ? FLOWS : 1, 0.05f, 0) : rule != null ? rule.material : profiles.getOrDefault(name, PLAIN);
         boolean glass = !water && rule != null && rule.glass;
         int[] normal = file(files, name, "_n", width, height), shine = file(files, name, "_s", width, height);
         if (normal == null) normal = Relief.normals(pixels, width, glass ? 0 : material.relief(), width == height && width <= WHOLE_SIDE);
         if (shine == null) shine = Relief.shine(pixels, material);
+        // Water is the same everywhere, whatever its texture looks like
+        if (water) Arrays.fill(shine, Math.round(material.smooth() * 255) << 16 | Math.round(material.shine() * 255) << 8);
         for (int y = 0; y < height; y++) for (int x = 0; x < width; x++) {
             int i = y * width + x, alpha = pixels[i] >>> 24;
             // Anything that lets some light through counts as glass, such as the dome of a beacon

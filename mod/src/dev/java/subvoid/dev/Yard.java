@@ -218,6 +218,8 @@ final class Yard {
         yard.lit(17, 2, 2, "bulkhead_wall_lamp", Direction.SOUTH, "warm", Direction.NORTH);
         yard.lit(21, 2, 2, "bulkhead_wall_lamp", Direction.SOUTH, "white", Direction.NORTH);
         for (int z = 6; z < 12; z++) for (int y = 0; y < 3; y++) yard.set(25, y, z, z < 8 ? named("reinforced_glass") : z < 10 ? named("tinted_glass") : Blocks.GLASS.defaultBlockState());
+        yard.set(11, 3, 8, Blocks.WATER.defaultBlockState());
+        for (int x : new int[] {15, 19, 23}) yard.set(x, 0, 3, Blocks.LANTERN.defaultBlockState());
         level.setDayTime(night ? 18000 : 10600);
         Skies.set(level, night ? "nebula_night" : "low_sun");
         level.getServer().tickRateManager().setFrozen(false);

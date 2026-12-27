@@ -8,7 +8,8 @@ Both have a switch in the list of mods, under Subvoid, Config, and both are part
 | Setting | What it does |
 | --- | --- |
 | Reflections | Water, glass and smooth things as mirrors |
-| Reflection steps | How far they look for things in the picture. Fewer is quicker |
+| Reflection steps | How finely they look for things in the picture. Fewer is quicker, more finds thin things far away |
+| Clear water | Water with waves and depth instead of its texture. Only together with reflections |
 | Materials | Relief and shine on all blocks. Water and glass still mirror without it |
 | Material distance | How many blocks away that is drawn |
 
@@ -17,6 +18,15 @@ Both have a switch in the list of mods, under Subvoid, Config, and both are part
 It shows what is in the picture already. Things behind you or outside the picture are not in it, and at their place there is the sky, with
 its clouds, sun and stars, or under a roof the light of the lamps there. People, machines that turn and blocks that are moving are
 mirrored, but mirror nothing themselves.
+
+The 48 closest lamps, up to 32 blocks away, also leave a bright spot on everything that is a little smooth. They do that outside the
+picture too. A wall between a lamp and a surface keeps the spot away.
+
+## Water
+
+Water has no texture. Waves of many sizes run over it, higher in the open than under a roof, and rain makes it rougher. They bend what
+is below, and the sun draws moving bright lines on the ground. The deeper water is, the more of its color it has, which is that of
+the biome. Falling water has white streaks that run down. Without reflections, and with Clear water off, water looks as usual.
 
 ## Glow through water and glass
 
@@ -46,4 +56,5 @@ A texture pack can also bring painted maps in the layout called LabPBR, next to 
 
 `Surfaces.java` makes two pictures with the same places as the picture of all block textures. `Mirror.java` draws the blocks in view once
 more with them (`material.fsh`), into a picture that says for each pixel which way it leans, how smooth it is and how it shines. `light.fsh` lights the
-relief by the sun and by the lamps nearby. `mirror.fsh` comes last and follows light through the finished picture. `veil.fsh` decides how much of a glow comes through water and glass.
+relief by the sun and by the lamps nearby. `mirror.fsh` comes last. It follows light through the finished picture, in even steps over the screen, and adds the spots of the lamps that `LampLight.java` lists.
+The game draws water with `water.fsh` in place of its own shader for water and glass, `waves.glsl` has the waves, and `light.fsh` bends what is below and lights it. `veil.fsh` decides how much of a glow comes through water and glass.

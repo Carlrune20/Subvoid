@@ -3,34 +3,34 @@
 // Blocks once more, but instead of their color this says which way each pixel leans and how it mirrors light
 #moj_import <subvoid:surface.glsl>
 
+#moj_import <subvoid:waves.glsl>
+
 uniform sampler2D Sampler0;
 uniform sampler2D Normals;
 uniform sampler2D Shines;    // smooth, shine, and what it is: 0.5 for water, 1 for glass
 uniform sampler2D Behind;    // depth of the finished picture
 uniform float Materials;     // 0 if the player only wants water and glass
 uniform float Clear;         // 1 for what is drawn like glass, with the frames of windows
-uniform vec3 Eye64;          // where the camera is, starting over every 64 blocks
-uniform float Clock;         // seconds
-uniform float Rain;
-
 in vec2 at;
 in vec3 here;
 in float sky;
 
 out vec4 fragColor;
 
-const float TURN = 6.2832 / 64.0;
-
-// Slow swell and small ripples. Every wave fits 64 blocks, so that they meet where the numbers start over
-vec2 wave(vec2 p, vec2 way, float speed, float height) { return way * (cos(dot(p, way) * TURN + Clock * speed) * height / length(way)); }
-
-vec3 water(vec3 side, float far) {
-    vec2 p = here.xz + Eye64.xz;
-    vec2 lean = wave(p, vec2(9.0, 5.0), 0.9, 0.012) + wave(p, vec2(-7.0, 12.0), 1.1, 0.010) + wave(p, vec2(23.0, -14.0), 1.7, 0.010);
-    lean += (wave(p, vec2(41.0, 37.0), 2.3, 0.009) + wave(p, vec2(-58.0, 33.0), 2.9, 0.008) + wave(p, vec2(17.0, 83.0), 3.4, 0.007)) / (1.0 + far * 0.04);
-    lean += (wave(p, vec2(131.0, 90.0), 7.0, 0.03) + wave(p, vec2(-97.0, 141.0), 8.3, 0.03)) * Rain / (1.0 + far * 0.10);
-    lean /= 1.0 + far * 0.006;
-    return normalize(side + vec3(-lean.x, 0.0, -lean.y) * abs(side.y));
+// Which way water leans, and how much of its waves is too small to see
+vec4 water(vec3 side, bool falling) {
+    vec3 p = here + Eye64;
+    if (abs(side.y) < 0.3) {
+        if (!falling) return vec4(side, 0.0);
+        // It runs down
+        vec3 along = normalize(vec3(-side.z, 0.0, side.x));
+        vec2 q = vec2(dot(p, along), p.y + Clock * 3.0);
+        vec3 found = waves(q, length(fwidth(q)) * 0.5, 0.8);
+        return vec4(normalize(side - along * found.x - vec3(0.0, found.y * 0.4, 0.0)), found.z);
+    }
+    // Water under a roof is calm
+    vec3 found = waves(p.xz, max(length(dFdx(p.xz)), length(dFdy(p.xz))) * 0.5, mix(0.3, 1.0, smoothstep(4.0, 15.0, sky)));
+    return vec4(normalize(side - vec3(found.x, 0.0, found.y) * sign(side.y)), found.z);
 }
 
 void main() {
@@ -48,8 +48,11 @@ void main() {
     vec3 side = normalize(cross(px, py));
     if (dot(side, here) > 0.0) side = -side;
     vec3 leaning = side;
-    float far = length(here);
-    if (kind > 0.25 && kind < 0.75) leaning = water(side, far);
+    if (kind > 0.25 && kind < 0.75) {
+        vec4 found = water(side, shine.r < 0.95);
+        leaning = found.xyz;
+        shine.r = 1.0 - clamp(sqrt(found.w) * 1.6, 0.0, 0.4);
+    }
     else if (Materials > 0.5) {
         vec2 tx = dFdx(at), ty = dFdy(at);
         float turn = tx.x * ty.y - ty.x * tx.y;

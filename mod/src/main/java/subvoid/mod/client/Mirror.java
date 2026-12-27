@@ -9,6 +9,7 @@ import com.mojang.blaze3d.vertex.VertexFormat;
 import java.util.List;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.ClientLevel;
+import net.minecraft.client.renderer.GameRenderer;
 import net.minecraft.client.renderer.RenderType;
 import net.minecraft.client.renderer.ShaderInstance;
 import net.minecraft.client.renderer.chunk.SectionRenderDispatcher.RenderSection;
@@ -33,10 +34,41 @@ final class Mirror {
     private static final int WAVE_TICKS = 72_000;
 
     private static RenderTarget surface, dome;
+    /** The shader that the game draws water and glass with, while ours is in its place. */
+    private static ShaderInstance usual;
 
     private Mirror() {}
 
     static boolean on() { return WorldLight.REFLECTIONS.get(); }
+
+    /** Whether water has waves and depth instead of its texture. */
+    static boolean clearWater() { return on() && WorldLight.CLEAR_WATER.get() && SkyShaders.water != null; }
+
+    /** The game draws water and glass next. It does so with our shader, which leaves out the texture of water. */
+    static void beforeWater(Minecraft minecraft, ClientLevel level, Vec3 camera, Matrix4f fromScreen, boolean inFluid, float partialTick) {
+        afterWater();
+        if (!clearWater() || !Surfaces.ready(minecraft)) return;
+        ShaderInstance shader = SkyShaders.water;
+        shader.setSampler("Shines", Surfaces.shines());
+        shader.setSampler("SolidDepth", Shine.solidDepth());
+        shader.safeGetUniform("FromScreen").set(fromScreen);
+        shader.safeGetUniform("InFluid").set(inFluid ? 1f : 0f);
+        setWaves(shader, level, camera, partialTick);
+        usual = GameRenderer.rendertypeTranslucentShader;
+        GameRenderer.rendertypeTranslucentShader = shader;
+    }
+
+    static void afterWater() {
+        if (usual != null) GameRenderer.rendertypeTranslucentShader = usual;
+        usual = null;
+    }
+
+    /** Gives a shader with {@code waves.glsl} what it needs. */
+    static void setWaves(ShaderInstance shader, ClientLevel level, Vec3 camera, float partialTick) {
+        shader.safeGetUniform("Eye64").set((float) Mth.positiveModulo(camera.x, 64), (float) Mth.positiveModulo(camera.y, 64), (float) Mth.positiveModulo(camera.z, 64));
+        shader.safeGetUniform("Clock").set((level.getGameTime() % WAVE_TICKS + partialTick) / 20);
+        shader.safeGetUniform("Rain").set(level.getRainLevel(partialTick));
+    }
 
     /** Draws the whole sky into a small picture, with the numbers that the shader has already. */
     static void drawSky(ShaderInstance sky) {
@@ -77,9 +109,7 @@ final class Mirror {
         shader.setSampler("Shines", Surfaces.shines());
         shader.setSampler("Behind", main.getDepthTextureId());
         shader.safeGetUniform("Materials").set(materials ? 1f : 0f);
-        shader.safeGetUniform("Eye64").set((float) Mth.positiveModulo(camera.x, 64), (float) Mth.positiveModulo(camera.y, 64), (float) Mth.positiveModulo(camera.z, 64));
-        shader.safeGetUniform("Clock").set((level.getGameTime() % WAVE_TICKS + partialTick) / 20);
-        shader.safeGetUniform("Rain").set(level.getRainLevel(partialTick));
+        setWaves(shader, level, camera, partialTick);
         shader.setDefaultUniforms(VertexFormat.Mode.QUADS, view, projection, minecraft.getWindow());
         Uniform offset = shader.CHUNK_OFFSET;
         double reach = WorldLight.MATERIAL_DISTANCE.get() + SECTION;
@@ -111,7 +141,7 @@ final class Mirror {
         GL13.glActiveTexture(GL13.GL_TEXTURE0 + SURFACE_UNIT);
         GL11.glBindTexture(GL11.GL_TEXTURE_2D, surfaces ? surface.getColorTextureId() : 0);
         GL13.glActiveTexture(GlStateManager._getActiveTexture());
-        shader.safeGetUniform("Materials").set(surfaces && WorldLight.MATERIALS.get() ? 1f : 0f);
+        shader.safeGetUniform("Materials").set(surfaces && WorldLight.MATERIALS.get() ? on() ? 2f : 1f : 0f);
     }
 
     /** Draws the finished picture once more, with reflections in it. */
@@ -121,6 +151,7 @@ final class Mirror {
         set(shader, true);
         setSky(shader);
         shader.setSampler("Color", from.getColorTextureId());
+        shader.setSampler("Bright", Shine.shown());
         shader.setSampler("SurfaceDepth", surface.getDepthTextureId());
         shader.safeGetUniform("Steps").set((float) WorldLight.REFLECTION_STEPS.get());
         WorldLight.draw(shader, to);
