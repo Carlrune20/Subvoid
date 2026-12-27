@@ -104,8 +104,8 @@ vec4 around(vec3 there, vec4 otherwise) {
     vec2 room;
     vec4 lamp = lampAt(there, room);
     if (room.g < 0.3) return otherwise;
-    float level = min(lamp.a / room.g, 1.0) * 15.0, sky = min(room.r / room.g, 1.0) * 15.0;
-    vec3 dark = texture(LightMap, vec2(0.5, sky + 0.5) / 16.0).rgb, lit = texture(LightMap, vec2(level + 0.5, sky + 0.5) / 16.0).rgb;
+    float sky = min(room.r / room.g, 1.0) * 15.0;
+    vec3 dark = texture(LightMap, vec2(0.5, sky + 0.5) / 16.0).rgb, lit = lampShown(lampSum(there, room.g), sky);
     vec3 color = dark + max(lit - dark, 0.0) * (lamp.a > 0.002 ? lamp.rgb / lamp.a : vec3(1.0));
     vec3 edge = smoothstep(vec3(0.40), vec3(0.46), abs(there) / FIELD);
     return mix(vec4(color * 0.32, smoothstep(9.0, 14.5, sky)), vec4(color * 0.32, 1.0), max(edge.x, max(edge.y, edge.z)));
