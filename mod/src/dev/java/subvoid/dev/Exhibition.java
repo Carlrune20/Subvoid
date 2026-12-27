@@ -73,7 +73,7 @@ final class Exhibition {
     private static final Logger LOG = LoggerFactory.getLogger(Exhibition.class);
     private static final String PREFIX = "map:", WORLD = "Subvoid Showcase", ASKED = System.getProperty("subvoid.views", "");
     private static final long SEED = 1;
-    private static final int WIDTH = 124, HEIGHT = 20, LENGTH = 33, ROOM = 16;
+    private static final int WIDTH = 124, HEIGHT = 36, LENGTH = 33, ROOM = 16;
     /** What sticks out of the long walls. The site has this much more on both sides, and places here count from the wall. */
     private static final int EDGE = 2;
     /** How far around the middle of the world it looks for a flat place, and in which steps. */
@@ -86,14 +86,17 @@ final class Exhibition {
     }
 
     private static final List<View> ALL = List.of(
-            new View("outside", -26, 20, 58, 40, 5, 16, 200), new View("entrance", -7, 3.8, 18, 4, 5, 16.5), new View("side", 24, 4, 52, 60, 6, 33, 160), new View("corridor", 12.5, 3.8, 16.5, 60, 3.4, 16),
+            new View("outside", -26, 20, 58, 40, 5, 16, 200), new View("entrance", -7, 3.8, 18, 4, 5, 16.5, 200), new View("side", 24, 4, 52, 60, 6, 33, 160), new View("corridor", 12.5, 3.8, 16.5, 60, 3.4, 16),
             new View("power", 18.5, 4.6, 11.8, 9, 3.8, 1), new View("power-grid", 13, 4.2, 7, 5, 4.4, 6.5), new View("lights", 28, 4, 11.8, 28, 4, 1), new View("lights-mixing", 27, 4, 5, 34, 3.6, 12),
             new View("gears", 47.5, 5, 9.5, 42, 4, 2), new View("gears-shifting", 45, 5, 8, 50, 3.8, 3.5), new View("moving", 60, 4.4, 12.3, 61, 4, 3), new View("hoist", 62, 4, 9, 54, 4, 4),
             new View("computers", 76, 4.2, 12.2, 76, 4.2, 1), new View("computers-terminals", 76, 4.2, 7.2, 69, 3.6, 7), new View("computers-desk", 77, 4.2, 6.5, 84, 3.4, 6.5), new View("computers-wall", 76, 4.6, 5.6, 76, 5.2, 1),
             new View("computers-patch", 78, 4.4, 7, 80.5, 4.4, 13), new View("computers-monitors", 80.5, 4.1, 4, 81.2, 4.9, 1), new View("chips", 92, 4.2, 12, 90, 4.4, 1), new View("vault", 91, 4.2, 11, 98, 4, 6), new View("radio", 112, 4.6, 12, 104, 4, 1, 160), new View("pulse", 108, 4.2, 4, 114.5, 3.4, 9),
             new View("archive", 17.5, 5, 20.8, 9, 4.2, 30), new View("theater", 28, 4.6, 20.8, 28, 4.8, 31), new View("theater-later", 28, 4.6, 20.8, 28, 4.8, 31, 90), new View("armory", 47, 4.4, 21.5, 43, 4.2, 31),
             new View("range", 58, 4.4, 25.5, 80, 3.6, 25.5), new View("course", 98, 5, 20.8, 91, 3.4, 27), new View("care", 114, 4.8, 20.8, 107, 3.8, 30, 160), new View("elevator", 113, 4, 16.5, 121, 4, 16),
-            new View("deck", 112, 15.4, 27, 60, 11.5, 6), new View("skies", 40.5, 13.4, 13, 40.5, 13.6, 2));
+            new View("deck", 112, 15.4, 27, 60, 11.5, 6), new View("roof-solar", 52, 14, 30, 64, 12, 24, 200), new View("roof-wind", 82, 14, 31, 94, 17, 20, 300), new View("range-glass", 73, 4.6, 25, 82, 5, 25), new View("parts", 44.5, 4.6, 27, 44.5, 4.6, 20),
+            new View("path", -2, 3.9, 17, 3, 4.2, 19.4, 160), new View("yard", 3, 9, 47, 60, 3, 44, 160), new View("water", 30, 4, 46.5, 40, 2, 34), new View("well", 90, 5, 46, 90, 3, 36), new View("places", 13.5, 4, 45, 13.5, 4, 36),
+            new View("stores", 12, 4, 56, 11.5, 3.4, 67), new View("blocks", 30.5, 4, 56, 30.5, 4, 69), new View("blocks-side", 34, 4, 60, 20, 4.4, 62), new View("networks", 50.5, 4.2, 56, 48.5, 3.4, 66), new View("gate", 78, 3.8, 45, 78, 3.6, 52),
+            new View("steam", 78, 8, 68, 78, 4, 52), new View("steam-pool", 67, 9, 66.5, 60, 4, 57), new View("steam-core", 90, 5, 65, 90, 4, 54), new View("steam-inside", 61, 9, 63.5, 61, 4, 57), new View("guards", 108, 4.4, 53.5, 113, 3, 66), new View("guards-buttons", 112, 4, 55.7, 112, 4, 51), new View("guards-fight", 120, 6, 58, 108, 2.6, 65, 160), new View("skies", 40.5, 13.4, 13, 40.5, 13.6, 2));
     private static final List<View> VIEWS = asked() ? ALL.stream().filter(view -> ASKED.equals(PREFIX + "all") || Arrays.stream(ASKED.substring(PREFIX.length()).split(",")).anyMatch(view.name::equals)).toList() : List.of();
 
     /** Where the lowest corner of the site is. */
@@ -118,7 +121,7 @@ final class Exhibition {
             return;
         }
         var settings = new LevelSettings(WORLD, GameType.CREATIVE, false, Difficulty.PEACEFUL, true, new GameRules(), WorldDataConfiguration.DEFAULT);
-        mc.createWorldOpenFlows().createFreshLevel(WORLD, settings, new WorldOptions(SEED, false, false),
+        mc.createWorldOpenFlows().createFreshLevel(WORLD, settings, new WorldOptions(SEED, true, false),
                 access -> access.registryOrThrow(Registries.WORLD_PRESET).getHolderOrThrow(WorldPresets.NORMAL).value().createWorldDimensions(), mc.screen);
     }
 
@@ -150,7 +153,10 @@ final class Exhibition {
         }
         View next = VIEWS.get(view++);
         due = ticks + next.delay;
-        mc.getSingleplayerServer().execute(() -> look(player, next));
+        mc.getSingleplayerServer().execute(() -> {
+            if (next.name.equals("guards-fight")) Wing.fight(level);
+            look(player, next);
+        });
     }
 
     private static void look(ServerPlayer player, View view) {
@@ -163,7 +169,7 @@ final class Exhibition {
     }
 
     private static void report(ServerLevel level) {
-        for (BlockPos pos : BlockPos.betweenClosed(corner, corner.offset(WIDTH, HEIGHT, LENGTH)))
+        for (BlockPos pos : BlockPos.betweenClosed(corner.offset(0, Wing.AT.getY(), 0), corner.offset(WIDTH, HEIGHT, Wing.AT.getZ() + Wing.LENGTH)))
             if (level.getBlockEntity(pos) instanceof MachineBlockEntity machine)
                 LOG.info("EXHIBITION {} {} {}: {}", pos.subtract(corner).toShortString(), machine.address(), BuiltInRegistries.BLOCK.getKey(machine.getBlockState().getBlock()).getPath(), machine.reading());
     }
@@ -176,7 +182,7 @@ final class Exhibition {
         double least = Double.MAX_VALUE;
         for (int x = -SEARCH; x <= SEARCH; x += STEP) for (int z = -SEARCH; z <= SEARCH; z += STEP) {
             double low = Double.MAX_VALUE, high = -Double.MAX_VALUE, far = 0;
-            for (int i = -10; i <= WIDTH + 10; i += 12) for (int j = -10; j <= LENGTH + 10; j += 10) {
+            for (int i = -10; i <= WIDTH + 10; i += 12) for (int j = -10; j <= Wing.AT.getZ() + Wing.LENGTH + 10; j += 10) {
                 double height = land.at(x + i, z + j).height();
                 low = Math.min(low, height);
                 high = Math.max(high, height);
@@ -193,8 +199,8 @@ final class Exhibition {
 
     private static void build(Minecraft mc, ServerLevel level) {
         BlockState concrete = Content.CONCRETE.get().defaultBlockState(), steel = Content.STEEL_PLATE.get().defaultBlockState(), air = Blocks.AIR.defaultBlockState();
-        for (int x = -4; x < WIDTH + 4; x++) for (int z = -4 - EDGE; z < LENGTH + EDGE + 4; z++) {
-            boolean under = x >= 0 && z >= -EDGE && x < WIDTH && z < LENGTH + EDGE;
+        for (int x = -4; x < WIDTH + 4; x++) for (int z = -4 - EDGE; z < Wing.AT.getZ() + Wing.LENGTH + 4; z++) {
+            boolean under = x >= 0 && z >= -EDGE && x < WIDTH && z < Wing.AT.getZ() + Wing.LENGTH;
             int ground = level.getChunkAt(corner.offset(x, 0, z)).getHeight(Heightmap.Types.WORLD_SURFACE, corner.getX() + x, corner.getZ() + z);
             for (int y = corner.getY() + (under ? 0 : 1); y <= ground; y++) level.setBlock(corner.offset(x, y - corner.getY(), z), air, Block.UPDATE_CLIENTS);
             for (int y = -1; under && y > -40 && !holds(level, corner.offset(x, y, z)); y--) level.setBlock(corner.offset(x, y, z), concrete, Block.UPDATE_CLIENTS);
@@ -217,6 +223,8 @@ final class Exhibition {
         course(level);
         care(level);
         skies(level);
+        roof(level);
+        Wing.build(level, corner);
         GameRules rules = level.getGameRules();
         rules.getRule(GameRules.RULE_COMMANDBLOCKOUTPUT).set(false, level.getServer());
         rules.getRule(GameRules.RULE_SPAWN_RADIUS).set(0, level.getServer());
@@ -247,17 +255,20 @@ final class Exhibition {
     private static String scale(double size) { return ",transformation:{left_rotation:[0f,0f,0f,1f],right_rotation:[0f,0f,0f,1f],translation:[0f,0f,0f],scale:[" + size + "f," + size + "f," + size + "f]}"; }
 
     /** Letters on a wall, which look towards this side. @param wide the blocks that a line may take */
-    private static void text(ServerLevel level, double x, double y, double z, Direction way, double size, double wide, String color, String words) {
+    static void text(ServerLevel level, double x, double y, double z, Direction way, double size, double wide, String color, String words) {
         String text = "{\"text\":\"" + words + "\",\"color\":\"" + color + "\"}";
         add(level, x, y, z, way, "id:\"minecraft:text_display\",text:'" + text.replace("'", "\\'") + "',line_width:" + Math.round(40 * wide / size) + ",background:" + (size > 1 ? "0" : "-1072689136") + scale(size));
     }
 
-    private static void label(ServerLevel level, double x, double y, double z, Direction way, double wide, String words) { text(level, x, y, z, way, 0.75, wide, "white", words); }
+    static void label(ServerLevel level, double x, double y, double z, Direction way, double wide, String words) { text(level, x, y, z, way, 0.75, wide, "white", words); }
 
     /** Something large on a wall, with its name below it. */
-    private static void show(ServerLevel level, double x, double y, double z, Direction way, double size, ItemStack stack) {
+    private static void show(ServerLevel level, double x, double y, double z, Direction way, double size, ItemStack stack) { show(level, x, y, z, way, size, stack, ""); }
+
+    /** @param components what is special about it, as in a command */
+    static void show(ServerLevel level, double x, double y, double z, Direction way, double size, ItemStack stack, String components) {
         String name = BuiltInRegistries.ITEM.getKey(stack.getItem()).toString();
-        add(level, x, y, z, way, "id:\"minecraft:item_display\",item:{id:\"" + name + "\",count:1},item_display:\"fixed\"" + scale(size));
+        add(level, x, y, z, way, "id:\"minecraft:item_display\",item:{id:\"" + name + "\",count:1" + (components.isEmpty() ? "" : ",components:{" + components + "}") + "},item_display:\"fixed\"" + scale(size));
         text(level, x, y - 0.55 * size - 0.2, z, way, 0.5, 2, "gray", stack.getHoverName().getString());
     }
 
@@ -321,12 +332,12 @@ final class Exhibition {
         }
     }
 
-    private static void glow(ServerLevel level, int x, int y, int z, int light) {
+    static void glow(ServerLevel level, int x, int y, int z, int light) {
         BlockPos at = corner.offset(x, y, z);
         if (level.getBlockState(at).isAir()) level.setBlock(at, Blocks.LIGHT.defaultBlockState().setValue(BlockStateProperties.LEVEL, light), Block.UPDATE_ALL);
     }
 
-    private static ItemStack item(String name, int count) {
+    static ItemStack item(String name, int count) {
         Item item = BuiltInRegistries.ITEM.get(Subvoid.id(name));
         if (!BuiltInRegistries.ITEM.containsKey(Subvoid.id(name))) throw new IllegalArgumentException(name);
         return new ItemStack(item, Math.min(count, item.getDefaultMaxStackSize()));
@@ -345,7 +356,7 @@ final class Exhibition {
         level.addFreshEntity(frame);
     }
 
-    private static void crate(ServerLevel level, int x, int y, int z, List<ItemStack> items) {
+    static void crate(ServerLevel level, int x, int y, int z, List<ItemStack> items) {
         BlockPos at = corner.offset(x, y, z);
         level.setBlock(at, Blocks.LIGHT_GRAY_SHULKER_BOX.defaultBlockState(), Block.UPDATE_ALL);
         Container inside = (Container) level.getBlockEntity(at);
@@ -366,9 +377,10 @@ final class Exhibition {
         for (int z = 21; z <= 31; z++) for (int y = 7; y >= 2; y--) { places.add(new BlockPos(19, y, z)); ways.add(Direction.WEST); }
         for (int x = 18; x >= 6; x--) for (int y = 7; y >= 2; y--) { places.add(new BlockPos(x, y, 31)); ways.add(Direction.NORTH); }
         for (int z = 30; z >= 21; z--) for (int y = 7; y >= 2; y--) { places.add(new BlockPos(5, y, z)); ways.add(Direction.EAST); }
+        for (int side : new int[] {5, 14}) for (int x = side; x <= side + 5; x++) for (int y = 7; y >= 2; y--) { places.add(new BlockPos(x, y, 20)); ways.add(Direction.SOUTH); }
         List<ItemStack> all = new ArrayList<>();
         int x = 8;
-        for (String name : List.of("main", "computers", "electricity", "mechanical", "lights")) {
+        for (String name : List.of("main", "computers", "electricity", "mechanical", "steam", "lights")) {
             List<ItemStack> items = tab(mc, level, name);
             all.addAll(items);
             for (int from = 0; from < items.size(); from += 27) crate(level, x++, 2, 25, items.subList(from, Math.min(from + 27, items.size())));
@@ -378,7 +390,7 @@ final class Exhibition {
         label(level, (8 + x) / 2.0, 3.15, 25.5, Direction.NORTH, 8, "Take anything you like. Look at an item on the wall to read its name");
     }
 
-    private static ItemStack loaded(ItemStack gun) {
+    static ItemStack loaded(ItemStack gun) {
         var numbers = Guns.gun(gun);
         if (numbers != null) ammo(gun).findFirst().ifPresent(round -> Guns.load(gun, new Loaded(numbers.magazine(), round, 0)));
         return gun;
@@ -399,6 +411,13 @@ final class Exhibition {
             level.addFreshEntity(stand);
         }
         label(level, 51.95, 4.8, 25.5, Direction.WEST, 7, "Four sets of armor for anyone, and four that guards wear");
+        String[] parts = {"laser", "sight", "scope", "suppressor", "grip"};
+        double[] along = {37.9, 39.9, 41.4, 47.6, 49.6};
+        for (int i = 0; i < parts.length; i++) {
+            show(level, along[i], 4.6, 20.1, Direction.SOUTH, 1.5, item("cs_cr3", 1), "\"subvoid:mods\":{fitted:[\"" + parts[i] + "\"],laser:65280}");
+            text(level, along[i], 5.5, 20.05, Direction.SOUTH, 0.5, 2, "white", parts[i]);
+        }
+        label(level, 44.5, 6.4, 20.05, Direction.SOUTH, 9, "Parts for rifles, which guards carry");
         List<ItemStack> armor = Arms.ARMOR.stream().map(DeferredItem::toStack).toList();
         crate(level, 40, 2, 25, melee);
         crate(level, 42, 2, 25, armor);
@@ -415,7 +434,7 @@ final class Exhibition {
         label(level, 63.95, 2.4, 22.5, Direction.WEST, 3, "Loaded guns");
         label(level, 63.95, 2.4, 25.5, Direction.WEST, 3, "Ammunition");
         label(level, 63.95, 2.4, 28.5, Direction.WEST, 1.6, "Railgun cells");
-        text(level, 81.95, 6.4, 26, Direction.WEST, 1, 10, "white", "Concrete, steel and a door panel. Which rounds get through?");
+        text(level, 81.95, 6.4, 26, Direction.WEST, 1, 10, "white", "Which rounds get through the walls? Which break the lights and screens?");
         // One in the open that walks, two that stand, and one behind each wall
         target(level, 71.5, 23.5, true, null);
         target(level, 69.5, 27, false, null);
@@ -447,7 +466,7 @@ final class Exhibition {
     }
 
     /** A button on a wall that looks north, with command blocks behind the wall. */
-    private static void button(ServerLevel level, int x, int y, int z, Direction way, String title, String... commands) {
+    static void button(ServerLevel level, int x, int y, int z, Direction way, String title, String... commands) {
         BlockPos wall = corner.offset(x, y, z);
         level.setBlock(wall, Content.STEEL_PLATE.get().defaultBlockState(), Block.UPDATE_ALL);
         for (int i = 0; i < commands.length; i++) {
@@ -501,8 +520,18 @@ final class Exhibition {
         Skies.set(level, "");
     }
 
+    private static void roof(ServerLevel level) {
+        Direction n = Direction.SOUTH, w = Direction.WEST;
+        text(level, 2.98, 4.6, 19.4, w, 1.2, 2.6, "aqua", "New wing to the right");
+        text(level, 3.98 - 1, 6.6, 27.5, w, 1.2, 4, "aqua", "STORAGE, BLOCKS, NETWORKS, STEAM AND GUARDS");
+        label(level, 56.5, 14.2, 24.5, w, 4, "A chip turns these tables toward the sun");
+        label(level, 94.5, 16.2, 25.05, n, 4, "In a storm this chip brakes the rotors");
+        label(level, 119.9, 14.6, 18.95, Direction.NORTH, 3, "Sun and wind power are to the left");
+    }
+
     /** Leaves the player at the door with something in the hands, which the world remembers. */
     private static void welcome(ServerPlayer player) {
+        Wing.calm(player.serverLevel());
         player.removeAllEffects();
         player.getInventory().clearContent();
         ItemStack tablet = item("tablet", 1);
