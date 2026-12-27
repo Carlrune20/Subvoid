@@ -139,6 +139,12 @@ final class Shine {
         main.bindWrite(true);
     }
 
+    /** How far away everything is but water and glass. */
+    static int solidDepth() { return (solid == null ? Minecraft.getInstance().getMainRenderTarget() : solid).getDepthTextureId(); }
+
+    /** What glows, without the parts of it that are out of sight. */
+    static int shown() { return shown.getColorTextureId(); }
+
     /** Draws what machines left in {@link #BUFFERS}. */
     static void machines(Matrix4f view) {
         collecting = false;

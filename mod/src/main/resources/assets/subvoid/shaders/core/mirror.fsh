@@ -13,43 +13,90 @@ uniform sampler2D Color;         // the finished picture, with smaller copies of
 uniform sampler2D SurfaceDepth;
 uniform mat4 ToScreen;           // from blocks around the camera to the picture
 uniform vec4 Air;
-uniform float Steps;             // how far to follow light through the picture
+uniform float Steps;             // how finely to look for things in the picture
+uniform sampler2D Bright;        // what glows, which the picture cannot show as bright as it is
+uniform sampler2D LampList;      // the lamps nearby: below where they are and how large, above their color and level
+uniform int LampCount;
+uniform vec3 LampsFrom;          // where their places are counted from
 
 in vec2 at;
 
 out vec4 fragColor;
 
-const float FIRST = 0.12, LONGER = 1.22;
+const float REACH = 800.0, NEAR = 0.06;
 
 vec3 onScreen(vec3 p) {
     vec4 q = ToScreen * vec4(p, 1.0);
     return q.w <= 0.0 ? vec3(-1.0) : q.xyz / q.w * 0.5 + 0.5;
 }
 
-// How far along its way a ray meets something in the picture, or -1
-float follow(vec3 from, vec3 way, float jitter, out vec2 where_) {
-    float before = 0.0, step_ = FIRST, along = FIRST * (0.4 + jitter);
-    for (int i = 0; i < int(Steps); i++) {
-        vec3 p = onScreen(from + way * along);
-        if (any(lessThan(p.xy, vec2(0.0))) || any(greaterThan(p.xy, vec2(1.0)))) return -1.0;
-        float depth = texture(Depth, p.xy).r;
+// How far in front of the camera something is
+float awayAt(vec2 p, float depth) { return 1.0 / (FromScreen * vec4(vec3(p, depth) * 2.0 - 1.0, 1.0)).w; }
+
+// Where a ray meets something in the picture. It goes in even steps over the picture and not through the world, so that it finds what is far away as well as what is close
+bool follow(vec3 from, vec3 way, float jitter, out vec2 where_) {
+    vec4 first = ToScreen * vec4(from, 1.0), last = ToScreen * vec4(from + way * REACH, 1.0);
+    // Not past the eyes
+    if (last.w < NEAR) last = mix(first, last, (first.w - NEAR) / (first.w - last.w));
+    vec3 a = first.xyz / first.w * 0.5 + 0.5, line = last.xyz / last.w * 0.5 + 0.5 - a;
+    // And not out of the picture
+    vec2 room = (step(vec2(0.0), line.xy) - a.xy) / (abs(line.xy) + 1e-7) * sign(line.xy + 1e-9);
+    float end = min(min(room.x, room.y), 1.0), size = length(line.xy * end * vec2(textureSize(Depth, 0)));
+    if (size < 1.0) return false;
+    float count = min(Steps * 1.6, size), before = 0.0, wasAway = first.w;
+    for (float i = 0.0; i < count; i++) {
+        // Closer together at the start, where things touch what mirrors them
+        float part = (i + 0.3 + 0.7 * jitter) / count, t = end * part * mix(part, 1.0, 0.3);
+        vec3 p = a + line * t;
+        float depth = texture(Depth, p.xy).r, away = awayAt(p.xy, p.z);
         if (depth < p.z && depth < 1.0) {
-            // Somewhere since the last step it went behind something
-            float low = before, high = along;
-            for (int k = 0; k < 6; k++) {
-                float middle = (low + high) * 0.5;
-                vec3 q = onScreen(from + way * middle);
-                if (texture(Depth, q.xy).r < q.z) high = middle; else low = middle;
+            float there = awayAt(p.xy, depth);
+            if (min(away, wasAway) < there + 0.25 + there * 0.03) {
+                float low = before, high = t;
+                for (int k = 0; k < 6; k++) {
+                    float middle = (low + high) * 0.5;
+                    vec3 q = a + line * middle;
+                    if (texture(Depth, q.xy).r < q.z) high = middle; else low = middle;
+                }
+                vec3 q = a + line * high;
+                float found = texture(Depth, q.xy).r, seen = awayAt(q.xy, found);
+                if (found < 1.0 && awayAt(q.xy, q.z) - seen < 0.2 + 0.04 * seen) {
+                    where_ = q.xy;
+                    return true;
+                }
             }
-            where_ = onScreen(from + way * high).xy;
-            float there = length(place(where_, texture(Depth, where_).r)), ray = length(from + way * high);
-            if (ray - there < 0.15 + 0.04 * high) return high;
         }
-        before = along;
-        step_ *= LONGER;
-        along += step_;
+        before = t;
+        wasAway = away;
     }
-    return -1.0;
+    return false;
+}
+
+// The spots that the lamps nearby leave on a surface
+vec3 lampSpots(vec3 here, vec3 side, vec3 dir, float smooth_, float shine) {
+    vec2 room;
+    vec4 lamp = lampAt(here + side * 0.6, room);
+    // Without any light from lamps here all of them are behind something
+    float level = room.g < 0.05 ? 15.0 : min(lamp.a / room.g, 1.0) * 15.0;
+    if (level < 0.3) return vec3(0.0);
+    vec3 sum = vec3(0.0), way = reflect(dir, side);
+    float rough = max(roughness(smooth_), 0.03);
+    for (int i = 0; i < LampCount; i++) {
+        vec4 at = texelFetch(LampList, ivec2(i, 0), 0), color = texelFetch(LampList, ivec2(i, 1), 0);
+        vec3 to = at.xyz + LampsFrom - here;
+        // Light loses one level for each block, and it cannot go diagonally. With less light than that, something is in between
+        float due = color.a - max(abs(to.x) + abs(to.y) + abs(to.z) - 1.0, 0.0);
+        if (due <= 0.0 || dot(to, side) <= 0.0) continue;
+        float open = smoothstep(-3.5, -1.5, level - due) * smoothstep(0.0, 4.0, due);
+        if (open <= 0.0) continue;
+        // The part of the lamp that is closest to the way of the light
+        float far = length(to);
+        vec3 miss = dot(to, way) * way - to;
+        vec3 toLamp = normalize(to + miss * min(at.w / max(length(miss), 0.001), 1.0));
+        float wide = min(rough + at.w / (3.0 * far + 0.5), 1.0), facing = dot(normalize(toLamp - dir), toLamp);
+        sum += color.rgb * open * spot(side, -dir, toLamp, rough) * pow(rough / wide, 0.7) * mirrored(facing, smooth_, max(shine, 0.05)) / (1.0 + 0.05 * far * far);
+    }
+    return sum;
 }
 
 // The light in the air at a place, as a plain grey wall would show it, and how much of the sky is seen from there
@@ -73,14 +120,13 @@ void main() {
     bool glass = code > 2.0, water = code > 1.0 && !glass;
     float smooth_ = smoothOf(surface), shine = glass ? 0.05 : fract(code);
     // Matte things mirror nothing that anyone would see
-    if (smooth_ < 0.3) return;
+    if (smooth_ < 0.2) return;
 
     vec3 here = place(at, texelFetch(SurfaceDepth, ivec2(gl_FragCoord.xy), 0).r);
     float far = length(here), clear = 1.0 - haze(far, Air.x);
     vec3 dir = here / far, side = unpackSide(surface.rg);
     float much = mirrored(dot(side, -dir), smooth_, shine) * clear;
-    if (!glass && !water) much *= 0.75 * smoothstep(0.3, 0.9, smooth_);
-    if (much < 0.01) return;
+    if (!glass && !water) much *= 0.9 * smoothstep(0.25, 0.80, smooth_);
 
     vec3 way = reflect(dir, side);
     if (water) way.y = abs(way.y);
@@ -98,11 +144,13 @@ void main() {
     vec3 mirror = mix(near.rgb, skyMirror(way, rough * 7.0), near.a * up);
 
     vec2 where_ = vec2(0.0);
-    float along = follow(from, way, random(gl_FragCoord.xy), where_);
-    if (along > 0.0) {
+    if (much > 0.01 && follow(from, way, random(gl_FragCoord.xy), where_)) {
         vec2 border = smoothstep(vec2(0.0), vec2(0.08), where_) * smoothstep(vec2(0.0), vec2(0.08), 1.0 - where_);
+        float along = length(place(where_, texture(Depth, where_).r) - from);
         float blur = log2(1.0 + rough * rough * 60.0 * along / (along + 2.0) * float(textureSize(Color, 0).y) / 720.0);
-        mirror = mix(mirror, textureLod(Color, where_, blur).rgb, border.x * border.y);
+        vec4 bright = texture(Bright, where_);
+        // A lamp is much brighter than white, so it still shows in what mirrors little
+        mirror = mix(mirror, textureLod(Color, where_, blur).rgb + bright.rgb * bright.a * 3.0 * smooth_, border.x * border.y);
     }
     else if (FarReach > 0.0) {
         // Far land has another depth, but it is so far away that only the direction counts
@@ -114,6 +162,10 @@ void main() {
     // Bare metal gives what it mirrors its own color
     float metal = smoothstep(0.15, 0.55, shine) * float(!glass && !water);
     vec3 hue = color / max(max(color.r, max(color.g, color.b)), 0.02);
-    mirror *= mix(vec3(1.0), hue, metal * 0.8);
-    fragColor.rgb = mix(color, mirror, min(much, 1.0));
+    vec3 own = mix(vec3(1.0), hue, metal * 0.8), spots = lampSpots(here, side, dir, smooth_, shine) * own * clear * (water ? 1.6 : 0.5);
+    color = mix(color, mirror * own, min(much, 1.0)) + spots;
+    // Bright spots ease towards white, as in light.fsh
+    float peak = max(color.r, max(color.g, color.b));
+    if (peak > 0.85) color *= (1.0 - 0.15 * exp((0.85 - peak) / 0.15)) / peak;
+    fragColor.rgb = color;
 }

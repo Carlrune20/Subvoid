@@ -4,6 +4,7 @@
   "samplers": [
     {"name": "Color"},
     {"name": "Depth"},
+    {"name": "SolidDepth"},
     {"name": "Shadow"},
     {"name": "NearShadow"},
     {"name": "Soft"},
@@ -15,6 +16,10 @@
     {"name": "Halo3"}
   ],
   "uniforms": [
+    {"name": "ClearWater", "type": "float", "count": 1, "values": [0]},
+    {"name": "Eye64", "type": "float", "count": 3, "values": [0, 0, 0]},
+    {"name": "Clock", "type": "float", "count": 1, "values": [0]},
+    {"name": "Rain", "type": "float", "count": 1, "values": [0]},
     {"name": "FarDepth", "type": "int", "count": 1, "values": [15]},
     {"name": "FromFarScreen", "type": "matrix4x4", "count": 16, "values": [1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1]},
     {"name": "FarReach", "type": "float", "count": 1, "values": [0]},

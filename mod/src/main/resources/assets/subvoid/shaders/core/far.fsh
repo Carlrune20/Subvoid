@@ -31,8 +31,8 @@ void main() {
     bool water = Mirrors > 0.5 && color.a > 0.5 && side.y > 0.5;
     if (water) {
         vec3 dir = normalize(here);
-        // Waves blur what water this far away mirrors
-        shown = mix(shown, skyMirror(vec3(dir.x, -dir.y, dir.z), 2.0), waterFresnel(-dir.y));
+        // Waves too small to see from here lean towards the eyes, so it mirrors less, and more of the sky above the horizon
+        shown = mix(shown, skyMirror(vec3(dir.x, 0.18 - dir.y, dir.z), 3.0), waterFresnel(0.16 - dir.y));
     }
     if (Lit < 0.5) shown = mix(shown, hazeColor(normalize(here)), haze(length(here), Air.x));
     // DOWN, UP, NORTH, SOUTH, WEST, EAST and water, as far.glsl reads it
