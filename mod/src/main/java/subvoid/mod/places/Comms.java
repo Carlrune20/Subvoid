@@ -11,6 +11,7 @@ import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.HolderLookup;
+import net.minecraft.core.Vec3i;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.ListTag;
 import net.minecraft.nbt.Tag;
@@ -64,6 +65,9 @@ public final class Comms extends SavedData {
     /** Ticks in which a site tells of an attack only once, and after which it is known how it ended. */
     private static final int ONCE = 6000, OVER = 4000;
     private static final int ALARMS = 24;
+    /** Blocks under the floor where the levels begin, and from the middle of a site where its sides do. */
+    private static final int ABOVE = 4, MIDDLE = 10;
+    private static final List<String> SIDES = List.of("south", "southwest", "west", "northwest", "north", "northeast", "east", "southeast");
     /** How far from its ground the dish of a site can be. */
     private static final int AROUND = 16;
 
@@ -100,6 +104,26 @@ public final class Comms extends SavedData {
     private boolean alive(Member member, long time) { return dead.getOrDefault(member.site(), Map.of()).getOrDefault(member.number(), Long.MAX_VALUE) > time; }
 
     // Attacks
+
+    /**
+     * Someone saw an enemy at their site, and tells the rest of the group. It can be called as often as they see one.
+     *
+     * @param site theirs, as in {@link Atlas.Site#id}. Nothing happens if it is none
+     * @param member their number in the list of the site
+     * @param pos where the enemy is
+     */
+    public static void report(ServerLevel level, long site, int member, BlockPos pos) {
+        Groups.Place place = Groups.of(level).place(site);
+        if (place != null) of(level).alarm(level, place, where(pos.subtract(Groups.of(level).center(site, pos))), member);
+    }
+
+    /** Where something is, in words. @param from the middle of the site to there */
+    static String where(Vec3i from) {
+        if (from.getY() < -ABOVE) return "level " + (1 + (-from.getY() - 1) / Deep.LEVEL);
+        if (Math.hypot(from.getX(), from.getZ()) < MIDDLE) return "the center";
+        // South is 0, and a side is an eighth of the way around
+        return "the " + SIDES.get(Math.floorMod(Math.round(Math.atan2(-from.getX(), from.getZ()) / (Math.PI / 4)), SIDES.size())) + " side";
+    }
 
     /**
      * Tells the other sites of a group that one is under attack. They only hear about it, and nobody comes. Nothing leaves a site whose dish does not work.

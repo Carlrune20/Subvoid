@@ -75,6 +75,12 @@ public final class Groups {
         return site == null ? others.get(id) : place(site);
     }
 
+    /** The middle of a site, on the height of its floor. @param other the answer for a site that is on no map */
+    BlockPos center(long id, BlockPos other) {
+        Atlas.Site site = atlas == null ? null : atlas.site(id);
+        return site == null ? other : site.center();
+    }
+
     /** The place whose ground is at most this far from here, or null. */
     public @Nullable Place at(BlockPos pos, int margin) {
         Atlas.Site site = atlas == null ? null : atlas.siteAt(pos, margin);

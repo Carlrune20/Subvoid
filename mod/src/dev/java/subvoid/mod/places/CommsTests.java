@@ -120,4 +120,15 @@ public final class CommsTests {
         List<String> networks = plan.spots().stream().flatMap(spot -> Part.get(spot.part()).blocks().stream()).filter(block -> block.state().is(Content.DISH.get())).map(block -> block.settings() == null ? "" : block.settings().getString(Dish.NETWORK)).toList();
         t.assertValueEqual(networks, List.of("{group}"), "dishes of a " + where);
     }
+
+    /** Reports say where something happened. */
+    @GameTest(template = "empty")
+    public static void attacksHaveAPlace(GameTestHelper t) {
+        t.assertValueEqual(Comms.where(new BlockPos(3, 1, -4)), "the center", "the middle");
+        t.assertValueEqual(Comms.where(new BlockPos(2, 1, -40)), "the north side", "the north");
+        t.assertValueEqual(Comms.where(new BlockPos(40, 3, 1)), "the east side", "the east");
+        t.assertValueEqual(Comms.where(new BlockPos(-30, 3, 30)), "the southwest side", "the southwest");
+        t.assertValueEqual(Comms.where(new BlockPos(0, 1 - 2 * Deep.LEVEL, 30)), "level 2", "two levels down");
+        t.succeed();
+    }
 }
