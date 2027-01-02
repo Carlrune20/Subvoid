@@ -11,7 +11,7 @@ import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.event.AddReloadListenerEvent;
 import subvoid.mod.Subvoid;
 
-/** Runs only some of the in-game tests: ./gradlew :mod:runGameTest -Ptests=SteamTests,BusTests names classes in this package, and mod.places.PlaceTests one in another. #desksJoin is a single one. */
+/** Runs only some of the in-game tests: ./gradlew :mod:runGameTest -Ptests=SteamTests,BusTests names classes in this package, and mod.places.PlaceTests one in another. SteamTests#runs is only one test. */
 @EventBusSubscriber(modid = Subvoid.ID)
 final class ChosenTests {
     private ChosenTests() {}
@@ -26,8 +26,8 @@ final class ChosenTests {
     }
 
     private static Stream<String> tests(String name) {
-        // One test of a class
-        if (name.contains("#")) return Stream.of(name.substring(name.indexOf('#') + 1).toLowerCase(Locale.ROOT));
+        int hash = name.indexOf('#');
+        if (hash > 0) return tests(name.substring(0, hash)).filter(name.substring(hash + 1).toLowerCase(Locale.ROOT)::equals);
         try {
             return Arrays.stream(Class.forName(name.contains(".") ? "subvoid." + name : ChosenTests.class.getPackageName() + "." + name).getDeclaredMethods()).map(method -> method.getName().toLowerCase(Locale.ROOT));
         } catch (ClassNotFoundException e) {

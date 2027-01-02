@@ -1,0 +1,19 @@
+{
+  "variants": {
+    "facing=north": {
+      "model": "subvoid:block/transformer_fins"
+    },
+    "facing=east": {
+      "model": "subvoid:block/transformer_fins",
+      "y": 90
+    },
+    "facing=south": {
+      "model": "subvoid:block/transformer_fins",
+      "y": 180
+    },
+    "facing=west": {
+      "model": "subvoid:block/transformer_fins",
+      "y": 270
+    }
+  }
+}

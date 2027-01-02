@@ -249,6 +249,9 @@ public final class Content {
     /** Power wires differ only in color. The first is the one the block editor uses unless told otherwise. */
     public static final List<DeferredItem<WireSpoolItem>> POWER_WIRES = Stream.of("red", "orange", "yellow", "green", "blue", "purple", "white", "black")
             .map(color -> ITEMS.registerItem(color + "_wire", p -> new WireSpoolItem(p, Bus.POWER, 2_000_000))).toList();
+    /** For what ordinary wires cannot carry, such as the power of a dynamo. */
+    public static final DeferredItem<WireSpoolItem> HEAVY_WIRE = ITEMS.registerItem("heavy_wire", p -> new WireSpoolItem(p, Bus.POWER, 40_000_000));
+    public static final DeferredItem<CableItem> HIGH_VOLTAGE_CABLE = ITEMS.registerItem("high_voltage_cable", CableItem::new);
     public static final DeferredItem<WireSpoolItem> DATA_WIRE = ITEMS.registerItem("data_wire", p -> new WireSpoolItem(p, Bus.DATA, 256));
     public static final DeferredItem<WireSpoolItem> USB_CABLE = ITEMS.registerItem("usb_cable", p -> new WireSpoolItem(p, Bus.USB, 1));
     public static final DeferredItem<NoteItem> NOTE = ITEMS.registerItem("note", NoteItem::new, new Item.Properties().stacksTo(1));
@@ -343,6 +346,8 @@ public final class Content {
 
     static { Tabs.register(TABS); }
 
+    public static final DeferredBlock<MachineBlock> TRANSFORMER = facing("transformer", machinery(), Transformer::new, power("power", Flow.BOTH, Side.NORTH, 3, 1), data(Flow.OUT, Side.NORTH, 5, 1));
+
     private Content() {}
 
     /** All items of this class, in the order they were made in. */
@@ -354,6 +359,7 @@ public final class Content {
 
     public static void register(IEventBus bus) {
         Building.register();
+        HighVoltage.register();
         BLOCKS.register(bus);
         ITEMS.register(bus);
         ENTITIES.register(bus);
