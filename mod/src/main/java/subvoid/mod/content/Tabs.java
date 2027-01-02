@@ -81,7 +81,7 @@ final class Tabs {
             case CogwheelItem wheel -> Section.MECHANICAL;
             case ChainItem chain -> Section.MECHANICAL;
             case BlockItem block -> section(block.getBlock());
-            default -> is(item, Content.FUEL_ROD, Content.SPENT_FUEL_ROD, Content.WATER_CHANNEL, Content.HEAT_SPREADER, Content.NEUTRON_REFLECTOR) ? Section.STEAM : is(item, Content.METER, Content.FUEL_CAN, Content.SOLAR_PANEL, Content.ROTOR_BLADE) ? Section.ELECTRICITY : Section.MAIN;
+            default -> is(item, Content.FUEL_ROD, Content.SPENT_FUEL_ROD) ? Section.STEAM : is(item, Content.METER, Content.FUEL_CAN, Content.SOLAR_PANEL, Content.ROTOR_BLADE) ? Section.ELECTRICITY : Section.MAIN;
         };
     }
 

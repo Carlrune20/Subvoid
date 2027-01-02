@@ -69,7 +69,7 @@ public final class MachineryTests {
         // Only the power plant has cranes
         for (String crane : List.of("plant_deep/hall", "plant/turbine")) if (which.test(crane.substring(crane.indexOf('/') + 1))) stands.add(new Stand(crane, new BlockPos(40000 + APART * stands.size(), y, z), stands.size() % 4));
         for (Stand stand : stands) {
-            PartPiece piece = new PartPiece(stand.part, stand.origin, stand.quarters, 0, 9000 + z + stands.indexOf(stand), 3, 1, 0);
+            PartPiece piece = new PartPiece(stand.part, stand.origin, stand.quarters, 0, 9000 + z + stands.indexOf(stand), 3, 1, 0, Atlas.NOWHERE);
             BoundingBox box = piece.getBoundingBox();
             List<ChunkPos> chunks = chunks(stand);
             for (ChunkPos chunk : chunks) level.setChunkForced(chunk.x, chunk.z, true);

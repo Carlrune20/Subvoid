@@ -17,9 +17,9 @@ public final class Rotor {
     /** The governor takes steam away from this speed on, and all of it at the second one, compared to the best speed. */
     private static final double HELD = 1.15, SHUT = 1.5;
     /** Torque that speeds it up by one turn a minute in a tick, and torque of its bearings for each stage. */
-    private static final double WEIGHT = 160, FRICTION = 0.5;
+    private static final double WEIGHT = 1600, FRICTION = 5;
     /** What its weight can hold for a moment, in stress units for each turn a minute. */
-    public static final double GRIP = 400;
+    public static final double GRIP = 4000;
     /** Clients hear of every new speed, so it changes in steps. */
     private static final double STEP = 4;
 
