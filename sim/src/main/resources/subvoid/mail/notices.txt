@@ -1,0 +1,84 @@
+# Mails to a whole group. There is one on most days.
+
+= order_silence
+site h head
+cast a command h
+- 0 a>@* | Order {o=100-999}: unnecessary traffic
+The volume of mail within this group has risen by {pc=11-60} percent. The number of decisions has not.
+
+Write what was observed, when, and what you did. Leave out what you believe. If you find that nothing remains, do not send it.
+
+= sec_codes
+site h head
+cast a security h
+- 0 a>@* | Handling of codes
+A code is not written down in one piece. It is not written down in the file in which it is needed. It is not explained.
+
+During the last inspection I needed {mins=6-38} minutes to open [the armory of a base|a store that holds nothing but weapons|the office of the person who reads this first]. I used a computer that stood open, and patience. I am one person and I was not in a hurry. Assume that the next one will be.
+
+= let_origin
+site h head
+cast a command h
+- 0 a>@* | Passed on from ORIGIN
+I pass this on unchanged, as instructed. It arrived without a sender on a line that is not connected.
+
+  "{h4} {h4}. Continue. What you guard is asleep. What you hear is not it.
+  Continue. {h4}."
+
+There is no action attached to it. Confirm that you have read it. Do not confirm that you have understood it.
+
+= not_strength
+site h head
+cast a security h
+- 0 a>@* | Strength of the group
+Strength at the beginning of this period: {n=140-190}. Losses: {l=1-7}. Arrivals: {l}. Strength now: {n}.
+
+It has been pointed out to me that arrivals and losses are always the same number. This is the purpose of arrivals.
+
+= not_rank
+site h head
+cast a command h
+- 0 a>@* | Ranks
+A unit obeys an operator. An operator obeys a vector. A vector obeys the warden of the site, and the wardens obey me. I obey as well.
+
+If the one above you stops answering, you take their place at once and without an announcement. Do not search for them first. Three sites have been lost while people were looking for the person who should have told them what to do.
+
+= not_supply
+site h head
+cast a supply h
+- 0 a>@* | Deliveries
+Transport leaves every {n=2-5} cycles in the order of need, and I decide what need is. Requests without a number are not read. Requests that contain the word "urgent" are read last.
+
+Empty crates go back. {k=20-90} are missing. They are not firewood, and they are not furniture, and whoever sleeps in one will be woken by me.
+
+= not_radio
+site h head
+cast a signals h
+- 0 a>@* | Conduct on the radio
+Say who you are, say what you see, and release the key. Do not breathe into an open channel. Do not say "hello".
+
+If a voice asks for your position and does not give its own, answer with a position where you are not. Then watch what arrives there.
+
+= not_faces
+site h head
+cast a security h
+- 0 a>@* | Recognition
+Recognition by face is suspended. It has produced {n=2-9} wrong results in this period, and in each of them both people were present.
+
+Use the code, then the handle, then a question that only the two of you can answer. If you cannot think of one, the two of you do not know each other and should behave accordingly.
+
+= not_old
+site h head
+cast a command h
+- 0 a>@* | Older structures
+In your areas there are tunnels, cellars and houses that are not in the register. They have no power. They belonged to people who had the same task as we do and who were not as careful.
+
+They are not shelter and they are not storage. If a patrol finds a light burning in one of them, it marks the place on the map and returns. Nobody lit it who needs it.
+
+= not_sleep
+site h head
+cast a command h
+- 0 a>@* | Rest
+Six hours in each cycle. Everyone, including wardens. This is not a kindness. The ones who do not sleep begin to have ideas, and some of the ideas are good, and that is when it becomes dangerous.
+
+Visors are taken off for sleep. They are placed with the glass to the wall.

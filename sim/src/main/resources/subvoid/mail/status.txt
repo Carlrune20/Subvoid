@@ -1,0 +1,76 @@
+# What each site reports to its head site once in each cycle.
+
+= status_short
+site q self
+site h head
+cast a command q
+cast b signals h
+- 0 a>b | {q}: cycle report
+Strength {n=4-34}, fit {n}. Contacts: none. Doors: shut. Power: stable.
+
+Remarks: [none|none that I want to put in writing|see yesterday|the quiet continues].
+
+= status_table
+site q self
+site h head
+cast a signals q
+cast b signals h
+- 0 a>b | {q}: status {now}
+  posts manned      {n=3-20} of {n}
+  ammunition        {pc1=40-98} %
+  water             {pc2=30-99} %
+  fuel              {pc3=20-95} %
+  line to {h}   [clean|noisy|clean, with a pause at {t}]
+  sleepless         {s=0-6}
+
+[Nothing to add.|The last figure is rising.|The last figure was not asked for. I added it.]
+
+= status_patrol
+site q self
+site h head
+cast a security q
+cast b security h
+- 0 a>b | {q}: patrols
+{k=3-7} rounds, {km=2-14} kilometers in total. Tracks found: [none|our own|our own, in a place where we have not been yet]. Lights seen: [none|one, for a moment, in the direction of the old tunnels|one, and it went out when we stopped].
+
+The round took {mins=3-26} minutes [longer|less] than planned. Nobody can say why.
+
+= status_systems
+site q self
+site h head
+cast a systems q
+cast b supply h
+- 0 a>b | {q}: plant and equipment
+Load {kw=1-19}.{d=0-9} kW. Breakers held. {n=1-5} lamps replaced, one of them for the [second|third|fourth] time in the same place.
+
+Due: [cable in the outer duct|door drive, it hesitates before it closes|cells of the emergency light|nothing that cannot wait].
+
+= status_late
+site q self
+site h head
+cast a command q
+cast b command h
+- 0 a>b | {q}: report, late
+This report is late by {mins=6-55} minutes. The one before me had begun to write it and did not finish. The text stops in the middle of the word "[outside|nothing|familiar]".
+
+Strength {n=4-30}. Everything else is as it was. I will be more punctual.
+
+= status_weather
+site q self
+site h head
+cast a signals q
+cast b signals h
+- 0 a>b | {q}: conditions
+Wind {w=2-21} meters per second, gusts {g=22-31}. Visibility [good|good toward the road, poor toward us|under one kilometer]. Temperature {temp=1-29}, in the yard {temp2=1-9} lower than beyond the fence.
+
+Radio: [clear|one unknown voice, no words|clear, which is unusual].
+
+= status_discipline
+site q self
+site h head
+cast a command q
+cast b security h
+- 0 a>b | {q}: conduct
+Entries: {n=0-3}. One for [speaking on watch|leaving a post to look at something|refusing to go back to sleep], with the usual consequence.
+
+Morale is [adequate|even|flat, which I prefer]. They have stopped asking how long we stay.

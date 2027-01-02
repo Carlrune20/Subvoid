@@ -1,0 +1,248 @@
+# What stands in the logs and papers of each kind of room, one line for each. {a} and {b} are people of the site, {q} is the site. docs/groups.md explains the rest.
+
+== common log
+changed shift with {a}. They had nothing to hand over and said so twice
+{a} did not come to the change of shift. {b} came instead and answered to both names
+quiet. I have written quiet {n=3-40} times now and each time I listened for a moment before I wrote it
+light in the corridor went [out|dim|green] for {sec=2-40} seconds. Nobody in the room mentioned it
+clock on the wall and clock on this computer differ by {min=2-11} minutes. I use this one
+somebody walked past the door from left to right. It is a dead end on the right. Nobody came back
+{a} asks for the date. I gave it. {a} asked again in the same words
+tremor at {t}, short. Dust came down in a straight line along the ceiling
+ordered to note everything unusual. Noted: nothing. Noted: this entry was already here when I began to type it
+{a} sleeps with their eyes open. {b} says that it has been like this since the transfer
+counted the chairs. {n=6-20}. Counted the people. I prefer not to compare
+vent in the north wall breathes out cold air since {t}. It is not connected to anything
+test of the alarm was announced for {later}. The alarm came earlier. The announcement was for a different one
+received order {o=100-999} on paper. Read it, signed it, burned it. I do not recall the content and that was the content
+door reports "shut" while I stand in it
+
+== common paper
+{a}    last seen {t}    present
+{a}    last seen {t}    present, does not respond
+{h4} {h4} {h4} {h4}    checked by {b}
+cycle {c=7100-7290}    no entry    no entry    no entry
+this line is kept free
+
+== office log
+received {n=3-28} requests, answered {k=1-3}. The others describe problems that have since resolved themselves, or the sender has
+{a} wants confirmation that order {o=1000-9999} exists. It exists. It was fulfilled before it was given
+filed {n=20-200} sheets under "closed". The cabinet was locked from inside for the rest of the morning
+list of personnel compared with the list from above. Theirs has one name more. They ask how that person is doing
+{a} requested a transfer. Refused. {a} requested the reason. Refused
+stamp is missing. Used the old one. The date on it cannot be changed anymore and will be right again in {y=3-60} years
+visitor for {b} at the window. I said that {b} is not here. They thanked me and wrote down how long I had needed to answer
+printed the roster. The printer added a second page that lists the same people at different posts, with the heading "after"
+budget for the lower levels approved without a question. It is {pc=110-400} percent of what was requested
+two forms with my signature that I have not signed. The signature is better than mine
+moved the desk so that the door is in front of me. Everyone has done that by now. It makes the room look like a court
+call from {t} lasted {min=9-50} minutes. I have no memory of the last {k=3-8}. My notes from them are in very neat handwriting
+archive asks for the file of {a}. The folder holds a photograph of an empty chair, correctly labelled
+
+== office paper
+order {o=1000-9999}    issued by {a}    fulfilled
+order {o=1000-9999}    issued by {a}    fulfilled before issue, accepted
+order {o=1000-9999}    issuer unknown    fulfilled
+order {o=1000-9999}    withdrawn    fulfilled nevertheless
+leave, {a}    {n=10-90} cycles due    not claimed
+leave, {b}    claimed    never returned to claim the rest
+pass {o=1000-9999}    opens level {k=1-4}    lost, still in use
+pass {o=1000-9999}    opens nothing    never leaves the hand of {a}
+line {o=100-999}    {pc=40-130} percent used    purpose: see line {o2=100-999}
+personnel, actual    {n=6-34}
+personnel, listed    {n=6-34}
+
+== front log
+{a} in at {t}. Badge read twice, first attempt as somebody else
+{b} out. Did not take a coat, {temp=2-19} degrees below zero
+visitor without a badge. Gave a name that I found on the list, {y=4-20} years back, crossed out. Let them wait. They were good at it
+phone rang {n=7-40} times. Instruction is to answer after the third. I answered. It was the sound of this room
+badge {o=1000-9999} found on the stairs, warm
+searched the bag of {a}: one key, one list, and a small mirror with the glass facing in
+delivery of {n=1-6} boxes for a department that we do not have. Accepted. They were collected within the hour by people who knew the way
+{n=2-9} persons entered, {n} left. One of them is not the one who entered, but the number is right and the instruction is about the number
+camera at the entrance shows the desk, and me, and the moment before I look up. It is late by about {sec=2-6} seconds
+somebody has written on the glass of the door from outside. It can be read only from in here
+the outer door opened for nobody. Held it open for the regulation time and then closed it
+{a} asked me whether they had already gone home today. I checked. Yes, at {t}
+
+== front paper
+{a}    badge {o=1000-9999}    in {t}
+{a}    badge {o=1000-9999}    out {t}
+{b}    badge {o=1000-9999}    in {t}    in {t}
+guest of {a}    badge {o=1000-9999}    in {t}    not signed out
+guest of {b}    no badge    was expected
+delivery for {a}    {n=1-60} boxes    weight not stated
+inspection    {k=1-3} persons    did not introduce themselves
+
+== kitchen log
+{n=12-60} portions prepared, {n} returned empty. Washed {n} plates and one more
+cold room at {deg=5-14} degrees. Door was shut. Something had pushed the shelves together into the corner that is coldest
+water from the tap ran [brown|clear|backward for a moment] at {t}. Used the canisters
+{a} eats standing since {k=3-20} cycles and always faces the same wall
+opened can {o=1000-9999}. Label says beans. It is not spoiled. I closed it again and wrote "not beans" on it
+knife {k=2-9} is missing. Knife {k} was back at {t}, cleaner than I keep them
+{b} asked for bread and a second cup, for a guest. There are no guests
+sugar is finished. Salt is finished. Nobody has complained, and I do not think that they tasted it before
+burned the meal. They ate it. I think that I could give them anything
+somebody cooked in the night. Everything is clean and in its place, but the stove was still hot, and it smelled of a dish from the place where I was born
+portion for the lower levels sent down at {t}. Came up at {t}, untouched, and arranged in the order in which I had cooked it
+counted the flour: {n=4-30} bags. {k=1-3} are heavier than they should be. I have put those at the back
+
+== kitchen paper
+beans    {n=20-200} cans
+not beans    {n=1-9} cans
+flour    {n=4-30} bags    {k=1-3} set aside
+water    {n=100-2000} liters
+soup powder    {n=2-40} boxes    color has changed
+coffee    none    order {o=1000-9999} unanswered
+salt    none
+plates    {n=12-60}    in use {n}
+knives    {k=4-12}    one returned
+
+== science log
+run {o=1000-9999} started at {t}. Stopped by hand when the value became stable before the sample was inserted
+run {o=1000-9999} repeated under {k=2-9} different conditions. Identical result. I have started to look for what else is identical, and it is me
+sample {o=1000-9999} moved to the cold room by {a} and {b}. Both state that the other one carried it
+mass of the sample is up by {g=2-40} grams since yesterday. Mass of the container is down by the same amount
+microscope: cells divide at the moment when I focus on them. {a} looked afterward and sees only the fixed picture
+{b} left the room with a headache. The needle returned to zero when they passed the door and has stayed there
+glove torn on the left hand. Reported, washed, burned. There is no wound. There is a scar, and it looks older than today
+background reading {n=40-300}. Without the detector connected: {n2=38-290}
+the specimen turned toward the door {sec=8-50} seconds before {a} came in
+changed the lamp above the tank. It had been asked to. I correct: it was scheduled to be changed
+measured the room. It is {cm=2-9} centimeters shorter than on the plan, in one direction only. Instruments are not affected
+I read my notes from last period. The reasoning is flawless. It arrives at a conclusion that I do not understand and it is signed "we"
+quarantine lifted after {n=3-20} cycles without a result. The seal on the inside had been broken some time ago
+
+== science paper
+run {o=1000-9999}    {n=0-9}.{d=100-999}    normal
+run {o=1000-9999}    {n=0-9}.{d=100-999}    normal
+run {o=1000-9999}    {n=0-9}.{d=100-999}    normal, before start
+run {o=1000-9999}    no value    instrument refuses
+sample {o=1000-9999}    {g=10-900} g    stable
+sample {o=1000-9999}    {g=10-900} g    rising
+sample {o=1000-9999}    withdrawn    by request of the sample (error in form)
+control {o=1000-9999}    identical to sample    see note
+note    there is no note
+
+== machines log
+pump {k=1-6} at {bar=3-14} bar. Sound has changed from a hum to something with a rhythm. Bearing is good
+valve {o=100-999} was open. It is always shut. Closed it, {n=9-30} turns, and it is normally {k=6-8}
+changed the bearing of fan {k=1-9}. The old one is polished on the outside, where nothing touches it
+battery room dry, voltage {v=46-54}. A wet print of a bare foot on the floor, one, in the middle
+measured {w=40-900} W on a circuit that is switched off. Switched it on. Nothing. Switched it off. {w} W
+lubricated the lift. {k=2-7} drops of something that is not oil came out of the joint first
+temperature behind panel {k=2-30}: {deg=31-38} degrees, constant, day and night. Nothing is installed there
+smell of smoke at {t}. Searched for {min=10-50} minutes. {b} then remarked that all of us smell it and that we should stop talking about it
+{a} repaired the lamp at the end of the corridor. Third time. Each time they need longer to come back
+tightened {n=6-60} bolts. They had been loosened evenly, by a quarter turn, in the order in which one would tighten them
+the main breaker fell at {t} and was back before the lights could go out. I did not know that it can do that
+water level in the sump falls {mm=2-30} millimeters per cycle. There is no drain in the sump
+generator test: started, ran, stopped. {sec=5-60} seconds later the exhaust was still warm air and sounded like something with lungs
+
+== machines paper
+pump {k=1-6}    {bar=3-14} bar    ok
+pump {k=1-6}    {bar=3-14} bar    ok, warm
+fan {k=1-9}    {n=400-2900} turns    ok
+fan {k=1-9}    0 turns    air moves
+valve {o=100-999}    shut
+valve {o=100-999}    open    do not touch    {a}
+battery {k=1-8}    {pc=40-100} percent
+meter {k=1-9}    {w=100-9000} W
+meter {k=1-9}    below zero
+panel {k=2-30}    sealed on order of {b}
+
+== guards log
+round {k=1-9} done, {min=12-50} minutes. Doors shut, lamps lit, {n=0-3} of them differently from before
+door {k=2-30} was open at {t}. Shut it. Was open at {t}. Stayed with it. It opens slowly and only when one blinks
+steps above us. There is a roof above us
+{a} challenged a person at {t}. They gave the code of tomorrow
+{b} fired {k=1-3} rounds into the dark and hit what they aimed at. We found the bullets and nothing else. The bullets were in a row on the ground
+counted ammunition: {n=200-1900}. One round is not ours. It has my handle scratched into it
+post {k=2-9} reports contact at {m=20-90} meters, does not approach, stands like one of us. Post {k} is ordered to stop looking at it
+{a} did not want to go down alone. {b} went with them. {b} came back first and did not know that they had not been alone
+checked the stairs: locked. Checked again: locked. Placed a hair across the gap. Broken in the morning, and the lock has not been used
+radio check at {t}. Everyone answered. That is one more than we are
+cold spot at the lower gate, {deg=4-12} degrees less, as wide as a person. It stands there during every second shift
+somebody has sharpened all knives in the rack. Nobody has complained about it, and that worries me more
+
+== guards paper
+{t}    corridor    clear
+{t}    yard    clear
+{t}    stairs    locked
+{t}    stairs    locked, checked from both sides
+{t}    gate    shut    {a}
+{t}    roof    clear    do not use the ladder
+{t}    lower door    warm
+{t}    lower door    knocking, not answered
+{t}    post {k=2-9}    does not reply    replied later
+{t}    all    counted    {n=5-20}
+
+== medical log
+{n=2-9} in treatment. {n} beds. I always have exactly as many beds
+{a} came with pain in the left hand. The left hand was lost {y=2-9} years ago. Pain is in the right place
+gave {b} something to sleep. {b} gave me the same glass at {t}, full, and said that I need it more
+{a} hears a pump. Listened with the stethoscope. There is a pump. It is not the heart, that one is next to it
+measured temperatures of the night shift: all {deg=34-35}.{d=1-9}. All the same, to the last digit
+removed {k=1-4} splinters from the palm of {b}. Wood. There is no wood on this level
+counted the pills: {n=30-300}. {k=2-12} short. In the evening {k2=13-20} too many
+the one in bed {k=2-9} speaks at night, clearly, in full sentences, in the voice of {a}. {a} is on another level and awake
+pupils do not react to light. They react when I think about switching it on. I know how that sounds and I have repeated it {n=10-50} times
+{b} is healthy. I have examined {b} {k=3-9} times this period and {b} is a little healthier each time, and I do not like the direction
+issued {n=5-60} bandages. None of them came back with blood on it
+asked {a} to count backward from one hundred. They did so, passed zero and went on
+
+== medical paper
+{a}    headache    {k=1-6} pills
+{a}    no sleep    since cycle {c=7100-7290}
+{b}    burn, left hand    bandage
+{b}    hears a pump    confirmed
+{a}    fit for duty
+{b}    fit for duty, again
+{a}    no findings    smiles
+bed {k=1-9}    occupied
+bed {k=1-9}    free    warm
+
+== gate log
+{n=6-30} machines answered. {n} are installed. Two of them gave the same address and insisted
+router to the next level restarted at {t}. Reason in its log: "asked to"
+load {pc=10-90} percent. Without traffic: {pc2=8-60} percent
+{n=3-90} wrong passwords from a terminal that has no keyboard
+line {k=1-40} cut. Repaired. The cut was made with a good tool, and the ends had been cleaned for me
+a message arrived for a host that does not exist yet. Held it. {h4} {h4}
+reply from {q} itself on the outer line, {min=2-50} minutes before the question
+traced a packet to its origin: {n=7-60} steps, all in this building. We have {k=3-5} routers
+{a} asked to delete the log of {t}. There was none for {t}. There is one now, and it is this line
+echo on the lower network. It repeats what we send and corrects the mistakes
+backup complete: {n=900-9000} files. Restored it as a test: {n} files and a folder with no name that cannot be opened from this side
+disconnected the cable to the level below for {sec=20-90} seconds. Traffic from there continued
+
+== gate paper
+line {k=1-40}    in use
+line {k=1-40}    in use, no subscriber
+line {k=1-40}    free
+line {k=1-40}    cut    repaired by {a}
+port {o=1000-9999}    shut
+port {o=1000-9999}    shut, answers
+{h4}:{h4}    known
+{h4}:{h4}    unknown, polite
+{h4}:{h4}    do not reply
+
+== store log
+gate closed behind transport {o=1000-9999}. Driver did not leave the cab and did not turn the head
+transport {o=1000-9999} unloaded, {n=8-60} crates. The list says {n}. The list was still warm
+transport {o=1000-9999} waits outside without papers since {t}. Engine is off. Somebody in there is using the lights to signal, and it is our code
+crate {o=1000-9999} opened and counted: complete. Nailed it shut. Something in there settled for a while afterward
+crate {o=1000-9999} has no label. {a} says that it has always been here. {b} says that there has never been a crate there
+fence checked, {k=2-20} posts loose. All of them lean toward the building
+pallet {o=1000-9999} moved to the back. It was at the front again at {t}. The floor shows no marks
+counted the bolts in crate {o=1000-9999}: {k=3-30} short. The crate is heavier than the full ones
+breaker held, load {pc=20-95} percent
+lights in the hall off for {min=10-60} minutes to save the cells. Nobody spoke in that time. When it was light again, we stood closer together than before
+{n=40-400} liters of water left
+noise behind the containers. Went there with {a}. Wind. There was no wind before we arrived
+swept the yard. The sand lay in a pattern. I swept it without looking for long
+rounds done, {min=12-45} minutes. {b} walks ahead and never turns around. I asked why. "You are loud enough," said {b}
+forklift stands at the wrong end of the hall with a full battery. It was empty and here
+door of the office was open at {t}. Closed it. There was light under it afterward and I have the only lamp
