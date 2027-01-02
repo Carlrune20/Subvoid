@@ -80,7 +80,19 @@ key everyone gets in. Jammers and pulses stop it.
 A dish links the router that it is wired to with those of other places, as far as 1,024 blocks. It needs 100 W and open sky. Leave one port of the router for it, and
 connect nothing else there, because only what routers say goes through a dish. Give your place a name in `/etc/network`.
 
-Bases, research complexes and power plants have a dish of their own. `networks` shows what yours reaches.
+`networks` shows what yours reaches.
+
+A dish only talks to others on the same network. Yours starts without one, like all dishes that nobody named, and those form a network together. To join another, give the dish its name from the router
+that it is wired to, and `-` to leave it:
+
+```
+ssh router-4821 "echo Ares-Delta79 > /dev/dish0"
+```
+
+Dishes pass on what they hear on their network, so a chain of them goes much further than 1,024 blocks.
+
+Every [group](groups.md) has a network with its own name, and each of its sites has a dish on a roof. Whoever finds out the name, for example from a letter, can listen in, fetch what its computers share
+and write to people there.
 
 ## Mail and shared files
 
@@ -108,7 +120,7 @@ A wire carries 256 bytes a tick. Machines take turns to report, so 120 of them f
 | Any computer | `name`, `/etc/ip` | Its name, and its address if it should have a fixed one |
 | Router | `name`, `/etc/network`, `/etc/firewall` | As above |
 | Access point | `name`, `network`, `key` | What `/dev` calls it, and the name and key of its network |
-| Dish | `name` | What `/dev` calls it |
+| Dish | `name`, `network` | What `/dev` calls it, and the network that it is on |
 
-In [buildings that the world makes](places.md), settings can say `{place}`, `{region}`, `{level}` and `{below}`: a name that no other place nearby has, the second number of all addresses there, the level that the
+In [buildings that the world makes](places.md), settings can say `{place}`, `{region}`, `{level}` and `{below}`: a name that no other place of its group has, the second number of all addresses there, the level that the
 machine is on, and the one under it.

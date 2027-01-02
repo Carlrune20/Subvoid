@@ -10,7 +10,6 @@ Worlds from before keep their land.
 | 3 to 60 | Lowlands, hills and valleys |
 | 0 | Water in rivers and lakes. It is 63 in Minecraft |
 | -52 to -60 | Stone turns into deepslate |
-| -118 | Lava fills the caves below this |
 | -128 | Bottom of the world. It is -64 in Minecraft |
 
 | Biome | Where | What is there |
@@ -24,7 +23,7 @@ Worlds from before keep their land.
 | `high_peaks` | From 175 | Bare rock, snow from about 200 |
 | `lakeshore` | Beside rivers and lakes | Gravel, sand and reeds, dark water |
 
-Caves are Minecraft's. No dimension has ores (`neoforge/biome_modifier/no_ores.json`), and Minecraft's animals and monsters only appear from eggs and commands (`NoMobs.java`).
+There are no caves. The rock is whole, apart from the levels under big places, the cellars of ruins and [old tunnels](ruins.md#tunnels). No dimension has ores (`neoforge/biome_modifier/no_ores.json`), and Minecraft's animals and monsters only appear from eggs and commands (`NoMobs.java`).
 Earth, stone, gravel, sand, the layers of the rocky desert (terracotta), packed mud, andesite and conifer bark have textures of our own in `assets/minecraft/textures/block/`. Villages, temples, mineshafts and strongholds do not appear.
 
 ## How it is made
@@ -35,7 +34,7 @@ tested and drawn as a map. All sizes, such as how wide a range is, are numbers a
 The rest are data files in `mod/src/main/resources/data/subvoid/`:
 
 - `dimension_type/planet.json`: bottom and top of the world
-- `worldgen/noise_settings/planet.json`: caves, height of the water, and what the ground is made of
+- `worldgen/noise_settings/planet.json`: height of the water, and what the ground is made of
 - `worldgen/density_function/`: how the height becomes solid ground
 - `worldgen/biome/`: colors and plants
 - `worldgen/configured_feature/` and `worldgen/placed_feature/`: trees, bushes, plants and boulders, and how many there are

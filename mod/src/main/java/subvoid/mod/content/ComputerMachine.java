@@ -10,6 +10,7 @@ import java.util.Map;
 import java.util.Objects;
 import java.util.Set;
 import java.util.concurrent.ThreadLocalRandom;
+import java.util.function.BiConsumer;
 import java.util.function.ToIntFunction;
 import java.util.stream.Collectors;
 import java.util.stream.IntStream;
@@ -24,6 +25,7 @@ import net.minecraft.world.Containers;
 import net.minecraft.world.SimpleContainer;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.component.ItemContainerContents;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.state.BlockState;
 import org.jetbrains.annotations.Nullable;
@@ -34,6 +36,7 @@ import subvoid.api.PowerResult;
 import subvoid.api.PowerSpec;
 import subvoid.api.Radio;
 import subvoid.mod.Convert;
+import subvoid.mod.far.Charts;
 import subvoid.mod.wiring.LevelNetwork;
 import subvoid.sim.hardware.Build;
 import subvoid.sim.hardware.Fitted;
@@ -57,6 +60,13 @@ public abstract class ComputerMachine extends MachineBlockEntity {
     public static final String PASSWORD = "password";
     /** What people look for in the files of a computer. Buildings that the world makes turn it into those files. */
     public static final String ARCHIVE = "archive";
+    /** Names of what is installed on it already, such as "map radar". */
+    private static final String SOFTWARE = "software";
+    /** Where a computer of a group gets its mail and its log from. Only what the world makes has it. */
+    public static final String POST = "post";
+    /** Gives such a computer what came since the last time. */
+    public static BiConsumer<ServerLevel, ComputerMachine> postman = (level, computer) -> {};
+    private static final int POST_TICKS = 200;
     /** How often it checks its radio and its USB cables. */
     private static final int LOOK_TICKS = 10;
     /** How often the world takes note of what others can ask it for, and gives it its mail. */
@@ -284,7 +294,7 @@ public abstract class ComputerMachine extends MachineBlockEntity {
 
     // Settings and sites
 
-    @Override public Set<String> settingNames() { return Set.of(NAME, "channel", "disk", "parts", "system", "scratches", PASSWORD, ARCHIVE, FILE); }
+    @Override public Set<String> settingNames() { return Set.of(NAME, "channel", "disk", "parts", "system", "scratches", SOFTWARE, PASSWORD, ARCHIVE, POST, FILE); }
 
     @Override
     public void onLoad() {
@@ -341,10 +351,28 @@ public abstract class ComputerMachine extends MachineBlockEntity {
             if (computer.simple()) computer.files(before != null ? Lodestar.rename(files, disks, null) : files);
             else installSystem(disks, files);
             before = null;
-            for (String done : List.of("parts", "disk", "system", "scratches", PASSWORD, ARCHIVE)) if (!setting(done).isEmpty()) configure(done, "");
+            for (String done : List.of("parts", "disk", "system", "scratches", SOFTWARE, PASSWORD, ARCHIVE)) if (!setting(done).isEmpty()) configure(done, "");
             ready();
         }
+        computer.chart(Charts.of((ServerLevel) level, worldPosition));
         refit();
+    }
+
+    /** What it starts from when it is new. */
+    Disk.Kind boot() { return Disk.Kind.HDD; }
+
+    /** Gives one that somebody just put down the disk and the system that new ones have. */
+    final void outfit() {
+        fresh = true;
+        if (level instanceof ServerLevel) setUp();
+    }
+
+    /** All that is in it. */
+    final ItemContainerContents contents() { return ItemContainerContents.fromItems(parts.getItems()); }
+
+    final void refill(ItemContainerContents inside) {
+        inside.copyInto(parts.getItems());
+        parts.setChanged();
     }
 
     /** Files that every new one has, unless its site has others. */
@@ -358,7 +386,7 @@ public abstract class ComputerMachine extends MachineBlockEntity {
         Disk boot = disks.stream().filter(disk -> disk != null && disk.kind.fixed()).findFirst().orElse(null);
         boolean wanted = !setting("system").equals("none");
         if (boot == null && wanted) {
-            ItemStack stack = Content.disk(Disk.Kind.HDD);
+            ItemStack stack = Content.disk(boot());
             int free = IntStream.range(0, housing.places.size()).filter(i -> housing.places.get(i) == Socket.SATA && parts.getItem(i).isEmpty()).findFirst().orElse(-1);
             if (free < 0 || housing.open() && board(parts, housing) == null && files.isEmpty()) return;
             parts.getItems().set(free, stack);
@@ -382,6 +410,7 @@ public abstract class ComputerMachine extends MachineBlockEntity {
             else own.put(path, text);
         });
         usual().forEach(own::putIfAbsent);
+        if (boot != null) for (Software software : Software.values()) if (words(SOFTWARE).contains(software.name().toLowerCase(Locale.ROOT))) boot.fill(software.installed());
         if (boot != null) Lodestar.fill(boot, own);
         if (boot != null && !setting(PASSWORD).isEmpty()) Lodestar.lock(boot, setting(PASSWORD));
     }
@@ -431,6 +460,7 @@ public abstract class ComputerMachine extends MachineBlockEntity {
         computer.address(address());
         computer.tick();
         if ((level.getGameTime() + worldPosition.hashCode()) % RECORD_TICKS == 0) Directory.of((ServerLevel) level).record(worldPosition, computer);
+        if (works() && !setting(POST).isEmpty() && (level.getGameTime() + worldPosition.hashCode()) % POST_TICKS == 0) postman.accept((ServerLevel) level, this);
         if (savedChanges != computer.fileChanges()) changed();
         savedChanges = computer.fileChanges();
         String name = computer.on() ? computer.name() : called;
@@ -470,6 +500,21 @@ public abstract class ComputerMachine extends MachineBlockEntity {
 
     /** Runs a line of a script for someone who knows the password. */
     public final void order(String script) { computer.order(script); }
+
+    /** Whether it runs and has a system. */
+    public final boolean works() { return computer.on() && computer.system() != null; }
+
+    /** Takes note of what it got so far. See {@link #POST}. */
+    public final void post(String box) { note(POST, box); }
+
+    /** Puts a letter into the mailbox of its owner. */
+    public final void mail(String from, String when, String text) { computer.deliver(Computer.OWNER, from, when, text); }
+
+    /** Adds lines to a file. */
+    public final void write(String path, String text) { computer.append(path, text); }
+
+    /** Throws the oldest letters of its owner away if there are more than so many. */
+    public final void tidy(int most) { computer.tidy(Computer.OWNER, most); }
 
     static void act(Seat seat, Action action, String text) {
         switch (action) {

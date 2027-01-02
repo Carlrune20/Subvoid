@@ -12,6 +12,8 @@ Crates, cases, lockers and safes, after CJizzy's concept art. They are with the 
 | Laboratory fridge | 18 stacks. With 60 W it is lit. Its vials show how full it is | Electronic |
 | Armory safe | 27 stacks | Electronic. A new one has it already |
 
+Whatever stacks to 64 in Minecraft stacks to 128 here, blocks and items of the game included. What has a smaller limit keeps it.
+
 What is in a container drops when it breaks. A locked one stays shut: nobody can dig it up or take it off with a wrench, and no hopper or pipe gets in or out.
 A strong blast still breaks it, and what was inside falls out. The safe holds against more than the others.
 

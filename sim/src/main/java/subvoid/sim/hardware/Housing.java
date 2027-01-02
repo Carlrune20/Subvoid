@@ -11,6 +11,8 @@ public enum Housing {
     RUGGED(50, 4, places(1, 2, 4, 1, 2, 1, 1, 1)),
     /** Has its own board, power supply, screen and network card. */
     TERMINAL(60, 1, List.of(Socket.PROCESSOR, Socket.MEMORY, Socket.CARD, Socket.SATA, Socket.BAY, Socket.MEDIA, Socket.USB)),
+    /** Has its own board, screen, network card and battery. */
+    LAPTOP(60, 1, List.of(Socket.PROCESSOR, Socket.MEMORY, Socket.CARD, Socket.SATA, Socket.USB)),
     /** Too small for anything but its chip. */
     BASIC_MICROCONTROLLER(Chip.BASIC, List.of()),
     INDUSTRIAL_MICROCONTROLLER(Chip.INDUSTRIAL, List.of(Socket.CARD, Socket.USB)),

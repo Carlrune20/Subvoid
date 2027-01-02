@@ -1,10 +1,11 @@
 package subvoid.sim.shell;
 
 import java.util.List;
+import subvoid.sim.chart.Picture;
 
 /** A program that takes the whole screen and each key by itself, until it is done. */
 abstract class App extends Shell.Task {
-    private static final int REFRESH_TICKS = 10;
+    private static final int REFRESH_TICKS = 10, SOON_TICKS = 3;
 
     final Shell shell;
     final Console console;
@@ -25,7 +26,13 @@ abstract class App extends Shell.Task {
     /** @param key a letter, or a name such as "up", "enter" or "escape" */
     abstract void key(String key) throws ShellError;
 
+    /** What is behind the letters, or null. Asked for after {@link #draw}. */
+    Picture picture() { return null; }
+
     void redraw() { wait = 0; }
+
+    /** Draws again before the usual time. */
+    final void soon() { wait = SOON_TICKS; }
 
     @Override
     final boolean step() throws ShellError {
@@ -39,7 +46,8 @@ abstract class App extends Shell.Task {
         if (done) return true;
         if (wait-- <= 0 && !console.editing()) {
             wait = REFRESH_TICKS;
-            console.draw(draw(console.columns(), console.rows()));
+            List<String> rows = draw(console.columns(), console.rows());
+            console.draw(rows, picture());
         }
         shell.rest();
         return false;

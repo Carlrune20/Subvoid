@@ -1,0 +1,55 @@
+{
+  "type": "minecraft:chest",
+  "pools": [
+    {
+      "rolls": {
+        "type": "minecraft:uniform",
+        "min": 1,
+        "max": 2
+      },
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "name": "subvoid:wrench",
+          "weight": 5
+        },
+        {
+          "type": "minecraft:item",
+          "name": "subvoid:crowbar",
+          "weight": 4
+        },
+        {
+          "type": "minecraft:item",
+          "name": "subvoid:meter",
+          "weight": 3
+        },
+        {
+          "type": "minecraft:item",
+          "name": "subvoid:welder",
+          "weight": 2
+        },
+        {
+          "type": "minecraft:item",
+          "name": "subvoid:red_wire",
+          "weight": 4
+        },
+        {
+          "type": "minecraft:item",
+          "name": "subvoid:data_wire",
+          "weight": 2
+        },
+        {
+          "type": "minecraft:item",
+          "name": "subvoid:drive_chain",
+          "weight": 2
+        },
+        {
+          "type": "minecraft:item",
+          "name": "subvoid:portable_work_lantern",
+          "weight": 3
+        }
+      ]
+    }
+  ],
+  "random_sequence": "subvoid:places/ruin_tools"
+}

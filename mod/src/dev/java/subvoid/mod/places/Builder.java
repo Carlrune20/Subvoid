@@ -49,4 +49,13 @@ public final class Builder {
             for (var piece : pieces) if (piece.getBoundingBox().intersects(reach)) piece.postProcess(level, level.structureManager(), level.getChunkSource().getGenerator(), level.random, reach, chunk, origin);
         }
     }
+
+    /** The closest pylon or yard to the middle of the world, or null for any other name. */
+    public static @org.jetbrains.annotations.Nullable BlockPos power(ServerLevel level, String name) {
+        if (!java.util.List.of("pylon", "pylon_double", "yard").contains(name)) return null;
+        Atlas atlas = Atlas.of(level);
+        var places = atlas.groupsNear(BlockPos.ZERO, 2000).stream().map(atlas::power).flatMap(power -> name.equals("yard") ? power.stations().stream().map(Power.Station::at)
+                : power.towers().stream().filter(tower -> tower.pylon().clamps().size() == (name.equals("pylon") ? 3 : 4)).map(Power.Tower::at));
+        return places.min(java.util.Comparator.comparingDouble(at -> at.distSqr(BlockPos.ZERO))).orElseThrow();
+    }
 }

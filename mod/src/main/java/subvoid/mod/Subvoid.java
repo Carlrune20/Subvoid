@@ -1,6 +1,7 @@
 package subvoid.mod;
 
 import net.minecraft.resources.ResourceLocation;
+import net.neoforged.bus.api.EventPriority;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.fml.common.Mod;
 import net.neoforged.neoforge.common.NeoForge;
@@ -27,6 +28,8 @@ import subvoid.mod.content.WireInput;
 import subvoid.mod.content.WelderItem;
 import subvoid.mod.far.FarNet;
 import subvoid.mod.far.FarWorld;
+import subvoid.mod.grid.Grid;
+import subvoid.mod.grid.Lines;
 import subvoid.mod.guard.Guards;
 import subvoid.mod.land.NoMobs;
 import subvoid.mod.land.Terrain;
@@ -52,7 +55,9 @@ public final class Subvoid {
         Winds.register(bus);
         Terrain.register(bus);
         Places.register(bus);
+        Lines.register();
         WireStorage.ATTACHMENTS.register(bus);
+        bus.addListener(EventPriority.LOWEST, Stacks::enlarge);
         bus.addListener(Materials::register);
         bus.addListener(Content::capabilities);
         bus.addListener(TerminalInput::register);
@@ -63,6 +68,8 @@ public final class Subvoid {
         bus.addListener(FarNet::register);
         NeoForge.EVENT_BUS.register(LevelNetwork.class);
         NeoForge.EVENT_BUS.register(Tripwires.class);
+        NeoForge.EVENT_BUS.register(Lines.class);
+        NeoForge.EVENT_BUS.register(Grid.class);
         NeoForge.EVENT_BUS.register(MeterItem.class);
         NeoForge.EVENT_BUS.register(Body.class);
         NeoForge.EVENT_BUS.register(Movement.class);

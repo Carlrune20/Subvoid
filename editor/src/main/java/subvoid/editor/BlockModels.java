@@ -108,14 +108,16 @@ final class BlockModels {
         return quads;
     }
 
+    /** The models of the game itself are not here, so these take their place. */
+    private static final Map<String, String> STAND_INS = Map.of(Catalog.WATER, "containment_glass", Catalog.EARTH, "quarry_tile");
+
     private List<Quad> load(Catalog.State state) {
         String id = state.ref().id();
         try {
-            // The game draws water by itself. Blue glass stands for it here
-            if (id.equals(Catalog.WATER)) {
-                JsonObject glass = new JsonObject();
-                glass.addProperty("model", "subvoid:block/containment_glass");
-                return List.copyOf(variant(glass));
+            if (STAND_INS.containsKey(id)) {
+                JsonObject other = new JsonObject();
+                other.addProperty("model", "subvoid:block/" + STAND_INS.get(id));
+                return List.copyOf(variant(other));
             }
             JsonObject file = json("blockstates", id);
             if (file == null) throw new IOException("no blockstates file");

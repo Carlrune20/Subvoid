@@ -1,0 +1,32 @@
+{
+  "format": 1,
+  "size": [7,2,7],
+  "palette": {
+    "c": "subvoid:concrete",
+    "s": "subvoid:steel_grating",
+    "g": "subvoid:grate_stairs[facing=east]",
+    "r": "subvoid:retaining_wall[axis=x,down=false,up=false]"
+  },
+  "layers": [
+    [
+      "ccccccc",
+      "cs  gsc",
+      "csssssc",
+      "csssssc",
+      "csssssc",
+      "csssssc",
+      "ccccccc"
+    ],
+    [
+      ".......",
+      ".     .",
+      ". rrr .",
+      ".     .",
+      ".     .",
+      ".     .",
+      "......."
+    ]
+  ],
+  "wires": [],
+  "markers": {}
+}

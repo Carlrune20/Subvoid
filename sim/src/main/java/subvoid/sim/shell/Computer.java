@@ -17,6 +17,7 @@ import java.util.function.Consumer;
 import java.util.function.Supplier;
 import java.util.stream.Stream;
 import subvoid.api.Frame;
+import subvoid.sim.chart.Chart;
 import subvoid.sim.net.Address;
 import subvoid.sim.net.Firewall;
 import subvoid.sim.net.Ip;
@@ -35,12 +36,16 @@ public final class Computer extends Seat {
     public static final int MAX_EDIT = 10_000;
     /** On a computer that needs no disk, the script that runs when it starts and the text it shows first. */
     public static final String BOOT = "boot", GREETING = "motd";
+    /** The name of whoever uses a computer that has no other users. */
+    public static final String OWNER = User.OWNER.name();
     /** The file with the radio channel on a computer that needs no disk. */
     private static final String CHANNEL = "channel";
     /** The same for the address that someone chose. */
     private static final String ADDRESS = "ip";
     /** The same for the color of the screen. */
     private static final String COLOR = "color";
+    /** Where it was when it last knew that, as a line with a name, x and z. */
+    static final String POSITION = "etc/position";
     static final String MEDIA = "media", DEV = "dev";
     static final int TICKS = 20;
     /** What the screen says when there is nothing to start from. */
@@ -227,6 +232,24 @@ public final class Computer extends Seat {
     /** Places where it can reach the firmware of a microcontroller. */
     public void programmers(List<Programmer> programmers) { devices.programmers(programmers); }
 
+    private Chart chart;
+
+    /** What its maps show. @param chart null if nobody knows the land here */
+    public void chart(Chart chart) { this.chart = chart; }
+
+    Chart chart() { return chart; }
+
+    /** Writes down where it is, for a computer that only learns that now and then. */
+    public void position(String from, int x, int z) {
+        if (system == null) return;
+        try {
+            String line = from + " " + x + " " + z + "\n";
+            if (!line.equals(line(POSITION) + "\n")) system.volume().write(POSITION, line);
+        } catch (ShellError e) {
+            log.add("/" + POSITION + ": " + e.getMessage());
+        }
+    }
+
     Volume root() { return root; }
 
     Map<String, Disk> mounted() { return mounts; }
@@ -293,6 +316,26 @@ public final class Computer extends Seat {
         } catch (ShellError e) {
             log.add("mail from " + from + ": " + e.getMessage());
             return false;
+        }
+    }
+
+    /** Adds text to the end of a file, or starts one. Nothing happens if the disk is full or damaged. */
+    public void append(String path, String text) {
+        String file = path.replaceFirst("^/", ""), folder = file.contains("/") ? file.substring(0, file.lastIndexOf('/')) : "";
+        try {
+            if (kind(folder) == null) makeFolder(folder);
+            write(file, (kind(file) == null ? "" : read(file)) + text);
+        } catch (ShellError e) {
+            log.add(path + ": " + e.getMessage());
+        }
+    }
+
+    /** Throws the oldest letters of a user away if there are more than so many. */
+    public void tidy(String user, int most) {
+        try {
+            Post.tidy(this, user, most);
+        } catch (ShellError e) {
+            log.add("mail for " + user + ": " + e.getMessage());
         }
     }
 

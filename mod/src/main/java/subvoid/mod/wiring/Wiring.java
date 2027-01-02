@@ -40,6 +40,8 @@ import subvoid.mod.content.MachineBlockEntity;
 public final class Wiring {
     /** Cells that burn away on each side of a wire's hottest spot. */
     private static final int BURN = 2;
+    /** The same for a wire that was torn long ago. */
+    private static final int TORN = 9;
     /** Where a cut wire ends. No machine has a port without a name. */
     private static final PortKey LOOSE = new PortKey(new BlockKey(0, 0, 0), "");
     /** Places to look at for each part of a new wire, and for a look ahead, which happens many times a second. */
@@ -240,6 +242,15 @@ public final class Wiring {
         double x = (middle.x() + 0.5) / Cell.PER_BLOCK, y = (middle.y() + 0.5) / Cell.PER_BLOCK, z = (middle.z() + 0.5) / Cell.PER_BLOCK;
         level.sendParticles(ParticleTypes.LARGE_SMOKE, x, y, z, 12, 0.1, 0.1, 0.1, 0.01);
         level.playSound(null, x, y, z, SoundEvents.FIRE_EXTINGUISH, SoundSource.BLOCKS, 0.6f, 1.4f);
+    }
+
+    /** What is left of a wire that lies on surfaces, after someone tore a piece out of its middle. */
+    public static List<Wire> torn(Wire wire) {
+        List<Cell> cells = wire.cells();
+        int first = Math.max(1, cells.size() / 2 - TORN), last = Math.min(cells.size() - 1, cells.size() / 2 + TORN);
+        UUID id = wire.id();
+        return List.of(new Wire(id, wire.type(), wire.bus(), wire.a(), LOOSE, wire.capacity(), Wire.corners(cells.subList(0, first))),
+                new Wire(new UUID(~id.getMostSignificantBits(), id.getLeastSignificantBits()), wire.type(), wire.bus(), LOOSE, wire.b(), wire.capacity(), Wire.corners(cells.subList(last, cells.size()))));
     }
 
     /** Takes some cells out of a wire, and all of a part that hangs. What is still attached to a machine stays, with a loose end. */

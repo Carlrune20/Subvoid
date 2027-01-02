@@ -1,0 +1,7 @@
+{
+  "type": "subvoid:tunnel",
+  "biomes": "#subvoid:has_structure/tunnel",
+  "step": "surface_structures",
+  "spawn_overrides": {},
+  "terrain_adaptation": "none"
+}

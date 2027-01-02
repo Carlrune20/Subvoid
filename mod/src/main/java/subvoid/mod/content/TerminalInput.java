@@ -42,6 +42,7 @@ public record TerminalInput(Optional<BlockPos> pos, ComputerMachine.Action actio
         if (player.level().getBlockEntity(pos) instanceof MachineBlockEntity machine && machine.shattered()) return;
         Seat seat = switch (player.level().getBlockEntity(pos)) {
             case Terminal terminal -> terminal.computer;
+            case Laptop laptop when laptop.open() -> laptop.computer;
             case Peripherals.Keyboard keyboard -> keyboard.seat();
             case Peripherals.Panel panel -> panel.typist();
             case null, default -> null;

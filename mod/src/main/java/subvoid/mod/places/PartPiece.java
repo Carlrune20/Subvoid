@@ -13,6 +13,7 @@ import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.resources.ResourceKey;
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.RandomizableContainer;
 import net.minecraft.world.level.ChunkPos;
@@ -31,6 +32,7 @@ import net.neoforged.neoforge.registries.DeferredBlock;
 import org.jetbrains.annotations.Nullable;
 import subvoid.api.BlockKey;
 import subvoid.api.Chain;
+import subvoid.api.Side;
 import subvoid.mod.Convert;
 import subvoid.mod.Subvoid;
 import subvoid.mod.content.Building;
@@ -52,8 +54,9 @@ final class PartPiece extends StructurePiece {
     /** How many of a hundred places for a guard have one, and how many of those under the ground, where there are many more. A leader is always there. */
     private static final int GUARDED = 65, GUARDED_DEEP = 35;
     /** What is in a container if its site does not say. */
-    private static final Map<String, String> CONTENTS = Map.of("ammo_case", "ammo", "medical_case", "medical", "bolted_locker", "locker", "lab_fridge", "food", "weapon_rack", "guns", "cage_locker", "armory", "armory_safe", "safe",
-            "steel_storage_crate", "fittings", "rusty_cargo_crate", "machinery");
+    private static final Map<String, String> CONTENTS = Map.ofEntries(Map.entry("ammo_case", "ammo"), Map.entry("medical_case", "medical"), Map.entry("bolted_locker", "locker"), Map.entry("lab_fridge", "food"), Map.entry("weapon_rack", "guns"),
+            Map.entry("cage_locker", "armory"), Map.entry("armory_safe", "safe"), Map.entry("steel_storage_crate", "fittings"), Map.entry("rusty_cargo_crate", "machinery"), Map.entry("office_locker", "office"), Map.entry("filing_cabinet", "office"),
+            Map.entry("office_desk_drawers", "office"));
     private static final String GOODS = "goods", NOTES = "locker", LEADER = "leader", CHAIN = "chain";
 
     private final String name;
@@ -67,8 +70,10 @@ final class PartPiece extends StructurePiece {
     private final int depth;
     /** The second number of all addresses in the building. */
     private final int region;
+    /** Its place in the {@link Atlas}, or {@link Atlas#NOWHERE}. */
+    private final long site;
 
-    PartPiece(String name, BlockPos origin, int quarters, int wall, long seed, int strength, int depth, int region) {
+    PartPiece(String name, BlockPos origin, int quarters, int wall, long seed, int strength, int depth, int region, long site) {
         super(Places.PART.get(), 0, box(origin, Part.get(name).size(), quarters));
         this.name = name;
         this.origin = origin;
@@ -78,6 +83,7 @@ final class PartPiece extends StructurePiece {
         this.strength = strength;
         this.depth = depth;
         this.region = region;
+        this.site = site;
     }
 
     PartPiece(StructurePieceSerializationContext context, CompoundTag tag) {
@@ -90,6 +96,7 @@ final class PartPiece extends StructurePiece {
         strength = Math.clamp(tag.getInt("strength"), Puzzle.EASIEST, Puzzle.HARDEST);
         depth = tag.getInt("depth");
         region = tag.getInt("region");
+        site = tag.contains("site") ? tag.getLong("site") : Atlas.NOWHERE;
     }
 
     @Override
@@ -102,16 +109,21 @@ final class PartPiece extends StructurePiece {
         tag.putInt("strength", strength);
         tag.putInt("depth", depth);
         tag.putInt("region", region);
+        tag.putLong("site", site);
     }
 
     String part() { return name; }
 
-    private Story story() { return new Story(seed, strength, name.substring(0, name.indexOf('/')).replace("_deep", ""), depth, region); }
+    /** The id of the place that it belongs to, or {@link Atlas#NOWHERE}. */
+    long site() { return site; }
+
+    /** @param now the time of the world, in ticks */
+    private Story story(ServerLevel level, long now) { return new Story(seed, strength, Groups.of(level).home(site, seed, name.substring(0, name.indexOf('/')).replace("_deep", ""), now), depth, region); }
 
     /** Every machine, as it will be. */
-    void machines(MachineReader reader) {
+    void machines(ServerLevel level, MachineReader reader) {
         Part part = Part.get(name);
-        Story story = story();
+        Story story = story(level, level.getDayTime());
         for (Part.Placed block : part.blocks()) if (block.state().getBlock() instanceof MachineBlock) reader.read(world(block.at()), block.state(), block.settings() == null ? new CompoundTag() : story.settings(block.settings()), block.at().equals(part.links().get(Part.BELOW)) ? depth + 1 : depth);
     }
 
@@ -134,36 +146,44 @@ final class PartPiece extends StructurePiece {
     public void postProcess(WorldGenLevel world, StructureManager structures, ChunkGenerator generator, RandomSource random, BoundingBox reach, ChunkPos chunk, BlockPos middle) {
         Part part = Part.get(name);
         Rotation rotation = Rotation.values()[quarters];
-        Story story = story();
+        Story story = story(world.getLevel(), world.dayTime());
         Map<BlockKey, String> notes = notes(part, story);
+        Wear wear = Wear.of(name, luck(origin));
         for (Part.Placed block : part.blocks()) {
             BlockPos pos = world(block.at());
             if (!reach.isInside(pos)) continue;
-            BlockState state = chosen(part, block, new Random(luck(pos)));
+            BlockState state = chosen(part, block, new Random(luck(pos)), wear);
+            if (state.is(Blocks.DIRT)) state = Wear.earth(name, world.getBiome(pos), !part.states().containsKey(block.at().next(Side.UP)), new Random(luck(pos)).nextDouble());
             world.setBlock(pos, state.rotate(world, pos, rotation), Block.UPDATE_CLIENTS);
             if (state.hasBlockEntity()) fill(world, pos, part, block, state, story, notes.get(block.at()));
         }
+        if (wear != null) wear.grown().forEach((at, state) -> {
+            BlockPos pos = world(at);
+            // The world only knows the land near this chunk, and the piece can start far away
+            if (reach.isInside(pos) && world.getBlockState(pos).canBeReplaced() && !(state.is(Blocks.VINE) && Wear.dry(world.getBiome(pos)))) world.setBlock(pos, state.rotate(world, pos, rotation), Block.UPDATE_CLIENTS);
+        });
         Wiring.generate(world, chunk, part.wires().stream().map(wire -> Wiring.moved(wire, new UUID(wire.id().getMostSignificantBits() ^ luck(origin), wire.id().getLeastSignificantBits()), quarters, Convert.key(origin))).toList());
         Welds.generate(world, chunk, part.welds().stream().map(weld -> Welds.moved(weld, quarters, Convert.key(origin))).toList());
         for (Part.Mark spawn : part.spawns()) {
             BlockPos pos = world(spawn.at());
             boolean leader = spawn.name().equals(LEADER);
-            if (reach.isInside(pos) && (leader || new Random(luck(pos)).nextInt(100) < (Deep.under(name) ? GUARDED_DEEP : GUARDED))) Guard.post(world, pos, leader);
+            if (reach.isInside(pos) && (leader || new Random(luck(pos)).nextInt(100) < (Deep.under(name) ? GUARDED_DEEP : GUARDED))) Guard.post(world, pos, leader, site);
         }
     }
 
     void outline(Outline.Drawer drawer) {
-        if (depth > 0) return;
+        if (depth > 0 || name.startsWith(Tunnel.FOLDER + "/")) return;
         Part part = Part.get(name);
+        Wear wear = Wear.of(name, luck(origin));
         for (Part.Placed block : part.blocks()) {
             BlockPos pos = world(block.at());
-            drawer.block(pos, chosen(part, block, new Random(luck(pos))));
+            drawer.block(pos, chosen(part, block, new Random(luck(pos)), wear));
         }
     }
 
     /** The walls of a building have one color, and no two stacks of crates look the same. */
-    private BlockState chosen(Part part, Part.Placed block, Random random) {
-        BlockState state = block.state();
+    private BlockState chosen(Part part, Part.Placed block, Random random, @Nullable Wear wear) {
+        BlockState state = wear == null ? block.state() : wear.left(block.at(), block.state());
         if (state.is(WALL)) return like(state, WALLS.get(wall));
         if (CRATES.stream().noneMatch(state::is)) return state;
         BlockState above = part.states().get(new BlockKey(block.at().x(), block.at().y() + 1, block.at().z()));

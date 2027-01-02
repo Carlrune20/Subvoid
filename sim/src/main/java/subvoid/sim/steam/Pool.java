@@ -5,9 +5,9 @@ public final class Pool {
     /** Degrees. It gives hot water from the first one on, and as much as its pipes carry from the second one on. */
     public static final double COLD = 20, WARM = 100, HOT = 200, BOILS = 300;
     /** Joules that warm one block of water by one degree, and that boil it away. */
-    private static final double MASS = 10, AWAY = 10_000;
+    private static final double MASS = 100, AWAY = 100_000;
     /** Watts that each block loses for each degree. */
-    private static final double LOSS = 0.005;
+    private static final double LOSS = 0.05;
 
     private double temperature = COLD, boiled;
 

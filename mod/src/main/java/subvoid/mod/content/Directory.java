@@ -3,6 +3,7 @@ package subvoid.mod.content;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Collection;
+import java.util.Comparator;
 import java.util.HashMap;
 import java.util.HashSet;
 import java.util.LinkedHashMap;
@@ -11,6 +12,7 @@ import java.util.Map;
 import java.util.Set;
 import java.util.TreeMap;
 import java.util.function.BiConsumer;
+import java.util.function.Predicate;
 import java.util.stream.Stream;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.HolderLookup;
@@ -74,6 +76,9 @@ public final class Directory extends SavedData {
     /** What a router lets through. */
     private record Guard(List<Subnet> nets, String firewall) {}
 
+    /** What a dish is on, and what is behind it. */
+    private record Station(String network, List<Net.Route> nets) {}
+
     private static final int MOST_LETTERS = 64;
     /** How far a dish reaches, in blocks, and how far from it the computers of its place can be. */
     public static final int RANGE = 1024;
@@ -82,7 +87,7 @@ public final class Directory extends SavedData {
     private final Map<BlockPos, Host> hosts = new HashMap<>();
     private final Map<BlockPos, Guard> guards = new HashMap<>();
     /** What is behind each dish. */
-    private final Map<BlockPos, List<Net.Route>> dishes = new LinkedHashMap<>();
+    private final Map<BlockPos, Station> dishes = new LinkedHashMap<>();
     /** Chunks where it looked for places that nobody visited yet. */
     private final Set<Long> surveyed = new HashSet<>();
     private int version;
@@ -130,8 +135,14 @@ public final class Directory extends SavedData {
         if (!now.equals(guards.put(pos.immutable(), now))) changed();
     }
 
-    /** @param nets what is behind it */
-    public void dish(BlockPos pos, List<Net.Route> nets) { if (!nets.equals(dishes.put(pos.immutable(), nets))) changed(); }
+    /**
+     * @param network the name of its network, or nothing
+     * @param nets what is behind it
+     */
+    public void dish(BlockPos pos, String network, List<Net.Route> nets) {
+        Station now = new Station(network, nets);
+        if (!now.equals(dishes.put(pos.immutable(), now))) changed();
+    }
 
     /** Something was broken here. */
     void forget(BlockPos pos) { if (hosts.remove(pos) != null | guards.remove(pos) != null | dishes.remove(pos) != null) changed(); }
@@ -143,7 +154,7 @@ public final class Directory extends SavedData {
     public static boolean computer(BlockState state) { return system(state) || Arrays.stream(Chip.values()).anyMatch(chip -> Content.microcontroller(chip).getItem() == state.getBlock().asItem()); }
 
     /** Whether that is more than a microcontroller. */
-    public static boolean system(BlockState state) { return Stream.of(Content.TERMINAL, Content.DESKTOP_CASE, Content.RACK_CASE, Content.RUGGED_CASE).anyMatch(state::is); }
+    public static boolean system(BlockState state) { return Stream.of(Content.TERMINAL, Content.DESK_COMPUTER, Content.LAPTOP, Content.DESKTOP_CASE, Content.RACK_CASE, Content.RUGGED_CASE).anyMatch(state::is); }
 
     /** Marks a chunk as looked at. Returns whether it was not yet. */
     public boolean survey(long chunk) {
@@ -152,10 +163,25 @@ public final class Directory extends SavedData {
         return true;
     }
 
-    /** Other dishes within reach of one. */
-    List<BlockPos> near(BlockPos pos) { return dishes.keySet().stream().filter(other -> !other.equals(pos) && other.closerThan(pos, RANGE)).toList(); }
+    /**
+     * Other dishes on the network of one, the closest first. They pass on what they hear, so most can be far out of its own reach.
+     *
+     * @param working whether one takes part now
+     */
+    public List<BlockPos> reached(BlockPos pos, Predicate<BlockPos> working) {
+        if (!dishes.containsKey(pos)) return List.of();
+        String network = dishes.get(pos).network;
+        List<BlockPos> left = new ArrayList<>(dishes.entrySet().stream().filter(dish -> dish.getValue().network.equals(network) && !dish.getKey().equals(pos)).map(Map.Entry::getKey).filter(working).toList()), reached = new ArrayList<>(List.of(pos));
+        for (int i = 0; i < reached.size(); i++) {
+            BlockPos from = reached.get(i);
+            List<BlockPos> next = left.stream().filter(other -> other.closerThan(from, RANGE)).sorted(Comparator.comparingDouble(from::distSqr)).toList();
+            reached.addAll(next);
+            left.removeAll(next);
+        }
+        return reached.subList(1, reached.size());
+    }
 
-    public List<Net.Route> behind(BlockPos dish) { return dishes.getOrDefault(dish, List.of()); }
+    public List<Net.Route> behind(BlockPos dish) { return dishes.containsKey(dish) ? dishes.get(dish).nets : List.of(); }
 
     /** Whether nobody is there to answer. A place needs its dish and its routers for that. */
     boolean absent(ServerLevel level, BlockPos dish) { return !level.isLoaded(dish) || guards(dish).anyMatch(guard -> !level.isLoaded(guard.getKey())); }
@@ -188,7 +214,7 @@ public final class Directory extends SavedData {
             directory.hosts.put(pos, host);
         });
         each(tag, "routers", (pos, saved) -> directory.guards.put(pos, new Guard(strings(saved.getList("nets", Tag.TAG_STRING)).stream().map(Subnet::parse).toList(), saved.getString("firewall"))));
-        each(tag, "dishes", (pos, saved) -> directory.dishes.put(pos, strings(saved.getList("nets", Tag.TAG_STRING)).stream().map(Net::told).toList()));
+        each(tag, "dishes", (pos, saved) -> directory.dishes.put(pos, new Station(saved.getString("network"), strings(saved.getList("nets", Tag.TAG_STRING)).stream().map(Net::told).toList())));
         for (long chunk : tag.getLongArray("surveyed")) directory.surveyed.add(chunk);
         return directory;
     }
@@ -220,7 +246,10 @@ public final class Directory extends SavedData {
             saved.put("nets", strings(guard.nets.stream().map(Subnet::toString).toList()));
             saved.putString("firewall", guard.firewall);
         }));
-        tag.put("dishes", list(dishes, (nets, saved) -> saved.put("nets", strings(nets.stream().map(route -> Net.tell(route, route.steps())).toList()))));
+        tag.put("dishes", list(dishes, (dish, saved) -> {
+            saved.putString("network", dish.network);
+            saved.put("nets", strings(dish.nets.stream().map(route -> Net.tell(route, route.steps())).toList()));
+        }));
         tag.putLongArray("surveyed", surveyed.stream().toList());
         return tag;
     }

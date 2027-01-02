@@ -60,4 +60,19 @@ class GuardTest {
         for (int i = 0; i < 5000; i++) nerves.tick();
         assertEquals(0, nerves.fear());
     }
+
+    @Test
+    void oneDeathIsAWarningAndTwoCloseADoorForAWhile() {
+        Danger danger = new Danger(), other = new Danger();
+        danger.add(0, 64, 0, Danger.DEATH, 100);
+        assertTrue(danger.at(0, 64, 0, 100) > Danger.RISKY && danger.at(0, 64, 0, 100) < Danger.DEADLY);
+        danger.add(1, 64, 0, Danger.DEATH, 120);
+        assertTrue(danger.at(0, 64, 0, 120) > Danger.DEADLY);
+        assertEquals(0, danger.at(8, 64, 0, 120));
+        other.learn(danger);
+        other.learn(danger);
+        assertEquals(danger.at(0, 64, 0, 120), other.at(0, 64, 0, 120), 1e-9);
+        assertTrue(danger.at(0, 64, 0, 1200) < Danger.DEADLY);
+        assertTrue(danger.none(2000));
+    }
 }

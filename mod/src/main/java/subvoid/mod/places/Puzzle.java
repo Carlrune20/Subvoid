@@ -8,6 +8,7 @@ import java.util.Random;
 import java.util.TreeMap;
 import java.util.stream.Collectors;
 import java.util.stream.IntStream;
+import subvoid.sim.faction.Journal;
 
 /**
  * How people find the codes of a building. All of them are on its computers, between a lot of other files. The stronger the building, the more there is between
@@ -28,15 +29,8 @@ final class Puzzle {
     /** What the site calls a note, before the name of the computer that it is for. */
     static final String NOTE = "note_";
 
-    private static final int DAYS = 28, LETTERS = 22, LISTS = 14, LINES = 11, CHANGES = 3;
+    private static final int DAYS = 16, LETTERS = 24, LISTS = 14, LINES = 7, CHANGES = 3;
     private static final List<String> WORDS = List.of("kestrel", "lantern", "granite", "harbor", "walnut", "copper", "meadow", "falcon", "anchor", "saddle", "winter", "marble", "thistle", "beacon", "cobalt", "juniper", "ferry", "candle", "raven", "timber");
-    private static final List<String> EVENTS = List.of("gate closed behind the convoy", "yard clear, nothing on the road", "hall clear", "lamp over the racks flickers again", "truck %n unloaded, %d crates", "truck %n waits outside, no papers",
-            "fence checked, %d posts loose", "breaker held, load is fine", "wind from the ridge, nobody hears anything", "%p took over from %q", "%p is late again", "crate %n opened and counted, all there", "rounds done, %d minutes",
-            "door to the office was open, closed it", "someone left a wrench on the stairs", "noise behind the containers, only the wind", "%d liters of water left", "pallet %n moved to the back", "%q found the missing drive chain",
-            "lights off in the hall for an hour", "crate %n has no label, asked %p", "counted the bolts in crate %n, %d short", "radio is quiet on all channels", "swept the yard with %q");
-    private static final List<String> LETTER = List.of("The convoy is late, so nobody gets fresh water before the weekend.", "Please stop stacking crates in front of the switch.", "If you borrow my gloves, bring back both of them.", "Whoever fed the thing behind the fence: do not.",
-            "We need more red wire and less paper.", "The count was wrong again. I did it twice.", "They want the list by tomorrow, all %d pages.", "Truck %n leaves with the second shift.", "Can someone look at the fan in the end wall? It howls.",
-            "I will be at the depot until the %dth.", "There is soup. It is not good soup.", "Nobody signs for anything here anymore.", "Tell %q that the ladder is not a coat rack.", "Order %n is on hold until they answer us.");
     private static final List<String> GOODS = List.of("steel plate", "corrugated steel", "siding, ochre", "siding, slate", "red wire", "data wire", "cable tray", "pipe", "bearings", "drive chain", "light rods", "canned food", "water", "bandages", "gears, small", "shafts", "boards", "floodlights");
 
     private final Story story;
@@ -76,56 +70,58 @@ final class Puzzle {
     Map<String, String> files(String computer) {
         Map<String, List<String>> files = new TreeMap<>();
         Random random = random("files " + computer);
-        for (int day = 1; day <= DAYS; day++) files.put(day(day), IntStream.range(0, LINES).mapToObj(i -> 2 * i + 1).map(hour -> "%02d%02d  ".formatted(hour, random.nextInt(60)) + sentence(EVENTS, random)).collect(Collectors.toCollection(ArrayList::new)));
-        for (int i = 1; i <= LETTERS; i++) {
-            List<String> letter = new ArrayList<>(List.of("To: " + person(random)));
-            for (int line = 0; line < 3; line++) letter.add(sentence(LETTER, random));
-            letter.add("  " + person(random));
-            files.put(letter(i), letter);
-        }
+        Home home = story.home();
+        Journal journal = home.journal("store", computer.hashCode());
+        for (int day = 1; day <= DAYS; day++) files.put(day(day), new ArrayList<>(journal.day(home.today() - DAYS - 1 + day, LINES, home.now())));
+        files.putAll(Desk.letters(home, "store", LETTERS));
         for (int i = 1; i <= LISTS; i++) files.put("/home/lists/list-%02d".formatted(i), IntStream.range(0, 8).mapToObj(line -> "%04d  %3d  ".formatted(1000 + random.nextInt(9000), 1 + random.nextInt(200)) + GOODS.get(random.nextInt(GOODS.size()))).collect(Collectors.toCollection(ArrayList::new)));
         hide(files, computer, story.fill("{code:" + (computer.equals(CAGE) ? "armory" : computer) + "}"), random);
-        if (strength >= PARTS && computer.equals(CAGE)) insert(files.get(letter(1 + random.nextInt(LETTERS))), "The password of the computer upstairs is " + password(SAFE) + " from today.", random);
+        if (strength >= PARTS && computer.equals(CAGE)) write(files, "The password of the computer upstairs is " + password(SAFE) + " from today.", random);
         return files.entrySet().stream().collect(Collectors.toMap(Map.Entry::getKey, file -> String.join("\n", file.getValue()) + "\n"));
     }
 
     private void hide(Map<String, List<String>> files, String what, String code, Random random) {
         // Nobody finds a code by looking for the word alone
-        insert(files.get(day(1 + random.nextInt(DAYS))), "0640  counted what is in the " + what + ", nothing is missing", random);
-        insert(files.get(letter(1 + random.nextInt(LETTERS))), "Who left the light on in front of the " + what + "?", random);
+        enter(files.get(day(1 + random.nextInt(DAYS))), "0640  counted what is in the " + what + ", nothing is missing");
+        write(files, "Somebody left the light on in front of the " + what + ". Find out who it was, and tell me and not them.", random);
         if (strength == EASIEST) {
-            insert(files.get(day(1 + random.nextInt(DAYS))), "1215  the " + what + " opens with " + code + " now", random);
+            enter(files.get(day(1 + random.nextInt(DAYS))), "1215  the " + what + " opens with " + code + " now");
             return;
         }
         if (strength == CHANGED) {
-            for (int i = 0; i < CHANGES; i++) insert(files.get(day(3 + i * (DAYS - 3) / CHANGES + random.nextInt((DAYS - 3) / CHANGES))), "1215  new code for the " + what + ": " + (i == CHANGES - 1 ? code : other(code, random)), random);
+            for (int i = 0; i < CHANGES; i++) enter(files.get(day(3 + i * (DAYS - 3) / CHANGES + random.nextInt((DAYS - 3) / CHANGES))), "1215  new code for the " + what + ": " + (i == CHANGES - 1 ? code : other(code, random)));
             return;
         }
         boolean backwards = strength == HARDEST || random.nextBoolean(), halves = strength == HARDEST || !backwards;
         String written = backwards ? new StringBuilder(code).reverse().toString() : code;
         int half = written.length() / 2;
-        if (backwards) insert(files.get(letter(1 + random.nextInt(LETTERS))), "From now on every code for the " + what + " is written down backwards. Read it from the end.", random);
-        insert(files.get(day(1 + random.nextInt(DAYS))), "1215  code for the " + what + (halves ? " starts with " + written.substring(0, half) + ", the rest is in the mail" : ": " + written), random);
-        if (halves) insert(files.get(letter(1 + random.nextInt(LETTERS))), "The code for the " + what + " ends with " + written.substring(half) + ". You know where the start is.", random);
+        if (backwards) write(files, "From now on every code for the " + what + " is written down backwards. Read it from the end.", random);
+        enter(files.get(day(1 + random.nextInt(DAYS))), "1215  code for the " + what + (halves ? " starts with " + written.substring(0, half) + ", the rest is in the mail" : ": " + written));
+        if (halves) write(files, "The code for the " + what + " ends with " + written.substring(half) + ". You know where the start is.", random);
     }
 
-    /** Not as the first line, which says who a letter is for, and not under the name of who wrote it. */
-    private static void insert(List<String> lines, String line, Random random) { lines.add(1 + random.nextInt(lines.size() - 1), line); }
+    /** Puts a paragraph into one of the mails, but not above its subject. */
+    private static void write(Map<String, List<String>> files, String line, Random random) {
+        List<String> mail = files.get(letter(1 + random.nextInt(LETTERS)));
+        List<Integer> gaps = IntStream.range(Desk.HEADER, mail.size()).filter(i -> mail.get(i).isEmpty()).boxed().toList();
+        mail.addAll(gaps.get(random.nextInt(gaps.size())), List.of("", line));
+    }
+
+    /** Puts a line into a log, where its time belongs. */
+    private static void enter(List<String> log, String line) {
+        int at = 0;
+        while (at < log.size() && log.get(at).compareTo(line) < 0) at++;
+        log.add(at, line);
+    }
 
     private static String other(String code, Random random) {
         String other = String.valueOf(1000 + random.nextInt(9000));
         return other.equals(code) ? other(code, random) : other;
     }
 
-    private String sentence(List<String> from, Random random) {
-        return from.get(random.nextInt(from.size())).replace("%n", String.valueOf(1000 + random.nextInt(9000))).replace("%d", String.valueOf(4 + random.nextInt(24))).replace("%p", person(random)).replace("%q", person(random));
-    }
+    private String day(int day) { return Desk.LOG + Journal.name(story.home().today() - DAYS + day); }
 
-    private String person(Random random) { return story.fill("{name:" + (char) ('a' + random.nextInt(6)) + "}"); }
-
-    private static String day(int day) { return String.format(Locale.ROOT, "/home/log/day-%02d", day); }
-
-    private static String letter(int number) { return String.format(Locale.ROOT, "/home/mail/%03d", number); }
+    private static String letter(int number) { return String.format(Locale.ROOT, Desk.MAIL + "%03d", number); }
 
     private Random random(String what) { return new Random(seed * 31 + what.hashCode()); }
 }

@@ -1,0 +1,30 @@
+{
+  "variants": {
+    "facing=up": {
+      "model": "subvoid:block/glass_insulator"
+    },
+    "facing=down": {
+      "model": "subvoid:block/glass_insulator",
+      "x": 180
+    },
+    "facing=north": {
+      "model": "subvoid:block/glass_insulator",
+      "x": 90
+    },
+    "facing=south": {
+      "model": "subvoid:block/glass_insulator",
+      "x": 90,
+      "y": 180
+    },
+    "facing=west": {
+      "model": "subvoid:block/glass_insulator",
+      "x": 90,
+      "y": 270
+    },
+    "facing=east": {
+      "model": "subvoid:block/glass_insulator",
+      "x": 90,
+      "y": 90
+    }
+  }
+}

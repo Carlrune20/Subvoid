@@ -2,17 +2,22 @@ package subvoid.mod.arms;
 
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
+import java.util.Arrays;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.function.Supplier;
+import java.util.stream.Collectors;
 import net.minecraft.core.component.DataComponentType;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
+import net.minecraft.network.codec.ByteBufCodecs;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.sounds.SoundEvent;
+import net.minecraft.tags.TagKey;
 import net.minecraft.world.damagesource.DamageType;
 import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.MobCategory;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.Item;
@@ -28,6 +33,7 @@ import subvoid.mod.content.PowerCell;
 import subvoid.mod.content.PowerCellItem;
 import subvoid.sim.arms.Ammo;
 import subvoid.sim.arms.Gun;
+import subvoid.sim.arms.Mod;
 
 /** The numbers of guns and ammo, loaded from {@code data/subvoid/data_maps/item} and sent to clients, and everything else that guns need. */
 public final class Guns {
@@ -56,6 +62,11 @@ public final class Guns {
     private static final Supplier<DataComponentType<Loaded>> LOADED = COMPONENTS.registerComponentType("loaded", b -> b.persistent(Loaded.CODEC).networkSynchronized(Loaded.STREAM));
     private static final Supplier<DataComponentType<Mods>> MODS = COMPONENTS.registerComponentType("mods", b -> b.persistent(Mods.CODEC).networkSynchronized(Mods.STREAM));
 
+    /** Which lights of a gun are switched on, one bit for each {@link Mod}. */
+    private static final Supplier<DataComponentType<Integer>> LIT = COMPONENTS.registerComponentType("lit", b -> b.persistent(Codec.INT).networkSynchronized(ByteBufCodecs.VAR_INT));
+    private static final int USUALLY_LIT = 1 << Mod.LASER.ordinal();
+    private static final Map<Mod, TagKey<Item>> FITS = Arrays.stream(Mod.values()).collect(Collectors.toMap(mod -> mod, mod -> TagKey.create(Registries.ITEM, Subvoid.id("fits/" + Mods.name(mod)))));
+
     private static final DeferredRegister<EntityType<?>> ENTITIES = DeferredRegister.create(Registries.ENTITY_TYPE, Subvoid.ID);
     public static final Supplier<EntityType<Target>> TARGET = ENTITIES.register("target", () -> EntityType.Builder.of(Target::new, MobCategory.MISC).sized(0.6f, 1.8f).eyeHeight(1.62f).clientTrackingRange(10).build("target"));
 
@@ -65,10 +76,13 @@ public final class Guns {
     static final ResourceKey<DamageType> BULLET = ResourceKey.create(Registries.DAMAGE_TYPE, Subvoid.id("bullet"));
 
     static {
-        for (String name : List.of("gun.pistol", "gun.revolver", "gun.smg", "gun.shotgun", "gun.rifle", "gun.marksman", "gun.sniper", "gun.machine_gun", "gun.coil", "gun.empty", "gun.reload_start", "gun.reload_end", "gun.shell",
+        for (String gun : List.of("pistol", "revolver", "smg", "shotgun", "rifle", "marksman", "sniper", "machine_gun", "pulse", "coil")) for (String way : List.of("", ".quiet")) register("gun." + gun + way);
+        for (String name : List.of("gun.empty", "gun.reload_start", "gun.reload_end", "gun.shell", "gun.part", "gun.switch", "echo.open", "echo.open_big", "echo.walls",
                 "impact.concrete", "impact.metal", "impact.soft", "impact.flesh", "bullet.flyby", "glass.crack", "glass.break",
-                "armor.hit", "armor.rattle", "melee.swing", "melee.cut", "melee.thud", "melee.wall", "melee.pry", "melee.wrench", "melee.forced")) SOUNDS.put(name, SOUND_EVENTS.register(name, () -> SoundEvent.createVariableRangeEvent(Subvoid.id(name))));
+                "armor.hit", "armor.rattle", "melee.swing", "melee.cut", "melee.thud", "melee.wall", "melee.pry", "melee.wrench", "melee.forced")) register(name);
     }
+
+    private static void register(String name) { SOUNDS.put(name, SOUND_EVENTS.register(name, () -> SoundEvent.createVariableRangeEvent(Subvoid.id(name)))); }
 
     private Guns() {}
 
@@ -99,13 +113,32 @@ public final class Guns {
 
     public static void fit(ItemStack gun, Mods mods) { gun.set(MODS, mods); }
 
+    /** Whether a gun has a place for something. The tags {@code subvoid:fits/...} say so. */
+    public static boolean fits(ItemStack gun, Mod mod) { return gun.is(FITS.get(mod)); }
+
+    public static boolean canBeLit(Mod mod) { return mod == Mod.LASER || mod == Mod.FLASHLIGHT; }
+
+    /** Whether the laser or the flashlight of a gun is switched on. */
+    public static boolean lit(ItemStack gun, Mod mod) { return mods(gun).has(mod) && (gun.getOrDefault(LIT, USUALLY_LIT) >> mod.ordinal() & 1) == 1; }
+
+    /** Switches the laser or the flashlight of a gun. */
+    public static void light(ItemStack gun, Mod mod, boolean on) {
+        int lit = gun.getOrDefault(LIT, USUALLY_LIT), bit = 1 << mod.ordinal();
+        if ((lit & bit) != 0 != on) gun.set(LIT, lit ^ bit);
+    }
+
+    /** Whether others can see the laser or the flashlight of someone's gun now. Those who are no players only use lasers while they aim. */
+    public static boolean lit(LivingEntity holder, Mod mod) {
+        return lit(holder.getMainHandItem(), mod) && holder.isAlive() && !holder.isSpectator() && (mod != Mod.LASER || holder instanceof Player || Shooting.stance(holder).aiming());
+    }
+
     public static @Nullable Ammo ammo(Item item) { return BuiltInRegistries.ITEM.wrapAsHolder(item).getData(ROUNDS); }
 
     public static Loaded loaded(ItemStack gun) { return gun.getOrDefault(LOADED, Loaded.NEW); }
 
     public static void load(ItemStack gun, Loaded loaded) { gun.set(LOADED, loaded); }
 
-    public static SoundEvent sound(String name) { return SOUNDS.get(SOUNDS.containsKey(name) ? name : "gun.pistol").get(); }
+    public static SoundEvent sound(String name) { return SOUNDS.get(SOUNDS.containsKey(name) ? name : name.endsWith(".quiet") ? "gun.pistol.quiet" : "gun.pistol").get(); }
 
     /** How often something can be shot. A cell has as many rounds as its charge is enough for. */
     static int rounds(ItemStack stack) { return stack.getItem() instanceof PowerCellItem ? PowerCell.shots(stack) : stack.getCount(); }

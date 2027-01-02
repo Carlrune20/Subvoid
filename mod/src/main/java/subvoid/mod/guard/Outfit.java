@@ -77,7 +77,6 @@ enum Outfit {
         if (this == VANGUARD && random.nextFloat() < 0.6f && !HAS_SIGHT.contains(gun)) mods.add(Mod.SCOPE);
         else if (random.nextFloat() < 0.5f && !HAS_SIGHT.contains(gun)) mods.add(Mod.SIGHT);
         if (random.nextFloat() < 0.15f && !shotgun) mods.add(Mod.SUPPRESSOR);
-        if (random.nextFloat() < 0.35f && !shotgun) mods.add(Mod.GRIP);
         return mods;
     }
 

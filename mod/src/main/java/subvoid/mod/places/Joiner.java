@@ -29,6 +29,7 @@ import subvoid.api.PortKey;
 import subvoid.api.Wire;
 import subvoid.blueprint.WireRouter;
 import subvoid.mod.content.MachineBlock;
+import subvoid.mod.wiring.Wiring;
 
 /** Runs the wires from one piece of a building to the next. They find their way like those that people lay, along walls and through the gaps that the pieces have for them. */
 final class Joiner implements WireRouter.Space {
@@ -36,6 +37,8 @@ final class Joiner implements WireRouter.Space {
     private static final String POWER_WIRE = "subvoid:red_wire", DATA_WIRE = "subvoid:data_wire";
     /** Places that it looks at for each part of a way. Halls are big, and it looks once for a building, not while someone holds a wire. */
     private static final int EFFORT = 400_000;
+    /** How long a wire may be. Someone who holds one gets less far, but some rooms are a long way from the closest lamp. */
+    private static final int LONGEST = WireRouter.MAX_LENGTH * 3 / 2;
     private static final long POWER_CAPACITY = 2_000_000, DATA_CAPACITY = 256;
 
     /** How much ground the building takes. */
@@ -82,6 +85,7 @@ final class Joiner implements WireRouter.Space {
             for (String name : from.keySet().stream().filter(to::containsKey).filter(joint::carries).sorted().toList()) {
                 Wire wire = joiner.connect(name.equals(Part.POWER) ? Bus.POWER : Bus.DATA, a.in(from.get(name)), b.in(to.get(name)), gaps, random);
                 if (wire == null) LOG.warn("No way for the {} wire from {} at {} to {} at {}", name, a.part(), a.in(from.get(name)), b.part(), b.in(to.get(name)));
+                else if (joint.torn()) wires.addAll(Wiring.torn(wire));
                 else wires.add(wire);
             }
         }
@@ -94,7 +98,7 @@ final class Joiner implements WireRouter.Space {
         Cell start = from.cell(a), end = to.cell(b);
         List<List<Cell>> ways = gaps.isEmpty() ? List.of(List.of(start, end))
                 : gaps.stream().map(this::through).filter(Objects::nonNull).sorted(Comparator.comparingInt(gap -> start.distance(gap) + gap.distance(end))).map(gap -> List.of(start, gap, end)).toList();
-        List<Cell> way = ways.stream().map(stops -> WireRouter.route(this, stops, WireRouter.MAX_LENGTH, EFFORT)).flatMap(Optional::stream).findFirst().orElse(null);
+        List<Cell> way = ways.stream().map(stops -> WireRouter.route(this, stops, LONGEST, EFFORT)).flatMap(Optional::stream).findFirst().orElse(null);
         if (way == null) return null;
         boolean power = bus == Bus.POWER;
         Wire wire = new Wire(new UUID(random.nextLong(), random.nextLong()), power ? POWER_WIRE : DATA_WIRE, bus, new PortKey(a, from.name()), new PortKey(b, to.name()), power ? POWER_CAPACITY : DATA_CAPACITY, way);

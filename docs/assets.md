@@ -27,13 +27,13 @@ The first, rusty set is in `art/worn/`. It is for run-down places later, and is 
 
 | Block | Model files in `models/block/` | Notes |
 | --- | --- | --- |
+| Office furniture, field laptop, desk computer | `office_*.json`, `desk_*.json`, `filing_cabinet.json`, `laptop*.json` | After the sheets for offices and the laptop. Partition, whiteboard, printer, water cooler, plant and coffee machine are plain, because there is no art for them yet |
 | Crates, cases | `*_cargo_crate.json`, `ammo_case.json`, `medical_case.json` | The sign for medicine is ours, because the red cross belongs to someone |
 | Lockers, rack, fridge, safe | `bolted_locker*.json`, `cage_locker*.json`, `weapon_rack*.json`, `lab_fridge*.json`, `armory_safe*.json` | Made of parts: the box, the bolts or the open door, and the lock. `electronic_lock_*.json` is the lock of the cage and the fridge, in dark, amber and green |
 | Concrete, steel plate | `concrete.json`, `steel_plate.json` | The same picture on every side, which repeats without a seam |
 | Generator, breaker, lamp, switch, motor, fan, jammer, door drive, clutch, brake, computer cases, programmer | `<name>.json`, `<name>_active.json` | The second model shows while it is on. Front faces north |
 | Lithium power rig, energy and lapotron crystal accumulators and arrays | `lithium_power_rig.json`, `<kind>_crystal_accumulator.json`, `<kind>_crystal_array.json` | One model with every cell and every light of the gauge in it. The tint index of a face says what it belongs to: 10 plus twice the place for an empty cell, 11 plus twice the place for a charged one, 40 and up for the gauge. `CellModel` leaves out what is not there |
 | Dynamo | `dynamo.json`, `dynamo_active.json` | After the generator in the concept art of 26 December. Front faces north, and the shaft goes through to the back |
-| Reactor core and chamber | `reactor_core.json`, `reactor_chamber.json` | After the fission hall in the concept art of 26 December. The rods stand above the core |
 | Fuel assembly | `fuel_assembly_0.json` to `_4.json`, and `_active` | One for each number of rods. The rods shine blue while they react |
 | Control rod, its frame and drive | `control_rod.json`, `rod_frame.json`, `rod_drive.json` | The rods after those on the reactor in the same picture. The drive is the elevator pulley with a magnet on top |
 | Vessel inlet and outlet, steam generator, hot water pipe | `vessel_inlet.json`, `vessel_outlet.json`, `steam_generator.json`, `hot_water_pipe_*.json` | After the vessel and the pipes there |

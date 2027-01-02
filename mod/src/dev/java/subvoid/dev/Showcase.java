@@ -128,7 +128,7 @@ public final class Showcase {
     }
 
     /** Every picture, or only those with one of these words in their names. */
-    private static final List<View> VIEWS = Stream.concat(Screens.VIEWS.stream().map(name -> new View(Screens.PREFIX + name, 14, 72.7, 13, 180, 8).after(80, level -> Screens.prepare(level, name))), Stream.of(
+    private static final List<View> VIEWS = Stream.concat(Stream.concat(Screens.VIEWS.stream().map(name -> new View(Screens.PREFIX + name, 14, 72.7, 13, 180, 8).after(80, level -> Screens.prepare(level, name))), SoundRooms.NAMES.stream().map(Showcase::sound)), Stream.of(
             new View("room", 13.6, 2.6, 8, 122, 4), new View("lamps", 8.5, 2.4, 7, 158, -4), new View("motor", 7.6, 2.4, 4.6, 58, 22),
             // The same view of the editor's test room as this preview: picture x.png from 9.3 2.7 7.3 to 2.5 2 1.5
             // The Phase 3 hall, from its way in to the elevator
@@ -190,6 +190,7 @@ public final class Showcase {
             mirror("blocks", 18.5, 1.9, 8, 184, 10), mirror("floor", 21, 1.8, 14.5, 160, 12), mirror("glass", 22, 1.7, 11.5, 235, 0), mirror("near-water", 10, 1.6, 12.5, 150, 25), mirror("into-water", 7, -1.6, 11, 184, -14), mirror("low", 12.6, 0.4, 14, 150, 0),
             mirror("night", 7, 2.2, 15, 184, 14).after(110, level -> Yard.mirrors(level, ROOM.offset(YARDS), true)), mirror("night-blocks", 18.5, 1.9, 8, 184, 10), mirror("night-lantern", 15.9, 1.5, 5.2, 172, 26), mirror("night-water", 10, 1.6, 9.5, 150, 25), mirror("night-blocks-off", 18.5, 1.9, 8, 184, 10).after(40, level -> Switches.light(false, false)), mirror("night-again", 18.5, 1.9, 8, 184, 10).after(40, level -> Switches.light(true, true)),
             mirror("glows", 12.5, 3.6, 14, 180, 10).after(110, level -> Yard.glows(level, ROOM.offset(YARDS))), mirror("glows-one", 1.5, 1.8, 7.5, 180, 4), mirror("glows-two", 5.5, 1.8, 7.5, 180, 4), mirror("glows-three", 9.5, 1.8, 7.5, 180, 4), mirror("glows-four", 13.5, 1.8, 7.5, 180, 4), mirror("glows-five", 21.5, 1.8, 7.5, 180, 4), mirror("glows-six", 23.5, 1.8, 7.5, 180, 4),
+            new View("building-office", YARDS.getX() + 7, YARDS.getY() + 2.2, YARDS.getZ() + 8.5, 180, 14).after(130, level -> Yard.office(level, ROOM.offset(YARDS))), new View("building-office-near", YARDS.getX() + 4, YARDS.getY() + 1.7, YARDS.getZ() + 5, 180, 20),
             room("lab", 0), room("workshop", 1), room("tunnel", 2), room("corridor", 3),
             lane("one"), lane("two"), lane("two-and-a-half"), lane("three"), lane("vent"), lane("low-vent"), lane("pipe"),
             guards("lineup", 0, 5.2, 180, 6), guards("faces", 0.9, 2.6, 180, 2), guards("back", 0, -4.6, 0, 6), guards("squad", -1.6, 5.4, 172, 4).after(70, level -> Post.build(level, POST, "squad")), guards("leader", 0.5, 2.1, 172, -4).after(70, level -> Post.build(level, POST, "squad")),
@@ -199,7 +200,7 @@ public final class Showcase {
             range("empty").after(Range.TICKS, level -> Range.build(level, RANGE, "empty")),
             range("melee").after(Range.TICKS, level -> Range.build(level, RANGE, "melee")), range("armored"), range("scrap"), range("lever").after(Range.TICKS, level -> Range.build(level, RANGE, "lever")), range("hip"), range("steel"), range("loading"), range("aim-cs_p04"), range("aim-br_r50"), range("aim-vx_k19"), range("aim-vx_sm2"), range("aim-cs_pd9"), range("aim-br_sg12"), range("aim-cs_sg8"), range("aim-cs_cr3"), range("aim-kd_ar14"), range("aim-cs_ar20"),
             range("aim-kd_br7"), range("aim-kd_dm11"), range("aim-kd_sr40"), range("aim-br_mg6"), range("aim-ux_rg9"),
-            range("hip-cs_p04"), range("hip-br_sg12"), range("hip-ux_rg9"), range("hip-cs_ar20"), range("hip-ux_pr3"), range("hip-kd_br7"), range("hip-cs_hs50"), range("hip-br_rl2"), range("hip-br_mg6"),
+            range("fit-bare"), range("fit-torch"), range("fit-torch-aim"), range("fit-laser-torch"), range("fit-laser"), range("fit-own-aim-lit"), range("fit-holes-lit"), range("fit-holes-torch"), range("fit-guard"), range("fit-shot"), range("fit-other-guard-shot"), range("fit-pistol-torch"), range("fit-screen-lit"), range("hip-cs_p04"), range("hip-br_sg12"), range("hip-ux_rg9"), range("hip-cs_ar20"), range("hip-ux_pr3"), range("hip-kd_br7"), range("hip-cs_hs50"), range("hip-br_rl2"), range("hip-br_mg6"),
             new View("shoot-side", RANGE.getX() - ROOM.getX() + 9, RANGE.getY() - ROOM.getY() + 3, 10, 120, 10).after(60, level -> Range.build(level, RANGE, "side")),
             new View("lying", COURSE.getX() - ROOM.getX() + 18.2, COURSE.getY() - ROOM.getY() + 2.1, 9.2, 138, 22).after(60, level -> Course.build(level, COURSE)),
             body("fine", player -> Body.set(player, new Vitals(82, 55, 0, 0)), 100), body("bad", player -> Body.set(player, new Vitals(15, 6, 2, 3000)), 19),
@@ -232,9 +233,8 @@ public final class Showcase {
                 Yard.locker(level, ROOM.offset(YARDS), Yard.SAFE).use(player, Vec3.ZERO);
                 for (int number : new int[] {4, 8, 2}) player.containerMenu.clickMenuButton(player, number);
             }),
-            steam("reactor", 6.5, 5.2, 11.5, 183, 26).after(1500, level -> Plant.show(level, PLANTS)), steam("core", 2.6, 2.6, 8.4, 200, 14), steam("turbines", 11.5, 3.9, 8.2, 145, 22), steam("well", 21, 3.6, 10, 185, 16),
+            steam("well", 21, 3.6, 10, 185, 16).after(1500, level -> Plant.show(level, PLANTS)),
             pool("hall", 7, 8.5, 15, 188, 26).after(1500, level -> Plant.showPool(level, POOL)), pool("fuel", 1.6, 2.7, 7.4, 222, 4), pool("above", 1.5, 8.6, 9.5, 215, 48), pool("loops", 16.5, 4.6, 10.5, 125, 24),
-            steam("window", 3.5, 2.6, 7.5, 180, 14).after(30, level -> ((MachineBlockEntity) level.getBlockEntity(PLANTS.offset(Plant.CORE))).use(level.players().getFirst())),
             new View("site", SITE.getX() + 9.3, SITE.getY() + 2.7, SITE.getZ() + 7.3, 130.46f, 4.48f))).filter(v -> Arrays.stream(System.getProperty("subvoid.views", "").split(",")).anyMatch(v.name::contains)).toList();
     private static int ticks, view, due, inventoryAt = -1;
     /** The test hall, relative to the showcase room. */
@@ -300,6 +300,12 @@ public final class Showcase {
     private static View range(String name) {
         BlockPos at = RANGE.subtract(ROOM);
         return new View("shoot-" + name, at.getX() + 4.5, at.getY() + 1.62, at.getZ() + 1.5, 0, 0).after(50, level -> Range.build(level, RANGE, name));
+    }
+
+    /** Somewhere to listen to shots, see {@link SoundRooms}. */
+    private static View sound(String name) {
+        Vec3 ear = SoundRooms.ear(name).subtract(Vec3.atLowerCornerOf(ROOM));
+        return new View(SoundRooms.PREFIX + name, ear.x, ear.y, ear.z, 0, 0).after(SoundRooms.TIME, level -> SoundRooms.build(level, name));
     }
 
     /** Guards, seen from somewhere around the middle of {@link Post}. */
@@ -620,7 +626,7 @@ public final class Showcase {
             mc.getSingleplayerServer().getPlayerList().getPlayers().stream().findFirst().ifPresent(player -> Landscape.tick(mc, player));
             return;
         }
-        if (mc.screen != null && !VIEWS.get(Math.max(view - 1, 0)).name.startsWith(Screens.PREFIX) && !VIEWS.get(Math.max(view - 1, 0)).name.startsWith(TAB) && !VIEWS.get(Math.max(view - 1, 0)).name.startsWith("hall-system-") && !VIEWS.get(Math.max(view - 1, 0)).name.startsWith("hall-tablet-") && !List.of("hall-screen", "hall-install", "hall-installing", "hall-password", "hall-parts", "hall-typing", "inventory", "inventory-more", "inventory-field", "inventory-crafting", "inventory-small", "inventory-large", "inventory-hd", "inventory-creative", "inventory-disks", "inventory-arms", "body-dead", "body-bag", "body-bag-open", "cell-inventory", "cell-case", "cell-menu", "containers-keys", "steam-window").contains(VIEWS.get(Math.max(view - 1, 0)).name)) mc.setScreen(null);
+        if (mc.screen != null && !VIEWS.get(Math.max(view - 1, 0)).name.startsWith(Screens.PREFIX) && !VIEWS.get(Math.max(view - 1, 0)).name.startsWith(TAB) && !VIEWS.get(Math.max(view - 1, 0)).name.startsWith("hall-system-") && !VIEWS.get(Math.max(view - 1, 0)).name.startsWith("hall-tablet-") && !List.of("hall-screen", "hall-install", "hall-installing", "hall-password", "hall-parts", "hall-typing", "inventory", "inventory-more", "inventory-field", "inventory-crafting", "inventory-small", "inventory-large", "inventory-hd", "inventory-creative", "inventory-disks", "inventory-arms", "shoot-fit-screen-lit", "body-dead", "body-bag", "body-bag-open", "cell-inventory", "cell-case", "cell-menu", "containers-keys", "steam-window").contains(VIEWS.get(Math.max(view - 1, 0)).name)) mc.setScreen(null);
         ServerPlayer player = mc.getSingleplayerServer().getPlayerList().getPlayer(mc.player.getUUID());
         if (player == null) return;
         ticks++;
@@ -634,6 +640,7 @@ public final class Showcase {
             Course.slowDown(mc);
             Range.run(mc, player, VIEWS.get(view - 1).name.substring(6), due - ticks);
         }
+        if (view > 0 && VIEWS.get(view - 1).name.startsWith(SoundRooms.PREFIX)) SoundRooms.run(mc, player, VIEWS.get(view - 1).name, due - ticks);
         if (view > 0 && VIEWS.get(view - 1).name.startsWith(Screens.PREFIX)) Screens.run(mc, player, VIEWS.get(view - 1).name.substring(Screens.PREFIX.length()), ticks - due + VIEWS.get(view - 1).delay);
         if (ticks == 40) mc.getSingleplayerServer().execute(() -> prepare(player));
         if (inventoryAt > 0 && view > 0 && VIEWS.get(view - 1).name.equals("inventory-field")) point(mc, 1, 1);

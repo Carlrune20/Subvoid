@@ -1,0 +1,19 @@
+{
+  "variants": {
+    "facing=north": {
+      "model": "subvoid:block/waste_bin"
+    },
+    "facing=east": {
+      "model": "subvoid:block/waste_bin",
+      "y": 90
+    },
+    "facing=south": {
+      "model": "subvoid:block/waste_bin",
+      "y": 180
+    },
+    "facing=west": {
+      "model": "subvoid:block/waste_bin",
+      "y": 270
+    }
+  }
+}

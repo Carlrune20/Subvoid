@@ -6,7 +6,6 @@
     "a": "subvoid:lab_service_wall",
     "i": "subvoid:lithium_power_rig[active=false,facing=south]",
     "m": "subvoid:medical_case[facing=south]",
-    "b": "subvoid:lab_panel_clamped",
     "s": "subvoid:steel_h_column[axis=y]",
     "n": "subvoid:industrial_floodlight[active=false,face=floor,facing=north,glass=whole]",
     "t": "subvoid:steel_storage_crate[facing=west]",
@@ -15,7 +14,6 @@
     "e": "subvoid:steel_storage_crate[facing=north]",
     "o": "subvoid:bolted_locker[active=false,facing=north,lock=none]",
     "h": "subvoid:heavy_bunker_wall",
-    "T": "subvoid:terminal[active=false,facing=south,glass=whole,phosphor=cyan]",
     "_": "subvoid:orange_blast_panel",
     "c": "subvoid:containment_glass",
     "v": "subvoid:heavy_riveted_armor",
@@ -36,7 +34,13 @@
     "I": "subvoid:industrial_microcontroller[active=false,face=wall,facing=north]",
     "K": "subvoid:bulkhead_wall_lamp[active=false,face=wall,facing=north,glass=whole]",
     "P": "subvoid:steel_plate",
-    "N": "subvoid:industrial_floodlight[active=false,face=ceiling,facing=north,glass=whole]"
+    "N": "subvoid:industrial_floodlight[active=false,face=ceiling,facing=north,glass=whole]",
+    "j": "subvoid:desk_computer[active=false,facing=south,glass=whole,phosphor=cyan]",
+    "x": "subvoid:office_chair[facing=north]",
+    "z": "subvoid:office_desk[facing=south,left=true,right=true]",
+    "C": "subvoid:office_desk_drawers[facing=south]",
+    "y": "subvoid:office_desk[facing=south,left=false,right=true]",
+    "A": "subvoid:office_desk[facing=south,left=true,right=false]"
   },
   "layers": [
     [
@@ -77,8 +81,8 @@
       "aaaaaaa  aaaaaaaaaaaaaa  aaaaaaa",
       "a                        iii   a",
       "a         m                    a",
-      "a                   bbbb       a",
-      "a                              a",
+      "a                   yzCA       a",
+      "a                     x        a",
       "a                              a",
       "a     s                  s     a",
       "                                ",
@@ -111,7 +115,7 @@
       "hhhhhhh  hhhhhhhhhhhhhh  hhhhhhh",
       "h                              h",
       "h                              h",
-      "h                     T        h",
+      "h                     j        h",
       "h                              h",
       "h                              h",
       "h     s                  s     h",
@@ -735,8 +739,6 @@
     {"type":"subvoid:data_wire","from":"28 9 28 data","to":"28 9 3 data","stops":[],"path":[[232,79,228],[232,79,191],[247,79,191],[247,79,28],[232,79,28]]},
     {"type":"subvoid:red_wire","from":"28 9 28 power","to":"3 9 28 power","stops":[],"path":[[223,79,228],[223,79,247],[23,79,247],[23,79,228]]},
     {"type":"subvoid:data_wire","from":"28 9 28 data","to":"3 9 28 data","stops":[],"path":[[232,79,228],[232,79,230],[32,79,230],[32,79,228]]},
-    {"type":"subvoid:red_wire","from":"28 9 3 power","to":"22 2 3 power","stops":[],"path":[[223,79,28],[223,79,8],[183,79,8],[183,8,8],[183,8,23],[184,8,23],[184,16,23],[184,16,25]]},
-    {"type":"subvoid:data_wire","from":"28 9 3 data","to":"22 2 3 data","stops":[],"path":[[232,79,28],[232,79,8],[224,79,8],[224,8,8],[224,8,16],[175,8,16],[175,8,23],[175,16,23],[175,16,25]]},
     {"type":"subvoid:red_wire","from":"28 9 28 power","to":"16 9 28 power","stops":[],"path":[[223,79,228],[223,79,229],[127,79,229],[127,79,228]]},
     {"type":"subvoid:red_wire","from":"28 9 28 power","to":"28 9 16 power","stops":[],"path":[[223,79,228],[224,79,228],[224,79,133],[223,79,133],[223,79,132]]},
     {"type":"subvoid:red_wire","from":"28 9 3 power","to":"18 9 3 power","stops":[],"path":[[223,79,28],[223,79,29],[143,79,29],[143,79,28]]},
@@ -761,7 +763,9 @@
     {"type":"subvoid:data_wire","from":"26 14 30 data","to":"23 14 29 data","stops":[],"path":[[213,111,247],[211,111,247],[211,112,247],[192,112,247],[192,112,233],[192,120,233],[185,120,233]]},
     {"type":"subvoid:red_wire","from":"28 9 3 power","to":"27 1 1 power","stops":[],"path":[[223,79,28],[220,79,28],[220,79,8],[220,16,8],[220,16,12]]},
     {"type":"subvoid:red_wire","from":"27 1 1 power","to":"26 1 1 power","stops":[],"path":[[220,16,12],[212,16,12]]},
-    {"type":"subvoid:red_wire","from":"26 1 1 power","to":"25 1 1 power","stops":[],"path":[[212,16,12],[204,16,12]]}
+    {"type":"subvoid:red_wire","from":"26 1 1 power","to":"25 1 1 power","stops":[],"path":[[212,16,12],[204,16,12]]},
+    {"type":"subvoid:red_wire","from":"28 9 3 power","to":"22 2 3 power","stops":[],"path":[[223,79,28],[223,79,8],[183,79,8],[183,8,8],[183,8,23],[183,16,23],[183,16,25],[184,16,25]]},
+    {"type":"subvoid:data_wire","from":"28 9 3 data","to":"22 2 3 data","stops":[],"path":[[232,79,28],[232,79,8],[224,79,8],[224,8,8],[224,8,16],[175,8,16],[175,8,23],[175,16,23],[175,16,25]]}
   ],
   "markers": {
     "data": {"kind":"link","at":[16,14,30]},

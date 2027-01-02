@@ -1,0 +1,56 @@
+# What goes around when a site is attacked. q is that site and a is who raised the alarm. Nobody is sent.
+
+= report
+- 0 a>@* | ALARM {q}
+Contact at {q}, {where}. Hostile, armed. Fire is being exchanged.
+This is a report. {q} holds with what it has.
+
+= report
+- 0 a>@* | ALARM {q}
+{q} is under attack. First shots at {where}. Number of attackers: [unknown|one seen|one, possibly more].
+Sections are being closed. Transmission continues as long as somebody is at this desk.
+
+= report
+- 0 a>@* | ALARM {q}
+Intruder inside the perimeter of {q}, {where}. No signature, no answer to the challenge.
+All other sites: shut doors, man posts, stay where you are.
+
+= answer
+site h head
+cast b command h
+- 2m-5m b>@* | Re: ALARM {q}
+Received at {now}. No site sends anyone. I repeat this for those who are already at their vehicles: no one.
+
+An attack on one site is a good moment to attack another. Double the posts, count your people, and change what can be changed within an hour.
+
+{q}: report every ten minutes. If you cannot report, leave the line open.
+
+= answer
+site h head
+cast b security h
+- 2m-5m b>@* | Re: ALARM {q}
+Acknowledged. {q} is regarded as contested from now on. Codes that {q} knows are regarded as read.
+
+No movement between sites. Nobody opens to members of {q} who arrive on foot, whatever they are carrying and whoever they are carrying.
+
+= neighbor
+site r any
+cast c command r
+- 6m-20m c>@h | Re: ALARM {q}
+{r} is shut. Strength complete, weapons issued. We [can hear it from here|see light in that direction|see nothing in that direction, and that includes the lamps that are usually there].
+
+I have {k=4-9} who volunteer. I have told them that the order is clear. Please confirm that it is clear.
+
+= neighbor
+site r any
+cast c security r
+- 6m-20m c>@h | Re: ALARM {q}
+Posts at {r} are doubled. One of ours has somebody at {q} and has asked for the radio. I gave them a task instead.
+
+= over
+site h head
+cast b command h
+- 4h-7h b>@* | {q}: conclusion
+{outcome}
+
+Everyone returns to the normal roster with the next shift. Lessons will follow. The first is known already: they came through [a door that was open because it was always open|the dark|the side that nobody reports about].

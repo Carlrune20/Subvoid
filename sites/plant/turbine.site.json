@@ -37,7 +37,6 @@
     "E": "subvoid:steel_grating",
     "Y": "subvoid:heavy_pipe[down=true,east=false,north=true,south=true,up=true,west=false]",
     "R": "subvoid:retaining_wall[axis=x,down=false,up=false]",
-    "M": "subvoid:terminal[active=false,facing=north,glass=whole,phosphor=green]",
     "G": "subvoid:steel_storage_crate[facing=north]",
     "F": "subvoid:framed_window[axis=z]",
     "P": "subvoid:rope_pulley[active=false,facing=south]",
@@ -50,7 +49,8 @@
     "x": "subvoid:ceiling_strip_fixture[active=false,face=ceiling,facing=north,glass=whole]",
     "z": "subvoid:steel_i_beam[axis=x,turned=false]",
     "D": "subvoid:corrugated_steel[axis=z]",
-    "J": "subvoid:corrugated_steel[axis=x]"
+    "J": "subvoid:corrugated_steel[axis=x]",
+    "K": "subvoid:laptop[active=false,facing=north,open=true]"
   },
   "layers": [
     [
@@ -174,7 +174,7 @@
       " A                            A ",
       " ARRRRRRRRRRRRRRRRRRRRRRR  RR A ",
       " A                            A ",
-      " A   M  t           G         A ",
+      " A   K  t           G         A ",
       " lAAAAlAAAAlAAAAlAAAAlAAAAlAAAl ",
       "                                ",
       "                                "
@@ -423,7 +423,7 @@
     "21 2 2": {"name":"south","target":"script"},
     "24 3 5": {"gear":"basic_large_cogwheel"},
     "24 4 4": {"gear":"basic_small_cogwheel"},
-    "5 6 12": {"/etc/motd":"Turbine hall\nUnit 1  stopped\nUnit 2  stopped, on turning gear\nUnit 3  sold\n","/home/shift":"We were told to stop them for a week and to keep them warm.\nThen we were told to stop keeping them warm.\nThe batteries carry the lights. Do not plug in the kettle.\n  {name:d}\n","archive":"work_machines","name":"turbines"},
+    "5 6 12": {"/etc/motd":"Old turbine hall\nSet 1  out of service\nSet 2  out of service, on turning gear\nSet 3  removed by order of the group\n","/home/shift":"The new units replaced these sets. We were told to keep them warm for a week.\nThen we were told to stop keeping them warm.\nThe batteries carry the lights. No other loads.\n  {name:d}\n","archive":"work_machines","name":"turbines"},
     "17 10 6": {"gears":"5b:basic_small 2b:basic_large 2f:basic_small 5f:basic_large"},
     "18 10 6": {"name":"shift"},
     "16 11 5": {"cells":"4","charge":"80","sealed":"true"},

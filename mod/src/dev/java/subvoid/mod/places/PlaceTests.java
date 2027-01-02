@@ -3,6 +3,7 @@ package subvoid.mod.places;
 import java.util.ArrayDeque;
 import java.util.ArrayList;
 import java.util.Deque;
+import java.util.Comparator;
 import java.util.HashMap;
 import java.util.HashSet;
 import java.util.List;
@@ -34,7 +35,6 @@ import net.minecraft.world.level.levelgen.presets.WorldPresets;
 import net.minecraft.world.level.levelgen.structure.BoundingBox;
 import net.minecraft.world.level.levelgen.structure.Structure;
 import net.minecraft.world.level.levelgen.structure.StructureStart;
-import net.minecraft.world.level.levelgen.structure.placement.RandomSpreadStructurePlacement;
 import net.minecraft.world.level.storage.loot.LootTable;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
@@ -265,16 +265,14 @@ public final class PlaceTests {
         RandomState random = RandomState.create(generator.generatorSettings().value(), registries.lookupOrThrow(Registries.NOISE), 1);
         LevelHeightAccessor whole = LevelHeightAccessor.create(-128, 448);
         Structure warehouse = registries.registryOrThrow(Registries.STRUCTURE).getOrThrow(WAREHOUSE);
-        var placement = (RandomSpreadStructurePlacement) registries.registryOrThrow(Registries.STRUCTURE_SET).getOrThrow(ResourceKey.create(Registries.STRUCTURE_SET, Subvoid.id("places"))).placement();
         Land land = Terrain.of(generator, random);
         t.assertTrue(land != null, "This is not the planet");
-        int side = (int) Math.sqrt(BUILDINGS), tried = 0, stands = 0, depots = 0;
+        List<ChunkPos> chunks = warehouses(t, generator, random, whole, BUILDINGS);
+        int stands = 0, depots = 0;
         List<Integer> uneven = new ArrayList<>();
         List<String> where = new ArrayList<>();
         long spent = 0;
-        for (int i = 0; i < side; i++) for (int j = 0; j < side; j++) {
-            ChunkPos chunk = placement.getPotentialStructureChunk(1, (i - side / 2) * placement.spacing(), (j - side / 2) * placement.spacing());
-            tried++;
+        for (ChunkPos chunk : chunks) {
             long since = System.nanoTime();
             StructureStart start = warehouse.generate(registries, generator, generator.getBiomeSource(), random, t.getLevel().getServer().getStructureManager(), 1, chunk, 0, whole, warehouse.biomes()::contains);
             spent += System.nanoTime() - since;
@@ -293,10 +291,20 @@ public final class PlaceTests {
             if (Math.abs(box.getCenter().getX()) < 1200 && Math.abs(box.getCenter().getZ()) < 1200) where.add(box.getCenter().getX() + "," + box.getCenter().getZ() + " (" + ((PartPiece) start.getPieces().get(start.getPieces().size() - 3)).part() + ", " + box.getXSpan() + "x" + box.getZSpan() + ", rises " + (high - low) + ")");
         }
         uneven.sort(null);
-        LOG.info("PLACES {} of {} places have a building, {} of them depots, in {} ms. The ground rises {}. Near the middle: {}", stands, tried, depots, spent / 1_000_000, uneven, where);
-        t.assertTrue(stands * 2 > tried, "Only " + stands + " of " + tried + " places have a building");
+        LOG.info("PLACES {} of {} places have a building, {} of them depots, in {} ms. The ground rises {}. Near the middle: {}", stands, chunks.size(), depots, spent / 1_000_000, uneven, where);
+        t.assertValueEqual(stands, BUILDINGS, "warehouses that stand where they are planned");
         t.assertTrue(uneven.get(uneven.size() / 2) <= 5, "The ground rises " + uneven);
         t.succeed();
+    }
+
+    /** Chunks that warehouses start in, closest to the middle first. */
+    private static List<ChunkPos> warehouses(GameTestHelper t, NoiseBasedChunkGenerator generator, RandomState random, LevelHeightAccessor size, int count) {
+        Atlas atlas = Atlas.of(t.getLevel().registryAccess(), generator, generator.getBiomeSource(), random, t.getLevel().getServer().getStructureManager(), 1, size);
+        List<ChunkPos> found = List.of();
+        for (int reach = 1000; found.size() < count && reach < 20_000; reach *= 2)
+            found = atlas.groupsNear(BlockPos.ZERO, reach).stream().flatMap(group -> group.sites().stream()).filter(site -> site.kind().equals("warehouse")).map(Atlas.Site::chunk)
+                    .sorted(Comparator.comparingInt(chunk -> chunk.x * chunk.x + chunk.z * chunk.z)).limit(count).toList();
+        return found;
     }
 
     /** What people see from far away is the building that they find there. */
@@ -307,10 +315,7 @@ public final class PlaceTests {
         RandomState random = RandomState.create(generator.generatorSettings().value(), registries.lookupOrThrow(Registries.NOISE), 1);
         LevelHeightAccessor whole = LevelHeightAccessor.create(-128, 448);
         Structure warehouse = registries.registryOrThrow(Registries.STRUCTURE).getOrThrow(WAREHOUSE);
-        var placement = (RandomSpreadStructurePlacement) registries.registryOrThrow(Registries.STRUCTURE_SET).getOrThrow(ResourceKey.create(Registries.STRUCTURE_SET, Subvoid.id("places"))).placement();
-        int stands = 0;
-        for (int i = 0; i < 4; i++) {
-            ChunkPos chunk = placement.getPotentialStructureChunk(1, i * placement.spacing(), 0);
+        for (ChunkPos chunk : warehouses(t, generator, random, whole, 3)) {
             List<Map<BlockPos, String>> seen = new ArrayList<>();
             for (boolean real : new boolean[] {true, false}) {
                 Map<BlockPos, String> blocks = new HashMap<>();
@@ -324,9 +329,8 @@ public final class PlaceTests {
                 seen.add(blocks);
             }
             t.assertTrue(seen.getFirst().equals(seen.getLast()), "The building at " + chunk + " looks different from far away");
-            if (!seen.getFirst().isEmpty()) stands++;
+            t.assertFalse(seen.getFirst().isEmpty(), "There is no building at " + chunk);
         }
-        t.assertTrue(stands > 0, "There are no buildings");
         t.succeed();
     }
 }

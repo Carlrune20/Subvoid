@@ -45,7 +45,6 @@ import org.jetbrains.annotations.Nullable;
 import subvoid.api.Port;
 import subvoid.api.PowerResult;
 import subvoid.api.PowerSpec;
-import subvoid.sim.steam.Core;
 import subvoid.sim.steam.Fuel;
 import subvoid.sim.steam.Pool;
 import subvoid.sim.steam.Steam;
@@ -141,7 +140,7 @@ final class Vessel {
             double given = fuel.tick(heat, sides, water);
             seen = level.getGameTime();
             burnt += heat / Fuel.heat(1, 3);
-            double each = (double) Core.LIFE / Content.FUEL_ROD.get().getDefaultInstance().getMaxDamage();
+            double each = (double) Fuel.LIFE / Content.FUEL_ROD.get().getDefaultInstance().getMaxDamage();
             if (burnt >= each) {
                 burnt -= each;
                 for (int i = 0; i < rods.size(); i++) if (rods.get(i).is(Content.FUEL_ROD)) {

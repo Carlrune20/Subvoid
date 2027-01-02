@@ -9,18 +9,20 @@ package subvoid.sim.steam;
  */
 public final class Fuel {
     /** Heat of full fuel that reacts with one other, in watts. It gives 3 times as much with two of them, 6 with three and 10 with four. */
-    public static final double HEAT = 60;
+    public static final double HEAT = 600;
     /** Degrees. */
     public static final double COLD = 20, DRY_OUT = 600, ALARM = 750, MELTS = 1200;
     /** Watts for each degree that go through each side that is in water, and which part of it goes through steam. */
-    private static final double SIDE = 0.32, STEAM = 0.35;
+    private static final double SIDE = 3.2, STEAM = 0.35;
     /** What is lost without water, in watts for each degree. */
-    private static final double AIR = 0.03;
+    private static final double AIR = 0.3;
     /** Joules that warm it by one degree. */
-    private static final double MASS = 50;
+    private static final double MASS = 500;
     /** How much of the usual heat goes on without a reaction, and how fast that fades, in ticks. */
     private static final double DECAY = 0.06;
     private static final int FADES = 1200;
+    /** A rod lasts this many ticks with three others around it: two hours. */
+    public static final int LIFE = 144_000;
 
     private double temperature = COLD, decay;
 

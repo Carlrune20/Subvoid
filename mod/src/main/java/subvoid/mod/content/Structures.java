@@ -41,7 +41,7 @@ public final class Structures {
     private Structures() {}
 
     /** A shape for each way to face, from the one for north. */
-    private static Map<Direction, VoxelShape> around(VoxelShape north) {
+    static Map<Direction, VoxelShape> around(VoxelShape north) {
         Map<Direction, VoxelShape> shapes = new EnumMap<>(Direction.class);
         VoxelShape shape = north;
         for (Direction facing = Direction.NORTH; !shapes.containsKey(facing); facing = facing.getClockWise()) {
@@ -94,6 +94,40 @@ public final class Structures {
         }
 
         @Override protected BlockState rotate(BlockState state, Rotation rotation) { return state.setValue(FACING, rotation.rotate(state.getValue(FACING))); }
+    }
+
+    /** A desk. Its front is where someone sits, and it has no legs where the next one stands. */
+    public static final class Desk extends Turned {
+        public static final BooleanProperty LEFT = BooleanProperty.create("left"), RIGHT = BooleanProperty.create("right");
+
+        public Desk(Properties properties) {
+            super(properties, true, Shapes.or(box(0, 14, 0, 16, 16, 16), box(0, 6, 14.5, 16, 14, 15.5)));
+            registerDefaultState(defaultBlockState().setValue(LEFT, false).setValue(RIGHT, false));
+        }
+
+        @Override
+        protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> builder) {
+            super.createBlockStateDefinition(builder);
+            builder.add(LEFT, RIGHT);
+        }
+
+        /** Sides as someone sees them who stands in front. */
+        private static Direction side(BlockState state, BooleanProperty side) { return side == LEFT ? state.getValue(FACING).getClockWise() : state.getValue(FACING).getCounterClockWise(); }
+
+        private static boolean joins(BlockState state, BlockState other) { return (other.getBlock() instanceof Desk || other.is(Building.DESK_DRAWERS)) && other.getValue(FACING) == state.getValue(FACING); }
+
+        private static BlockState join(BlockState state, BlockGetter level, BlockPos pos) {
+            for (BooleanProperty side : List.of(LEFT, RIGHT)) state = state.setValue(side, joins(state, level.getBlockState(pos.relative(side(state, side)))));
+            return state;
+        }
+
+        @Override public BlockState getStateForPlacement(BlockPlaceContext context) { return join(super.getStateForPlacement(context), context.getLevel(), context.getClickedPos()); }
+
+        @Override
+        protected BlockState updateShape(BlockState state, Direction side, BlockState neighbor, LevelAccessor level, BlockPos pos, BlockPos other) {
+            for (BooleanProperty each : List.of(LEFT, RIGHT)) if (side == side(state, each)) return state.setValue(each, joins(state, neighbor));
+            return state;
+        }
     }
 
     /** The same from the front and the back. */

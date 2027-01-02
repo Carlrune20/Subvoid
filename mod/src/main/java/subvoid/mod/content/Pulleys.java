@@ -274,6 +274,12 @@ public final class Pulleys {
         }
 
         @Override String floors() { return stops.size() + " floors, "; }
+
+        /** What its car fills now, or null if it has none. */
+        @Nullable AABB car(ServerLevel level) {
+            if (moving()) return level.getEntitiesOfClass(Moving.class, new AABB(worldPosition).expandTowards(0, -MAX_DEPTH, 0), m -> m.mover().equals(worldPosition)).stream().findFirst().map(Moving::getBoundingBox).orElse(null);
+            return Welds.welded(level, worldPosition.atY(height() + rope())).blocks().stream().map(Convert::pos).map(AABB::new).reduce(AABB::minmax).orElse(null);
+        }
     }
 
     /**

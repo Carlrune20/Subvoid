@@ -28,22 +28,7 @@ import subvoid.sim.shell.Programmer;
 
 /** Whole power plants for tests and pictures. They look toward the south, and their floor is at the height where they begin. */
 final class Plant {
-    /** Keeps the core just below the alarm. docs/power-plants.md explains it. */
-    static final String SCRIPT = """
-            sleep 2
-            while true; do
-              read heat watts steam water rods < /dev/core
-              out=$(( (790 - heat) / 3 ))
-              if [ $out -gt 100 ]; then out=100; fi
-              if [ $out -lt 0 ]; then out=0; fi
-              if [ $water -lt 50 ] || [ $steam -gt 90 ]; then out=0; fi
-              echo $out > /dev/core
-              sleep 1
-            done
-            """;
     static final int STAGES = 4;
-    static final BlockPos CORE = new BlockPos(3, 1, 4), CHIP = new BlockPos(1, 2, 6), BATTERY = new BlockPos(12, 1, 6), TANK = new BlockPos(5, 1, 5);
-    static final List<BlockPos> DYNAMOS = List.of(new BlockPos(6 + STAGES, 2, 4), new BlockPos(6 + STAGES, 2, 1));
     static final BlockPos TAP = new BlockPos(3, 1, 3), WELL_DYNAMO = new BlockPos(8, 2, 3), WELL_BATTERY = new BlockPos(10, 1, 5);
 
     private final ServerLevel level;
@@ -89,31 +74,6 @@ final class Plant {
         set(6, 3, z, Content.STEAM_PIPE);
         wire(battery, new BlockPos(4, 1, z), "power");
         wire(new BlockPos(6 + stages, 2, z), battery, "power");
-    }
-
-    /** A core with two chambers that would melt with its rods out, two rows of turbines, and a chip that holds it. */
-    static void reactor(ServerLevel level, BlockPos at, String script) {
-        Plant plant = new Plant(level, at);
-        plant.set(CORE.west(), Content.REACTOR_CHAMBER.get(), Direction.SOUTH);
-        plant.set(CORE.north(), Content.REACTOR_CHAMBER.get(), Direction.SOUTH);
-        plant.set(CORE, Content.REACTOR_CORE.get(), Direction.SOUTH);
-        plant.settings(CORE, "name", "core", "layout", "FWFWF FWFWF FWFWF FWFWF FWFWF FWFWF", "water", "100");
-        plant.battery(BATTERY, 10);
-        plant.row(4, STAGES, BATTERY);
-        plant.row(1, STAGES, BATTERY);
-        for (int z = 3; z <= 4; z++) for (int y = 2; y <= 3; y++) plant.set(3, y, z, Content.STEAM_PIPE);
-        for (int z = 2; z <= 3; z++) {
-            plant.set(3, 4, z, Content.STEAM_PIPE);
-            plant.set(5, 1, z, Content.WATER_PIPE);
-        }
-        for (int z = 1; z <= 2; z++) plant.set(3, 1, z, Content.WATER_PIPE);
-        plant.set(TANK, Content.WATER_TANK.get(), Direction.SOUTH);
-        plant.settings(TANK, "fill", "50");
-        for (int y = 1; y <= 2; y++) plant.set(CHIP.getX(), y, CHIP.getZ() - 1, Content.STEEL_PLATE);
-        plant.set(CHIP, Block.byItem(Content.microcontroller(Chip.BASIC).getItem()), Direction.SOUTH);
-        plant.wire(BATTERY, CHIP, "power");
-        plant.wire(CORE, CHIP, "data");
-        ((Programmer) plant.machine(CHIP)).flash(Firmware.of(script, false));
     }
 
     /** Holds the fuel below the heat where steam keeps the water away from it. docs/power-plants.md explains it. */
@@ -253,10 +213,9 @@ final class Plant {
         pool(level, at, 3, POOL_SCRIPT);
     }
 
-    /** Both beside each other, for pictures. */
+    /** The well, for pictures. */
     static void show(ServerLevel level, BlockPos at) {
         clear(level, at);
-        reactor(level, at, SCRIPT);
         well(level, at.offset(16, 0, 0), 12);
     }
 }
