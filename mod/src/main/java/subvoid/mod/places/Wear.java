@@ -100,19 +100,21 @@ final class Wear {
     }
 
     /** What came in since, by its place in the piece. It goes only where air is. */
-    Map<BlockKey, BlockState> grown(Holder<Biome> biome) {
+    Map<BlockKey, BlockState> grown() {
         Map<BlockKey, BlockState> grown = new HashMap<>();
-        boolean dry = biome.unwrapKey().map(key -> key.location().getPath().contains("desert")).orElse(false);
         part.states().forEach((at, state) -> {
             if (state.isAir()) {
                 if (corner(at) && luck(at, 4) < (deep ? DEEP_WEBS : WEBS)) grown.put(at, Blocks.COBWEB.defaultBlockState());
             } else if (!deep) {
                 if (lost(at, state) && weak(state)) fall(at, state, grown);
-                else if (!dry && weak(state)) climb(at, grown);
+                else if (weak(state)) climb(at, grown);
             }
         });
         return grown;
     }
+
+    /** Nothing climbs walls in a desert. */
+    static boolean dry(Holder<Biome> biome) { return biome.unwrapKey().map(key -> key.location().getPath().contains("desert")).orElse(false); }
 
     private BlockState at(BlockKey at) {
         BlockState state = part.states().get(at);

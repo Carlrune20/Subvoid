@@ -156,9 +156,10 @@ final class PartPiece extends StructurePiece {
             world.setBlock(pos, state.rotate(world, pos, rotation), Block.UPDATE_CLIENTS);
             if (state.hasBlockEntity()) fill(world, pos, part, block, state, story, notes.get(block.at()));
         }
-        if (wear != null) wear.grown(world.getBiome(origin)).forEach((at, state) -> {
+        if (wear != null) wear.grown().forEach((at, state) -> {
             BlockPos pos = world(at);
-            if (reach.isInside(pos) && world.getBlockState(pos).canBeReplaced()) world.setBlock(pos, state.rotate(world, pos, rotation), Block.UPDATE_CLIENTS);
+            // The world only knows the land near this chunk, and the piece can start far away
+            if (reach.isInside(pos) && world.getBlockState(pos).canBeReplaced() && !(state.is(Blocks.VINE) && Wear.dry(world.getBiome(pos)))) world.setBlock(pos, state.rotate(world, pos, rotation), Block.UPDATE_CLIENTS);
         });
         Wiring.generate(world, chunk, part.wires().stream().map(wire -> Wiring.moved(wire, new UUID(wire.id().getMostSignificantBits() ^ luck(origin), wire.id().getLeastSignificantBits()), quarters, Convert.key(origin))).toList());
         Welds.generate(world, chunk, part.welds().stream().map(weld -> Welds.moved(weld, quarters, Convert.key(origin))).toList());
