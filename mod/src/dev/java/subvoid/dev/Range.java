@@ -16,6 +16,7 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.Mob;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.GameType;
 import net.minecraft.world.level.block.Block;
@@ -30,12 +31,17 @@ import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.client.event.RenderFrameEvent;
 import org.slf4j.Logger;
 import subvoid.mod.Subvoid;
+import subvoid.mod.arms.Fitting;
+import subvoid.mod.arms.GunInput;
 import subvoid.mod.arms.Guns;
 import subvoid.mod.arms.Loaded;
 import subvoid.mod.arms.Shooting;
 import subvoid.mod.arms.Target;
 import subvoid.mod.content.Arms;
 import subvoid.mod.content.Content;
+import subvoid.mod.guard.Guard;
+import subvoid.mod.guard.Guards;
+import subvoid.sim.arms.Mod;
 
 /** A shooting range for a real player on a real client, who holds the mouse buttons and follows the target. */
 @EventBusSubscriber(modid = Subvoid.ID, value = Dist.CLIENT)
@@ -49,6 +55,7 @@ final class Range {
 
     private static final List<Seen> SEEN = new ArrayList<>();
     private static boolean following;
+    private static Mob shooter;
     private static double sum;
     private static BlockPos lever = BlockPos.ZERO;
     private static boolean on;
@@ -65,7 +72,57 @@ final class Range {
 
     private static String gun(String name) { return name.startsWith("aim-") || name.startsWith("hip-") ? name.substring(4) : name.equals("walking") ? "kd_dm11" : name.equals("empty") ? "cs_p04" : name.equals("melee") ? "scrap_machete" : name.equals("scrap") ? "steel_pipe" : name.equals("side") ? "br_mg6" : name.equals("loading") ? "vx_sm2" : "kd_ar14"; }
 
+    /** A dark room with walls of everything, for what can be fitted to guns: lights, sights and the holes that bullets leave. */
+    private static void room(ServerLevel level, BlockPos at, String name) {
+        level.getServer().tickRateManager().setFrozen(false);
+        level.setDayTime(18000);
+        level.getEntitiesOfClass(Target.class, new AABB(at).inflate(40)).forEach(Entity::discard);
+        level.getEntitiesOfClass(Guard.class, new AABB(at).inflate(40)).forEach(Entity::discard);
+        for (BlockPos pos : BlockPos.betweenClosed(at.offset(-3, -1, -1), at.offset(12, 5, 20))) {
+            int x = pos.getX() - at.getX(), y = pos.getY() - at.getY(), z = pos.getZ() - at.getZ();
+            boolean edge = x == -3 || x == 12 || y == -1 || y == 5 || z == -1 || z == 20;
+            Block block = edge ? y == -1 ? Content.STEEL_PLATE.get() : Content.CONCRETE.get() : Blocks.AIR;
+            if (z == 9 && y < 3 && !edge && x % 3 != 1) block = x < 1 ? Content.STEEL_PLATE.get() : x < 4 ? Content.CONCRETE.get() : x < 7 ? Blocks.OAK_PLANKS : x < 10 ? Blocks.DIRT : Blocks.GLASS;
+            if (name.endsWith("lit") && y == 4 && z == 5 && (x == 1 || x == 7)) block = Blocks.LIGHT;
+            level.setBlock(pos, block.defaultBlockState(), Block.UPDATE_CLIENTS);
+        }
+        Target target = Guns.TARGET.get().create(level);
+        target.moveTo(at.getX() + 4.5, at.getY(), at.getZ() + 8.5, 180, 0);
+        target.home(target.position(), false);
+        level.addFreshEntity(target);
+        ServerPlayer player = level.players().getFirst();
+        ItemStack stack = new ItemStack(BuiltInRegistries.ITEM.get(Subvoid.id(name.contains("pistol") ? "cs_p04" : name.contains("own") ? "kd_ar14" : "cs_cr3")));
+        for (Mod mod : Mod.values()) if (Guns.fits(stack, mod) && mod != Mod.SCOPE && !name.contains("bare") && !(name.contains("shot") && mod == Mod.SUPPRESSOR)) Guns.fit(stack, Fitting.changed(Guns.mods(stack), mod));
+        Guns.light(stack, Mod.FLASHLIGHT, name.contains("torch"));
+        Guns.light(stack, Mod.LASER, name.contains("laser"));
+        Guns.load(stack, new Loaded(Guns.gun(stack).magazine(), BuiltInRegistries.ITEM.get(Subvoid.id(name.contains("pistol") ? "ammo_9mm" : "ammo_5_56mm")), 0));
+        player.removeEffect(MobEffects.INVISIBILITY);
+        player.removeEffect(MobEffects.NIGHT_VISION);
+        player.getInventory().clearContent();
+        player.getInventory().setItem(0, stack);
+        for (var part : Arms.PARTS.values()) if (part.get().mod != Mod.SCOPE) player.getInventory().add(part.toStack());
+        if (!name.contains("guard")) return;
+        target.discard();
+        Mob person = Guards.GUARD.get().create(level);
+        // Towards the wall on the left of the player
+        float turned = 290;
+        person.setNoAi(true);
+        person.setPersistenceRequired();
+        ItemStack other = stack.copy();
+        Guns.light(other, Mod.FLASHLIGHT, true);
+        person.setItemSlot(net.minecraft.world.entity.EquipmentSlot.MAINHAND, other);
+        person.moveTo(at.getX() + 2.5, at.getY(), at.getZ() + 7.5, turned, 0);
+        person.setYHeadRot(turned);
+        person.setYBodyRot(turned);
+        level.addFreshEntity(person);
+        shooter = person;
+    }
+
     static void build(ServerLevel level, BlockPos at, String name) {
+        if (name.startsWith("fit-")) {
+            room(level, at, name);
+            return;
+        }
         level.getServer().tickRateManager().setFrozen(false);
         level.setDayTime(6000);
         for (BlockPos pos : BlockPos.betweenClosed(at.offset(-3, -1, -1), at.offset(12, -1, 20))) level.setBlock(pos, Content.CONCRETE.get().defaultBlockState(), Block.UPDATE_CLIENTS);
@@ -132,6 +189,21 @@ final class Range {
             player.setGameMode(GameType.SURVIVAL);
             player.setHealth(player.getMaxHealth());
         });
+        if (name.startsWith("fit-")) {
+            mc.options.gamma().set(0.5);
+            mc.options.keyUse.setDown(name.contains("aim") && left < 30);
+            mc.options.keyAttack.setDown(false);
+            if (name.contains("holes")) {
+                // From the steel on the left to the glass on the right
+                mc.player.setYRot(38 - (50 - left) * 1.9f);
+                mc.options.keyAttack.setDown(left < 46 && left > 8);
+                if (left < 8) mc.player.setYRot(0);
+            }
+            if (name.equals("fit-shot")) mc.options.keyAttack.setDown(left < 16);
+            if (name.contains("other") && left < 12 && shooter != null) mc.getSingleplayerServer().execute(() -> Shooting.shoot(shooter, new GunInput.Aimed(shooter.getEyePosition(), 250, 0, 0), body -> true));
+            if (name.contains("screen") && left == 20) KeyMapping.click(InputConstants.getKey("key.keyboard.b"));
+            return;
+        }
         if (!test) {
             mc.options.keyUse.setDown(name.startsWith("aim-") && left < 30);
             if (name.equals("steel")) mc.player.setYRot(12);

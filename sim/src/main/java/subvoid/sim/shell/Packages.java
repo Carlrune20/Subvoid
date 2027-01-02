@@ -15,11 +15,14 @@ import static subvoid.sim.shell.Commands.need;
  */
 final class Packages {
     static final String FOLDER = "pkg", ABOUT = "about";
-    private static final String RECORDS = "usr/pkg";
+    static final String RECORDS = "usr/pkg";
     /** Where the folders of a package go. */
     private static final Map<String, String> PLACES = Map.of("bin/", "usr/bin/", "service/", Lodestar.SERVICES + "/", "home/", "home/");
 
     private final Shell shell;
+
+    /** Where a file of a package goes when someone installs it. */
+    static String place(String path) { return PLACES.entrySet().stream().filter(place -> path.startsWith(place.getKey())).map(place -> place.getValue() + path.substring(place.getKey().length())).findFirst().orElseThrow(); }
 
     Packages(Shell shell) { this.shell = shell; }
 

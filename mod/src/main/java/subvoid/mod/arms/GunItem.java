@@ -1,5 +1,6 @@
 package subvoid.mod.arms;
 
+import java.util.Arrays;
 import java.util.List;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
@@ -37,6 +38,7 @@ public final class GunItem extends Item {
         lines.add(Component.translatable("subvoid.gun.rate", gun.rate()).withStyle(ChatFormatting.GRAY));
         Mods mods = Guns.mods(stack);
         for (Mod mod : Mod.values()) if (mods.has(mod)) lines.add(Component.translatable("subvoid.gun.mod." + Mods.name(mod)).withStyle(ChatFormatting.DARK_GREEN));
+        if (Arrays.stream(Mod.values()).anyMatch(mod -> Guns.fits(stack, mod))) lines.add(Component.translatable("subvoid.gun.parts", Component.keybind("key.subvoid.parts")).withStyle(ChatFormatting.DARK_GRAY));
     }
 
     static Component caliber(String caliber) { return Component.translatable("subvoid.caliber." + caliber); }

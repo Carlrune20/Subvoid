@@ -2,17 +2,22 @@ package subvoid.mod.arms;
 
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
+import java.util.Arrays;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.function.Supplier;
+import java.util.stream.Collectors;
 import net.minecraft.core.component.DataComponentType;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
+import net.minecraft.network.codec.ByteBufCodecs;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.sounds.SoundEvent;
+import net.minecraft.tags.TagKey;
 import net.minecraft.world.damagesource.DamageType;
 import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.MobCategory;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.Item;
@@ -28,6 +33,7 @@ import subvoid.mod.content.PowerCell;
 import subvoid.mod.content.PowerCellItem;
 import subvoid.sim.arms.Ammo;
 import subvoid.sim.arms.Gun;
+import subvoid.sim.arms.Mod;
 
 /** The numbers of guns and ammo, loaded from {@code data/subvoid/data_maps/item} and sent to clients, and everything else that guns need. */
 public final class Guns {
@@ -55,6 +61,11 @@ public final class Guns {
     private static final DeferredRegister.DataComponents COMPONENTS = DeferredRegister.createDataComponents(Registries.DATA_COMPONENT_TYPE, Subvoid.ID);
     private static final Supplier<DataComponentType<Loaded>> LOADED = COMPONENTS.registerComponentType("loaded", b -> b.persistent(Loaded.CODEC).networkSynchronized(Loaded.STREAM));
     private static final Supplier<DataComponentType<Mods>> MODS = COMPONENTS.registerComponentType("mods", b -> b.persistent(Mods.CODEC).networkSynchronized(Mods.STREAM));
+
+    /** Which lights of a gun are switched on, one bit for each {@link Mod}. */
+    private static final Supplier<DataComponentType<Integer>> LIT = COMPONENTS.registerComponentType("lit", b -> b.persistent(Codec.INT).networkSynchronized(ByteBufCodecs.VAR_INT));
+    private static final int USUALLY_LIT = 1 << Mod.LASER.ordinal();
+    private static final Map<Mod, TagKey<Item>> FITS = Arrays.stream(Mod.values()).collect(Collectors.toMap(mod -> mod, mod -> TagKey.create(Registries.ITEM, Subvoid.id("fits/" + Mods.name(mod)))));
 
     private static final DeferredRegister<EntityType<?>> ENTITIES = DeferredRegister.create(Registries.ENTITY_TYPE, Subvoid.ID);
     public static final Supplier<EntityType<Target>> TARGET = ENTITIES.register("target", () -> EntityType.Builder.of(Target::new, MobCategory.MISC).sized(0.6f, 1.8f).eyeHeight(1.62f).clientTrackingRange(10).build("target"));
@@ -101,6 +112,25 @@ public final class Guns {
     public static Mods mods(ItemStack gun) { return gun.getOrDefault(MODS, Mods.NONE); }
 
     public static void fit(ItemStack gun, Mods mods) { gun.set(MODS, mods); }
+
+    /** Whether a gun has a place for something. The tags {@code subvoid:fits/...} say so. */
+    public static boolean fits(ItemStack gun, Mod mod) { return gun.is(FITS.get(mod)); }
+
+    public static boolean canBeLit(Mod mod) { return mod == Mod.LASER || mod == Mod.FLASHLIGHT; }
+
+    /** Whether the laser or the flashlight of a gun is switched on. */
+    public static boolean lit(ItemStack gun, Mod mod) { return mods(gun).has(mod) && (gun.getOrDefault(LIT, USUALLY_LIT) >> mod.ordinal() & 1) == 1; }
+
+    /** Switches the laser or the flashlight of a gun. */
+    public static void light(ItemStack gun, Mod mod, boolean on) {
+        int lit = gun.getOrDefault(LIT, USUALLY_LIT), bit = 1 << mod.ordinal();
+        if ((lit & bit) != 0 != on) gun.set(LIT, lit ^ bit);
+    }
+
+    /** Whether others can see the laser or the flashlight of someone's gun now. Those who are no players only use lasers while they aim. */
+    public static boolean lit(LivingEntity holder, Mod mod) {
+        return lit(holder.getMainHandItem(), mod) && holder.isAlive() && !holder.isSpectator() && (mod != Mod.LASER || holder instanceof Player || Shooting.stance(holder).aiming());
+    }
 
     public static @Nullable Ammo ammo(Item item) { return BuiltInRegistries.ITEM.wrapAsHolder(item).getData(ROUNDS); }
 

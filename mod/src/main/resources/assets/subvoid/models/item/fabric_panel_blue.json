@@ -1,0 +1,22 @@
+{
+  "parent": "subvoid:block/fabric_panel_blue",
+  "display": {
+    "gui": {
+      "rotation": [
+        24,
+        210,
+        0
+      ],
+      "translation": [
+        0,
+        0,
+        0
+      ],
+      "scale": [
+        0.625,
+        0.625,
+        0.625
+      ]
+    }
+  }
+}

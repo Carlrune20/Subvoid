@@ -338,8 +338,11 @@ public final class CompoundTests {
                 if (!block.state().is(Content.DISH.get())) continue;
                 nets = directory.behind(part.world(block.at()));
             }
+            // Some desks in the offices have a computer that nobody plugged in
+            Set<BlockPos> wired = new HashSet<>();
+            for (var piece : pieces) if (piece instanceof PartPiece part) for (Wire wire : Part.get(part.part()).wires()) for (BlockKey end : List.of(wire.a().block(), wire.b().block())) wired.add(part.world(end));
             for (ChunkPos at : chunks) for (BlockEntity entity : level.getChunk(at.x, at.z).getBlockEntities().values()) {
-                if (entity instanceof ComputerMachine computer && Directory.computer(entity.getBlockState()) && computer.address().matches(Disk.NAME) && !directory.knows(entity.getBlockPos())) lost.add(computer.address());
+                if (wired.contains(entity.getBlockPos()) && entity instanceof ComputerMachine computer && Directory.computer(entity.getBlockState()) && computer.address().matches(Disk.NAME) && !directory.knows(entity.getBlockPos())) lost.add(computer.address());
             }
             LOG.info("PLACES the dish knows {}, and without an address are {}", nets, lost);
             t.assertTrue(lost.isEmpty(), "Computers without an address: " + lost);

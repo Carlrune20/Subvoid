@@ -54,8 +54,8 @@ public final class Hearing {
     private static final double REACH = 56, APART = 0.01, SMOOTH = 0.2;
     /** Sounds this close are in the hands or under the feet of the player, and nothing is in between. */
     private static final double CLOSE = 1.5;
-    /** Ways around corners are looked for at this many places that the ear can see. Sounds that play are looked at again every few ticks. */
-    private static final int WAYS = 40, AGAIN = 4, KEPT = 8;
+    /** Ways around corners are looked for at this many places that the ear can see, and in this many steps along the rays that go farthest. Sounds that play are looked at again every few ticks. */
+    private static final int WAYS = 96, FAR = 16, STEPS = 3, AGAIN = 4, KEPT = 8;
     /** Ticks to wait for a sound that should play. It may never do so, for example when it is turned down. */
     private static final int WAITING = 60;
     /** Blocks away at which half of a sound gets into the echo. */
@@ -118,7 +118,7 @@ public final class Hearing {
             AROUND[next] = send(world, ear, way(next));
             next = (next + 1) % RAYS;
         }
-        farthest = Arrays.stream(AROUND).filter(Objects::nonNull).sorted(Comparator.comparingDouble(ray -> -ray.legs[0].distance)).limit(WAYS).toList();
+        farthest = Arrays.stream(AROUND).filter(Objects::nonNull).sorted(Comparator.comparingDouble(ray -> -ray.legs[0].distance)).limit(FAR).toList();
         Echo found = gather();
         echo = fresh ? found : echo.toward(found, SMOOTH);
         Reverb.show(echo, strength());
@@ -227,13 +227,14 @@ public final class Hearing {
         boolean found = false;
         for (int i = 0, tried = 0; i < 2 * RAYS && tried < WAYS; i++) {
             // Rays that go far may have found an opening. The others are not taken in order, because neighbors see much the same.
-            Ray ray = i % 2 == 0 && i / 2 < farthest.size() ? farthest.get(i / 2) : AROUND[i * 37 % RAYS];
+            boolean far = i % 2 == 0 && i / 2 < FAR * STEPS && farthest.size() == FAR;
+            Ray ray = far ? farthest.get(i / 2 % FAR) : AROUND[i * 37 % RAYS];
             if (ray == null) continue;
             // Not at the wall itself, but somewhere on the way to it, and rather close. Some tries go around one more corner.
-            double part = RANDOM.nextDouble();
+            double part = far ? (i / 2 / FAR + RANDOM.nextDouble()) / STEPS : RANDOM.nextDouble();
             part = 0.05 + 0.9 * part * part;
             Vec3 first = ray.legs[0].end, last = first;
-            if (i % 4 < 3 || ray.legs[1] == null) first = last = ear.lerp(first, part);
+            if (far || i % 4 == 1 || ray.legs[1] == null) first = last = ear.lerp(first, part);
             else last = first.lerp(ray.legs[1].end, part);
             Detour way = new Detour(first, last);
             if (way.length(ear, sound) >= least) continue;

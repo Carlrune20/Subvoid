@@ -26,7 +26,7 @@ public final class Lodestar {
     /** What the system file says. The firmware starts nothing else, so a damaged one is of no use. */
     private static final String SYSTEM = "LODESTAR SYSTEM 1\nLoads /bin and runs /etc/startup.\n", INSTALLER = "LODESTAR INSTALLER 1\nPuts Lodestar on another disk.\n";
     /** A file that starts with this and a name runs that program. */
-    private static final String PROGRAM = "#!program ";
+    static final String PROGRAM = "#!program ";
     private static final List<String> FOLDERS = List.of("bin", "boot", "etc", "etc/service", "home", Post.SHARE, "tmp", "usr", "usr/bin", "usr/pkg", "var", "var/log");
     /** Programs that came with the second version, the third, the fourth, the sixth and the seventh. */
     private static final List<String> SECOND = List.of("ps", "top", "fsck", "log", "ping", "mount", "unmount", "files", "dash", "ssh", "scp", "pkg", "service", "user", "whoami", "date", "cut", "tr", "uniq",
@@ -36,6 +36,9 @@ public final class Lodestar {
     /** Programs that come with it. Without its file in /bin, a program cannot be used. */
     static final TreeSet<String> PROGRAMS = new TreeSet<>(List.of("ls", "cat", "nano", "journal", "cp", "mv", "rm", "mkdir", "grep", "head", "tail", "wc", "sort", "seq", "sh", "sleep",
             "clear", "name", "passwd", "uptime", "parts", "df", "label", "format", "eject", "sync", "recover", "install"));
+
+    /** Programs that do not come with it, but with {@link Software}. */
+    static final Set<String> SOLD = Set.of("map");
 
     static {
         ADDED.forEach(PROGRAMS::addAll);
@@ -71,7 +74,7 @@ public final class Lodestar {
     static String program(String text) throws ShellError {
         if (!text.startsWith(PROGRAM)) return null;
         String name = text.substring(PROGRAM.length()).strip();
-        if (!PROGRAMS.contains(name)) throw new ShellError("damaged. Copy it from an install disk");
+        if (!PROGRAMS.contains(name) && !SOLD.contains(name)) throw new ShellError("damaged. Copy it from an install disk");
         return name;
     }
 
