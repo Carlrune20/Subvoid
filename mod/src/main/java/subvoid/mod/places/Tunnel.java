@@ -117,7 +117,7 @@ public final class Tunnel extends Structure {
     @Override
     protected Optional<GenerationStub> findGenerationPoint(GenerationContext context) {
         RandomSource random = context.random();
-        Layout layout = layout(new Siting(context).ground(), context.chunkPos().getMiddleBlockX(), context.chunkPos().getMiddleBlockZ(), context.chunkGenerator().getSeaLevel(), random);
+        Layout layout = layout(Siting.ground(context), context.chunkPos().getMiddleBlockX(), context.chunkPos().getMiddleBlockZ(), context.chunkGenerator().getSeaLevel(), random);
         if (layout == null) return Optional.empty();
         long seed = random.nextLong();
         return Optional.of(new GenerationStub(layout.heads.getFirst().getCenter().atY(layout.heads.getFirst().minY()), builder -> pieces(layout, RandomSource.create(seed)).forEach(builder::addPiece)));
@@ -131,7 +131,7 @@ public final class Tunnel extends Structure {
         int wall = random.nextInt(PartPiece.WALLS.size()), region = Router.region(layout.corner);
         long seed = random.nextLong();
         List<StructurePiece> pieces = new ArrayList<>();
-        for (Plan.Spot spot : layout.plan.spots()) pieces.add(new PartPiece(spot.part(), Convert.pos(spot.at().plus(corner)), spot.quarters(), wall, seed, layout.plan.strength(), 0, region));
+        for (Plan.Spot spot : layout.plan.spots()) pieces.add(new PartPiece(spot.part(), Convert.pos(spot.at().plus(corner)), spot.quarters(), wall, seed, layout.plan.strength(), 0, region, Atlas.NOWHERE));
         BoundingBox all = BoundingBox.encapsulatingBoxes(pieces.stream().map(StructurePiece::getBoundingBox)::iterator).orElseThrow();
         for (int i = layout.heads.size() - 1; i >= 0; i--) {
             BoundingBox head = layout.heads.get(i);

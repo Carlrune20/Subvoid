@@ -68,8 +68,10 @@ final class PartPiece extends StructurePiece {
     private final int depth;
     /** The second number of all addresses in the building. */
     private final int region;
+    /** Its place in the {@link Atlas}, or {@link Atlas#NOWHERE}. */
+    private final long site;
 
-    PartPiece(String name, BlockPos origin, int quarters, int wall, long seed, int strength, int depth, int region) {
+    PartPiece(String name, BlockPos origin, int quarters, int wall, long seed, int strength, int depth, int region, long site) {
         super(Places.PART.get(), 0, box(origin, Part.get(name).size(), quarters));
         this.name = name;
         this.origin = origin;
@@ -79,6 +81,7 @@ final class PartPiece extends StructurePiece {
         this.strength = strength;
         this.depth = depth;
         this.region = region;
+        this.site = site;
     }
 
     PartPiece(StructurePieceSerializationContext context, CompoundTag tag) {
@@ -91,6 +94,7 @@ final class PartPiece extends StructurePiece {
         strength = Math.clamp(tag.getInt("strength"), Puzzle.EASIEST, Puzzle.HARDEST);
         depth = tag.getInt("depth");
         region = tag.getInt("region");
+        site = tag.contains("site") ? tag.getLong("site") : Atlas.NOWHERE;
     }
 
     @Override
@@ -103,9 +107,13 @@ final class PartPiece extends StructurePiece {
         tag.putInt("strength", strength);
         tag.putInt("depth", depth);
         tag.putInt("region", region);
+        tag.putLong("site", site);
     }
 
     String part() { return name; }
+
+    /** The id of the place that it belongs to, or {@link Atlas#NOWHERE}. */
+    long site() { return site; }
 
     private Story story() { return new Story(seed, strength, name.substring(0, name.indexOf('/')).replace("_deep", ""), depth, region); }
 

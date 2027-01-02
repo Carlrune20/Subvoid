@@ -22,7 +22,7 @@ final class Geothermal extends MachineBlockEntity {
     /** Fewer pipes do not make a well. */
     static final int SHORTEST = 8;
     /** Watts at this height and above, and more for each block below it. In our world the bottom is at -128. */
-    private static final int WARM = 0, LEAST = 200, DEEPER = 10;
+    private static final int WARM = 0, LEAST = 2000, DEEPER = 100;
     /** How much hotter a well is that ends in lava. */
     private static final double LAVA = 1.25;
     /** Wells this close together, in blocks, share the heat. */

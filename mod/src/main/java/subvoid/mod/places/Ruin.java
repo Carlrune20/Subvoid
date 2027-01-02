@@ -27,7 +27,7 @@ public final class Ruin extends Structure {
         RandomSource random = context.random();
         String kind = Plan.pick(KINDS, random);
         boolean cellar = random.nextInt(100) < CELLARS;
-        Siting.Site site = new Siting(context).find(Part.get(FOLDER + "/" + kind).size(), UNEVEN, random);
+        Siting.Site site = new Siting(context, Siting.ground(context)).find(Part.get(FOLDER + "/" + kind).size(), UNEVEN, random);
         if (site == null) return Optional.empty();
         long seed = random.nextLong();
         return Optional.of(new GenerationStub(site.box().getCenter().atY(site.origin().getY()), builder -> Warehouse.pieces(site.box(), site.origin(), site.quarters(), plan(kind, cellar), RandomSource.create(seed)).forEach(builder::addPiece)));
