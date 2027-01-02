@@ -2,6 +2,7 @@ package subvoid.sim.shell;
 
 import java.util.ArrayDeque;
 import java.util.Deque;
+import java.util.List;
 import java.util.Map;
 import java.util.TreeMap;
 
@@ -22,6 +23,20 @@ final class Post {
         if (number > MOST) throw new ShellError("the mailbox is full");
         computer.write(box + "/" + String.format("%03d", number), "From: " + from + "\n" + when + "\n\n" + text);
         computer.log.add("mail for " + user + " from " + from);
+    }
+
+    /** Throws the oldest letters of a user away, and numbers the others from 1. */
+    static void tidy(Computer computer, String user, int most) throws ShellError {
+        if (computer.accounts.secret(user) == null) return;
+        String box = computer.accounts.user(user).home() + "/" + BOX;
+        if (computer.kind(box) != Volume.Kind.FOLDER) return;
+        List<String> letters = computer.list(box).stream().filter(name -> name.matches("[0-9]{3}")).sorted().toList();
+        int gone = letters.size() - most;
+        if (gone <= 0) return;
+        for (int i = 0; i < letters.size(); i++) {
+            if (i >= gone) computer.write(box + "/" + String.format("%03d", i - gone + 1), computer.read(box + "/" + letters.get(i)));
+            if (i >= most) computer.remove(box + "/" + letters.get(i));
+        }
     }
 
     /** All that a computer shares, by the path in that folder. */

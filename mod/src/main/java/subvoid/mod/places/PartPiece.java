@@ -13,6 +13,7 @@ import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.resources.ResourceKey;
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.RandomizableContainer;
 import net.minecraft.world.level.ChunkPos;
@@ -115,12 +116,13 @@ final class PartPiece extends StructurePiece {
     /** The id of the place that it belongs to, or {@link Atlas#NOWHERE}. */
     long site() { return site; }
 
-    private Story story() { return new Story(seed, strength, name.substring(0, name.indexOf('/')).replace("_deep", ""), depth, region); }
+    /** @param now the time of the world, in ticks */
+    private Story story(ServerLevel level, long now) { return new Story(seed, strength, Groups.of(level).home(site, seed, name.substring(0, name.indexOf('/')).replace("_deep", ""), now), depth, region); }
 
     /** Every machine, as it will be. */
-    void machines(MachineReader reader) {
+    void machines(ServerLevel level, MachineReader reader) {
         Part part = Part.get(name);
-        Story story = story();
+        Story story = story(level, level.getDayTime());
         for (Part.Placed block : part.blocks()) if (block.state().getBlock() instanceof MachineBlock) reader.read(world(block.at()), block.state(), block.settings() == null ? new CompoundTag() : story.settings(block.settings()), block.at().equals(part.links().get(Part.BELOW)) ? depth + 1 : depth);
     }
 
@@ -143,7 +145,7 @@ final class PartPiece extends StructurePiece {
     public void postProcess(WorldGenLevel world, StructureManager structures, ChunkGenerator generator, RandomSource random, BoundingBox reach, ChunkPos chunk, BlockPos middle) {
         Part part = Part.get(name);
         Rotation rotation = Rotation.values()[quarters];
-        Story story = story();
+        Story story = story(world.getLevel(), world.dayTime());
         Map<BlockKey, String> notes = notes(part, story);
         Wear wear = Wear.of(name, luck(origin));
         for (Part.Placed block : part.blocks()) {
@@ -163,7 +165,7 @@ final class PartPiece extends StructurePiece {
         for (Part.Mark spawn : part.spawns()) {
             BlockPos pos = world(spawn.at());
             boolean leader = spawn.name().equals(LEADER);
-            if (reach.isInside(pos) && (leader || new Random(luck(pos)).nextInt(100) < (Deep.under(name) ? GUARDED_DEEP : GUARDED))) Guard.post(world, pos, leader);
+            if (reach.isInside(pos) && (leader || new Random(luck(pos)).nextInt(100) < (Deep.under(name) ? GUARDED_DEEP : GUARDED))) Guard.post(world, pos, leader, site);
         }
     }
 
