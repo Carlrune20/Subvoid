@@ -39,6 +39,7 @@ import subvoid.mod.arms.Shooting;
 import subvoid.mod.arms.Target;
 import subvoid.mod.content.Arms;
 import subvoid.mod.content.Content;
+import subvoid.mod.guard.Guard;
 import subvoid.mod.guard.Guards;
 import subvoid.sim.arms.Mod;
 
@@ -76,6 +77,7 @@ final class Range {
         level.getServer().tickRateManager().setFrozen(false);
         level.setDayTime(18000);
         level.getEntitiesOfClass(Target.class, new AABB(at).inflate(40)).forEach(Entity::discard);
+        level.getEntitiesOfClass(Guard.class, new AABB(at).inflate(40)).forEach(Entity::discard);
         for (BlockPos pos : BlockPos.betweenClosed(at.offset(-3, -1, -1), at.offset(12, 5, 20))) {
             int x = pos.getX() - at.getX(), y = pos.getY() - at.getY(), z = pos.getZ() - at.getZ();
             boolean edge = x == -3 || x == 12 || y == -1 || y == 5 || z == -1 || z == 20;
