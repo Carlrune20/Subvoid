@@ -1,5 +1,6 @@
 package subvoid.dev;
 
+import java.util.List;
 import net.minecraft.core.BlockPos;
 import net.minecraft.gametest.framework.GameTest;
 import net.minecraft.gametest.framework.GameTestHelper;
@@ -279,8 +280,12 @@ public final class GunTests {
     @GameTest(template = "empty")
     public static void everyGunInThePlanHasNumbers(GameTestHelper t) {
         long ready = Arms.GUNS.stream().filter(gun -> Guns.gun(gun.toStack()) != null).count();
-        t.assertTrue(ready == 15, ready + " guns shoot");
+        t.assertTrue(ready == 16, ready + " guns shoot");
         for (var gun : Arms.GUNS) if (Guns.gun(gun.toStack()) instanceof subvoid.sim.arms.Gun numbers) t.assertTrue(net.minecraft.core.registries.BuiltInRegistries.ITEM.stream().anyMatch(ammo -> Guns.ammo(ammo) != null && Guns.ammo(ammo).caliber().equals(numbers.caliber())), "No ammo for " + gun.getId());
+        for (var gun : Arms.GUNS) if (Guns.gun(gun.toStack()) instanceof subvoid.sim.arms.Gun numbers) for (String way : List.of("", ".quiet")) {
+            String sound = "gun." + numbers.sound() + way;
+            t.assertTrue(Guns.sound(sound).getLocation().getPath().equals(sound), "No sound " + sound);
+        }
         t.succeed();
     }
 }
