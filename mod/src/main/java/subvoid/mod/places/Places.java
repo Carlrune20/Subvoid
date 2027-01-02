@@ -13,6 +13,8 @@ import net.neoforged.neoforge.common.NeoForge;
 import net.neoforged.neoforge.event.AddReloadListenerEvent;
 import net.neoforged.neoforge.event.server.ServerStoppedEvent;
 import net.neoforged.neoforge.registries.DeferredRegister;
+import net.minecraft.world.level.levelgen.feature.Feature;
+import net.minecraft.world.level.levelgen.feature.configurations.NoneFeatureConfiguration;
 import subvoid.mod.Subvoid;
 import subvoid.mod.content.ComputerMachine;
 import subvoid.mod.content.Dish;
@@ -30,6 +32,8 @@ public final class Places {
     static final Supplier<StructurePlacementType<Apart>> APART = PLACEMENTS.register("apart", () -> () -> Apart.CODEC);
     static final Supplier<StructurePieceType> PART = PIECES.register("part", () -> PartPiece::new), GROUND = PIECES.register("ground", () -> GroundPiece::new);
 
+    private static final DeferredRegister<Feature<?>> FEATURES = DeferredRegister.create(Registries.FEATURE, Subvoid.ID);
+
     private Places() {}
 
     private static <S extends Structure> StructureType<S> type(MapCodec<S> codec) { return () -> codec; }
@@ -38,6 +42,8 @@ public final class Places {
         TYPES.register(bus);
         PIECES.register(bus);
         PLACEMENTS.register(bus);
+        FEATURES.register("power_lines", () -> new PowerFeature(NoneFeatureConfiguration.CODEC));
+        FEATURES.register(bus);
         Dish.surveyor = (level, pos) -> {
             Survey.next(level, pos);
             Comms.dish(level, pos);

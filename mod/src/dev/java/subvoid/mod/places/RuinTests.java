@@ -96,7 +96,7 @@ public final class RuinTests {
             long since = System.nanoTime();
             Map<Long, Integer> known = new HashMap<>();
             RandomSource random = RandomSource.create(chunk.toLong());
-            Tunnel.Layout layout = Tunnel.layout((x, z) -> known.computeIfAbsent(ChunkPos.asLong(x, z), at -> Siting.height(world.land, x, z)), chunk.getMiddleBlockX(), chunk.getMiddleBlockZ(), world.water, random);
+            Tunnel.Layout layout = Tunnel.layout((x, z) -> known.computeIfAbsent(ChunkPos.asLong(x, z), at -> Siting.height(world.land, x, z)), chunk.getMiddleBlockX(), chunk.getMiddleBlockZ(), world.water, box -> true, random);
             long took = System.nanoTime() - since;
             spent += took;
             longest = Math.max(longest, took);
@@ -133,7 +133,7 @@ public final class RuinTests {
         ServerLevel level = t.getLevel();
         int floor = t.absolutePos(BlockPos.ZERO).getY() + 90;
         BlockPos middle = new BlockPos(5000 + level.random.nextInt(4000) * 16, 0, 40000);
-        Tunnel.Layout layout = Tunnel.layout((x, z) -> floor, middle.getX(), middle.getZ(), floor - 20, RandomSource.create(5));
+        Tunnel.Layout layout = Tunnel.layout((x, z) -> floor, middle.getX(), middle.getZ(), floor - 20, box -> true, RandomSource.create(5));
         t.assertTrue(layout != null, "There is no room on flat ground");
         List<StructurePiece> pieces = Tunnel.pieces(layout, RandomSource.create(6));
         BoundingBox whole = BoundingBox.encapsulatingBoxes(pieces.stream().map(StructurePiece::getBoundingBox)::iterator).orElseThrow();
@@ -183,6 +183,7 @@ public final class RuinTests {
     @GameTest(template = "empty", timeoutTicks = 1200)
     public static void ruinsStandBetweenThePlaces(GameTestHelper t) {
         World world = new World(t);
+        Atlas atlas = AtlasTests.atlas(t, 1);
         var structures = world.registries.registryOrThrow(Registries.STRUCTURE);
         for (String set : List.of("ruins", "tunnels")) {
             var placement = world.placement(set);
@@ -196,6 +197,7 @@ public final class RuinTests {
                 var start = structure.generate(world.registries, world.generator, world.generator.getBiomeSource(), world.random, t.getLevel().getStructureManager(), 1, chunk, 0, LevelHeightAccessor.create(-128, 448), structure.biomes()::contains);
                 if (!start.isValid()) continue;
                 stands++;
+                start.getPieces().stream().filter(piece -> piece instanceof PartPiece part && part.part().startsWith(Ruin.FOLDER + "/")).forEach(piece -> t.assertTrue(atlas.clear(piece.getBoundingBox()), "A pylon stands in " + piece.getBoundingBox()));
                 where.add(start.getPieces().getFirst().getBoundingBox().getCenter().toShortString() + " " + ((PartPiece) start.getPieces().stream().filter(piece -> piece instanceof PartPiece part && part.part().startsWith(Ruin.FOLDER)).findFirst().orElseThrow()).part().substring(5));
             }
             LOG.info("RUINS {} {} within {} chunks: {}", stands, set, reach, where);

@@ -49,6 +49,8 @@ public final class Atlas {
     private static final double SHIFT = 0.3;
     /** Groups of a hundred that have a second power plant if there is ground for it. */
     private static final int SECOND = 60;
+    /** Blocks between a pylon and other buildings, and how far a line can be from the land of its group. */
+    private static final int BESIDE = 4, LINES = 400;
     private static final String PLANT = "plant";
     private static final List<String> HEADS = List.of("base", "lab");
     private static final int GROUP_SALT = 7_340_033, CHOICE_SALT = 15_485_863;
@@ -103,6 +105,7 @@ public final class Atlas {
     private final RandomSpreadStructurePlacement placement;
     private final List<Kind> kinds;
     private final Map<Long, Group> groups = new ConcurrentHashMap<>();
+    private final Map<Long, Power> powers = new ConcurrentHashMap<>();
 
     private Atlas(RegistryAccess registries, ChunkGenerator generator, BiomeSource biomes, RandomState state, StructureTemplateManager templates, long seed, LevelHeightAccessor heights, StructureSet set) {
         this.registries = registries;
@@ -188,7 +191,27 @@ public final class Atlas {
 
     private Cell cellOf(BlockPos pos) { return new Cell(Math.floorDiv(pos.getX(), 16 * placement.spacing()), Math.floorDiv(pos.getZ(), 16 * placement.spacing())); }
 
+    /** The high-voltage lines of a group. */
+    public Power power(Group group) {
+        Power known = powers.get(group.id);
+        if (known != null) return known;
+        // Lines also keep away from the sites of others
+        List<BoundingBox> sites = group.sites.stream().flatMap(site -> groupsNear(site.center, 16 * placement.spacing()).stream()).distinct().flatMap(other -> other.sites.stream()).map(Site::ground).toList();
+        return powers.computeIfAbsent(group.id, id -> new Power(this, group, sites));
+    }
+
+    /** Whether no pylon and no yard of a power station is in this box or right beside it, at any height. */
+    boolean clear(BoundingBox box) {
+        BoundingBox around = box.inflatedBy(BESIDE);
+        return groupsNear(box.getCenter(), LINES).stream().map(this::power).flatMap(power -> Stream.concat(power.towers().stream().map(Power.Tower::box), power.stations().stream().map(Power.Station::box)))
+                .noneMatch(other -> other.intersects(around.minX(), around.minZ(), around.maxX(), around.maxZ()));
+    }
+
     // Planning
+
+    /** The height of the highest water of the sea. */
+    int water() { return generator.getSeaLevel() - 1; }
+
 
     /** The height of the highest block of ground, which needs no chunk. */
     int height(int x, int z) { return Siting.height(Terrain.of(generator, state), x, z); }

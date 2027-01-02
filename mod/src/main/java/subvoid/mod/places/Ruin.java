@@ -3,7 +3,9 @@ package subvoid.mod.places;
 import com.mojang.serialization.MapCodec;
 import java.util.List;
 import java.util.Optional;
+import java.util.function.Predicate;
 import net.minecraft.util.RandomSource;
+import net.minecraft.world.level.levelgen.structure.BoundingBox;
 import net.minecraft.world.level.levelgen.structure.Structure;
 import net.minecraft.world.level.levelgen.structure.StructureType;
 
@@ -30,10 +32,16 @@ public final class Ruin extends Structure {
         RandomSource random = context.random();
         String kind = Plan.pick(KINDS, random);
         boolean cellar = random.nextInt(100) < CELLARS && digs(kind);
-        Siting.Site site = new Siting(context, Siting.ground(context)).find(Part.get(FOLDER + "/" + kind).size(), UNEVEN, random);
+        Siting.Site site = new Siting(context, Siting.ground(context)).find(Part.get(FOLDER + "/" + kind).size(), UNEVEN, random, clear(context));
         if (site == null) return Optional.empty();
         long seed = random.nextLong();
         return Optional.of(new GenerationStub(site.box().getCenter().atY(site.origin().getY()), builder -> Warehouse.pieces(site.box(), site.origin(), site.quarters(), plan(kind, cellar), RandomSource.create(seed)).forEach(builder::addPiece)));
+    }
+
+    /** Where no high-voltage line stands. */
+    static Predicate<BoundingBox> clear(GenerationContext context) {
+        Atlas atlas = Atlas.of(context);
+        return atlas == null ? box -> true : atlas::clear;
     }
 
     static Plan plan(String kind, boolean cellar) {

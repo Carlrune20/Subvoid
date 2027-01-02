@@ -32,8 +32,8 @@ enum CompoundKind implements StringRepresentable {
     STATION(2, 3, 4, 11, 300, new Street("station", List.of("track_open", "track_freight", "track_containers", "track_tanks", "track_engine"), 12, List.of("hall", "signal_box", "goods_shed"),
             List.of("crane", "fuel", "workshop"), List.of("hall"), List.of("end_buffers", "end_broken"), 8, List.of())),
     /** A power plant behind a fence. Nobody seems to be there, but far below its reactor runs. */
-    PLANT(3, 3, 4, 12, 600, new Street("plant", List.of("street_pipes", "street_crates", "street_valve"), 8, List.of("turbine", "cooling", "control", "stores"),
-            List.of("boiler", "switchyard", "tanks"), List.of("turbine"), List.of("gate"), 2, List.of("fence_mesh", "fence_mesh", "fence_solid"), Under.PLANT)),
+    PLANT(3, 5, 6, 14, 600, new Street("plant", List.of("street_pipes", "street_crates", "street_valve"), 8, List.of("turbine", "cooling", "control", "stores", "reactor_1", "reactor_2"),
+            List.of("boiler", "switchyard", "tanks"), List.of("turbine", "reactor_1", "reactor_2"), List.of("gate"), 2, List.of("fence_mesh", "fence_mesh", "fence_solid"), Under.PLANT)),
     /** Where they looked into things that they should not have looked into. */
     LAB(Puzzle.HARDEST, 3, 4, 12, 1200, new Street("lab", List.of("street_walk", "street_check", "street_crates"), 8, List.of("reception", "servers", "containment", "energy"),
             List.of("cleanroom", "greenhouse", "quarters", "dish"), List.of(), List.of("gate"), 4, List.of("wall_plain", "wall_plain", "wall_glass"), Under.LAB)),

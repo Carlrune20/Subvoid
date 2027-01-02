@@ -1,0 +1,30 @@
+{
+  "variants": {
+    "facing=up": {
+      "model": "subvoid:block/line_clamp"
+    },
+    "facing=down": {
+      "model": "subvoid:block/line_clamp",
+      "x": 180
+    },
+    "facing=north": {
+      "model": "subvoid:block/line_clamp",
+      "x": 90
+    },
+    "facing=south": {
+      "model": "subvoid:block/line_clamp",
+      "x": 90,
+      "y": 180
+    },
+    "facing=west": {
+      "model": "subvoid:block/line_clamp",
+      "x": 90,
+      "y": 270
+    },
+    "facing=east": {
+      "model": "subvoid:block/line_clamp",
+      "x": 90,
+      "y": 90
+    }
+  }
+}

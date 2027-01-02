@@ -7,6 +7,7 @@ import java.util.List;
 import java.util.Objects;
 import java.util.Optional;
 import java.util.function.IntBinaryOperator;
+import java.util.function.Predicate;
 import java.util.stream.IntStream;
 import net.minecraft.core.BlockPos;
 import net.minecraft.util.RandomSource;
@@ -123,7 +124,7 @@ public final class Tunnel extends Structure {
     @Override
     protected Optional<GenerationStub> findGenerationPoint(GenerationContext context) {
         RandomSource random = context.random();
-        Layout layout = layout(Siting.ground(context), context.chunkPos().getMiddleBlockX(), context.chunkPos().getMiddleBlockZ(), context.chunkGenerator().getSeaLevel(), random);
+        Layout layout = layout(Siting.ground(context), context.chunkPos().getMiddleBlockX(), context.chunkPos().getMiddleBlockZ(), context.chunkGenerator().getSeaLevel(), Ruin.clear(context), random);
         if (layout == null) return Optional.empty();
         long seed = random.nextLong();
         return Optional.of(new GenerationStub(layout.heads.getFirst().getCenter().atY(layout.heads.getFirst().minY()), builder -> pieces(layout, RandomSource.create(seed)).forEach(builder::addPiece)));
@@ -148,10 +149,11 @@ public final class Tunnel extends Structure {
     }
 
     /** @param ground height of the highest block of ground
+     * @param free whether a building over a shaft can stand in a box
      * @return null if nothing fits here */
-    static @Nullable Layout layout(IntBinaryOperator ground, int middleX, int middleZ, int water, RandomSource random) {
+    static @Nullable Layout layout(IntBinaryOperator ground, int middleX, int middleZ, int water, Predicate<BoundingBox> free, RandomSource random) {
         for (int i = 0; i < TRIES; i++) {
-            Layout layout = new Planner(ground, middleX, middleZ, water, random).plan();
+            Layout layout = new Planner(ground, middleX, middleZ, water, free, random).plan();
             if (layout != null) return layout;
         }
         return null;
@@ -160,16 +162,18 @@ public final class Tunnel extends Structure {
     private static final class Planner {
         final IntBinaryOperator ground;
         final int middleX, middleZ, water;
+        final Predicate<BoundingBox> free;
         final RandomSource random;
         final List<Room> rooms = new ArrayList<>();
         final List<Way> ways = new ArrayList<>();
         final List<Head> heads = new ArrayList<>();
 
-        Planner(IntBinaryOperator ground, int middleX, int middleZ, int water, RandomSource random) {
+        Planner(IntBinaryOperator ground, int middleX, int middleZ, int water, Predicate<BoundingBox> free, RandomSource random) {
             this.ground = ground;
             this.middleX = middleX;
             this.middleZ = middleZ;
             this.water = water;
+            this.free = free;
             this.random = random;
         }
 
@@ -310,6 +314,7 @@ public final class Tunnel extends Structure {
                 int quarters = random.nextInt(4);
                 BlockKey at = new BlockKey(-HEAD, 0, -HEAD).turned(quarters);
                 BoundingBox box = PartPiece.box(new BlockPos(foot.x + at.x(), 0, foot.z + at.z()), Part.get(part).size(), quarters);
+                if (!free.test(box)) return false;
                 List<Integer> heights = new ArrayList<>();
                 for (int x = box.minX() - 1; x <= box.maxX() + 1; x += 4) for (int z = box.minZ() - 1; z <= box.maxZ() + 1; z += 4) heights.add(ground.applyAsInt(x, z));
                 heights.sort(null);
