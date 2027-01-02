@@ -20,6 +20,7 @@ import subvoid.mod.Subvoid;
 import subvoid.mod.content.ComputerMachine;
 import subvoid.mod.content.Controls;
 import subvoid.mod.content.Ways;
+import subvoid.sim.faction.Rank;
 
 /**
  * The guard at the desk. One in each part of a site sits at a computer, listens to the radio, and opens and shuts doors for the others. They know only what
@@ -55,7 +56,7 @@ final class Control {
 
     /** Takes a desk if this part of the site has none at work. */
     void look() {
-        if (desk != null || me.tickCount % LOOKS != me.getId() % LOOKS || me.tickCount < (me.outfit() == Outfit.COMMS ? LOOKS : WAITS) || me.leader() || !me.route().isEmpty() || me.mind.mood() != Mind.Mood.CALM) return;
+        if (desk != null || me.tickCount % LOOKS != me.getId() % LOOKS || me.tickCount < (me.rank() == Rank.OPERATOR || me.outfit() == Outfit.COMMS ? LOOKS : WAITS) || me.leader() || !me.route().isEmpty() || me.mind.mood() != Mind.Mood.CALM) return;
         Vec3 home = me.home().getCenter();
         List<Guard> site = me.comrades();
         if (site.size() < 2 || site.stream().anyMatch(other -> other.mind.control().duty() && Math.abs(other.getY() - me.getY()) < LEVEL && other.position().distanceTo(me.position()) < PART)) return;

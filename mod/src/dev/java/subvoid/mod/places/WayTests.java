@@ -1,7 +1,9 @@
 package subvoid.mod.places;
 
 import java.util.ArrayList;
+import java.util.HashSet;
 import java.util.List;
+import java.util.Set;
 import net.minecraft.core.BlockPos;
 import net.minecraft.gametest.framework.GameTest;
 import net.minecraft.gametest.framework.GameTestHelper;
@@ -76,6 +78,7 @@ public final class WayTests {
     public static void guardsTakeTheElevator(GameTestHelper t) {
         List<Stand> stands = MachineryTests.stands(t, 47000, name -> name.equals("lift") || name.equals("cage"));
         List<Guard> guards = new ArrayList<>();
+        Set<Integer> up = new HashSet<>();
         t.startSequence().thenIdle(100).thenExecute(() -> {
             for (Stand stand : stands) {
                 MachineryTests.guards(t, stand).forEach(Guard::discard);
@@ -90,7 +93,9 @@ public final class WayTests {
                 guards.add(guard);
             }
         }).thenWaitUntil(() -> {
-            for (int i = 0; i < stands.size(); i++) t.assertTrue(guards.get(i).getY() > stands.get(i).origin().getY() + Deep.LEVEL + 0.9 && guards.get(i).getNavigation().isDone(), "The guard at " + stands.get(i) + " is at " + guards.get(i).position().subtract(stands.get(i).origin().getCenter()));
+            // Whoever is done first may take it down again on a patrol
+            for (int i = 0; i < stands.size(); i++) if (guards.get(i).getY() > stands.get(i).origin().getY() + Deep.LEVEL + 0.9 && guards.get(i).getNavigation().isDone()) up.add(i);
+            for (int i = 0; i < stands.size(); i++) t.assertTrue(up.contains(i), "The guard at " + stands.get(i) + " is at " + guards.get(i).position().subtract(stands.get(i).origin().getCenter()));
         }).thenExecute(() -> {
             guards.forEach(Guard::discard);
             MachineryTests.clear(t, stands);

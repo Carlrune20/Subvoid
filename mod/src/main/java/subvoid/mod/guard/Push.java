@@ -100,7 +100,8 @@ final class Push {
     /** How dangerous the worst place on the way in is, as far as the chief knows. */
     private double risk(Guard from) {
         Path path = from.getNavigation().createPath(BlockPos.containing(goal), 1);
-        return path == null ? Danger.DEADLY : from.mind.risk(path);
+        // A way that ends before the goal says nothing about the rest of it
+        return path == null || !path.canReach() && !from.mind.danger.none(from.level().getGameTime()) ? Danger.DEADLY : from.mind.risk(path);
     }
 
     /** Where the one who stays behind and keeps the enemy down is. */

@@ -13,6 +13,7 @@ import net.neoforged.neoforge.event.AddReloadListenerEvent;
 import net.neoforged.neoforge.event.server.ServerStoppedEvent;
 import net.neoforged.neoforge.registries.DeferredRegister;
 import subvoid.mod.Subvoid;
+import subvoid.mod.content.ComputerMachine;
 import subvoid.mod.content.Dish;
 
 /** Buildings that the world has from the beginning. Where they appear is in {@code data/subvoid/worldgen/structure_set}. */
@@ -31,8 +32,15 @@ public final class Places {
     public static void register(IEventBus bus) {
         TYPES.register(bus);
         PIECES.register(bus);
-        Dish.surveyor = Survey::next;
+        Dish.surveyor = (level, pos) -> {
+            Survey.next(level, pos);
+            Comms.dish(level, pos);
+        };
+        ComputerMachine.postman = Comms::visit;
         NeoForge.EVENT_BUS.addListener((AddReloadListenerEvent event) -> event.addListener((ResourceManagerReloadListener) resources -> Part.forget()));
-        NeoForge.EVENT_BUS.addListener((ServerStoppedEvent event) -> Atlas.forget());
+        NeoForge.EVENT_BUS.addListener((ServerStoppedEvent event) -> {
+            Atlas.forget();
+            Groups.forget();
+        });
     }
 }

@@ -110,7 +110,7 @@ public final class CompoundTests {
                 Set<String> names = new HashSet<>();
                 for (Plan.Spot spot : plan.spots()) for (Part.Placed block : Part.get(spot.part()).blocks()) {
                     if (!(block.state().getBlock() instanceof MachineBlock) || block.settings() == null || !block.settings().contains(ComputerMachine.ARCHIVE)) continue;
-                    String name = new Story(0, 1, "site", Deep.level(spot), 0).fill(block.settings().getString(MachineBlockEntity.NAME));
+                    String name = new Story(0, 1, Home.alone(0, "base"), Deep.level(spot), 0).fill(block.settings().getString(MachineBlockEntity.NAME));
                     t.assertTrue(name.matches(Disk.NAME) && names.add(name), "Two computers have the name " + name + ", or it is not a name, in " + plan.spots());
                 }
                 Set<BlockKey> walked = walked(plan);
@@ -199,9 +199,9 @@ public final class CompoundTests {
             BlockPos origin = new BlockPos(3000, 64, 30000);
             var pieces = Warehouse.pieces(PartPiece.box(origin, plan.size(), 0), origin, 0, plan, random);
             Directory directory = new Directory();
-            Survey.note(directory, pieces);
+            Survey.note(t.getLevel(), directory, pieces);
             List<BlockPos> dishes = new ArrayList<>(), computers = new ArrayList<>();
-            for (var piece : pieces) if (piece instanceof PartPiece part) part.machines((pos, state, settings, level) -> {
+            for (var piece : pieces) if (piece instanceof PartPiece part) part.machines(t.getLevel(), (pos, state, settings, level) -> {
                 if (state.is(Content.DISH.get())) dishes.add(pos);
                 if (Directory.computer(state) && !settings.getString(MachineBlockEntity.NAME).isEmpty()) computers.add(pos);
             });
@@ -292,6 +292,8 @@ public final class CompoundTests {
             if (kind == CompoundKind.PLANT || !kind.deep()) return;
             List<MachineBlockEntity> machines = machines(level, chunks);
             t.assertTrue(only(machines, Content.ELEVATOR_PULLEY.get()).count() > 0 && only(machines, Content.DOOR_DRIVE.get()).count() > 0, "Nothing moves here");
+            // Guards on patrol take the lifts too, and would send them elsewhere
+            level.getEntitiesOfClass(Guard.class, AABB.of(whole).inflate(30)).forEach(Guard::discard);
             panels(machines, true).forEach(MachineBlockEntity::use);
             for (MachineBlockEntity shift : only(machines, Content.GEARSHIFT.get()).filter(shift -> only(machines, Content.DOOR_DRIVE.get()).anyMatch(door -> door.getBlockPos().distManhattan(shift.getBlockPos()) == 1)).toList()) {
                 Pig pig = EntityType.PIG.create(level);
@@ -307,8 +309,6 @@ public final class CompoundTests {
         }).thenExecute(() -> {
             if (kind == CompoundKind.PLANT || !kind.deep()) return;
             level.getEntitiesOfClass(Pig.class, AABB.of(whole)).forEach(Pig::discard);
-            // Doors stay open for guards too
-            level.getEntitiesOfClass(Guard.class, AABB.of(whole).inflate(30)).forEach(Guard::discard);
             // The same panel again sends it on
             panels(machines(level, chunks), true).forEach(MachineBlockEntity::use);
         }).thenWaitUntil(() -> {

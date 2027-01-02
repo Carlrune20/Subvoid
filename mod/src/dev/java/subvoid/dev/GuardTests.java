@@ -31,7 +31,6 @@ import subvoid.mod.content.Terminal;
 import subvoid.mod.content.Building;
 import subvoid.mod.content.Structures.ContainerDoor;
 import subvoid.mod.content.MachineBlock;
-import subvoid.mod.guard.AlarmEvent;
 import subvoid.mod.guard.Guard;
 import subvoid.mod.guard.Guards;
 import subvoid.sim.arms.Gun;
@@ -258,7 +257,7 @@ public final class GuardTests {
     @GameTest(template = "empty", batch = "guard_post")
     public static void guardsComeWithBuildings(GameTestHelper t) {
         BusTests.floor(t);
-        for (int i = 0; i < 5; i++) Guard.post(t.getLevel(), t.absolutePos(new BlockPos(3 + 2 * i, 2, 8)), i == 2);
+        for (int i = 0; i < 5; i++) Guard.post(t.getLevel(), t.absolutePos(new BlockPos(3 + 2 * i, 2, 8)), i == 2, Guard.NOWHERE);
         t.startSequence().thenIdle(10).thenExecute(() -> {
             List<Guard> all = t.getEntities(Guards.GUARD.get());
             t.assertTrue(all.size() == 5 && all.stream().filter(Guard::leader).count() == 1, "There are " + all.size() + " with " + all.stream().filter(Guard::leader).count() + " leaders");
@@ -360,6 +359,8 @@ public final class GuardTests {
             if (t.getTick() > 20) for (Guard mate : mates) t.assertTrue(south(t, mate) > 8, "Someone went in after " + t.getTick() + " ticks, and is " + mate.mood() + " at " + south(t, mate) + ". They said " + said);
         });
         t.runAfterDelay(15, () -> first.forEach(guard -> {
+            // They may have run off for cover by now
+            guard.moveTo(t.absoluteVec(new BlockPos(3, 2, 8).getBottomCenter()));
             guard.invulnerableTime = 0;
             guard.hurt(player.damageSources().playerAttack(player), 10000);
         }));
@@ -375,6 +376,8 @@ public final class GuardTests {
     public static void theyGoInTogether(GameTestHelper t) {
         alone(t);
         ServerPlayer player = rooms(t, 3);
+        // Nobody can see them through the doorway, or whoever does would shoot from there
+        for (int z = 1; z < 6; z++) for (int y = 2; y < 5; y++) t.setBlock(10, y, z, Content.CONCRETE.get());
         List<Guard> guards = List.of(guard(t, new BlockPos(12, 2, 12), true), guard(t, new BlockPos(9, 2, 13), false), guard(t, new BlockPos(6, 2, 12), false), guard(t, new BlockPos(12, 2, 10), false));
         long[] in = new long[4];
         TreeSet<String> said = new TreeSet<>();
@@ -417,25 +420,6 @@ public final class GuardTests {
                 .thenExecute(() -> open[0] = BusTests.machine(t, drive).reading().startsWith("open"))
                 .thenWaitUntil(() -> t.assertTrue(open[1] |= leader.askControl(!open[0]), "Nobody answers"))
                 .thenWaitUntil(() -> t.assertTrue(BusTests.machine(t, drive).reading().startsWith(open[0] ? "closed" : "open"), "The door is " + BusTests.machine(t, drive).reading())).thenSucceed();
-    }
-
-    /** One alarm for the whole site, however many of them call it in. */
-    @GameTest(template = "empty", batch = "guard_alarm", timeoutTicks = 400)
-    public static void theRadioRaisesOneAlarm(GameTestHelper t) {
-        ServerPlayer player = BodyTests.player(t);
-        alone(t);
-        List<AlarmEvent> alarms = new ArrayList<>();
-        java.util.function.Consumer<AlarmEvent> listener = alarms::add;
-        net.neoforged.neoforge.common.NeoForge.EVENT_BUS.addListener(AlarmEvent.class, listener);
-        guard(t, FAR, true);
-        guard(t, FAR.east(4), true);
-        t.onEachTick(() -> player.setHealth(100));
-        t.runAfterDelay(300, () -> {
-            net.neoforged.neoforge.common.NeoForge.EVENT_BUS.unregister(listener);
-            BodyTests.leave(player);
-            t.assertTrue(alarms.size() == 1, alarms.size() + " alarms");
-            t.succeed();
-        });
     }
 
     /** A window is no wall: they see who is behind it, and shoot. Armored glass they only look through. */

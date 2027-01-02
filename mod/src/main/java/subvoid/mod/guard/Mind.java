@@ -20,6 +20,7 @@ import net.minecraft.world.phys.Vec3;
 import org.jetbrains.annotations.Nullable;
 import subvoid.mod.arms.Shooting;
 import subvoid.mod.arms.ShotEvent;
+import subvoid.mod.places.Comms;
 import subvoid.sim.guard.Danger;
 import subvoid.sim.guard.Notice;
 
@@ -112,12 +113,13 @@ final class Mind {
 
     /** How dangerous the worst place on a way is. */
     double risk(Path path) {
-        double worst = 0;
+        double worst = 0, here = danger.at(me.getX(), me.getY(), me.getZ(), me.level().getGameTime());
         long now = me.level().getGameTime();
         for (int i = path.getNextNodeIndex(); i < path.getNodeCount(); i++) {
             BlockPos at = path.getNodePos(i);
-            // Whoever is there already gets away from it.
-            if (at.distToCenterSqr(me.position()) > NEAR * NEAR) worst = Math.max(worst, danger.at(at.getX() + 0.5, at.getY(), at.getZ() + 0.5, now));
+            double there = danger.at(at.getX() + 0.5, at.getY(), at.getZ() + 0.5, now);
+            // Whoever is in the middle of it already gets away from it. With others they decide that before.
+            if (push != null || there > here || at.distToCenterSqr(me.position()) > NEAR * NEAR) worst = Math.max(worst, there);
         }
         return worst;
     }
@@ -232,7 +234,7 @@ final class Mind {
             return;
         }
         if (!me.radio(Call.RADIO_CONTACT, compass(lastSeen), (int) Math.round(lastSeen.distanceTo(me.position())))) return;
-        Alarms.raise(me, lastSeen);
+        alarm();
         alert = me.level().getGameTime() + STANDS_TO;
         List<Guard> all = me.comrades();
         for (Guard other : all) other.mind.warned(me, lastSeen);
@@ -243,6 +245,9 @@ final class Mind {
         for (Guard other : help) other.mind.help(me);
         if (!help.isEmpty()) help.getFirst().reply(Call.ON_WAY);
     }
+
+    /** The other sites of the group hear of it too. They only get mail about it, and nobody comes from there. */
+    void alarm() { Comms.report((ServerLevel) me.level(), me.site(), me.member(), BlockPos.containing(lastSeen)); }
 
     private boolean free() { return (mood == Mood.CALM || mood == Mood.CURIOUS) && !control.duty() && helps == null; }
 
@@ -349,7 +354,11 @@ final class Mind {
         danger.add(mate.getX(), mate.getY(), mate.getZ(), Danger.DEATH, me.level().getGameTime());
         if (mate.leader()) me.nerves.leaderDied();
         else me.nerves.mateDied();
-        if (source.getEntity() instanceof LivingEntity killer && me.hostile(killer)) alarm(killer, killer.position().add(random.nextGaussian() * 3, 0, random.nextGaussian() * 3));
+        if (source.getEntity() instanceof LivingEntity killer && me.hostile(killer)) {
+            // They only hear about where the shot came from, but not in the wrong room
+            Vec3 guess = killer.position().add(random.nextGaussian() * 3, 0, random.nextGaussian() * 3);
+            alarm(killer, Cover.clear(me.level(), killer.getEyePosition(), guess.add(0, 1.2, 0)) ? guess : killer.position());
+        }
         me.say(mate.leader() ? Call.LEADER_DOWN : Call.MAN_DOWN, mate.alias());
         if (me.nerves.panics() && fight != null) fight.panic();
     }
