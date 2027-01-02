@@ -1,5 +1,6 @@
 package subvoid.dev;
 
+import java.util.List;
 import net.minecraft.core.BlockPos;
 import net.minecraft.gametest.framework.GameTest;
 import net.minecraft.gametest.framework.GameTestHelper;
@@ -17,6 +18,7 @@ import net.neoforged.neoforge.gametest.GameTestHolder;
 import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
 import subvoid.mod.Subvoid;
 import subvoid.mod.arms.GunInput.Aimed;
+import subvoid.mod.arms.Fitting;
 import subvoid.mod.arms.Guns;
 import subvoid.mod.arms.Loaded;
 import subvoid.mod.arms.Shooting;
@@ -26,6 +28,7 @@ import subvoid.mod.content.Arms;
 import subvoid.mod.content.Content;
 import subvoid.mod.content.PowerCell;
 import subvoid.mod.content.PowerCellItem;
+import subvoid.sim.arms.Mod;
 
 /** Shooting, loading and what stops bullets. Shots are fired the way a client would ask for them. */
 @GameTestHolder(Subvoid.ID)
@@ -277,10 +280,37 @@ public final class GunTests {
     }
 
     @GameTest(template = "empty")
+    public static void partsGoOnGunsAndComeBack(GameTestHelper t) {
+        ServerPlayer player = BodyTests.player(t);
+        ItemStack gun = arm(player, "cs_cr3", "ammo_5_56mm", 5);
+        t.assertFalse(Fitting.change(player, Mod.SIGHT, true), "Nobody can fit what they do not have");
+        for (Mod mod : List.of(Mod.SIGHT, Mod.SCOPE, Mod.SUPPRESSOR, Mod.FLASHLIGHT)) player.getInventory().add(Arms.PARTS.get(mod).toStack());
+        t.assertTrue(Fitting.change(player, Mod.SIGHT, true) && count(player, "mod_sight") == 0, "The sight is on");
+        t.assertTrue(Fitting.change(player, Mod.SCOPE, true) && count(player, "mod_sight") == 1, "The scope takes its place");
+        t.assertTrue(Guns.mods(gun).has(Mod.SCOPE) && !Guns.mods(gun).has(Mod.SIGHT) && Guns.gun(gun).aim().zoom() == 3, "Only the scope counts");
+        t.assertTrue(Fitting.change(player, Mod.SCOPE, false) && count(player, "mod_scope") == 1 && Guns.mods(gun).fitted().isEmpty(), "It came back");
+        t.assertTrue(Guns.loaded(gun).rounds() == 5, "The rounds are still there");
+        Fitting.change(player, Mod.FLASHLIGHT, true);
+        t.assertFalse(Guns.lit(player, Mod.FLASHLIGHT), "It starts dark");
+        Fitting.light(player, Mod.FLASHLIGHT, true);
+        Fitting.light(player, Mod.LASER, true);
+        t.assertTrue(Guns.lit(player, Mod.FLASHLIGHT) && !Guns.lit(player, Mod.LASER), "Only what is there can be lit");
+        arm(player, "br_r50", "ammo_9mm", 5);
+        t.assertFalse(Fitting.change(player, Mod.SUPPRESSOR, true), "A suppressor does not fit a revolver");
+        t.assertTrue(count(player, "mod_suppressor") == 1, "It is not lost");
+        BodyTests.leave(player);
+        t.succeed();
+    }
+
+    @GameTest(template = "empty")
     public static void everyGunInThePlanHasNumbers(GameTestHelper t) {
         long ready = Arms.GUNS.stream().filter(gun -> Guns.gun(gun.toStack()) != null).count();
-        t.assertTrue(ready == 15, ready + " guns shoot");
+        t.assertTrue(ready == 16, ready + " guns shoot");
         for (var gun : Arms.GUNS) if (Guns.gun(gun.toStack()) instanceof subvoid.sim.arms.Gun numbers) t.assertTrue(net.minecraft.core.registries.BuiltInRegistries.ITEM.stream().anyMatch(ammo -> Guns.ammo(ammo) != null && Guns.ammo(ammo).caliber().equals(numbers.caliber())), "No ammo for " + gun.getId());
+        for (var gun : Arms.GUNS) if (Guns.gun(gun.toStack()) instanceof subvoid.sim.arms.Gun numbers) for (String way : List.of("", ".quiet")) {
+            String sound = "gun." + numbers.sound() + way;
+            t.assertTrue(Guns.sound(sound).getLocation().getPath().equals(sound), "No sound " + sound);
+        }
         t.succeed();
     }
 }

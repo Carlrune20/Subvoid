@@ -1,0 +1,15 @@
+{
+  "parent": "minecraft:block/block",
+  "render_type": "minecraft:translucent",
+  "textures": {"particle": "subvoid:block/office_window", "t": "subvoid:block/office_window"},
+  "elements": [
+    { "from": [7.4, 0, 7.4], "to": [8.6, 16, 8.6], "faces": {
+      "down": {"texture": "#t", "uv": [13.0, 8.75, 13.5, 9.25], "cullface": "down"},
+      "up": {"texture": "#t", "uv": [13.0, 8.75, 13.5, 9.25], "cullface": "up"},
+      "north": {"texture": "#t", "uv": [0.25, 0.25, 0.75, 8.25]},
+      "south": {"texture": "#t", "uv": [0.25, 0.25, 0.75, 8.25]},
+      "west": {"texture": "#t", "uv": [0.25, 0.25, 0.75, 8.25]},
+      "east": {"texture": "#t", "uv": [0.25, 0.25, 0.75, 8.25]}
+    } }
+  ]
+}

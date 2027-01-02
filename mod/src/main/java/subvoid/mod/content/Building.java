@@ -3,8 +3,10 @@ package subvoid.mod.content;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.function.Supplier;
+import java.util.stream.Stream;
 import net.minecraft.core.Direction;
 import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.IronBarsBlock;
 import net.minecraft.world.level.block.RotatedPillarBlock;
 import net.minecraft.world.level.block.SlabBlock;
 import net.minecraft.world.level.block.SoundType;
@@ -72,7 +74,10 @@ public final class Building {
     /** Without a lock. The crates hold 27 stacks and the cases 18. */
     public static final DeferredBlock<StorageCrate.CrateBlock> STORAGE_CRATE = crate("steel_storage_crate"), OLIVE_CRATE = crate("olive_cargo_crate"), RUSTY_CRATE = crate("rusty_cargo_crate"),
             AMMO_CASE = block("ammo_case", () -> new StorageCrate.CrateBlock(gaps(), 2, box(1, 0, 3, 15, 12, 13))), MEDICAL_CASE = block("medical_case", () -> new StorageCrate.CrateBlock(gaps(), 2, box(1, 0, 2, 15, 12, 14)));
-    public static final List<DeferredBlock<StorageCrate.CrateBlock>> CRATES = List.of(STORAGE_CRATE, OLIVE_CRATE, RUSTY_CRATE, AMMO_CASE, MEDICAL_CASE);
+    /** For offices, like everything further down. */
+    public static final DeferredBlock<StorageCrate.CrateBlock> DESK_DRAWERS = block("office_desk_drawers", () -> new StorageCrate.CrateBlock(gaps(), 2, Shapes.block())), FILING_CABINET = block("filing_cabinet", () -> new StorageCrate.CrateBlock(gaps(), 3, box(1, 0, 1, 15, 16, 16))),
+            OFFICE_LOCKER = block("office_locker", () -> new StorageCrate.CrateBlock(gaps(), 3, box(0, 0, 1, 16, 16, 16)));
+    public static final List<DeferredBlock<StorageCrate.CrateBlock>> CRATES = List.of(STORAGE_CRATE, OLIVE_CRATE, RUSTY_CRATE, AMMO_CASE, MEDICAL_CASE, DESK_DRAWERS, FILING_CABINET, OFFICE_LOCKER);
 
     // Pipes and tanks
 
@@ -113,6 +118,20 @@ public final class Building {
     public static final DeferredBlock<Tents.Gable> TENT_GABLE = block("tent_gable", () -> new Tents.Gable(canvas()));
     public static final DeferredBlock<Tents.Rope> GUY_ROPE = block("guy_rope", () -> new Tents.Rope(canvas()));
 
+    // Offices, after CJizzy's concept art. Those that it does not show are plain until there is some: the partition, whiteboard, printer, cooler, plant and coffee machine
+
+    public static final DeferredBlock<Structures.Desk> DESK = block("office_desk", () -> new Structures.Desk(furniture()));
+    public static final DeferredBlock<Structures.Turned> CHAIR = office("office_chair", Shapes.or(box(2.5, 0, 2.5, 13.5, 9, 13), box(3, 9, 12, 13, 25, 14))), SHELF = office("book_shelf", box(0, 0, 5, 16, 16, 16)),
+            DESK_PAPERS = office("desk_papers", box(1, 0, 1, 15, 4, 15)), DESK_PHONE = office("desk_phone", box(1.5, 0, 4.5, 13.5, 4, 12.5)), WASTE_BIN = office("waste_bin", box(4, 0, 4, 12, 10, 12)), NOTICE_BOARD = office("notice_board", box(0, 2, 15, 16, 15, 16)),
+            WHITEBOARD = office("whiteboard", box(0, 2, 15, 16, 15, 16)), PRINTER = office("office_printer", box(1, 0, 3, 15, 9, 15)), WATER_COOLER = office("water_cooler", box(3, 0, 4, 13, 22, 14)), PLANT = office("office_plant", box(4, 0, 4, 12, 14, 12)),
+            COFFEE_MACHINE = office("coffee_machine", box(4, 0, 4, 12, 12.6, 14));
+    /** Walls between desks, which join like panes. */
+    public static final DeferredBlock<IronBarsBlock> PARTITION = block("cubicle_partition", () -> new IronBarsBlock(furniture()));
+    /** Large panes in thin frames, which join into one window. */
+    public static final DeferredBlock<IronBarsBlock> OFFICE_WINDOW = block("office_window", () -> new IronBarsBlock(furniture().sound(SoundType.GLASS).strength(0.5f)));
+    public static final DeferredBlock<Block> CHECKERED_TILE = cube("checkered_tile", Building::stone), GRAY_CHECKERED_TILE = cube("checkered_tile_gray", Building::stone), CARPET = cube("office_carpet", Building::carpet), OFFICE_CEILING = cube("office_ceiling", Building::carpet);
+    public static final List<DeferredBlock<Block>> FABRIC = Stream.of("sand", "gray", "blue").map(color -> cube("fabric_panel_" + color, Building::carpet)).toList();
+
     private Building() {}
 
     /** All of them, in the order of the creative menu. */
@@ -135,6 +154,12 @@ public final class Building {
 
     /** Metal that people can see past. */
     private static BlockBehaviour.Properties gaps() { return metal().noOcclusion().isViewBlocking((state, level, pos) -> false).isSuffocating((state, level, pos) -> false); }
+
+    private static BlockBehaviour.Properties furniture() { return BlockBehaviour.Properties.of().strength(1.5f, 3).sound(SoundType.WOOD).noOcclusion().isViewBlocking((state, level, pos) -> false).isSuffocating((state, level, pos) -> false); }
+
+    private static BlockBehaviour.Properties carpet() { return BlockBehaviour.Properties.of().strength(1.5f, 4).sound(SoundType.WOOL); }
+
+    private static DeferredBlock<Structures.Turned> office(String name, VoxelShape shape) { return block(name, () -> new Structures.Turned(furniture(), true, shape)); }
 
     private static <T extends Block> DeferredBlock<T> block(String name, Supplier<T> maker) {
         DeferredBlock<T> block = Content.block(name, maker);

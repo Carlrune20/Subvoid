@@ -1,0 +1,19 @@
+{
+  "variants": {
+    "facing=north": {
+      "model": "subvoid:block/notice_board"
+    },
+    "facing=east": {
+      "model": "subvoid:block/notice_board",
+      "y": 90
+    },
+    "facing=south": {
+      "model": "subvoid:block/notice_board",
+      "y": 180
+    },
+    "facing=west": {
+      "model": "subvoid:block/notice_board",
+      "y": 270
+    }
+  }
+}

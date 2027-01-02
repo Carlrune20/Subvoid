@@ -3,6 +3,6 @@
   "package": "subvoid.mod.mixin",
   "compatibilityLevel": "JAVA_21",
   "mixins": ["ContainerMenuMixin", "EntityMixin", "InventoryMenuMixin", "InventoryMixin"],
-  "client": ["LightTextureMixin", "PacketListenerMixin"],
+  "client": ["EntityRendererMixin", "GameRendererMixin", "LevelRendererMixin", "LightTextureMixin", "PacketListenerMixin"],
   "injectors": { "defaultRequire": 1 }
 }

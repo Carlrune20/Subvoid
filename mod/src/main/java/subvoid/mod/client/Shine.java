@@ -18,6 +18,7 @@ import net.minecraft.client.renderer.LightTexture;
 import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.RenderType;
 import net.minecraft.client.renderer.ShaderInstance;
+import net.minecraft.client.renderer.Sheets;
 import net.minecraft.client.renderer.chunk.SectionRenderDispatcher.RenderSection;
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.inventory.InventoryMenu;
@@ -131,6 +132,8 @@ final class Shine {
     static void keepDepth(Minecraft minecraft) {
         // Some of the machines may still wait to be drawn
         minecraft.renderBuffers().bufferSource().endLastBatch();
+        // So do items, and the game keeps those for later because some are like glass. Light on what is behind a gun would shine through it
+        minecraft.renderBuffers().bufferSource().endBatch(Sheets.translucentCullBlockSheet());
         RenderTarget main = minecraft.getMainRenderTarget();
         solid = fitted(solid, main.width, main.height, true);
         // Only pictures of the same kind can be copied

@@ -7,14 +7,13 @@ import net.minecraft.Util;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.client.particle.Particle;
+import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.client.renderer.LightTexture;
 import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.RenderType;
 import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.core.particles.BlockParticleOption;
 import net.minecraft.core.particles.ParticleTypes;
-import net.minecraft.sounds.SoundEvent;
-import net.minecraft.sounds.SoundSource;
 import net.minecraft.util.Mth;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.Entity;
@@ -46,22 +45,24 @@ final class Shots {
     /** Moving the player's own flash closer and making it smaller by the same amount looks the same, but puts it in front of the gun. */
     private static final double NEARER = 0.6;
     private static final int BRASS = 0xFFC46A, COIL = 0x6FE8FF, SPARKS = 7, DUST = 8;
-    private static final float LOUD = 5, HUSHED = 1.2f, HIGHER = 1.3f;
     private static final double HAND_FOV = 70, LAST_STEP = 0.02;
 
-    /** The rows of the picture with the flashes, and how far each reaches from its middle, in blocks. */
+    /** The rows of the picture with the flashes, how far each reaches from its middle, in blocks, and how much it lights up the room. */
     private enum Fire {
-        SMALL(0.24), STAR(0.32), BIG(0.4), COIL(0.3);
+        SMALL(0.24, 0.7), STAR(0.32, 1), BIG(0.4, 1.35), COIL(0.3, 1);
 
-        private final double size;
+        private final double size, light;
 
-        Fire(double size) { this.size = size; }
+        Fire(double size, double light) {
+            this.size = size;
+            this.light = light;
+        }
 
         static Fire of(Gun gun) {
             return switch (gun.sound()) {
                 case "pistol", "smg" -> SMALL;
                 case "shotgun", "sniper", "machine_gun" -> BIG;
-                case "coil" -> COIL;
+                case "coil", "pulse" -> COIL;
                 default -> STAR;
             };
         }
@@ -101,10 +102,11 @@ final class Shots {
         GunInput.Aimed aimed = shot.aimed();
         Held.Gun held = shooter instanceof LivingEntity holder ? Held.of(holder) : null;
         Vec3 muzzle = own && minecraft.options.getCameraType().isFirstPerson() ? muzzle(minecraft) : held == null ? barrel(aimed.from(), aimed.yaw(), aimed.pitch()) : held.muzzle();
-        int color = gun.sound().equals("coil") ? COIL : BRASS;
-        play(level, muzzle, Guns.sound("gun." + gun.sound()), shot.quiet() ? HUSHED : LOUD, shot.quiet() ? HIGHER : 1, own);
+        int color = gun.sound().equals("coil") || gun.sound().equals("pulse") ? COIL : BRASS;
+        GunSounds.shot(level, shot.shooter(), muzzle, gun.sound(), shot.quiet());
         // Never the same picture twice in a row.
         lastPicture = (lastPicture + 1 + level.random.nextInt(PICTURES - 1)) % PICTURES;
+        if (!shot.quiet()) Torches.flash(muzzle, Fire.of(gun).light, color, own);
         if (!shot.quiet()) FLASHES.add(new Flash(muzzle, now(), own, Fire.of(gun), lastPicture, level.random.nextDouble() * 360, 0.85 + level.random.nextDouble() * 0.3));
         for (Vec3 direction : Bullets.directions(aimed.yaw(), aimed.pitch(), shot.number(), aimed.spread(), ammo.pellets(), ammo.scatter())) {
             Bullets.Path path = Bullets.fly(level, shooter == null ? minecraft.player : shooter, gun, ammo.power(gun), aimed.from(), direction, Past.Moment::of);
@@ -114,6 +116,7 @@ final class Shots {
             boolean loud = true;
             for (Bullets.Struck struck : path.struck()) {
                 if (struck.block() == null) continue;
+                Holes.add(level, struck, gun, ammo);
                 strike(level, struck, loud && (ammo.pellets() == 1 || level.random.nextInt(3) == 0));
                 loud = false;
             }
@@ -124,12 +127,6 @@ final class Shots {
     /** About where someone else holds the end of their barrel. */
     static Vec3 barrel(Vec3 eyes, float yaw, float pitch) { return eyes.add(Vec3.directionFromRotation(pitch, yaw).scale(1.1)).add(Vec3.directionFromRotation(0, yaw + 90).scale(0.3)).subtract(0, 0.2, 0); }
 
-    private static void play(ClientLevel level, Vec3 at, SoundEvent sound, float volume, boolean own) { play(level, at, sound, volume, 1, own); }
-
-    private static void play(ClientLevel level, Vec3 at, SoundEvent sound, float volume, float pitch, boolean own) {
-        level.playLocalSound(at.x, at.y, at.z, sound, SoundSource.PLAYERS, volume, pitch * (0.96f + level.random.nextFloat() * 0.08f), !own);
-    }
-
     private static void strike(ClientLevel level, Bullets.Struck struck, boolean loud) {
         Vec3 out = Vec3.atLowerCornerOf(struck.face().getNormal()), at = struck.at().add(out.scale(LAST_STEP));
         for (int i = 0; i < DUST; i++) level.addParticle(new BlockParticleOption(ParticleTypes.BLOCK, struck.block()), at.x, at.y, at.z, scatter(level, out.x), scatter(level, out.y), scatter(level, out.z));
@@ -137,7 +134,7 @@ final class Shots {
             Particle spark = Minecraft.getInstance().particleEngine.createParticle(ParticleTypes.CRIT, at.x, at.y, at.z, scatter(level, out.x), scatter(level, out.y) + 0.1, scatter(level, out.z));
             if (spark != null) spark.setColor(1, 0.8f, 0.4f);
         } else level.addParticle(ParticleTypes.SMOKE, at.x, at.y, at.z, out.x * 0.03, out.y * 0.03 + 0.02, out.z * 0.03);
-        if (loud) play(level, at, Guns.sound(struck.metal() ? "impact.metal" : Bullets.tier(struck.block()) >= 3 ? "impact.concrete" : "impact.soft"), 1, false);
+        if (loud) GunSounds.play(level, at, Guns.sound(struck.metal() ? "impact.metal" : Bullets.tier(struck.block()) >= 3 ? "impact.concrete" : "impact.soft"), 1, 1);
     }
 
     private static double scatter(ClientLevel level, double out) { return out * 0.25 + (level.random.nextDouble() - 0.5) * 0.3; }
@@ -150,17 +147,20 @@ final class Shots {
             if (part <= 0 || part >= 1 || i == 1 && part * way.length() < CLOSE) continue;
             Vec3 at = from.add(way.scale(part));
             if (at.distanceTo(ear) > CLOSE) continue;
-            play(level, at, Guns.sound("bullet.flyby"), 1, true);
+            GunSounds.play(level, at, Guns.sound("bullet.flyby"), 1, 1);
             return;
         }
     }
 
     /** The end of the barrel in the world. Hands are drawn with their own field of view, so it has to be moved to where it looks to be. */
-    static Vec3 muzzle(Minecraft minecraft) {
+    static Vec3 muzzle(Minecraft minecraft) { return held(minecraft, GunView.muzzle()); }
+
+    /** The same for any part of the gun in the player's hand. */
+    static Vec3 held(Minecraft minecraft, Vec3 part) {
         var camera = minecraft.gameRenderer.getMainCamera();
         double wide = Math.tan(Math.toRadians(fov) / 2) / Math.tan(Math.toRadians(HAND_FOV) / 2);
         Quaternionf view = camera.rotation();
-        Vector3f seen = GunView.muzzle().toVector3f().rotate(new Quaternionf(view).conjugate()).mul((float) wide, (float) wide, 1);
+        Vector3f seen = part.toVector3f().rotate(new Quaternionf(view).conjugate()).mul((float) wide, (float) wide, 1);
         return camera.getPosition().add(new Vec3(seen.rotate(view)));
     }
 
@@ -187,7 +187,13 @@ final class Shots {
     /** The player's own flash is in front of the gun, which would hide most of it. The gun is drawn when the turn of the empty hand comes. */
     @SubscribeEvent
     static void onHand(RenderHandEvent event) {
-        if (event.getHand() != InteractionHand.OFF_HAND || GunControls.scoped() || FLASHES.stream().noneMatch(Flash::own) || !(event.getMultiBufferSource() instanceof MultiBufferSource.BufferSource source)) return;
+        if (event.getHand() != InteractionHand.OFF_HAND || GunControls.scoped() || !(event.getMultiBufferSource() instanceof MultiBufferSource.BufferSource source)) return;
+        LocalPlayer player = Minecraft.getInstance().player;
+        if (player != null && GunControls.gun() != null) {
+            source.endBatch();
+            GunView.reticle(source, player.getMainHandItem());
+        }
+        if (FLASHES.stream().noneMatch(Flash::own)) return;
         source.endBatch();
         VertexConsumer pictures = source.getBuffer(FLASH_LAYER);
         var camera = Minecraft.getInstance().gameRenderer.getMainCamera();

@@ -1,6 +1,7 @@
 package subvoid.sim.shell;
 
 import java.util.List;
+import subvoid.sim.chart.Picture;
 
 /** A monitor with whoever sits at it. It shows one of the sessions of its computer, and more than one can show the same. */
 public abstract class Seat {
@@ -58,6 +59,9 @@ public abstract class Seat {
     public final void save(String text) { if (on()) console().save(text); }
 
     public final void closeEditor() { if (on()) console().closeEditor(); }
+
+    /** What is behind the letters, or null. */
+    public final Picture picture() { return console().picture(); }
 
     /** What the screen shows, from the top. */
     public final List<String> screen() { return console().screen(); }

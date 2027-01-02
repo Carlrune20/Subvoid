@@ -128,6 +128,8 @@ final class Level {
     private static final int NEAR = 12, FAR = 34;
     /** Of a hundred. */
     private static final int BEHIND = 35, SECOND_DOOR = 40, LOOPS = 60;
+    /** What a corridor around all of a room with windows is worth, in blocks that it may be farther away. */
+    private static final double VIEW = 40;
     private static final int SQUARES = 2, ALCOVES = 7, ALCOVE_WIDE = 4, ALCOVE_DEEP = 2;
     /** Blast doors on each level in corridors of one width, how long a piece with one is, and how far apart they are. */
     private static final int GATES = 2, GATE_LONG = 6, GATES_APART = 16;
@@ -398,6 +400,7 @@ final class Level {
     private boolean room(String name, Spot middle) {
         String part = folder + "/" + name;
         BlockKey size = Part.get(part).size();
+        boolean windows = Part.get(part).windows();
         record Choice(Room room, Door door, @Nullable Room before, double score) {}
         Choice best = null;
         boolean behind = random.nextInt(100) < BEHIND;
@@ -409,6 +412,8 @@ final class Level {
                 if (touching == 0) continue;
                 Spot at = new Spot(x + across / 2, z + down / 2);
                 double score = 16.0 * touching / (across + down) - at.far(middle) + random.nextInt(8);
+                // What has windows wants to see a corridor
+                if (windows) score += VIEW * (touching - count(full(), x - 1, z - 1, across + 2, down + 2)) / (across + down);
                 if (best != null && score <= best.score) continue;
                 Room room = new Room(part, x, z, across, down, turn);
                 Door door = null;
@@ -623,6 +628,9 @@ final class Level {
     // --- the ground
 
     private byte kind(int x, int z) { return x < west || z < north || x >= west + wide || z >= north + deep ? FULL : ground[z - north][x - west]; }
+
+    /** If a corridor is here. */
+    boolean walked(Spot at) { return floor(at); }
 
     private boolean floor(Spot at) { return kind(at.x, at.z) >= WIDE; }
 

@@ -33,6 +33,7 @@ import subvoid.api.Wire;
 import subvoid.blueprint.Area;
 import subvoid.blueprint.StructureFile;
 import subvoid.mod.Subvoid;
+import subvoid.mod.content.Building;
 import subvoid.mod.content.ComputerMachine;
 import subvoid.mod.content.Lights;
 import subvoid.mod.content.MachineBlock;
@@ -75,6 +76,9 @@ record Part(BlockKey size, List<Placed> blocks, Map<BlockKey, BlockState> states
             return part.blocks.stream().filter(block -> fed.contains(block.at)).mapToInt(block -> watts(block, design)).sum();
         });
     }
+
+    /** If one can look into it from outside. */
+    boolean windows() { return states.values().stream().anyMatch(state -> state.is(Building.OFFICE_WINDOW)); }
 
     /** Everything that power wires lead to from the link to other pieces. */
     private Set<BlockKey> fed() {
