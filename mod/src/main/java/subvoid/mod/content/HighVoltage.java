@@ -78,6 +78,9 @@ public final class HighVoltage {
             registerDefaultState(stateDefinition.any().setValue(FACING, Direction.UP));
         }
 
+        /** Whether this is one that faces this way. */
+        static boolean sits(BlockState state, Direction facing) { return state.getBlock() instanceof Held && state.getValue(FACING) == facing; }
+
         private static VoxelShape turned(VoxelShape up, Direction to) {
             var b = up.bounds();
             return switch (to) {

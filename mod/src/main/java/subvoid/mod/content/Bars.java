@@ -4,6 +4,7 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
+import java.util.stream.Stream;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.Vec3i;
@@ -23,6 +24,7 @@ import net.minecraft.world.level.block.Rotation;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.StateDefinition;
 import net.minecraft.world.level.block.state.properties.EnumProperty;
+import net.minecraft.world.level.chunk.LevelChunk;
 import net.minecraft.world.phys.Vec3;
 import net.minecraft.world.phys.shapes.CollisionContext;
 import net.minecraft.world.phys.shapes.Shapes;
@@ -88,14 +90,18 @@ public final class Bars {
     private static double low(double a, double b, double half) { return Math.max(0, Math.min(a, b) - half); }
     private static double high(double a, double b, double half) { return Math.min(1, Math.max(a, b) + half); }
 
-    /** A block that may be in land that is not there. */
-    private static BlockState at(BlockGetter level, BlockPos pos) { return level instanceof Level whole && !whole.hasChunk(pos.getX() >> 4, pos.getZ() >> 4) ? Blocks.AIR.defaultBlockState() : level.getBlockState(pos); }
+    /** A block that may be in land that is not there. Threads that make the world ask too, and would wait for each other if they asked the world itself. */
+    private static BlockState at(BlockGetter level, BlockPos pos) {
+        if (!(level instanceof ServerLevel whole)) return level.getBlockState(pos);
+        LevelChunk chunk = whole.getChunkSource().getChunkNow(pos.getX() >> 4, pos.getZ() >> 4);
+        return chunk == null ? Blocks.AIR.defaultBlockState() : chunk.getBlockState(pos);
+    }
 
-    /** Reaches to every other one around it. Where two ways lead to the same one, it takes the one along the sides of the blocks. */
+    /** Reaches to every other one around it, and to the insulators and lights that sit on it. Where two ways lead to the same one, it takes the one along the sides of the blocks. */
     public static final class Strut extends Bar {
         private static final List<Vec3i> AROUND = BlockPos.betweenClosedStream(-1, -1, -1, 1, 1, 1).map(BlockPos::immutable).filter(pos -> !pos.equals(BlockPos.ZERO)).map(pos -> new Vec3i(pos.getX(), pos.getY(), pos.getZ())).toList();
 
-        Strut(Properties properties) { super(properties, 2 / 16.0); }
+        Strut(Properties properties) { super(properties, 3 / 16.0); }
 
         @Override
         public List<Arm> arms(BlockState state, BlockGetter level, BlockPos pos) {
@@ -104,6 +110,7 @@ public final class Bars {
             List<Vec3i> reached = AROUND.stream().filter(to -> there[number(to.getX(), to.getY(), to.getZ())] && !detour(there, to)).toList();
             // One that stands alone is a short post
             if (reached.isEmpty()) reached = List.of(new Vec3i(0, 1, 0), new Vec3i(0, -1, 0));
+            else reached = Stream.concat(reached.stream(), Stream.of(Direction.values()).filter(to -> HighVoltage.Held.sits(at(level, pos.relative(to)), to)).map(Direction::getNormal)).toList();
             List<Arm> arms = new ArrayList<>();
             for (Vec3i to : reached) arms.add(new Arm(to, false, !reached.contains(to.multiply(-1))));
             return arms;
@@ -174,7 +181,7 @@ public final class Bars {
         public static final EnumProperty<Way> WAY = EnumProperty.create("way", Way.class);
 
         Brace(Properties properties) {
-            super(properties, 1.5 / 16);
+            super(properties, 2 / 16.0);
             registerDefaultState(stateDefinition.any().setValue(WAY, Way.Y));
         }
 

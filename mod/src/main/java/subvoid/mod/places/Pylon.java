@@ -32,9 +32,12 @@ public record Pylon(Map<BlockPos, BlockState> blocks, List<BlockPos> clamps, Lis
     }
 
     /** Blocks from the middle to a leg, and how much higher a tower can be than usual. */
-    static final int HALF = 4, STEP = 8, TALLEST = 2 * STEP;
+    static final int HALF = 5, STEP = 10, TALLEST = 2 * STEP;
     /** The farthest that anything of it is from its middle, to the side. */
     static final int REACH = 9;
+
+    /** From the middle to a leg above the first step. */
+    private static final int BODY = 4;
 
     private static final Map<List<Object>, Pylon> KNOWN = new java.util.concurrent.ConcurrentHashMap<>();
 
@@ -59,11 +62,13 @@ public record Pylon(Map<BlockPos, BlockState> blocks, List<BlockPos> clamps, Lis
 
         Pylon draw(Kind kind) {
             for (int i = 0; i < extra; i += STEP) cage(i - extra, HALF);
-            legs(0, 8, HALF);
-            ring(8, HALF);
+            // They lean in, so they step toward the middle on the way up
+            legs(0, 3, HALF);
+            legs(4, 8, BODY);
+            ring(8, BODY);
             // The feet stand free below an upside-down V
-            sides(-HALF, 4);
-            sides(HALF, 4);
+            sides(-BODY, 4);
+            sides(BODY, 4);
             legs(9, 15, 3);
             cross(9, 3);
             ring(15, 3);
@@ -172,7 +177,7 @@ public record Pylon(Map<BlockPos, BlockState> blocks, List<BlockPos> clamps, Lis
         /** Half of an upside-down V on each of the four sides, from a foot to the middle. @param from -4 or 4 */
         private void sides(int from, int y) {
             int toward = -Integer.signum(from);
-            for (int i = 1; i < HALF; i++) for (int side = -HALF; side <= HALF; side += 2 * HALF) {
+            for (int i = 1; i < BODY; i++) for (int side = -BODY; side <= BODY; side += 2 * BODY) {
                 int u = from + toward * i;
                 brace(u, y + i, side, true, toward);
                 brace(side, y + i, u, false, toward);

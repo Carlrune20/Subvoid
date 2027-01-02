@@ -14,6 +14,8 @@ import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.chunk.LevelChunk;
 import net.minecraft.world.level.levelgen.Heightmap;
+import subvoid.mod.content.Bars;
+import subvoid.mod.content.HighVoltage;
 import subvoid.sim.far.FarKey;
 import subvoid.sim.far.FarTile;
 
@@ -134,9 +136,9 @@ final class Patch {
 
     private static boolean leaves(BlockState state) { return state.is(BlockTags.LEAVES); }
 
-    /** Whether something shows from far away. Grass and flowers do not. */
+    /** Whether something shows from far away. Grass and flowers do not, and neither do bars and insulators: a cell of the far land is a whole block or more, so a pylon would be a wall. */
     @SuppressWarnings("deprecation") // It asks for nothing but the block itself
-    static boolean seen(BlockState state) { return !state.isAir() && (state.blocksMotion() || !state.getFluidState().isEmpty()) && !state.is(BlockTags.SAPLINGS); }
+    static boolean seen(BlockState state) { return !state.isAir() && !(state.getBlock() instanceof Bars.Bar || state.getBlock() instanceof HighVoltage.Held || state.getBlock() instanceof HighVoltage.Fence) && (state.blocksMotion() || !state.getFluidState().isEmpty()) && !state.is(BlockTags.SAPLINGS); }
 
     boolean same(Patch other) {
         return other != null && Arrays.equals(top, other.top) && Arrays.equals(kind, other.kind) && Arrays.equals(side, other.side) && Arrays.equals(roof, other.roof) && Arrays.equals(under, other.under) && Arrays.equals(roofKind, other.roofKind)
