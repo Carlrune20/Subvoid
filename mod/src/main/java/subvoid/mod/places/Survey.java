@@ -21,6 +21,7 @@ import net.minecraft.world.level.levelgen.structure.StructureSet;
 import net.minecraft.world.level.levelgen.structure.placement.RandomSpreadStructurePlacement;
 import subvoid.mod.content.Content;
 import subvoid.mod.content.Directory;
+import subvoid.mod.content.Dish;
 import subvoid.mod.content.MachineBlockEntity;
 import subvoid.mod.content.Router;
 import subvoid.sim.net.Address;
@@ -40,9 +41,14 @@ final class Survey {
 
     private Survey() {}
 
-    /** Looks at one more place within reach of a dish, if there is one that it did not look at yet. */
+    /** Looks at one more place within reach of a dish, or of those that pass on what they hear to it, if there is one that it did not look at yet. */
     static void next(ServerLevel level, BlockPos dish) {
         Directory directory = Directory.of(level);
+        if (!next(level, directory, dish)) directory.reached(dish, each -> true).stream().anyMatch(each -> next(level, directory, each));
+    }
+
+    /** Returns whether there was one. */
+    private static boolean next(ServerLevel level, Directory directory, BlockPos dish) {
         var state = level.getChunkSource().getGeneratorState();
         ChunkPos here = new ChunkPos(dish);
         for (Holder<StructureSet> set : state.possibleStructureSets()) {
@@ -53,16 +59,17 @@ final class Survey {
                 if (chunk.getChessboardDistance(here) > REACH || !placement.isStructureChunk(state, chunk.x, chunk.z) || !directory.survey(chunk.toLong())) continue;
                 // Asked from here, the server would wait for the answer
                 CompletableFuture.supplyAsync(() -> level.getChunkSource().getChunkFuture(chunk.x, chunk.z, ChunkStatus.STRUCTURE_STARTS, true), Util.backgroundExecutor()).thenCompose(found -> found)
-                        .thenAcceptAsync(found -> found.ifSuccess(there -> there.getAllStarts().values().forEach(start -> note(directory, start.getPieces()))), level.getServer());
-                return;
+                        .thenAcceptAsync(found -> found.ifSuccess(there -> there.getAllStarts().values().forEach(start -> note(level, directory, start.getPieces()))), level.getServer());
+                return true;
             }
         }
+        return false;
     }
 
     /** Writes down what one building has. What someone saw there since is left as it is. */
-    static void note(Directory directory, List<StructurePiece> pieces) {
+    static void note(ServerLevel world, Directory directory, List<StructurePiece> pieces) {
         List<Machine> machines = new ArrayList<>();
-        for (StructurePiece piece : pieces) if (piece instanceof PartPiece part) part.machines((pos, state, settings, level) -> machines.add(new Machine(pos, state, settings, level)));
+        for (StructurePiece piece : pieces) if (piece instanceof PartPiece part) part.machines(world, (pos, state, settings, level) -> machines.add(new Machine(pos, state, settings, level)));
         Map<Integer, Subnet> nets = new TreeMap<>();
         List<Net.Route> routes = new ArrayList<>();
         for (Machine machine : machines) {
@@ -90,6 +97,6 @@ final class Survey {
             for (String key : machine.settings.getAllKeys()) if (key.startsWith(folder)) shared.put(key.substring(folder.length()), machine.settings.getString(key));
             directory.host(machine.pos, name, ip, Directory.system(machine.state), new TreeMap<>(shared), Computer.mailboxes(machine.settings.getString(FILE + Lodestar.USERS)));
         }
-        for (Machine machine : machines) if (machine.state.is(Content.DISH.get()) && !directory.knows(machine.pos)) directory.dish(machine.pos, routes);
+        for (Machine machine : machines) if (machine.state.is(Content.DISH.get()) && !directory.knows(machine.pos)) directory.dish(machine.pos, machine.settings.getString(Dish.NETWORK), routes);
     }
 }

@@ -418,6 +418,7 @@
   },
   "settings": {
     "10 2 8": {"/etc/network":"place {place}\n1 10.{region}.{below}.1/24 level{below}\n2 - level above\n","name":"router-{below}"},
-    "12 12 3": {"/etc/network":"place {place}\n1 10.{region}.0.1/24 surface\n","name":"router-0"}
+    "12 12 3": {"/etc/network":"place {place}\n1 10.{region}.0.1/24 surface\n","name":"router-0"},
+    "12 17 10": {"network":"{group}"}
   }
 }

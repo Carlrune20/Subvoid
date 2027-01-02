@@ -23,6 +23,12 @@ public record Garrison(long id, String kind, String name, String area, boolean h
     /** What it is, and its name. */
     public String title() { return TITLES.getOrDefault(kind, "Site") + " " + name; }
 
+    /** Someone by their number. Behind the end of the list are those whom nobody listed. */
+    public Member member(int number) {
+        if (number < members.size()) return members.get(number);
+        return new Member(number, id, new Handles(Seeds.random(id, members.size(), number)).next(), Rank.UNIT, Duty.SECURITY);
+    }
+
     public Member warden() { return members.getFirst(); }
 
     /** Those with a duty. If nobody has it here, whoever answers for the site does it. */

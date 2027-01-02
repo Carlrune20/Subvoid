@@ -161,6 +161,12 @@ public abstract class MachineBlockEntity extends BlockEntity implements Machine 
         rejoin();
     }
 
+    /** Changes a setting that says nothing about its wires. */
+    final void note(String name, String value) {
+        settings.put(name, value);
+        setChanged();
+    }
+
     /** Takes out all settings whose names start with this. */
     final Map<String, String> take(String prefix) {
         Map<String, String> taken = new TreeMap<>(settings);
