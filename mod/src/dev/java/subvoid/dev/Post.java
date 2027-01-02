@@ -81,7 +81,7 @@ final class Post {
             case "fitted" -> {
                 player.removeEffect(MobEffects.INVISIBILITY);
                 ItemStack gun = new ItemStack(BuiltInRegistries.ITEM.get(Subvoid.id("cs_cr3")));
-                Guns.fit(gun, new Mods(Set.of(Mod.LASER, Mod.SIGHT, Mod.GRIP), Mods.GREEN));
+                Guns.fit(gun, new Mods(Set.of(Mod.LASER, Mod.SIGHT, Mod.FLASHLIGHT), Mods.GREEN));
                 player.getInventory().setItem(player.getInventory().selected, gun);
                 guard(level, at.offset(0, 0, -3), "vanguard", false, -40);
             }

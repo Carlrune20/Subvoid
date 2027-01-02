@@ -8,6 +8,9 @@ Fifteen guns shoot. Lasers, rockets and the heavy sniper can only be carried for
 | Right mouse button, held | Aim. One click still opens doors and presses buttons in reach |
 | R | Reload |
 | V | Load another kind of ammo. The old rounds come back |
+| B | See the gun up close, and put parts on it or take them off |
+| F | Switch its flashlight |
+| G | Switch its laser |
 
 ## Hits
 
@@ -58,17 +61,32 @@ Guns do not wear out or jam.
 
 ## Parts
 
-The CS-CR3, KD-AR14, CS-AR20, KD-BR7, KD-DM11 and the pump shotgun can have parts on them. For now they only come on the guns of [guards](guards.md), who drop them sometimes.
+Every gun that shoots, except for the railgun, has room for parts. They are items. Hold the gun, press B and click a place on it to fit a part that you carry. Click it again to get the part back.
+Parts lie where guns lie, and are on the guns of some [guards](guards.md), who drop them sometimes.
 
-| Part | What it does |
-| --- | --- |
-| Laser | 40% less spread from the hip. The line is only there while someone aims |
-| Holographic sight | 15% less spread and a little zoom |
-| Scope | Three times closer and 40% less spread, but slower to get up |
-| Suppressor | Shots are heard up to 14 blocks away instead of 64, without a flash. 10% less range |
-| Foregrip | 20% less kick |
+| Part | What it does | Fits |
+| --- | --- | --- |
+| Flashlight | Lights up to 32 blocks ahead. Others see it too | All |
+| Laser | 40% less spread from the hip. The line shows while it is on, for others too. Guards only switch it on to aim | All |
+| Holographic sight | 15% less spread with the sights up, and a little zoom. Its ring stays on the target when you look through it from the side | Most long guns without a scope of their own |
+| Scope | Three times closer and 40% less spread, but slower to get up. It goes where the sight goes | Rifles with a rail, shotguns, the machine gun |
+| Suppressor | Shots are heard up to 14 blocks away instead of 64, without a flash. 10% less range | All but the revolver, shotguns and the machine gun |
 
-They are the component `subvoid:mods`: `/give @s subvoid:cs_cr3[subvoid:mods={fitted:["laser","sight"],laser:65280}]`. Their models are `models/item/mod_*.json`.
+The tags `subvoid:fits/<part>` say which guns take a part. Where it sits on each gun is in `GunView.java`. On the gun, parts are the component `subvoid:mods`, and `subvoid:lit` has those that are on:
+`/give @s subvoid:cs_cr3[subvoid:mods={fitted:["laser","sight"],laser:65280}]`. Their models are `models/item/mod_*.json`.
+
+Foregrips no longer come on guns. They are for later, when guns kick properly.
+
+## Light of flashlights and shots
+
+A shot without a suppressor lights up everything around it for 0.07 seconds, and a flashlight what is in its beam. Both throw shadows, show the relief and shine of blocks, and are in reflections.
+They draw the blocks they reach once more on top of the picture, with `shaders/core/torch.fsh`, so they also work where there is no light at all. It is in `Torches.java`. Creatures and machines get more of the game's own light instead.
+Four flashlights and three shots can shine at once, the closest ones first. `muzzle_light` in `config/subvoid-client.toml` turns off the light of shots, for those who do not want the flicker.
+
+## Bullet holes
+
+Bullets leave holes where they go in and where they come out, which look different in metal, stone, wood, soil and glass. They go away after 15 minutes, when there are more than 1024, and when the block changes.
+Each player's game keeps its own, so they are gone after you leave. The pictures are in `textures/entity/bullet_holes.png`, where medium grey changes nothing, darker is darker and brighter is brighter.
 
 ## Numbers
 

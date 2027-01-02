@@ -7,6 +7,7 @@ import net.minecraft.Util;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.client.particle.Particle;
+import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.client.renderer.LightTexture;
 import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.RenderType;
@@ -49,13 +50,16 @@ final class Shots {
     private static final float LOUD = 5, HUSHED = 1.2f, HIGHER = 1.3f;
     private static final double HAND_FOV = 70, LAST_STEP = 0.02;
 
-    /** The rows of the picture with the flashes, and how far each reaches from its middle, in blocks. */
+    /** The rows of the picture with the flashes, how far each reaches from its middle, in blocks, and how much it lights up the room. */
     private enum Fire {
-        SMALL(0.24), STAR(0.32), BIG(0.4), COIL(0.3);
+        SMALL(0.24, 0.7), STAR(0.32, 1), BIG(0.4, 1.35), COIL(0.3, 1);
 
-        private final double size;
+        private final double size, light;
 
-        Fire(double size) { this.size = size; }
+        Fire(double size, double light) {
+            this.size = size;
+            this.light = light;
+        }
 
         static Fire of(Gun gun) {
             return switch (gun.sound()) {
@@ -105,6 +109,7 @@ final class Shots {
         play(level, muzzle, Guns.sound("gun." + gun.sound()), shot.quiet() ? HUSHED : LOUD, shot.quiet() ? HIGHER : 1, own);
         // Never the same picture twice in a row.
         lastPicture = (lastPicture + 1 + level.random.nextInt(PICTURES - 1)) % PICTURES;
+        if (!shot.quiet()) Torches.flash(muzzle, Fire.of(gun).light, color, own);
         if (!shot.quiet()) FLASHES.add(new Flash(muzzle, now(), own, Fire.of(gun), lastPicture, level.random.nextDouble() * 360, 0.85 + level.random.nextDouble() * 0.3));
         for (Vec3 direction : Bullets.directions(aimed.yaw(), aimed.pitch(), shot.number(), aimed.spread(), ammo.pellets(), ammo.scatter())) {
             Bullets.Path path = Bullets.fly(level, shooter == null ? minecraft.player : shooter, gun, ammo.power(gun), aimed.from(), direction, Past.Moment::of);
@@ -114,6 +119,7 @@ final class Shots {
             boolean loud = true;
             for (Bullets.Struck struck : path.struck()) {
                 if (struck.block() == null) continue;
+                Holes.add(level, struck, gun, ammo);
                 strike(level, struck, loud && (ammo.pellets() == 1 || level.random.nextInt(3) == 0));
                 loud = false;
             }
@@ -156,11 +162,14 @@ final class Shots {
     }
 
     /** The end of the barrel in the world. Hands are drawn with their own field of view, so it has to be moved to where it looks to be. */
-    static Vec3 muzzle(Minecraft minecraft) {
+    static Vec3 muzzle(Minecraft minecraft) { return held(minecraft, GunView.muzzle()); }
+
+    /** The same for any part of the gun in the player's hand. */
+    static Vec3 held(Minecraft minecraft, Vec3 part) {
         var camera = minecraft.gameRenderer.getMainCamera();
         double wide = Math.tan(Math.toRadians(fov) / 2) / Math.tan(Math.toRadians(HAND_FOV) / 2);
         Quaternionf view = camera.rotation();
-        Vector3f seen = GunView.muzzle().toVector3f().rotate(new Quaternionf(view).conjugate()).mul((float) wide, (float) wide, 1);
+        Vector3f seen = part.toVector3f().rotate(new Quaternionf(view).conjugate()).mul((float) wide, (float) wide, 1);
         return camera.getPosition().add(new Vec3(seen.rotate(view)));
     }
 
@@ -187,7 +196,13 @@ final class Shots {
     /** The player's own flash is in front of the gun, which would hide most of it. The gun is drawn when the turn of the empty hand comes. */
     @SubscribeEvent
     static void onHand(RenderHandEvent event) {
-        if (event.getHand() != InteractionHand.OFF_HAND || GunControls.scoped() || FLASHES.stream().noneMatch(Flash::own) || !(event.getMultiBufferSource() instanceof MultiBufferSource.BufferSource source)) return;
+        if (event.getHand() != InteractionHand.OFF_HAND || GunControls.scoped() || !(event.getMultiBufferSource() instanceof MultiBufferSource.BufferSource source)) return;
+        LocalPlayer player = Minecraft.getInstance().player;
+        if (player != null && GunControls.gun() != null) {
+            source.endBatch();
+            GunView.reticle(source, player.getMainHandItem());
+        }
+        if (FLASHES.stream().noneMatch(Flash::own)) return;
         source.endBatch();
         VertexConsumer pictures = source.getBuffer(FLASH_LAYER);
         var camera = Minecraft.getInstance().gameRenderer.getMainCamera();
