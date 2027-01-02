@@ -38,7 +38,7 @@ import subvoid.mod.sky.Skies;
 
 /**
  * Pictures of the real world instead of the {@link Showcase}: {@code -Pviews=land:x,z,up,yaw,pitch,sky,time;...}. With the name of a structure and an @ before it, as in
- * {@code outpost@20,20,10,...}, the first three count from the floor in the middle of the closest one, and with {@code lab/hall@} or {@code lab/lab_deep/hall@} from the floor in the middle of that piece of it. {@code hall}, {@code containers}, {@code cold} and {@code bunker} are new warehouses, and
+ * {@code outpost@20,20,10,...}, the first three count from the floor in the middle of the closest one, and with {@code lab/hall@} or {@code lab/lab_deep/hall@} from the floor in the middle of that piece of it. {@code pylon}, {@code pylon_double} and {@code yard} are the closest of the high-voltage lines. {@code hall}, {@code containers}, {@code cold} and {@code bunker} are new warehouses, and
  * {@code note} is a piece of paper.
  */
 final class Landscape {
@@ -136,6 +136,9 @@ final class Landscape {
             find(level, name.substring(0, name.indexOf('/')));
             return PIECES.get(name);
         }
+        // Of the high-voltage lines
+        BlockPos power = Builder.power(level, name);
+        if (power != null) return power;
         int built = BUILT.indexOf(name);
         if (built >= 0) {
             int x = 160 * built;

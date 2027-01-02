@@ -103,6 +103,7 @@ public final class Atlas {
     private final RandomSpreadStructurePlacement placement;
     private final List<Kind> kinds;
     private final Map<Long, Group> groups = new ConcurrentHashMap<>();
+    private final Map<Long, Power> powers = new ConcurrentHashMap<>();
 
     private Atlas(RegistryAccess registries, ChunkGenerator generator, BiomeSource biomes, RandomState state, StructureTemplateManager templates, long seed, LevelHeightAccessor heights, StructureSet set) {
         this.registries = registries;
@@ -188,7 +189,20 @@ public final class Atlas {
 
     private Cell cellOf(BlockPos pos) { return new Cell(Math.floorDiv(pos.getX(), 16 * placement.spacing()), Math.floorDiv(pos.getZ(), 16 * placement.spacing())); }
 
+    /** The high-voltage lines of a group. */
+    public Power power(Group group) {
+        Power known = powers.get(group.id);
+        if (known != null) return known;
+        // Lines also keep away from the sites of others
+        List<BoundingBox> sites = group.sites.stream().flatMap(site -> groupsNear(site.center, 16 * placement.spacing()).stream()).distinct().flatMap(other -> other.sites.stream()).map(Site::ground).toList();
+        return powers.computeIfAbsent(group.id, id -> new Power(this, group, sites));
+    }
+
     // Planning
+
+    /** The height of the highest water of the sea. */
+    int water() { return generator.getSeaLevel() - 1; }
+
 
     /** The height of the highest block of ground, which needs no chunk. */
     int height(int x, int z) { return Siting.height(Terrain.of(generator, state), x, z); }

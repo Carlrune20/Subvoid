@@ -12,6 +12,8 @@ import net.neoforged.neoforge.common.NeoForge;
 import net.neoforged.neoforge.event.AddReloadListenerEvent;
 import net.neoforged.neoforge.event.server.ServerStoppedEvent;
 import net.neoforged.neoforge.registries.DeferredRegister;
+import net.minecraft.world.level.levelgen.feature.Feature;
+import net.minecraft.world.level.levelgen.feature.configurations.NoneFeatureConfiguration;
 import subvoid.mod.Subvoid;
 import subvoid.mod.content.Dish;
 
@@ -24,6 +26,8 @@ public final class Places {
     static final Supplier<StructureType<Compound>> COMPOUND = TYPES.register("compound", () -> type(Compound.CODEC));
     static final Supplier<StructurePieceType> PART = PIECES.register("part", () -> PartPiece::new), GROUND = PIECES.register("ground", () -> GroundPiece::new);
 
+    private static final DeferredRegister<Feature<?>> FEATURES = DeferredRegister.create(Registries.FEATURE, Subvoid.ID);
+
     private Places() {}
 
     private static <S extends Structure> StructureType<S> type(MapCodec<S> codec) { return () -> codec; }
@@ -31,6 +35,8 @@ public final class Places {
     public static void register(IEventBus bus) {
         TYPES.register(bus);
         PIECES.register(bus);
+        FEATURES.register("power_lines", () -> new PowerFeature(NoneFeatureConfiguration.CODEC));
+        FEATURES.register(bus);
         Dish.surveyor = Survey::next;
         NeoForge.EVENT_BUS.addListener((AddReloadListenerEvent event) -> event.addListener((ResourceManagerReloadListener) resources -> Part.forget()));
         NeoForge.EVENT_BUS.addListener((ServerStoppedEvent event) -> Atlas.forget());
