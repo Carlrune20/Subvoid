@@ -6,7 +6,6 @@
     "h": "subvoid:hazard_base_concrete",
     "r": "subvoid:rack_case[active=false,facing=south]",
     "b": "subvoid:braced_bulkhead",
-    "s": "subvoid:steel_plate",
     "t": "subvoid:steel_grating_slab[type=bottom,waterlogged=false]",
     "e": "subvoid:steel_storage_crate[facing=west]",
     "l": "subvoid:steel_grating_slab[type=top,waterlogged=false]",
@@ -15,11 +14,16 @@
     "a": "subvoid:lab_fridge[active=false,facing=west,lock=none,vials=0]",
     "i": "subvoid:tie_hole_concrete",
     "c": "subvoid:screen[active=false,down=false,facing=south,glass=whole,left=false,right=false,up=false]",
-    "m": "subvoid:terminal[active=false,facing=west,glass=whole,phosphor=green]",
     "u": "subvoid:blue_steel_plates",
     "n": "subvoid:ceiling_light[active=false,face=ceiling,facing=north,glass=whole]",
     "g": "subvoid:ceiling_strip_fixture[active=false,face=ceiling,facing=north,glass=whole]",
-    "f": "subvoid:reinforced_concrete"
+    "f": "subvoid:reinforced_concrete",
+    "j": "subvoid:desk_computer[active=false,facing=west,glass=whole,phosphor=green]",
+    "p": "subvoid:office_chair[facing=east]",
+    "v": "subvoid:laptop[active=false,facing=west,open=true]",
+    "x": "subvoid:office_desk[facing=west,left=true,right=true]",
+    "w": "subvoid:office_desk[facing=west,left=false,right=true]",
+    "y": "subvoid:office_desk[facing=west,left=true,right=false]"
   },
   "layers": [
     [
@@ -42,10 +46,10 @@
     ],
     [
       "hhhhhhh  hhhhhhh",
-      "h r   b  b    sh",
-      "h     b  b  t sh",
-      "h ttttb  b    sh",
-      "h     b  b  t sh",
+      "h r   b  b    wh",
+      "h     b  b  tpxh",
+      "h ttttb  b    xh",
+      "h     b  b  tpyh",
       "h tt           h",
       "hbbbb      bbbbh",
       "                ",
@@ -61,9 +65,9 @@
     [
       "iiiiiii  iiiiiii",
       "icccc          i",
-      "i             mi",
+      "i             ji",
       "i              i",
-      "i             mi",
+      "i             vi",
       "i              i",
       "i              i",
       "                ",

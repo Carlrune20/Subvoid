@@ -9,13 +9,14 @@
     "o": "subvoid:bolted_locker[active=false,facing=east,lock=none]",
     "l": "subvoid:bolted_locker[active=false,facing=west,lock=none]",
     "t": "subvoid:steel_grating_slab[type=top,waterlogged=false]",
-    "e": "subvoid:steel_plate",
     "i": "subvoid:olive_cargo_crate[facing=west]",
-    "r": "subvoid:terminal[active=false,facing=north,glass=whole,phosphor=green]",
     "a": "subvoid:slate_siding[axis=y]",
     "n": "subvoid:ceiling_light[active=false,face=ceiling,facing=north,glass=whole]",
     "g": "subvoid:ceiling_strip_fixture[active=false,face=ceiling,facing=north,glass=whole]",
-    "w": "subvoid:raw_cast_concrete"
+    "w": "subvoid:raw_cast_concrete",
+    "d": "subvoid:desk_computer[active=false,facing=north,glass=whole,phosphor=green]",
+    "j": "subvoid:office_chair[facing=south]",
+    "f": "subvoid:office_desk[facing=north,left=false,right=false]"
   },
   "layers": [
     [
@@ -50,8 +51,8 @@
       "h            s h",
       "hss   b  b  tt h",
       "ho    b  b sttsh",
-      "ho    b  b  tt h",
-      "hss   b  b e  ih",
+      "ho    b  b jtt h",
+      "hss   b  b f  ih",
       "hhhhhhh  hhhhhhh"
     ],
     [
@@ -69,7 +70,7 @@
       "btt   b  b     b",
       "b     b  b     b",
       "b     b  b     b",
-      "btt   b  b r   b",
+      "btt   b  b d   b",
       "bbbbbbb  bbbbbbb"
     ],
     [

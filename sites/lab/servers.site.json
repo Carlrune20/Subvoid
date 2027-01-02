@@ -20,13 +20,17 @@
     "p": "subvoid:ceiling_strip_fixture[active=false,face=ceiling,facing=north,glass=whole]",
     "d": "subvoid:raised_access_floor",
     "m": "subvoid:armory_safe[active=false,facing=west,lock=none]",
-    "S": "subvoid:steel_plate",
     "w": "subvoid:retaining_wall[axis=z,down=false,up=false]",
     "T": "subvoid:steel_grating_slab[type=bottom,waterlogged=false]",
     "R": "subvoid:retaining_wall[axis=x,down=false,up=false]",
     "E": "subvoid:reinforced_glass",
-    "M": "subvoid:terminal[active=false,facing=north,glass=whole,phosphor=white]",
-    "A": "subvoid:teal_panel"
+    "A": "subvoid:teal_panel",
+    "h": "subvoid:desk_computer[active=false,facing=north,glass=whole,phosphor=white]",
+    "k": "subvoid:office_chair[facing=south]",
+    "v": "subvoid:office_desk[facing=north,left=true,right=true]",
+    "y": "subvoid:office_desk_drawers[facing=north]",
+    "q": "subvoid:office_desk[facing=north,left=true,right=false]",
+    "x": "subvoid:office_desk[facing=north,left=false,right=true]"
   },
   "layers": [
     [
@@ -142,8 +146,8 @@
       " ______________ ",
       " _            _ ",
       " _b         m _ ",
-      " _b           _ ",
-      " _      SSSS  _ ",
+      " _b      k    _ ",
+      " _      qyvx  _ ",
       " _            _ ",
       " _            _ ",
       " _  w         _ ",
@@ -161,7 +165,7 @@
       " _            _ ",
       " _            _ ",
       " E            E ",
-      " E       M    E ",
+      " E       h    E ",
       " E            E ",
       " _            E ",
       " _            E ",
@@ -292,10 +296,10 @@
     {"type":"subvoid:data_wire","from":"8 4 10 data","to":"9 9 10 data","stops":[],"path":[[72,39,84],[105,39,84],[105,39,97],[105,72,97],[105,72,103],[105,79,103],[80,79,103],[80,79,84]]},
     {"type":"subvoid:red_wire","from":"9 9 10 power","to":"8 9 4 power","stops":[],"path":[[71,79,84],[71,79,37],[63,79,37],[63,79,36]]},
     {"type":"subvoid:data_wire","from":"9 9 10 data","to":"8 9 4 data","stops":[],"path":[[80,79,84],[80,79,81],[72,79,81],[72,79,36]]},
-    {"type":"subvoid:red_wire","from":"8 9 4 power","to":"9 7 5 power","stops":[],"path":[[63,79,36],[63,79,16],[63,48,16],[63,48,46],[63,56,46],[71,56,46]]},
-    {"type":"subvoid:data_wire","from":"8 9 4 data","to":"9 7 5 data","stops":[],"path":[[72,79,36],[72,79,16],[80,79,16],[80,48,16],[80,48,39],[80,56,39],[80,56,46]]},
     {"type":"subvoid:red_wire","from":"8 9 4 power","to":"12 6 3 power","stops":[],"path":[[63,79,36],[62,79,36],[62,79,16],[62,48,16],[104,48,16],[104,48,28]]},
-    {"type":"subvoid:data_wire","from":"8 9 4 data","to":"12 6 3 data","stops":[],"path":[[72,79,36],[111,79,36],[111,79,27],[111,48,27],[104,48,27]]}
+    {"type":"subvoid:data_wire","from":"8 9 4 data","to":"12 6 3 data","stops":[],"path":[[72,79,36],[111,79,36],[111,79,27],[111,48,27],[104,48,27]]},
+    {"type":"subvoid:red_wire","from":"8 9 4 power","to":"9 7 5 power","stops":[],"path":[[63,79,36],[63,79,16],[72,79,16],[72,48,16],[72,48,39],[72,56,39],[71,56,39],[71,56,46]]},
+    {"type":"subvoid:data_wire","from":"8 9 4 data","to":"9 7 5 data","stops":[],"path":[[72,79,36],[72,79,16],[79,79,16],[79,48,16],[79,48,39],[79,56,39],[79,56,46],[80,56,46]]}
   ],
   "markers": {
     "data": {"kind":"link","at":[8,1,13]},

@@ -37,6 +37,8 @@ final class Joiner implements WireRouter.Space {
     private static final String POWER_WIRE = "subvoid:red_wire", DATA_WIRE = "subvoid:data_wire";
     /** Places that it looks at for each part of a way. Halls are big, and it looks once for a building, not while someone holds a wire. */
     private static final int EFFORT = 400_000;
+    /** How long a wire may be. Someone who holds one gets less far, but some rooms are a long way from the closest lamp. */
+    private static final int LONGEST = WireRouter.MAX_LENGTH * 3 / 2;
     private static final long POWER_CAPACITY = 2_000_000, DATA_CAPACITY = 256;
 
     /** How much ground the building takes. */
@@ -96,7 +98,7 @@ final class Joiner implements WireRouter.Space {
         Cell start = from.cell(a), end = to.cell(b);
         List<List<Cell>> ways = gaps.isEmpty() ? List.of(List.of(start, end))
                 : gaps.stream().map(this::through).filter(Objects::nonNull).sorted(Comparator.comparingInt(gap -> start.distance(gap) + gap.distance(end))).map(gap -> List.of(start, gap, end)).toList();
-        List<Cell> way = ways.stream().map(stops -> WireRouter.route(this, stops, WireRouter.MAX_LENGTH, EFFORT)).flatMap(Optional::stream).findFirst().orElse(null);
+        List<Cell> way = ways.stream().map(stops -> WireRouter.route(this, stops, LONGEST, EFFORT)).flatMap(Optional::stream).findFirst().orElse(null);
         if (way == null) return null;
         boolean power = bus == Bus.POWER;
         Wire wire = new Wire(new UUID(random.nextLong(), random.nextLong()), power ? POWER_WIRE : DATA_WIRE, bus, new PortKey(a, from.name()), new PortKey(b, to.name()), power ? POWER_CAPACITY : DATA_CAPACITY, way);

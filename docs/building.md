@@ -20,6 +20,23 @@ Some do more than fill space:
 | Cable port | A steel plate with an opening in the middle for a few wires. Nothing bigger fits through |
 | Exhaust fan | Turns all the time without power. For a fan on a shaft there is the other one |
 
+## Offices
+
+They follow the white metal of CJizzy's concept art, and the chair is the one of the second sheet without its blue lights.
+
+| Block | What it does |
+| --- | --- |
+| Office desk | Joins the desks beside it, which then share their legs. Its front is where someone sits |
+| Desk with drawers, filing cabinet, office locker | Hold things. Lockers stack |
+| Office chair | Soldiers sit on it. It is in the block tag `subvoid:seats` |
+| Cubicle partition, office window | Thin walls that join each other |
+| Checkered tile in black and in gray, carpet, fabric wall panels in sand, gray and blue, ceiling panel | Floors, walls and ceilings |
+| Ceiling panel with a light | A [lamp](lights.md) that is flush with the ceiling. Its wires come from below |
+| Shelf, papers, phone, bin, notice board, whiteboard, printer, water cooler, plant, coffee machine | Only to look at |
+
+**Glass breaks.** Shots crack windows and then break them. An office window and panes of Minecraft's glass break at once, and reinforced glass, wire mesh glass and the glass of a
+containment wall take 60 damage. Armored viewports never break. `Panes.java` has the numbers.
+
 ## Laboratories, workshops and tunnels
 
 A second set has our own designs for laboratories, workshops, tunnels and old corridors: white panels, blue steel, framed and tied concrete, glazed tiles, floors and vents.

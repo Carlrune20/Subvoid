@@ -15,11 +15,11 @@
     "b": "subvoid:bolted_locker[active=false,facing=north,lock=none]",
     "f": "subvoid:blue_framed_concrete",
     "g": "subvoid:steel_grating_slab[type=top,waterlogged=false]",
-    "m": "subvoid:terminal[active=false,facing=north,glass=whole,phosphor=cyan]",
     "a": "subvoid:slate_siding[axis=y]",
     "c": "subvoid:ceiling_light[active=false,face=ceiling,facing=north,glass=whole]",
     "n": "subvoid:ceiling_strip_fixture[active=false,face=ceiling,facing=north,glass=whole]",
-    "w": "subvoid:raw_cast_concrete"
+    "w": "subvoid:raw_cast_concrete",
+    "d": "subvoid:laptop[active=false,facing=north,open=true]"
   },
   "layers": [
     [
@@ -73,7 +73,7 @@
       "f                      f",
       "f sggggggs    sggggggs f",
       "f                      f",
-      "f    m                 f",
+      "f    d                 f",
       "fffffffffff  fffffffffff"
     ],
     [

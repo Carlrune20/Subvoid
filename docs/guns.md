@@ -50,6 +50,10 @@ Click a cracked or broken one with a wrench to repair it. Taking it down and put
 In a [site](editor.md), the block state `glass` is `whole`, `cracked` or `broken`, for places that have seen a fight. The numbers are in `Glass.java` and `Content.java`. Whoever
 shoots, `Bullets.damage` is what does this to a block.
 
+## Windows
+
+Bullets crack glass and break it, and then people can see, shoot and climb through. Only armored viewports stay whole. See [offices](building.md#offices).
+
 ## Loading
 
 Loose rounds go straight from the inventory into the gun. The pump shotgun takes them one by one, and shooting interrupts that.

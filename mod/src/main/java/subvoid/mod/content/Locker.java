@@ -30,7 +30,6 @@ import net.minecraft.world.WorldlyContainer;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.inventory.ChestMenu;
 import net.minecraft.world.inventory.MenuType;
-import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.state.BlockState;
@@ -41,6 +40,7 @@ import org.jetbrains.annotations.Nullable;
 import subvoid.api.Frame;
 import subvoid.api.PowerResult;
 import subvoid.api.PowerSpec;
+import subvoid.mod.Stacks;
 import subvoid.mod.arms.Guns;
 import subvoid.mod.arms.MeleeItem;
 import subvoid.sim.KeyLock;
@@ -429,7 +429,7 @@ public final class Locker extends MachineBlockEntity implements RandomizableCont
         setChanged();
     }
 
-    @Override public int getMaxStackSize() { return kind.rack() ? 1 : Item.ABSOLUTE_MAX_STACK_SIZE; }
+    @Override public int getMaxStackSize() { return kind.rack() ? 1 : Stacks.MOST; }
 
     /** A rack is for weapons. */
     @Override public boolean canPlaceItem(int slot, ItemStack stack) { return !kind.rack() || Guns.gun(stack) != null || MeleeItem.melee(stack) != null; }

@@ -54,8 +54,9 @@ final class PartPiece extends StructurePiece {
     /** How many of a hundred places for a guard have one, and how many of those under the ground, where there are many more. A leader is always there. */
     private static final int GUARDED = 65, GUARDED_DEEP = 35;
     /** What is in a container if its site does not say. */
-    private static final Map<String, String> CONTENTS = Map.of("ammo_case", "ammo", "medical_case", "medical", "bolted_locker", "locker", "lab_fridge", "food", "weapon_rack", "guns", "cage_locker", "armory", "armory_safe", "safe",
-            "steel_storage_crate", "fittings", "rusty_cargo_crate", "machinery");
+    private static final Map<String, String> CONTENTS = Map.ofEntries(Map.entry("ammo_case", "ammo"), Map.entry("medical_case", "medical"), Map.entry("bolted_locker", "locker"), Map.entry("lab_fridge", "food"), Map.entry("weapon_rack", "guns"),
+            Map.entry("cage_locker", "armory"), Map.entry("armory_safe", "safe"), Map.entry("steel_storage_crate", "fittings"), Map.entry("rusty_cargo_crate", "machinery"), Map.entry("office_locker", "office"), Map.entry("filing_cabinet", "office"),
+            Map.entry("office_desk_drawers", "office"));
     private static final String GOODS = "goods", NOTES = "locker", LEADER = "leader", CHAIN = "chain";
 
     private final String name;

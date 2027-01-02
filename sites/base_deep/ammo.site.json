@@ -12,11 +12,11 @@
     "a": "subvoid:ammo_case[facing=west]",
     "e": "subvoid:steel_storage_crate[facing=north]",
     "v": "subvoid:heavy_bunker_wall",
-    "r": "subvoid:terminal[active=false,facing=south,glass=whole,phosphor=green]",
     "_": "subvoid:steel_storage_crate[facing=east]",
     "g": "subvoid:steel_storage_crate[facing=west]",
     "n": "subvoid:ceiling_strip_fixture[active=false,face=ceiling,facing=north,glass=whole]",
-    "f": "subvoid:reinforced_concrete"
+    "f": "subvoid:reinforced_concrete",
+    "b": "subvoid:laptop[active=false,facing=south,open=true]"
   },
   "layers": [
     [
@@ -57,7 +57,7 @@
     ],
     [
       "vvvvvvv  vvvvvvv",
-      "v   r i  i     v",
+      "v   b i  i     v",
       "v     i  i     v",
       "v_    i  i    gv",
       "v     i  i     v",
