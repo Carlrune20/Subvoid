@@ -32,8 +32,11 @@ record Plan(int strength, boolean gravel, BlockKey size, List<Spot> spots, List<
      * @param side where the first has gaps for them, or null if there is no wall between
      * @param below whether only the router in the first gets a wire, to the data network of the second
      * @param apart whether each has its own power, so that they share only data
+     * @param torn whether someone has to mend the wires
      */
-    record Joint(int a, int b, @Nullable String side, boolean below, boolean apart) {
+    record Joint(int a, int b, @Nullable String side, boolean below, boolean apart, boolean torn) {
+        Joint(int a, int b, @Nullable String side, boolean below, boolean apart) { this(a, b, side, below, apart, false); }
+
         /** What there is a wire for, of all that both have a link for. */
         boolean carries(String wire) { return !apart || !wire.equals(Part.POWER); }
     }
@@ -148,6 +151,8 @@ record Plan(int strength, boolean gravel, BlockKey size, List<Spot> spots, List<
         }
 
         void join(int a, int b, @Nullable String side) { joints.add(new Joint(a, b, side, false, false)); }
+
+        void join(int a, int b, boolean torn) { joints.add(new Joint(a, b, null, false, false, torn)); }
 
         /** Shares only data between two pieces. */
         void joinData(int a, int b) { joints.add(new Joint(a, b, null, false, true)); }

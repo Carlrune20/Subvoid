@@ -46,8 +46,8 @@ public final class Catalog {
 
     public record WireType(String id, Bus bus, long capacity) {}
 
-    /** The only block that is not from the mod, apart from air. */
-    public static final String WATER = "minecraft:water";
+    /** The only blocks that are not from the mod, apart from air. Earth stands for whatever the land is made of where the world puts a building. */
+    public static final String WATER = "minecraft:water", EARTH = "minecraft:dirt";
     private static final State AIR = new State(BlockRef.AIR, 0, List.of(), List.of(), List.of());
 
     /** Minecraft's number for the version the blocks came from. Structure files must carry it. */

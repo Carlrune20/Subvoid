@@ -35,6 +35,8 @@ final class Siting {
         ground = ground(context);
     }
 
+    IntBinaryOperator ground() { return ground; }
+
     /** Height of the highest block of ground. Our planet knows it at once, and other worlds have to look. */
     private static IntBinaryOperator ground(Structure.GenerationContext context) {
         Land land = Terrain.of(context.chunkGenerator(), context.randomState());

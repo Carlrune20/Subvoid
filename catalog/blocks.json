@@ -163840,6 +163840,37 @@
       ]
     },
     {
+      "id": "minecraft:dirt",
+      "material": {
+        "breachTier": 1,
+        "toughness": 30.0,
+        "reflectivity": 0.03,
+        "roughness": 1.0,
+        "wetness": 0.5,
+        "absorbLow": 0.15,
+        "absorbMid": 0.4,
+        "absorbHigh": 0.6,
+        "soundLoss": 40.0
+      },
+      "states": [
+        {
+          "properties": {},
+          "default": true,
+          "light": 0,
+          "shape": [
+            [
+              0.0,
+              0.0,
+              0.0,
+              1.0,
+              1.0,
+              1.0
+            ]
+          ]
+        }
+      ]
+    },
+    {
       "id": "minecraft:water",
       "material": {
         "breachTier": 0,

@@ -1,0 +1,60 @@
+{
+  "format": 1,
+  "size": [7,4,7],
+  "palette": {
+    "d": "subvoid:drain_concrete[axis=z]",
+    "c": "subvoid:concrete",
+    "r": "subvoid:raw_cast_concrete",
+    "g": "subvoid:grate_stairs[facing=east]",
+    "l": "subvoid:lattice_cross_brace",
+    "h": "subvoid:hazard_base_concrete",
+    "s": "subvoid:steel_grating",
+    "b": "subvoid:bulkhead_wall_lamp[active=false,face=wall,facing=east,glass=whole]"
+  },
+  "layers": [
+    [
+      "ddddddd",
+      "ddddddd",
+      "ddddddd",
+      "ddddddd",
+      "ddddddd",
+      "ddddddd",
+      "dcccccd"
+    ],
+    [
+      "rrrrrrr",
+      "r g   r",
+      "r lll r",
+      "r l l r",
+      "r lll r",
+      "r     r",
+      "rh   hr"
+    ],
+    [
+      "rrrrrrr",
+      "r  g  r",
+      "r lll r",
+      "r l l r",
+      "r lll r",
+      "r     r",
+      "rr   rr"
+    ],
+    [
+      "rrrrrrr",
+      "r   gsr",
+      "r lll r",
+      "rbl l r",
+      "r lll r",
+      "r     r",
+      "rr   rr"
+    ]
+  ],
+  "wires": [],
+  "markers": {
+    "power": {"kind":"link","at":[1,3,3]},
+    "south": {"kind":"link","at":[3,1,6]}
+  },
+  "settings": {
+    "1 3 3": {"brightness":"40"}
+  }
+}

@@ -7,6 +7,7 @@ import net.minecraft.server.packs.resources.ResourceManagerReloadListener;
 import net.minecraft.world.level.levelgen.structure.Structure;
 import net.minecraft.world.level.levelgen.structure.StructureType;
 import net.minecraft.world.level.levelgen.structure.pieces.StructurePieceType;
+import net.minecraft.world.level.levelgen.structure.placement.StructurePlacementType;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.neoforge.common.NeoForge;
 import net.neoforged.neoforge.event.AddReloadListenerEvent;
@@ -18,9 +19,13 @@ import subvoid.mod.content.Dish;
 public final class Places {
     private static final DeferredRegister<StructureType<?>> TYPES = DeferredRegister.create(Registries.STRUCTURE_TYPE, Subvoid.ID);
     private static final DeferredRegister<StructurePieceType> PIECES = DeferredRegister.create(Registries.STRUCTURE_PIECE, Subvoid.ID);
+    private static final DeferredRegister<StructurePlacementType<?>> PLACEMENTS = DeferredRegister.create(Registries.STRUCTURE_PLACEMENT, Subvoid.ID);
 
     static final Supplier<StructureType<Warehouse>> WAREHOUSE = TYPES.register("warehouse", () -> type(Warehouse.CODEC));
     static final Supplier<StructureType<Compound>> COMPOUND = TYPES.register("compound", () -> type(Compound.CODEC));
+    static final Supplier<StructureType<Ruin>> RUIN = TYPES.register("ruin", () -> type(Ruin.CODEC));
+    static final Supplier<StructureType<Tunnel>> TUNNEL = TYPES.register("tunnel", () -> type(Tunnel.CODEC));
+    static final Supplier<StructurePlacementType<Apart>> APART = PLACEMENTS.register("apart", () -> () -> Apart.CODEC);
     static final Supplier<StructurePieceType> PART = PIECES.register("part", () -> PartPiece::new), GROUND = PIECES.register("ground", () -> GroundPiece::new);
 
     private Places() {}
@@ -30,6 +35,7 @@ public final class Places {
     public static void register(IEventBus bus) {
         TYPES.register(bus);
         PIECES.register(bus);
+        PLACEMENTS.register(bus);
         Dish.surveyor = Survey::next;
         NeoForge.EVENT_BUS.addListener((AddReloadListenerEvent event) -> event.addListener((ResourceManagerReloadListener) resources -> Part.forget()));
     }

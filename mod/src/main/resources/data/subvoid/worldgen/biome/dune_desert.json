@@ -1,9 +1,5 @@
 {
-  "carvers": {
-    "air": [
-      "minecraft:cave"
-    ]
-  },
+  "carvers": {},
   "downfall": 0,
   "effects": {
     "fog_color": 12638463,
@@ -29,15 +25,9 @@
     [],
     [],
     "#subvoid:rocks",
+    [],
+    [],
     [
-      "minecraft:underwater_magma"
-    ],
-    [
-      "minecraft:spring_water",
-      "minecraft:spring_lava"
-    ],
-    [
-      "minecraft:glow_lichen",
       "subvoid:few_twigs",
       "subvoid:dry_shrubs"
     ],
