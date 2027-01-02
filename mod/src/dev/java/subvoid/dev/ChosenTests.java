@@ -11,7 +11,7 @@ import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.event.AddReloadListenerEvent;
 import subvoid.mod.Subvoid;
 
-/** Runs only some of the in-game tests: ./gradlew :mod:runGameTest -Ptests=SteamTests,BusTests names classes in this package, and mod.places.PlaceTests one in another. */
+/** Runs only some of the in-game tests: ./gradlew :mod:runGameTest -Ptests=SteamTests,BusTests names classes in this package, and mod.places.PlaceTests one in another. #desksJoin is a single one. */
 @EventBusSubscriber(modid = Subvoid.ID)
 final class ChosenTests {
     private ChosenTests() {}

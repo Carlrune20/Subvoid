@@ -27,6 +27,7 @@ A research complex goes five levels down, and a military base and a power plant 
 - Blast doors of whole blocks close corridors, three blocks high. A switch on either side raises and lowers them, and without power the winch does. One place has about four to thirteen of them.
 - The door of a room tells what is behind it: glass for offices and rooms where people rest, armor for power, weapons and the reactor, corrugated steel for stores and workshops, and steel plates
   for the rest. They are of whole blocks, slide aside for whoever comes close, and what moves them hangs over them. Small rooms have doors with hinges, or none.
+- Offices have tile floors, desks with computers and large windows, and like to lie along a corridor, so that one can look in. About half of their computers are not plugged in.
 - Some rooms are there for their machinery. In one, a single motor turns four fans by way of cogwheels and chains, and switches couple the second row and reverse them. In another, a platform on a rope goes up to a loft. In the gear
   shop a store stays shut, because one wheel of its winding gear is missing. A computer there tells where it is.
 - The big hall is two levels high. In a research complex a sphere of glass hangs there, in a base a rocket stands there, and in a power plant the reactor. Beside the
@@ -56,6 +57,8 @@ its roof for the other places of its group. Outposts, stations, airfields and wa
 them together in `/home/reports`. The info screens in the reception and the control room get theirs from there. All names are different in one place: `{level}` in a name or a text is
 the number of the level.
 
+The setting `software` installs programs, such as `map`.
+
 Info screens are `screen` blocks over a `rack_case` with a script in `/etc/startup`. `letters` at 2 or 3 makes them easy to read from far away.
 
 ## Changing them
@@ -66,6 +69,8 @@ warehouses. A new folder in `sites` becomes part of the mod by itself. `{mark}` 
 Levels under the ground are planned by `Level.java`, from the areas and rooms that `CompoundKind.java` lists. A room in a `_deep` folder can have any size that is a multiple of four, with
 a doorway of 2 by 3 blocks in the middle of each side and the `link` markers on a lamp in the middle of its ceiling. Corridors are not pieces: `wide_` and `narrow_` in the same folder are cross
 sections for a wall in the north, 4 long. The first row is the wall, the second is what runs along it, the third is the middle, and the game draws them along corridors of any shape.
+Where a room has `office_window` in an outer wall, one looks into the corridor or into the window of the next room. If neither is there, the game fills it with the `shut` piece of the
+folder, one block wide and three high.
 `alcove_` pieces go into widenings, and `square_` pieces into the middle of a square.
 
 All but the outpost are a `Street`: lots of 16 by 16 blocks on both sides of a road or a track. A lot is drawn with its front to the south and gets its wires at x = 8 there.
