@@ -100,77 +100,9 @@ public final class SteamTests {
         double[] water = new double[1];
         t.startSequence().thenIdle(1200).thenExecute(() -> water[0] = first(t, tank)).thenIdle(600).thenExecute(() -> {
             String all = reads(t, tap) + " | " + reads(t, dynamo.west()) + " | " + reads(t, dynamo.west().below()) + " | " + reads(t, dynamo) + " | " + reads(t, tank) + " | " + reads(t, new BlockPos(5, 10, 8));
-            t.assertTrue(first(t, dynamo) > 250 && first(t, dynamo) < 780, all);
+            t.assertTrue(first(t, dynamo) > 800 && first(t, dynamo) < 7800, all);
             t.assertTrue(first(t, tank) >= water[0] - 5, "It loses water, from " + water[0] + ": " + all);
         }).thenSucceed();
-    }
-
-    private static final String SAFE = "WFW WFW WWW WFW WFW WWW";
-
-    /** The simple layout runs at full power for as long as someone likes. Without its pump it gets too hot, but not at once, and dropping the rods saves it. */
-    @GameTest(template = "empty", timeoutTicks = 12000)
-    public static void aReactorMakesPowerAndCanBeSaved(GameTestHelper t) {
-        BlockPos core = new BlockPos(4, 3, 8), dynamo = new BlockPos(11, 3, 8), pump = new BlockPos(5, 3, 8);
-        BusTests.floor(t);
-        put(t, core, Content.REACTOR_CORE.get(), Direction.NORTH);
-        settings(t, core, "layout", SAFE, "water", "100");
-        plant(t, 3, 4, new BlockPos(8, 2, 12));
-        tell(t, core, "100");
-        t.startSequence().thenIdle(2400).thenExecute(() -> {
-            String all = reads(t, core) + " | " + reads(t, dynamo.west()) + " | " + reads(t, dynamo.west().below()) + " | " + reads(t, dynamo) + " | " + reads(t, pump);
-            t.assertTrue(first(t, core) < 300 && first(t, dynamo) > 650, all);
-            // Nothing is lost when the world is closed
-            String before = reads(t, core);
-            BusTests.machine(t, core).loadWithComponents(BusTests.machine(t, core).saveWithoutMetadata(t.getLevel().registryAccess()), t.getLevel().registryAccess());
-            t.assertTrue(reads(t, core).startsWith("20 degrees") && reads(t, core).contains("rods 100% out, water 100%"), before + ", and after loading " + reads(t, core));
-            tell(t, pump, "0");
-        }).thenWaitUntil(() -> t.assertTrue(first(t, core) > 700, "It is at " + reads(t, core))).thenExecute(() -> {
-            tell(t, core, "0");
-            tell(t, pump, "100");
-        }).thenIdle(100).thenExecute(() -> t.assertTrue(first(t, core) < 900, "It got to " + reads(t, core))).thenWaitUntil(() -> t.assertTrue(first(t, core) < 300, "It stays at " + reads(t, core))).thenSucceed();
-    }
-
-    private static double both(GameTestHelper t) { return Plant.DYNAMOS.stream().mapToDouble(at -> first(t, at.above())).sum(); }
-
-    /** A plant that melts when its rods stay out is held just below the alarm by a script on a chip, and gives far more than the simple one. */
-    @GameTest(template = "empty", timeoutTicks = 6000)
-    public static void aScriptHoldsAStrongReactor(GameTestHelper t) {
-        BusTests.floor(t);
-        Plant.reactor(t.getLevel(), t.absolutePos(BlockPos.ZERO.above()), Plant.SCRIPT);
-        BlockPos core = Plant.CORE.above();
-        double[] most = new double[1];
-        t.onEachTick(() -> most[0] = Math.max(most[0], first(t, core)));
-        t.startSequence().thenIdle(4000).thenExecute(() -> {
-            StringBuilder all = new StringBuilder("most " + most[0]);
-            for (BlockPos at : List.of(core, core.east(), core.east().north(3), Plant.TANK.above(), Plant.CHIP.above(), Plant.DYNAMOS.get(0).above(), Plant.DYNAMOS.get(1).above(), Plant.DYNAMOS.get(0).above().west(), Plant.DYNAMOS.get(1).above().west(), Plant.DYNAMOS.get(0).west(), Plant.BATTERY.above())) all.append("\n   ").append(reads(t, at));
-            t.assertTrue(first(t, core) > 500 && most[0] < 800 && both(t) > 2000, all.toString());
-        }).thenSucceed();
-    }
-
-    /** Left alone without water it melts, and takes its chamber with it. */
-    @GameTest(template = "empty", timeoutTicks = 8000)
-    public static void aReactorWithoutWaterMelts(GameTestHelper t) {
-        BlockPos core = new BlockPos(8, 2, 8);
-        BusTests.floor(t);
-        put(t, core.west(), Content.REACTOR_CHAMBER.get(), Direction.NORTH);
-        put(t, core, Content.REACTOR_CORE.get(), Direction.NORTH);
-        settings(t, core, "layout", "FFFF FFFF WWWW FFFF FFFF WWWW", "rods", "100");
-        t.startSequence().thenIdle(200).thenExecute(() -> t.assertTrue(first(t, core) > 25, "It is cold: " + reads(t, core)))
-                // Fire may burn in their place
-                .thenWaitUntil(() -> t.assertTrue(!t.getBlockState(core).is(Content.REACTOR_CORE) && !t.getBlockState(core.west()).is(Content.REACTOR_CHAMBER), "It still stands")).thenSucceed();
-    }
-
-    /** One that is shut down stays cold, and what comes out of it when it breaks is what was in it. */
-    @GameTest(template = "empty")
-    public static void aReactorGivesBackItsParts(GameTestHelper t) {
-        BlockPos core = new BlockPos(8, 2, 8);
-        BusTests.floor(t);
-        put(t, core, Content.REACTOR_CORE.get(), Direction.NORTH);
-        settings(t, core, "layout", "F");
-        t.startSequence().thenIdle(20).thenExecute(() -> {
-            t.assertTrue(first(t, core) == 20, reads(t, core));
-            t.getLevel().destroyBlock(t.absolutePos(core), true);
-        }).thenIdle(2).thenExecute(() -> t.assertItemEntityPresent(Content.FUEL_ROD.get(), core, 3)).thenSucceed();
     }
 
     private static BlockPos outlet(int wide) { return Plant.beside(Plant.OUTLET, wide).above(); }
@@ -193,7 +125,7 @@ public final class SteamTests {
         pool(t, 2, Plant.POOL_SCRIPT);
         BlockPos drive = Plant.drive(2).above(), rod = new BlockPos(3, 2, 2);
         t.startSequence().thenIdle(30).thenExecute(() -> t.assertTrue(heat(t, 2) == 0, "It works with all rods in: " + pool(t, 2)))
-                .thenWaitUntil(() -> t.assertTrue(heat(t, 2) > 2000, pool(t, 2))).thenIdle(4000).thenExecute(() -> {
+                .thenWaitUntil(() -> t.assertTrue(heat(t, 2) > 20_000, pool(t, 2))).thenIdle(4000).thenExecute(() -> {
                     t.assertTrue(first(t, Plant.POOL_DYNAMO.above()) > 1200, pool(t, 2));
                     t.assertBlockState(rod, state -> state.is(Blocks.WATER) && state.getFluidState().isSource(), () -> "The rod leaves no water behind");
                     // The magnet lets go
@@ -213,7 +145,7 @@ public final class SteamTests {
             t.assertTrue(reads(t, drive).contains("40% out of 40%"), reads(t, drive));
             // One layer is free, and a fifth of the next
             double expected = 4 * (Fuel.heat(1, 2) + Fuel.heat(1, 0.4));
-            t.assertTrue(Math.abs(heat(t, 2) - expected) < 10, heat(t, 2) + " W instead of " + expected);
+            t.assertTrue(Math.abs(heat(t, 2) - expected) < 100, heat(t, 2) + " W instead of " + expected);
             BusTests.machine(t, drive).loadWithComponents(BusTests.machine(t, drive).saveWithoutMetadata(t.getLevel().registryAccess()), t.getLevel().registryAccess());
         }).thenIdle(100).thenExecute(() -> {
             t.assertTrue(reads(t, drive).contains("40% out of 40%"), "After loading: " + reads(t, drive));

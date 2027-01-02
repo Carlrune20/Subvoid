@@ -232,9 +232,8 @@ public final class Showcase {
                 Yard.locker(level, ROOM.offset(YARDS), Yard.SAFE).use(player, Vec3.ZERO);
                 for (int number : new int[] {4, 8, 2}) player.containerMenu.clickMenuButton(player, number);
             }),
-            steam("reactor", 6.5, 5.2, 11.5, 183, 26).after(1500, level -> Plant.show(level, PLANTS)), steam("core", 2.6, 2.6, 8.4, 200, 14), steam("turbines", 11.5, 3.9, 8.2, 145, 22), steam("well", 21, 3.6, 10, 185, 16),
+            steam("well", 21, 3.6, 10, 185, 16).after(1500, level -> Plant.show(level, PLANTS)),
             pool("hall", 7, 8.5, 15, 188, 26).after(1500, level -> Plant.showPool(level, POOL)), pool("fuel", 1.6, 2.7, 7.4, 222, 4), pool("above", 1.5, 8.6, 9.5, 215, 48), pool("loops", 16.5, 4.6, 10.5, 125, 24),
-            steam("window", 3.5, 2.6, 7.5, 180, 14).after(30, level -> ((MachineBlockEntity) level.getBlockEntity(PLANTS.offset(Plant.CORE))).use(level.players().getFirst())),
             new View("site", SITE.getX() + 9.3, SITE.getY() + 2.7, SITE.getZ() + 7.3, 130.46f, 4.48f))).filter(v -> Arrays.stream(System.getProperty("subvoid.views", "").split(",")).anyMatch(v.name::contains)).toList();
     private static int ticks, view, due, inventoryAt = -1;
     /** The test hall, relative to the showcase room. */

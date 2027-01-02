@@ -10,6 +10,7 @@ import net.minecraft.world.level.levelgen.structure.pieces.StructurePieceType;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.neoforge.common.NeoForge;
 import net.neoforged.neoforge.event.AddReloadListenerEvent;
+import net.neoforged.neoforge.event.server.ServerStoppedEvent;
 import net.neoforged.neoforge.registries.DeferredRegister;
 import subvoid.mod.Subvoid;
 import subvoid.mod.content.Dish;
@@ -32,5 +33,6 @@ public final class Places {
         PIECES.register(bus);
         Dish.surveyor = Survey::next;
         NeoForge.EVENT_BUS.addListener((AddReloadListenerEvent event) -> event.addListener((ResourceManagerReloadListener) resources -> Part.forget()));
+        NeoForge.EVENT_BUS.addListener((ServerStoppedEvent event) -> Atlas.forget());
     }
 }

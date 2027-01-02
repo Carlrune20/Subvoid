@@ -190,11 +190,11 @@ final class Wing {
     private void steam() {
         title(78, "STEAM AND NUCLEAR POWER");
         label(78, 9.6, 16.95, N, 6, "Use the switch to lift the blast door");
-        BlockPos pool = at.offset(57, FLOOR, 18), core = at.offset(83, FLOOR, 18);
+        BlockPos pool = at.offset(57, FLOOR, 18), small = at.offset(83, FLOOR, 18);
         Plant.pool(level, pool, 3, Plant.POOL_SCRIPT);
-        Plant.reactor(level, core, Plant.SCRIPT);
+        Plant.pool(level, small, 2, Plant.POOL_SCRIPT);
         sign(64, 13.6, "A reactor that people build themselves. Fuel stands in the water, and a chip hangs control rods between it. Go up to look inside");
-        sign(91, 13.6, "The simple reactor. Its layout would melt without the chip, which pulls the rods only as far as is safe");
+        sign(91, 13.6, "The smallest useful one. Four columns of fuel never get too hot, and give about 13,000 W");
         // Outside
         Plant.well(level, at.offset(84, FLOOR, 2), WELL);
         for (int x = 0; x < 10; x++) for (int y = 1; y <= 4; y++) level.setBlock(at.offset(85 + x, FLOOR + y, 1), (y == 4 ? Content.STEEL_PLATE : Content.CONCRETE).get().defaultBlockState(), Block.UPDATE_ALL);
