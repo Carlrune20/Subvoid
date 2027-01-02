@@ -156,6 +156,8 @@ final class Wear {
     /** What earth is here, at the top and below that. */
     static BlockState earth(String part, Holder<Biome> biome, boolean top, double luck) {
         if (part.startsWith(Tunnel.FOLDER + "/")) return (luck < 0.7 ? Blocks.STONE : luck < 0.85 ? Blocks.ANDESITE : Blocks.COBBLESTONE).defaultBlockState();
+        // Nothing grows where people walked and no rain falls
+        if (part.startsWith(Ruin.FOLDER + "/tent_") && !top) return Blocks.PACKED_MUD.defaultBlockState();
         String name = biome.unwrapKey().map(key -> key.location().getPath()).orElse("");
         Block block = name.equals("dune_desert") ? top ? Blocks.SAND : Blocks.SANDSTONE : name.equals("rocky_desert") || name.equals("high_peaks") ? Blocks.COARSE_DIRT : top ? Blocks.GRASS_BLOCK : Blocks.DIRT;
         return block.defaultBlockState();

@@ -13,7 +13,7 @@ fuel can or spool of wire can come from. Every chest has one to three kinds of t
 | `garage` | Repaired vehicles over a pit | Tools and machinery |
 | `lookout` | Watched the land from stilts | Ammo and food |
 | `refuge` | Hid under earth | Food and medicine |
-| `tent_signals` | An army had its radios here. Its battery still has some charge, and the screens work | Electronics and ammo |
+| `tent_signals` | An army had its radios here. Its battery still has some charge, and its two computers run | Electronics and ammo |
 | `tent_medical` | An army had its beds here | Medicine |
 | `tent_stores` | An army had its crates here | Food, fuel, ammo and tools |
 

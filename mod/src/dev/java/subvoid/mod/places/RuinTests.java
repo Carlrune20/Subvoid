@@ -179,6 +179,23 @@ public final class RuinTests {
         }).thenExecute(() -> { for (ChunkPos chunk : chunks) level.setChunkForced(chunk.x, chunk.z, false); }).thenSucceed();
     }
 
+    /** The army left its battery on. */
+    @GameTest(template = "empty", batch = "tent", timeoutTicks = 400)
+    public static void screensGlowInATentOfRadios(GameTestHelper t) {
+        ServerLevel level = t.getLevel();
+        BlockPos origin = new BlockPos(5000 + level.random.nextInt(4000) * 16, t.absolutePos(BlockPos.ZERO).getY() + 4, 44000);
+        Plan plan = Ruin.plan("tent_signals", false);
+        BoundingBox box = PartPiece.box(origin, plan.size(), 0);
+        List<ChunkPos> chunks = Builder.chunks(box);
+        for (ChunkPos chunk : chunks) level.setChunkForced(chunk.x, chunk.z, true);
+        Builder.build(level, chunks, Warehouse.pieces(box, origin, 0, plan, RandomSource.create(1)), origin);
+        t.startSequence().thenIdle(60).thenExecute(() -> {
+            List<BlockPos> screens = BlockPos.betweenClosedStream(box).filter(pos -> level.getBlockState(pos).is(Content.TERMINAL.get())).map(BlockPos::immutable).toList();
+            t.assertValueEqual(screens.size(), 2, "computers");
+            for (BlockPos pos : screens) t.assertTrue(active(level, pos), "The screen at " + pos.subtract(origin) + " is dark: " + ((MachineBlockEntity) level.getBlockEntity(pos)).reading());
+        }).thenExecute(() -> { for (ChunkPos chunk : chunks) level.setChunkForced(chunk.x, chunk.z, false); }).thenSucceed();
+    }
+
     /** Ruins stand on level ground between the other places. */
     @GameTest(template = "empty", timeoutTicks = 1200)
     public static void ruinsStandBetweenThePlaces(GameTestHelper t) {
