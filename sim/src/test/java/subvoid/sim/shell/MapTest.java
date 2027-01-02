@@ -30,7 +30,7 @@ class MapTest {
                 asked = view;
                 byte[] cells = new byte[view.wide() * view.high()];
                 Arrays.fill(cells, Picture.cell(Ground.SAND, Picture.EVEN));
-                return new Sheet(cells, List.of(new Mark("Base-1", 300, 200), new Mark("Hut-2", 150, 200)), "Delta79-Des", 64, true);
+                return new Sheet(cells, List.of(new Mark("Base Hill-1", 300, 200), new Mark("Hut-2", 150, 200)), "Delta79-Des", 64, true);
             }
 
             @Override public Spot here() { return here; }
@@ -62,11 +62,14 @@ class MapTest {
         type("map");
         assertTrue(computer.keys(), screen());
         assertTrue(screen().startsWith("Delta79-Des"), screen());
-        assertTrue(screen().contains("Base-1") && screen().contains("x 100  z 200  height 64"), screen());
+        assertTrue(screen().contains("Base Hill-1") && screen().contains("x 100  z 200  height 64"), screen());
         Picture picture = computer.picture();
         assertNotNull(picture);
         assertEquals(Computer.COLUMNS * 5, picture.wide());
         assertEquals(Ground.HERE, Picture.ground(picture.cells()[picture.high() / 2 * picture.wide() + picture.wide() / 2]));
+        // Zoomed out, names are short
+        key("-");
+        assertTrue(screen().contains("Hill-1") && !screen().contains("Base Hill-1"), screen());
         key("q");
         assertNull(computer.picture());
         assertEquals("admin@localhost:~$ ", computer.prompt());

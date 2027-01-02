@@ -24,6 +24,8 @@ final class MapApp extends App {
     private static final int LETTER_WIDE = 5, LETTER_HIGH = 10;
     /** Steps of the computer that one picture costs. */
     private static final int COST = 40;
+    /** From this many blocks to a square, sites only show the last word of their names, because there are so many. */
+    private static final int WIDE = 8;
     private static final String KEYS = "arrows move  + - zoom  n next site  l layer  m mark  h here  q leaves";
 
     private final Chart chart;
@@ -116,7 +118,7 @@ final class MapApp extends App {
             int column = view.column(mark.x()), row = view.row(mark.z());
             if (column < 0 || row < 0 || column >= view.wide() || row >= view.high()) continue;
             square(cells, view, column, row, DOT, Ground.MARK);
-            label(text, (int) (column / acrossLetter), (int) (row / downLetter), mark.name());
+            label(text, (int) (column / acrossLetter), (int) (row / downLetter), view.step() >= WIDE && sites.contains(mark) ? mark.name().substring(mark.name().lastIndexOf(' ') + 1) : mark.name());
         }
         Spot here = here();
         if (here != null) {

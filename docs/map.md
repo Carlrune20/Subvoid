@@ -16,6 +16,8 @@ It is software on a flash drive, so `pkg install map` puts it on a computer. Som
 | `h` | Back to where the computer is |
 | `q` | Leave |
 
+From far out, sites only show the last word of their names, such as `Palisade-23`. `n` shows the whole name below.
+
 Marks are lines in `/home/places` with a name, x and z, such as `camp 120 -340`. `map camp` opens the map there, and so does `map 120 -340`.
 
 **Where am I?** Machines know where they stand. A tablet learns it from the machine it is plugged into, or from a wireless network, and keeps the last place in `/etc/position`.
