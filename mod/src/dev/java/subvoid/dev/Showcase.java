@@ -128,7 +128,7 @@ public final class Showcase {
     }
 
     /** Every picture, or only those with one of these words in their names. */
-    private static final List<View> VIEWS = Stream.concat(Screens.VIEWS.stream().map(name -> new View(Screens.PREFIX + name, 14, 72.7, 13, 180, 8).after(80, level -> Screens.prepare(level, name))), Stream.of(
+    private static final List<View> VIEWS = Stream.concat(Stream.concat(Screens.VIEWS.stream().map(name -> new View(Screens.PREFIX + name, 14, 72.7, 13, 180, 8).after(80, level -> Screens.prepare(level, name))), SoundRooms.NAMES.stream().map(Showcase::sound)), Stream.of(
             new View("room", 13.6, 2.6, 8, 122, 4), new View("lamps", 8.5, 2.4, 7, 158, -4), new View("motor", 7.6, 2.4, 4.6, 58, 22),
             // The same view of the editor's test room as this preview: picture x.png from 9.3 2.7 7.3 to 2.5 2 1.5
             // The Phase 3 hall, from its way in to the elevator
@@ -300,6 +300,12 @@ public final class Showcase {
     private static View range(String name) {
         BlockPos at = RANGE.subtract(ROOM);
         return new View("shoot-" + name, at.getX() + 4.5, at.getY() + 1.62, at.getZ() + 1.5, 0, 0).after(50, level -> Range.build(level, RANGE, name));
+    }
+
+    /** Somewhere to listen to shots, see {@link SoundRooms}. */
+    private static View sound(String name) {
+        Vec3 ear = SoundRooms.ear(name).subtract(Vec3.atLowerCornerOf(ROOM));
+        return new View(SoundRooms.PREFIX + name, ear.x, ear.y, ear.z, 0, 0).after(SoundRooms.TIME, level -> SoundRooms.build(level, name));
     }
 
     /** Guards, seen from somewhere around the middle of {@link Post}. */
@@ -634,6 +640,7 @@ public final class Showcase {
             Course.slowDown(mc);
             Range.run(mc, player, VIEWS.get(view - 1).name.substring(6), due - ticks);
         }
+        if (view > 0 && VIEWS.get(view - 1).name.startsWith(SoundRooms.PREFIX)) SoundRooms.run(mc, player, VIEWS.get(view - 1).name, due - ticks);
         if (view > 0 && VIEWS.get(view - 1).name.startsWith(Screens.PREFIX)) Screens.run(mc, player, VIEWS.get(view - 1).name.substring(Screens.PREFIX.length()), ticks - due + VIEWS.get(view - 1).delay);
         if (ticks == 40) mc.getSingleplayerServer().execute(() -> prepare(player));
         if (inventoryAt > 0 && view > 0 && VIEWS.get(view - 1).name.equals("inventory-field")) point(mc, 1, 1);
