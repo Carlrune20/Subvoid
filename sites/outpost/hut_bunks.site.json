@@ -17,12 +17,12 @@
     "r": "subvoid:container_door[facing=south,hinge=right,open=false]",
     "h": "subvoid:ochre_siding[axis=y]",
     "f": "subvoid:framed_window[axis=z]",
-    "T": "subvoid:terminal[active=false,facing=east,glass=whole,phosphor=green]",
     "g": "subvoid:ceiling_light[active=false,face=ceiling,facing=north,glass=whole]",
     "u": "subvoid:corrugated_steel[axis=x]",
     "s": "subvoid:steel_i_beam[axis=y,turned=false]",
     "R": "subvoid:router[active=false,facing=south]",
-    "d": "subvoid:dish[active=false,facing=south]"
+    "d": "subvoid:dish[active=false,facing=south]",
+    "j": "subvoid:laptop[active=false,facing=east,open=true]"
   },
   "layers": [
     [
@@ -63,7 +63,7 @@
       " ehhfhhhe ",
       " h    tth ",
       " h  R   h ",
-      " hT   tth ",
+      " hj   tth ",
       " h      h ",
       " h      h ",
       " h      h ",

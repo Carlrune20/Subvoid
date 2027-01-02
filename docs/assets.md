@@ -27,6 +27,7 @@ The first, rusty set is in `art/worn/`. It is for run-down places later, and is 
 
 | Block | Model files in `models/block/` | Notes |
 | --- | --- | --- |
+| Office furniture, field laptop, desk computer | `office_*.json`, `desk_*.json`, `filing_cabinet.json`, `laptop*.json` | After the sheets for offices and the laptop. Partition, whiteboard, printer, water cooler, plant and coffee machine are plain, because there is no art for them yet |
 | Crates, cases | `*_cargo_crate.json`, `ammo_case.json`, `medical_case.json` | The sign for medicine is ours, because the red cross belongs to someone |
 | Lockers, rack, fridge, safe | `bolted_locker*.json`, `cage_locker*.json`, `weapon_rack*.json`, `lab_fridge*.json`, `armory_safe*.json` | Made of parts: the box, the bolts or the open door, and the lock. `electronic_lock_*.json` is the lock of the cage and the fridge, in dark, amber and green |
 | Concrete, steel plate | `concrete.json`, `steel_plate.json` | The same picture on every side, which repeats without a seam |

@@ -17,11 +17,11 @@
     "a": "subvoid:braced_bulkhead",
     "w": "subvoid:wire_mesh_glass",
     "m": "subvoid:medical_case[facing=east]",
-    "n": "subvoid:terminal[active=false,facing=north,glass=whole,phosphor=green]",
     "p": "subvoid:blue_steel_plates",
     "c": "subvoid:ceiling_light[active=false,face=ceiling,facing=north,glass=whole]",
     "f": "subvoid:ceiling_strip_fixture[active=false,face=ceiling,facing=north,glass=whole]",
-    "o": "subvoid:reinforced_concrete"
+    "o": "subvoid:reinforced_concrete",
+    "d": "subvoid:laptop[active=false,facing=north,open=true]"
   },
   "layers": [
     [
@@ -75,7 +75,7 @@
       "tl    w  w     t",
       "ty    w  w     t",
       "ty    w  w     t",
-      "tl    w  w  n  t",
+      "tl    w  w  d  t",
       "ttttttt  ttttttt"
     ],
     [

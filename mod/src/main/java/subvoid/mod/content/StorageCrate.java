@@ -23,11 +23,15 @@ import net.minecraft.world.level.block.entity.RandomizableContainerBlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.shapes.VoxelShape;
+import org.jetbrains.annotations.Nullable;
 
 /** Holds rows of nine stacks of items, and may start with random loot. */
 public final class StorageCrate extends RandomizableContainerBlockEntity {
+    private static final String SETTINGS = "settings";
     private final int rows;
     private NonNullList<ItemStack> items;
+    /** What is written on the paper that someone left in it, until the first one looks. */
+    private String note = "";
 
     public StorageCrate(BlockPos pos, BlockState state) {
         super(Content.CRATE.get(), pos, state);
@@ -49,6 +53,10 @@ public final class StorageCrate extends RandomizableContainerBlockEntity {
     protected void saveAdditional(CompoundTag tag, HolderLookup.Provider registries) {
         super.saveAdditional(tag, registries);
         if (!trySaveLootTable(tag)) ContainerHelper.saveAllItems(tag, items, registries);
+        if (note.isEmpty()) return;
+        CompoundTag settings = new CompoundTag();
+        settings.putString(Locker.NOTE, note);
+        tag.put(SETTINGS, settings);
     }
 
     @Override
@@ -56,6 +64,21 @@ public final class StorageCrate extends RandomizableContainerBlockEntity {
         super.loadAdditional(tag, registries);
         items = NonNullList.withSize(getContainerSize(), ItemStack.EMPTY);
         if (!tryLoadLootTable(tag)) ContainerHelper.loadAllItems(tag, items, registries);
+        note = tag.getCompound(SETTINGS).getString(Locker.NOTE);
+    }
+
+    /** The paper comes with the loot. */
+    @Override
+    public void unpackLootTable(@Nullable Player player) {
+        // It asks for itself again while it fills
+        String left = note;
+        note = "";
+        super.unpackLootTable(player);
+        if (left.isEmpty()) return;
+        int free = 0;
+        while (free < items.size() - 1 && !items.get(free).isEmpty()) free++;
+        items.set(free, NoteItem.of(left));
+        setChanged();
     }
 
     @Override public void startOpen(Player player) { sound(player, 0.8f); }

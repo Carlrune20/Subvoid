@@ -13,13 +13,14 @@
     "o": "subvoid:olive_cargo_crate[facing=west]",
     "i": "subvoid:olive_cargo_crate[facing=east]",
     "g": "subvoid:steel_storage_crate[facing=north]",
-    "p": "subvoid:steel_plate",
     "y": "subvoid:rusty_cargo_crate[facing=north]",
     "b": "subvoid:lab_panel_bolted",
-    "m": "subvoid:terminal[active=false,facing=north,glass=whole,phosphor=green]",
     "n": "subvoid:teal_panel",
     "c": "subvoid:ceiling_light[active=false,face=ceiling,facing=north,glass=whole]",
-    "f": "subvoid:ceiling_strip_fixture[active=false,face=ceiling,facing=north,glass=whole]"
+    "f": "subvoid:ceiling_strip_fixture[active=false,face=ceiling,facing=north,glass=whole]",
+    "d": "subvoid:desk_computer[active=false,facing=north,glass=whole,phosphor=green]",
+    "j": "subvoid:office_chair[facing=south]",
+    "h": "subvoid:office_desk[facing=north,left=false,right=false]"
   },
   "layers": [
     [
@@ -54,8 +55,8 @@
       "a              a",
       "a             sa",
       "a             oa",
-      "au            _a",
-      "aig p      y  sa",
+      "au  j         _a",
+      "aig h      y  sa",
       "aaaaaaa  aaaaaaa"
     ],
     [
@@ -73,7 +74,7 @@
       "b             sb",
       "b             _b",
       "b             rb",
-      "be  m         sb",
+      "be  d         sb",
       "bbbbbbb  bbbbbbb"
     ],
     [
