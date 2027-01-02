@@ -256,6 +256,43 @@ final class Yard {
         level.getServer().tickRateManager().setFrozen(false);
     }
 
+    /** An office with everything that there is for one, and computers of each kind. */
+    static void office(ServerLevel level, BlockPos at) {
+        Yard yard = new Yard(level, at);
+        yard.clear(16);
+        for (int x = 0; x < 14; x++) for (int z = 0; z < 9; z++) for (int y = -1; y < 4; y++) {
+            if (y == -1) yard.set(x, y, z, named(x > 6 ? "office_carpet" : "checkered_tile"));
+            else if (x == 0 || x == 13 || z == 0) yard.set(x, y, z, named(x == 0 ? "fabric_panel_blue" : x < 7 ? "fabric_panel_sand" : "fabric_panel_gray"));
+        }
+        for (int x = 0; x < 14; x++) for (int z = 0; z < 7; z++) if (x % 4 == 2 && z % 3 == 1) yard.lit(x, 4, z, "office_ceiling_light", Direction.SOUTH, "white", Direction.UP); else yard.set(x, 4, z, named("office_ceiling"));
+        for (int z = 5; z < 9; z++) for (int y = 0; y < 3; y++) yard.set(13, y, z, named("office_window"));
+        String[] desks = {"office_desk", "office_desk_drawers", "office_desk", "office_desk"};
+        for (int x = 0; x < desks.length; x++) yard.set(2 + x, 0, 2, facing(desks[x], Direction.SOUTH));
+        yard.set(2, 1, 2, facing("laptop", Direction.SOUTH));
+        yard.set(4, 1, 2, facing("desk_computer", Direction.SOUTH));
+        yard.set(3, 1, 2, facing("desk_phone", Direction.SOUTH));
+        yard.set(5, 1, 2, facing("desk_papers", Direction.SOUTH));
+        for (int x : new int[] {2, 4}) yard.set(x, 0, 3, facing("office_chair", Direction.NORTH));
+        for (int z = 1; z < 4; z++) yard.set(6, 0, z, named("cubicle_partition"));
+        String[] wall = {"filing_cabinet", "office_locker", "water_cooler", "office_plant", "waste_bin"};
+        for (int x = 0; x < wall.length; x++) yard.set(7 + x, 0, 1, facing(wall[x], Direction.SOUTH));
+        yard.set(7, 1, 1, facing("office_printer", Direction.SOUTH));
+        yard.set(8, 1, 1, facing("office_locker", Direction.SOUTH));
+        yard.set(12, 0, 1, facing("office_desk", Direction.SOUTH));
+        yard.set(12, 1, 1, facing("coffee_machine", Direction.SOUTH));
+        yard.set(3, 2, 1, facing("whiteboard", Direction.SOUTH));
+        yard.set(10, 2, 1, facing("notice_board", Direction.SOUTH));
+        yard.set(12, 0, 3, facing("book_shelf", Direction.WEST));
+        yard.set(9, 0, 4, facing("office_desk", Direction.SOUTH));
+        yard.set(10, 0, 4, facing("office_desk", Direction.SOUTH));
+        yard.set(9, 1, 4, facing("laptop", Direction.SOUTH).setValue(BlockStateProperties.OPEN, false));
+        level.updateNeighborsAt(at, Blocks.AIR);
+        level.setDayTime(6000);
+        level.getServer().tickRateManager().setFrozen(false);
+    }
+
+    private static BlockState facing(String name, Direction facing) { return named(name).setValue(BlockStateProperties.HORIZONTAL_FACING, facing); }
+
     /** What is in the containers of {@link #containers}, by their places in the row. */
     static final int CRATES = 2, LOCKER = 6, CAGE = 8, RACK = 9, FRIDGE = 11, SAFE = 12;
 

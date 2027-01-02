@@ -1,0 +1,19 @@
+{
+  "variants": {
+    "facing=north": {
+      "model": "subvoid:block/water_cooler"
+    },
+    "facing=east": {
+      "model": "subvoid:block/water_cooler",
+      "y": 90
+    },
+    "facing=south": {
+      "model": "subvoid:block/water_cooler",
+      "y": 180
+    },
+    "facing=west": {
+      "model": "subvoid:block/water_cooler",
+      "y": 270
+    }
+  }
+}

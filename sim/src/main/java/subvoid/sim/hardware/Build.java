@@ -28,7 +28,7 @@ public record Build(String problem, int steps, int memory, long constant, long w
                     boolean network, int radio, int control, boolean shielded) {
     /** Sessions for each graphics card, and for a computer with a screen of its own. */
     public static final int CARD_TTYS = 2;
-    private static final int TABLET_STEPS = 80, TABLET_MEMORY = 32_768, TABLET_WATTS = 4, SCREEN_WATTS = 22, ROUTER_STEPS = 60, ROUTER_MEMORY = 16_384, ROUTER_WATTS = 12;
+    private static final int TABLET_STEPS = 80, TABLET_MEMORY = 32_768, TABLET_WATTS = 4, SCREEN_WATTS = 22, LAPTOP_WATTS = 8, ROUTER_STEPS = 60, ROUTER_MEMORY = 16_384, ROUTER_WATTS = 12;
     private static final long MILLI = 1000, UNLIMITED = Long.MAX_VALUE / 4;
 
     /**
@@ -61,6 +61,7 @@ public record Build(String problem, int steps, int memory, long constant, long w
             constant += ROUTER_WATTS;
         }
         if (housing == Housing.TERMINAL) constant += SCREEN_WATTS;
+        if (housing == Housing.LAPTOP) constant += LAPTOP_WATTS;
         Fitted supply = best(working, Role.SUPPLY), radio = best(working, Role.RADIO);
         String problem = housing.open() && sockets == null ? "no mainboard" : housing.open() && supply == null ? "no power supply" : steps == 0 ? "no processor" : memory == 0 ? "no memory" : null;
         int control = working.stream().filter(f -> f.part().role == Role.CONTROL).mapToInt(f -> f.part().number(0)).min().orElse(0);
@@ -78,7 +79,7 @@ public record Build(String problem, int steps, int memory, long constant, long w
     }
 
     private static int ttys(Housing housing, List<Fitted> working) {
-        if (housing == Housing.TERMINAL || housing == Housing.TABLET) return CARD_TTYS;
+        if (housing == Housing.TERMINAL || housing == Housing.LAPTOP || housing == Housing.TABLET) return CARD_TTYS;
         return housing.chip != null || housing == Housing.ROUTER ? 1 : CARD_TTYS * (int) working.stream().filter(f -> f.part().role == Role.GRAPHICS).count();
     }
 

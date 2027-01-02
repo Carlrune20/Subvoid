@@ -46,6 +46,19 @@ public record Mods(Set<Mod> fitted, int laser) {
         return fitted;
     }
 
+    /** The same with one more thing, which takes the place of whatever was there. */
+    Mods with(Mod mod, int laser) {
+        Set<Mod> now = EnumSet.of(mod);
+        for (Mod other : fitted) if (other.place != mod.place) now.add(other);
+        return new Mods(now, mod == Mod.LASER ? laser : this.laser);
+    }
+
+    Mods without(Mod mod) {
+        Set<Mod> now = EnumSet.noneOf(Mod.class);
+        for (Mod other : fitted) if (other != mod) now.add(other);
+        return new Mods(now, laser);
+    }
+
     Gun on(Gun gun) {
         for (Mod mod : Mod.values()) if (has(mod)) gun = mod.on(gun);
         return gun;

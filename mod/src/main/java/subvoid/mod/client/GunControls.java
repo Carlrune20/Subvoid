@@ -37,6 +37,11 @@ final class GunControls {
     static final KeyMapping RELOAD = new KeyMapping("key.subvoid.reload", InputConstants.Type.KEYSYM, GLFW.GLFW_KEY_R, "key.categories.subvoid");
     static final KeyMapping OTHER = new KeyMapping("key.subvoid.next_ammo", InputConstants.Type.KEYSYM, GLFW.GLFW_KEY_V, "key.categories.subvoid");
 
+    static final KeyMapping PARTS = new KeyMapping("key.subvoid.parts", InputConstants.Type.KEYSYM, GLFW.GLFW_KEY_B, "key.categories.subvoid");
+    /** Minecraft uses this one for the off hand, which the mod does not have. */
+    static final KeyMapping FLASHLIGHT = new KeyMapping("key.subvoid.flashlight", InputConstants.Type.KEYSYM, GLFW.GLFW_KEY_F, "key.categories.subvoid");
+    static final KeyMapping LASER = new KeyMapping("key.subvoid.laser", InputConstants.Type.KEYSYM, GLFW.GLFW_KEY_G, "key.categories.subvoid");
+
     /** How far behind the server others are shown, in ticks: the game moves them smoothly from one place it hears of to the next. */
     static final double BEHIND = 4;
     /** A click this long before the gun is ready still counts, in milliseconds. */
@@ -68,6 +73,9 @@ final class GunControls {
     static void onKeys(RegisterKeyMappingsEvent event) {
         event.register(RELOAD);
         event.register(OTHER);
+        event.register(PARTS);
+        event.register(FLASHLIGHT);
+        event.register(LASER);
     }
 
     // What others need to know
@@ -200,6 +208,18 @@ final class GunControls {
         if (loading > 0 && (--loading == 0 || !Shooting.free(player))) loading = 0;
         while (RELOAD.consumeClick()) load(player, false);
         while (OTHER.consumeClick()) load(player, true);
+        while (FLASHLIGHT.consumeClick()) light(player, Mod.FLASHLIGHT);
+        while (LASER.consumeClick()) light(player, Mod.LASER);
+        while (PARTS.consumeClick()) if (gun != null && minecraft.screen == null && !busy(player)) minecraft.setScreen(new GunScreen());
+    }
+
+    private static void light(LocalPlayer player, Mod mod) {
+        if (!Guns.mods(held).has(mod)) return;
+        boolean on = !Guns.lit(held, mod);
+        // At once, and the server will say the same
+        Guns.light(held, mod, on);
+        PacketDistributor.sendToServer(new GunInput.Light(mod, on));
+        player.playNotifySound(Guns.sound("gun.switch"), SoundSource.PLAYERS, 1, on ? 1.05f : 0.95f);
     }
 
     private static void load(LocalPlayer player, boolean other) {

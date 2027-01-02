@@ -1,0 +1,27 @@
+{
+  "parent": "minecraft:block/block",
+  "render_type": "minecraft:translucent",
+  "textures": {"particle": "subvoid:block/office_window", "t": "subvoid:block/office_window"},
+  "elements": [
+    { "from": [7.8, 0.8, 0], "to": [8.2, 15.2, 16], "faces": {
+      "west": {"texture": "#t", "uv": [1.25, 0.25, 9.25, 7.5]},
+      "east": {"texture": "#t", "uv": [1.25, 0.25, 9.25, 7.5]}
+    } },
+    { "from": [7.4, 15.2, 0], "to": [8.6, 16, 16], "faces": {
+      "down": {"texture": "#t", "uv": [0.25, 0.25, 0.75, 8.25]},
+      "up": {"texture": "#t", "uv": [0.25, 0.25, 0.75, 8.25], "cullface": "up"},
+      "north": {"texture": "#t", "uv": [13.0, 8.75, 13.5, 9.25], "cullface": "north"},
+      "south": {"texture": "#t", "uv": [13.0, 8.75, 13.5, 9.25], "cullface": "south"},
+      "west": {"texture": "#t", "uv": [0.25, 8.75, 8.25, 9.25]},
+      "east": {"texture": "#t", "uv": [0.25, 8.75, 8.25, 9.25]}
+    } },
+    { "from": [7.4, 0, 0], "to": [8.6, 0.8, 16], "faces": {
+      "down": {"texture": "#t", "uv": [0.25, 0.25, 0.75, 8.25], "cullface": "down"},
+      "up": {"texture": "#t", "uv": [0.25, 0.25, 0.75, 8.25]},
+      "north": {"texture": "#t", "uv": [13.0, 8.75, 13.5, 9.25], "cullface": "north"},
+      "south": {"texture": "#t", "uv": [13.0, 8.75, 13.5, 9.25], "cullface": "south"},
+      "west": {"texture": "#t", "uv": [0.25, 8.75, 8.25, 9.25]},
+      "east": {"texture": "#t", "uv": [0.25, 8.75, 8.25, 9.25]}
+    } }
+  ]
+}

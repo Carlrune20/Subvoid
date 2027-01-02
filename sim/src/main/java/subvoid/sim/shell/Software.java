@@ -6,6 +6,7 @@ import java.util.TreeMap;
 
 /** Programs that people find on disks. Each disk holds one package for {@code pkg install}. */
 public enum Software {
+    MAP("Surveyor map", Disk.Kind.FLASH, "A map of the land with its areas and sites. Type map, and ? shows the keys.", Map.of("bin/map", Lodestar.PROGRAM + "map\n")),
     LIFT("Elevator controller", Disk.Kind.CD, "Shows where every elevator is, and sends them to a floor.", Map.of("bin/lift", """
             # Elevator controller. lift shows a menu, and lift NAME FLOOR goes there at once.
             find() { lifts=(); for d in $(devices | grep ' elevator ' | cut -d ' ' -f 1); do lifts+=($d); done; }
@@ -133,6 +134,14 @@ public enum Software {
         String folder = Packages.FOLDER + "/" + id() + "/";
         files.forEach((path, text) -> all.put(folder + path, text));
         all.put(folder + Packages.ABOUT, title + "\n" + about + "\n");
+        return all;
+    }
+
+    /** The files of a computer that has it installed. */
+    public Map<String, String> installed() {
+        TreeMap<String, String> all = new TreeMap<>();
+        files.forEach((path, text) -> all.put(Packages.place(path), text));
+        all.put(Packages.RECORDS + "/" + id(), String.join("\n", all.keySet()) + "\n");
         return all;
     }
 

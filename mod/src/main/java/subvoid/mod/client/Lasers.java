@@ -21,11 +21,11 @@ import subvoid.mod.arms.Shooting;
 import subvoid.mod.guard.Guard;
 import subvoid.sim.arms.Mod;
 
-/** The lines of lasers. They are only on while someone aims, so that a line in the dark is a warning. */
+/** The lines of lasers, and the glare of flashlights that others hold. Guards only switch their lasers on while they aim, so that a line in the dark is a warning. */
 @EventBusSubscriber(modid = Subvoid.ID, value = Dist.CLIENT)
 final class Lasers {
     private static final double REACH = 64, SEEN = 80, WIDTH = 0.006, DOT = 0.025;
-    private static final int NEAR = 110, FAR = 45, BRIGHT = 255;
+    private static final int NEAR = 110, FAR = 45, BRIGHT = 255, GLARE = 0xFFF6E0;
 
     private Lasers() {}
 
@@ -40,15 +40,32 @@ final class Lasers {
             if (!(entity instanceof LivingEntity holder) || !holder.isAlive() || holder.distanceToSqr(eye) > SEEN * SEEN) continue;
             Mods mods = Guns.mods(holder.getMainHandItem());
             boolean own = holder == minecraft.player;
-            if (!mods.has(Mod.LASER) || !(own ? GunControls.aim() > 0.5 : Shooting.stance(holder).aiming()) || holder instanceof Guard guard && guard.raised(part) > 0) continue;
+            if (!own && Guns.lit(holder, Mod.FLASHLIGHT)) glare(source.getBuffer(RenderType.lightning()), holder, eye, part);
+            // While the gun is down, the line would not be where it points
+            if (!Guns.lit(holder, Mod.LASER) || (own ? GunControls.busy(minecraft.player) : Shooting.stance(holder).reloading()) || holder.isSprinting() || holder instanceof Guard guard && guard.raised(part) > 0) continue;
             boolean firstPerson = own && minecraft.options.getCameraType().isFirstPerson();
             if (firstPerson && GunControls.scoped()) continue;
             Held.Gun held = Held.of(holder);
-            Vec3 from = holder.getEyePosition(part), way = holder.getViewVector(part), start = firstPerson ? Shots.muzzle(minecraft) : held == null ? Shots.barrel(from, holder.getViewYRot(part), holder.getViewXRot(part)) : held.laser(), end = end(holder, from, way);
+            Vec3 from = holder.getEyePosition(part), way = holder.getViewVector(part), start = firstPerson ? Shots.held(minecraft, GunView.laser()) : held == null ? Shots.barrel(from, holder.getViewYRot(part), holder.getViewXRot(part)) : held.laser(), end = end(holder, from, way);
             line(source.getBuffer(RenderType.lightning()), start.subtract(eye), end.subtract(eye), mods.laser());
             if (Shine.collecting()) dot(Shine.into(Shine.BUFFERS).getBuffer(RenderType.lightning()), end.subtract(eye), mods.laser());
         }
         source.endBatch(RenderType.lightning());
+    }
+
+    /** Bright when it points at the eye. */
+    private static void glare(VertexConsumer buffer, LivingEntity holder, Vec3 eye, float part) {
+        Held.Gun held = Held.of(holder);
+        if (held == null) return;
+        Vec3 at = held.lamp().subtract(eye);
+        double facing = -at.normalize().dot(holder.getViewVector(part));
+        if (facing <= 0) return;
+        double size = 0.03 + 0.16 * Math.pow(facing, 12) * (1 + at.length() / 24);
+        for (double turn = 0; turn < Math.PI; turn += Math.PI / 4) {
+            Vec3 across = at.cross(new Vec3(0, 1, 0)).normalize(), out = across.scale(Math.cos(turn)).add(across.cross(at).normalize().scale(Math.sin(turn))).scale(size);
+            Shots.ribbon(buffer, at, at.add(out), GLARE, 0.02, BRIGHT, 0);
+            Shots.ribbon(buffer, at, at.subtract(out), GLARE, 0.02, BRIGHT, 0);
+        }
     }
 
     private static Vec3 end(LivingEntity holder, Vec3 from, Vec3 way) {
