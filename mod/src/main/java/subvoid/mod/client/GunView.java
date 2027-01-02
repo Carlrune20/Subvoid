@@ -49,7 +49,8 @@ final class GunView {
     private static final Map<String, Places> PLACES = Map.ofEntries(Map.entry("cs_p04", new Places(13.9, 11.6, 0)), Map.entry("br_r50", new Places(15.1, 11, -1.5)), Map.entry("vx_k19", new Places(14.45, 10.6, -5)),
             Map.entry("vx_sm2", new Places(14.4, 10.6, -10)), Map.entry("cs_pd9", new Places(16.1, 10.7, -7)), Map.entry("br_sg12", new Places(14.15, 11, -14.5)), Map.entry("cs_sg8", new Places(15, 11, -13.5)),
             Map.entry("cs_cr3", new Places(14.65, 10.4, -7.5)), Map.entry("kd_ar14", new Places(15.4, 10.4, -13.5)), Map.entry("cs_ar20", new Places(15.25, 10.2, -15)), Map.entry("kd_br7", new Places(14.65, 10.4, -14.5)),
-            Map.entry("kd_dm11", new Places(15.4, 10.4, -16.5)), Map.entry("kd_sr40", new Places(15.7, 10.5, -16.5)), Map.entry("br_mg6", new Places(16.4, 10.6, -16)), Map.entry("ux_rg9", new Places(15.7, 10.1, -16.5)));
+            Map.entry("kd_dm11", new Places(15.4, 10.4, -16.5)), Map.entry("kd_sr40", new Places(15.7, 10.5, -16.5)), Map.entry("br_mg6", new Places(16.4, 10.6, -16)), Map.entry("ux_pr3", new Places(16.9, 9.9, -9)),
+            Map.entry("ux_rg9", new Places(15.7, 10.1, -16.5)));
 
     /**
      * Where things are fitted to a gun, in the units of its model.

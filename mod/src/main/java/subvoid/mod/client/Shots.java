@@ -14,8 +14,6 @@ import net.minecraft.client.renderer.RenderType;
 import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.core.particles.BlockParticleOption;
 import net.minecraft.core.particles.ParticleTypes;
-import net.minecraft.sounds.SoundEvent;
-import net.minecraft.sounds.SoundSource;
 import net.minecraft.util.Mth;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.Entity;
@@ -47,7 +45,6 @@ final class Shots {
     /** Moving the player's own flash closer and making it smaller by the same amount looks the same, but puts it in front of the gun. */
     private static final double NEARER = 0.6;
     private static final int BRASS = 0xFFC46A, COIL = 0x6FE8FF, SPARKS = 7, DUST = 8;
-    private static final float LOUD = 5, HUSHED = 1.2f, HIGHER = 1.3f;
     private static final double HAND_FOV = 70, LAST_STEP = 0.02;
 
     /** The rows of the picture with the flashes, how far each reaches from its middle, in blocks, and how much it lights up the room. */
@@ -65,7 +62,7 @@ final class Shots {
             return switch (gun.sound()) {
                 case "pistol", "smg" -> SMALL;
                 case "shotgun", "sniper", "machine_gun" -> BIG;
-                case "coil" -> COIL;
+                case "coil", "pulse" -> COIL;
                 default -> STAR;
             };
         }
@@ -105,8 +102,8 @@ final class Shots {
         GunInput.Aimed aimed = shot.aimed();
         Held.Gun held = shooter instanceof LivingEntity holder ? Held.of(holder) : null;
         Vec3 muzzle = own && minecraft.options.getCameraType().isFirstPerson() ? muzzle(minecraft) : held == null ? barrel(aimed.from(), aimed.yaw(), aimed.pitch()) : held.muzzle();
-        int color = gun.sound().equals("coil") ? COIL : BRASS;
-        play(level, muzzle, Guns.sound("gun." + gun.sound()), shot.quiet() ? HUSHED : LOUD, shot.quiet() ? HIGHER : 1, own);
+        int color = gun.sound().equals("coil") || gun.sound().equals("pulse") ? COIL : BRASS;
+        GunSounds.shot(level, shot.shooter(), muzzle, gun.sound(), shot.quiet());
         // Never the same picture twice in a row.
         lastPicture = (lastPicture + 1 + level.random.nextInt(PICTURES - 1)) % PICTURES;
         if (!shot.quiet()) Torches.flash(muzzle, Fire.of(gun).light, color, own);
@@ -130,12 +127,6 @@ final class Shots {
     /** About where someone else holds the end of their barrel. */
     static Vec3 barrel(Vec3 eyes, float yaw, float pitch) { return eyes.add(Vec3.directionFromRotation(pitch, yaw).scale(1.1)).add(Vec3.directionFromRotation(0, yaw + 90).scale(0.3)).subtract(0, 0.2, 0); }
 
-    private static void play(ClientLevel level, Vec3 at, SoundEvent sound, float volume, boolean own) { play(level, at, sound, volume, 1, own); }
-
-    private static void play(ClientLevel level, Vec3 at, SoundEvent sound, float volume, float pitch, boolean own) {
-        level.playLocalSound(at.x, at.y, at.z, sound, SoundSource.PLAYERS, volume, pitch * (0.96f + level.random.nextFloat() * 0.08f), !own);
-    }
-
     private static void strike(ClientLevel level, Bullets.Struck struck, boolean loud) {
         Vec3 out = Vec3.atLowerCornerOf(struck.face().getNormal()), at = struck.at().add(out.scale(LAST_STEP));
         for (int i = 0; i < DUST; i++) level.addParticle(new BlockParticleOption(ParticleTypes.BLOCK, struck.block()), at.x, at.y, at.z, scatter(level, out.x), scatter(level, out.y), scatter(level, out.z));
@@ -143,7 +134,7 @@ final class Shots {
             Particle spark = Minecraft.getInstance().particleEngine.createParticle(ParticleTypes.CRIT, at.x, at.y, at.z, scatter(level, out.x), scatter(level, out.y) + 0.1, scatter(level, out.z));
             if (spark != null) spark.setColor(1, 0.8f, 0.4f);
         } else level.addParticle(ParticleTypes.SMOKE, at.x, at.y, at.z, out.x * 0.03, out.y * 0.03 + 0.02, out.z * 0.03);
-        if (loud) play(level, at, Guns.sound(struck.metal() ? "impact.metal" : Bullets.tier(struck.block()) >= 3 ? "impact.concrete" : "impact.soft"), 1, false);
+        if (loud) GunSounds.play(level, at, Guns.sound(struck.metal() ? "impact.metal" : Bullets.tier(struck.block()) >= 3 ? "impact.concrete" : "impact.soft"), 1, 1);
     }
 
     private static double scatter(ClientLevel level, double out) { return out * 0.25 + (level.random.nextDouble() - 0.5) * 0.3; }
@@ -156,7 +147,7 @@ final class Shots {
             if (part <= 0 || part >= 1 || i == 1 && part * way.length() < CLOSE) continue;
             Vec3 at = from.add(way.scale(part));
             if (at.distanceTo(ear) > CLOSE) continue;
-            play(level, at, Guns.sound("bullet.flyby"), 1, true);
+            GunSounds.play(level, at, Guns.sound("bullet.flyby"), 1, 1);
             return;
         }
     }

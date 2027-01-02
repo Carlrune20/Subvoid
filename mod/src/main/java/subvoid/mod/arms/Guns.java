@@ -76,10 +76,13 @@ public final class Guns {
     static final ResourceKey<DamageType> BULLET = ResourceKey.create(Registries.DAMAGE_TYPE, Subvoid.id("bullet"));
 
     static {
-        for (String name : List.of("gun.pistol", "gun.revolver", "gun.smg", "gun.shotgun", "gun.rifle", "gun.marksman", "gun.sniper", "gun.machine_gun", "gun.coil", "gun.empty", "gun.reload_start", "gun.reload_end", "gun.shell",
+        for (String gun : List.of("pistol", "revolver", "smg", "shotgun", "rifle", "marksman", "sniper", "machine_gun", "pulse", "coil")) for (String way : List.of("", ".quiet")) register("gun." + gun + way);
+        for (String name : List.of("gun.empty", "gun.reload_start", "gun.reload_end", "gun.shell", "gun.part", "gun.switch", "echo.open", "echo.open_big", "echo.walls",
                 "impact.concrete", "impact.metal", "impact.soft", "impact.flesh", "bullet.flyby", "glass.crack", "glass.break",
-                "armor.hit", "armor.rattle", "melee.swing", "melee.cut", "melee.thud", "melee.wall", "melee.pry", "melee.wrench", "melee.forced")) SOUNDS.put(name, SOUND_EVENTS.register(name, () -> SoundEvent.createVariableRangeEvent(Subvoid.id(name))));
+                "armor.hit", "armor.rattle", "melee.swing", "melee.cut", "melee.thud", "melee.wall", "melee.pry", "melee.wrench", "melee.forced")) register(name);
     }
+
+    private static void register(String name) { SOUNDS.put(name, SOUND_EVENTS.register(name, () -> SoundEvent.createVariableRangeEvent(Subvoid.id(name)))); }
 
     private Guns() {}
 
@@ -135,7 +138,7 @@ public final class Guns {
 
     public static void load(ItemStack gun, Loaded loaded) { gun.set(LOADED, loaded); }
 
-    public static SoundEvent sound(String name) { return SOUNDS.get(SOUNDS.containsKey(name) ? name : "gun.pistol").get(); }
+    public static SoundEvent sound(String name) { return SOUNDS.get(SOUNDS.containsKey(name) ? name : name.endsWith(".quiet") ? "gun.pistol.quiet" : "gun.pistol").get(); }
 
     /** How often something can be shot. A cell has as many rounds as its charge is enough for. */
     static int rounds(ItemStack stack) { return stack.getItem() instanceof PowerCellItem ? PowerCell.shots(stack) : stack.getCount(); }

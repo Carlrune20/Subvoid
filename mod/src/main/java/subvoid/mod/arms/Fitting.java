@@ -2,7 +2,6 @@ package subvoid.mod.arms;
 
 import java.util.Set;
 import net.minecraft.server.level.ServerPlayer;
-import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
@@ -11,8 +10,6 @@ import subvoid.sim.arms.Mod;
 
 /** Puts parts on guns and takes them off. */
 public final class Fitting {
-    private static final float CLICK = 0.3f, HIGH = 1.8f;
-
     private Fitting() {}
 
     /** What someone carries that would fit, or nothing. */
@@ -39,7 +36,7 @@ public final class Fitting {
             if (!player.hasInfiniteMaterials()) part.shrink(1);
             for (Mod other : mods.fitted()) if (other.place == mod.place) keep(player, other, mods);
         }
-        player.level().playSound(null, player.blockPosition(), Guns.sound("gun.shell"), SoundSource.PLAYERS, 1, 1);
+        player.level().playSound(null, player.blockPosition(), Guns.sound("gun.part"), SoundSource.PLAYERS, 1, 1);
         return true;
     }
 
@@ -55,6 +52,6 @@ public final class Fitting {
         ItemStack gun = player.getMainHandItem();
         if (!Guns.canBeLit(mod) || !Guns.mods(gun).has(mod) || Guns.lit(gun, mod) == on) return;
         Guns.light(gun, mod, on);
-        player.level().playSound(player, player.blockPosition(), SoundEvents.LEVER_CLICK, SoundSource.PLAYERS, CLICK, HIGH);
+        player.level().playSound(player, player.blockPosition(), Guns.sound("gun.switch"), SoundSource.PLAYERS, 1, 1);
     }
 }

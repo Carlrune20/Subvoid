@@ -5,7 +5,6 @@ import net.minecraft.Util;
 import net.minecraft.client.KeyMapping;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.player.LocalPlayer;
-import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.util.Mth;
 import net.minecraft.world.InteractionHand;
@@ -220,7 +219,7 @@ final class GunControls {
         // At once, and the server will say the same
         Guns.light(held, mod, on);
         PacketDistributor.sendToServer(new GunInput.Light(mod, on));
-        player.playNotifySound(SoundEvents.LEVER_CLICK, SoundSource.PLAYERS, 0.3f, on ? 1.9f : 1.7f);
+        player.playNotifySound(Guns.sound("gun.switch"), SoundSource.PLAYERS, 1, on ? 1.05f : 0.95f);
     }
 
     private static void load(LocalPlayer player, boolean other) {

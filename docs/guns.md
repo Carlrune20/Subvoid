@@ -1,6 +1,6 @@
 # Guns
 
-Fifteen guns shoot. Lasers, rockets and the heavy sniper can only be carried for now.
+Sixteen guns shoot. The laser pistol, rockets and the heavy sniper can only be carried for now.
 
 | Control | What it does |
 | --- | --- |
@@ -55,13 +55,13 @@ shoots, `Bullets.damage` is what does this to a block.
 Loose rounds go straight from the inventory into the gun. The pump shotgun takes them one by one, and shooting interrupts that.
 Armor-piercing rounds have 1 more power and 25% less damage. Hollow-point rounds have 1 less power and 30% more damage.
 
-The railgun takes its shots out of [lithium cells](batteries.md), which stay when they are empty.
+The railgun and the plasma rifle take their shots out of [lithium cells](batteries.md), which stay when they are empty.
 
 Guns do not wear out or jam.
 
 ## Parts
 
-Every gun that shoots, except for the railgun, has room for parts. They are items. Hold the gun, press B and click a place on it to fit a part that you carry. Click it again to get the part back.
+Every gun that shoots, except for the railgun and the plasma rifle, has room for parts. They are items. Hold the gun, press B and click a place on it to fit a part that you carry. Click it again to get the part back.
 Parts lie where guns lie, and are on the guns of some [guards](guards.md), who drop them sometimes.
 
 | Part | What it does | Fits |
@@ -70,7 +70,7 @@ Parts lie where guns lie, and are on the guns of some [guards](guards.md), who d
 | Laser | 40% less spread from the hip. The line shows while it is on, for others too. Guards only switch it on to aim | All |
 | Holographic sight | 15% less spread with the sights up, and a little zoom. Its ring stays on the target when you look through it from the side | Most long guns without a scope of their own |
 | Scope | Three times closer and 40% less spread, but slower to get up. It goes where the sight goes | Rifles with a rail, shotguns, the machine gun |
-| Suppressor | Shots are heard up to 14 blocks away instead of 64, without a flash. 10% less range | All but the revolver, shotguns and the machine gun |
+| Suppressor | Guards hear shots up to 14 blocks away instead of 64, and players up to 16 instead of 80, without a flash. 10% less range | All but the revolver, shotguns and the machine gun |
 
 The tags `subvoid:fits/<part>` say which guns take a part. Where it sits on each gun is in `GunView.java`. On the gun, parts are the component `subvoid:mods`, and `subvoid:lit` has those that are on:
 `/give @s subvoid:cs_cr3[subvoid:mods={fitted:["laser","sight"],laser:65280}]`. Their models are `models/item/mod_*.json`.
@@ -100,8 +100,10 @@ Every shot takes another picture, turned at random. The picture can have any siz
 
 ## Sounds
 
-The files in `assets/subvoid/sounds.json` are Minecraft's own for now. To replace one, put an `.ogg` file in `assets/subvoid/sounds` and name it
-there. Use mono and dry recordings, because the game places them in the world.
+Every kind of gun has several recordings of its shot, and never plays the same one twice in a row. They are in `assets/subvoid/sounds/gun`, and `sounds.json` names them. Use mono
+and dry recordings, because the game adds the room around them. `gun.<kind>.quiet` is the same gun with a suppressor. A new gun with a kind that is already there needs no new sounds.
+
+Bullets that pass within three blocks of someone can be heard. Shots in the open roll away over the land, and differently between tall walls. More about that is in [sound](sound.md).
 
 ## Lag
 
