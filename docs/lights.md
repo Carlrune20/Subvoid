@@ -48,6 +48,11 @@ are lost. If one of them does not reach the new place, everything stays as it is
 Lights from a [site](editor.md), and those from before this was possible, have their ports in fixed places: under a lamp and an emergency light, behind a
 work lantern, and on the left and right of all others. A wrench moves those too.
 
+## Darkness
+
+Where no light from a lamp or the sky comes, it is black, at any brightness in the options and with the world light on or off. Nights under the open
+sky keep their light, and it fades on the way into a cave or a building. Night vision works as usual.
+
 ## Kinds of lights
 
 | Light | Power | Lumens | Light level | Good for |

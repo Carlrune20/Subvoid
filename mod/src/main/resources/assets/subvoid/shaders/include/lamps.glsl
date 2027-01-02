@@ -22,6 +22,18 @@ vec3 lampShown(float all, float sky) {
     return texture(LightMap, vec2(min(all, 1.0) * 15.0 + 0.5, sky + 0.5) / 16.0).rgb * more;
 }
 
+// Whether light from the sky gets into the air between the camera and a place, from 0 to 1. Without it, there is no haze to see
+float openAir(vec3 here, vec3 normal) {
+    vec2 eye, room;
+    lampAt(vec3(0.0), eye);
+    lampAt(here + normal * 0.5, room);
+    if (room.g < 0.05) lampAt(here + normal * 0.06, room);
+    if (max(eye.g, room.g) < 0.05) return 1.0;
+    float sky = max(eye.r / max(eye.g, 0.05), room.r / max(room.g, 0.05));
+    vec3 edge = smoothstep(vec3(0.40), vec3(0.46), abs(here) / FIELD);
+    return max(smoothstep(0.0, 0.6, sky), max(edge.x, max(edge.y, edge.z)));
+}
+
 // The game lights everything as if all lamps were white and only the closest one counted. This is how much of each color is really there
 vec3 lampTint(vec3 here, vec3 normal) {
     vec2 room;
