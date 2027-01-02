@@ -18,7 +18,7 @@ code and [docs/assets.md](docs/assets.md) for the models and textures.
 [docs/hardware.md](docs/hardware.md) explains computers made of parts, [docs/terminals.md](docs/terminals.md) the shell they run, and [docs/microcontrollers.md](docs/microcontrollers.md) microcontrollers and tablets.
 [docs/wires.md](docs/wires.md) explains wires, [docs/data-switch.md](docs/data-switch.md) the data switch and the meter, [docs/networks.md](docs/networks.md) routers, addresses and mail, [docs/batteries.md](docs/batteries.md) batteries, and [docs/moving-blocks.md](docs/moving-blocks.md) elevators, doors and things that turn, which are welded from ordinary blocks.
 [docs/gears.md](docs/gears.md) explains gears, clutches, gearshifts and brakes, and [docs/lights.md](docs/lights.md) lights in any color.
-[docs/power-plants.md](docs/power-plants.md) explains power plants.
+[docs/power-plants.md](docs/power-plants.md) explains power plants, and [docs/high-voltage.md](docs/high-voltage.md) the lines that they feed.
 
 [docs/player.md](docs/player.md) explains health, hunger, medicine, loot bags, backpacks, lying down and climbing.
 [docs/skies.md](docs/skies.md) explains the skies and the light on the world, and [docs/materials.md](docs/materials.md) reflections, relief and shine.

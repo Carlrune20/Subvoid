@@ -19,4 +19,5 @@ than a block and a half onto it, and does not slow them down. Then both ends sta
 block gets in its way it hangs tighter, and if one end loses its surface it hangs on from the next place that holds it.
 
 The rest of a wire lies on surfaces. When a block is placed on a wire, or the block behind it goes away, the wire finds a new way within 6 blocks. It
-is cut only if there is none, or if its end is buried. A wire that carries more than 2,000 W burns through.
+is cut only if there is none, or if its end is buried. A wire that carries more than 2,000 W burns through. Heavy power
+wire takes 40,000 W, and [high-voltage cable](high-voltage.md) goes from one site to the next.

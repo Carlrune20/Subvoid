@@ -1,13 +1,13 @@
 # Places in the world
 
-Besides the [warehouses](warehouses.md), the world makes groups of buildings. Everything is on one grid, so nothing overlaps: about one place for every 450 by 450
+Besides the [warehouses](warehouses.md), the world makes groups of buildings. Everything is on one map of squares, so nothing overlaps: about one place for every 450 by 450
 blocks. New ones appear only in land that nobody has seen yet.
 
 | Place | Strength | What it is | Closest to the middle of the world |
 | --- | --- | --- | --- |
 | `outpost` | 1 | A hut, a tower and a yard in any order, with two or three guards | Anywhere |
 | `station` | 2 | A freight station: a hall, a signal box, a goods shed with a strong room, and trains between them | 300 blocks |
-| `plant` | 3 | A power plant that was switched off: turbine hall, cooling tower, control building and a locked store, behind a fence | 600 blocks |
+| `plant` | 3 | A power plant: two houses with a reactor each, an old turbine hall, cooling tower, control building and a locked store, behind a fence. It feeds the [lines](high-voltage.md) of its group | 600 blocks |
 | `base` | 4 | An army behind a wall with towers: command, armory, barracks and a power house, and two to four others. About 20 guards | 900 blocks |
 | `lab` | 4 | A white research complex: reception, servers, a bunker with cells and its own energy, and two to four of clean room, greenhouse, quarters and a big dish. The only place on this planet that can have advanced computer parts, and most have none | 1200 blocks |
 | `airfield` | 3 | A runway with planes that do not fly: a control tower, a hangar with a locked store, a waiting hall and fuel, and three to five of radar, cargo yard, helipad, a plane in repair and crew quarters | 700 blocks |
@@ -39,6 +39,7 @@ The first level is where people arrived and rested: a reception, a cafeteria, a 
   hidden in the files of the computer that knows the code of the weapon cage.
 - Each level has two rooms with batteries, one of them with generators, and each feeds about half of the level. The hall has batteries of its own. All of one half hangs on one wire,
   which burns above 2000 W.
+- The two reactors of a power plant on the ground have nine fuel assemblies and two rows of four turbines each. They make up to 80,000 W together, and as much as the sites of the group need. Their computers work like the one below.
 - The reactor under a power plant runs when a player finds it, and looks after itself. Its fuel stands in a pool of water with walls of glass, and control rods hang between it. A service
   on the computer in the hall moves them: deeper the hotter the fuel is, and all the way in when the water gets too hot or runs low. Four turbines drive a dynamo of about 1,800 W, which fills
   the batteries of the pumps and of the drive that holds the rods. Without power the rods fall in. The service writes the numbers to `/home/status`, where the info screens in the
