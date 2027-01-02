@@ -77,7 +77,7 @@ final class GunModel extends BakedModelWrapper<BakedModel> {
             RandomSource random = RandomSource.create(0);
             quads = new ArrayList<>(gun.getQuads(null, null, random, ModelData.EMPTY, null));
             for (Mod mod : Mod.values()) if (mods.has(mod)) {
-                Transformation moved = new Transformation(new Vector3f(0, (float) mounts.up(mod) / 16, (float) mounts.back(mod) / 16), null, null, null);
+                Transformation moved = new Transformation(new Vector3f((float) mounts.side(mod) / 16, (float) mounts.up(mod) / 16, (float) mounts.back(mod) / 16), null, null, null);
                 for (int side = 0; side <= 6; side++) quads.addAll(QuadTransformers.applying(moved).process(parts.get(mod).getQuads(null, side == 6 ? null : Direction.from3DDataValue(side), random, ModelData.EMPTY, null)));
             }
         }

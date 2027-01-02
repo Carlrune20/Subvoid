@@ -21,7 +21,7 @@ import subvoid.mod.Subvoid;
 @EventBusSubscriber(modid = Subvoid.ID, value = Dist.CLIENT)
 final class Held {
     /** Where a gun was a moment ago, in milliseconds. */
-    record Gun(Vec3 muzzle, Vec3 laser, long time) {}
+    record Gun(Vec3 muzzle, Vec3 laser, Vec3 lamp, long time) {}
 
     private static final long OLD = 150;
     private static final Map<LivingEntity, Gun> GUNS = new WeakHashMap<>();
@@ -47,10 +47,8 @@ final class Held {
     /** @param pose of a gun in a hand, which is seen from the camera */
     static void drawn(ItemDisplayContext context, PoseStack pose, GunView.Mounts mounts) {
         if (holder == null || context != ItemDisplayContext.THIRD_PERSON_RIGHT_HAND && context != ItemDisplayContext.THIRD_PERSON_LEFT_HAND) return;
-        GUNS.put(holder, new Gun(place(pose, mounts.muzzle(), mounts.end()), place(pose, mounts.under() - 1.45, mounts.front() - 0.1), Util.getMillis()));
+        GUNS.put(holder, new Gun(place(pose, new Vector3f(0, (float) (mounts.muzzle() / 16 - 0.5), (float) (mounts.end() / 16 - 0.5))), place(pose, mounts.laser()), place(pose, mounts.lamp()), Util.getMillis()));
     }
 
-    private static Vec3 place(PoseStack pose, double y, double z) {
-        return Minecraft.getInstance().gameRenderer.getMainCamera().getPosition().add(new Vec3(pose.last().pose().transformPosition(new Vector3f(0, (float) (y / 16 - 0.5), (float) (z / 16 - 0.5)))));
-    }
+    private static Vec3 place(PoseStack pose, Vector3f at) { return Minecraft.getInstance().gameRenderer.getMainCamera().getPosition().add(new Vec3(pose.last().pose().transformPosition(at))); }
 }

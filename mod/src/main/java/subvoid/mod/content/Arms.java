@@ -2,6 +2,7 @@ package subvoid.mod.content;
 
 import com.mojang.serialization.Codec;
 import java.util.ArrayList;
+import java.util.EnumMap;
 import java.util.List;
 import java.util.Map;
 import java.util.function.Supplier;
@@ -33,8 +34,10 @@ import subvoid.mod.arms.GunItem;
 import subvoid.mod.arms.Guns;
 import subvoid.mod.arms.MeleeItem;
 import subvoid.mod.arms.Mods;
+import subvoid.mod.arms.PartItem;
 import subvoid.mod.arms.Protection;
 import subvoid.mod.guard.GuardEgg;
+import subvoid.sim.arms.Mod;
 
 /** Weapons and armor. Their numbers are in the data files. Guns without any cannot shoot yet. */
 public final class Arms {
@@ -46,6 +49,11 @@ public final class Arms {
             "kd_br7", "kd_dm11", "kd_sr40", "cs_hs50", "br_mg6", "br_rl2", "ux_lp1", "ux_pr3", "ux_rg9");
     public static final List<DeferredItem<AmmoItem>> AMMO = Stream.of("ammo_9mm", "ammo_9mm_ap", "ammo_9mm_hp", "ammo_buckshot", "ammo_slug", "ammo_5_56mm", "ammo_5_56mm_ap", "ammo_5_56mm_hp", "ammo_7_62mm", "ammo_7_62mm_ap", "ammo_7_62mm_hp")
             .map(name -> ITEMS.registerItem(name, AmmoItem::new)).toList();
+    /** What can be fitted to guns. Grips come later, when recoil does more. */
+    public static final Map<Mod, DeferredItem<PartItem>> PARTS = new EnumMap<>(Mod.class);
+
+    static { for (Mod mod : Mod.values()) if (mod != Mod.GRIP) PARTS.put(mod, ITEMS.registerItem("mod_" + Mods.name(mod), p -> new PartItem(p, mod))); }
+
     public static final DeferredItem<DeferredSpawnEggItem> TARGET = ITEMS.registerItem("target_spawner", p -> new DeferredSpawnEggItem(Guns.TARGET, 0xFFFFFF, 0xFFFFFF, p) {
         @Override
         public void appendHoverText(ItemStack stack, TooltipContext context, List<Component> lines, TooltipFlag flag) { lines.add(Component.translatable("subvoid.target").withStyle(ChatFormatting.GRAY)); }

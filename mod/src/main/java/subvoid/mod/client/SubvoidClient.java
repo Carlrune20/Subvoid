@@ -80,7 +80,7 @@ import subvoid.sim.light.Glow;
 
 /** Draws wires as part of the chunk, shows ports while the player holds a wire spool, and sets up everything else that is drawn. */
 public final class SubvoidClient {
-    private static final int SECTION = 16 * Cell.PER_BLOCK, ICON = 0xFFE3A6;
+    private static final int SECTION = 16 * Cell.PER_BLOCK, ICON = 0xFFE3A6, LENS = 0x59605F;
 
     private SubvoidClient() {}
 
@@ -183,7 +183,8 @@ public final class SubvoidClient {
             // Warm, so that people can tell the glass from the metal in the small pictures
             for (Block lamp : lamps()) event.register((stack, layer) -> 0xFF000000 | (lamp == Content.EMERGENCY_LIGHT.get() ? Glow.COLORS.get("red") : ICON), lamp);
             for (var piece : Arms.ARMOR) event.register((stack, layer) -> 0xFF000000 | (layer == 1 ? Arms.visor(stack) : 0xFFFFFF), piece.get());
-            for (var gun : Arms.GUNS) event.register((stack, layer) -> 0xFF000000 | (layer == 1 ? Guns.mods(stack).laser() : 0xFFFFFF), gun.get());
+            for (var gun : Arms.GUNS) event.register((stack, layer) -> 0xFF000000 | (layer == 1 ? Guns.mods(stack).laser() : layer == 2 ? Guns.lit(stack, Mod.FLASHLIGHT) ? 0xFFFFFF : LENS : 0xFFFFFF), gun.get());
+            for (var part : Arms.PARTS.values()) event.register((stack, layer) -> 0xFF000000 | (layer == 1 ? Guns.mods(stack).laser() : layer == 2 ? LENS : 0xFFFFFF), part.get());
         }
 
         private static List<Block> lamps() { return Content.everyLight().<Block>map(DeferredBlock::get).toList(); }
