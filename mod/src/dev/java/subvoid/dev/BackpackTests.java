@@ -87,11 +87,11 @@ public final class BackpackTests {
         click(player, from, ClickType.QUICK_MOVE);
         Pack pack = Backpacks.pack(player);
         t.assertTrue(pack.slots() == 9 && player.getInventory().getItem(9).isEmpty(), "Shift does not put it on");
-        player.getInventory().setItem(9, new ItemStack(Items.DIAMOND, 40));
+        player.getInventory().setItem(9, new ItemStack(Items.DIAMOND, 80));
         click(player, from, ClickType.QUICK_MOVE);
-        player.getInventory().setItem(9, new ItemStack(Items.DIAMOND, 40));
+        player.getInventory().setItem(9, new ItemStack(Items.DIAMOND, 80));
         click(player, from, ClickType.QUICK_MOVE);
-        t.assertTrue(pack.getItem(1).getCount() == 64 && pack.getItem(2).getCount() == 16 && player.getInventory().isEmpty(), "Shift put in " + pack.getItem(1) + " and " + pack.getItem(2));
+        t.assertTrue(pack.getItem(1).getCount() == 128 && pack.getItem(2).getCount() == 32 && player.getInventory().isEmpty(), "Shift put in " + pack.getItem(1) + " and " + pack.getItem(2));
         // A backpack cannot hold another, nor more than it has slots
         player.inventoryMenu.setCarried(large());
         click(player, FIRST + 3, ClickType.PICKUP);
@@ -105,9 +105,9 @@ public final class BackpackTests {
         click(player, Backpacks.SLOT, ClickType.PICKUP);
         t.assertTrue(pack.isEmpty() && pack.used() == 0 && count(player, Items.DIAMOND) == 0, "Something stayed behind");
         click(player, Backpacks.SLOT, ClickType.PICKUP);
-        t.assertTrue(count(player, Items.DIAMOND) == 80 && count(player, Items.STICK) == 3, "There are " + count(player, Items.DIAMOND) + " diamonds");
+        t.assertTrue(count(player, Items.DIAMOND) == 160 && count(player, Items.STICK) == 3, "There are " + count(player, Items.DIAMOND) + " diamonds");
         click(player, FIRST, ClickType.QUICK_MOVE);
-        t.assertTrue(player.getInventory().countItem(Items.DIAMOND) == 64 && count(player, Items.DIAMOND) == 80, "Shift does not take it out");
+        t.assertTrue(player.getInventory().countItem(Items.DIAMOND) == 128 && count(player, Items.DIAMOND) == 160, "Shift does not take it out");
         BodyTests.leave(player);
         t.succeed();
     }
