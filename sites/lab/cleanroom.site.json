@@ -18,13 +18,13 @@
     "p": "subvoid:lab_panel_bolted",
     "m": "subvoid:medical_case[facing=south]",
     "g": "subvoid:gusset_frame",
-    "i": "subvoid:terminal[active=false,facing=west,glass=whole,phosphor=cyan]",
     "n": "subvoid:teal_panel",
     "f": "subvoid:ceiling_strip_fixture[active=false,face=ceiling,facing=north,glass=whole]",
     "y": "subvoid:cable_tray[axis=z]",
     "L": "subvoid:lab_tile",
     "w": "subvoid:retaining_wall[axis=x,down=false,up=false]",
-    "R": "subvoid:retaining_wall[axis=z,down=false,up=false]"
+    "R": "subvoid:retaining_wall[axis=z,down=false,up=false]",
+    "h": "subvoid:laptop[active=false,facing=west,open=true]"
   },
   "layers": [
     [
@@ -69,7 +69,7 @@
       " p            p ",
       " p            p ",
       " p  m g       p ",
-      " p        i   p ",
+      " p        h   p ",
       " p            p ",
       " p            p ",
       " prrcorrrrrrrrp ",

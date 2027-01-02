@@ -142,6 +142,7 @@ creative menu has these.
 | `radar`, a CD | Watches every sensor, and remembers who was seen last |
 | `watchman`, a floppy | A service that logs every door that opens and every sensor that sees someone |
 | `safe`, a floppy | A game |
+| `map`, a flash drive | A [map](map.md) of the land with its areas and sites |
 
 `pkg make beacon /media/floppy beacon.sh` puts your own script on a disk for others. In a site, `cd:radar` in the `disk` setting is a CD with
 the radar on it.

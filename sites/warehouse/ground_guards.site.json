@@ -10,13 +10,11 @@
     "s": "subvoid:steel_storage_crate[facing=east]",
     "c": "subvoid:cinderblock_wall",
     "o": "subvoid:container_door[facing=south,hinge=left,open=false]",
-    "e": "subvoid:steel_plate",
     "n": "subvoid:container_door[facing=east,hinge=left,open=false]",
     "a": "subvoid:grate_stairs[facing=north]",
     "b": "subvoid:bolted_locker[active=false,facing=north,lock=none]",
     "m": "subvoid:ammo_case[facing=north]",
     "i": "subvoid:olive_cargo_crate[facing=north]",
-    "T": "subvoid:terminal[active=false,facing=south,glass=whole,phosphor=green]",
     "w": "subvoid:switch[active=true,facing=west]",
     "f": "subvoid:framed_window[axis=x]",
     "_": "subvoid:framed_window[axis=z]",
@@ -24,7 +22,11 @@
     "k": "subvoid:breaker[active=true,facing=south]",
     "h": "subvoid:ceiling_light[active=false,face=ceiling,facing=north,glass=whole]",
     "y": "subvoid:cable_tray[axis=x]",
-    "C": "subvoid:cable_tray[axis=z]"
+    "C": "subvoid:cable_tray[axis=z]",
+    "p": "subvoid:desk_computer[active=false,facing=south,glass=whole,phosphor=green]",
+    "u": "subvoid:office_chair[facing=north]",
+    "v": "subvoid:office_desk[facing=south,left=false,right=true]",
+    "x": "subvoid:office_desk[facing=south,left=true,right=false]"
   },
   "layers": [
     [
@@ -51,8 +53,8 @@
       "t       t",
       "ts      t",
       "tccccocct",
-      "t     eet",
-      "t       n",
+      "t     vxt",
+      "t     u n",
       "t       t",
       "t       t",
       "taa     t",
@@ -68,7 +70,7 @@
       "t       t",
       "t       t",
       "tccccocct",
-      "t     T t",
+      "t     p t",
       "t       n",
       "t       t",
       "taa     t",
@@ -122,7 +124,7 @@
     {"type":"subvoid:red_wire","from":"4 3 3 power","to":"4 3 10 power","stops":[],"path":[[31,31,28],[31,31,39],[56,31,39],[56,31,48],[31,31,48],[31,31,84]]},
     {"type":"subvoid:data_wire","from":"7 2 12 data","to":"4 3 10 data","stops":[],"path":[[62,15,100],[63,15,100],[63,15,88],[63,24,88],[63,24,84],[63,31,84],[40,31,84]]},
     {"type":"subvoid:red_wire","from":"4 3 10 power","to":"6 2 6 power","stops":[],"path":[[31,31,84],[30,31,84],[30,31,48],[30,24,48],[56,24,48],[56,16,48],[56,16,49]]},
-    {"type":"subvoid:data_wire","from":"7 2 10 data","to":"6 2 6 data","stops":[],"path":[[62,15,84],[63,15,84],[63,8,84],[63,8,56],[47,8,56],[47,8,49],[47,16,49]]}
+    {"type":"subvoid:data_wire","from":"7 2 10 data","to":"6 2 6 data","stops":[],"path":[[62,15,84],[63,15,84],[63,8,84],[63,8,48],[47,8,48],[47,16,48],[47,16,49]]}
   ],
   "markers": {
     "data": {"kind":"link","at":[7,2,10]},

@@ -15,11 +15,11 @@
     "i": "subvoid:tie_hole_concrete",
     "c": "subvoid:braced_bulkhead",
     "o": "subvoid:steel_storage_crate[facing=west]",
-    "m": "subvoid:terminal[active=false,facing=north,glass=whole,phosphor=green]",
     "p": "subvoid:blue_steel_plates",
     "n": "subvoid:ceiling_light[active=false,face=ceiling,facing=north,glass=whole]",
     "g": "subvoid:ceiling_strip_fixture[active=false,face=ceiling,facing=north,glass=whole]",
-    "f": "subvoid:reinforced_concrete"
+    "f": "subvoid:reinforced_concrete",
+    "d": "subvoid:laptop[active=false,facing=north,open=true]"
   },
   "layers": [
     [
@@ -73,7 +73,7 @@
       "i             oi",
       "i              i",
       "i              i",
-      "i          m   i",
+      "i          d   i",
       "iiiiiii  iiiiiii"
     ],
     [

@@ -41,9 +41,14 @@ final class Screens {
         Showcase.equip(level);
         int rows = name.equals("loot-large") ? 6 : name.equals("loot-small") ? 2 : 3;
         SimpleContainer container = new SimpleContainer(rows * 9);
-        for (int i = 0; i < LOOT.size(); i++) container.setItem(i * 5 % container.getContainerSize(), new ItemStack(BuiltInRegistries.ITEM.get(Subvoid.id(LOOT.get(i))), i % 3 == 0 ? 8 : 1));
+        for (int i = 0; i < LOOT.size(); i++) container.setItem(i * 5 % container.getContainerSize(), full(LOOT.get(i), i % 3 == 0));
         MenuType<ChestMenu> type = rows == 6 ? MenuType.GENERIC_9x6 : rows == 2 ? MenuType.GENERIC_9x2 : MenuType.GENERIC_9x3;
         player.openMenu(new SimpleMenuProvider((id, inventory, someone) -> new ChestMenu(type, id, inventory, container, rows), Component.literal(rows == 6 ? "Loot of someone with a very long name indeed" : rows == 2 ? "Ammo Case" : "Olive Cargo Crate")));
+    }
+
+    private static ItemStack full(String id, boolean full) {
+        ItemStack stack = new ItemStack(BuiltInRegistries.ITEM.get(Subvoid.id(id)));
+        return full ? stack.copyWithCount(stack.getMaxStackSize()) : stack;
     }
 
     /** @param since ticks since the camera arrived */
