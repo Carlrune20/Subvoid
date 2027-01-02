@@ -2,7 +2,10 @@
   "required": true,
   "package": "subvoid.mod.mixin",
   "compatibilityLevel": "JAVA_21",
-  "mixins": ["ContainerMenuMixin", "EntityMixin", "InventoryMenuMixin", "InventoryMixin"],
+  "mixins": [
+    "BundleItemMixin", "ContainerMenuMixin", "ContainerMixin", "EntityMixin", "ExtraCodecsMixin", "InventoryMenuMixin", "InventoryMixin", "ItemCommandsMixin", "ItemEntityMixin",
+    "ItemHandlerMixin"
+  ],
   "client": ["PacketListenerMixin"],
   "injectors": { "defaultRequire": 1 }
 }

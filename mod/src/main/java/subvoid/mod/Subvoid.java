@@ -1,6 +1,7 @@
 package subvoid.mod;
 
 import net.minecraft.resources.ResourceLocation;
+import net.neoforged.bus.api.EventPriority;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.fml.common.Mod;
 import net.neoforged.neoforge.common.NeoForge;
@@ -53,6 +54,7 @@ public final class Subvoid {
         Terrain.register(bus);
         Places.register(bus);
         WireStorage.ATTACHMENTS.register(bus);
+        bus.addListener(EventPriority.LOWEST, Stacks::enlarge);
         bus.addListener(Materials::register);
         bus.addListener(Content::capabilities);
         bus.addListener(TerminalInput::register);
