@@ -163,7 +163,7 @@ void main() {
                 color *= 1.0 + sun * (0.25 + 0.75 * (made ? max(dot(leaning, LightDirection), 0.0) : facing));
                 if (made) color += shiny * sun * spot(leaning, -dir, LightDirection, max(rough, 0.05)) * 0.6;
             }
-            color = mix(color, hazeColor(dir), haze(wet ? skin : far, Air.x));
+            color = mix(color, hazeColor(dir), haze(wet ? skin : far, Air.x) * (distant ? 1.0 : openAir(here, normal)));
         }
     }
 

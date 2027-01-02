@@ -21,7 +21,8 @@ public final class Traffic {
     private static final int WIDTH = 68, KEPT = 24;
     /** The faction counts days from long before the world began. */
     private static final int CYCLE = 7300;
-    static final int MORNING = 6000;
+    /** Ticks in a day, and from midnight to the first morning. */
+    public static final int DAY = Script.DAY, MORNING = 6000;
 
     /**
      * An attack on a site, from the first shot.
@@ -160,7 +161,8 @@ public final class Traffic {
     /** The day as the faction counts it. */
     public static long cycle(long time) { return CYCLE + Math.floorDiv(time + MORNING, (long) Script.DAY) + 1; }
 
-    static String clock(long time) {
+    /** The time of day. */
+    public static String clock(long time) {
         long minutes = Math.floorMod(time + MORNING, Script.DAY) * 1440L / Script.DAY;
         return String.format(java.util.Locale.ROOT, "%02d:%02d", minutes / 60, minutes % 60);
     }
