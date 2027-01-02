@@ -1,7 +1,7 @@
 package subvoid.sim.land;
 
 /** Smooth random hills on a flat map. One size of hill per call, and the same seed always gives the same hills. */
-final class Noise {
+public final class Noise {
     /** Brings the highest hills close to 1. */
     private static final double STRETCH = 1.45;
 
@@ -9,7 +9,7 @@ final class Noise {
 
     private final long seed;
 
-    Noise(long seed) { this.seed = seed; }
+    public Noise(long seed) { this.seed = seed; }
 
     /** Height between about -1 and 1, and how it changes per block along x and z. */
     record Point(double value, double x, double z) {
@@ -32,7 +32,7 @@ final class Noise {
         return new Point(value * STRETCH, (toX * turnX + toZ * turnZ) * STRETCH / size, (toZ * turnX - toX * turnZ) * STRETCH / size);
     }
 
-    double value(int layer, double size, double x, double z) { return at(layer, size, x, z).value; }
+    public double value(int layer, double size, double x, double z) { return at(layer, size, x, z).value; }
 
     private static double fade(double t) { return t * t * t * (t * (t * 6 - 15) + 10); }
 
