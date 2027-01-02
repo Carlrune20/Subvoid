@@ -42,7 +42,7 @@ public final class Bullets {
     private static final float VERY_HARD = 25;
 
     /** Something in the way of a bullet. Either a block or someone. Blocks that move have no place of their own. */
-    private record Thing(@Nullable BlockState block, @Nullable BlockPos pos, Direction face, @Nullable LivingEntity body, Figure.@Nullable Zone zone) {}
+    private record Thing(@Nullable BlockState block, @Nullable BlockPos pos, Direction face, Direction back, @Nullable LivingEntity body, Figure.@Nullable Zone zone) {}
 
     /**
      * A place where a bullet struck something.
@@ -51,8 +51,10 @@ public final class Bullets {
      * @param pos where that block is, or null for a body and for blocks that move
      * @param way where the bullet was going
      * @param left the share of its damage that it still had
+     * @param out where it came out on the other side, or null if it did not
+     * @param back the side where it came out
      */
-    public record Struck(Vec3 at, Vec3 way, @Nullable BlockState block, @Nullable BlockPos pos, Direction face, @Nullable LivingEntity body, Figure.@Nullable Zone zone, double left) {
+    public record Struck(Vec3 at, Vec3 way, @Nullable BlockState block, @Nullable BlockPos pos, Direction face, @Nullable LivingEntity body, Figure.@Nullable Zone zone, double left, @Nullable Vec3 out, Direction back) {
         public boolean metal() { return block != null && tier(block) == STEEL; }
     }
 
@@ -101,7 +103,7 @@ public final class Bullets {
         for (Strike<Thing> strike : strikes) {
             Thing thing = strike.obstacle().what();
             double at = strike.obstacle().enter();
-            struck.add(new Struck(along(gun, from, direction, at), direction, thing.block, thing.pos, thing.face, thing.body, thing.zone, strike.left() * gun.damageLeft(at)));
+            struck.add(new Struck(along(gun, from, direction, at), direction, thing.block, thing.pos, thing.face, thing.body, thing.zone, strike.left() * gun.damageLeft(at), strike.through() ? along(gun, from, direction, strike.obstacle().exit()) : null, thing.back));
         }
         return new Path(points, struck);
     }
@@ -119,7 +121,7 @@ public final class Bullets {
         Vec3 end = from.add(direction.scale(reach));
         blocks(level, attacker, from, end, 0, obstacles);
         entities(level, attacker, from, end, 0, where, obstacles);
-        return obstacles.stream().min(Comparator.comparingDouble(Obstacle::enter)).map(o -> new Struck(from.add(direction.scale(o.enter())), direction, o.what().block, o.what().pos, o.what().face, o.what().body, o.what().zone, 1)).orElse(null);
+        return obstacles.stream().min(Comparator.comparingDouble(Obstacle::enter)).map(o -> new Struck(from.add(direction.scale(o.enter())), direction, o.what().block, o.what().pos, o.what().face, o.what().body, o.what().zone, 1, null, o.what().back)).orElse(null);
     }
 
     private static Vec3 along(Gun gun, Vec3 from, Vec3 direction, double distance) { return from.add(direction.scale(distance)).subtract(0, gun.drop(distance), 0); }
@@ -131,7 +133,7 @@ public final class Bullets {
             if (state.isAir()) return null;
             for (AABB box : state.getCollisionShape(level, pos, c).toAabbs()) {
                 Span span = Span.of(start, end, box.move(pos));
-                if (span != null) obstacles.add(new Obstacle<>(done + span.enter, done + span.exit, tier(state), new Thing(state, pos.immutable(), span.face, null, null)));
+                if (span != null) obstacles.add(new Obstacle<>(done + span.enter, done + span.exit, tier(state), new Thing(state, pos.immutable(), span.face, span.back, null, null)));
             }
             return null;
         }, c -> null);
@@ -143,7 +145,7 @@ public final class Bullets {
                 Past.Moment moment = where.apply(body);
                 if (moment != null) body(body, moment, start, end, done, obstacles);
             } else if (entity instanceof PartEntity<?> part && Span.of(start, end, part.getBoundingBox()) instanceof Span span && strongest(part.getParent()) instanceof BlockState state)
-                obstacles.add(new Obstacle<>(done + span.enter, done + span.exit, tier(state), new Thing(state, null, span.face, null, null)));
+                obstacles.add(new Obstacle<>(done + span.enter, done + span.exit, tier(state), new Thing(state, null, span.face, span.back, null, null)));
         }
     }
 
@@ -162,7 +164,7 @@ public final class Bullets {
             enter = span.enter;
             zone = Figure.Zone.BODY;
         }
-        obstacles.add(new Obstacle<>(done + enter, done + enter + BODY, Flight.BODY, new Thing(null, null, Direction.UP, body, zone)));
+        obstacles.add(new Obstacle<>(done + enter, done + enter + BODY, Flight.BODY, new Thing(null, null, Direction.UP, Direction.DOWN, body, zone)));
     }
 
     /** Moving doors and elevators are as strong as the strongest block in them. */
@@ -185,12 +187,12 @@ public final class Bullets {
         return state.is(BlockTags.MINEABLE_WITH_AXE) || state.is(BlockTags.MINEABLE_WITH_SHOVEL) ? 2 : 1;
     }
 
-    /** The part of a line that is inside a box, measured in blocks from its start, and the side where it goes in. */
-    private record Span(double enter, double exit, Direction face) {
+    /** The part of a line that is inside a box, measured in blocks from its start, and the sides where it goes in and out. */
+    private record Span(double enter, double exit, Direction face, Direction back) {
         static @Nullable Span of(Vec3 start, Vec3 end, AABB box) {
             Vec3 way = end.subtract(start);
             double length = way.length(), in = 0, out = 1;
-            Direction face = Direction.getNearest(-way.x, -way.y, -way.z);
+            Direction face = Direction.getNearest(-way.x, -way.y, -way.z), back = face.getOpposite();
             for (Direction.Axis axis : Direction.Axis.values()) {
                 double from = start.get(axis), step = way.get(axis);
                 if (Math.abs(step) < 1e-9) {
@@ -202,9 +204,12 @@ public final class Bullets {
                     in = Math.min(a, b);
                     face = Direction.fromAxisAndDirection(axis, step > 0 ? Direction.AxisDirection.NEGATIVE : Direction.AxisDirection.POSITIVE);
                 }
-                out = Math.min(out, Math.max(a, b));
+                if (Math.max(a, b) < out) {
+                    out = Math.max(a, b);
+                    back = Direction.fromAxisAndDirection(axis, step > 0 ? Direction.AxisDirection.POSITIVE : Direction.AxisDirection.NEGATIVE);
+                }
             }
-            return in < out ? new Span(in * length, out * length, face) : null;
+            return in < out ? new Span(in * length, out * length, face, back) : null;
         }
     }
 }

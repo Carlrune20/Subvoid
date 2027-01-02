@@ -5,6 +5,127 @@
   "particle": "subvoid:item/mod_scope",
   "t": "subvoid:item/mod_scope"
  },
+ "display": {
+  "gui": {
+   "rotation": [
+    22,
+    135,
+    0
+   ],
+   "translation": [
+    -4.39,
+    -4.15,
+    0
+   ],
+   "scale": [
+    1.35,
+    1.35,
+    1.35
+   ]
+  },
+  "ground": {
+   "rotation": [
+    0,
+    0,
+    0
+   ],
+   "translation": [
+    0,
+    3,
+    0
+   ],
+   "scale": [
+    0.6,
+    0.6,
+    0.6
+   ]
+  },
+  "fixed": {
+   "rotation": [
+    0,
+    90,
+    0
+   ],
+   "translation": [
+    -6.21,
+    -2.7,
+    0
+   ],
+   "scale": [
+    1.35,
+    1.35,
+    1.35
+   ]
+  },
+  "thirdperson_righthand": {
+   "rotation": [
+    0,
+    0,
+    0
+   ],
+   "translation": [
+    0,
+    3,
+    1
+   ],
+   "scale": [
+    0.6,
+    0.6,
+    0.6
+   ]
+  },
+  "thirdperson_lefthand": {
+   "rotation": [
+    0,
+    0,
+    0
+   ],
+   "translation": [
+    0,
+    3,
+    1
+   ],
+   "scale": [
+    0.6,
+    0.6,
+    0.6
+   ]
+  },
+  "firstperson_righthand": {
+   "rotation": [
+    0,
+    20,
+    0
+   ],
+   "translation": [
+    1.5,
+    3.5,
+    0
+   ],
+   "scale": [
+    0.7,
+    0.7,
+    0.7
+   ]
+  },
+  "firstperson_lefthand": {
+   "rotation": [
+    0,
+    20,
+    0
+   ],
+   "translation": [
+    1.5,
+    3.5,
+    0
+   ],
+   "scale": [
+    0.7,
+    0.7,
+    0.7
+   ]
+  }
+ },
  "elements": [
   {"from": [7.05, 7.95, 9.6], "to": [8.95, 9.7, 10.6], "faces": {"down": {"texture": "#t", "uv": [10.25, 9.5, 11.25, 10.5]}, "up": {"texture": "#t", "uv": [10.25, 9.5, 11.25, 10.5]}, "north": {"texture": "#t", "uv": [8.0, 0.5, 9.0, 2.0]}, "south": {"texture": "#t", "uv": [8.0, 0.5, 9.0, 2.0]}, "west": {"texture": "#t", "uv": [10.75, 0.5, 11.25, 2.0]}, "east": {"texture": "#t", "uv": [10.75, 0.5, 11.25, 2.0]}}},
   {"from": [6.75, 9.4, 9.7], "to": [9.25, 11.8, 10.5], "faces": {"down": {"texture": "#t", "uv": [6.75, 9.5, 8.0, 10.5]}, "up": {"texture": "#t", "uv": [6.75, 9.5, 8.0, 10.5]}, "north": {"texture": "#t", "uv": [2.25, 0.5, 3.5, 3.0]}, "south": {"texture": "#t", "uv": [2.25, 0.5, 3.5, 3.0]}, "west": {"texture": "#t", "uv": [4.0, 0.5, 4.5, 3.0]}, "east": {"texture": "#t", "uv": [4.0, 0.5, 4.5, 3.0]}}},
