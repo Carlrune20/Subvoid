@@ -1,0 +1,9 @@
+{
+  "values": [
+    "#minecraft:wooden_stairs",
+    {
+      "id": "subvoid:office_chair",
+      "required": false
+    }
+  ]
+}

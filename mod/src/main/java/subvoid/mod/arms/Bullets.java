@@ -8,10 +8,13 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.tags.BlockTags;
+import net.minecraft.tags.TagKey;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.TransparentBlock;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
@@ -20,6 +23,7 @@ import net.neoforged.neoforge.entity.PartEntity;
 import org.apache.commons.lang3.function.TriConsumer;
 import org.jetbrains.annotations.Nullable;
 import subvoid.api.MaterialProfile;
+import subvoid.mod.Subvoid;
 import subvoid.mod.content.Materials;
 import subvoid.mod.content.Moving;
 import subvoid.mod.content.Look;
@@ -37,7 +41,9 @@ public final class Bullets {
     /** How far bullets go, and how much of their curve is drawn as one straight line. */
     private static final double FARTHEST = 192, STEP = 8;
     private static final double BODY = 0.3, TALL = 1.5, WHERE_THEY_WERE = 4;
-    private static final int STRONGEST = 5, STEEL = 4;
+    private static final int STRONGEST = 5, STEEL = 4, BREAKS = 2;
+    /** What people can look through although it is solid, besides glass that Minecraft knows as such. */
+    public static final TagKey<Block> WINDOWS = BlockTags.create(Subvoid.id("windows"));
     private static final float VERY_HARD = 25;
 
     /** Something in the way of a bullet. Either a block or someone. Blocks that move have no place of their own. */
@@ -117,6 +123,19 @@ public final class Bullets {
         blocks(level, attacker, from, end, 0, obstacles);
         entities(level, attacker, from, end, 0, where, obstacles);
         return obstacles.stream().min(Comparator.comparingDouble(Obstacle::enter)).map(o -> new Struck(from.add(direction.scale(o.enter())), direction, o.what().block, o.what().pos, o.what().face, o.what().body, o.what().zone, 1)).orElse(null);
+    }
+
+    /**
+     * How far a bullet gets on the straight way between two points, in blocks, before something stops it. People do not count, but doors on the move do.
+     * Glass that is not armored does not count either, because it breaks.
+     */
+    public static double reaches(Level level, Entity shooter, int power, Vec3 from, Vec3 to) {
+        List<Obstacle<Thing>> obstacles = new ArrayList<>();
+        blocks(level, shooter, from, to, 0, obstacles);
+        entities(level, shooter, from, to, 0, body -> null, obstacles);
+        obstacles.removeIf(thing -> thing.tier() <= BREAKS && thing.what().block != null && (thing.what().block.is(WINDOWS) || thing.what().block.getBlock() instanceof TransparentBlock));
+        List<Strike<Thing>> strikes = Flight.through(power, obstacles);
+        return strikes.isEmpty() || strikes.getLast().through() ? from.distanceTo(to) : strikes.getLast().obstacle().enter();
     }
 
     private static Vec3 along(Gun gun, Vec3 from, Vec3 direction, double distance) { return from.add(direction.scale(distance)).subtract(0, gun.drop(distance), 0); }
