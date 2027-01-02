@@ -64,6 +64,7 @@ public final class FarWorld {
     private final ExecutorService makers = Executors.newFixedThreadPool(THREADS, work -> thread(work, "Far land")), keeper = Executors.newSingleThreadExecutor(work -> thread(work, "Far land files"));
     /** Each thread has one, because they remember things from one square to the next. */
     private final ThreadLocal<Maker> maker;
+    private final Charts charts;
 
     // Only for the thread of the server
     private final Map<UUID, Viewer> viewers = new HashMap<>();
@@ -80,6 +81,7 @@ public final class FarWorld {
         known = new Known(DimensionType.getStorageFolder(level.dimension(), level.getServer().getWorldPath(LevelResource.ROOT)).resolve(Subvoid.ID + "_far"), kinds);
         buildings = new Buildings(level);
         maker = ThreadLocal.withInitial(() -> new Maker(level, known, buildings, kinds));
+        charts = new Charts(level, buildings, kinds, makers);
     }
 
     private static Thread thread(Runnable work, String name) {
@@ -91,6 +93,9 @@ public final class FarWorld {
 
     /** Null where nobody can see far. */
     private static FarWorld of(ServerLevel level) { return WORLDS.get(level); }
+
+    /** What maps of this world show, or null where nobody can see far. */
+    static Charts charts(ServerLevel level) { return of(level) == null ? null : of(level).charts; }
 
     // Changes of the world
 

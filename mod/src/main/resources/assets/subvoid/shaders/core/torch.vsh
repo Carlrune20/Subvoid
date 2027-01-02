@@ -1,0 +1,22 @@
+#version 150
+
+in vec3 Position;
+in vec4 Color;
+in vec2 UV0;
+
+uniform mat4 ModelViewMat;
+uniform mat4 ProjMat;
+uniform vec3 ChunkOffset;
+
+out vec2 at;
+out vec3 here;
+out vec4 tint;
+
+void main() {
+    // The same sum as in the game's own shaders, so that the depth is the same too
+    vec3 pos = Position + ChunkOffset;
+    gl_Position = ProjMat * ModelViewMat * vec4(pos, 1.0);
+    here = pos;
+    at = UV0;
+    tint = Color;
+}

@@ -1,0 +1,30 @@
+{
+  "parent": "minecraft:block/block",
+  "textures": {"particle": "subvoid:block/chain_link_fence_post", "t": "subvoid:block/chain_link_fence_post"},
+  "elements": [
+    { "from": [6.7, 0.0, 7.462], "to": [9.3, 16.0, 8.538], "faces": {
+      "down": {"texture": "#t", "uv": [2.25, 0.25, 3.5, 0.75]},
+      "up": {"texture": "#t", "uv": [2.25, 0.25, 3.5, 0.75]},
+      "west": {"texture": "#t", "uv": [0.25, 0.25, 0.75, 8.25]},
+      "east": {"texture": "#t", "uv": [0.25, 0.25, 0.75, 8.25]}
+    } },
+    { "from": [7.462, 0.012, 6.7], "to": [8.538, 15.988, 9.3], "faces": {
+      "down": {"texture": "#t", "uv": [1.25, 0.25, 1.75, 1.5]},
+      "up": {"texture": "#t", "uv": [1.25, 0.25, 1.75, 1.5]},
+      "north": {"texture": "#t", "uv": [0.25, 0.25, 0.75, 8.25]},
+      "south": {"texture": "#t", "uv": [0.25, 0.25, 0.75, 8.25]}
+    } },
+    { "from": [6.7, 0.024, 7.462], "to": [9.3, 15.976, 8.538], "rotation": {"axis": "y", "angle": 45, "origin": [8, 8, 8]}, "faces": {
+      "down": {"texture": "#t", "uv": [2.25, 0.25, 3.5, 0.75]},
+      "up": {"texture": "#t", "uv": [2.25, 0.25, 3.5, 0.75]},
+      "west": {"texture": "#t", "uv": [0.25, 0.25, 0.75, 8.25]},
+      "east": {"texture": "#t", "uv": [0.25, 0.25, 0.75, 8.25]}
+    } },
+    { "from": [7.462, 0.036, 6.7], "to": [8.538, 15.964, 9.3], "rotation": {"axis": "y", "angle": 45, "origin": [8, 8, 8]}, "faces": {
+      "down": {"texture": "#t", "uv": [1.25, 0.25, 1.75, 1.5]},
+      "up": {"texture": "#t", "uv": [1.25, 0.25, 1.75, 1.5]},
+      "north": {"texture": "#t", "uv": [0.25, 0.25, 0.75, 8.25]},
+      "south": {"texture": "#t", "uv": [0.25, 0.25, 0.75, 8.25]}
+    } }
+  ]
+}

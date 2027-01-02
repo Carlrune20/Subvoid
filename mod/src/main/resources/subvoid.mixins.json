@@ -6,6 +6,6 @@
     "BundleItemMixin", "ContainerMenuMixin", "ContainerMixin", "EntityMixin", "ExtraCodecsMixin", "InventoryMenuMixin", "InventoryMixin", "ItemCommandsMixin", "ItemEntityMixin",
     "ItemHandlerMixin"
   ],
-  "client": ["LightTextureMixin", "PacketListenerMixin"],
+  "client": ["EntityRendererMixin", "GameRendererMixin", "LevelRendererMixin", "LightTextureMixin", "PacketListenerMixin"],
   "injectors": { "defaultRequire": 1 }
 }

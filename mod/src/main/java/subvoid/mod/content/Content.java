@@ -124,7 +124,7 @@ public final class Content {
             HAZARD_BEACON, EMERGENCY_LIGHT, WORK_LANTERN);
     /** Walls, floors and a ceiling with small lights in them. They stand like any wall, with the lights toward whoever puts them down, or on top, or below. */
     public static final List<DeferredBlock<MachineBlock>> LIT_BLOCKS = List.of(litBlock("lab_pinlight_wall", 6_000, 500, 7, Direction.NORTH), litBlock("blue_steel_slot_light", 10_000, 1_000, 9, Direction.NORTH), litBlock("lab_skirting_light", 12_000, 1_200, 9, Direction.NORTH), litBlock("concrete_step_light", 10_000, 1_000, 9, Direction.NORTH),
-            litBlock("status_light_wall", 3_000, 200, 5, Direction.NORTH), litBlock("alloy_stud_floor", 6_000, 500, 7, Direction.UP), litBlock("edge_light_floor", 6_000, 500, 7, Direction.UP), litBlock("lab_ceiling_panel", 28_000, 4_500, 13, Direction.DOWN));
+            litBlock("status_light_wall", 3_000, 200, 5, Direction.NORTH), litBlock("alloy_stud_floor", 6_000, 500, 7, Direction.UP), litBlock("edge_light_floor", 6_000, 500, 7, Direction.UP), litBlock("lab_ceiling_panel", 28_000, 4_500, 13, Direction.DOWN), litBlock("office_ceiling_light", 32_000, 5_000, 14, Direction.DOWN));
 
     public static final DeferredBlock<MachineBlock> SWITCH = machine("switch", () -> new MachineBlock.Facing(machinery(), Machines.Switch::new, FULL, data(Flow.OUT, Side.DOWN, 3, 6)).leads(Outlets.CUBE, "data"));
     public static final DeferredBlock<MachineBlock> SENSOR = machine("sensor", () -> new MachineBlock.Mounted(machinery(), Devices.Sensor::new, plate(5, 5, 11, 11, 4),
@@ -150,6 +150,12 @@ public final class Content {
     public static final DeferredBlock<MachineBlock> PROGRAMMER = machine("programmer", () -> new MachineBlock.Facing(machinery(), ChipSocket::new, new AABB(3, 0, 3, 13, 5, 13), usb(Side.SOUTH)));
     public static final DeferredBlock<MachineBlock> TERMINAL = machine("terminal", () -> new Terminal.TerminalBlock(light(machinery(), 5), Terminal::new, FULL,
             power("power", Flow.IN, Side.WEST, 6, 0), data(Flow.BOTH, Side.EAST, 6, 0), usb(Side.EAST)));
+
+    /** A terminal in an older case, for offices. */
+    public static final DeferredBlock<MachineBlock> DESK_COMPUTER = machine("desk_computer", () -> new Terminal.TerminalBlock(light(machinery(), 5), Terminal::new, new AABB(1, 0, 1, 15, 14, 16),
+            power("power", Flow.IN, Side.WEST, 6, 0), data(Flow.BOTH, Side.EAST, 6, 0), usb(Side.EAST)));
+    /** Unlike all others, a new one comes with a disk and its system. */
+    public static final DeferredBlock<MachineBlock> LAPTOP = laptop();
 
     /** Computer cases. They come empty. */
     public static final DeferredBlock<MachineBlock> DESKTOP_CASE = computer("desktop_case", Housing.DESKTOP, new AABB(1, 0, 1, 15, 6, 16)),
@@ -243,6 +249,9 @@ public final class Content {
     /** Power wires differ only in color. The first is the one the block editor uses unless told otherwise. */
     public static final List<DeferredItem<WireSpoolItem>> POWER_WIRES = Stream.of("red", "orange", "yellow", "green", "blue", "purple", "white", "black")
             .map(color -> ITEMS.registerItem(color + "_wire", p -> new WireSpoolItem(p, Bus.POWER, 2_000_000))).toList();
+    /** For what ordinary wires cannot carry, such as the power of a dynamo. */
+    public static final DeferredItem<WireSpoolItem> HEAVY_WIRE = ITEMS.registerItem("heavy_wire", p -> new WireSpoolItem(p, Bus.POWER, 40_000_000));
+    public static final DeferredItem<CableItem> HIGH_VOLTAGE_CABLE = ITEMS.registerItem("high_voltage_cable", CableItem::new);
     public static final DeferredItem<WireSpoolItem> DATA_WIRE = ITEMS.registerItem("data_wire", p -> new WireSpoolItem(p, Bus.DATA, 256));
     public static final DeferredItem<WireSpoolItem> USB_CABLE = ITEMS.registerItem("usb_cable", p -> new WireSpoolItem(p, Bus.USB, 1));
     public static final DeferredItem<NoteItem> NOTE = ITEMS.registerItem("note", NoteItem::new, new Item.Properties().stacksTo(1));
@@ -337,6 +346,8 @@ public final class Content {
 
     static { Tabs.register(TABS); }
 
+    public static final DeferredBlock<MachineBlock> TRANSFORMER = facing("transformer", machinery(), Transformer::new, power("power", Flow.BOTH, Side.NORTH, 3, 1), data(Flow.OUT, Side.NORTH, 5, 1));
+
     private Content() {}
 
     /** All items of this class, in the order they were made in. */
@@ -348,6 +359,7 @@ public final class Content {
 
     public static void register(IEventBus bus) {
         Building.register();
+        HighVoltage.register();
         BLOCKS.register(bus);
         ITEMS.register(bus);
         ENTITIES.register(bus);
@@ -444,6 +456,13 @@ public final class Content {
     private static DeferredBlock<MachineBlock> computer(String name, Housing housing, AABB shape) {
         return machine(name, () -> new MachineBlock.Facing(machinery(), (pos, state) -> new Peripherals.Case(pos, state, housing), shape,
                 power("power", Flow.IN, Side.WEST, 6, 0), data(Flow.BOTH, Side.EAST, 6, 0), usb(Side.EAST)));
+    }
+
+    private static DeferredBlock<MachineBlock> laptop() {
+        DeferredBlock<MachineBlock> block = BLOCKS.register("laptop", () -> new Laptop.LaptopBlock(light(machinery(), 3), Laptop::new,
+                power("power", Flow.IN, Side.WEST, 6, 0), data(Flow.BOTH, Side.EAST, 6, 0), usb(Side.EAST)));
+        ITEMS.registerItem("laptop", properties -> new Laptop.LaptopItem(block.get(), properties));
+        return block;
     }
 
     private static MachineBlock screen(double strength, int tier) {

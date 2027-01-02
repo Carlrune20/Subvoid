@@ -1,0 +1,8 @@
+{
+  "parent": "minecraft:block/block",
+  "textures": {
+    "particle": "subvoid:block/steel_strut",
+    "t": "subvoid:block/steel_strut"
+  },
+  "elements": []
+}

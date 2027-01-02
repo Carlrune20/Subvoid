@@ -191,8 +191,12 @@ final class TerminalScreen extends Screen {
 
     @Override
     public boolean mouseClicked(double mouseX, double mouseY, int button) {
-        if (editor == null || !view().on()) return super.mouseClicked(mouseX, mouseY, button);
+        if (!view().on() || editor == null && view().picture() == null) return super.mouseClicked(mouseX, mouseY, button);
         int[] at = cell(mouseX, mouseY);
+        if (editor == null) {
+            if (at[0] >= 0 && at[1] >= 0 && at[0] < view().columns() && at[1] < view().rows()) send(ComputerMachine.Action.KEY, "click " + at[0] + " " + at[1]);
+            return true;
+        }
         editor.click(at[0], at[1], view());
         return true;
     }
@@ -200,7 +204,7 @@ final class TerminalScreen extends Screen {
     @Override
     public boolean mouseScrolled(double mouseX, double mouseY, double scrollX, double scrollY) {
         if (editor != null) editor.scroll(scrollY > 0 ? -3 : 3);
-        else if (view().keys()) send(ComputerMachine.Action.KEY, scrollY > 0 ? "up" : "down");
+        else if (view().keys()) send(ComputerMachine.Action.KEY, (view().picture() != null ? "wheel" : "") + (scrollY > 0 ? "up" : "down"));
         return true;
     }
 
@@ -227,6 +231,7 @@ final class TerminalScreen extends Screen {
         g.pose().translate(-wide / 2, -high / 2, 0);
         g.fill(-MARGIN - 2, -MARGIN - 2, wide + MARGIN + 2, high + MARGIN + 2, 0xFF000000 | color >> 2 & 0x3F3F3F);
         g.fill(-MARGIN, -MARGIN, wide + MARGIN, high + MARGIN, GLASS);
+        if (view.picture() != null && editor == null) Pictures.draw(g, view.picture(), wide, high);
         Shine.onScreen(g, () -> writing(g, view, color));
         g.pose().popPose();
     }

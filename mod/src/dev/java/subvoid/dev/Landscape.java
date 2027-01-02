@@ -11,6 +11,7 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.HolderSet;
 import net.minecraft.core.SectionPos;
 import net.minecraft.core.registries.Registries;
+import net.minecraft.nbt.CompoundTag;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
@@ -32,14 +33,19 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import subvoid.mod.Subvoid;
 import subvoid.mod.client.FarLand;
+import subvoid.mod.content.ComputerMachine;
+import subvoid.mod.content.Content;
+import subvoid.mod.content.MachineBlock;
+import subvoid.mod.content.MachineBlockEntity;
 import subvoid.mod.content.NoteItem;
 import subvoid.mod.places.Builder;
 import subvoid.mod.sky.Skies;
 
 /**
  * Pictures of the real world instead of the {@link Showcase}: {@code -Pviews=land:x,z,up,yaw,pitch,sky,time;...}. With the name of a structure and an @ before it, as in
- * {@code outpost@20,20,10,...}, the first three count from the floor in the middle of the closest one, and with {@code lab/hall@} or {@code lab/lab_deep/hall@} from the floor in the middle of that piece of it. {@code hall}, {@code containers}, {@code cold} and {@code bunker} are new warehouses,
- * {@code note} is a piece of paper, and {@code dark} is a tunnel under the ground, 48 blocks long from its first wall, with one lantern at the start. An eighth number is the brightness in the options, and a ninth word gives night vision.
+ * {@code outpost@20,20,10,...}, the first three count from the floor in the middle of the closest one, and with {@code lab/hall@} or {@code lab/lab_deep/hall@} from the floor in the middle of that piece of it. {@code pylon}, {@code pylon_double} and {@code yard} are the closest of the high-voltage lines. {@code hall}, {@code containers}, {@code cold} and {@code bunker} are new warehouses, and
+ * {@code note} is a piece of paper. {@code map} is a map on a laptop, with the keys that someone presses there, such as {@code map + + l@0,0,...}. {@code dark} is a tunnel under the ground, 48 blocks long from its first wall, with one lantern at the start.
+ * An eighth number is the brightness in the options, and a ninth word gives night vision.
  */
 final class Landscape {
     private static final Logger LOG = LoggerFactory.getLogger(Landscape.class);
@@ -62,9 +68,11 @@ final class Landscape {
     private static final int EMPTY = 1_000;
     /** Kinds of warehouses that it builds itself, without a turn. The first three numbers count from their lowest corner. */
     private static final List<String> BUILT = List.of("hall", "containers", "cold", "bunker");
-    private static final String NOTE = "note", DARK = "dark";
+    private static final String NOTE = "note", MAP = "map", DARK = "dark";
     private static final Map<String, BlockPos> MIDDLES = new HashMap<>(), PIECES = new HashMap<>();
     private static int view = -1;
+    private static BlockPos laptop = BlockPos.ZERO;
+    private static int pressed;
     private static long since, drawnSince, paused;
 
     private Landscape() {}
@@ -72,7 +80,9 @@ final class Landscape {
     static boolean asked() { return ASKED.startsWith(PREFIX); }
 
     /** Whether a note belongs on the screen now. */
-    static boolean reading() { return view >= 0 && view < VIEWS.size() && VIEWS.get(view).near.equals(NOTE); }
+    static boolean reading() { return view >= 0 && view < VIEWS.size() && (VIEWS.get(view).near.equals(NOTE) || mapping()); }
+
+    private static boolean mapping() { return VIEWS.get(view).near.startsWith(MAP); }
 
     static void open(Minecraft mc) {
         mc.options.pauseOnLostFocus = false;
@@ -93,6 +103,7 @@ final class Landscape {
             mc.levelRenderer.allChanged();
             if (VIEWS.get(view).near.equals(NOTE)) NoteItem.OPENER.accept("Things to do\n- count the crates again\n- tell Marek that the password is lantern42 now\n- find out who eats my food");
         }
+        if (view >= 0 && mapping() && drawnSince > 0) map(mc, player, now - drawnSince);
         mc.noRender = drawnSince == 0 && view >= 0;
         boolean ready = drawnSince > 0 && now > drawnSince + (view == 0 ? EMPTY : DRAWING);
         if (view >= 0 && !ready) {
@@ -112,6 +123,7 @@ final class Landscape {
         mc.setScreen(null);
         since = now;
         drawnSince = 0;
+        pressed = 0;
         View next = VIEWS.get(view);
         mc.options.gamma().set(next.brightness);
         mc.getSingleplayerServer().execute(() -> {
@@ -121,15 +133,37 @@ final class Landscape {
             Skies.set(level, next.sky);
             player.getAbilities().flying = true;
             player.onUpdateAbilities();
-            BlockPos middle = next.near.isEmpty() || next.near.equals(NOTE) ? BlockPos.ZERO : MIDDLES.computeIfAbsent(next.near, name -> find(level, name));
+            BlockPos middle = next.near.isEmpty() || next.near.equals(NOTE) || next.near.startsWith(MAP) ? BlockPos.ZERO : MIDDLES.computeIfAbsent(next.near, name -> find(level, name));
             double x = middle.getX() + next.x, z = middle.getZ() + next.z;
             // Beside a structure, heights count from its floor
-            int ground = next.near.isEmpty() || next.near.equals(NOTE) ? level.getChunk((int) x >> 4, (int) z >> 4).getHeight(Heightmap.Types.MOTION_BLOCKING, (int) x & 15, (int) z & 15) : middle.getY() + 1;
+            int ground = next.near.isEmpty() || next.near.equals(NOTE) || next.near.startsWith(MAP) ? level.getChunk((int) x >> 4, (int) z >> 4).getHeight(Heightmap.Types.MOTION_BLOCKING, (int) x & 15, (int) z & 15) : middle.getY() + 1;
             player.teleportTo(level, x, ground + next.up, z, next.yaw, next.pitch);
             player.addEffect(new MobEffectInstance(MobEffects.LEVITATION, -1, 255, false, false));
             if (next.nightVision) player.addEffect(new MobEffectInstance(MobEffects.NIGHT_VISION, -1, 0, false, false));
             else player.removeEffect(MobEffects.NIGHT_VISION);
         });
+    }
+
+    /** Puts a laptop down, opens its map and presses the keys, a second apart. */
+    private static void map(Minecraft mc, ServerPlayer player, long passed) {
+        String[] keys = VIEWS.get(view).near.split(" ");
+        if (passed < 1000L * (pressed < 2 ? 5 * pressed : 8 + pressed)) return;
+        int step = pressed++;
+        if (step == 0) mc.getSingleplayerServer().execute(() -> {
+            var level = player.serverLevel();
+            laptop = player.blockPosition().relative(player.getDirection(), 1);
+            level.setBlockAndUpdate(laptop, Content.LAPTOP.get().defaultBlockState().setValue(MachineBlock.Facing.FACING, player.getDirection().getOpposite()));
+            CompoundTag tag = new CompoundTag(), settings = new CompoundTag();
+            settings.putString("software", "map");
+            tag.put("settings", settings);
+            level.getBlockEntity(laptop).loadWithComponents(tag, level.registryAccess());
+        });
+        else if (step == 1) {
+            MachineBlock.OPENER.accept((MachineBlockEntity) mc.level.getBlockEntity(laptop));
+            mc.getSingleplayerServer().execute(() -> ((ComputerMachine) player.serverLevel().getBlockEntity(laptop)).act(ComputerMachine.Action.TYPE, "map"));
+        } else if (step - 1 < keys.length) mc.getSingleplayerServer().execute(() -> ((ComputerMachine) player.serverLevel().getBlockEntity(laptop)).act(ComputerMachine.Action.KEY, keys[step - 1]));
+        // From a few steps back at the end
+        if (keys[keys.length - 1].equals("away") && step == keys.length) mc.setScreen(null);
     }
 
     /** The middle of the closest structure of this kind, on its floor. */
@@ -139,6 +173,9 @@ final class Landscape {
             find(level, name.substring(0, name.indexOf('/')));
             return PIECES.get(name);
         }
+        // Of the high-voltage lines
+        BlockPos power = Builder.power(level, name);
+        if (power != null) return power;
         if (name.equals(DARK)) return tunnel(level);
         int built = BUILT.indexOf(name);
         if (built >= 0) {

@@ -4,6 +4,8 @@ import java.util.ArrayDeque;
 import java.util.ArrayList;
 import java.util.Deque;
 import java.util.List;
+import java.util.Objects;
+import subvoid.sim.chart.Picture;
 import subvoid.sim.shell.Computer.Edit;
 
 /** A screen with a keyboard, and whoever sits at it. A computer has one for each of its sessions, and one more for each visitor over the network. */
@@ -40,7 +42,8 @@ final class Console {
     private Shell editor;
     /** What takes the whole screen, and what it shows. */
     App app;
-    private List<String> picture = List.of();
+    private List<String> rowsShown = List.of();
+    private Picture behind;
     /** The screen of another computer that this one shows, or null. */
     Mirror mirror;
     /** Whether the visitor wants to leave. */
@@ -354,18 +357,22 @@ final class Console {
 
     // The screen.
 
-    /** Shows something that takes the whole screen. */
-    void draw(List<String> picture) {
+    /** Shows something that takes the whole screen. @param behind a picture under the letters, or null */
+    void draw(List<String> picture, Picture behind) {
         List<String> fitting = picture.stream().limit(rows).map(Ink::plain).map(row -> row.length() > columns ? row.substring(0, columns) : row.stripTrailing()).toList();
-        if (fitting.equals(this.picture)) return;
-        this.picture = fitting;
+        if (fitting.equals(rowsShown) && Objects.equals(behind, this.behind)) return;
+        rowsShown = fitting;
+        this.behind = behind;
         changed();
     }
+
+    /** What is behind the letters, or null. It does not come from other computers. */
+    Picture picture() { return mirror == null && app != null && edit == null ? behind : null; }
 
     /** What the screen shows, from the top. */
     List<String> screen() {
         if (mirror != null) return mirror.screen();
-        if (app != null) return picture;
+        if (app != null) return rowsShown;
         List<String> all = new ArrayList<>(lines);
         // The line that someone is typing on is part of the prompt.
         if (Ink.length(line) > 0 && !reading) all.add(line.toString());

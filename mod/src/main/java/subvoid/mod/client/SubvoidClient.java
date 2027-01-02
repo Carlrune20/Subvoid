@@ -60,8 +60,11 @@ import subvoid.mod.Convert;
 import subvoid.mod.Subvoid;
 import subvoid.mod.arms.Guns;
 import subvoid.mod.content.Arms;
+import subvoid.mod.content.Bars;
 import subvoid.mod.content.Content;
+import subvoid.mod.content.HighVoltage;
 import subvoid.mod.content.Lights;
+import subvoid.mod.content.Laptop;
 import subvoid.mod.content.MachineBlock;
 import subvoid.mod.content.MachineBlockEntity;
 import subvoid.mod.content.MeterItem;
@@ -73,6 +76,8 @@ import subvoid.mod.content.Swinging;
 import subvoid.mod.content.TabletItem;
 import subvoid.mod.content.Terminal;
 import subvoid.mod.content.WireSpoolItem;
+import subvoid.mod.grid.Line;
+import subvoid.mod.grid.Lines;
 import subvoid.mod.guard.Guards;
 import subvoid.mod.wiring.WireStorage;
 import subvoid.sim.arms.Mod;
@@ -80,7 +85,7 @@ import subvoid.sim.light.Glow;
 
 /** Draws wires as part of the chunk, shows ports while the player holds a wire spool, and sets up everything else that is drawn. */
 public final class SubvoidClient {
-    private static final int SECTION = 16 * Cell.PER_BLOCK, ICON = 0xFFE3A6;
+    private static final int SECTION = 16 * Cell.PER_BLOCK, ICON = 0xFFE3A6, LENS = 0x59605F;
 
     private SubvoidClient() {}
 
@@ -91,6 +96,13 @@ public final class SubvoidClient {
                 for (CellBox box : wire.boxes())
                     for (int y = Math.floorDiv(box.y0(), SECTION); y <= Math.floorDiv(box.y1() - 1, SECTION); y++)
                         Minecraft.getInstance().levelRenderer.setSectionDirty(chunk.getPos().x, y, chunk.getPos().z);
+        });
+    }
+
+    private static void redrawLines(IAttachmentHolder holder, List<Line> lines) {
+        if (!(holder instanceof LevelChunk chunk)) return;
+        Minecraft.getInstance().execute(() -> {
+            for (Line line : lines) for (Vec3 point : line.points(4)) Minecraft.getInstance().levelRenderer.setSectionDirty(SectionPos.blockToSectionCoord(point.x), SectionPos.blockToSectionCoord(point.y), SectionPos.blockToSectionCoord(point.z));
         });
     }
 
@@ -110,11 +122,15 @@ public final class SubvoidClient {
 
         private record Piece(String texture, CellBox box) {}
 
+        private static final String CABLE = "high_voltage_cable";
+        private static final double CABLE_PIECE = 1.5, CABLE_HALF = 1.1 / 16;
+
         private record Hanging(String texture, Vec3 from, Vec3 to) {}
 
         @SubscribeEvent
         static void onSetup(FMLClientSetupEvent event) {
             WireStorage.clientListener = SubvoidClient::redraw;
+            Lines.clientListener = SubvoidClient::redrawLines;
             Lights.clientListener = LampLight::changed;
             Moving.partsListener = Events::addParts;
             Swinging.partsListener = Events::addParts;
@@ -132,6 +148,7 @@ public final class SubvoidClient {
                 }
                 switch (machine) {
                     case Terminal terminal -> minecraft.setScreen(new TerminalScreen(terminal));
+                    case Laptop laptop -> { if (laptop.open()) minecraft.setScreen(new TerminalScreen(laptop)); }
                     case Peripherals.Panel panel -> minecraft.setScreen(new TerminalScreen(panel));
                     case Peripherals.Keyboard keyboard -> minecraft.setScreen(new TerminalScreen(keyboard));
                     default -> {}
@@ -183,7 +200,8 @@ public final class SubvoidClient {
             // Warm, so that people can tell the glass from the metal in the small pictures
             for (Block lamp : lamps()) event.register((stack, layer) -> 0xFF000000 | (lamp == Content.EMERGENCY_LIGHT.get() ? Glow.COLORS.get("red") : ICON), lamp);
             for (var piece : Arms.ARMOR) event.register((stack, layer) -> 0xFF000000 | (layer == 1 ? Arms.visor(stack) : 0xFFFFFF), piece.get());
-            for (var gun : Arms.GUNS) event.register((stack, layer) -> 0xFF000000 | (layer == 1 ? Guns.mods(stack).laser() : 0xFFFFFF), gun.get());
+            for (var gun : Arms.GUNS) event.register((stack, layer) -> 0xFF000000 | (layer == 1 ? Guns.mods(stack).laser() : layer == 2 ? Guns.lit(stack, Mod.FLASHLIGHT) ? 0xFFFFFF : LENS : 0xFFFFFF), gun.get());
+            for (var part : Arms.PARTS.values()) event.register((stack, layer) -> 0xFF000000 | (layer == 1 ? Guns.mods(stack).laser() : layer == 2 ? LENS : 0xFFFFFF), part.get());
         }
 
         private static List<Block> lamps() { return Content.everyLight().<Block>map(DeferredBlock::get).toList(); }
@@ -240,6 +258,7 @@ public final class SubvoidClient {
                 for (BlockState state : bank.get().getStateDefinition().getPossibleStates()) event.getModels().computeIfPresent(BlockModelShaper.stateToModelLocation(state), (at, model) -> new CellModel(model));
                 event.getModels().computeIfPresent(ModelResourceLocation.inventory(bank.getId()), (at, model) -> new CellModel(model));
             }
+            for (Bars.Bar bar : List.of(HighVoltage.STRUT.get(), HighVoltage.BRACE.get())) for (BlockState state : bar.getStateDefinition().getPossibleStates()) event.getModels().computeIfPresent(BlockModelShaper.stateToModelLocation(state), (at, model) -> new BarModel(model, bar));
             LampLight.forgetModels();
             Surfaces.forget();
             for (var item : Content.cellCases()) event.getModels().computeIfPresent(ModelResourceLocation.inventory(item.getId()), (at, model) -> new CellModel(model));
@@ -270,7 +289,12 @@ public final class SubvoidClient {
                             new CellBox(part.x0() - x, part.y0() - y, part.z0() - z, part.x1() - x, part.y1() - y, part.z1() - z)));
                 }
             }
-            if (pieces.isEmpty() && hanging.isEmpty()) return;
+            List<Hanging> cables = new ArrayList<>();
+            for (Line line : Lines.in(level.getChunk(chunkX, chunkZ))) {
+                List<Vec3> points = line.points(CABLE_PIECE);
+                for (int i = 1; i < points.size(); i++) if (SectionPos.asLong(BlockPos.containing(points.get(i - 1).add(points.get(i)).scale(0.5))) == SectionPos.asLong(origin)) cables.add(new Hanging(CABLE, points.get(i - 1).subtract(corner), points.get(i).subtract(corner)));
+            }
+            if (pieces.isEmpty() && hanging.isEmpty() && cables.isEmpty()) return;
             var atlas = Minecraft.getInstance().getTextureAtlas(InventoryMenu.BLOCK_ATLAS);
             event.addRenderer(context -> {
                 VertexConsumer buffer = context.getOrCreateChunkBuffer(RenderType.solid());
@@ -279,6 +303,7 @@ public final class SubvoidClient {
                             at -> LevelRenderer.getLightColor(context.getRegion(), origin.offset(at)));
                 for (Hanging piece : hanging)
                     SpanView.piece(buffer, context.getPoseStack().last(), piece.from, piece.to, atlas.apply(Subvoid.id("block/" + piece.texture)), at -> LevelRenderer.getLightColor(context.getRegion(), origin.offset(at)));
+                for (Hanging piece : cables) SpanView.piece(buffer, context.getPoseStack().last(), piece.from, piece.to, CABLE_HALF, atlas.apply(Subvoid.id("block/" + piece.texture)), at -> LevelRenderer.getLightColor(context.getRegion(), origin.offset(at)));
             });
         }
 

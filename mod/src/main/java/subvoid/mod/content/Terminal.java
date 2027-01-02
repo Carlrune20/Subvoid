@@ -2,7 +2,6 @@ package subvoid.mod.content;
 
 import java.util.Locale;
 import net.minecraft.core.BlockPos;
-import net.minecraft.nbt.CompoundTag;
 import net.minecraft.util.StringRepresentable;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.block.Block;
@@ -16,7 +15,7 @@ import subvoid.sim.hardware.Part;
 import subvoid.sim.shell.Ink;
 
 /** A computer with a screen and a keyboard, all in one. */
-public final class Terminal extends ComputerMachine implements ScreenView.Source {
+public final class Terminal extends AllInOne {
     /** Phosphor color, which shows who runs the place. */
     public enum Phosphor implements StringRepresentable {
         /** Nobody in particular, or long abandoned. */
@@ -49,11 +48,6 @@ public final class Terminal extends ComputerMachine implements ScreenView.Source
     }
 
     private final Glass glass = new Glass(this, Glass.THIN, 0, face -> face == getBlockState().getValue(MachineBlock.Facing.FACING));
-    /** Clients hear about changes at most this often, in ticks. */
-    static final int SYNC_TICKS = 2;
-    private long sent = -1;
-    /** On a client, what the screen shows. */
-    private ScreenView view = ScreenView.OFF;
 
     Terminal(BlockPos pos, BlockState state) { super(pos, state, Housing.TERMINAL, Part.BASIC_PROCESSOR, Part.BASIC_MEMORY); }
 
@@ -63,20 +57,7 @@ public final class Terminal extends ComputerMachine implements ScreenView.Source
     /** A click opens the screen, on the client. */
     @Override public void use(Player player) { if (player.isSecondaryUseActive()) super.use(player); }
 
-    @Override
-    protected void run(Outbox outbox) {
-        super.run(outbox);
-        if (sent == computer.version() || level.getGameTime() % SYNC_TICKS != 0) return;
-        sent = computer.version();
-        sync();
-    }
+    @Override int color() { return getBlockState().getValue(TerminalBlock.PHOSPHOR).color; }
 
-    @Override public ScreenView view() { return view; }
-
-    /** What it shows, as the server has it. */
-    public ScreenView current() { return computer.on() && !shattered() ? ScreenView.of(computer, getBlockState().getValue(TerminalBlock.PHOSPHOR).color) : ScreenView.OFF; }
-
-    @Override protected void writeClient(CompoundTag tag) { current().write(tag); }
-
-    @Override protected void readClient(CompoundTag tag) { view = ScreenView.read(tag); }
+    @Override boolean visible() { return !shattered(); }
 }

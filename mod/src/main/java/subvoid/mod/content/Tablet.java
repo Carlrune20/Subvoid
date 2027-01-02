@@ -32,6 +32,7 @@ import subvoid.api.Radio;
 import subvoid.api.Side;
 import subvoid.api.Wire;
 import subvoid.mod.Convert;
+import subvoid.mod.far.Charts;
 import subvoid.mod.wiring.LevelNetwork;
 import subvoid.sim.hardware.Build;
 import subvoid.sim.hardware.Housing;
@@ -69,7 +70,7 @@ public final class Tablet implements Machine {
     private ServerPlayer owner;
     private ItemStack stack;
     /** Where it is on the network. */
-    private ServerLevel level;
+    private ServerLevel level, charted;
     private BlockKey at;
     private int seen, charge;
     private boolean on, open, clear = true;
@@ -84,6 +85,8 @@ public final class Tablet implements Machine {
     private final List<Wire> cable = new ArrayList<>();
     /** What it should run as soon as it can, or null. */
     private @Nullable String next;
+    /** Whether something near told it where it is. It has no receiver of its own, so it only knows that now and then. */
+    private boolean learn;
     private int waited;
     private long sent = -1;
 
@@ -99,6 +102,7 @@ public final class Tablet implements Machine {
         }
         charge = TabletItem.charge(stack);
         on = stack.has(Content.SWITCHED_ON);
+        learn = fresh;
         build = Build.of(Housing.TABLET, Arrays.asList(null, null), 0);
         computer = new Computer(0, build.steps(), build.memory(), frame -> { if (outbox != null) outbox.send("data", frame); }, this::describe);
         seen = now();
@@ -188,6 +192,7 @@ public final class Tablet implements Machine {
 
     private void connect(MachineBlockEntity machine) {
         plugged = machine;
+        learn = true;
         computer.programmers(machine instanceof Programmer programmer ? List.of(programmer) : List.of());
         for (Port mine : PORTS) {
             Port other = port(machine, mine.bus());
@@ -257,6 +262,13 @@ public final class Tablet implements Machine {
         if (now() % LOOK_TICKS == 0) look();
         computer.time(level.getDayTime());
         computer.address(address());
+        // Another world has another map
+        if (charted != level) computer.chart(Charts.of(level, null));
+        charted = level;
+        if (learn && computer.system() != null) {
+            learn = false;
+            computer.position(plugged instanceof ComputerMachine other ? other.address() : "here", owner.getBlockX(), owner.getBlockZ());
+        }
         computer.tick();
         if (next != null && (computer.ready() || waited++ > PATIENCE)) {
             if (computer.ready()) computer.type(next);
@@ -272,6 +284,7 @@ public final class Tablet implements Machine {
         Radio wanted = computer.on() && clear && build.radio() > 0 ? AccessPoint.wireless(level, at, computer, new Radio(Devices.channel(Math.max(computer.channel(), 1)), build.radio())) : null;
         String name = computer.on() ? computer.name() : called;
         if (Objects.equals(wanted, radio) && name.equals(called)) return;
+        learn |= wanted != null && !wanted.network().isEmpty() && !wanted.equals(radio);
         radio = wanted;
         called = name;
         LevelNetwork.of(level).bus.add(at, this);

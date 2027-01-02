@@ -7,6 +7,7 @@ import java.util.Set;
 import net.minecraft.util.RandomSource;
 import org.jetbrains.annotations.Nullable;
 import subvoid.api.BlockKey;
+import subvoid.mod.content.Building;
 
 /**
  * Levels under a {@link Street}, see {@link Level} for what one looks like. A big hall is as high as the last two. People come in on its walkway and find another way out at
@@ -165,6 +166,7 @@ record Deep(String folder, List<Level.Design> levels, int locked) {
             List<Integer> numbers = new ArrayList<>();
             for (Level.Lamp lamp : level.lamps) numbers.add(b.put(lamp(design, lamp), new BlockKey(lamp.at().x(), floor + height, lamp.at().z()), lamp.turn()));
             List<Level.Door> done = new ArrayList<>();
+            Set<Level.Spot> windows = windows(level);
             for (Level.Room room : level.rooms) {
                 // It is there already
                 if (room.there) {
@@ -175,6 +177,7 @@ record Deep(String folder, List<Level.Design> levels, int locked) {
                 int turn = room.part.endsWith("/" + HALL) ? (room.first.side() + 2) % 4 : room.turn, below = tall(room.part) ? LEVEL : 0;
                 Plan.Spot at = new Plan.Spot(room.part, turned(room.x, floor - below, room.z, Part.get(room.part).size(), turn), turn);
                 numbers.add(b.put(at.part(), at.at(), at.quarters()));
+                shut(b, design, level, room, windows, floor);
                 // Later pieces replace earlier ones
                 Doorways.fill(b, folder, room, at, floor, done, random);
             }
@@ -186,6 +189,40 @@ record Deep(String folder, List<Level.Design> levels, int locked) {
             above = b.last(stairs(i));
         }
     }
+
+    /** Fills the windows in the walls of a room that look neither into a corridor nor into the window of another room.
+     * @param windows those of all rooms on the level */
+    private void shut(Plan.Builder b, Level.Design design, Level level, Level.Room room, Set<Level.Spot> windows, int floor) {
+        List<String> rows = new ArrayList<>();
+        for (int z = room.z; z < room.z + room.deep; z++) {
+            StringBuilder row = new StringBuilder();
+            for (int x = room.x; x < room.x + room.wide; x++) {
+                int side = z == room.z ? 0 : x == room.x + room.wide - 1 ? 1 : z == room.z + room.deep - 1 ? 2 : x == room.x ? 3 : -1;
+                Level.Spot at = new Level.Spot(x, z);
+                row.append(side < 0 || !windows.contains(at) || level.walked(at.next(side)) || windows.contains(at.next(side)) ? Passage.NOTHING : Passage.SHUT);
+            }
+            rows.add(row.toString());
+        }
+        if (rows.stream().anyMatch(row -> row.indexOf(Passage.SHUT) >= 0)) b.put(Passage.name(folder, design.style(), rows), new BlockKey(room.x, floor + 1, room.z), 0);
+    }
+
+    /** Where the rooms of a level have windows. */
+    private static Set<Level.Spot> windows(Level level) {
+        Set<Level.Spot> all = new HashSet<>();
+        for (Level.Room room : level.rooms) {
+            if (way(room.part)) continue;
+            Plan.Spot at = spot(room, 0);
+            Part.get(room.part).states().forEach((block, state) -> {
+                if (!state.is(Building.OFFICE_WINDOW)) return;
+                BlockKey window = at.in(block);
+                all.add(new Level.Spot(window.x(), window.z()));
+            });
+        }
+        return all;
+    }
+
+    /** Where a room that fills one level goes. */
+    private static Plan.Spot spot(Level.Room room, int floor) { return new Plan.Spot(room.part, turned(room.x, floor, room.z, Part.get(room.part).size(), room.turn), room.turn); }
 
     private String lamp(Level.Design design, Level.Lamp lamp) { return folder + "/lamp_" + design.style() + "_" + lamp.color(); }
 

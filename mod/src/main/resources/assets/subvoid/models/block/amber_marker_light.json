@@ -1,0 +1,70 @@
+{
+  "parent": "minecraft:block/block",
+  "textures": {"particle": "subvoid:block/amber_marker_light", "t": "subvoid:block/amber_marker_light"},
+  "elements": [
+    { "from": [4.6, 0.0, 6.592], "to": [11.4, 1.6, 9.408], "faces": {
+      "down": {"texture": "#t", "uv": [8.75, 0.5, 12.25, 3.5]},
+      "up": {"texture": "#t", "uv": [8.75, 0.5, 12.25, 3.5]},
+      "west": {"texture": "#t", "uv": [3.25, 8.5, 4.75, 10.0]},
+      "east": {"texture": "#t", "uv": [3.25, 8.5, 4.75, 10.0]}
+    } },
+    { "from": [6.592, 0.012, 4.6], "to": [9.408, 1.588, 11.4], "faces": {
+      "down": {"texture": "#t", "uv": [0.25, 0.5, 1.75, 7.5]},
+      "up": {"texture": "#t", "uv": [0.25, 0.5, 1.75, 7.5]},
+      "north": {"texture": "#t", "uv": [3.25, 8.5, 4.75, 10.0]},
+      "south": {"texture": "#t", "uv": [3.25, 8.5, 4.75, 10.0]}
+    } },
+    { "from": [4.6, 0.024, 6.592], "to": [11.4, 1.576, 9.408], "rotation": {"axis": "y", "angle": 45, "origin": [8, 8, 8]}, "faces": {
+      "down": {"texture": "#t", "uv": [8.75, 0.5, 12.25, 3.5]},
+      "up": {"texture": "#t", "uv": [8.75, 0.5, 12.25, 3.5]},
+      "west": {"texture": "#t", "uv": [3.25, 8.5, 4.75, 10.0]},
+      "east": {"texture": "#t", "uv": [3.25, 8.5, 4.75, 10.0]}
+    } },
+    { "from": [6.592, 0.036, 4.6], "to": [9.408, 1.564, 11.4], "rotation": {"axis": "y", "angle": 45, "origin": [8, 8, 8]}, "faces": {
+      "down": {"texture": "#t", "uv": [0.25, 0.5, 1.75, 7.5]},
+      "up": {"texture": "#t", "uv": [0.25, 0.5, 1.75, 7.5]},
+      "north": {"texture": "#t", "uv": [3.25, 8.5, 4.75, 10.0]},
+      "south": {"texture": "#t", "uv": [3.25, 8.5, 4.75, 10.0]}
+    } },
+    { "from": [5.4, 1.6, 6.923], "to": [10.6, 2.4, 9.077], "faces": {
+      "down": {"texture": "#t", "uv": [0.25, 8.5, 2.75, 10.5]},
+      "up": {"texture": "#t", "uv": [0.25, 8.5, 2.75, 10.5]},
+      "west": {"texture": "#t", "uv": [7.25, 8.5, 8.25, 9.5]},
+      "east": {"texture": "#t", "uv": [7.25, 8.5, 8.25, 9.5]}
+    } },
+    { "from": [6.923, 1.612, 5.4], "to": [9.077, 2.388, 10.6], "faces": {
+      "down": {"texture": "#t", "uv": [2.25, 0.5, 3.25, 5.5]},
+      "up": {"texture": "#t", "uv": [2.25, 0.5, 3.25, 5.5]},
+      "north": {"texture": "#t", "uv": [7.25, 8.5, 8.25, 9.5]},
+      "south": {"texture": "#t", "uv": [7.25, 8.5, 8.25, 9.5]}
+    } },
+    { "from": [5.4, 1.624, 6.923], "to": [10.6, 2.376, 9.077], "rotation": {"axis": "y", "angle": 45, "origin": [8, 8, 8]}, "faces": {
+      "down": {"texture": "#t", "uv": [0.25, 8.5, 2.75, 10.5]},
+      "up": {"texture": "#t", "uv": [0.25, 8.5, 2.75, 10.5]},
+      "west": {"texture": "#t", "uv": [7.25, 8.5, 8.25, 9.5]},
+      "east": {"texture": "#t", "uv": [7.25, 8.5, 8.25, 9.5]}
+    } },
+    { "from": [6.923, 1.636, 5.4], "to": [9.077, 2.364, 10.6], "rotation": {"axis": "y", "angle": 45, "origin": [8, 8, 8]}, "faces": {
+      "down": {"texture": "#t", "uv": [2.25, 0.5, 3.25, 5.5]},
+      "up": {"texture": "#t", "uv": [2.25, 0.5, 3.25, 5.5]},
+      "north": {"texture": "#t", "uv": [8.75, 8.5, 9.75, 9.0]},
+      "south": {"texture": "#t", "uv": [8.75, 8.5, 9.75, 9.0]}
+    } },
+    { "from": [5.9, 2.4, 5.9], "to": [10.1, 6.6, 10.1], "neoforge_data": {"block_light": 15, "sky_light": 15}, "shade": false, "faces": {
+      "down": {"texture": "#t", "uv": [3.75, 0.5, 5.75, 4.5]},
+      "up": {"texture": "#t", "uv": [3.75, 0.5, 5.75, 4.5]},
+      "north": {"texture": "#t", "uv": [6.25, 0.5, 8.25, 4.5]},
+      "south": {"texture": "#t", "uv": [6.25, 0.5, 8.25, 4.5]},
+      "west": {"texture": "#t", "uv": [6.25, 0.5, 8.25, 4.5]},
+      "east": {"texture": "#t", "uv": [6.25, 0.5, 8.25, 4.5]}
+    } },
+    { "from": [6.6, 6.6, 6.6], "to": [9.4, 7.6, 9.4], "neoforge_data": {"block_light": 15, "sky_light": 15}, "shade": false, "faces": {
+      "down": {"texture": "#t", "uv": [12.75, 0.5, 14.25, 3.5]},
+      "up": {"texture": "#t", "uv": [12.75, 0.5, 14.25, 3.5]},
+      "north": {"texture": "#t", "uv": [5.25, 8.5, 6.75, 9.5]},
+      "south": {"texture": "#t", "uv": [5.25, 8.5, 6.75, 9.5]},
+      "west": {"texture": "#t", "uv": [5.25, 8.5, 6.75, 9.5]},
+      "east": {"texture": "#t", "uv": [5.25, 8.5, 6.75, 9.5]}
+    } }
+  ]
+}

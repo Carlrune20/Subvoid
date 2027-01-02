@@ -15,7 +15,6 @@ import net.minecraft.client.renderer.ShaderInstance;
 import net.minecraft.util.Mth;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.bus.api.SubscribeEvent;
-import net.neoforged.neoforge.client.event.RenderGuiEvent;
 import net.neoforged.neoforge.client.event.RenderLevelStageEvent;
 import net.neoforged.neoforge.common.ModConfigSpec;
 import org.joml.Matrix4f;
@@ -41,6 +40,7 @@ public final class WorldLight {
     static final ModConfigSpec.BooleanValue FAR_LAND = OPTIONS.comment("Land far beyond the render distance, in a simpler shape.").define("far_land", true);
     static final ModConfigSpec.IntValue FAR_DISTANCE = OPTIONS.comment("How many chunks away the far land ends.").defineInRange("far_distance", 256, 64, 512);
     static final ModConfigSpec.IntValue FAR_DETAIL = OPTIONS.comment("How fine the far land is, in percent. Twice as much needs about four times the memory of the graphics card.").defineInRange("far_detail", 100, 50, 200);
+    static final ModConfigSpec.BooleanValue SHOTS = OPTIONS.comment("Shots light up the room around them for a moment. Turn it off if flashing light is a problem for you.").define("muzzle_light", true);
     public static final ModConfigSpec CONFIG = OPTIONS.build();
 
     /** Shadows this close have a picture of their own, so that they are sharp right in front of the eyes. */
@@ -129,6 +129,8 @@ public final class WorldLight {
         Mirror.setWaves(SkyShaders.light, level, camera, partialTick);
         Mirror.set(SkyShaders.light, surfaces);
         draw(SkyShaders.light, copy);
+        // Before the mirror, so that water and floors show what flashlights and shots light up
+        Torches.draw(event, copy, true);
         if (surfaces && Mirror.on() && SkyView.clearView(event.getCamera())) {
             SkyShaders.set(SkyShaders.mirror, sky);
             SkyShaders.mirror.setSampler("Depth", main.getDepthTextureId());
@@ -157,8 +159,8 @@ public final class WorldLight {
         RenderSystem.setShaderColor(tint[0], tint[1], tint[2], 1);
     }
 
-    @SubscribeEvent
-    static void onHandsDrawn(RenderGuiEvent.Pre event) {
+    /** Called once the hands are in the picture. */
+    public static void onHandsDrawn() {
         if (!active(Minecraft.getInstance().level)) return;
         RenderSystem.setShaderColor(1, 1, 1, 1);
         Shine.hands();

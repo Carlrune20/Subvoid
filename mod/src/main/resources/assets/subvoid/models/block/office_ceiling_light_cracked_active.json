@@ -1,0 +1,7 @@
+{
+  "parent": "subvoid:block/office_ceiling_light_active",
+  "textures": {
+    "particle": "subvoid:block/office_ceiling_light_cracked",
+    "t": "subvoid:block/office_ceiling_light_cracked"
+  }
+}
