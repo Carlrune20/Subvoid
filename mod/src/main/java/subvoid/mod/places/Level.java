@@ -624,6 +624,9 @@ final class Level {
 
     private byte kind(int x, int z) { return x < west || z < north || x >= west + wide || z >= north + deep ? FULL : ground[z - north][x - west]; }
 
+    /** If a corridor is here. */
+    boolean walked(int x, int z) { return floor(new Spot(x, z)); }
+
     private boolean floor(Spot at) { return kind(at.x, at.z) >= WIDE; }
 
     private boolean within(int x, int z, int across, int down, int edge) { return x - edge >= west && z - edge >= north && x + across + edge <= west + wide && z + down + edge <= north + deep; }

@@ -103607,15 +103607,15 @@
     {
       "id": "subvoid:office_ceiling",
       "material": {
-        "breachTier": 2,
-        "toughness": 40.0,
-        "reflectivity": 0.35,
-        "roughness": 0.25,
+        "breachTier": 1,
+        "toughness": 12.0,
+        "reflectivity": 0.1,
+        "roughness": 0.9,
         "wetness": 0.3,
-        "absorbLow": 0.02,
-        "absorbMid": 0.03,
-        "absorbHigh": 0.04,
-        "soundLoss": 36.0
+        "absorbLow": 0.15,
+        "absorbMid": 0.35,
+        "absorbHigh": 0.5,
+        "soundLoss": 14.0
       },
       "states": [
         {
