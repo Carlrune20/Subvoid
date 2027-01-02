@@ -28,7 +28,7 @@ The sounds in `assets/subvoid/sounds` come from these places:
 
 | Sounds | Source |
 | --- | --- |
-| Plasma rifle, railgun, machine gun, rifle, SMG, marksman rifle, sniper, and part of the shotguns | Supplied by CJizzy, made with ElevenLabs, then edited. CJizzy has confirmed that for the plasma rifle and railgun, and not yet for the others |
+| Plasma rifle, railgun, machine gun, rifle, SMG, marksman rifle, sniper, and part of the shotguns | Supplied by CJizzy, made with ElevenLabs, then edited |
 | Pistol, revolver, part of the shotguns, reloading and clicks | Recordings that are free for any use (CC0), then edited |
 | Near misses, ricochets, and the echo of shots in the open | Made from nothing with a script |
 | Shots with a suppressor | Made from the sounds above |
