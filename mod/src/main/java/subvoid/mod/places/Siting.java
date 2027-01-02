@@ -3,6 +3,7 @@ package subvoid.mod.places;
 import java.util.HashMap;
 import java.util.Map;
 import java.util.function.IntBinaryOperator;
+import java.util.function.Predicate;
 import java.util.stream.IntStream;
 import net.minecraft.core.BlockPos;
 import net.minecraft.util.Mth;
@@ -49,7 +50,10 @@ final class Siting {
     /** The most level place for something of this size, turned in any of four ways, or null.
      * @param uneven how many blocks the ground may rise there
      */
-    @Nullable Site find(BlockKey size, int uneven, RandomSource random) {
+    @Nullable Site find(BlockKey size, int uneven, RandomSource random) { return find(size, uneven, random, box -> true); }
+
+    /** @param free whether nothing else is in the way there */
+    @Nullable Site find(BlockKey size, int uneven, RandomSource random, Predicate<BoundingBox> free) {
         int turn = random.nextInt(4), water = context.chunkGenerator().getSeaLevel();
         Site best = null;
         for (int i = 0; i < 4; i++) for (int dx = -STEP; dx <= STEP; dx += STEP) for (int dz = -STEP; dz <= STEP; dz += STEP) {
@@ -59,7 +63,7 @@ final class Siting {
             BoundingBox box = around.moved(corner.getX(), 0, corner.getZ());
             int[] heights = heights(box);
             int low = heights[0], rise = heights[heights.length - 1] - low;
-            if (low < water + DRY || rise > uneven || best != null && rise >= best.uneven) continue;
+            if (low < water + DRY || rise > uneven || best != null && rise >= best.uneven || !free.test(box)) continue;
             int floor = heights[heights.length / 2];
             best = new Site(corner.atY(floor), quarters, box.moved(0, floor, 0), rise);
         }

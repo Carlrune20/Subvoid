@@ -48,7 +48,9 @@ public final class CatalogExporter {
         JsonArray blocks = new JsonArray();
         BuiltInRegistries.BLOCK.entrySet().stream().filter(e -> e.getKey().location().getNamespace().equals(Subvoid.ID))
                 .sorted((a, b) -> a.getKey().location().compareTo(b.getKey().location())).forEach(e -> blocks.add(block(e.getValue())));
-        blocks.add(water());
+        blocks.add(plain(Catalog.EARTH, Blocks.DIRT, new MaterialProfile(1, 30, 0.03f, 1, 0.5f, 0.15f, 0.4f, 0.6f, 40)));
+        // Only still water, because the rest flows from it
+        blocks.add(plain(Catalog.WATER, Blocks.WATER, new MaterialProfile(0, 0, 0.6f, 0.1f, 1, 0.01f, 0.02f, 0.05f, 6)));
         JsonObject catalog = new JsonObject();
         catalog.addProperty("format", Catalog.FORMAT);
         catalog.addProperty("dataVersion", SharedConstants.getCurrentVersion().getDataVersion().getVersion());
@@ -67,13 +69,13 @@ public final class CatalogExporter {
         return wires;
     }
 
-    /** The one block of the game itself that sites need, for basins. Only still water, because the rest flows from it. */
-    private static JsonObject water() {
+    /** One of the few blocks of the game itself that sites need. */
+    private static JsonObject plain(String id, Block block, MaterialProfile material) {
         JsonObject out = new JsonObject();
-        out.addProperty("id", Catalog.WATER);
-        out.add("material", GSON.toJsonTree(new MaterialProfile(0, 0, 0.6f, 0.1f, 1, 0.01f, 0.02f, 0.05f, 6)));
+        out.addProperty("id", id);
+        out.add("material", GSON.toJsonTree(material));
         JsonArray states = new JsonArray();
-        states.add(state(Blocks.WATER, Blocks.WATER.defaultBlockState()));
+        states.add(state(block, block.defaultBlockState()));
         out.add("states", states);
         return out;
     }

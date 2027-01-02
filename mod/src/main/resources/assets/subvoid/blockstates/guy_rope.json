@@ -1,0 +1,34 @@
+{
+  "variants": {
+    "facing=north,peg=false": {
+      "model": "subvoid:block/guy_rope"
+    },
+    "facing=north,peg=true": {
+      "model": "subvoid:block/guy_rope_peg"
+    },
+    "facing=east,peg=false": {
+      "model": "subvoid:block/guy_rope",
+      "y": 90
+    },
+    "facing=east,peg=true": {
+      "model": "subvoid:block/guy_rope_peg",
+      "y": 90
+    },
+    "facing=south,peg=false": {
+      "model": "subvoid:block/guy_rope",
+      "y": 180
+    },
+    "facing=south,peg=true": {
+      "model": "subvoid:block/guy_rope_peg",
+      "y": 180
+    },
+    "facing=west,peg=false": {
+      "model": "subvoid:block/guy_rope",
+      "y": 270
+    },
+    "facing=west,peg=true": {
+      "model": "subvoid:block/guy_rope_peg",
+      "y": 270
+    }
+  }
+}

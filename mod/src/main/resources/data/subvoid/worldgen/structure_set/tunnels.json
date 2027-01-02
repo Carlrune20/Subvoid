@@ -1,0 +1,20 @@
+{
+  "structures": [
+    {
+      "structure": "subvoid:tunnel",
+      "weight": 1
+    }
+  ],
+  "placement": {
+    "type": "subvoid:apart",
+    "spacing": 17,
+    "separation": 9,
+    "salt": 730118452,
+    "exclusion_zones": [
+      {
+        "other_set": "subvoid:places",
+        "chunk_count": 9
+      }
+    ]
+  }
+}

@@ -14,6 +14,7 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
+import org.jetbrains.annotations.Nullable;
 import subvoid.api.Frame;
 import subvoid.api.PowerResult;
 import subvoid.api.PowerSpec;
@@ -151,6 +152,9 @@ final class Devices {
         private boolean called;
 
         CallPanel(BlockPos pos, BlockState state) { super(pos, state); }
+
+        /** The height of its floor, or null if there is none below it. */
+        @Nullable Integer floor() { return floor == Integer.MIN_VALUE ? null : Integer.valueOf(floor); }
 
         @Override public boolean usable() { return true; }
         @Override public void use() { called = true; }

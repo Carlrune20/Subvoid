@@ -143,7 +143,7 @@ public final class Comms extends SavedData {
     }
 
     /** What is known about the attacks on a group by now. */
-    private List<Traffic.Alarm> alarms(long group, long now) {
+    List<Traffic.Alarm> alarms(long group, long now) {
         return alarms.getOrDefault(group, List.of()).stream().map(alarm -> now - alarm.time() < OVER ? alarm : new Traffic.Alarm(alarm.time(), alarm.site(), alarm.where(), alarm.by(),
                 (int) dead.getOrDefault(alarm.site(), Map.of()).values().stream().filter(time -> time >= alarm.time() && time < alarm.time() + OVER).count())).toList();
     }

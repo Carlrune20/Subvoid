@@ -10,25 +10,28 @@ import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.phys.Vec3;
 import org.jetbrains.annotations.Nullable;
+import subvoid.mod.arms.Bullets;
 import subvoid.mod.arms.GunInput;
 import subvoid.mod.arms.Guns;
 import subvoid.mod.arms.Loaded;
 import subvoid.mod.arms.Shooting;
 import subvoid.sim.arms.Gun;
+import subvoid.sim.guard.Danger;
 
 /** One fight of a guard: run to cover, hide, come out, shoot, and move on before anyone comes around the corner. */
 final class Fight {
-    private enum Phase { RUN, HIDE, OUT, OPEN }
+    private enum Phase { RUN, HIDE, OUT, OPEN, PUSH }
 
-    private static final int RUNS = 100, EXPOSED = 8, BLIND = 30, HURT = 30, AGAIN = 40, ORDERS = 140, CALLS = 130, SPRAYS = 100, SHORT = 6;
-    private static final double RUN = 1.25, STEP = 0.9, THERE = 0.3, LAST_STEP = 1.7, HALF = 0.4, MIDDLE = 16, CLOSER = 9, FARTHER = 26, HIP = 3, FACING = 8;
+    private static final int RUNS = 100, EXPOSED = 8, BLIND = 30, HURT = 30, AGAIN = 40, ORDERS = 140, CALLS = 130, SPRAYS = 100, SHORT = 6, PUSHES = 50, CHARGES = 240, WAITS = 50;
+    private static final double RUN = 1.25, STEP = 0.9, THERE = 0.3, LAST_STEP = 1.7, HALF = 0.4, MIDDLE = 16, CLOSER = 9, FARTHER = 26, HIP = 3, FACING = 8, NEAR_MISS = 2, BESIDE = 0.12, CORNER = 3, BOUND = 26;
 
     private final Guard me;
     private final Mind mind;
     private final RandomSource random;
     private Phase phase = Phase.OPEN;
     private Cover.@Nullable Spot spot;
-    private int left, exposed, blind, turns, search, hurt, orders, calls, spray, reload, blocked;
+    private int left, exposed, blind, turns, search, hurt, orders, calls, spray, reload, blocked, charges, waited;
+    private @Nullable Vec3 inside;
     private boolean flanks, flees;
     /** Rounds left in this burst, ticks until the next one, and when the gun is ready again, in milliseconds. */
     private int burst, pause;
@@ -46,18 +49,52 @@ final class Fight {
     void tick() {
         if (hurt > 0) hurt--;
         if (spray > 0) spray--;
+        if (charges > 0) charges--;
         if (search > 0) search--;
         reload();
         talk();
-        if (phase != Phase.RUN || me.getNavigation().isDone()) mind.stare(target());
+        if (phase != Phase.RUN && phase != Phase.PUSH || me.getNavigation().isDone()) mind.stare(target());
         else me.getLookControl().setLookAt(mind.lastSeen().x, mind.lastSeen().y + 1.4, mind.lastSeen().z, 20, 20);
         switch (phase) {
             case OPEN -> open();
             case RUN -> run();
             case HIDE -> hide();
             case OUT -> out();
+            case PUSH -> push();
         }
     }
+
+    /** Goes on to where they were going with the others, so that nobody stops in a doorway. */
+    void push(Vec3 to) {
+        inside = to;
+        phase(Phase.PUSH, PUSHES);
+        me.getNavigation().moveTo(me.getNavigation().createPath(BlockPos.containing(to), 1), RUN);
+    }
+
+    private void push() {
+        mind.ready(true);
+        if (left-- <= 0 || me.getNavigation().isDone() || inside == null || me.position().distanceTo(inside) < LAST_STEP) {
+            search = 0;
+            phase(Phase.OPEN, 0);
+            return;
+        }
+        if (mind.sees()) shoot(HIP / 2);
+    }
+
+    /** Whether someone keeps the enemy busy while they run. If not, they ask for it and wait a moment. */
+    private boolean covered() {
+        if (reload > 0 || flees || me.nerves.panics() || waited > WAITS) return true;
+        List<Guard> near = me.mates().stream().filter(mate -> mate.distanceTo(me) < BOUND && mate.mind.mood() == Mind.Mood.FIGHTING && !mate.nerves.panics()).toList();
+        if (near.isEmpty() || near.stream().anyMatch(mate -> mate.mind.shoots())) return true;
+        if (waited++ == 0) {
+            Guard mate = near.get(random.nextInt(near.size()));
+            mate.mind.order(false);
+            mate.reply(Call.COVERING);
+        }
+        return false;
+    }
+
+    boolean shoots() { return phase == Phase.OUT && (mind.sees() || spray > 0) && reload == 0; }
 
     /** The part of the enemy that can be seen, or where they were. */
     private Vec3 target() {
@@ -122,7 +159,8 @@ final class Fight {
         mind.ready(true);
         if (me.getNavigation().isDone() && !mind.sees() && mind.unseen() > BLIND && left-- <= 0) {
             left = 20;
-            mind.go(mind.lastSeen(), STEP);
+            mind.regroup();
+            return;
         } else if (mind.sees()) {
             me.getNavigation().stop();
             me.getMoveControl().strafe(me.distanceTo(Objects.requireNonNull(mind.enemy())) < CLOSER ? -0.3f : 0, (me.tickCount + me.getId() * 13) / 30 % 2 == 0 ? 0.45f : -0.45f);
@@ -157,7 +195,15 @@ final class Fight {
         if (reload > 0 || left-- > 0) return;
         boolean moves = flanks || flees || turns >= 2 + (me.getId() & 1) || mind.unseen() > 2 * BLIND + 40 && !me.nerves.panics();
         flees = false;
+        if (moves && mind.unseen() < 2 * BLIND && !covered()) return;
+        waited = 0;
         if (moves && move(Call.MOVING)) return;
+        // Someone was hit right there, so the enemy is waiting for the next one.
+        if (here.aside() != null && mind.danger.at(here.aside().getX() + 0.5, here.aside().getY(), here.aside().getZ() + 0.5, me.level().getGameTime()) >= Danger.DEADLY) {
+            search = 0;
+            if (!move(Call.MOVING)) phase(Phase.HIDE, 3 * WAITS);
+            return;
+        }
         come();
     }
 
@@ -183,7 +229,10 @@ final class Fight {
 
     void hurt() {
         // Those who stay out after a hit get hit again.
-        if (phase == Phase.OUT) hurt = HURT;
+        if (phase == Phase.OUT) {
+            hurt = HURT;
+            turns += 2;
+        }
         else if (phase == Phase.HIDE) left += 10;
     }
 
@@ -205,13 +254,22 @@ final class Fight {
             calls = me.nerves.panics() ? 3 * CALLS : me.nerves.leaderless() ? 2 * CALLS : CALLS;
             mind.callOut(Call.STILL_THERE);
         }
+        // Everyone hears when the shooting stops, and sees why.
+        if (charges == 0 && mind.sees() && !me.nerves.panics() && Shooting.stance(Objects.requireNonNull(mind.enemy())).reloading() && me.say(Call.THEY_RELOAD)) {
+            charges = CHARGES;
+            List<Guard> ready = me.mates().stream().filter(mate -> mate.distanceTo(me) < Call.THEY_RELOAD.reach() && mate.mind.mood() == Mind.Mood.FIGHTING && !mate.nerves.panics()).toList();
+            for (Guard mate : ready) mate.mind.order(ready.size() > 1 && mate == ready.getFirst());
+        }
         if (!me.leader() || orders-- > 0) return;
         orders = ORDERS;
-        List<Guard> fighters = me.mates().stream().filter(mate -> mate.distanceTo(me) < Call.FLANK.reach() && mate.mind.mood() == Mind.Mood.FIGHTING && !mate.nerves.panics()).toList();
+        List<Guard> fighters = me.mates().stream().filter(mate -> mate.distanceTo(me) < Call.FLANK.reach() && mate.mind.mood() == Mind.Mood.FIGHTING && !mate.nerves.panics() && !mate.mind.control().duty()).toList();
         if (fighters.isEmpty()) return;
         Guard flanker = fighters.get(random.nextInt(fighters.size()));
         if (fighters.size() > 1 && random.nextInt(3) == 0 && me.say(Call.SUPPRESS)) fighters.forEach(mate -> mate.mind.order(false));
-        else if (me.say(Call.FLANK, flanker.alias())) for (Guard mate : fighters) mate.mind.order(mate == flanker);
+        else if (me.say(Call.FLANK, flanker.alias())) {
+            flanker.reply(Call.COPY);
+            for (Guard mate : fighters) mate.mind.order(mate == flanker);
+        }
     }
 
     /** Does what the leader says: go around the enemy, or keep their head down. */
@@ -244,7 +302,15 @@ final class Fight {
         if (!sees && (spray == 0 || mind.unseen() > SPRAYS)) return;
         if (sees && mind.sight() < me.skill().reaction()) return;
         Vec3 from = me.getEyePosition(), at = target();
-        if (Math.abs(Mth.wrapDegrees(yaw(at) - me.yHeadRot)) > FACING || !sees && !Cover.clear(me.level(), from, from.add(at.subtract(from).normalize().scale(2)))) return;
+        if (Math.abs(Mth.wrapDegrees(yaw(at) - me.yHeadRot)) > FACING ) return;
+        if (!hits(from, at, sees, gun, stack)) {
+            if (sees && blocked++ > 25) {
+                blocked = 0;
+                search = 0;
+                if (!move(Call.MOVING)) phase(Phase.OPEN, 0);
+            }
+            return;
+        }
         if (me.mates().stream().anyMatch(mate -> mate.getBoundingBox().inflate(0.3).clip(from, at).isPresent())) {
             if (blocked++ > 25) {
                 blocked = 0;
@@ -260,6 +326,21 @@ final class Fight {
         if (burst <= 0) burst = gun.automatic() ? 2 + random.nextInt(sees ? 4 : SHORT) : 1 + random.nextInt(3);
         fire(gun, from, at, worse);
         if (--burst == 0) pause = 9 + random.nextInt(14);
+    }
+
+    /** Whether a bullet gets to where they aim, or close to where the enemy went out of sight. Nobody shoots at a wall, or through one. */
+    private boolean hits(Vec3 from, Vec3 at, boolean sees, Gun gun, ItemStack stack) {
+        var ammo = Guns.ammo(Guns.loaded(stack).ammo());
+        if (ammo == null) return false;
+        Vec3 way = at.subtract(from);
+        double far = way.length(), less = sees ? 0 : Math.min(NEAR_MISS, far / 3);
+        Vec3 ahead = way.normalize(), end = from.add(ahead.scale(far - less)), side = new Vec3(-ahead.z, 0, ahead.x).normalize().scale(BESIDE);
+        // A little to each side too, or half of a burst would end in the corner right before them.
+        for (int i = -1; i <= 1; i += 2) {
+            Vec3 start = from.add(side.scale(i));
+            if (!Cover.clear(me.level(), start, start.add(ahead.scale(Math.min(CORNER, far))))) return false;
+        }
+        return Cover.sight(me.level(), from, end) && Bullets.reaches(me.level(), me, ammo.power(gun), from, end) >= far - less - 0.05;
     }
 
     private void fire(Gun gun, Vec3 from, Vec3 at, double worse) {

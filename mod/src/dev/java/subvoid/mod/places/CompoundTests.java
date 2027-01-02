@@ -295,6 +295,8 @@ public final class CompoundTests {
             if (kind == CompoundKind.PLANT || !kind.deep()) return;
             List<MachineBlockEntity> machines = machines(level, chunks);
             t.assertTrue(only(machines, Content.ELEVATOR_PULLEY.get()).count() > 0 && only(machines, Content.DOOR_DRIVE.get()).count() > 0, "Nothing moves here");
+            // Guards on patrol take the lifts too, and would send them elsewhere
+            level.getEntitiesOfClass(Guard.class, AABB.of(whole).inflate(30)).forEach(Guard::discard);
             panels(machines, true).forEach(MachineBlockEntity::use);
             for (MachineBlockEntity shift : only(machines, Content.GEARSHIFT.get()).filter(shift -> only(machines, Content.DOOR_DRIVE.get()).anyMatch(door -> door.getBlockPos().distManhattan(shift.getBlockPos()) == 1)).toList()) {
                 Pig pig = EntityType.PIG.create(level);
@@ -310,8 +312,6 @@ public final class CompoundTests {
         }).thenExecute(() -> {
             if (kind == CompoundKind.PLANT || !kind.deep()) return;
             level.getEntitiesOfClass(Pig.class, AABB.of(whole)).forEach(Pig::discard);
-            // Doors stay open for guards too
-            level.getEntitiesOfClass(Guard.class, AABB.of(whole).inflate(30)).forEach(Guard::discard);
             // The same panel again sends it on
             panels(machines(level, chunks), true).forEach(MachineBlockEntity::use);
         }).thenWaitUntil(() -> {

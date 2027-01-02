@@ -32,6 +32,7 @@ import net.neoforged.neoforge.registries.DeferredBlock;
 import org.jetbrains.annotations.Nullable;
 import subvoid.api.BlockKey;
 import subvoid.api.Chain;
+import subvoid.api.Side;
 import subvoid.mod.Convert;
 import subvoid.mod.Subvoid;
 import subvoid.mod.content.Building;
@@ -147,13 +148,20 @@ final class PartPiece extends StructurePiece {
         Rotation rotation = Rotation.values()[quarters];
         Story story = story(world.getLevel(), world.dayTime());
         Map<BlockKey, String> notes = notes(part, story);
+        Wear wear = Wear.of(name, luck(origin));
         for (Part.Placed block : part.blocks()) {
             BlockPos pos = world(block.at());
             if (!reach.isInside(pos)) continue;
-            BlockState state = chosen(part, block, new Random(luck(pos)));
+            BlockState state = chosen(part, block, new Random(luck(pos)), wear);
+            if (state.is(Blocks.DIRT)) state = Wear.earth(name, world.getBiome(pos), !part.states().containsKey(block.at().next(Side.UP)), new Random(luck(pos)).nextDouble());
             world.setBlock(pos, state.rotate(world, pos, rotation), Block.UPDATE_CLIENTS);
             if (state.hasBlockEntity()) fill(world, pos, part, block, state, story, notes.get(block.at()));
         }
+        if (wear != null) wear.grown().forEach((at, state) -> {
+            BlockPos pos = world(at);
+            // The world only knows the land near this chunk, and the piece can start far away
+            if (reach.isInside(pos) && world.getBlockState(pos).canBeReplaced() && !(state.is(Blocks.VINE) && Wear.dry(world.getBiome(pos)))) world.setBlock(pos, state.rotate(world, pos, rotation), Block.UPDATE_CLIENTS);
+        });
         Wiring.generate(world, chunk, part.wires().stream().map(wire -> Wiring.moved(wire, new UUID(wire.id().getMostSignificantBits() ^ luck(origin), wire.id().getLeastSignificantBits()), quarters, Convert.key(origin))).toList());
         Welds.generate(world, chunk, part.welds().stream().map(weld -> Welds.moved(weld, quarters, Convert.key(origin))).toList());
         for (Part.Mark spawn : part.spawns()) {
@@ -164,17 +172,18 @@ final class PartPiece extends StructurePiece {
     }
 
     void outline(Outline.Drawer drawer) {
-        if (depth > 0) return;
+        if (depth > 0 || name.startsWith(Tunnel.FOLDER + "/")) return;
         Part part = Part.get(name);
+        Wear wear = Wear.of(name, luck(origin));
         for (Part.Placed block : part.blocks()) {
             BlockPos pos = world(block.at());
-            drawer.block(pos, chosen(part, block, new Random(luck(pos))));
+            drawer.block(pos, chosen(part, block, new Random(luck(pos)), wear));
         }
     }
 
     /** The walls of a building have one color, and no two stacks of crates look the same. */
-    private BlockState chosen(Part part, Part.Placed block, Random random) {
-        BlockState state = block.state();
+    private BlockState chosen(Part part, Part.Placed block, Random random, @Nullable Wear wear) {
+        BlockState state = wear == null ? block.state() : wear.left(block.at(), block.state());
         if (state.is(WALL)) return like(state, WALLS.get(wall));
         if (CRATES.stream().noneMatch(state::is)) return state;
         BlockState above = part.states().get(new BlockKey(block.at().x(), block.at().y() + 1, block.at().z()));

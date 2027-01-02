@@ -204,6 +204,8 @@ final class Landscape {
             var box = piece.getBoundingBox();
             var tag = piece.createTag(StructurePieceSerializationContext.fromLevel(level));
             String file = tag.getString("part");
+            // Tunnels have several pieces that only level the ground
+            if (file.isEmpty()) continue;
             PIECES.putIfAbsent(name + file.substring(file.indexOf('/')), box.getCenter().atY(box.minY()));
             // Another folder can have a piece of the same name
             PIECES.putIfAbsent(name + "/" + file, box.getCenter().atY(box.minY()));

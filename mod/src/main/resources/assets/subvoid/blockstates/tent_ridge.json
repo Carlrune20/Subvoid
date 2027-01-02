@@ -1,0 +1,11 @@
+{
+  "variants": {
+    "axis=z": {
+      "model": "subvoid:block/tent_ridge"
+    },
+    "axis=x": {
+      "model": "subvoid:block/tent_ridge",
+      "y": 90
+    }
+  }
+}
