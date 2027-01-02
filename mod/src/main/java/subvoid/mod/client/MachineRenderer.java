@@ -601,6 +601,10 @@ final class MachineRenderer implements BlockEntityRenderer<MachineBlockEntity> {
 
     private void text(ScreenView view, float scale, PoseStack pose, MultiBufferSource buffers) {
         pose.scale(-scale, -scale, scale);
+        if (view.picture() != null && view.edit() == null) {
+            Pictures.draw(pose, buffers, view.picture(), view.columns() * TerminalScreen.CELL, view.rows() * TerminalScreen.LINE);
+            pose.translate(0, 0, -0.001f / scale);
+        }
         List<String> lines = TerminalScreen.lines(view, "");
         for (int i = 0; i < lines.size(); i++) {
             float y = i * TerminalScreen.LINE;

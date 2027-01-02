@@ -34,6 +34,7 @@ import subvoid.api.PowerResult;
 import subvoid.api.PowerSpec;
 import subvoid.api.Radio;
 import subvoid.mod.Convert;
+import subvoid.mod.far.Charts;
 import subvoid.mod.wiring.LevelNetwork;
 import subvoid.sim.hardware.Build;
 import subvoid.sim.hardware.Fitted;
@@ -57,6 +58,8 @@ public abstract class ComputerMachine extends MachineBlockEntity {
     public static final String PASSWORD = "password";
     /** What people look for in the files of a computer. Buildings that the world makes turn it into those files. */
     public static final String ARCHIVE = "archive";
+    /** Names of what is installed on it already, such as "map radar". */
+    private static final String SOFTWARE = "software";
     /** How often it checks its radio and its USB cables. */
     private static final int LOOK_TICKS = 10;
     /** How often the world takes note of what others can ask it for, and gives it its mail. */
@@ -284,7 +287,7 @@ public abstract class ComputerMachine extends MachineBlockEntity {
 
     // Settings and sites
 
-    @Override public Set<String> settingNames() { return Set.of(NAME, "channel", "disk", "parts", "system", "scratches", PASSWORD, ARCHIVE, FILE); }
+    @Override public Set<String> settingNames() { return Set.of(NAME, "channel", "disk", "parts", "system", "scratches", SOFTWARE, PASSWORD, ARCHIVE, FILE); }
 
     @Override
     public void onLoad() {
@@ -341,9 +344,10 @@ public abstract class ComputerMachine extends MachineBlockEntity {
             if (computer.simple()) computer.files(before != null ? Lodestar.rename(files, disks, null) : files);
             else installSystem(disks, files);
             before = null;
-            for (String done : List.of("parts", "disk", "system", "scratches", PASSWORD, ARCHIVE)) if (!setting(done).isEmpty()) configure(done, "");
+            for (String done : List.of("parts", "disk", "system", "scratches", SOFTWARE, PASSWORD, ARCHIVE)) if (!setting(done).isEmpty()) configure(done, "");
             ready();
         }
+        computer.chart(Charts.of((ServerLevel) level, worldPosition));
         refit();
     }
 
@@ -382,6 +386,7 @@ public abstract class ComputerMachine extends MachineBlockEntity {
             else own.put(path, text);
         });
         usual().forEach(own::putIfAbsent);
+        if (boot != null) for (Software software : Software.values()) if (words(SOFTWARE).contains(software.name().toLowerCase(Locale.ROOT))) boot.fill(software.installed());
         if (boot != null) Lodestar.fill(boot, own);
         if (boot != null && !setting(PASSWORD).isEmpty()) Lodestar.lock(boot, setting(PASSWORD));
     }

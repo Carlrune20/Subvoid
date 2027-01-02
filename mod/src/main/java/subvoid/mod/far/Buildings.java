@@ -4,11 +4,14 @@ import com.mojang.logging.LogUtils;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
+import java.util.function.Predicate;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Holder;
 import net.minecraft.core.registries.Registries;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.block.state.BlockState;
@@ -36,9 +39,10 @@ final class Buildings {
     private static final int ROOM = 14;
 
     /** One building.
+     * @param name what kind of place it is, such as "Outpost"
      * @param box all of it, with the ground that is changed around it
      */
-    record Building(BoundingBox box, BoundingBox walls, int floor, int slope, double steepness, Map<Long, Cell> cells) {}
+    record Building(String name, BoundingBox box, BoundingBox walls, int floor, int slope, double steepness, Map<Long, Cell> cells) {}
 
     /** What stands on one cell of the finest level. Heights are as in {@link FarTile}. */
     record Cell(int top, BlockState kind, BlockState side, int roof, int under, @Nullable BlockState roofKind) {}
@@ -49,13 +53,16 @@ final class Buildings {
     Buildings(ServerLevel level) { this.level = level; }
 
     /** All buildings that reach into a square. */
-    List<Building> in(int blockX, int blockZ, int wide) {
+    List<Building> in(int blockX, int blockZ, int wide) { return in(blockX, blockZ, wide, set -> true); }
+
+    /** The same for some kinds of buildings. */
+    List<Building> in(int blockX, int blockZ, int wide, Predicate<Holder<StructureSet>> kinds) {
         List<Building> found = new ArrayList<>();
         var state = level.getChunkSource().getGeneratorState();
         BoundingBox square = new BoundingBox(blockX, Integer.MIN_VALUE / 2, blockZ, blockX + wide - 1, Integer.MAX_VALUE / 2, blockZ + wide - 1);
         int left = (blockX >> 4) - REACH, back = (blockZ >> 4) - REACH, right = (blockX + wide - 1 >> 4) + REACH, front = (blockZ + wide - 1 >> 4) + REACH;
         for (Holder<StructureSet> set : state.possibleStructureSets()) {
-            if (!(set.value().placement() instanceof RandomSpreadStructurePlacement placement)) continue;
+            if (!kinds.test(set) || !(set.value().placement() instanceof RandomSpreadStructurePlacement placement)) continue;
             int step = placement.spacing();
             for (int x = Math.floorDiv(left, step); x <= Math.floorDiv(right, step); x++) for (int z = Math.floorDiv(back, step); z <= Math.floorDiv(front, step); z++) {
                 ChunkPos chunk = placement.getPotentialStructureChunk(state.getLevelSeed(), x * step, z * step);
@@ -76,13 +83,18 @@ final class Buildings {
             for (StructureStart start : chunk.getAllStarts().values()) {
                 Drawing drawing = new Drawing();
                 if (start.isValid()) Outline.draw(start.getPieces(), drawing);
-                if (drawing.walls != null) found.add(drawing.finish());
+                if (drawing.walls != null) found.add(drawing.finish(title(level, start)));
             }
             return found;
         } catch (RuntimeException e) {
             LOG.warn("Could not look up the building at chunk {}", pos, e);
             return List.of();
         }
+    }
+
+    private static String title(ServerLevel level, StructureStart start) {
+        ResourceLocation id = level.registryAccess().registryOrThrow(Registries.STRUCTURE).getKey(start.getStructure());
+        return id == null ? "Site" : id.getPath().substring(0, 1).toUpperCase(Locale.ROOT) + id.getPath().substring(1).replace('_', ' ');
     }
 
     static long key(int x, int z) { return ChunkPos.asLong(Math.floorDiv(x, Patch.CELL), Math.floorDiv(z, Patch.CELL)); }
@@ -109,10 +121,10 @@ final class Buildings {
             columns.computeIfAbsent(key(pos.getX(), pos.getZ()), k -> new BlockState[LOW + HIGH])[y] = state;
         }
 
-        Building finish() {
+        Building finish(String name) {
             Map<Long, Cell> cells = new HashMap<>();
             columns.forEach((key, column) -> cells.put(key, cell(ChunkPos.getX(key), ChunkPos.getZ(key), column)));
-            return new Building(new BoundingBox(walls.minX() - slope, floor - LOW, walls.minZ() - slope, walls.maxX() + slope, floor + HIGH, walls.maxZ() + slope), walls, floor, slope, steepness, cells);
+            return new Building(name, new BoundingBox(walls.minX() - slope, floor - LOW, walls.minZ() - slope, walls.maxX() + slope, floor + HIGH, walls.maxZ() + slope), walls, floor, slope, steepness, cells);
         }
 
         private Cell cell(int x, int z, BlockState[] column) {

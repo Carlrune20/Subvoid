@@ -120,6 +120,7 @@ final class SystemCommands {
                 shell.out(io, out.isEmpty() ? "No machine is on the network\n" : out.toString());
             }
             case "dash" -> shell.push(new Dashboard(shell, !args.isEmpty() ? shell.read(shell.resolve(args.getFirst())) : shell.kind(Dashboard.FILE) == Volume.Kind.FILE ? shell.read(Dashboard.FILE) : ""));
+            case "map" -> shell.push(new MapApp(shell, args));
             case "files" -> shell.push(new FileManager(shell, shell.folder, args.isEmpty() ? computer.simple() ? "" : Computer.MEDIA : shell.resolve(args.getFirst())));
             case "ping" -> ping(args.isEmpty() ? null : args.getFirst(), io);
             case "tap" -> tap(args, io);

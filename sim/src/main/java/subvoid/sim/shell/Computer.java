@@ -17,6 +17,7 @@ import java.util.function.Consumer;
 import java.util.function.Supplier;
 import java.util.stream.Stream;
 import subvoid.api.Frame;
+import subvoid.sim.chart.Chart;
 import subvoid.sim.net.Address;
 import subvoid.sim.net.Firewall;
 import subvoid.sim.net.Ip;
@@ -41,6 +42,8 @@ public final class Computer extends Seat {
     private static final String ADDRESS = "ip";
     /** The same for the color of the screen. */
     private static final String COLOR = "color";
+    /** Where it was when it last knew that, as a line with a name, x and z. */
+    static final String POSITION = "etc/position";
     static final String MEDIA = "media", DEV = "dev";
     static final int TICKS = 20;
     /** What the screen says when there is nothing to start from. */
@@ -226,6 +229,24 @@ public final class Computer extends Seat {
 
     /** Places where it can reach the firmware of a microcontroller. */
     public void programmers(List<Programmer> programmers) { devices.programmers(programmers); }
+
+    private Chart chart;
+
+    /** What its maps show. @param chart null if nobody knows the land here */
+    public void chart(Chart chart) { this.chart = chart; }
+
+    Chart chart() { return chart; }
+
+    /** Writes down where it is, for a computer that only learns that now and then. */
+    public void position(String from, int x, int z) {
+        if (system == null) return;
+        try {
+            String line = from + " " + x + " " + z + "\n";
+            if (!line.equals(line(POSITION) + "\n")) system.volume().write(POSITION, line);
+        } catch (ShellError e) {
+            log.add("/" + POSITION + ": " + e.getMessage());
+        }
+    }
 
     Volume root() { return root; }
 
