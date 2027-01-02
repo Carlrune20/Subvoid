@@ -79,7 +79,7 @@ final class Landscape {
     static boolean asked() { return ASKED.startsWith(PREFIX); }
 
     /** Whether a note belongs on the screen now. */
-    static boolean reading() { return view >= 0 && view < VIEWS.size() && VIEWS.get(view).near.equals(NOTE) || mapping(); }
+    static boolean reading() { return view >= 0 && view < VIEWS.size() && (VIEWS.get(view).near.equals(NOTE) || mapping()); }
 
     private static boolean mapping() { return VIEWS.get(view).near.startsWith(MAP); }
 

@@ -19829,87 +19829,6 @@
       ]
     },
     {
-      "id": "subvoid:binder_shelf",
-      "material": {
-        "breachTier": 1,
-        "toughness": 25.0,
-        "reflectivity": 0.3,
-        "roughness": 0.5,
-        "wetness": 0.3,
-        "absorbLow": 0.08,
-        "absorbMid": 0.08,
-        "absorbHigh": 0.07,
-        "soundLoss": 22.0
-      },
-      "states": [
-        {
-          "properties": {
-            "facing": "north"
-          },
-          "default": true,
-          "light": 0,
-          "shape": [
-            [
-              0.0,
-              0.0,
-              0.375,
-              1.0,
-              1.0,
-              1.0
-            ]
-          ]
-        },
-        {
-          "properties": {
-            "facing": "south"
-          },
-          "light": 0,
-          "shape": [
-            [
-              0.0,
-              0.0,
-              0.0,
-              1.0,
-              1.0,
-              0.625
-            ]
-          ]
-        },
-        {
-          "properties": {
-            "facing": "west"
-          },
-          "light": 0,
-          "shape": [
-            [
-              0.375,
-              0.0,
-              0.0,
-              1.0,
-              1.0,
-              1.0
-            ]
-          ]
-        },
-        {
-          "properties": {
-            "facing": "east"
-          },
-          "light": 0,
-          "shape": [
-            [
-              0.0,
-              0.0,
-              0.0,
-              0.625,
-              1.0,
-              1.0
-            ]
-          ]
-        }
-      ]
-    },
-    {
       "id": "subvoid:blue_framed_concrete",
       "material": {
         "breachTier": 4,
@@ -19921,37 +19840,6 @@
         "absorbMid": 0.02,
         "absorbHigh": 0.03,
         "soundLoss": 48.0
-      },
-      "states": [
-        {
-          "properties": {},
-          "default": true,
-          "light": 0,
-          "shape": [
-            [
-              0.0,
-              0.0,
-              0.0,
-              1.0,
-              1.0,
-              1.0
-            ]
-          ]
-        }
-      ]
-    },
-    {
-      "id": "subvoid:blue_office_carpet",
-      "material": {
-        "breachTier": 1,
-        "toughness": 12.0,
-        "reflectivity": 0.1,
-        "roughness": 0.9,
-        "wetness": 0.3,
-        "absorbLow": 0.15,
-        "absorbMid": 0.35,
-        "absorbHigh": 0.5,
-        "soundLoss": 14.0
       },
       "states": [
         {
@@ -21684,6 +21572,87 @@
               0.0,
               0.0,
               1.0,
+              1.0,
+              1.0
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "id": "subvoid:book_shelf",
+      "material": {
+        "breachTier": 1,
+        "toughness": 25.0,
+        "reflectivity": 0.3,
+        "roughness": 0.5,
+        "wetness": 0.3,
+        "absorbLow": 0.08,
+        "absorbMid": 0.08,
+        "absorbHigh": 0.07,
+        "soundLoss": 22.0
+      },
+      "states": [
+        {
+          "properties": {
+            "facing": "north"
+          },
+          "default": true,
+          "light": 0,
+          "shape": [
+            [
+              0.0,
+              0.0,
+              0.3125,
+              1.0,
+              1.0,
+              1.0
+            ]
+          ]
+        },
+        {
+          "properties": {
+            "facing": "south"
+          },
+          "light": 0,
+          "shape": [
+            [
+              0.0,
+              0.0,
+              0.0,
+              1.0,
+              1.0,
+              0.6875
+            ]
+          ]
+        },
+        {
+          "properties": {
+            "facing": "west"
+          },
+          "light": 0,
+          "shape": [
+            [
+              0.3125,
+              0.0,
+              0.0,
+              1.0,
+              1.0,
+              1.0
+            ]
+          ]
+        },
+        {
+          "properties": {
+            "facing": "east"
+          },
+          "light": 0,
+          "shape": [
+            [
+              0.0,
+              0.0,
+              0.0,
+              0.6875,
               1.0,
               1.0
             ]
@@ -36473,6 +36442,68 @@
       ]
     },
     {
+      "id": "subvoid:checkered_tile",
+      "material": {
+        "breachTier": 2,
+        "toughness": 40.0,
+        "reflectivity": 0.35,
+        "roughness": 0.25,
+        "wetness": 0.3,
+        "absorbLow": 0.02,
+        "absorbMid": 0.03,
+        "absorbHigh": 0.04,
+        "soundLoss": 36.0
+      },
+      "states": [
+        {
+          "properties": {},
+          "default": true,
+          "light": 0,
+          "shape": [
+            [
+              0.0,
+              0.0,
+              0.0,
+              1.0,
+              1.0,
+              1.0
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "id": "subvoid:checkered_tile_gray",
+      "material": {
+        "breachTier": 2,
+        "toughness": 40.0,
+        "reflectivity": 0.35,
+        "roughness": 0.25,
+        "wetness": 0.3,
+        "absorbLow": 0.02,
+        "absorbMid": 0.03,
+        "absorbHigh": 0.04,
+        "soundLoss": 36.0
+      },
+      "states": [
+        {
+          "properties": {},
+          "default": true,
+          "light": 0,
+          "shape": [
+            [
+              0.0,
+              0.0,
+              0.0,
+              1.0,
+              1.0,
+              1.0
+            ]
+          ]
+        }
+      ]
+    },
+    {
       "id": "subvoid:cinderblock_wall",
       "material": {
         "breachTier": 2,
@@ -36953,7 +36984,7 @@
               0.0,
               0.25,
               0.75,
-              0.75,
+              0.7875,
               0.875
             ]
           ]
@@ -36969,7 +37000,7 @@
               0.0,
               0.125,
               0.75,
-              0.75,
+              0.7875,
               0.75
             ]
           ]
@@ -36985,7 +37016,7 @@
               0.0,
               0.25,
               0.875,
-              0.75,
+              0.7875,
               0.75
             ]
           ]
@@ -37001,7 +37032,7 @@
               0.0,
               0.25,
               0.75,
-              0.75,
+              0.7875,
               0.75
             ]
           ]
@@ -48711,6 +48742,3491 @@
       ]
     },
     {
+      "id": "subvoid:desk_computer",
+      "material": {
+        "breachTier": 1,
+        "toughness": 25.0,
+        "reflectivity": 0.3,
+        "roughness": 0.5,
+        "wetness": 0.3,
+        "absorbLow": 0.08,
+        "absorbMid": 0.08,
+        "absorbHigh": 0.07,
+        "soundLoss": 22.0
+      },
+      "settings": [
+        "/",
+        "archive",
+        "channel",
+        "disk",
+        "name",
+        "parts",
+        "password",
+        "scratches",
+        "software",
+        "system"
+      ],
+      "states": [
+        {
+          "properties": {
+            "active": "true",
+            "facing": "north",
+            "glass": "whole",
+            "phosphor": "white"
+          },
+          "light": 5,
+          "shape": [
+            [
+              0.0625,
+              0.0,
+              0.0625,
+              0.9375,
+              0.875,
+              1.0
+            ]
+          ],
+          "ports": [
+            {
+              "name": "power",
+              "bus": "POWER",
+              "flow": "IN",
+              "side": "WEST",
+              "u": 6,
+              "v": 0,
+              "grade": 1
+            },
+            {
+              "name": "data",
+              "bus": "DATA",
+              "flow": "BOTH",
+              "side": "EAST",
+              "u": 6,
+              "v": 0,
+              "grade": 0
+            },
+            {
+              "name": "usb",
+              "bus": "USB",
+              "flow": "BOTH",
+              "side": "EAST",
+              "u": 3,
+              "v": 0,
+              "grade": 0
+            }
+          ]
+        },
+        {
+          "properties": {
+            "active": "true",
+            "facing": "north",
+            "glass": "whole",
+            "phosphor": "green"
+          },
+          "light": 5,
+          "shape": [
+            [
+              0.0625,
+              0.0,
+              0.0625,
+              0.9375,
+              0.875,
+              1.0
+            ]
+          ],
+          "ports": [
+            {
+              "name": "power",
+              "bus": "POWER",
+              "flow": "IN",
+              "side": "WEST",
+              "u": 6,
+              "v": 0,
+              "grade": 1
+            },
+            {
+              "name": "data",
+              "bus": "DATA",
+              "flow": "BOTH",
+              "side": "EAST",
+              "u": 6,
+              "v": 0,
+              "grade": 0
+            },
+            {
+              "name": "usb",
+              "bus": "USB",
+              "flow": "BOTH",
+              "side": "EAST",
+              "u": 3,
+              "v": 0,
+              "grade": 0
+            }
+          ]
+        },
+        {
+          "properties": {
+            "active": "true",
+            "facing": "north",
+            "glass": "whole",
+            "phosphor": "cyan"
+          },
+          "light": 5,
+          "shape": [
+            [
+              0.0625,
+              0.0,
+              0.0625,
+              0.9375,
+              0.875,
+              1.0
+            ]
+          ],
+          "ports": [
+            {
+              "name": "power",
+              "bus": "POWER",
+              "flow": "IN",
+              "side": "WEST",
+              "u": 6,
+              "v": 0,
+              "grade": 1
+            },
+            {
+              "name": "data",
+              "bus": "DATA",
+              "flow": "BOTH",
+              "side": "EAST",
+              "u": 6,
+              "v": 0,
+              "grade": 0
+            },
+            {
+              "name": "usb",
+              "bus": "USB",
+              "flow": "BOTH",
+              "side": "EAST",
+              "u": 3,
+              "v": 0,
+              "grade": 0
+            }
+          ]
+        },
+        {
+          "properties": {
+            "active": "true",
+            "facing": "north",
+            "glass": "cracked",
+            "phosphor": "white"
+          },
+          "light": 5,
+          "shape": [
+            [
+              0.0625,
+              0.0,
+              0.0625,
+              0.9375,
+              0.875,
+              1.0
+            ]
+          ],
+          "ports": [
+            {
+              "name": "power",
+              "bus": "POWER",
+              "flow": "IN",
+              "side": "WEST",
+              "u": 6,
+              "v": 0,
+              "grade": 1
+            },
+            {
+              "name": "data",
+              "bus": "DATA",
+              "flow": "BOTH",
+              "side": "EAST",
+              "u": 6,
+              "v": 0,
+              "grade": 0
+            },
+            {
+              "name": "usb",
+              "bus": "USB",
+              "flow": "BOTH",
+              "side": "EAST",
+              "u": 3,
+              "v": 0,
+              "grade": 0
+            }
+          ]
+        },
+        {
+          "properties": {
+            "active": "true",
+            "facing": "north",
+            "glass": "cracked",
+            "phosphor": "green"
+          },
+          "light": 5,
+          "shape": [
+            [
+              0.0625,
+              0.0,
+              0.0625,
+              0.9375,
+              0.875,
+              1.0
+            ]
+          ],
+          "ports": [
+            {
+              "name": "power",
+              "bus": "POWER",
+              "flow": "IN",
+              "side": "WEST",
+              "u": 6,
+              "v": 0,
+              "grade": 1
+            },
+            {
+              "name": "data",
+              "bus": "DATA",
+              "flow": "BOTH",
+              "side": "EAST",
+              "u": 6,
+              "v": 0,
+              "grade": 0
+            },
+            {
+              "name": "usb",
+              "bus": "USB",
+              "flow": "BOTH",
+              "side": "EAST",
+              "u": 3,
+              "v": 0,
+              "grade": 0
+            }
+          ]
+        },
+        {
+          "properties": {
+            "active": "true",
+            "facing": "north",
+            "glass": "cracked",
+            "phosphor": "cyan"
+          },
+          "light": 5,
+          "shape": [
+            [
+              0.0625,
+              0.0,
+              0.0625,
+              0.9375,
+              0.875,
+              1.0
+            ]
+          ],
+          "ports": [
+            {
+              "name": "power",
+              "bus": "POWER",
+              "flow": "IN",
+              "side": "WEST",
+              "u": 6,
+              "v": 0,
+              "grade": 1
+            },
+            {
+              "name": "data",
+              "bus": "DATA",
+              "flow": "BOTH",
+              "side": "EAST",
+              "u": 6,
+              "v": 0,
+              "grade": 0
+            },
+            {
+              "name": "usb",
+              "bus": "USB",
+              "flow": "BOTH",
+              "side": "EAST",
+              "u": 3,
+              "v": 0,
+              "grade": 0
+            }
+          ]
+        },
+        {
+          "properties": {
+            "active": "true",
+            "facing": "north",
+            "glass": "broken",
+            "phosphor": "white"
+          },
+          "light": 0,
+          "shape": [
+            [
+              0.0625,
+              0.0,
+              0.0625,
+              0.9375,
+              0.875,
+              1.0
+            ]
+          ],
+          "ports": [
+            {
+              "name": "power",
+              "bus": "POWER",
+              "flow": "IN",
+              "side": "WEST",
+              "u": 6,
+              "v": 0,
+              "grade": 1
+            },
+            {
+              "name": "data",
+              "bus": "DATA",
+              "flow": "BOTH",
+              "side": "EAST",
+              "u": 6,
+              "v": 0,
+              "grade": 0
+            },
+            {
+              "name": "usb",
+              "bus": "USB",
+              "flow": "BOTH",
+              "side": "EAST",
+              "u": 3,
+              "v": 0,
+              "grade": 0
+            }
+          ]
+        },
+        {
+          "properties": {
+            "active": "true",
+            "facing": "north",
+            "glass": "broken",
+            "phosphor": "green"
+          },
+          "light": 0,
+          "shape": [
+            [
+              0.0625,
+              0.0,
+              0.0625,
+              0.9375,
+              0.875,
+              1.0
+            ]
+          ],
+          "ports": [
+            {
+              "name": "power",
+              "bus": "POWER",
+              "flow": "IN",
+              "side": "WEST",
+              "u": 6,
+              "v": 0,
+              "grade": 1
+            },
+            {
+              "name": "data",
+              "bus": "DATA",
+              "flow": "BOTH",
+              "side": "EAST",
+              "u": 6,
+              "v": 0,
+              "grade": 0
+            },
+            {
+              "name": "usb",
+              "bus": "USB",
+              "flow": "BOTH",
+              "side": "EAST",
+              "u": 3,
+              "v": 0,
+              "grade": 0
+            }
+          ]
+        },
+        {
+          "properties": {
+            "active": "true",
+            "facing": "north",
+            "glass": "broken",
+            "phosphor": "cyan"
+          },
+          "light": 0,
+          "shape": [
+            [
+              0.0625,
+              0.0,
+              0.0625,
+              0.9375,
+              0.875,
+              1.0
+            ]
+          ],
+          "ports": [
+            {
+              "name": "power",
+              "bus": "POWER",
+              "flow": "IN",
+              "side": "WEST",
+              "u": 6,
+              "v": 0,
+              "grade": 1
+            },
+            {
+              "name": "data",
+              "bus": "DATA",
+              "flow": "BOTH",
+              "side": "EAST",
+              "u": 6,
+              "v": 0,
+              "grade": 0
+            },
+            {
+              "name": "usb",
+              "bus": "USB",
+              "flow": "BOTH",
+              "side": "EAST",
+              "u": 3,
+              "v": 0,
+              "grade": 0
+            }
+          ]
+        },
+        {
+          "properties": {
+            "active": "true",
+            "facing": "south",
+            "glass": "whole",
+            "phosphor": "white"
+          },
+          "light": 5,
+          "shape": [
+            [
+              0.0625,
+              0.0,
+              0.0,
+              0.9375,
+              0.875,
+              0.9375
+            ]
+          ],
+          "ports": [
+            {
+              "name": "power",
+              "bus": "POWER",
+              "flow": "IN",
+              "side": "EAST",
+              "u": 1,
+              "v": 0,
+              "grade": 1
+            },
+            {
+              "name": "data",
+              "bus": "DATA",
+              "flow": "BOTH",
+              "side": "WEST",
+              "u": 1,
+              "v": 0,
+              "grade": 0
+            },
+            {
+              "name": "usb",
+              "bus": "USB",
+              "flow": "BOTH",
+              "side": "WEST",
+              "u": 4,
+              "v": 0,
+              "grade": 0
+            }
+          ]
+        },
+        {
+          "properties": {
+            "active": "true",
+            "facing": "south",
+            "glass": "whole",
+            "phosphor": "green"
+          },
+          "light": 5,
+          "shape": [
+            [
+              0.0625,
+              0.0,
+              0.0,
+              0.9375,
+              0.875,
+              0.9375
+            ]
+          ],
+          "ports": [
+            {
+              "name": "power",
+              "bus": "POWER",
+              "flow": "IN",
+              "side": "EAST",
+              "u": 1,
+              "v": 0,
+              "grade": 1
+            },
+            {
+              "name": "data",
+              "bus": "DATA",
+              "flow": "BOTH",
+              "side": "WEST",
+              "u": 1,
+              "v": 0,
+              "grade": 0
+            },
+            {
+              "name": "usb",
+              "bus": "USB",
+              "flow": "BOTH",
+              "side": "WEST",
+              "u": 4,
+              "v": 0,
+              "grade": 0
+            }
+          ]
+        },
+        {
+          "properties": {
+            "active": "true",
+            "facing": "south",
+            "glass": "whole",
+            "phosphor": "cyan"
+          },
+          "light": 5,
+          "shape": [
+            [
+              0.0625,
+              0.0,
+              0.0,
+              0.9375,
+              0.875,
+              0.9375
+            ]
+          ],
+          "ports": [
+            {
+              "name": "power",
+              "bus": "POWER",
+              "flow": "IN",
+              "side": "EAST",
+              "u": 1,
+              "v": 0,
+              "grade": 1
+            },
+            {
+              "name": "data",
+              "bus": "DATA",
+              "flow": "BOTH",
+              "side": "WEST",
+              "u": 1,
+              "v": 0,
+              "grade": 0
+            },
+            {
+              "name": "usb",
+              "bus": "USB",
+              "flow": "BOTH",
+              "side": "WEST",
+              "u": 4,
+              "v": 0,
+              "grade": 0
+            }
+          ]
+        },
+        {
+          "properties": {
+            "active": "true",
+            "facing": "south",
+            "glass": "cracked",
+            "phosphor": "white"
+          },
+          "light": 5,
+          "shape": [
+            [
+              0.0625,
+              0.0,
+              0.0,
+              0.9375,
+              0.875,
+              0.9375
+            ]
+          ],
+          "ports": [
+            {
+              "name": "power",
+              "bus": "POWER",
+              "flow": "IN",
+              "side": "EAST",
+              "u": 1,
+              "v": 0,
+              "grade": 1
+            },
+            {
+              "name": "data",
+              "bus": "DATA",
+              "flow": "BOTH",
+              "side": "WEST",
+              "u": 1,
+              "v": 0,
+              "grade": 0
+            },
+            {
+              "name": "usb",
+              "bus": "USB",
+              "flow": "BOTH",
+              "side": "WEST",
+              "u": 4,
+              "v": 0,
+              "grade": 0
+            }
+          ]
+        },
+        {
+          "properties": {
+            "active": "true",
+            "facing": "south",
+            "glass": "cracked",
+            "phosphor": "green"
+          },
+          "light": 5,
+          "shape": [
+            [
+              0.0625,
+              0.0,
+              0.0,
+              0.9375,
+              0.875,
+              0.9375
+            ]
+          ],
+          "ports": [
+            {
+              "name": "power",
+              "bus": "POWER",
+              "flow": "IN",
+              "side": "EAST",
+              "u": 1,
+              "v": 0,
+              "grade": 1
+            },
+            {
+              "name": "data",
+              "bus": "DATA",
+              "flow": "BOTH",
+              "side": "WEST",
+              "u": 1,
+              "v": 0,
+              "grade": 0
+            },
+            {
+              "name": "usb",
+              "bus": "USB",
+              "flow": "BOTH",
+              "side": "WEST",
+              "u": 4,
+              "v": 0,
+              "grade": 0
+            }
+          ]
+        },
+        {
+          "properties": {
+            "active": "true",
+            "facing": "south",
+            "glass": "cracked",
+            "phosphor": "cyan"
+          },
+          "light": 5,
+          "shape": [
+            [
+              0.0625,
+              0.0,
+              0.0,
+              0.9375,
+              0.875,
+              0.9375
+            ]
+          ],
+          "ports": [
+            {
+              "name": "power",
+              "bus": "POWER",
+              "flow": "IN",
+              "side": "EAST",
+              "u": 1,
+              "v": 0,
+              "grade": 1
+            },
+            {
+              "name": "data",
+              "bus": "DATA",
+              "flow": "BOTH",
+              "side": "WEST",
+              "u": 1,
+              "v": 0,
+              "grade": 0
+            },
+            {
+              "name": "usb",
+              "bus": "USB",
+              "flow": "BOTH",
+              "side": "WEST",
+              "u": 4,
+              "v": 0,
+              "grade": 0
+            }
+          ]
+        },
+        {
+          "properties": {
+            "active": "true",
+            "facing": "south",
+            "glass": "broken",
+            "phosphor": "white"
+          },
+          "light": 0,
+          "shape": [
+            [
+              0.0625,
+              0.0,
+              0.0,
+              0.9375,
+              0.875,
+              0.9375
+            ]
+          ],
+          "ports": [
+            {
+              "name": "power",
+              "bus": "POWER",
+              "flow": "IN",
+              "side": "EAST",
+              "u": 1,
+              "v": 0,
+              "grade": 1
+            },
+            {
+              "name": "data",
+              "bus": "DATA",
+              "flow": "BOTH",
+              "side": "WEST",
+              "u": 1,
+              "v": 0,
+              "grade": 0
+            },
+            {
+              "name": "usb",
+              "bus": "USB",
+              "flow": "BOTH",
+              "side": "WEST",
+              "u": 4,
+              "v": 0,
+              "grade": 0
+            }
+          ]
+        },
+        {
+          "properties": {
+            "active": "true",
+            "facing": "south",
+            "glass": "broken",
+            "phosphor": "green"
+          },
+          "light": 0,
+          "shape": [
+            [
+              0.0625,
+              0.0,
+              0.0,
+              0.9375,
+              0.875,
+              0.9375
+            ]
+          ],
+          "ports": [
+            {
+              "name": "power",
+              "bus": "POWER",
+              "flow": "IN",
+              "side": "EAST",
+              "u": 1,
+              "v": 0,
+              "grade": 1
+            },
+            {
+              "name": "data",
+              "bus": "DATA",
+              "flow": "BOTH",
+              "side": "WEST",
+              "u": 1,
+              "v": 0,
+              "grade": 0
+            },
+            {
+              "name": "usb",
+              "bus": "USB",
+              "flow": "BOTH",
+              "side": "WEST",
+              "u": 4,
+              "v": 0,
+              "grade": 0
+            }
+          ]
+        },
+        {
+          "properties": {
+            "active": "true",
+            "facing": "south",
+            "glass": "broken",
+            "phosphor": "cyan"
+          },
+          "light": 0,
+          "shape": [
+            [
+              0.0625,
+              0.0,
+              0.0,
+              0.9375,
+              0.875,
+              0.9375
+            ]
+          ],
+          "ports": [
+            {
+              "name": "power",
+              "bus": "POWER",
+              "flow": "IN",
+              "side": "EAST",
+              "u": 1,
+              "v": 0,
+              "grade": 1
+            },
+            {
+              "name": "data",
+              "bus": "DATA",
+              "flow": "BOTH",
+              "side": "WEST",
+              "u": 1,
+              "v": 0,
+              "grade": 0
+            },
+            {
+              "name": "usb",
+              "bus": "USB",
+              "flow": "BOTH",
+              "side": "WEST",
+              "u": 4,
+              "v": 0,
+              "grade": 0
+            }
+          ]
+        },
+        {
+          "properties": {
+            "active": "true",
+            "facing": "west",
+            "glass": "whole",
+            "phosphor": "white"
+          },
+          "light": 5,
+          "shape": [
+            [
+              0.0625,
+              0.0,
+              0.0625,
+              1.0,
+              0.875,
+              0.9375
+            ]
+          ],
+          "ports": [
+            {
+              "name": "power",
+              "bus": "POWER",
+              "flow": "IN",
+              "side": "SOUTH",
+              "u": 6,
+              "v": 0,
+              "grade": 1
+            },
+            {
+              "name": "data",
+              "bus": "DATA",
+              "flow": "BOTH",
+              "side": "NORTH",
+              "u": 6,
+              "v": 0,
+              "grade": 0
+            },
+            {
+              "name": "usb",
+              "bus": "USB",
+              "flow": "BOTH",
+              "side": "NORTH",
+              "u": 3,
+              "v": 0,
+              "grade": 0
+            }
+          ]
+        },
+        {
+          "properties": {
+            "active": "true",
+            "facing": "west",
+            "glass": "whole",
+            "phosphor": "green"
+          },
+          "light": 5,
+          "shape": [
+            [
+              0.0625,
+              0.0,
+              0.0625,
+              1.0,
+              0.875,
+              0.9375
+            ]
+          ],
+          "ports": [
+            {
+              "name": "power",
+              "bus": "POWER",
+              "flow": "IN",
+              "side": "SOUTH",
+              "u": 6,
+              "v": 0,
+              "grade": 1
+            },
+            {
+              "name": "data",
+              "bus": "DATA",
+              "flow": "BOTH",
+              "side": "NORTH",
+              "u": 6,
+              "v": 0,
+              "grade": 0
+            },
+            {
+              "name": "usb",
+              "bus": "USB",
+              "flow": "BOTH",
+              "side": "NORTH",
+              "u": 3,
+              "v": 0,
+              "grade": 0
+            }
+          ]
+        },
+        {
+          "properties": {
+            "active": "true",
+            "facing": "west",
+            "glass": "whole",
+            "phosphor": "cyan"
+          },
+          "light": 5,
+          "shape": [
+            [
+              0.0625,
+              0.0,
+              0.0625,
+              1.0,
+              0.875,
+              0.9375
+            ]
+          ],
+          "ports": [
+            {
+              "name": "power",
+              "bus": "POWER",
+              "flow": "IN",
+              "side": "SOUTH",
+              "u": 6,
+              "v": 0,
+              "grade": 1
+            },
+            {
+              "name": "data",
+              "bus": "DATA",
+              "flow": "BOTH",
+              "side": "NORTH",
+              "u": 6,
+              "v": 0,
+              "grade": 0
+            },
+            {
+              "name": "usb",
+              "bus": "USB",
+              "flow": "BOTH",
+              "side": "NORTH",
+              "u": 3,
+              "v": 0,
+              "grade": 0
+            }
+          ]
+        },
+        {
+          "properties": {
+            "active": "true",
+            "facing": "west",
+            "glass": "cracked",
+            "phosphor": "white"
+          },
+          "light": 5,
+          "shape": [
+            [
+              0.0625,
+              0.0,
+              0.0625,
+              1.0,
+              0.875,
+              0.9375
+            ]
+          ],
+          "ports": [
+            {
+              "name": "power",
+              "bus": "POWER",
+              "flow": "IN",
+              "side": "SOUTH",
+              "u": 6,
+              "v": 0,
+              "grade": 1
+            },
+            {
+              "name": "data",
+              "bus": "DATA",
+              "flow": "BOTH",
+              "side": "NORTH",
+              "u": 6,
+              "v": 0,
+              "grade": 0
+            },
+            {
+              "name": "usb",
+              "bus": "USB",
+              "flow": "BOTH",
+              "side": "NORTH",
+              "u": 3,
+              "v": 0,
+              "grade": 0
+            }
+          ]
+        },
+        {
+          "properties": {
+            "active": "true",
+            "facing": "west",
+            "glass": "cracked",
+            "phosphor": "green"
+          },
+          "light": 5,
+          "shape": [
+            [
+              0.0625,
+              0.0,
+              0.0625,
+              1.0,
+              0.875,
+              0.9375
+            ]
+          ],
+          "ports": [
+            {
+              "name": "power",
+              "bus": "POWER",
+              "flow": "IN",
+              "side": "SOUTH",
+              "u": 6,
+              "v": 0,
+              "grade": 1
+            },
+            {
+              "name": "data",
+              "bus": "DATA",
+              "flow": "BOTH",
+              "side": "NORTH",
+              "u": 6,
+              "v": 0,
+              "grade": 0
+            },
+            {
+              "name": "usb",
+              "bus": "USB",
+              "flow": "BOTH",
+              "side": "NORTH",
+              "u": 3,
+              "v": 0,
+              "grade": 0
+            }
+          ]
+        },
+        {
+          "properties": {
+            "active": "true",
+            "facing": "west",
+            "glass": "cracked",
+            "phosphor": "cyan"
+          },
+          "light": 5,
+          "shape": [
+            [
+              0.0625,
+              0.0,
+              0.0625,
+              1.0,
+              0.875,
+              0.9375
+            ]
+          ],
+          "ports": [
+            {
+              "name": "power",
+              "bus": "POWER",
+              "flow": "IN",
+              "side": "SOUTH",
+              "u": 6,
+              "v": 0,
+              "grade": 1
+            },
+            {
+              "name": "data",
+              "bus": "DATA",
+              "flow": "BOTH",
+              "side": "NORTH",
+              "u": 6,
+              "v": 0,
+              "grade": 0
+            },
+            {
+              "name": "usb",
+              "bus": "USB",
+              "flow": "BOTH",
+              "side": "NORTH",
+              "u": 3,
+              "v": 0,
+              "grade": 0
+            }
+          ]
+        },
+        {
+          "properties": {
+            "active": "true",
+            "facing": "west",
+            "glass": "broken",
+            "phosphor": "white"
+          },
+          "light": 0,
+          "shape": [
+            [
+              0.0625,
+              0.0,
+              0.0625,
+              1.0,
+              0.875,
+              0.9375
+            ]
+          ],
+          "ports": [
+            {
+              "name": "power",
+              "bus": "POWER",
+              "flow": "IN",
+              "side": "SOUTH",
+              "u": 6,
+              "v": 0,
+              "grade": 1
+            },
+            {
+              "name": "data",
+              "bus": "DATA",
+              "flow": "BOTH",
+              "side": "NORTH",
+              "u": 6,
+              "v": 0,
+              "grade": 0
+            },
+            {
+              "name": "usb",
+              "bus": "USB",
+              "flow": "BOTH",
+              "side": "NORTH",
+              "u": 3,
+              "v": 0,
+              "grade": 0
+            }
+          ]
+        },
+        {
+          "properties": {
+            "active": "true",
+            "facing": "west",
+            "glass": "broken",
+            "phosphor": "green"
+          },
+          "light": 0,
+          "shape": [
+            [
+              0.0625,
+              0.0,
+              0.0625,
+              1.0,
+              0.875,
+              0.9375
+            ]
+          ],
+          "ports": [
+            {
+              "name": "power",
+              "bus": "POWER",
+              "flow": "IN",
+              "side": "SOUTH",
+              "u": 6,
+              "v": 0,
+              "grade": 1
+            },
+            {
+              "name": "data",
+              "bus": "DATA",
+              "flow": "BOTH",
+              "side": "NORTH",
+              "u": 6,
+              "v": 0,
+              "grade": 0
+            },
+            {
+              "name": "usb",
+              "bus": "USB",
+              "flow": "BOTH",
+              "side": "NORTH",
+              "u": 3,
+              "v": 0,
+              "grade": 0
+            }
+          ]
+        },
+        {
+          "properties": {
+            "active": "true",
+            "facing": "west",
+            "glass": "broken",
+            "phosphor": "cyan"
+          },
+          "light": 0,
+          "shape": [
+            [
+              0.0625,
+              0.0,
+              0.0625,
+              1.0,
+              0.875,
+              0.9375
+            ]
+          ],
+          "ports": [
+            {
+              "name": "power",
+              "bus": "POWER",
+              "flow": "IN",
+              "side": "SOUTH",
+              "u": 6,
+              "v": 0,
+              "grade": 1
+            },
+            {
+              "name": "data",
+              "bus": "DATA",
+              "flow": "BOTH",
+              "side": "NORTH",
+              "u": 6,
+              "v": 0,
+              "grade": 0
+            },
+            {
+              "name": "usb",
+              "bus": "USB",
+              "flow": "BOTH",
+              "side": "NORTH",
+              "u": 3,
+              "v": 0,
+              "grade": 0
+            }
+          ]
+        },
+        {
+          "properties": {
+            "active": "true",
+            "facing": "east",
+            "glass": "whole",
+            "phosphor": "white"
+          },
+          "light": 5,
+          "shape": [
+            [
+              0.0,
+              0.0,
+              0.0625,
+              0.9375,
+              0.875,
+              0.9375
+            ]
+          ],
+          "ports": [
+            {
+              "name": "power",
+              "bus": "POWER",
+              "flow": "IN",
+              "side": "NORTH",
+              "u": 1,
+              "v": 0,
+              "grade": 1
+            },
+            {
+              "name": "data",
+              "bus": "DATA",
+              "flow": "BOTH",
+              "side": "SOUTH",
+              "u": 1,
+              "v": 0,
+              "grade": 0
+            },
+            {
+              "name": "usb",
+              "bus": "USB",
+              "flow": "BOTH",
+              "side": "SOUTH",
+              "u": 4,
+              "v": 0,
+              "grade": 0
+            }
+          ]
+        },
+        {
+          "properties": {
+            "active": "true",
+            "facing": "east",
+            "glass": "whole",
+            "phosphor": "green"
+          },
+          "light": 5,
+          "shape": [
+            [
+              0.0,
+              0.0,
+              0.0625,
+              0.9375,
+              0.875,
+              0.9375
+            ]
+          ],
+          "ports": [
+            {
+              "name": "power",
+              "bus": "POWER",
+              "flow": "IN",
+              "side": "NORTH",
+              "u": 1,
+              "v": 0,
+              "grade": 1
+            },
+            {
+              "name": "data",
+              "bus": "DATA",
+              "flow": "BOTH",
+              "side": "SOUTH",
+              "u": 1,
+              "v": 0,
+              "grade": 0
+            },
+            {
+              "name": "usb",
+              "bus": "USB",
+              "flow": "BOTH",
+              "side": "SOUTH",
+              "u": 4,
+              "v": 0,
+              "grade": 0
+            }
+          ]
+        },
+        {
+          "properties": {
+            "active": "true",
+            "facing": "east",
+            "glass": "whole",
+            "phosphor": "cyan"
+          },
+          "light": 5,
+          "shape": [
+            [
+              0.0,
+              0.0,
+              0.0625,
+              0.9375,
+              0.875,
+              0.9375
+            ]
+          ],
+          "ports": [
+            {
+              "name": "power",
+              "bus": "POWER",
+              "flow": "IN",
+              "side": "NORTH",
+              "u": 1,
+              "v": 0,
+              "grade": 1
+            },
+            {
+              "name": "data",
+              "bus": "DATA",
+              "flow": "BOTH",
+              "side": "SOUTH",
+              "u": 1,
+              "v": 0,
+              "grade": 0
+            },
+            {
+              "name": "usb",
+              "bus": "USB",
+              "flow": "BOTH",
+              "side": "SOUTH",
+              "u": 4,
+              "v": 0,
+              "grade": 0
+            }
+          ]
+        },
+        {
+          "properties": {
+            "active": "true",
+            "facing": "east",
+            "glass": "cracked",
+            "phosphor": "white"
+          },
+          "light": 5,
+          "shape": [
+            [
+              0.0,
+              0.0,
+              0.0625,
+              0.9375,
+              0.875,
+              0.9375
+            ]
+          ],
+          "ports": [
+            {
+              "name": "power",
+              "bus": "POWER",
+              "flow": "IN",
+              "side": "NORTH",
+              "u": 1,
+              "v": 0,
+              "grade": 1
+            },
+            {
+              "name": "data",
+              "bus": "DATA",
+              "flow": "BOTH",
+              "side": "SOUTH",
+              "u": 1,
+              "v": 0,
+              "grade": 0
+            },
+            {
+              "name": "usb",
+              "bus": "USB",
+              "flow": "BOTH",
+              "side": "SOUTH",
+              "u": 4,
+              "v": 0,
+              "grade": 0
+            }
+          ]
+        },
+        {
+          "properties": {
+            "active": "true",
+            "facing": "east",
+            "glass": "cracked",
+            "phosphor": "green"
+          },
+          "light": 5,
+          "shape": [
+            [
+              0.0,
+              0.0,
+              0.0625,
+              0.9375,
+              0.875,
+              0.9375
+            ]
+          ],
+          "ports": [
+            {
+              "name": "power",
+              "bus": "POWER",
+              "flow": "IN",
+              "side": "NORTH",
+              "u": 1,
+              "v": 0,
+              "grade": 1
+            },
+            {
+              "name": "data",
+              "bus": "DATA",
+              "flow": "BOTH",
+              "side": "SOUTH",
+              "u": 1,
+              "v": 0,
+              "grade": 0
+            },
+            {
+              "name": "usb",
+              "bus": "USB",
+              "flow": "BOTH",
+              "side": "SOUTH",
+              "u": 4,
+              "v": 0,
+              "grade": 0
+            }
+          ]
+        },
+        {
+          "properties": {
+            "active": "true",
+            "facing": "east",
+            "glass": "cracked",
+            "phosphor": "cyan"
+          },
+          "light": 5,
+          "shape": [
+            [
+              0.0,
+              0.0,
+              0.0625,
+              0.9375,
+              0.875,
+              0.9375
+            ]
+          ],
+          "ports": [
+            {
+              "name": "power",
+              "bus": "POWER",
+              "flow": "IN",
+              "side": "NORTH",
+              "u": 1,
+              "v": 0,
+              "grade": 1
+            },
+            {
+              "name": "data",
+              "bus": "DATA",
+              "flow": "BOTH",
+              "side": "SOUTH",
+              "u": 1,
+              "v": 0,
+              "grade": 0
+            },
+            {
+              "name": "usb",
+              "bus": "USB",
+              "flow": "BOTH",
+              "side": "SOUTH",
+              "u": 4,
+              "v": 0,
+              "grade": 0
+            }
+          ]
+        },
+        {
+          "properties": {
+            "active": "true",
+            "facing": "east",
+            "glass": "broken",
+            "phosphor": "white"
+          },
+          "light": 0,
+          "shape": [
+            [
+              0.0,
+              0.0,
+              0.0625,
+              0.9375,
+              0.875,
+              0.9375
+            ]
+          ],
+          "ports": [
+            {
+              "name": "power",
+              "bus": "POWER",
+              "flow": "IN",
+              "side": "NORTH",
+              "u": 1,
+              "v": 0,
+              "grade": 1
+            },
+            {
+              "name": "data",
+              "bus": "DATA",
+              "flow": "BOTH",
+              "side": "SOUTH",
+              "u": 1,
+              "v": 0,
+              "grade": 0
+            },
+            {
+              "name": "usb",
+              "bus": "USB",
+              "flow": "BOTH",
+              "side": "SOUTH",
+              "u": 4,
+              "v": 0,
+              "grade": 0
+            }
+          ]
+        },
+        {
+          "properties": {
+            "active": "true",
+            "facing": "east",
+            "glass": "broken",
+            "phosphor": "green"
+          },
+          "light": 0,
+          "shape": [
+            [
+              0.0,
+              0.0,
+              0.0625,
+              0.9375,
+              0.875,
+              0.9375
+            ]
+          ],
+          "ports": [
+            {
+              "name": "power",
+              "bus": "POWER",
+              "flow": "IN",
+              "side": "NORTH",
+              "u": 1,
+              "v": 0,
+              "grade": 1
+            },
+            {
+              "name": "data",
+              "bus": "DATA",
+              "flow": "BOTH",
+              "side": "SOUTH",
+              "u": 1,
+              "v": 0,
+              "grade": 0
+            },
+            {
+              "name": "usb",
+              "bus": "USB",
+              "flow": "BOTH",
+              "side": "SOUTH",
+              "u": 4,
+              "v": 0,
+              "grade": 0
+            }
+          ]
+        },
+        {
+          "properties": {
+            "active": "true",
+            "facing": "east",
+            "glass": "broken",
+            "phosphor": "cyan"
+          },
+          "light": 0,
+          "shape": [
+            [
+              0.0,
+              0.0,
+              0.0625,
+              0.9375,
+              0.875,
+              0.9375
+            ]
+          ],
+          "ports": [
+            {
+              "name": "power",
+              "bus": "POWER",
+              "flow": "IN",
+              "side": "NORTH",
+              "u": 1,
+              "v": 0,
+              "grade": 1
+            },
+            {
+              "name": "data",
+              "bus": "DATA",
+              "flow": "BOTH",
+              "side": "SOUTH",
+              "u": 1,
+              "v": 0,
+              "grade": 0
+            },
+            {
+              "name": "usb",
+              "bus": "USB",
+              "flow": "BOTH",
+              "side": "SOUTH",
+              "u": 4,
+              "v": 0,
+              "grade": 0
+            }
+          ]
+        },
+        {
+          "properties": {
+            "active": "false",
+            "facing": "north",
+            "glass": "whole",
+            "phosphor": "white"
+          },
+          "default": true,
+          "light": 0,
+          "shape": [
+            [
+              0.0625,
+              0.0,
+              0.0625,
+              0.9375,
+              0.875,
+              1.0
+            ]
+          ],
+          "ports": [
+            {
+              "name": "power",
+              "bus": "POWER",
+              "flow": "IN",
+              "side": "WEST",
+              "u": 6,
+              "v": 0,
+              "grade": 1
+            },
+            {
+              "name": "data",
+              "bus": "DATA",
+              "flow": "BOTH",
+              "side": "EAST",
+              "u": 6,
+              "v": 0,
+              "grade": 0
+            },
+            {
+              "name": "usb",
+              "bus": "USB",
+              "flow": "BOTH",
+              "side": "EAST",
+              "u": 3,
+              "v": 0,
+              "grade": 0
+            }
+          ]
+        },
+        {
+          "properties": {
+            "active": "false",
+            "facing": "north",
+            "glass": "whole",
+            "phosphor": "green"
+          },
+          "light": 0,
+          "shape": [
+            [
+              0.0625,
+              0.0,
+              0.0625,
+              0.9375,
+              0.875,
+              1.0
+            ]
+          ],
+          "ports": [
+            {
+              "name": "power",
+              "bus": "POWER",
+              "flow": "IN",
+              "side": "WEST",
+              "u": 6,
+              "v": 0,
+              "grade": 1
+            },
+            {
+              "name": "data",
+              "bus": "DATA",
+              "flow": "BOTH",
+              "side": "EAST",
+              "u": 6,
+              "v": 0,
+              "grade": 0
+            },
+            {
+              "name": "usb",
+              "bus": "USB",
+              "flow": "BOTH",
+              "side": "EAST",
+              "u": 3,
+              "v": 0,
+              "grade": 0
+            }
+          ]
+        },
+        {
+          "properties": {
+            "active": "false",
+            "facing": "north",
+            "glass": "whole",
+            "phosphor": "cyan"
+          },
+          "light": 0,
+          "shape": [
+            [
+              0.0625,
+              0.0,
+              0.0625,
+              0.9375,
+              0.875,
+              1.0
+            ]
+          ],
+          "ports": [
+            {
+              "name": "power",
+              "bus": "POWER",
+              "flow": "IN",
+              "side": "WEST",
+              "u": 6,
+              "v": 0,
+              "grade": 1
+            },
+            {
+              "name": "data",
+              "bus": "DATA",
+              "flow": "BOTH",
+              "side": "EAST",
+              "u": 6,
+              "v": 0,
+              "grade": 0
+            },
+            {
+              "name": "usb",
+              "bus": "USB",
+              "flow": "BOTH",
+              "side": "EAST",
+              "u": 3,
+              "v": 0,
+              "grade": 0
+            }
+          ]
+        },
+        {
+          "properties": {
+            "active": "false",
+            "facing": "north",
+            "glass": "cracked",
+            "phosphor": "white"
+          },
+          "light": 0,
+          "shape": [
+            [
+              0.0625,
+              0.0,
+              0.0625,
+              0.9375,
+              0.875,
+              1.0
+            ]
+          ],
+          "ports": [
+            {
+              "name": "power",
+              "bus": "POWER",
+              "flow": "IN",
+              "side": "WEST",
+              "u": 6,
+              "v": 0,
+              "grade": 1
+            },
+            {
+              "name": "data",
+              "bus": "DATA",
+              "flow": "BOTH",
+              "side": "EAST",
+              "u": 6,
+              "v": 0,
+              "grade": 0
+            },
+            {
+              "name": "usb",
+              "bus": "USB",
+              "flow": "BOTH",
+              "side": "EAST",
+              "u": 3,
+              "v": 0,
+              "grade": 0
+            }
+          ]
+        },
+        {
+          "properties": {
+            "active": "false",
+            "facing": "north",
+            "glass": "cracked",
+            "phosphor": "green"
+          },
+          "light": 0,
+          "shape": [
+            [
+              0.0625,
+              0.0,
+              0.0625,
+              0.9375,
+              0.875,
+              1.0
+            ]
+          ],
+          "ports": [
+            {
+              "name": "power",
+              "bus": "POWER",
+              "flow": "IN",
+              "side": "WEST",
+              "u": 6,
+              "v": 0,
+              "grade": 1
+            },
+            {
+              "name": "data",
+              "bus": "DATA",
+              "flow": "BOTH",
+              "side": "EAST",
+              "u": 6,
+              "v": 0,
+              "grade": 0
+            },
+            {
+              "name": "usb",
+              "bus": "USB",
+              "flow": "BOTH",
+              "side": "EAST",
+              "u": 3,
+              "v": 0,
+              "grade": 0
+            }
+          ]
+        },
+        {
+          "properties": {
+            "active": "false",
+            "facing": "north",
+            "glass": "cracked",
+            "phosphor": "cyan"
+          },
+          "light": 0,
+          "shape": [
+            [
+              0.0625,
+              0.0,
+              0.0625,
+              0.9375,
+              0.875,
+              1.0
+            ]
+          ],
+          "ports": [
+            {
+              "name": "power",
+              "bus": "POWER",
+              "flow": "IN",
+              "side": "WEST",
+              "u": 6,
+              "v": 0,
+              "grade": 1
+            },
+            {
+              "name": "data",
+              "bus": "DATA",
+              "flow": "BOTH",
+              "side": "EAST",
+              "u": 6,
+              "v": 0,
+              "grade": 0
+            },
+            {
+              "name": "usb",
+              "bus": "USB",
+              "flow": "BOTH",
+              "side": "EAST",
+              "u": 3,
+              "v": 0,
+              "grade": 0
+            }
+          ]
+        },
+        {
+          "properties": {
+            "active": "false",
+            "facing": "north",
+            "glass": "broken",
+            "phosphor": "white"
+          },
+          "light": 0,
+          "shape": [
+            [
+              0.0625,
+              0.0,
+              0.0625,
+              0.9375,
+              0.875,
+              1.0
+            ]
+          ],
+          "ports": [
+            {
+              "name": "power",
+              "bus": "POWER",
+              "flow": "IN",
+              "side": "WEST",
+              "u": 6,
+              "v": 0,
+              "grade": 1
+            },
+            {
+              "name": "data",
+              "bus": "DATA",
+              "flow": "BOTH",
+              "side": "EAST",
+              "u": 6,
+              "v": 0,
+              "grade": 0
+            },
+            {
+              "name": "usb",
+              "bus": "USB",
+              "flow": "BOTH",
+              "side": "EAST",
+              "u": 3,
+              "v": 0,
+              "grade": 0
+            }
+          ]
+        },
+        {
+          "properties": {
+            "active": "false",
+            "facing": "north",
+            "glass": "broken",
+            "phosphor": "green"
+          },
+          "light": 0,
+          "shape": [
+            [
+              0.0625,
+              0.0,
+              0.0625,
+              0.9375,
+              0.875,
+              1.0
+            ]
+          ],
+          "ports": [
+            {
+              "name": "power",
+              "bus": "POWER",
+              "flow": "IN",
+              "side": "WEST",
+              "u": 6,
+              "v": 0,
+              "grade": 1
+            },
+            {
+              "name": "data",
+              "bus": "DATA",
+              "flow": "BOTH",
+              "side": "EAST",
+              "u": 6,
+              "v": 0,
+              "grade": 0
+            },
+            {
+              "name": "usb",
+              "bus": "USB",
+              "flow": "BOTH",
+              "side": "EAST",
+              "u": 3,
+              "v": 0,
+              "grade": 0
+            }
+          ]
+        },
+        {
+          "properties": {
+            "active": "false",
+            "facing": "north",
+            "glass": "broken",
+            "phosphor": "cyan"
+          },
+          "light": 0,
+          "shape": [
+            [
+              0.0625,
+              0.0,
+              0.0625,
+              0.9375,
+              0.875,
+              1.0
+            ]
+          ],
+          "ports": [
+            {
+              "name": "power",
+              "bus": "POWER",
+              "flow": "IN",
+              "side": "WEST",
+              "u": 6,
+              "v": 0,
+              "grade": 1
+            },
+            {
+              "name": "data",
+              "bus": "DATA",
+              "flow": "BOTH",
+              "side": "EAST",
+              "u": 6,
+              "v": 0,
+              "grade": 0
+            },
+            {
+              "name": "usb",
+              "bus": "USB",
+              "flow": "BOTH",
+              "side": "EAST",
+              "u": 3,
+              "v": 0,
+              "grade": 0
+            }
+          ]
+        },
+        {
+          "properties": {
+            "active": "false",
+            "facing": "south",
+            "glass": "whole",
+            "phosphor": "white"
+          },
+          "light": 0,
+          "shape": [
+            [
+              0.0625,
+              0.0,
+              0.0,
+              0.9375,
+              0.875,
+              0.9375
+            ]
+          ],
+          "ports": [
+            {
+              "name": "power",
+              "bus": "POWER",
+              "flow": "IN",
+              "side": "EAST",
+              "u": 1,
+              "v": 0,
+              "grade": 1
+            },
+            {
+              "name": "data",
+              "bus": "DATA",
+              "flow": "BOTH",
+              "side": "WEST",
+              "u": 1,
+              "v": 0,
+              "grade": 0
+            },
+            {
+              "name": "usb",
+              "bus": "USB",
+              "flow": "BOTH",
+              "side": "WEST",
+              "u": 4,
+              "v": 0,
+              "grade": 0
+            }
+          ]
+        },
+        {
+          "properties": {
+            "active": "false",
+            "facing": "south",
+            "glass": "whole",
+            "phosphor": "green"
+          },
+          "light": 0,
+          "shape": [
+            [
+              0.0625,
+              0.0,
+              0.0,
+              0.9375,
+              0.875,
+              0.9375
+            ]
+          ],
+          "ports": [
+            {
+              "name": "power",
+              "bus": "POWER",
+              "flow": "IN",
+              "side": "EAST",
+              "u": 1,
+              "v": 0,
+              "grade": 1
+            },
+            {
+              "name": "data",
+              "bus": "DATA",
+              "flow": "BOTH",
+              "side": "WEST",
+              "u": 1,
+              "v": 0,
+              "grade": 0
+            },
+            {
+              "name": "usb",
+              "bus": "USB",
+              "flow": "BOTH",
+              "side": "WEST",
+              "u": 4,
+              "v": 0,
+              "grade": 0
+            }
+          ]
+        },
+        {
+          "properties": {
+            "active": "false",
+            "facing": "south",
+            "glass": "whole",
+            "phosphor": "cyan"
+          },
+          "light": 0,
+          "shape": [
+            [
+              0.0625,
+              0.0,
+              0.0,
+              0.9375,
+              0.875,
+              0.9375
+            ]
+          ],
+          "ports": [
+            {
+              "name": "power",
+              "bus": "POWER",
+              "flow": "IN",
+              "side": "EAST",
+              "u": 1,
+              "v": 0,
+              "grade": 1
+            },
+            {
+              "name": "data",
+              "bus": "DATA",
+              "flow": "BOTH",
+              "side": "WEST",
+              "u": 1,
+              "v": 0,
+              "grade": 0
+            },
+            {
+              "name": "usb",
+              "bus": "USB",
+              "flow": "BOTH",
+              "side": "WEST",
+              "u": 4,
+              "v": 0,
+              "grade": 0
+            }
+          ]
+        },
+        {
+          "properties": {
+            "active": "false",
+            "facing": "south",
+            "glass": "cracked",
+            "phosphor": "white"
+          },
+          "light": 0,
+          "shape": [
+            [
+              0.0625,
+              0.0,
+              0.0,
+              0.9375,
+              0.875,
+              0.9375
+            ]
+          ],
+          "ports": [
+            {
+              "name": "power",
+              "bus": "POWER",
+              "flow": "IN",
+              "side": "EAST",
+              "u": 1,
+              "v": 0,
+              "grade": 1
+            },
+            {
+              "name": "data",
+              "bus": "DATA",
+              "flow": "BOTH",
+              "side": "WEST",
+              "u": 1,
+              "v": 0,
+              "grade": 0
+            },
+            {
+              "name": "usb",
+              "bus": "USB",
+              "flow": "BOTH",
+              "side": "WEST",
+              "u": 4,
+              "v": 0,
+              "grade": 0
+            }
+          ]
+        },
+        {
+          "properties": {
+            "active": "false",
+            "facing": "south",
+            "glass": "cracked",
+            "phosphor": "green"
+          },
+          "light": 0,
+          "shape": [
+            [
+              0.0625,
+              0.0,
+              0.0,
+              0.9375,
+              0.875,
+              0.9375
+            ]
+          ],
+          "ports": [
+            {
+              "name": "power",
+              "bus": "POWER",
+              "flow": "IN",
+              "side": "EAST",
+              "u": 1,
+              "v": 0,
+              "grade": 1
+            },
+            {
+              "name": "data",
+              "bus": "DATA",
+              "flow": "BOTH",
+              "side": "WEST",
+              "u": 1,
+              "v": 0,
+              "grade": 0
+            },
+            {
+              "name": "usb",
+              "bus": "USB",
+              "flow": "BOTH",
+              "side": "WEST",
+              "u": 4,
+              "v": 0,
+              "grade": 0
+            }
+          ]
+        },
+        {
+          "properties": {
+            "active": "false",
+            "facing": "south",
+            "glass": "cracked",
+            "phosphor": "cyan"
+          },
+          "light": 0,
+          "shape": [
+            [
+              0.0625,
+              0.0,
+              0.0,
+              0.9375,
+              0.875,
+              0.9375
+            ]
+          ],
+          "ports": [
+            {
+              "name": "power",
+              "bus": "POWER",
+              "flow": "IN",
+              "side": "EAST",
+              "u": 1,
+              "v": 0,
+              "grade": 1
+            },
+            {
+              "name": "data",
+              "bus": "DATA",
+              "flow": "BOTH",
+              "side": "WEST",
+              "u": 1,
+              "v": 0,
+              "grade": 0
+            },
+            {
+              "name": "usb",
+              "bus": "USB",
+              "flow": "BOTH",
+              "side": "WEST",
+              "u": 4,
+              "v": 0,
+              "grade": 0
+            }
+          ]
+        },
+        {
+          "properties": {
+            "active": "false",
+            "facing": "south",
+            "glass": "broken",
+            "phosphor": "white"
+          },
+          "light": 0,
+          "shape": [
+            [
+              0.0625,
+              0.0,
+              0.0,
+              0.9375,
+              0.875,
+              0.9375
+            ]
+          ],
+          "ports": [
+            {
+              "name": "power",
+              "bus": "POWER",
+              "flow": "IN",
+              "side": "EAST",
+              "u": 1,
+              "v": 0,
+              "grade": 1
+            },
+            {
+              "name": "data",
+              "bus": "DATA",
+              "flow": "BOTH",
+              "side": "WEST",
+              "u": 1,
+              "v": 0,
+              "grade": 0
+            },
+            {
+              "name": "usb",
+              "bus": "USB",
+              "flow": "BOTH",
+              "side": "WEST",
+              "u": 4,
+              "v": 0,
+              "grade": 0
+            }
+          ]
+        },
+        {
+          "properties": {
+            "active": "false",
+            "facing": "south",
+            "glass": "broken",
+            "phosphor": "green"
+          },
+          "light": 0,
+          "shape": [
+            [
+              0.0625,
+              0.0,
+              0.0,
+              0.9375,
+              0.875,
+              0.9375
+            ]
+          ],
+          "ports": [
+            {
+              "name": "power",
+              "bus": "POWER",
+              "flow": "IN",
+              "side": "EAST",
+              "u": 1,
+              "v": 0,
+              "grade": 1
+            },
+            {
+              "name": "data",
+              "bus": "DATA",
+              "flow": "BOTH",
+              "side": "WEST",
+              "u": 1,
+              "v": 0,
+              "grade": 0
+            },
+            {
+              "name": "usb",
+              "bus": "USB",
+              "flow": "BOTH",
+              "side": "WEST",
+              "u": 4,
+              "v": 0,
+              "grade": 0
+            }
+          ]
+        },
+        {
+          "properties": {
+            "active": "false",
+            "facing": "south",
+            "glass": "broken",
+            "phosphor": "cyan"
+          },
+          "light": 0,
+          "shape": [
+            [
+              0.0625,
+              0.0,
+              0.0,
+              0.9375,
+              0.875,
+              0.9375
+            ]
+          ],
+          "ports": [
+            {
+              "name": "power",
+              "bus": "POWER",
+              "flow": "IN",
+              "side": "EAST",
+              "u": 1,
+              "v": 0,
+              "grade": 1
+            },
+            {
+              "name": "data",
+              "bus": "DATA",
+              "flow": "BOTH",
+              "side": "WEST",
+              "u": 1,
+              "v": 0,
+              "grade": 0
+            },
+            {
+              "name": "usb",
+              "bus": "USB",
+              "flow": "BOTH",
+              "side": "WEST",
+              "u": 4,
+              "v": 0,
+              "grade": 0
+            }
+          ]
+        },
+        {
+          "properties": {
+            "active": "false",
+            "facing": "west",
+            "glass": "whole",
+            "phosphor": "white"
+          },
+          "light": 0,
+          "shape": [
+            [
+              0.0625,
+              0.0,
+              0.0625,
+              1.0,
+              0.875,
+              0.9375
+            ]
+          ],
+          "ports": [
+            {
+              "name": "power",
+              "bus": "POWER",
+              "flow": "IN",
+              "side": "SOUTH",
+              "u": 6,
+              "v": 0,
+              "grade": 1
+            },
+            {
+              "name": "data",
+              "bus": "DATA",
+              "flow": "BOTH",
+              "side": "NORTH",
+              "u": 6,
+              "v": 0,
+              "grade": 0
+            },
+            {
+              "name": "usb",
+              "bus": "USB",
+              "flow": "BOTH",
+              "side": "NORTH",
+              "u": 3,
+              "v": 0,
+              "grade": 0
+            }
+          ]
+        },
+        {
+          "properties": {
+            "active": "false",
+            "facing": "west",
+            "glass": "whole",
+            "phosphor": "green"
+          },
+          "light": 0,
+          "shape": [
+            [
+              0.0625,
+              0.0,
+              0.0625,
+              1.0,
+              0.875,
+              0.9375
+            ]
+          ],
+          "ports": [
+            {
+              "name": "power",
+              "bus": "POWER",
+              "flow": "IN",
+              "side": "SOUTH",
+              "u": 6,
+              "v": 0,
+              "grade": 1
+            },
+            {
+              "name": "data",
+              "bus": "DATA",
+              "flow": "BOTH",
+              "side": "NORTH",
+              "u": 6,
+              "v": 0,
+              "grade": 0
+            },
+            {
+              "name": "usb",
+              "bus": "USB",
+              "flow": "BOTH",
+              "side": "NORTH",
+              "u": 3,
+              "v": 0,
+              "grade": 0
+            }
+          ]
+        },
+        {
+          "properties": {
+            "active": "false",
+            "facing": "west",
+            "glass": "whole",
+            "phosphor": "cyan"
+          },
+          "light": 0,
+          "shape": [
+            [
+              0.0625,
+              0.0,
+              0.0625,
+              1.0,
+              0.875,
+              0.9375
+            ]
+          ],
+          "ports": [
+            {
+              "name": "power",
+              "bus": "POWER",
+              "flow": "IN",
+              "side": "SOUTH",
+              "u": 6,
+              "v": 0,
+              "grade": 1
+            },
+            {
+              "name": "data",
+              "bus": "DATA",
+              "flow": "BOTH",
+              "side": "NORTH",
+              "u": 6,
+              "v": 0,
+              "grade": 0
+            },
+            {
+              "name": "usb",
+              "bus": "USB",
+              "flow": "BOTH",
+              "side": "NORTH",
+              "u": 3,
+              "v": 0,
+              "grade": 0
+            }
+          ]
+        },
+        {
+          "properties": {
+            "active": "false",
+            "facing": "west",
+            "glass": "cracked",
+            "phosphor": "white"
+          },
+          "light": 0,
+          "shape": [
+            [
+              0.0625,
+              0.0,
+              0.0625,
+              1.0,
+              0.875,
+              0.9375
+            ]
+          ],
+          "ports": [
+            {
+              "name": "power",
+              "bus": "POWER",
+              "flow": "IN",
+              "side": "SOUTH",
+              "u": 6,
+              "v": 0,
+              "grade": 1
+            },
+            {
+              "name": "data",
+              "bus": "DATA",
+              "flow": "BOTH",
+              "side": "NORTH",
+              "u": 6,
+              "v": 0,
+              "grade": 0
+            },
+            {
+              "name": "usb",
+              "bus": "USB",
+              "flow": "BOTH",
+              "side": "NORTH",
+              "u": 3,
+              "v": 0,
+              "grade": 0
+            }
+          ]
+        },
+        {
+          "properties": {
+            "active": "false",
+            "facing": "west",
+            "glass": "cracked",
+            "phosphor": "green"
+          },
+          "light": 0,
+          "shape": [
+            [
+              0.0625,
+              0.0,
+              0.0625,
+              1.0,
+              0.875,
+              0.9375
+            ]
+          ],
+          "ports": [
+            {
+              "name": "power",
+              "bus": "POWER",
+              "flow": "IN",
+              "side": "SOUTH",
+              "u": 6,
+              "v": 0,
+              "grade": 1
+            },
+            {
+              "name": "data",
+              "bus": "DATA",
+              "flow": "BOTH",
+              "side": "NORTH",
+              "u": 6,
+              "v": 0,
+              "grade": 0
+            },
+            {
+              "name": "usb",
+              "bus": "USB",
+              "flow": "BOTH",
+              "side": "NORTH",
+              "u": 3,
+              "v": 0,
+              "grade": 0
+            }
+          ]
+        },
+        {
+          "properties": {
+            "active": "false",
+            "facing": "west",
+            "glass": "cracked",
+            "phosphor": "cyan"
+          },
+          "light": 0,
+          "shape": [
+            [
+              0.0625,
+              0.0,
+              0.0625,
+              1.0,
+              0.875,
+              0.9375
+            ]
+          ],
+          "ports": [
+            {
+              "name": "power",
+              "bus": "POWER",
+              "flow": "IN",
+              "side": "SOUTH",
+              "u": 6,
+              "v": 0,
+              "grade": 1
+            },
+            {
+              "name": "data",
+              "bus": "DATA",
+              "flow": "BOTH",
+              "side": "NORTH",
+              "u": 6,
+              "v": 0,
+              "grade": 0
+            },
+            {
+              "name": "usb",
+              "bus": "USB",
+              "flow": "BOTH",
+              "side": "NORTH",
+              "u": 3,
+              "v": 0,
+              "grade": 0
+            }
+          ]
+        },
+        {
+          "properties": {
+            "active": "false",
+            "facing": "west",
+            "glass": "broken",
+            "phosphor": "white"
+          },
+          "light": 0,
+          "shape": [
+            [
+              0.0625,
+              0.0,
+              0.0625,
+              1.0,
+              0.875,
+              0.9375
+            ]
+          ],
+          "ports": [
+            {
+              "name": "power",
+              "bus": "POWER",
+              "flow": "IN",
+              "side": "SOUTH",
+              "u": 6,
+              "v": 0,
+              "grade": 1
+            },
+            {
+              "name": "data",
+              "bus": "DATA",
+              "flow": "BOTH",
+              "side": "NORTH",
+              "u": 6,
+              "v": 0,
+              "grade": 0
+            },
+            {
+              "name": "usb",
+              "bus": "USB",
+              "flow": "BOTH",
+              "side": "NORTH",
+              "u": 3,
+              "v": 0,
+              "grade": 0
+            }
+          ]
+        },
+        {
+          "properties": {
+            "active": "false",
+            "facing": "west",
+            "glass": "broken",
+            "phosphor": "green"
+          },
+          "light": 0,
+          "shape": [
+            [
+              0.0625,
+              0.0,
+              0.0625,
+              1.0,
+              0.875,
+              0.9375
+            ]
+          ],
+          "ports": [
+            {
+              "name": "power",
+              "bus": "POWER",
+              "flow": "IN",
+              "side": "SOUTH",
+              "u": 6,
+              "v": 0,
+              "grade": 1
+            },
+            {
+              "name": "data",
+              "bus": "DATA",
+              "flow": "BOTH",
+              "side": "NORTH",
+              "u": 6,
+              "v": 0,
+              "grade": 0
+            },
+            {
+              "name": "usb",
+              "bus": "USB",
+              "flow": "BOTH",
+              "side": "NORTH",
+              "u": 3,
+              "v": 0,
+              "grade": 0
+            }
+          ]
+        },
+        {
+          "properties": {
+            "active": "false",
+            "facing": "west",
+            "glass": "broken",
+            "phosphor": "cyan"
+          },
+          "light": 0,
+          "shape": [
+            [
+              0.0625,
+              0.0,
+              0.0625,
+              1.0,
+              0.875,
+              0.9375
+            ]
+          ],
+          "ports": [
+            {
+              "name": "power",
+              "bus": "POWER",
+              "flow": "IN",
+              "side": "SOUTH",
+              "u": 6,
+              "v": 0,
+              "grade": 1
+            },
+            {
+              "name": "data",
+              "bus": "DATA",
+              "flow": "BOTH",
+              "side": "NORTH",
+              "u": 6,
+              "v": 0,
+              "grade": 0
+            },
+            {
+              "name": "usb",
+              "bus": "USB",
+              "flow": "BOTH",
+              "side": "NORTH",
+              "u": 3,
+              "v": 0,
+              "grade": 0
+            }
+          ]
+        },
+        {
+          "properties": {
+            "active": "false",
+            "facing": "east",
+            "glass": "whole",
+            "phosphor": "white"
+          },
+          "light": 0,
+          "shape": [
+            [
+              0.0,
+              0.0,
+              0.0625,
+              0.9375,
+              0.875,
+              0.9375
+            ]
+          ],
+          "ports": [
+            {
+              "name": "power",
+              "bus": "POWER",
+              "flow": "IN",
+              "side": "NORTH",
+              "u": 1,
+              "v": 0,
+              "grade": 1
+            },
+            {
+              "name": "data",
+              "bus": "DATA",
+              "flow": "BOTH",
+              "side": "SOUTH",
+              "u": 1,
+              "v": 0,
+              "grade": 0
+            },
+            {
+              "name": "usb",
+              "bus": "USB",
+              "flow": "BOTH",
+              "side": "SOUTH",
+              "u": 4,
+              "v": 0,
+              "grade": 0
+            }
+          ]
+        },
+        {
+          "properties": {
+            "active": "false",
+            "facing": "east",
+            "glass": "whole",
+            "phosphor": "green"
+          },
+          "light": 0,
+          "shape": [
+            [
+              0.0,
+              0.0,
+              0.0625,
+              0.9375,
+              0.875,
+              0.9375
+            ]
+          ],
+          "ports": [
+            {
+              "name": "power",
+              "bus": "POWER",
+              "flow": "IN",
+              "side": "NORTH",
+              "u": 1,
+              "v": 0,
+              "grade": 1
+            },
+            {
+              "name": "data",
+              "bus": "DATA",
+              "flow": "BOTH",
+              "side": "SOUTH",
+              "u": 1,
+              "v": 0,
+              "grade": 0
+            },
+            {
+              "name": "usb",
+              "bus": "USB",
+              "flow": "BOTH",
+              "side": "SOUTH",
+              "u": 4,
+              "v": 0,
+              "grade": 0
+            }
+          ]
+        },
+        {
+          "properties": {
+            "active": "false",
+            "facing": "east",
+            "glass": "whole",
+            "phosphor": "cyan"
+          },
+          "light": 0,
+          "shape": [
+            [
+              0.0,
+              0.0,
+              0.0625,
+              0.9375,
+              0.875,
+              0.9375
+            ]
+          ],
+          "ports": [
+            {
+              "name": "power",
+              "bus": "POWER",
+              "flow": "IN",
+              "side": "NORTH",
+              "u": 1,
+              "v": 0,
+              "grade": 1
+            },
+            {
+              "name": "data",
+              "bus": "DATA",
+              "flow": "BOTH",
+              "side": "SOUTH",
+              "u": 1,
+              "v": 0,
+              "grade": 0
+            },
+            {
+              "name": "usb",
+              "bus": "USB",
+              "flow": "BOTH",
+              "side": "SOUTH",
+              "u": 4,
+              "v": 0,
+              "grade": 0
+            }
+          ]
+        },
+        {
+          "properties": {
+            "active": "false",
+            "facing": "east",
+            "glass": "cracked",
+            "phosphor": "white"
+          },
+          "light": 0,
+          "shape": [
+            [
+              0.0,
+              0.0,
+              0.0625,
+              0.9375,
+              0.875,
+              0.9375
+            ]
+          ],
+          "ports": [
+            {
+              "name": "power",
+              "bus": "POWER",
+              "flow": "IN",
+              "side": "NORTH",
+              "u": 1,
+              "v": 0,
+              "grade": 1
+            },
+            {
+              "name": "data",
+              "bus": "DATA",
+              "flow": "BOTH",
+              "side": "SOUTH",
+              "u": 1,
+              "v": 0,
+              "grade": 0
+            },
+            {
+              "name": "usb",
+              "bus": "USB",
+              "flow": "BOTH",
+              "side": "SOUTH",
+              "u": 4,
+              "v": 0,
+              "grade": 0
+            }
+          ]
+        },
+        {
+          "properties": {
+            "active": "false",
+            "facing": "east",
+            "glass": "cracked",
+            "phosphor": "green"
+          },
+          "light": 0,
+          "shape": [
+            [
+              0.0,
+              0.0,
+              0.0625,
+              0.9375,
+              0.875,
+              0.9375
+            ]
+          ],
+          "ports": [
+            {
+              "name": "power",
+              "bus": "POWER",
+              "flow": "IN",
+              "side": "NORTH",
+              "u": 1,
+              "v": 0,
+              "grade": 1
+            },
+            {
+              "name": "data",
+              "bus": "DATA",
+              "flow": "BOTH",
+              "side": "SOUTH",
+              "u": 1,
+              "v": 0,
+              "grade": 0
+            },
+            {
+              "name": "usb",
+              "bus": "USB",
+              "flow": "BOTH",
+              "side": "SOUTH",
+              "u": 4,
+              "v": 0,
+              "grade": 0
+            }
+          ]
+        },
+        {
+          "properties": {
+            "active": "false",
+            "facing": "east",
+            "glass": "cracked",
+            "phosphor": "cyan"
+          },
+          "light": 0,
+          "shape": [
+            [
+              0.0,
+              0.0,
+              0.0625,
+              0.9375,
+              0.875,
+              0.9375
+            ]
+          ],
+          "ports": [
+            {
+              "name": "power",
+              "bus": "POWER",
+              "flow": "IN",
+              "side": "NORTH",
+              "u": 1,
+              "v": 0,
+              "grade": 1
+            },
+            {
+              "name": "data",
+              "bus": "DATA",
+              "flow": "BOTH",
+              "side": "SOUTH",
+              "u": 1,
+              "v": 0,
+              "grade": 0
+            },
+            {
+              "name": "usb",
+              "bus": "USB",
+              "flow": "BOTH",
+              "side": "SOUTH",
+              "u": 4,
+              "v": 0,
+              "grade": 0
+            }
+          ]
+        },
+        {
+          "properties": {
+            "active": "false",
+            "facing": "east",
+            "glass": "broken",
+            "phosphor": "white"
+          },
+          "light": 0,
+          "shape": [
+            [
+              0.0,
+              0.0,
+              0.0625,
+              0.9375,
+              0.875,
+              0.9375
+            ]
+          ],
+          "ports": [
+            {
+              "name": "power",
+              "bus": "POWER",
+              "flow": "IN",
+              "side": "NORTH",
+              "u": 1,
+              "v": 0,
+              "grade": 1
+            },
+            {
+              "name": "data",
+              "bus": "DATA",
+              "flow": "BOTH",
+              "side": "SOUTH",
+              "u": 1,
+              "v": 0,
+              "grade": 0
+            },
+            {
+              "name": "usb",
+              "bus": "USB",
+              "flow": "BOTH",
+              "side": "SOUTH",
+              "u": 4,
+              "v": 0,
+              "grade": 0
+            }
+          ]
+        },
+        {
+          "properties": {
+            "active": "false",
+            "facing": "east",
+            "glass": "broken",
+            "phosphor": "green"
+          },
+          "light": 0,
+          "shape": [
+            [
+              0.0,
+              0.0,
+              0.0625,
+              0.9375,
+              0.875,
+              0.9375
+            ]
+          ],
+          "ports": [
+            {
+              "name": "power",
+              "bus": "POWER",
+              "flow": "IN",
+              "side": "NORTH",
+              "u": 1,
+              "v": 0,
+              "grade": 1
+            },
+            {
+              "name": "data",
+              "bus": "DATA",
+              "flow": "BOTH",
+              "side": "SOUTH",
+              "u": 1,
+              "v": 0,
+              "grade": 0
+            },
+            {
+              "name": "usb",
+              "bus": "USB",
+              "flow": "BOTH",
+              "side": "SOUTH",
+              "u": 4,
+              "v": 0,
+              "grade": 0
+            }
+          ]
+        },
+        {
+          "properties": {
+            "active": "false",
+            "facing": "east",
+            "glass": "broken",
+            "phosphor": "cyan"
+          },
+          "light": 0,
+          "shape": [
+            [
+              0.0,
+              0.0,
+              0.0625,
+              0.9375,
+              0.875,
+              0.9375
+            ]
+          ],
+          "ports": [
+            {
+              "name": "power",
+              "bus": "POWER",
+              "flow": "IN",
+              "side": "NORTH",
+              "u": 1,
+              "v": 0,
+              "grade": 1
+            },
+            {
+              "name": "data",
+              "bus": "DATA",
+              "flow": "BOTH",
+              "side": "SOUTH",
+              "u": 1,
+              "v": 0,
+              "grade": 0
+            },
+            {
+              "name": "usb",
+              "bus": "USB",
+              "flow": "BOTH",
+              "side": "SOUTH",
+              "u": 4,
+              "v": 0,
+              "grade": 0
+            }
+          ]
+        }
+      ]
+    },
+    {
       "id": "subvoid:desk_papers",
       "material": {
         "breachTier": 1,
@@ -48732,12 +52248,12 @@
           "light": 0,
           "shape": [
             [
-              0.125,
+              0.0625,
               0.0,
-              0.1875,
-              0.875,
-              0.125,
-              0.875
+              0.0625,
+              0.9375,
+              0.25,
+              0.9375
             ]
           ]
         },
@@ -48748,12 +52264,12 @@
           "light": 0,
           "shape": [
             [
-              0.125,
+              0.0625,
               0.0,
-              0.125,
-              0.875,
-              0.125,
-              0.8125
+              0.0625,
+              0.9375,
+              0.25,
+              0.9375
             ]
           ]
         },
@@ -48764,12 +52280,12 @@
           "light": 0,
           "shape": [
             [
-              0.1875,
+              0.0625,
               0.0,
-              0.125,
-              0.875,
-              0.125,
-              0.875
+              0.0625,
+              0.9375,
+              0.25,
+              0.9375
             ]
           ]
         },
@@ -48780,12 +52296,93 @@
           "light": 0,
           "shape": [
             [
-              0.125,
+              0.0625,
               0.0,
-              0.125,
-              0.8125,
-              0.125,
-              0.875
+              0.0625,
+              0.9375,
+              0.25,
+              0.9375
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "id": "subvoid:desk_phone",
+      "material": {
+        "breachTier": 1,
+        "toughness": 25.0,
+        "reflectivity": 0.3,
+        "roughness": 0.5,
+        "wetness": 0.3,
+        "absorbLow": 0.08,
+        "absorbMid": 0.08,
+        "absorbHigh": 0.07,
+        "soundLoss": 22.0
+      },
+      "states": [
+        {
+          "properties": {
+            "facing": "north"
+          },
+          "default": true,
+          "light": 0,
+          "shape": [
+            [
+              0.09375,
+              0.0,
+              0.28125,
+              0.84375,
+              0.25,
+              0.78125
+            ]
+          ]
+        },
+        {
+          "properties": {
+            "facing": "south"
+          },
+          "light": 0,
+          "shape": [
+            [
+              0.15625,
+              0.0,
+              0.21875,
+              0.90625,
+              0.25,
+              0.71875
+            ]
+          ]
+        },
+        {
+          "properties": {
+            "facing": "west"
+          },
+          "light": 0,
+          "shape": [
+            [
+              0.28125,
+              0.0,
+              0.15625,
+              0.78125,
+              0.25,
+              0.90625
+            ]
+          ]
+        },
+        {
+          "properties": {
+            "facing": "east"
+          },
+          "light": 0,
+          "shape": [
+            [
+              0.21875,
+              0.0,
+              0.09375,
+              0.71875,
+              0.25,
+              0.84375
             ]
           ]
         }
@@ -57673,6 +61270,99 @@
               "v": 0,
               "grade": 0
             }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "subvoid:fabric_panel_blue",
+      "material": {
+        "breachTier": 1,
+        "toughness": 12.0,
+        "reflectivity": 0.1,
+        "roughness": 0.9,
+        "wetness": 0.3,
+        "absorbLow": 0.15,
+        "absorbMid": 0.35,
+        "absorbHigh": 0.5,
+        "soundLoss": 14.0
+      },
+      "states": [
+        {
+          "properties": {},
+          "default": true,
+          "light": 0,
+          "shape": [
+            [
+              0.0,
+              0.0,
+              0.0,
+              1.0,
+              1.0,
+              1.0
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "id": "subvoid:fabric_panel_gray",
+      "material": {
+        "breachTier": 1,
+        "toughness": 12.0,
+        "reflectivity": 0.1,
+        "roughness": 0.9,
+        "wetness": 0.3,
+        "absorbLow": 0.15,
+        "absorbMid": 0.35,
+        "absorbHigh": 0.5,
+        "soundLoss": 14.0
+      },
+      "states": [
+        {
+          "properties": {},
+          "default": true,
+          "light": 0,
+          "shape": [
+            [
+              0.0,
+              0.0,
+              0.0,
+              1.0,
+              1.0,
+              1.0
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "id": "subvoid:fabric_panel_sand",
+      "material": {
+        "breachTier": 1,
+        "toughness": 12.0,
+        "reflectivity": 0.1,
+        "roughness": 0.9,
+        "wetness": 0.3,
+        "absorbLow": 0.15,
+        "absorbMid": 0.35,
+        "absorbHigh": 0.5,
+        "soundLoss": 14.0
+      },
+      "states": [
+        {
+          "properties": {},
+          "default": true,
+          "light": 0,
+          "shape": [
+            [
+              0.0,
+              0.0,
+              0.0,
+              1.0,
+              1.0,
+              1.0
+            ]
           ]
         }
       ]
@@ -68488,37 +72178,6 @@
             [
               0.725,
               0.9125,
-              0.0,
-              1.0,
-              1.0,
-              1.0
-            ]
-          ]
-        }
-      ]
-    },
-    {
-      "id": "subvoid:gray_office_carpet",
-      "material": {
-        "breachTier": 1,
-        "toughness": 12.0,
-        "reflectivity": 0.1,
-        "roughness": 0.9,
-        "wetness": 0.3,
-        "absorbLow": 0.15,
-        "absorbMid": 0.35,
-        "absorbHigh": 0.5,
-        "soundLoss": 14.0
-      },
-      "states": [
-        {
-          "properties": {},
-          "default": true,
-          "light": 0,
-          "shape": [
-            [
-              0.0,
-              0.0,
               0.0,
               1.0,
               1.0,
@@ -97202,9 +100861,9 @@
             [
               0.0625,
               0.0,
-              0.1875,
+              0.0625,
               0.9375,
-              0.625,
+              0.75,
               1.0
             ]
           ],
@@ -97251,7 +100910,7 @@
               0.0,
               0.0625,
               0.9375,
-              0.125,
+              0.28125,
               0.9375
             ]
           ],
@@ -97298,8 +100957,8 @@
               0.0,
               0.0,
               0.9375,
-              0.625,
-              0.8125
+              0.75,
+              0.9375
             ]
           ],
           "ports": [
@@ -97345,7 +101004,7 @@
               0.0,
               0.0625,
               0.9375,
-              0.125,
+              0.28125,
               0.9375
             ]
           ],
@@ -97388,11 +101047,11 @@
           "light": 3,
           "shape": [
             [
-              0.1875,
+              0.0625,
               0.0,
               0.0625,
               1.0,
-              0.625,
+              0.75,
               0.9375
             ]
           ],
@@ -97439,7 +101098,7 @@
               0.0,
               0.0625,
               0.9375,
-              0.125,
+              0.28125,
               0.9375
             ]
           ],
@@ -97485,8 +101144,8 @@
               0.0,
               0.0,
               0.0625,
-              0.8125,
-              0.625,
+              0.9375,
+              0.75,
               0.9375
             ]
           ],
@@ -97533,7 +101192,7 @@
               0.0,
               0.0625,
               0.9375,
-              0.125,
+              0.28125,
               0.9375
             ]
           ],
@@ -97579,9 +101238,9 @@
             [
               0.0625,
               0.0,
-              0.1875,
+              0.0625,
               0.9375,
-              0.625,
+              0.75,
               1.0
             ]
           ],
@@ -97628,7 +101287,7 @@
               0.0,
               0.0625,
               0.9375,
-              0.125,
+              0.28125,
               0.9375
             ]
           ],
@@ -97675,8 +101334,8 @@
               0.0,
               0.0,
               0.9375,
-              0.625,
-              0.8125
+              0.75,
+              0.9375
             ]
           ],
           "ports": [
@@ -97722,7 +101381,7 @@
               0.0,
               0.0625,
               0.9375,
-              0.125,
+              0.28125,
               0.9375
             ]
           ],
@@ -97765,11 +101424,11 @@
           "light": 0,
           "shape": [
             [
-              0.1875,
+              0.0625,
               0.0,
               0.0625,
               1.0,
-              0.625,
+              0.75,
               0.9375
             ]
           ],
@@ -97816,7 +101475,7 @@
               0.0,
               0.0625,
               0.9375,
-              0.125,
+              0.28125,
               0.9375
             ]
           ],
@@ -97862,8 +101521,8 @@
               0.0,
               0.0,
               0.0625,
-              0.8125,
-              0.625,
+              0.9375,
+              0.75,
               0.9375
             ]
           ],
@@ -97910,7 +101569,7 @@
               0.0,
               0.0625,
               0.9375,
-              0.125,
+              0.28125,
               0.9375
             ]
           ],
@@ -99915,6 +103574,1004 @@
       ]
     },
     {
+      "id": "subvoid:office_carpet",
+      "material": {
+        "breachTier": 1,
+        "toughness": 12.0,
+        "reflectivity": 0.1,
+        "roughness": 0.9,
+        "wetness": 0.3,
+        "absorbLow": 0.15,
+        "absorbMid": 0.35,
+        "absorbHigh": 0.5,
+        "soundLoss": 14.0
+      },
+      "states": [
+        {
+          "properties": {},
+          "default": true,
+          "light": 0,
+          "shape": [
+            [
+              0.0,
+              0.0,
+              0.0,
+              1.0,
+              1.0,
+              1.0
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "id": "subvoid:office_ceiling",
+      "material": {
+        "breachTier": 2,
+        "toughness": 40.0,
+        "reflectivity": 0.35,
+        "roughness": 0.25,
+        "wetness": 0.3,
+        "absorbLow": 0.02,
+        "absorbMid": 0.03,
+        "absorbHigh": 0.04,
+        "soundLoss": 36.0
+      },
+      "states": [
+        {
+          "properties": {},
+          "default": true,
+          "light": 0,
+          "shape": [
+            [
+              0.0,
+              0.0,
+              0.0,
+              1.0,
+              1.0,
+              1.0
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "id": "subvoid:office_ceiling_light",
+      "material": {
+        "breachTier": 2,
+        "toughness": 40.0,
+        "reflectivity": 0.35,
+        "roughness": 0.25,
+        "wetness": 0.3,
+        "absorbLow": 0.02,
+        "absorbMid": 0.03,
+        "absorbHigh": 0.04,
+        "soundLoss": 36.0
+      },
+      "settings": [
+        "brightness",
+        "bulb",
+        "color",
+        "name",
+        "spare"
+      ],
+      "states": [
+        {
+          "properties": {
+            "active": "true",
+            "facing": "north",
+            "glass": "whole"
+          },
+          "light": 14,
+          "shape": [
+            [
+              0.0,
+              0.0,
+              0.0,
+              1.0,
+              1.0,
+              1.0
+            ]
+          ],
+          "ports": [
+            {
+              "name": "power",
+              "bus": "POWER",
+              "flow": "IN",
+              "side": "DOWN",
+              "u": 1,
+              "v": 6,
+              "grade": 1
+            },
+            {
+              "name": "data",
+              "bus": "DATA",
+              "flow": "IN",
+              "side": "DOWN",
+              "u": 6,
+              "v": 6,
+              "grade": 0
+            }
+          ]
+        },
+        {
+          "properties": {
+            "active": "true",
+            "facing": "north",
+            "glass": "cracked"
+          },
+          "light": 14,
+          "shape": [
+            [
+              0.0,
+              0.0,
+              0.0,
+              1.0,
+              1.0,
+              1.0
+            ]
+          ],
+          "ports": [
+            {
+              "name": "power",
+              "bus": "POWER",
+              "flow": "IN",
+              "side": "DOWN",
+              "u": 1,
+              "v": 6,
+              "grade": 1
+            },
+            {
+              "name": "data",
+              "bus": "DATA",
+              "flow": "IN",
+              "side": "DOWN",
+              "u": 6,
+              "v": 6,
+              "grade": 0
+            }
+          ]
+        },
+        {
+          "properties": {
+            "active": "true",
+            "facing": "north",
+            "glass": "broken"
+          },
+          "light": 0,
+          "shape": [
+            [
+              0.0,
+              0.0,
+              0.0,
+              1.0,
+              1.0,
+              1.0
+            ]
+          ],
+          "ports": [
+            {
+              "name": "power",
+              "bus": "POWER",
+              "flow": "IN",
+              "side": "DOWN",
+              "u": 1,
+              "v": 6,
+              "grade": 1
+            },
+            {
+              "name": "data",
+              "bus": "DATA",
+              "flow": "IN",
+              "side": "DOWN",
+              "u": 6,
+              "v": 6,
+              "grade": 0
+            }
+          ]
+        },
+        {
+          "properties": {
+            "active": "true",
+            "facing": "south",
+            "glass": "whole"
+          },
+          "light": 14,
+          "shape": [
+            [
+              0.0,
+              0.0,
+              0.0,
+              1.0,
+              1.0,
+              1.0
+            ]
+          ],
+          "ports": [
+            {
+              "name": "power",
+              "bus": "POWER",
+              "flow": "IN",
+              "side": "DOWN",
+              "u": 6,
+              "v": 1,
+              "grade": 1
+            },
+            {
+              "name": "data",
+              "bus": "DATA",
+              "flow": "IN",
+              "side": "DOWN",
+              "u": 1,
+              "v": 1,
+              "grade": 0
+            }
+          ]
+        },
+        {
+          "properties": {
+            "active": "true",
+            "facing": "south",
+            "glass": "cracked"
+          },
+          "light": 14,
+          "shape": [
+            [
+              0.0,
+              0.0,
+              0.0,
+              1.0,
+              1.0,
+              1.0
+            ]
+          ],
+          "ports": [
+            {
+              "name": "power",
+              "bus": "POWER",
+              "flow": "IN",
+              "side": "DOWN",
+              "u": 6,
+              "v": 1,
+              "grade": 1
+            },
+            {
+              "name": "data",
+              "bus": "DATA",
+              "flow": "IN",
+              "side": "DOWN",
+              "u": 1,
+              "v": 1,
+              "grade": 0
+            }
+          ]
+        },
+        {
+          "properties": {
+            "active": "true",
+            "facing": "south",
+            "glass": "broken"
+          },
+          "light": 0,
+          "shape": [
+            [
+              0.0,
+              0.0,
+              0.0,
+              1.0,
+              1.0,
+              1.0
+            ]
+          ],
+          "ports": [
+            {
+              "name": "power",
+              "bus": "POWER",
+              "flow": "IN",
+              "side": "DOWN",
+              "u": 6,
+              "v": 1,
+              "grade": 1
+            },
+            {
+              "name": "data",
+              "bus": "DATA",
+              "flow": "IN",
+              "side": "DOWN",
+              "u": 1,
+              "v": 1,
+              "grade": 0
+            }
+          ]
+        },
+        {
+          "properties": {
+            "active": "true",
+            "facing": "west",
+            "glass": "whole"
+          },
+          "light": 14,
+          "shape": [
+            [
+              0.0,
+              0.0,
+              0.0,
+              1.0,
+              1.0,
+              1.0
+            ]
+          ],
+          "ports": [
+            {
+              "name": "power",
+              "bus": "POWER",
+              "flow": "IN",
+              "side": "DOWN",
+              "u": 6,
+              "v": 6,
+              "grade": 1
+            },
+            {
+              "name": "data",
+              "bus": "DATA",
+              "flow": "IN",
+              "side": "DOWN",
+              "u": 6,
+              "v": 1,
+              "grade": 0
+            }
+          ]
+        },
+        {
+          "properties": {
+            "active": "true",
+            "facing": "west",
+            "glass": "cracked"
+          },
+          "light": 14,
+          "shape": [
+            [
+              0.0,
+              0.0,
+              0.0,
+              1.0,
+              1.0,
+              1.0
+            ]
+          ],
+          "ports": [
+            {
+              "name": "power",
+              "bus": "POWER",
+              "flow": "IN",
+              "side": "DOWN",
+              "u": 6,
+              "v": 6,
+              "grade": 1
+            },
+            {
+              "name": "data",
+              "bus": "DATA",
+              "flow": "IN",
+              "side": "DOWN",
+              "u": 6,
+              "v": 1,
+              "grade": 0
+            }
+          ]
+        },
+        {
+          "properties": {
+            "active": "true",
+            "facing": "west",
+            "glass": "broken"
+          },
+          "light": 0,
+          "shape": [
+            [
+              0.0,
+              0.0,
+              0.0,
+              1.0,
+              1.0,
+              1.0
+            ]
+          ],
+          "ports": [
+            {
+              "name": "power",
+              "bus": "POWER",
+              "flow": "IN",
+              "side": "DOWN",
+              "u": 6,
+              "v": 6,
+              "grade": 1
+            },
+            {
+              "name": "data",
+              "bus": "DATA",
+              "flow": "IN",
+              "side": "DOWN",
+              "u": 6,
+              "v": 1,
+              "grade": 0
+            }
+          ]
+        },
+        {
+          "properties": {
+            "active": "true",
+            "facing": "east",
+            "glass": "whole"
+          },
+          "light": 14,
+          "shape": [
+            [
+              0.0,
+              0.0,
+              0.0,
+              1.0,
+              1.0,
+              1.0
+            ]
+          ],
+          "ports": [
+            {
+              "name": "power",
+              "bus": "POWER",
+              "flow": "IN",
+              "side": "DOWN",
+              "u": 1,
+              "v": 1,
+              "grade": 1
+            },
+            {
+              "name": "data",
+              "bus": "DATA",
+              "flow": "IN",
+              "side": "DOWN",
+              "u": 1,
+              "v": 6,
+              "grade": 0
+            }
+          ]
+        },
+        {
+          "properties": {
+            "active": "true",
+            "facing": "east",
+            "glass": "cracked"
+          },
+          "light": 14,
+          "shape": [
+            [
+              0.0,
+              0.0,
+              0.0,
+              1.0,
+              1.0,
+              1.0
+            ]
+          ],
+          "ports": [
+            {
+              "name": "power",
+              "bus": "POWER",
+              "flow": "IN",
+              "side": "DOWN",
+              "u": 1,
+              "v": 1,
+              "grade": 1
+            },
+            {
+              "name": "data",
+              "bus": "DATA",
+              "flow": "IN",
+              "side": "DOWN",
+              "u": 1,
+              "v": 6,
+              "grade": 0
+            }
+          ]
+        },
+        {
+          "properties": {
+            "active": "true",
+            "facing": "east",
+            "glass": "broken"
+          },
+          "light": 0,
+          "shape": [
+            [
+              0.0,
+              0.0,
+              0.0,
+              1.0,
+              1.0,
+              1.0
+            ]
+          ],
+          "ports": [
+            {
+              "name": "power",
+              "bus": "POWER",
+              "flow": "IN",
+              "side": "DOWN",
+              "u": 1,
+              "v": 1,
+              "grade": 1
+            },
+            {
+              "name": "data",
+              "bus": "DATA",
+              "flow": "IN",
+              "side": "DOWN",
+              "u": 1,
+              "v": 6,
+              "grade": 0
+            }
+          ]
+        },
+        {
+          "properties": {
+            "active": "false",
+            "facing": "north",
+            "glass": "whole"
+          },
+          "default": true,
+          "light": 0,
+          "shape": [
+            [
+              0.0,
+              0.0,
+              0.0,
+              1.0,
+              1.0,
+              1.0
+            ]
+          ],
+          "ports": [
+            {
+              "name": "power",
+              "bus": "POWER",
+              "flow": "IN",
+              "side": "DOWN",
+              "u": 1,
+              "v": 6,
+              "grade": 1
+            },
+            {
+              "name": "data",
+              "bus": "DATA",
+              "flow": "IN",
+              "side": "DOWN",
+              "u": 6,
+              "v": 6,
+              "grade": 0
+            }
+          ]
+        },
+        {
+          "properties": {
+            "active": "false",
+            "facing": "north",
+            "glass": "cracked"
+          },
+          "light": 0,
+          "shape": [
+            [
+              0.0,
+              0.0,
+              0.0,
+              1.0,
+              1.0,
+              1.0
+            ]
+          ],
+          "ports": [
+            {
+              "name": "power",
+              "bus": "POWER",
+              "flow": "IN",
+              "side": "DOWN",
+              "u": 1,
+              "v": 6,
+              "grade": 1
+            },
+            {
+              "name": "data",
+              "bus": "DATA",
+              "flow": "IN",
+              "side": "DOWN",
+              "u": 6,
+              "v": 6,
+              "grade": 0
+            }
+          ]
+        },
+        {
+          "properties": {
+            "active": "false",
+            "facing": "north",
+            "glass": "broken"
+          },
+          "light": 0,
+          "shape": [
+            [
+              0.0,
+              0.0,
+              0.0,
+              1.0,
+              1.0,
+              1.0
+            ]
+          ],
+          "ports": [
+            {
+              "name": "power",
+              "bus": "POWER",
+              "flow": "IN",
+              "side": "DOWN",
+              "u": 1,
+              "v": 6,
+              "grade": 1
+            },
+            {
+              "name": "data",
+              "bus": "DATA",
+              "flow": "IN",
+              "side": "DOWN",
+              "u": 6,
+              "v": 6,
+              "grade": 0
+            }
+          ]
+        },
+        {
+          "properties": {
+            "active": "false",
+            "facing": "south",
+            "glass": "whole"
+          },
+          "light": 0,
+          "shape": [
+            [
+              0.0,
+              0.0,
+              0.0,
+              1.0,
+              1.0,
+              1.0
+            ]
+          ],
+          "ports": [
+            {
+              "name": "power",
+              "bus": "POWER",
+              "flow": "IN",
+              "side": "DOWN",
+              "u": 6,
+              "v": 1,
+              "grade": 1
+            },
+            {
+              "name": "data",
+              "bus": "DATA",
+              "flow": "IN",
+              "side": "DOWN",
+              "u": 1,
+              "v": 1,
+              "grade": 0
+            }
+          ]
+        },
+        {
+          "properties": {
+            "active": "false",
+            "facing": "south",
+            "glass": "cracked"
+          },
+          "light": 0,
+          "shape": [
+            [
+              0.0,
+              0.0,
+              0.0,
+              1.0,
+              1.0,
+              1.0
+            ]
+          ],
+          "ports": [
+            {
+              "name": "power",
+              "bus": "POWER",
+              "flow": "IN",
+              "side": "DOWN",
+              "u": 6,
+              "v": 1,
+              "grade": 1
+            },
+            {
+              "name": "data",
+              "bus": "DATA",
+              "flow": "IN",
+              "side": "DOWN",
+              "u": 1,
+              "v": 1,
+              "grade": 0
+            }
+          ]
+        },
+        {
+          "properties": {
+            "active": "false",
+            "facing": "south",
+            "glass": "broken"
+          },
+          "light": 0,
+          "shape": [
+            [
+              0.0,
+              0.0,
+              0.0,
+              1.0,
+              1.0,
+              1.0
+            ]
+          ],
+          "ports": [
+            {
+              "name": "power",
+              "bus": "POWER",
+              "flow": "IN",
+              "side": "DOWN",
+              "u": 6,
+              "v": 1,
+              "grade": 1
+            },
+            {
+              "name": "data",
+              "bus": "DATA",
+              "flow": "IN",
+              "side": "DOWN",
+              "u": 1,
+              "v": 1,
+              "grade": 0
+            }
+          ]
+        },
+        {
+          "properties": {
+            "active": "false",
+            "facing": "west",
+            "glass": "whole"
+          },
+          "light": 0,
+          "shape": [
+            [
+              0.0,
+              0.0,
+              0.0,
+              1.0,
+              1.0,
+              1.0
+            ]
+          ],
+          "ports": [
+            {
+              "name": "power",
+              "bus": "POWER",
+              "flow": "IN",
+              "side": "DOWN",
+              "u": 6,
+              "v": 6,
+              "grade": 1
+            },
+            {
+              "name": "data",
+              "bus": "DATA",
+              "flow": "IN",
+              "side": "DOWN",
+              "u": 6,
+              "v": 1,
+              "grade": 0
+            }
+          ]
+        },
+        {
+          "properties": {
+            "active": "false",
+            "facing": "west",
+            "glass": "cracked"
+          },
+          "light": 0,
+          "shape": [
+            [
+              0.0,
+              0.0,
+              0.0,
+              1.0,
+              1.0,
+              1.0
+            ]
+          ],
+          "ports": [
+            {
+              "name": "power",
+              "bus": "POWER",
+              "flow": "IN",
+              "side": "DOWN",
+              "u": 6,
+              "v": 6,
+              "grade": 1
+            },
+            {
+              "name": "data",
+              "bus": "DATA",
+              "flow": "IN",
+              "side": "DOWN",
+              "u": 6,
+              "v": 1,
+              "grade": 0
+            }
+          ]
+        },
+        {
+          "properties": {
+            "active": "false",
+            "facing": "west",
+            "glass": "broken"
+          },
+          "light": 0,
+          "shape": [
+            [
+              0.0,
+              0.0,
+              0.0,
+              1.0,
+              1.0,
+              1.0
+            ]
+          ],
+          "ports": [
+            {
+              "name": "power",
+              "bus": "POWER",
+              "flow": "IN",
+              "side": "DOWN",
+              "u": 6,
+              "v": 6,
+              "grade": 1
+            },
+            {
+              "name": "data",
+              "bus": "DATA",
+              "flow": "IN",
+              "side": "DOWN",
+              "u": 6,
+              "v": 1,
+              "grade": 0
+            }
+          ]
+        },
+        {
+          "properties": {
+            "active": "false",
+            "facing": "east",
+            "glass": "whole"
+          },
+          "light": 0,
+          "shape": [
+            [
+              0.0,
+              0.0,
+              0.0,
+              1.0,
+              1.0,
+              1.0
+            ]
+          ],
+          "ports": [
+            {
+              "name": "power",
+              "bus": "POWER",
+              "flow": "IN",
+              "side": "DOWN",
+              "u": 1,
+              "v": 1,
+              "grade": 1
+            },
+            {
+              "name": "data",
+              "bus": "DATA",
+              "flow": "IN",
+              "side": "DOWN",
+              "u": 1,
+              "v": 6,
+              "grade": 0
+            }
+          ]
+        },
+        {
+          "properties": {
+            "active": "false",
+            "facing": "east",
+            "glass": "cracked"
+          },
+          "light": 0,
+          "shape": [
+            [
+              0.0,
+              0.0,
+              0.0,
+              1.0,
+              1.0,
+              1.0
+            ]
+          ],
+          "ports": [
+            {
+              "name": "power",
+              "bus": "POWER",
+              "flow": "IN",
+              "side": "DOWN",
+              "u": 1,
+              "v": 1,
+              "grade": 1
+            },
+            {
+              "name": "data",
+              "bus": "DATA",
+              "flow": "IN",
+              "side": "DOWN",
+              "u": 1,
+              "v": 6,
+              "grade": 0
+            }
+          ]
+        },
+        {
+          "properties": {
+            "active": "false",
+            "facing": "east",
+            "glass": "broken"
+          },
+          "light": 0,
+          "shape": [
+            [
+              0.0,
+              0.0,
+              0.0,
+              1.0,
+              1.0,
+              1.0
+            ]
+          ],
+          "ports": [
+            {
+              "name": "power",
+              "bus": "POWER",
+              "flow": "IN",
+              "side": "DOWN",
+              "u": 1,
+              "v": 1,
+              "grade": 1
+            },
+            {
+              "name": "data",
+              "bus": "DATA",
+              "flow": "IN",
+              "side": "DOWN",
+              "u": 1,
+              "v": 6,
+              "grade": 0
+            }
+          ]
+        }
+      ]
+    },
+    {
       "id": "subvoid:office_chair",
       "material": {
         "breachTier": 1,
@@ -99941,14 +104598,14 @@
               0.15625,
               0.84375,
               0.5625,
-              0.84375
+              0.8125
             ],
             [
               0.1875,
               0.5625,
-              0.78125,
+              0.75,
               0.8125,
-              1.3125,
+              1.5625,
               0.875
             ]
           ]
@@ -99962,7 +104619,7 @@
             [
               0.15625,
               0.0,
-              0.15625,
+              0.1875,
               0.84375,
               0.5625,
               0.84375
@@ -99972,8 +104629,8 @@
               0.5625,
               0.125,
               0.8125,
-              1.3125,
-              0.21875
+              1.5625,
+              0.25
             ]
           ]
         },
@@ -99987,16 +104644,16 @@
               0.15625,
               0.0,
               0.15625,
-              0.84375,
+              0.8125,
               0.5625,
               0.84375
             ],
             [
-              0.78125,
+              0.75,
               0.5625,
               0.1875,
               0.875,
-              1.3125,
+              1.5625,
               0.8125
             ]
           ]
@@ -100008,7 +104665,7 @@
           "light": 0,
           "shape": [
             [
-              0.15625,
+              0.1875,
               0.0,
               0.15625,
               0.84375,
@@ -100019,8 +104676,8 @@
               0.125,
               0.5625,
               0.1875,
-              0.21875,
-              1.3125,
+              0.25,
+              1.5625,
               0.8125
             ]
           ]
@@ -100670,6 +105327,87 @@
       ]
     },
     {
+      "id": "subvoid:office_locker",
+      "material": {
+        "breachTier": 2,
+        "toughness": 40.0,
+        "reflectivity": 0.5,
+        "roughness": 0.35,
+        "wetness": 0.3,
+        "absorbLow": 0.05,
+        "absorbMid": 0.05,
+        "absorbHigh": 0.04,
+        "soundLoss": 38.0
+      },
+      "states": [
+        {
+          "properties": {
+            "facing": "north"
+          },
+          "default": true,
+          "light": 0,
+          "shape": [
+            [
+              0.0,
+              0.0,
+              0.0625,
+              1.0,
+              1.0,
+              1.0
+            ]
+          ]
+        },
+        {
+          "properties": {
+            "facing": "south"
+          },
+          "light": 0,
+          "shape": [
+            [
+              0.0,
+              0.0,
+              0.0,
+              1.0,
+              1.0,
+              0.9375
+            ]
+          ]
+        },
+        {
+          "properties": {
+            "facing": "west"
+          },
+          "light": 0,
+          "shape": [
+            [
+              0.0625,
+              0.0,
+              0.0,
+              1.0,
+              1.0,
+              1.0
+            ]
+          ]
+        },
+        {
+          "properties": {
+            "facing": "east"
+          },
+          "light": 0,
+          "shape": [
+            [
+              0.0,
+              0.0,
+              0.0,
+              0.9375,
+              1.0,
+              1.0
+            ]
+          ]
+        }
+      ]
+    },
+    {
       "id": "subvoid:office_plant",
       "material": {
         "breachTier": 1,
@@ -100695,39 +105433,7 @@
               0.0,
               0.25,
               0.75,
-              1.0625,
-              0.75
-            ],
-            [
-              0.1875,
-              0.625,
-              0.1875,
-              0.25,
-              1.0625,
-              0.8125
-            ],
-            [
-              0.25,
-              0.625,
-              0.1875,
-              0.8125,
-              1.0625,
-              0.25
-            ],
-            [
-              0.25,
-              0.625,
-              0.75,
-              0.8125,
-              1.0625,
-              0.8125
-            ],
-            [
-              0.75,
-              0.625,
-              0.25,
-              0.8125,
-              1.0625,
+              0.875,
               0.75
             ]
           ]
@@ -100743,39 +105449,7 @@
               0.0,
               0.25,
               0.75,
-              1.0625,
-              0.75
-            ],
-            [
-              0.1875,
-              0.625,
-              0.1875,
-              0.25,
-              1.0625,
-              0.8125
-            ],
-            [
-              0.25,
-              0.625,
-              0.1875,
-              0.8125,
-              1.0625,
-              0.25
-            ],
-            [
-              0.25,
-              0.625,
-              0.75,
-              0.8125,
-              1.0625,
-              0.8125
-            ],
-            [
-              0.75,
-              0.625,
-              0.25,
-              0.8125,
-              1.0625,
+              0.875,
               0.75
             ]
           ]
@@ -100791,39 +105465,7 @@
               0.0,
               0.25,
               0.75,
-              1.0625,
-              0.75
-            ],
-            [
-              0.1875,
-              0.625,
-              0.1875,
-              0.25,
-              1.0625,
-              0.8125
-            ],
-            [
-              0.25,
-              0.625,
-              0.1875,
-              0.8125,
-              1.0625,
-              0.25
-            ],
-            [
-              0.25,
-              0.625,
-              0.75,
-              0.8125,
-              1.0625,
-              0.8125
-            ],
-            [
-              0.75,
-              0.625,
-              0.25,
-              0.8125,
-              1.0625,
+              0.875,
               0.75
             ]
           ]
@@ -100839,39 +105481,7 @@
               0.0,
               0.25,
               0.75,
-              1.0625,
-              0.75
-            ],
-            [
-              0.1875,
-              0.625,
-              0.1875,
-              0.25,
-              1.0625,
-              0.8125
-            ],
-            [
-              0.25,
-              0.625,
-              0.1875,
-              0.8125,
-              1.0625,
-              0.25
-            ],
-            [
-              0.25,
-              0.625,
-              0.75,
-              0.8125,
-              1.0625,
-              0.8125
-            ],
-            [
-              0.75,
-              0.625,
-              0.25,
-              0.8125,
-              1.0625,
+              0.875,
               0.75
             ]
           ]
@@ -100954,6 +105564,839 @@
               0.8125,
               0.5625,
               0.9375
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "id": "subvoid:office_window",
+      "material": {
+        "breachTier": 2,
+        "toughness": 25.0,
+        "reflectivity": 0.7,
+        "roughness": 0.1,
+        "wetness": 0.2,
+        "absorbLow": 0.1,
+        "absorbMid": 0.05,
+        "absorbHigh": 0.03,
+        "soundLoss": 28.0
+      },
+      "states": [
+        {
+          "properties": {
+            "east": "true",
+            "north": "true",
+            "south": "true",
+            "waterlogged": "true",
+            "west": "true"
+          },
+          "light": 0,
+          "shape": [
+            [
+              0.0,
+              0.0,
+              0.4375,
+              1.0,
+              1.0,
+              0.5625
+            ],
+            [
+              0.4375,
+              0.0,
+              0.0,
+              0.5625,
+              1.0,
+              0.4375
+            ],
+            [
+              0.4375,
+              0.0,
+              0.5625,
+              0.5625,
+              1.0,
+              1.0
+            ]
+          ]
+        },
+        {
+          "properties": {
+            "east": "true",
+            "north": "true",
+            "south": "true",
+            "waterlogged": "true",
+            "west": "false"
+          },
+          "light": 0,
+          "shape": [
+            [
+              0.4375,
+              0.0,
+              0.0,
+              0.5625,
+              1.0,
+              1.0
+            ],
+            [
+              0.5625,
+              0.0,
+              0.4375,
+              1.0,
+              1.0,
+              0.5625
+            ]
+          ]
+        },
+        {
+          "properties": {
+            "east": "true",
+            "north": "true",
+            "south": "true",
+            "waterlogged": "false",
+            "west": "true"
+          },
+          "light": 0,
+          "shape": [
+            [
+              0.0,
+              0.0,
+              0.4375,
+              1.0,
+              1.0,
+              0.5625
+            ],
+            [
+              0.4375,
+              0.0,
+              0.0,
+              0.5625,
+              1.0,
+              0.4375
+            ],
+            [
+              0.4375,
+              0.0,
+              0.5625,
+              0.5625,
+              1.0,
+              1.0
+            ]
+          ]
+        },
+        {
+          "properties": {
+            "east": "true",
+            "north": "true",
+            "south": "true",
+            "waterlogged": "false",
+            "west": "false"
+          },
+          "light": 0,
+          "shape": [
+            [
+              0.4375,
+              0.0,
+              0.0,
+              0.5625,
+              1.0,
+              1.0
+            ],
+            [
+              0.5625,
+              0.0,
+              0.4375,
+              1.0,
+              1.0,
+              0.5625
+            ]
+          ]
+        },
+        {
+          "properties": {
+            "east": "true",
+            "north": "true",
+            "south": "false",
+            "waterlogged": "true",
+            "west": "true"
+          },
+          "light": 0,
+          "shape": [
+            [
+              0.0,
+              0.0,
+              0.4375,
+              1.0,
+              1.0,
+              0.5625
+            ],
+            [
+              0.4375,
+              0.0,
+              0.0,
+              0.5625,
+              1.0,
+              0.4375
+            ]
+          ]
+        },
+        {
+          "properties": {
+            "east": "true",
+            "north": "true",
+            "south": "false",
+            "waterlogged": "true",
+            "west": "false"
+          },
+          "light": 0,
+          "shape": [
+            [
+              0.4375,
+              0.0,
+              0.0,
+              0.5625,
+              1.0,
+              0.5625
+            ],
+            [
+              0.5625,
+              0.0,
+              0.4375,
+              1.0,
+              1.0,
+              0.5625
+            ]
+          ]
+        },
+        {
+          "properties": {
+            "east": "true",
+            "north": "true",
+            "south": "false",
+            "waterlogged": "false",
+            "west": "true"
+          },
+          "light": 0,
+          "shape": [
+            [
+              0.0,
+              0.0,
+              0.4375,
+              1.0,
+              1.0,
+              0.5625
+            ],
+            [
+              0.4375,
+              0.0,
+              0.0,
+              0.5625,
+              1.0,
+              0.4375
+            ]
+          ]
+        },
+        {
+          "properties": {
+            "east": "true",
+            "north": "true",
+            "south": "false",
+            "waterlogged": "false",
+            "west": "false"
+          },
+          "light": 0,
+          "shape": [
+            [
+              0.4375,
+              0.0,
+              0.0,
+              0.5625,
+              1.0,
+              0.5625
+            ],
+            [
+              0.5625,
+              0.0,
+              0.4375,
+              1.0,
+              1.0,
+              0.5625
+            ]
+          ]
+        },
+        {
+          "properties": {
+            "east": "true",
+            "north": "false",
+            "south": "true",
+            "waterlogged": "true",
+            "west": "true"
+          },
+          "light": 0,
+          "shape": [
+            [
+              0.0,
+              0.0,
+              0.4375,
+              1.0,
+              1.0,
+              0.5625
+            ],
+            [
+              0.4375,
+              0.0,
+              0.5625,
+              0.5625,
+              1.0,
+              1.0
+            ]
+          ]
+        },
+        {
+          "properties": {
+            "east": "true",
+            "north": "false",
+            "south": "true",
+            "waterlogged": "true",
+            "west": "false"
+          },
+          "light": 0,
+          "shape": [
+            [
+              0.4375,
+              0.0,
+              0.4375,
+              0.5625,
+              1.0,
+              1.0
+            ],
+            [
+              0.5625,
+              0.0,
+              0.4375,
+              1.0,
+              1.0,
+              0.5625
+            ]
+          ]
+        },
+        {
+          "properties": {
+            "east": "true",
+            "north": "false",
+            "south": "true",
+            "waterlogged": "false",
+            "west": "true"
+          },
+          "light": 0,
+          "shape": [
+            [
+              0.0,
+              0.0,
+              0.4375,
+              1.0,
+              1.0,
+              0.5625
+            ],
+            [
+              0.4375,
+              0.0,
+              0.5625,
+              0.5625,
+              1.0,
+              1.0
+            ]
+          ]
+        },
+        {
+          "properties": {
+            "east": "true",
+            "north": "false",
+            "south": "true",
+            "waterlogged": "false",
+            "west": "false"
+          },
+          "light": 0,
+          "shape": [
+            [
+              0.4375,
+              0.0,
+              0.4375,
+              0.5625,
+              1.0,
+              1.0
+            ],
+            [
+              0.5625,
+              0.0,
+              0.4375,
+              1.0,
+              1.0,
+              0.5625
+            ]
+          ]
+        },
+        {
+          "properties": {
+            "east": "true",
+            "north": "false",
+            "south": "false",
+            "waterlogged": "true",
+            "west": "true"
+          },
+          "light": 0,
+          "shape": [
+            [
+              0.0,
+              0.0,
+              0.4375,
+              1.0,
+              1.0,
+              0.5625
+            ]
+          ]
+        },
+        {
+          "properties": {
+            "east": "true",
+            "north": "false",
+            "south": "false",
+            "waterlogged": "true",
+            "west": "false"
+          },
+          "light": 0,
+          "shape": [
+            [
+              0.4375,
+              0.0,
+              0.4375,
+              1.0,
+              1.0,
+              0.5625
+            ]
+          ]
+        },
+        {
+          "properties": {
+            "east": "true",
+            "north": "false",
+            "south": "false",
+            "waterlogged": "false",
+            "west": "true"
+          },
+          "light": 0,
+          "shape": [
+            [
+              0.0,
+              0.0,
+              0.4375,
+              1.0,
+              1.0,
+              0.5625
+            ]
+          ]
+        },
+        {
+          "properties": {
+            "east": "true",
+            "north": "false",
+            "south": "false",
+            "waterlogged": "false",
+            "west": "false"
+          },
+          "light": 0,
+          "shape": [
+            [
+              0.4375,
+              0.0,
+              0.4375,
+              1.0,
+              1.0,
+              0.5625
+            ]
+          ]
+        },
+        {
+          "properties": {
+            "east": "false",
+            "north": "true",
+            "south": "true",
+            "waterlogged": "true",
+            "west": "true"
+          },
+          "light": 0,
+          "shape": [
+            [
+              0.0,
+              0.0,
+              0.4375,
+              0.5625,
+              1.0,
+              0.5625
+            ],
+            [
+              0.4375,
+              0.0,
+              0.0,
+              0.5625,
+              1.0,
+              0.4375
+            ],
+            [
+              0.4375,
+              0.0,
+              0.5625,
+              0.5625,
+              1.0,
+              1.0
+            ]
+          ]
+        },
+        {
+          "properties": {
+            "east": "false",
+            "north": "true",
+            "south": "true",
+            "waterlogged": "true",
+            "west": "false"
+          },
+          "light": 0,
+          "shape": [
+            [
+              0.4375,
+              0.0,
+              0.0,
+              0.5625,
+              1.0,
+              1.0
+            ]
+          ]
+        },
+        {
+          "properties": {
+            "east": "false",
+            "north": "true",
+            "south": "true",
+            "waterlogged": "false",
+            "west": "true"
+          },
+          "light": 0,
+          "shape": [
+            [
+              0.0,
+              0.0,
+              0.4375,
+              0.5625,
+              1.0,
+              0.5625
+            ],
+            [
+              0.4375,
+              0.0,
+              0.0,
+              0.5625,
+              1.0,
+              0.4375
+            ],
+            [
+              0.4375,
+              0.0,
+              0.5625,
+              0.5625,
+              1.0,
+              1.0
+            ]
+          ]
+        },
+        {
+          "properties": {
+            "east": "false",
+            "north": "true",
+            "south": "true",
+            "waterlogged": "false",
+            "west": "false"
+          },
+          "light": 0,
+          "shape": [
+            [
+              0.4375,
+              0.0,
+              0.0,
+              0.5625,
+              1.0,
+              1.0
+            ]
+          ]
+        },
+        {
+          "properties": {
+            "east": "false",
+            "north": "true",
+            "south": "false",
+            "waterlogged": "true",
+            "west": "true"
+          },
+          "light": 0,
+          "shape": [
+            [
+              0.0,
+              0.0,
+              0.4375,
+              0.5625,
+              1.0,
+              0.5625
+            ],
+            [
+              0.4375,
+              0.0,
+              0.0,
+              0.5625,
+              1.0,
+              0.4375
+            ]
+          ]
+        },
+        {
+          "properties": {
+            "east": "false",
+            "north": "true",
+            "south": "false",
+            "waterlogged": "true",
+            "west": "false"
+          },
+          "light": 0,
+          "shape": [
+            [
+              0.4375,
+              0.0,
+              0.0,
+              0.5625,
+              1.0,
+              0.5625
+            ]
+          ]
+        },
+        {
+          "properties": {
+            "east": "false",
+            "north": "true",
+            "south": "false",
+            "waterlogged": "false",
+            "west": "true"
+          },
+          "light": 0,
+          "shape": [
+            [
+              0.0,
+              0.0,
+              0.4375,
+              0.5625,
+              1.0,
+              0.5625
+            ],
+            [
+              0.4375,
+              0.0,
+              0.0,
+              0.5625,
+              1.0,
+              0.4375
+            ]
+          ]
+        },
+        {
+          "properties": {
+            "east": "false",
+            "north": "true",
+            "south": "false",
+            "waterlogged": "false",
+            "west": "false"
+          },
+          "light": 0,
+          "shape": [
+            [
+              0.4375,
+              0.0,
+              0.0,
+              0.5625,
+              1.0,
+              0.5625
+            ]
+          ]
+        },
+        {
+          "properties": {
+            "east": "false",
+            "north": "false",
+            "south": "true",
+            "waterlogged": "true",
+            "west": "true"
+          },
+          "light": 0,
+          "shape": [
+            [
+              0.0,
+              0.0,
+              0.4375,
+              0.5625,
+              1.0,
+              0.5625
+            ],
+            [
+              0.4375,
+              0.0,
+              0.5625,
+              0.5625,
+              1.0,
+              1.0
+            ]
+          ]
+        },
+        {
+          "properties": {
+            "east": "false",
+            "north": "false",
+            "south": "true",
+            "waterlogged": "true",
+            "west": "false"
+          },
+          "light": 0,
+          "shape": [
+            [
+              0.4375,
+              0.0,
+              0.4375,
+              0.5625,
+              1.0,
+              1.0
+            ]
+          ]
+        },
+        {
+          "properties": {
+            "east": "false",
+            "north": "false",
+            "south": "true",
+            "waterlogged": "false",
+            "west": "true"
+          },
+          "light": 0,
+          "shape": [
+            [
+              0.0,
+              0.0,
+              0.4375,
+              0.5625,
+              1.0,
+              0.5625
+            ],
+            [
+              0.4375,
+              0.0,
+              0.5625,
+              0.5625,
+              1.0,
+              1.0
+            ]
+          ]
+        },
+        {
+          "properties": {
+            "east": "false",
+            "north": "false",
+            "south": "true",
+            "waterlogged": "false",
+            "west": "false"
+          },
+          "light": 0,
+          "shape": [
+            [
+              0.4375,
+              0.0,
+              0.4375,
+              0.5625,
+              1.0,
+              1.0
+            ]
+          ]
+        },
+        {
+          "properties": {
+            "east": "false",
+            "north": "false",
+            "south": "false",
+            "waterlogged": "true",
+            "west": "true"
+          },
+          "light": 0,
+          "shape": [
+            [
+              0.0,
+              0.0,
+              0.4375,
+              0.5625,
+              1.0,
+              0.5625
+            ]
+          ]
+        },
+        {
+          "properties": {
+            "east": "false",
+            "north": "false",
+            "south": "false",
+            "waterlogged": "true",
+            "west": "false"
+          },
+          "light": 0,
+          "shape": [
+            [
+              0.4375,
+              0.0,
+              0.4375,
+              0.5625,
+              1.0,
+              0.5625
+            ]
+          ]
+        },
+        {
+          "properties": {
+            "east": "false",
+            "north": "false",
+            "south": "false",
+            "waterlogged": "false",
+            "west": "true"
+          },
+          "light": 0,
+          "shape": [
+            [
+              0.0,
+              0.0,
+              0.4375,
+              0.5625,
+              1.0,
+              0.5625
+            ]
+          ]
+        },
+        {
+          "properties": {
+            "east": "false",
+            "north": "false",
+            "south": "false",
+            "waterlogged": "false",
+            "west": "false"
+          },
+          "default": true,
+          "light": 0,
+          "shape": [
+            [
+              0.4375,
+              0.0,
+              0.4375,
+              0.5625,
+              1.0,
+              0.5625
             ]
           ]
         }
@@ -152431,8 +157874,8 @@
               0.0,
               0.25,
               0.8125,
-              1.4375,
-              0.9375
+              1.375,
+              0.875
             ]
           ]
         },
@@ -152445,9 +157888,9 @@
             [
               0.1875,
               0.0,
-              0.0625,
+              0.125,
               0.8125,
-              1.4375,
+              1.375,
               0.75
             ]
           ]
@@ -152462,8 +157905,8 @@
               0.25,
               0.0,
               0.1875,
-              0.9375,
-              1.4375,
+              0.875,
+              1.375,
               0.8125
             ]
           ]
@@ -152475,11 +157918,11 @@
           "light": 0,
           "shape": [
             [
-              0.0625,
+              0.125,
               0.0,
               0.1875,
               0.75,
-              1.4375,
+              1.375,
               0.8125
             ]
           ]
@@ -165341,14 +170784,14 @@
       "id": "subvoid:whiteboard",
       "material": {
         "breachTier": 1,
-        "toughness": 12.0,
-        "reflectivity": 0.1,
-        "roughness": 0.9,
+        "toughness": 25.0,
+        "reflectivity": 0.3,
+        "roughness": 0.5,
         "wetness": 0.3,
-        "absorbLow": 0.15,
-        "absorbMid": 0.35,
-        "absorbHigh": 0.5,
-        "soundLoss": 14.0
+        "absorbLow": 0.08,
+        "absorbMid": 0.08,
+        "absorbHigh": 0.07,
+        "soundLoss": 22.0
       },
       "states": [
         {
