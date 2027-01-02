@@ -32,7 +32,7 @@ final class Bore {
     /** How high it is in the middle, and how high it is where people can stand everywhere. */
     private static final int HIGH = 4, LOW = 2;
     /** How long a heap of rubble is, and how high one is that people can crawl over. */
-    private static final double LONG = 2.8, CRAWL = 3;
+    private static final double LONG = 2.8, CRAWL = 2.5;
     private static final int RIBS = 6;
     private static final double STEP = 0.4;
     private static final Map<String, Part> DRAWN = new LinkedHashMap<>(KEPT, 0.75f, true) {
@@ -119,11 +119,13 @@ final class Bore {
 
     static void forget() { synchronized (DRAWN) { DRAWN.clear(); } }
 
-    /** The highest free block over the floor here, or null if nobody gets there. */
+    /** The highest free block over the floor here, or null if nobody gets there or something beside it is in the way of a wire. */
     static @Nullable BlockKey ceiling(Part part, Point at) {
         BlockKey found = null;
         int x = (int) Math.round(at.x), z = (int) Math.round(at.z);
         for (int y = Math.floorDiv(at.floor, 2) + 1; part.states().get(new BlockKey(x, y, z)) instanceof BlockState state && (found == null || state.isAir()); y++) if (state.isAir()) found = new BlockKey(x, y, z);
+        if (found == null) return null;
+        for (Direction side : Direction.Plane.HORIZONTAL) if (!(part.states().get(new BlockKey(x + side.getStepX(), found.y(), z + side.getStepZ())) instanceof BlockState beside) || !beside.isAir()) return null;
         return found;
     }
 

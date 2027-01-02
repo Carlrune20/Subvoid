@@ -2,7 +2,9 @@ package subvoid.mod.places;
 
 import com.mojang.serialization.MapCodec;
 import java.util.ArrayList;
+import java.util.Comparator;
 import java.util.List;
+import java.util.Objects;
 import java.util.Optional;
 import java.util.function.IntBinaryOperator;
 import java.util.stream.IntStream;
@@ -35,19 +37,23 @@ public final class Tunnel extends Structure {
     private static final String POWER = "power";
     private static final List<String> MUST = List.of(POWER, "quarters", "store"), MAY = List.of("crossing", "cistern", "works"), HEADS = List.of("head_vent", "head_shed", "head_pit");
 
-    private static final int TRIES = 60;
+    private static final int TRIES = 40, EFFORT = 60;
     /** How far from the middle rooms can be, and how far from one to the next. Minecraft only looks for a place within eight chunks of its middle. */
-    private static final int REACH = 50, NEAR = 27, FAR = 40;
+    private static final int REACH = 62, NEAR = 27, FAR = 40;
+    /** How far to the side the next room can be, in radians for both sides together, and how well its door has to face the one before. */
+    private static final double ASIDE = 1.9, FACING = 0.55;
     /** How close a way may come to a room that it does not lead to, and to another way. */
     private static final int AROUND = 5, BESIDE = 9;
     /** Blocks up for each block ahead. Steps are half a block high. */
     private static final double STEEP = 0.17;
     /** How sharp a way may turn, in blocks from the middle of the bend. */
     private static final double BEND = 7;
+    /** How far a way goes straight on from a door before it bends, as a share of its length. */
+    private static final double[] HANDLES = {0.42, 0.55, 0.3};
     /** Blocks from the floor of a way to the top of its roof. */
     private static final int TALL = 5;
     private static final int FLIGHT = 3, FEWEST = 4, MOST = 15, SHAFT = 7, HEAD = 7, UNEVEN = 6, DEEPEST = -112;
-    private static final int LAMPS = 11;
+    private static final int LAMPS = 12, CLEAR = 4, DOOR = 3;
     /** Of a hundred: how many tunnels have a third shaft, how many doors without a way have one that ends, how many ways are half buried, and how many tunnels have a second torn wire. */
     private static final int THIRD = 40, ENDS = 75, BURIED = 30, TORN = 35;
 
@@ -167,8 +173,6 @@ public final class Tunnel extends Structure {
             this.random = random;
         }
 
-        private record Spot(String part, int x, int z) {}
-
         @Nullable Layout plan() {
             // The order of the rooms is random, and both ends are shafts
             List<String> names = new ArrayList<>(MUST);
@@ -176,67 +180,59 @@ public final class Tunnel extends Structure {
             names = new ArrayList<>(Plan.shuffled(names, random));
             names.addFirst("shaft_foot");
             names.addLast("shaft_foot");
-            List<Spot> spots = walk(names);
-            if (spots == null) return null;
-            for (int i = 0; i < spots.size(); i++) if (!stand(spots.get(i), i > 0 ? spots.get(i - 1) : null, i + 1 < spots.size() ? spots.get(i + 1) : null)) return null;
-            for (int i = 1; i < rooms.size(); i++) if (!join(rooms.get(i - 1), i == 1 ? 0 : 1, rooms.get(i), 0)) return null;
-            if (random.nextInt(100) < THIRD) third();
+            start();
+            for (String name : names.subList(1, names.size())) if (!next(rooms.getLast(), name, EFFORT)) return null;
+            if (random.nextInt(100) < THIRD) for (Room room : Plan.shuffled(rooms, random)) if (!room.shaft && next(room, "shaft_foot", EFFORT / 3)) break;
             int main = ways.size();
             for (Room room : List.copyOf(rooms)) for (Mouth door : room.doors) if (!room.used.contains(door) && random.nextInt(100) < ENDS) end(room, door);
-            if (!sink() || !rise()) return null;
+            if (!sink()) return null;
+            if (!rise()) return null;
             return build(main);
         }
 
-        /** Where the rooms are, one after the other, in a line that bends. */
-        private @Nullable List<Spot> walk(List<String> names) {
-            List<Spot> spots = new ArrayList<>();
+        /** The first shaft stands at the edge, and its door leads to the middle. */
+        private void start() {
             double heading = random.nextDouble() * 2 * Math.PI;
-            double x = -Math.cos(heading) * REACH * 0.9, z = -Math.sin(heading) * REACH * 0.9;
-            heading += (random.nextDouble() - 0.5) * 1.6;
-            for (String name : names) {
-                Spot at = new Spot(name, middleX + (int) Math.round(x), middleZ + (int) Math.round(z));
-                if (Math.abs(x) > REACH || Math.abs(z) > REACH || spots.stream().anyMatch(other -> Math.hypot(other.x - at.x, other.z - at.z) < NEAR - 1)) return null;
-                spots.add(at);
-                double far = NEAR + random.nextInt(FAR - NEAR - 3);
-                heading += (random.nextDouble() - 0.5) * 1.9;
-                x += Math.cos(heading) * far;
-                z += Math.sin(heading) * far;
-            }
-            return spots;
+            int x = middleX - (int) Math.round(Math.cos(heading) * REACH * 0.8), z = middleZ - (int) Math.round(Math.sin(heading) * REACH * 0.8);
+            rooms.add(IntStream.range(0, 4).mapToObj(quarters -> new Room("shaft_foot", x, z, quarters)).max(Comparator.comparingDouble(room -> toward(room.doors.getFirst(), middleX - x, middleZ - z))).orElseThrow());
         }
 
-        /** Turns a room so that its doors lead to where the ways go. They are the first ones in its list after that. */
-        private boolean stand(Spot at, @Nullable Spot before, @Nullable Spot after) {
-            Room best = null;
-            Mouth in = null, out = null;
-            double most = 0.3;
-            int turn = random.nextInt(4);
-            for (int i = 0; i < 4; i++) {
-                Room room = new Room(at.part, at.x, at.z, (turn + i) % 4);
-                for (Mouth a : room.doors) for (Mouth b : room.doors) {
-                    if (before != null && after != null && a == b) continue;
-                    double one = before == null ? 1 : toward(a, at, before), other = after == null ? 1 : toward(b, at, after), score = Math.min(one, other) + 0.2 * (one + other);
-                    if (score <= most) continue;
-                    most = score;
-                    best = room;
-                    in = a;
-                    out = b;
+        /** Puts another room ahead of a free door of this one, and a way between them. */
+        private boolean next(Room from, String name, int effort) {
+            List<Mouth> free = from.doors.stream().filter(door -> !from.used.contains(door)).toList();
+            if (free.isEmpty()) return false;
+            for (int i = 0; i < effort; i++) {
+                Mouth out = free.get(random.nextInt(free.size()));
+                double heading = Math.atan2(DZ[out.side], DX[out.side]) + (random.nextDouble() - 0.5) * ASIDE, far = NEAR + random.nextInt(FAR - NEAR);
+                int x = from.x + (int) Math.round(Math.cos(heading) * far), z = from.z + (int) Math.round(Math.sin(heading) * far);
+                if (Math.abs(x - middleX) > REACH || Math.abs(z - middleZ) > REACH || rooms.stream().anyMatch(other -> Math.hypot(other.x - x, other.z - z) < NEAR - 1)) continue;
+                Room room = new Room(name, x, z, random.nextInt(4));
+                Mouth in = Plan.shuffled(room.doors, random).stream().filter(door -> toward(door, from.x - x, from.z - z) > FACING).findFirst().orElse(null);
+                if (in == null) continue;
+                // A way may already be where it would stand
+                BoundingBox box = room.box.inflatedBy(AROUND);
+                if (ways.stream().flatMap(way -> way.points.stream()).anyMatch(point -> box.isInside((int) point.x(), box.minY(), (int) point.z()))) continue;
+                rooms.add(room);
+                if (join(from, out, room, in)) {
+                    from.used.add(out);
+                    room.used.add(in);
+                    return true;
                 }
+                rooms.removeLast();
             }
-            if (best == null) return false;
-            if (before != null) best.used.add(in);
-            if (after != null) best.used.add(out);
-            rooms.add(best);
-            return true;
+            return false;
         }
 
-        private static double toward(Mouth door, Spot from, Spot to) { return (DX[door.side] * (to.x - from.x) + DZ[door.side] * (to.z - from.z)) / Math.hypot(to.x - from.x, to.z - from.z); }
+        /** How well a door leads there, up to 1. */
+        private static double toward(Mouth door, double dx, double dz) { return (DX[door.side] * dx + DZ[door.side] * dz) / Math.hypot(dx, dz); }
 
-        /** @param a which of its used doors it is */
-        private boolean join(Room from, int a, Room to, int b) {
-            Mouth out = from.used.get(a), in = to.used.get(b);
-            int handle = (int) Math.clamp(0.42 * Math.hypot(out.x - in.x, out.z - in.z), 5, 15);
-            return add(from, to, out, out.ahead(handle), in.ahead(handle), new int[] {in.x, in.z});
+        private boolean join(Room from, Mouth out, Room to, Mouth in) {
+            double far = Math.hypot(out.x - in.x, out.z - in.z);
+            for (double share : HANDLES) {
+                int handle = (int) Math.clamp(share * far, 5, 18);
+                if (add(from, to, out, out.ahead(handle), in.ahead(handle), new int[] {in.x, in.z})) return true;
+            }
+            return false;
         }
 
         private boolean add(Room from, @Nullable Room to, Mouth out, int[] second, int[] third, int[] last) {
@@ -265,28 +261,6 @@ public final class Tunnel extends Structure {
                 for (Way other : ways) for (int i = 0; i < other.points.size(); i += 4) if (Math.hypot(other.points.get(i).x() - point.x(), other.points.get(i).z() - point.z()) < BESIDE) return false;
             }
             return true;
-        }
-
-        /** One more shaft at a door that leads nowhere yet. */
-        private void third() {
-            for (Room room : Plan.shuffled(rooms, random)) for (Mouth door : room.doors) {
-                if (room.used.contains(door) || room.shaft) continue;
-                for (int i = 0; i < 8; i++) {
-                    int far = NEAR - 4 + random.nextInt(14), aside = random.nextInt(25) - 12;
-                    int x = door.x + DX[door.side] * far + DZ[door.side] * aside, z = door.z + DZ[door.side] * far + DX[door.side] * aside;
-                    if (Math.abs(x - middleX) > REACH || Math.abs(z - middleZ) > REACH || rooms.stream().anyMatch(other -> Math.hypot(other.x - x, other.z - z) < NEAR - 1)) continue;
-                    int size = rooms.size();
-                    if (!stand(new Spot("shaft_foot", x, z), new Spot("", door.x, door.z), null)) continue;
-                    Room foot = rooms.getLast();
-                    // Another way may already be where it would stand
-                    BoundingBox box = foot.box.inflatedBy(AROUND);
-                    boolean free = ways.stream().flatMap(way -> way.points.stream()).noneMatch(point -> box.isInside((int) point.x(), box.minY(), (int) point.z()));
-                    room.used.add(door);
-                    if (free && join(room, room.used.size() - 1, foot, 0)) return;
-                    room.used.remove(door);
-                    while (rooms.size() > size) rooms.removeLast();
-                }
-            }
         }
 
         /** A way that ends under rubble. */
@@ -406,13 +380,14 @@ public final class Tunnel extends Structure {
                 int before = numbers[rooms.indexOf(way.from)];
                 Bore.Curve curve = curves.get(i);
                 List<Bore.Point> points = curve.points();
-                double length = points.getLast().along(), stop = way.to == null ? length - 9 : length - 4;
-                int count = (int) Math.max(1, Math.round((stop - 4) / LAMPS));
+                // The first and the last are close to the doors, because the wires there have to get to the middle of a room
+                double length = points.getLast().along(), stop = way.to == null ? length - 9 : length - DOOR;
+                int count = stop - DOOR < 2 * CLEAR ? 1 : 1 + Math.ceilDiv((int) (stop - DOOR), LAMPS);
                 for (int j = 0; j < count; j++) {
-                    double along = 4 + (stop - 4) * (j + 0.5) / count;
-                    if (curve.falls().stream().anyMatch(fall -> Math.abs(fall.at() - along) < 4)) continue;
-                    Bore.Point at = points.stream().filter(point -> point.along() >= along).findFirst().orElseThrow();
-                    BlockKey ceiling = Bore.ceiling(drawn, at);
+                    double even = count == 1 ? Math.max(DOOR, (DOOR + stop) / 2) : DOOR + (stop - DOOR) * j / (count - 1);
+                    // Beside rubble, not in it
+                    double along = curve.falls().stream().filter(fall -> Math.abs(fall.at() - even) < CLEAR).mapToDouble(fall -> fall.at() + (even < fall.at() ? -CLEAR : CLEAR)).findFirst().orElse(even);
+                    BlockKey ceiling = points.stream().filter(point -> Math.abs(point.along() - along) < 3).sorted(Comparator.comparingDouble(point -> Math.abs(point.along() - along))).map(point -> Bore.ceiling(drawn, point)).filter(Objects::nonNull).findFirst().orElse(null);
                     if (ceiling == null) continue;
                     boolean flat = Math.abs(points.getLast().x() - points.getFirst().x()) > Math.abs(points.getLast().z() - points.getFirst().z());
                     int lamp = b.put(FOLDER + "/lamp", new BlockKey(ceiling.x(), ceiling.y() + bottom, ceiling.z()), flat ? 1 : 0);
