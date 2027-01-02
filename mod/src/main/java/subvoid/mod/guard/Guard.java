@@ -1,6 +1,7 @@
 package subvoid.mod.guard;
 
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.EnumMap;
 import java.util.List;
 import java.util.Locale;
@@ -49,6 +50,12 @@ import org.jetbrains.annotations.Nullable;
 import subvoid.mod.arms.Guns;
 import subvoid.mod.arms.Mods;
 import subvoid.mod.arms.Shooting;
+import subvoid.mod.places.Comms;
+import subvoid.mod.places.Groups;
+import subvoid.sim.faction.Duty;
+import subvoid.sim.faction.Handles;
+import subvoid.sim.faction.Member;
+import subvoid.sim.faction.Rank;
 import subvoid.sim.guard.Nerves;
 import subvoid.sim.guard.Skill;
 
@@ -66,8 +73,9 @@ public final class Guard extends PathfinderMob {
     /** One in this many. */
     private static final int ODD = 20;
     static final String USUAL = "guards";
-    private static final String[] NAMES = {"Vale", "Okafor", "Brandt", "Reyes", "Holt", "Sato", "Kerr", "Novak", "Diaz", "Lund", "Ames", "Petrov", "Quinn", "Moreau", "Tan", "Weiss", "Haddad", "Cole", "Ibarra", "Frost", "Yoon", "Marsh", "Castell", "Obi",
-            "Drake", "Silva", "Voss", "Adler", "Rourke", "Mbeki"};
+    /** Instead of a site, and instead of a number in one. */
+    public static final long NOWHERE = Long.MIN_VALUE;
+    private static final int UNKNOWN = -1;
     private static final int HEALTH = 100;
     private static final double PACE = 0.28, SQUAD = 48;
     private static final float DUCKED = 1.15f, DUCKED_EYES = 0.8f;
@@ -82,6 +90,9 @@ public final class Guard extends PathfinderMob {
     final Nerves nerves = new Nerves();
     private Outfit outfit = Outfit.RIFLEMAN;
     private String faction = USUAL, alias = "";
+    private Rank rank = Rank.UNIT;
+    private long site = NOWHERE;
+    private int member = UNKNOWN;
     private boolean dressed;
     /** Only where they are drawn: how far the gun is turned up, from 0 to 1, now and a tick ago. */
     private float raised, raisedBefore;
@@ -125,6 +136,30 @@ public final class Guard extends PathfinderMob {
 
     String alias() { return alias; }
 
+    public Rank rank() { return rank; }
+
+    /** The id of the site they belong to, or {@link #NOWHERE}. */
+    public long site() { return site; }
+
+    /** Their number in the list of that site, or below 0. */
+    public int member() { return member; }
+
+    /** Becomes someone from the list of their site, as soon as the world around them runs. */
+    private void enlist() {
+        if (site == NOWHERE || member != UNKNOWN || !(level() instanceof ServerLevel server)) return;
+        Groups.Place place = Groups.of(server).place(site);
+        if (place == null) {
+            site = NOWHERE;
+            return;
+        }
+        member = Comms.of(server).enlist(place.site(), leader());
+        Member who = place.site().member(member);
+        alias = who.handle();
+        rank = who.rank();
+        if (who.duty() == Duty.SIGNALS && outfit != Outfit.COMMS) outfit(Outfit.COMMS.id());
+        name();
+    }
+
     /** What they are saying, or null. */
     public @Nullable Component speech() { return entityData.get(SPEECH).orElse(null); }
 
@@ -149,6 +184,7 @@ public final class Guard extends PathfinderMob {
         if (!dressed) dress();
         if (leads != leader()) visor(leads ? RED : Mods.GREEN);
         entityData.set(LEADER, leads);
+        if (rank.leads() != leads) rank = leads ? Rank.VECTOR : Rank.UNIT;
         name();
     }
 
@@ -177,12 +213,15 @@ public final class Guard extends PathfinderMob {
     /**
      * Puts one down while the world is being made, where nobody may look at other entities. It walks around there, together with all others
      * of its faction who are near.
+     *
+     * @param site the id of the site they belong to, or {@link #NOWHERE}
      */
-    public static void post(ServerLevelAccessor level, BlockPos at, boolean leader) {
+    public static void post(ServerLevelAccessor level, BlockPos at, boolean leader, long site) {
         Guard guard = Guards.GUARD.get().create(level.getLevel());
         if (guard == null) return;
         guard.moveTo(at.getX() + 0.5, at.getY(), at.getZ() + 0.5, guard.random.nextInt(360), 0);
         guard.home(at);
+        guard.site = site;
         guard.dress(leader);
         level.addFreshEntityWithPassengers(guard);
     }
@@ -196,8 +235,9 @@ public final class Guard extends PathfinderMob {
 
     private void dress(boolean leads) {
         dressed = true;
-        if (alias.isEmpty()) alias = NAMES[random.nextInt(NAMES.length)];
+        if (alias.isEmpty()) alias = Handles.any(random.nextLong());
         entityData.set(LEADER, leads);
+        if (rank.leads() != leads) rank = leads ? Rank.VECTOR : Rank.UNIT;
         if (getMainHandItem().isEmpty()) {
             outfit = Outfit.any(random);
             outfit.wear(this, leads ? RED : random.nextInt(ODD) == 0 ? OUTLIERS[random.nextInt(OUTLIERS.length)] : Mods.GREEN);
@@ -205,7 +245,7 @@ public final class Guard extends PathfinderMob {
         name();
     }
 
-    private void name() { setCustomName(Component.translatable("subvoid.guard." + (leader() ? "leader" : outfit.id()), alias)); }
+    private void name() { setCustomName(Component.translatable("subvoid.guard.name", rank.title, alias)); }
 
     /** What they are up to: calm, curious, fighting or searching. */
     public String mood() { return mind.mood().name().toLowerCase(Locale.ROOT); }
@@ -260,6 +300,7 @@ public final class Guard extends PathfinderMob {
     @Override
     protected void customServerAiStep() {
         dress();
+        enlist();
         if (home == null) home = blockPosition();
         if (tickCount % 20 == getId() % 20 || mates.isEmpty() && tickCount < 5) {
             mates = near();
@@ -320,6 +361,7 @@ public final class Guard extends PathfinderMob {
         if (level().isClientSide || !dead) return;
         entityData.set(SPEECH, Optional.empty());
         for (Guard mate : near()) mate.mind.lost(this, source);
+        if (site != NOWHERE && member != UNKNOWN) Comms.of((ServerLevel) level()).lost((ServerLevel) level(), site, member);
     }
 
     @Override
@@ -347,6 +389,9 @@ public final class Guard extends PathfinderMob {
         tag.putString("Outfit", outfit.id());
         tag.putString("Faction", faction);
         tag.putString("Alias", alias);
+        tag.putString("Rank", rank.name());
+        if (site != NOWHERE) tag.putLong("Site", site);
+        if (member != UNKNOWN) tag.putInt("Member", member);
         if (home != null) tag.put("Home", NbtUtils.writeBlockPos(home));
         ListTag places = new ListTag();
         for (BlockPos place : route) places.add(NbtUtils.writeBlockPos(place));
@@ -361,6 +406,9 @@ public final class Guard extends PathfinderMob {
         outfit = Outfit.of(tag.getString("Outfit"));
         faction = tag.contains("Faction") ? tag.getString("Faction") : USUAL;
         alias = tag.getString("Alias");
+        rank = Arrays.stream(Rank.values()).filter(each -> each.name().equals(tag.getString("Rank"))).findFirst().orElse(leader() ? Rank.VECTOR : Rank.UNIT);
+        site = tag.contains("Site") ? tag.getLong("Site") : NOWHERE;
+        member = tag.contains("Member") ? tag.getInt("Member") : UNKNOWN;
         home = NbtUtils.readBlockPos(tag, "Home").orElse(null);
         route.clear();
         for (Tag place : tag.getList("Route", Tag.TAG_INT_ARRAY)) if (place instanceof net.minecraft.nbt.IntArrayTag at && at.size() == 3) route.add(new BlockPos(at.get(0).getAsInt(), at.get(1).getAsInt(), at.get(2).getAsInt()));

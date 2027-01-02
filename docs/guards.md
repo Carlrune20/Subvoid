@@ -1,7 +1,7 @@
 # Guards
 
-The Guard item in the Weapons tab puts down one armed guard. Sneak while you do it to get a squad of four with a leader. In the world they are
-only in the [warehouses](warehouses.md).
+The Guard item in the Weapons tab puts down one armed guard. Sneak while you do it to get a squad of four with a leader. In the world they keep the
+[warehouses](warehouses.md) and the other [places](places.md).
 
 ## What they are
 
@@ -14,6 +14,8 @@ only in the [warehouses](warehouses.md).
 
 Their visors are green, like a uniform. A leader has a red one, and about one guard in twenty has another color. Some wear the helmet of another set.
 They have 100 health like players, and their armor counts like that of anyone else.
+
+Each has a name and a [rank](groups.md#ranks), which stand over their heads. Those who come with a place are from the list of its people, so the same names are in the mail there. Who is dead writes no more.
 
 ## What they do
 
@@ -52,6 +54,8 @@ They step over hanging wires, which stop everyone else. Their bullets break ligh
 | `Leader` | Whether it leads |
 | `Faction` | Guards of different factions fight each other. It is `guards` if nothing else is chosen |
 | `Alias` | The name |
+| `Rank` | Such as `VECTOR` or `UNIT` |
+| `Site`, `Member` | The place it belongs to, and its number in the list there |
 | `Home` | Where it walks around, such as `[I;10,64,10]` |
 | `Route` | Places that it walks to one after the other, such as `[[I;10,64,10],[I;20,64,10]]` |
 
