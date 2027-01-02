@@ -41,7 +41,7 @@ public final class Structures {
     private Structures() {}
 
     /** A shape for each way to face, from the one for north. */
-    private static Map<Direction, VoxelShape> around(VoxelShape north) {
+    static Map<Direction, VoxelShape> around(VoxelShape north) {
         Map<Direction, VoxelShape> shapes = new EnumMap<>(Direction.class);
         VoxelShape shape = north;
         for (Direction facing = Direction.NORTH; !shapes.containsKey(facing); facing = facing.getClockWise()) {

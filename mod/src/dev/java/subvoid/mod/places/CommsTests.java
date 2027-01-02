@@ -83,6 +83,29 @@ public final class CommsTests {
         }).thenSucceed();
     }
 
+    /** When guards meet an enemy, the rest of their group hears of it once, however many of them call it in. */
+    @GameTest(template = "empty", batch = "comms_alarm", timeoutTicks = 600)
+    public static void guardsTellTheGroup(GameTestHelper t) {
+        Groups.Place place = place(t, 903);
+        BusTests.floor(t);
+        var level = t.getLevel();
+        for (int i = 0; i < 2; i++) Guard.post(level, t.absolutePos(new BlockPos(4 + 6 * i, 2, 3)), true, place.site().id());
+        Guard.post(level, t.absolutePos(new BlockPos(7, 2, 13)), false, Guard.NOWHERE);
+        t.getEntities(Guards.GUARD.get()).stream().filter(guard -> guard.site() == Guard.NOWHERE).forEach(guard -> guard.faction("others"));
+        // They may all look the other way at first
+        t.runAfterDelay(20, () -> {
+            List<Guard> all = t.getEntities(Guards.GUARD.get());
+            Guard enemy = all.stream().filter(guard -> guard.site() == Guard.NOWHERE).findFirst().orElseThrow();
+            all.stream().filter(guard -> guard != enemy).forEach(guard -> guard.hurt(t.getLevel().damageSources().mobAttack(enemy), 1));
+        });
+        t.onEachTick(() -> t.getEntities(Guards.GUARD.get()).forEach(guard -> guard.setHealth(guard.getMaxHealth())));
+        t.startSequence().thenWaitUntil(() -> t.assertTrue(!Comms.of(level).alarms(place.group(), level.getDayTime()).isEmpty(), "Nobody hears of it")).thenIdle(100).thenExecute(() -> {
+            List<Traffic.Alarm> alarms = Comms.of(level).alarms(place.group(), level.getDayTime());
+            t.assertTrue(alarms.size() == 1 && alarms.getFirst().site() == place.site().id(), "They heard of " + alarms);
+            t.getEntities(Guards.GUARD.get()).forEach(Guard::discard);
+        }).thenSucceed();
+    }
+
     /** What the group wrote since the computer was made is on it a little later, and the rest of the group hears of an attack. */
     @GameTest(template = "empty", batch = "comms_mail", timeoutTicks = 1000)
     public static void mailKeepsComing(GameTestHelper t) {

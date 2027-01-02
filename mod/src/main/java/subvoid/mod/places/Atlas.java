@@ -49,6 +49,8 @@ public final class Atlas {
     private static final double SHIFT = 0.3;
     /** Groups of a hundred that have a second power plant if there is ground for it. */
     private static final int SECOND = 60;
+    /** Blocks between a pylon and other buildings, and how far a line can be from the land of its group. */
+    private static final int BESIDE = 4, LINES = 400;
     private static final String PLANT = "plant";
     private static final List<String> HEADS = List.of("base", "lab");
     private static final int GROUP_SALT = 7_340_033, CHOICE_SALT = 15_485_863;
@@ -196,6 +198,13 @@ public final class Atlas {
         // Lines also keep away from the sites of others
         List<BoundingBox> sites = group.sites.stream().flatMap(site -> groupsNear(site.center, 16 * placement.spacing()).stream()).distinct().flatMap(other -> other.sites.stream()).map(Site::ground).toList();
         return powers.computeIfAbsent(group.id, id -> new Power(this, group, sites));
+    }
+
+    /** Whether no pylon and no yard of a power station is in this box or right beside it, at any height. */
+    boolean clear(BoundingBox box) {
+        BoundingBox around = box.inflatedBy(BESIDE);
+        return groupsNear(box.getCenter(), LINES).stream().map(this::power).flatMap(power -> Stream.concat(power.towers().stream().map(Power.Tower::box), power.stations().stream().map(Power.Station::box)))
+                .noneMatch(other -> other.intersects(around.minX(), around.minZ(), around.maxX(), around.maxZ()));
     }
 
     // Planning

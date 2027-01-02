@@ -1,0 +1,19 @@
+{
+  "format": 1,
+  "size": [1,1,1],
+  "palette": {
+    "b": "subvoid:bulkhead_wall_lamp[active=false,face=ceiling,facing=north,glass=whole]"
+  },
+  "layers": [
+    [
+      "b"
+    ]
+  ],
+  "wires": [],
+  "markers": {
+    "power": {"kind":"link","at":[0,0,0]}
+  },
+  "settings": {
+    "0 0 0": {"brightness":"40"}
+  }
+}

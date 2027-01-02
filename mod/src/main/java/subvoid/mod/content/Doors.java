@@ -87,6 +87,8 @@ public final class Doors {
         @Override protected String state() { return out != 0 || moving != null ? "1" : "0"; }
         @Override public boolean accepts(ItemStack stack) { return MeleeItem.wrench(stack); }
 
+        boolean moves() { return moving != null; }
+
         /** A wrench chooses which way it opens. */
         @Override
         public void insert(Player player, ItemStack stack) {

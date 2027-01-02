@@ -1,0 +1,41 @@
+{
+  "format": 1,
+  "size": [7,3,7],
+  "palette": {
+    "r": "subvoid:raw_cast_concrete",
+    "g": "subvoid:grate_stairs[facing=east]",
+    "l": "subvoid:lattice_cross_brace",
+    "s": "subvoid:steel_grating"
+  },
+  "layers": [
+    [
+      "rrrrrrr",
+      "r g   r",
+      "r lll r",
+      "r l l r",
+      "r lll r",
+      "r     r",
+      "rrrrrrr"
+    ],
+    [
+      "rrrrrrr",
+      "r  g  r",
+      "r lll r",
+      "r l l r",
+      "r lll r",
+      "r     r",
+      "rrrrrrr"
+    ],
+    [
+      "rrrrrrr",
+      "r   gsr",
+      "r lll r",
+      "r l l r",
+      "r lll r",
+      "r     r",
+      "rrrrrrr"
+    ]
+  ],
+  "wires": [],
+  "markers": {}
+}

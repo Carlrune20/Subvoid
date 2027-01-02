@@ -66,7 +66,7 @@ record Part(BlockKey size, List<Placed> blocks, Map<BlockKey, BlockState> states
     private static final Map<String, Integer> WATTS = new ConcurrentHashMap<>();
     private static final int COMPUTER = 75;
 
-    static Part get(String name) { return Passage.is(name) ? Passage.get(name) : LOADED.computeIfAbsent(name, Part::load); }
+    static Part get(String name) { return Passage.is(name) ? Passage.get(name) : Bore.is(name) ? Bore.get(name) : LOADED.computeIfAbsent(name, Part::load); }
 
     /** How much power a piece takes from others on such a level. What has batteries of its own does not count. */
     static int watts(String name, Level.Design design) {
@@ -115,6 +115,7 @@ record Part(BlockKey size, List<Placed> blocks, Map<BlockKey, BlockState> states
         LOADED.clear();
         WATTS.clear();
         Passage.forget();
+        Bore.forget();
     }
 
     private static Part load(String name) {

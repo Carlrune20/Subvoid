@@ -20,10 +20,10 @@ import subvoid.mod.content.Controls;
 /** Things that guards do with their hands: switch on the light, open doors by their switches, reset breakers and write into computers. */
 final class Chores {
     private static final int DARK = 5, PATIENCE = 240, HANDS = 12, AGAIN = 400, REPORTS = 2400, OPENS = 60;
-    private static final double REACH = 3.2, ARM = 2.6, NEAR = 14, DOORS = 9, COMPUTERS = 24, SPEED = 0.85, FAST = 1.2;
+    private static final double REACH = 3.2, ARM = 2.6, CLOSE = 2, NEAR = 14, DOORS = 9, COMPUTERS = 24, SPEED = 0.85, FAST = 1.2;
 
-    /** @param urgent whether it is worth doing in a fight @param after ticks to wait when it is done, until a door is open */
-    private record Job(BlockPos at, Runnable work, @Nullable Call call, boolean urgent, int after) {}
+    /** @param reach how close their eyes have to be to it @param urgent whether it is worth doing in a fight @param after ticks to wait when it is done, until a door is open */
+    private record Job(BlockPos at, Runnable work, @Nullable Call call, boolean urgent, int after, double reach) {}
 
     private final Guard me;
     private final RandomSource random;
@@ -58,7 +58,7 @@ final class Chores {
         if (left-- <= 0) return finish();
         if (hands == 0) return after-- > 0 || finish();
         Vec3 at = job.at.getCenter();
-        if (me.getEyePosition().distanceTo(at) > REACH) {
+        if (me.getEyePosition().distanceTo(at) > job.reach) {
             if (me.getNavigation().isDone() && left % 20 == 0) me.getNavigation().moveTo(me.getNavigation().createPath(job.at, 1), job.urgent ? FAST : SPEED);
             return true;
         }
@@ -85,7 +85,7 @@ final class Chores {
         return path != null && path.getEndNode() != null && path.getEndNode().asVec3().add(0.5, 1.62, 0.5).distanceTo(at.getCenter()) < ARM;
     }
 
-    private void work(Controls.Control control, @Nullable Call call, int after) { start(new Job(control.at(), control::use, call, false, after)); }
+    private void work(Controls.Control control, @Nullable Call call, int after) { start(new Job(control.at(), control::use, call, false, after, REACH)); }
 
     /** Looks for something to do on a patrol. */
     boolean look() {
@@ -109,8 +109,9 @@ final class Chores {
         for (ComputerMachine computer : Controls.computers(level(), me.position(), COMPUTERS)) {
             if (!reachable(computer.getBlockPos())) continue;
             reported = me.level().getGameTime();
+            if (alarm) me.mind.alarm();
             String log = "log " + me.alias() + ": " + (alarm ? "contact, sending everyone" : me.mind.mood() == Mind.Mood.CALM ? "all quiet" : "intruder, still searching");
-            start(new Job(computer.getBlockPos(), () -> computer.order(alarm ? "if [ -e /usr/bin/alarm ]; then alarm; else " + log + "; fi" : log), alarm ? Call.ALARM : Call.REPORT, alarm, 0));
+            start(new Job(computer.getBlockPos(), () -> computer.order(alarm ? "if [ -e /usr/bin/alarm ]; then alarm; else " + log + "; fi" : log), alarm ? Call.ALARM : Call.REPORT, alarm, 0, REACH));
             return true;
         }
         return false;
@@ -129,7 +130,7 @@ final class Chores {
             if (!(state.getBlock() instanceof ButtonBlock || state.getBlock() instanceof LeverBlock) || !rested(pos) || !door(pos)) continue;
             BlockPos at = pos.immutable();
             if (!reachable(at)) continue;
-            start(new Job(at, () -> press(at), Call.DOOR, false, SHORTLY));
+            start(new Job(at, () -> press(at), Call.DOOR, false, SHORTLY, CLOSE));
             return true;
         }
         return false;

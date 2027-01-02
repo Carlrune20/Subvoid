@@ -1,0 +1,7 @@
+{
+  "type": "subvoid:ruin",
+  "biomes": "#subvoid:has_structure/ruin",
+  "step": "surface_structures",
+  "spawn_overrides": {},
+  "terrain_adaptation": "none"
+}

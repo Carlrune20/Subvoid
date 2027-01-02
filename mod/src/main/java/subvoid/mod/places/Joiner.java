@@ -29,6 +29,7 @@ import subvoid.api.PortKey;
 import subvoid.api.Wire;
 import subvoid.blueprint.WireRouter;
 import subvoid.mod.content.MachineBlock;
+import subvoid.mod.wiring.Wiring;
 
 /** Runs the wires from one piece of a building to the next. They find their way like those that people lay, along walls and through the gaps that the pieces have for them. */
 final class Joiner implements WireRouter.Space {
@@ -84,6 +85,7 @@ final class Joiner implements WireRouter.Space {
             for (String name : from.keySet().stream().filter(to::containsKey).filter(joint::carries).sorted().toList()) {
                 Wire wire = joiner.connect(name.equals(Part.POWER) ? Bus.POWER : Bus.DATA, a.in(from.get(name)), b.in(to.get(name)), gaps, random);
                 if (wire == null) LOG.warn("No way for the {} wire from {} at {} to {} at {}", name, a.part(), a.in(from.get(name)), b.part(), b.in(to.get(name)));
+                else if (joint.torn()) wires.addAll(Wiring.torn(wire));
                 else wires.add(wire);
             }
         }

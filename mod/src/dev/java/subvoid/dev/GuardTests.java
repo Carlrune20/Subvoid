@@ -30,6 +30,7 @@ import subvoid.mod.content.Content;
 import subvoid.mod.content.Terminal;
 import subvoid.mod.content.Building;
 import subvoid.mod.content.Structures.ContainerDoor;
+import subvoid.mod.content.MachineBlock;
 import subvoid.mod.guard.Guard;
 import subvoid.mod.guard.Guards;
 import subvoid.sim.arms.Gun;
@@ -202,7 +203,7 @@ public final class GuardTests {
         t.setBlock(7, 3, 9, Blocks.STONE_BUTTON.defaultBlockState().setValue(ButtonBlock.FACING, Direction.SOUTH));
         Guard guard = guard(t, new BlockPos(6, 2, 13), false);
         guard.route(List.of(t.absolutePos(new BlockPos(6, 2, 3))));
-        t.succeedWhen(() -> t.assertTrue(t.relativePos(guard.blockPosition()).getZ() < 7, "It is still at " + t.relativePos(guard.blockPosition()).toShortString()));
+        t.succeedWhen(() -> t.assertTrue(south(t, guard) < 7, "It is still at " + south(t, guard)));
     }
 
     /** The two leaves of a steel door open for a guard and shut again behind them. */
@@ -219,7 +220,7 @@ public final class GuardTests {
         Guard guard = guard(t, new BlockPos(6, 2, 13), false);
         guard.route(List.of(t.absolutePos(new BlockPos(6, 2, 3))));
         t.startSequence().thenWaitUntil(() -> t.assertTrue(t.getBlockState(door.above()).getValue(ContainerDoor.OPEN), "The door is shut"))
-                .thenWaitUntil(() -> t.assertTrue(t.relativePos(guard.blockPosition()).getZ() < 7, "It is still at " + t.relativePos(guard.blockPosition()).toShortString()))
+                .thenWaitUntil(() -> t.assertTrue(south(t, guard) < 7, "It is still at " + south(t, guard)))
                 .thenWaitUntil(() -> t.assertTrue(!t.getBlockState(door.above()).getValue(ContainerDoor.OPEN), "The door is still open")).thenSucceed();
     }
 
@@ -302,4 +303,137 @@ public final class GuardTests {
         t.succeed();
     }
 
+    /** Two closed rooms with a doorway between them. The player is in the north one. */
+    private static ServerPlayer rooms(GameTestHelper t, int door) {
+        ServerPlayer player = BodyTests.player(t);
+        for (int x = 0; x < 16; x++) for (int z = 0; z < 16; z++) for (int y = 2; y < 5; y++) if (x == 0 || x == 15 || z == 0 || z == 15 || z == 8 && (x != door || y > 3)) t.setBlock(x, y, z, Content.CONCRETE.get());
+        player.moveTo(t.absoluteVec(new BlockPos(12, 2, 3).getBottomCenter()));
+        return player;
+    }
+
+    /** How far south in the test someone is, whichever way the test was turned. */
+    private static int south(GameTestHelper t, Guard guard) {
+        BlockPos zero = t.absolutePos(BlockPos.ZERO), step = t.absolutePos(new BlockPos(0, 0, 1)).subtract(zero), way = guard.blockPosition().subtract(zero);
+        return way.getX() * step.getX() + way.getZ() * step.getZ();
+    }
+
+    /** Takes away those of other tests, who would count as the same site. */
+    private static void alone(GameTestHelper t) { t.getLevel().getEntitiesOfClass(Guard.class, new net.minecraft.world.phys.AABB(t.absolutePos(BlockPos.ZERO)).inflate(200)).forEach(Guard::discard); }
+
+    private static int shots(Guard guard) { return Guns.loaded(guard.getMainHandItem()).shots(); }
+
+    /** They know where the enemy is, but there is a wall between. */
+    @GameTest(template = "empty", batch = "guard_through_walls", timeoutTicks = 400)
+    public static void nobodyShootsAtWalls(GameTestHelper t) {
+        alone(t);
+        ServerPlayer player = rooms(t, 20);
+        List<Guard> guards = List.of(guard(t, new BlockPos(12, 2, 12), true), guard(t, new BlockPos(9, 2, 12), false), guard(t, new BlockPos(5, 2, 12), false));
+        t.onEachTick(() -> {
+            player.setHealth(100);
+            // Someone keeps calling out where they are
+            if (t.getTick() % 40 == 10) for (Guard guard : guards) {
+                guard.invulnerableTime = 0;
+                guard.hurt(player.damageSources().playerAttack(player), 0.1f);
+            }
+        });
+        List<Integer> before = guards.stream().map(GuardTests::shots).toList();
+        t.runAfterDelay(300, () -> {
+            t.assertTrue(guards.stream().anyMatch(guard -> !guard.mood().equals("calm")), "They do not know about the enemy");
+            for (int i = 0; i < 3; i++) t.assertTrue(shots(guards.get(i)) == before.get(i), "Someone shot " + (shots(guards.get(i)) - before.get(i)) + " times at a wall");
+            BodyTests.leave(player);
+            t.succeed();
+        });
+    }
+
+    /** Two of them die in a doorway. The others stay out of it. */
+    @GameTest(template = "empty", batch = "guard_funnel", timeoutTicks = 700)
+    public static void nobodyFollowsTheDeadThroughADoor(GameTestHelper t) {
+        alone(t);
+        ServerPlayer player = rooms(t, 3);
+        List<Guard> mates = List.of(guard(t, new BlockPos(6, 2, 12), true), guard(t, new BlockPos(9, 2, 13), false), guard(t, new BlockPos(12, 2, 12), false));
+        List<Guard> first = List.of(guard(t, new BlockPos(3, 2, 9), false), guard(t, new BlockPos(3, 2, 8), false));
+        TreeSet<String> said = new TreeSet<>();
+        t.onEachTick(() -> {
+            player.setHealth(100);
+            mates.forEach(mate -> said.add(speech(mate)));
+            if (t.getTick() > 20) for (Guard mate : mates) t.assertTrue(south(t, mate) > 8, "Someone went in after " + t.getTick() + " ticks, and is " + mate.mood() + " at " + south(t, mate) + ". They said " + said);
+        });
+        t.runAfterDelay(15, () -> first.forEach(guard -> {
+            // They may have run off for cover by now
+            guard.moveTo(t.absoluteVec(new BlockPos(3, 2, 8).getBottomCenter()));
+            guard.invulnerableTime = 0;
+            guard.hurt(player.damageSources().playerAttack(player), 10000);
+        }));
+        t.runAfterDelay(560, () -> {
+            t.assertTrue(said.contains("funnel"), "They said " + said);
+            BodyTests.leave(player);
+            t.succeed();
+        });
+    }
+
+    /** Nobody has died there yet, so they go in, but not one after the other. */
+    @GameTest(template = "empty", batch = "guard_push", timeoutTicks = 1200)
+    public static void theyGoInTogether(GameTestHelper t) {
+        alone(t);
+        ServerPlayer player = rooms(t, 3);
+        // Nobody can see them through the doorway, or whoever does would shoot from there
+        for (int z = 1; z < 6; z++) for (int y = 2; y < 5; y++) t.setBlock(10, y, z, Content.CONCRETE.get());
+        List<Guard> guards = List.of(guard(t, new BlockPos(12, 2, 12), true), guard(t, new BlockPos(9, 2, 13), false), guard(t, new BlockPos(6, 2, 12), false), guard(t, new BlockPos(12, 2, 10), false));
+        long[] in = new long[4];
+        TreeSet<String> said = new TreeSet<>();
+        t.onEachTick(() -> {
+            player.setHealth(100);
+            guards.forEach(guard -> said.add(speech(guard)));
+            for (int i = 0; i < 4; i++) if (in[i] == 0 && south(t, guards.get(i)) <= 8) in[i] = t.getTick();
+        });
+        t.runAfterDelay(10, () -> guards.getFirst().hurt(player.damageSources().playerAttack(player), 0.1f));
+        t.succeedWhen(() -> {
+            long[] inside = java.util.Arrays.stream(in).filter(tick -> tick > 0).sorted().toArray();
+            t.assertTrue(inside.length >= 3, inside.length + " went in. They said " + said);
+            t.assertTrue(inside[2] - inside[0] < 60, "They went in at " + java.util.Arrays.toString(inside));
+            BodyTests.leave(player);
+        });
+    }
+
+    /** The guard at the terminal opens and shuts a door that they are not near, when the leader asks. */
+    @GameTest(template = "empty", batch = "guard_control", timeoutTicks = 2400)
+    public static void someoneAtTheDeskWorksTheDoors(GameTestHelper t) {
+        BlockPos at = new BlockPos(13, 2, 13), drive = new BlockPos(6, 5, 8), shift = drive.north(), motor = shift.north(), button = new BlockPos(10, 3, 9);
+        alone(t);
+        BusTests.floor(t);
+        BusTests.generator(t);
+        BusTests.terminal(t, at, BusTests.settings("disk", "hdd"));
+        for (int x = 6; x <= 7; x++) for (int y = 2; y <= 4; y++) t.setBlock(x, y, 8, Content.STEEL_PLATE.get());
+        subvoid.mod.wiring.Welds.add(t.getLevel(), subvoid.blueprint.Area.between(subvoid.mod.Convert.key(t.absolutePos(new BlockPos(6, 2, 8))), subvoid.mod.Convert.key(t.absolutePos(new BlockPos(7, 4, 8)))));
+        t.setBlock(drive, Content.DOOR_DRIVE.get().defaultBlockState().setValue(MachineBlock.Facing.FACING, Direction.SOUTH));
+        BusTests.machine(t, drive).configure("slide", "left");
+        for (int y = 2; y < motor.getY(); y++) t.setBlock(motor.atY(y), Content.CONCRETE.get());
+        t.setBlock(shift, Content.GEARSHIFT.get().defaultBlockState().setValue(MachineBlock.Facing.FACING, Direction.SOUTH));
+        t.setBlock(motor, Content.MOTOR.get().defaultBlockState().setValue(MachineBlock.Facing.FACING, Direction.SOUTH));
+        BusTests.connect(t, new BlockPos(2, 2, 2), "power", motor, "power", 2_000_000);
+        BusTests.onWall(t, button, Content.SWITCH.get());
+        BusTests.connect(t, button, "data", shift, "data", 256);
+        Guard operator = guard(t, new BlockPos(12, 2, 11), false), leader = guard(t, new BlockPos(3, 2, 13), true);
+        guard(t, new BlockPos(3, 2, 11), false).route(List.of(t.absolutePos(new BlockPos(3, 2, 11))));
+        boolean[] open = new boolean[2];
+        t.startSequence().thenWaitUntil(() -> t.assertTrue(operator.operator(), "Nobody is at the desk. The terminal " + (((subvoid.mod.content.ComputerMachine) BusTests.machine(t, at)).waits() ? "waits" : "is busy") + ", and the guard is " + operator.mood() + " after " + operator.tickCount))
+                .thenExecute(() -> open[0] = BusTests.machine(t, drive).reading().startsWith("open"))
+                .thenWaitUntil(() -> t.assertTrue(open[1] |= leader.askControl(!open[0]), "Nobody answers"))
+                .thenWaitUntil(() -> t.assertTrue(BusTests.machine(t, drive).reading().startsWith(open[0] ? "closed" : "open"), "The door is " + BusTests.machine(t, drive).reading())).thenSucceed();
+    }
+
+    /** A window is no wall: they see who is behind it, and shoot. Armored glass they only look through. */
+    @GameTest(template = "empty", batch = "guard_windows", timeoutTicks = 500)
+    public static void glassIsNoWall(GameTestHelper t) {
+        alone(t);
+        ServerPlayer player = rooms(t, 20);
+        for (int x = 1; x < 15; x++) for (int y = 2; y < 5; y++) t.setBlock(x, y, 8, Building.WIRE_GLASS.get());
+        Guard guard = guard(t, new BlockPos(12, 2, 13), false);
+        int before = shots(guard);
+        t.onEachTick(() -> player.setHealth(100));
+        t.succeedWhen(() -> {
+            t.assertTrue(guard.mood().equals("fighting") && shots(guard) > before, "It is " + guard.mood() + " and shot " + (shots(guard) - before) + " times");
+            BodyTests.leave(player);
+        });
+    }
 }

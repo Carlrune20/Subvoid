@@ -1,0 +1,24 @@
+{
+  "structures": [
+    {
+      "structure": "subvoid:ruin",
+      "weight": 1
+    }
+  ],
+  "placement": {
+    "type": "subvoid:apart",
+    "spacing": 9,
+    "separation": 4,
+    "salt": 902771360,
+    "exclusion_zones": [
+      {
+        "other_set": "subvoid:places",
+        "chunk_count": 6
+      },
+      {
+        "other_set": "subvoid:tunnels",
+        "chunk_count": 6
+      }
+    ]
+  }
+}

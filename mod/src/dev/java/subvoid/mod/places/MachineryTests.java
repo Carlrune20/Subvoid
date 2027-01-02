@@ -46,7 +46,7 @@ public final class MachineryTests {
 
     private MachineryTests() {}
 
-    private record Stand(String part, BlockPos origin, int quarters) {
+    record Stand(String part, BlockPos origin, int quarters) {
         BlockPos at(int x, int y, int z) { return Convert.pos(new BlockKey(x, y, z).turned(quarters).plus(Convert.key(origin))); }
 
         MachineBlockEntity machine(GameTestHelper t, int x, int y, int z) {
@@ -60,7 +60,7 @@ public final class MachineryTests {
     }
 
     /** All pieces that this is about, in a row far away from everything else. */
-    private static List<Stand> stands(GameTestHelper t, int z, Predicate<String> which) {
+    static List<Stand> stands(GameTestHelper t, int z, Predicate<String> which) {
         ServerLevel level = t.getLevel();
         List<Stand> stands = new ArrayList<>();
         int y = t.absolutePos(BlockPos.ZERO).getY() + 4;
@@ -82,9 +82,9 @@ public final class MachineryTests {
 
     private static List<ChunkPos> chunks(Stand stand) { return Builder.chunks(PartPiece.box(stand.origin, Part.get(stand.part).size(), stand.quarters)); }
 
-    private static List<Guard> guards(GameTestHelper t, Stand stand) { return t.getLevel().getEntitiesOfClass(Guard.class, AABB.of(PartPiece.box(stand.origin, Part.get(stand.part).size(), stand.quarters)).inflate(4)); }
+    static List<Guard> guards(GameTestHelper t, Stand stand) { return t.getLevel().getEntitiesOfClass(Guard.class, AABB.of(PartPiece.box(stand.origin, Part.get(stand.part).size(), stand.quarters)).inflate(4)); }
 
-    private static void clear(GameTestHelper t, List<Stand> stands) {
+    static void clear(GameTestHelper t, List<Stand> stands) {
         for (Stand stand : stands) {
             guards(t, stand).forEach(Guard::discard);
             for (ChunkPos chunk : chunks(stand)) t.getLevel().setChunkForced(chunk.x, chunk.z, false);

@@ -30,7 +30,7 @@ import subvoid.mod.Subvoid;
 import subvoid.sim.land.Land;
 
 /**
- * Gives the shape of {@link Land} to the game. {@code worldgen/noise_settings/planet.json} makes the world from it, with Minecraft's caves and ores.
+ * Gives the shape of {@link Land} to the game. {@code worldgen/noise_settings/planet.json} makes the world from it, without caves.
  */
 public final class Terrain {
     /** The game keeps the seed of a world to itself, but noise made from it is there for everyone. This one is only used to get a number of our own. */
