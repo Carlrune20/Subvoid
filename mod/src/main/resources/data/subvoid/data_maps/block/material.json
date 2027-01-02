@@ -1166,6 +1166,61 @@
       "absorb_high": 0.04,
       "sound_loss": 4
     },
+    "subvoid:tent_wall": {
+      "breach_tier": 1,
+      "toughness": 4,
+      "reflectivity": 0.04,
+      "roughness": 0.95,
+      "wetness": 0.8,
+      "absorb_low": 0.1,
+      "absorb_mid": 0.35,
+      "absorb_high": 0.5,
+      "sound_loss": 6
+    },
+    "subvoid:tent_roof": {
+      "breach_tier": 1,
+      "toughness": 4,
+      "reflectivity": 0.04,
+      "roughness": 0.95,
+      "wetness": 0.8,
+      "absorb_low": 0.1,
+      "absorb_mid": 0.35,
+      "absorb_high": 0.5,
+      "sound_loss": 6
+    },
+    "subvoid:tent_ridge": {
+      "breach_tier": 1,
+      "toughness": 4,
+      "reflectivity": 0.04,
+      "roughness": 0.95,
+      "wetness": 0.8,
+      "absorb_low": 0.1,
+      "absorb_mid": 0.35,
+      "absorb_high": 0.5,
+      "sound_loss": 6
+    },
+    "subvoid:tent_gable": {
+      "breach_tier": 1,
+      "toughness": 4,
+      "reflectivity": 0.04,
+      "roughness": 0.95,
+      "wetness": 0.8,
+      "absorb_low": 0.1,
+      "absorb_mid": 0.35,
+      "absorb_high": 0.5,
+      "sound_loss": 6
+    },
+    "subvoid:guy_rope": {
+      "breach_tier": 1,
+      "toughness": 4,
+      "reflectivity": 0.04,
+      "roughness": 0.95,
+      "wetness": 0.8,
+      "absorb_low": 0.1,
+      "absorb_mid": 0.35,
+      "absorb_high": 0.5,
+      "sound_loss": 6
+    },
     "subvoid:olive_container_wall": {
       "breach_tier": 3,
       "toughness": 45,

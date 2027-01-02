@@ -106,6 +106,13 @@ public final class Building {
     public static final DeferredBlock<Structures.Along> LOUVERED_VENT = block("louvered_vent", () -> new Structures.Along(gaps(), Direction.Axis.Z, Shapes.block())),
             FRAMED_WINDOW = block("framed_window", () -> new Structures.Along(gaps(), Direction.Axis.Z, box(0, 0, 2, 16, 16, 14)));
 
+    // Tents
+
+    public static final DeferredBlock<Structures.Turned> TENT_WALL = block("tent_wall", () -> new Structures.Turned(canvas(), false, box(0, 0, 0, 16, 16, Tents.THICK))), TENT_ROOF = block("tent_roof", () -> new Structures.Turned(canvas(), false, Tents.slope()));
+    public static final DeferredBlock<Structures.Along> TENT_RIDGE = block("tent_ridge", () -> new Structures.Along(canvas(), Direction.Axis.Z, Tents.ridge()));
+    public static final DeferredBlock<Tents.Gable> TENT_GABLE = block("tent_gable", () -> new Tents.Gable(canvas()));
+    public static final DeferredBlock<Tents.Rope> GUY_ROPE = block("guy_rope", () -> new Tents.Rope(canvas()));
+
     private Building() {}
 
     /** All of them, in the order of the creative menu. */
@@ -123,6 +130,8 @@ public final class Building {
     private static BlockBehaviour.Properties metal() { return BlockBehaviour.Properties.of().strength(4, 12).sound(SoundType.METAL); }
 
     private static BlockBehaviour.Properties armor() { return BlockBehaviour.Properties.of().strength(8, 40).sound(SoundType.NETHERITE_BLOCK); }
+
+    private static BlockBehaviour.Properties canvas() { return BlockBehaviour.Properties.of().strength(0.8f).sound(SoundType.WOOL).noOcclusion().isViewBlocking((state, level, pos) -> false).isSuffocating((state, level, pos) -> false); }
 
     /** Metal that people can see past. */
     private static BlockBehaviour.Properties gaps() { return metal().noOcclusion().isViewBlocking((state, level, pos) -> false).isSuffocating((state, level, pos) -> false); }

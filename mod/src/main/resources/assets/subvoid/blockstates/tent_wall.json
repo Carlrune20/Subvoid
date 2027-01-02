@@ -1,0 +1,19 @@
+{
+  "variants": {
+    "facing=north": {
+      "model": "subvoid:block/tent_wall"
+    },
+    "facing=east": {
+      "model": "subvoid:block/tent_wall",
+      "y": 90
+    },
+    "facing=south": {
+      "model": "subvoid:block/tent_wall",
+      "y": 180
+    },
+    "facing=west": {
+      "model": "subvoid:block/tent_wall",
+      "y": 270
+    }
+  }
+}

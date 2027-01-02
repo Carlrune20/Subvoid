@@ -69,7 +69,7 @@ public final class RuinTests {
     @GameTest(template = "empty", timeoutTicks = 1200)
     public static void peopleGetEverywhereInRuins(GameTestHelper t) {
         List<String> wrong = new ArrayList<>();
-        for (String kind : Ruin.KINDS) for (boolean cellar : List.of(false, true)) {
+        for (String kind : Ruin.KINDS) for (boolean cellar : Ruin.digs(kind) ? List.of(false, true) : List.of(false)) {
             Plan plan = Ruin.plan(kind, cellar);
             Ground ground = new Ground(plan);
             // From the ground outside, which is as high as the floor

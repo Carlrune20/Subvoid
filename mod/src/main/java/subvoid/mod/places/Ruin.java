@@ -16,7 +16,10 @@ public final class Ruin extends Structure {
     /** Of a hundred. */
     private static final int CELLARS = 65;
 
-    static final List<String> KINDS = List.of("homestead", "filling", "relay", "checkpoint", "pumphouse", "garage", "lookout", "refuge");
+    static final List<String> KINDS = List.of("homestead", "filling", "relay", "checkpoint", "pumphouse", "garage", "lookout", "refuge", "tent_signals", "tent_medical", "tent_stores");
+
+    /** Nobody digs under a tent. */
+    static boolean digs(String kind) { return !kind.startsWith("tent_"); }
 
     public Ruin(StructureSettings settings) { super(settings); }
 
@@ -26,7 +29,7 @@ public final class Ruin extends Structure {
     protected Optional<GenerationStub> findGenerationPoint(GenerationContext context) {
         RandomSource random = context.random();
         String kind = Plan.pick(KINDS, random);
-        boolean cellar = random.nextInt(100) < CELLARS;
+        boolean cellar = random.nextInt(100) < CELLARS && digs(kind);
         Siting.Site site = new Siting(context, Siting.ground(context)).find(Part.get(FOLDER + "/" + kind).size(), UNEVEN, random);
         if (site == null) return Optional.empty();
         long seed = random.nextLong();
