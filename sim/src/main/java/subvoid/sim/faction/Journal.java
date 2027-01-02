@@ -19,8 +19,8 @@ import java.util.stream.IntStream;
 public final class Journal {
     private static final Map<String, List<String>> LINES = read();
     private static final int JOURNAL = 301, PAPER = 302;
-    /** One line in this many is about no work in particular, and how many mails a log mentions. */
-    private static final int COMMON = 4, MENTIONED = 3;
+    /** One line in this many is about no work in particular. And how many mails a log mentions. */
+    private static final int COMMON = 3, MENTIONED = 3;
     private static final String WHO = "ab";
 
     private final Traffic traffic;
@@ -69,7 +69,7 @@ public final class Journal {
         long midnight = day * Script.DAY - Traffic.MORNING;
         List<Map.Entry<Long, String>> entries = new ArrayList<>();
         List<Long> times = IntStream.range(0, lines).mapToObj(i -> midnight + (long) ((i + random.nextDouble()) * Script.DAY / lines)).toList();
-        List<String> texts = some("log", times, random);
+        List<String> texts = some("log", day, times, random);
         for (int i = 0; i < lines; i++) entries.add(Map.entry(times.get(i), texts.get(i)));
         List<Mail> mails = new ArrayList<>(traffic.between(midnight, midnight + Script.DAY).stream().filter(mail -> mail.in(site.id(), duties)).toList());
         Collections.shuffle(mails, random);
@@ -83,17 +83,30 @@ public final class Journal {
 
     public List<String> paper(int number, int lines) {
         Random random = Seeds.random(seed, PAPER, number);
-        return some(LINES.containsKey(job + " paper") ? "paper" : "log", Collections.nCopies(lines, null), random);
+        return some(LINES.containsKey(job + " paper") ? "paper" : "log", number, Collections.nCopies(lines, null), random);
     }
 
-    /** Lines that are all different, if there are enough.
+    /**
+     * Lines that are all different, if there are enough. Others come on the next pages until all were used.
+     *
+     * @param page the number of the day or the paper
      * @param times when each was written. They can be null
      */
-    private List<String> some(String kind, List<Long> times, Random random) {
-        List<String> own = new ArrayList<>(LINES.get(job + " " + kind)), common = new ArrayList<>(LINES.get("common " + kind));
-        Collections.shuffle(own, random);
-        Collections.shuffle(common, random);
-        return IntStream.range(0, times.size()).mapToObj(i -> Phrases.fill(random.nextInt(COMMON) == 0 ? common.get(i % common.size()) : own.get(i % own.size()), people(times.get(i), random), name -> null, random)).toList();
+    private List<String> some(String kind, long page, List<Long> times, Random random) {
+        int other = times.size() / COMMON;
+        List<String> texts = new ArrayList<>(page(job + " " + kind, page, times.size() - other));
+        texts.addAll(page("common " + kind, page, other));
+        Collections.shuffle(texts, random);
+        return IntStream.range(0, times.size()).mapToObj(i -> Phrases.fill(texts.get(i), people(times.get(i), random), name -> null, random)).toList();
+    }
+
+    /** Goes through all lines of a list in some order before it begins again in another. */
+    private List<String> page(String list, long page, int count) {
+        List<String> all = new ArrayList<>(LINES.get(list));
+        int pages = Math.max(1, all.size() / Math.max(1, count));
+        Collections.shuffle(all, Seeds.random(seed, list.hashCode(), Math.floorDiv(page, (long) pages)));
+        int first = Math.floorMod(page, pages) * count;
+        return IntStream.range(first, first + count).mapToObj(i -> all.get(i % all.size())).toList();
     }
 
     private Map<String, String> people(Long time, Random random) {
