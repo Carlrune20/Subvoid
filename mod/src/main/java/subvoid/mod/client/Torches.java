@@ -58,8 +58,8 @@ public final class Torches {
     /** Half the width of the beam, and of the picture with what is in its way, in degrees. The shader knows the first as a cosine. */
     private static final double BEAM = 25;
     private static final float PICTURE = 54, CLOSE = 0.08f;
-    /** How bright it is right in front of it, in the game's levels of light, and after how many blocks that is half as much. */
-    private static final double BRIGHT = 19, HALF = 14;
+    /** How bright it is right in front of it, in the game's levels of light, after how many blocks that is half as much, and how bright a wall right in front makes whoever holds it. */
+    private static final double BRIGHT = 19, HALF = 14, BACK = 10;
 
     /** How long a shot is bright, in seconds, and how strong it is. */
     private static final double FLASH = 0.07;
@@ -313,7 +313,13 @@ public final class Torches {
         for (Torch torch : torches) {
             Vec3 way = at.subtract(torch.from);
             double far = way.length(), size = self == null ? 0.5 : self.getBbHeight() / 2;
-            if (torch.holder == self || far > REACH) continue;
+            if (torch.holder == self) {
+                // What the beam hits throws some of it back at whoever holds the light
+                double ahead = self.level().clip(new ClipContext(torch.from, torch.from.add(torch.way.scale(REACH)), ClipContext.Block.VISUAL, ClipContext.Fluid.NONE, self)).getLocation().distanceTo(torch.from);
+                most = Math.max(most, BACK / (1 + ahead / HALF));
+                continue;
+            }
+            if (far > REACH) continue;
             // Large things are in the beam before their middle is
             double off = Math.toDegrees(Math.acos(Math.clamp(way.dot(torch.way) / Math.max(far, 1e-6), -1, 1)) - Math.atan(size / Math.max(far, 0.5)));
             double here = BRIGHT * Math.clamp((BEAM - off) / 8, 0, 1) / (1 + far / HALF) * Math.min(1, 3 * (1 - far / REACH));
