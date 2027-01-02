@@ -3,10 +3,13 @@ package subvoid.mod.guard;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.EnumMap;
+import java.util.HashMap;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 import java.util.Optional;
+import java.util.Set;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -37,7 +40,7 @@ import net.minecraft.world.entity.ai.attributes.AttributeSupplier;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.ai.goal.FloatGoal;
 import net.minecraft.world.entity.ai.goal.OpenDoorGoal;
-import net.minecraft.world.entity.ai.navigation.GroundPathNavigation;
+import net.minecraft.world.entity.ai.navigation.PathNavigation;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.ClipContext;
@@ -50,6 +53,7 @@ import org.jetbrains.annotations.Nullable;
 import subvoid.mod.arms.Guns;
 import subvoid.mod.arms.Mods;
 import subvoid.mod.arms.Shooting;
+import subvoid.mod.content.Ways;
 import subvoid.mod.places.Comms;
 import subvoid.mod.places.Groups;
 import subvoid.sim.faction.Duty;
@@ -77,12 +81,14 @@ public final class Guard extends PathfinderMob {
     public static final long NOWHERE = Long.MIN_VALUE;
     private static final int UNKNOWN = -1;
     private static final int HEALTH = 100;
-    private static final double PACE = 0.28, SQUAD = 48;
-    private static final float DUCKED = 1.15f, DUCKED_EYES = 0.8f;
+    private static final double PACE = 0.28, SQUAD = 48, SITE = 128, LEVELS = 64, DOORS = 28;
+    private static final float DUCKED = 1.15f, DUCKED_EYES = 0.8f, SEATED = 1.25f, SEATED_EYES = 1.05f;
     /** How far ahead of their eyes a gun reaches, how fast they turn it up, how close to a wall they stand still, and how fast they step away. */
     private static final double GUN = 1.35, APART = 0.15, AWAY = 0.03;
     private static final float TURN = 0.2f;
-    private static final int SHOWN = 70, BREATH = 30, POLITE = 18, OVERLAP = 6;
+    private static final int SHOWN = 70, COUNTS = 60, BREATH = 30, POLITE = 18, OVERLAP = 6, ANSWERS = 14;
+    /** How far away the voice from someone else's radio is heard. */
+    private static final double SPEAKER = 10;
     /** One in this many guards without a leader near them is one. The fourth always is. */
     private static final int LEADERS = 4;
 
@@ -102,13 +108,20 @@ public final class Guard extends PathfinderMob {
     private final Map<Call, Long> heard = new EnumMap<>(Call.class);
     private long mayTalk;
     private int shown;
-    private List<Guard> mates = List.of();
+    private List<Guard> mates = List.of(), comrades = List.of();
+    private long counted = -COUNTS - 1;
+    /** What they answer, and when. */
+    private @Nullable Call answer;
+    private int answers;
+    /** Doors that did not open, and until when they keep away from them. */
+    private final Map<BlockPos, Long> broken = new HashMap<>();
 
     public Guard(EntityType<? extends Guard> type, Level level) {
         super(type, level);
         setPersistenceRequired();
-        ((GroundPathNavigation) getNavigation()).setCanOpenDoors(true);
     }
+
+    @Override protected PathNavigation createNavigation(Level level) { return new Paths(this, level); }
 
     static AttributeSupplier.Builder attributes() { return Mob.createMobAttributes().add(Attributes.MAX_HEALTH, HEALTH).add(Attributes.MOVEMENT_SPEED, PACE).add(Attributes.FOLLOW_RANGE, 48); }
 
@@ -117,6 +130,7 @@ public final class Guard extends PathfinderMob {
         goalSelector.addGoal(0, new FloatGoal(this));
         goalSelector.addGoal(1, new OpenDoorGoal(this, true));
         goalSelector.addGoal(1, new HeavyDoorGoal(this));
+        goalSelector.addGoal(1, new SlidingDoorGoal(this));
     }
 
     @Override
@@ -253,6 +267,14 @@ public final class Guard extends PathfinderMob {
     /** Sends them to the next computer to raise the alarm. Returns whether there is one. */
     public boolean raiseAlarm() { return mind.raiseAlarm(); }
 
+    /** Asks the one at the desk over the radio to open or shut the nearest door. Returns whether someone answers. */
+    public boolean askControl(boolean open) {
+        return level() instanceof ServerLevel server && Ways.gates(server, position(), DOORS).stream().findFirst().map(gate -> mind.control().ask(gate, open)).orElse(false);
+    }
+
+    /** Whether they have the desk from which doors are worked. */
+    public boolean operator() { return mind.control().duty(); }
+
     /** Whether they have lost their nerve, which happens when their leader dies. */
     public boolean panics() { return nerves.panics(); }
 
@@ -264,6 +286,51 @@ public final class Guard extends PathfinderMob {
         mates = mates.stream().filter(LivingEntity::isAlive).toList();
         return mates;
     }
+
+    /** Everyone of their faction at the same site. The radio reaches them, wherever they are. */
+    List<Guard> comrades() {
+        long now = level().getGameTime();
+        if (now - counted > COUNTS || now < counted) {
+            counted = now;
+            comrades = level().getEntitiesOfClass(Guard.class, new AABB(blockPosition()).inflate(SITE, LEVELS, SITE), other -> other != this && other.isAlive() && other.faction.equals(faction) && (site == NOWHERE || other.site == NOWHERE || other.site == site));
+        }
+        return comrades.stream().filter(LivingEntity::isAlive).toList();
+    }
+
+    /** Whether they carry a radio. Leaders and signals guards do, and whoever sits at the desk. */
+    boolean radio() { return leader() || outfit == Outfit.COMMS || mind.control().duty(); }
+
+    /** Says something into the radio. Everyone close to someone with a radio hears it too. */
+    boolean radio(Call call, Object... words) {
+        Component said = put(call, words);
+        if (said == null) return false;
+        Component line = Component.translatable("subvoid.guard.radio", alias, said).withStyle(ChatFormatting.DARK_GREEN);
+        List<Guard> sets = comrades().stream().filter(Guard::radio).toList();
+        for (Guard other : sets) other.heard.put(call, level().getGameTime());
+        for (ServerPlayer player : ((ServerLevel) level()).players()) if (player.distanceTo(this) < call.reach() || sets.stream().anyMatch(other -> other.distanceTo(player) < SPEAKER)) player.sendSystemMessage(line);
+        return true;
+    }
+
+    /** Answers someone in a moment. */
+    void reply(Call call) {
+        answer = call;
+        answers = ANSWERS + random.nextInt(ANSWERS);
+    }
+
+    /** All blocks of closed doors around them that they know how to open. */
+    Set<BlockPos> doors() {
+        if (!(level() instanceof ServerLevel server)) return Set.of();
+        Set<BlockPos> blocks = new HashSet<>();
+        for (Ways.Gate gate : Ways.gates(server, position(), DOORS)) if (gate.shut() && broken.getOrDefault(gate.mover(), 0L) <= server.getGameTime()) blocks.addAll(gate.blocks());
+        return blocks;
+    }
+
+    void broken(BlockPos door, long until) { broken.put(door, until); }
+
+    /** Whether they sit at a desk. */
+    public boolean seated() { return hasPose(Pose.SITTING); }
+
+    void sit(boolean down) { if (down != seated()) setPose(down ? Pose.SITTING : Pose.STANDING); }
 
     boolean friend(LivingEntity other) { return other instanceof Guard guard && guard.faction.equals(faction); }
 
@@ -280,8 +347,16 @@ public final class Guard extends PathfinderMob {
      * @return whether they said it. Nobody repeats what was just said, or talks over others
      */
     boolean say(Call call, Object... words) {
+        Component said = put(call, words);
+        if (said == null) return false;
+        for (ServerPlayer player : ((ServerLevel) level()).players()) if (player.distanceTo(this) < call.reach()) player.sendSystemMessage(Component.translatable("subvoid.guard.says", alias, said).withStyle(ChatFormatting.GREEN));
+        return true;
+    }
+
+    /** Shows their words over their head, and returns them, or null if they keep quiet. */
+    private @Nullable Component put(Call call, Object... words) {
         long now = level().getGameTime();
-        if (now < mayTalk && !call.urgent() || now - heard.getOrDefault(call, Long.MIN_VALUE / 2) < call.pause()) return false;
+        if (now < mayTalk && !call.urgent() || now - heard.getOrDefault(call, Long.MIN_VALUE / 2) < call.pause()) return null;
         Component said = Component.translatable(call.key() + random.nextInt(call.ways), words);
         entityData.set(SPEECH, Optional.of(said));
         shown = SHOWN;
@@ -291,8 +366,7 @@ public final class Guard extends PathfinderMob {
             mate.heard.put(call, now);
             mate.mayTalk = Math.max(mate.mayTalk, now + POLITE + random.nextInt(OVERLAP));
         }
-        for (ServerPlayer player : ((ServerLevel) level()).players()) if (player.distanceTo(this) < call.reach()) player.sendSystemMessage(Component.translatable("subvoid.guard.says", alias, said).withStyle(ChatFormatting.GREEN));
-        return true;
+        return said;
     }
 
     // Living
@@ -307,9 +381,14 @@ public final class Guard extends PathfinderMob {
             if (nerves.leaderless() && mates.stream().anyMatch(Guard::leader)) nerves.led();
         }
         if (shown > 0 && --shown == 0) entityData.set(SPEECH, Optional.empty());
+        if (answer != null && --answers <= 0) {
+            if (mind.control().duty()) radio(answer);
+            else say(answer);
+            answer = null;
+        }
         if (nerves.tick()) say(Call.STEADY);
         mind.tick();
-        if (getNavigation().isDone() && onGround()) stepAway();
+        if (getNavigation().isDone() && onGround() && !seated()) stepAway();
     }
 
     /** Shoulders and arms are wider than what cannot go through walls. Whoever stands still keeps a little distance, or they would stick out on the other side. */
@@ -345,7 +424,7 @@ public final class Guard extends PathfinderMob {
     boolean ducked() { return hasPose(Pose.CROUCHING); }
 
     @Override
-    protected EntityDimensions getDefaultDimensions(Pose pose) { return pose == Pose.CROUCHING ? EntityDimensions.scalable(0.6f, DUCKED).withEyeHeight(DUCKED_EYES) : super.getDefaultDimensions(pose); }
+    protected EntityDimensions getDefaultDimensions(Pose pose) { return pose == Pose.CROUCHING ? EntityDimensions.scalable(0.6f, DUCKED).withEyeHeight(DUCKED_EYES) : pose == Pose.SITTING ? EntityDimensions.scalable(0.6f, SEATED).withEyeHeight(SEATED_EYES) : super.getDefaultDimensions(pose); }
 
     @Override
     public boolean hurt(DamageSource source, float amount) {
@@ -361,6 +440,7 @@ public final class Guard extends PathfinderMob {
         if (level().isClientSide || !dead) return;
         entityData.set(SPEECH, Optional.empty());
         for (Guard mate : near()) mate.mind.lost(this, source);
+        mind.died();
         if (site != NOWHERE && member != UNKNOWN) Comms.of((ServerLevel) level()).lost((ServerLevel) level(), site, member);
     }
 

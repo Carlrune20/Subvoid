@@ -105,11 +105,12 @@ public final class GlassTests {
         for (DeferredBlock<MachineBlock> block : Content.everyLight().toList()) {
             t.setBlock(GOAL, Blocks.AIR);
             put(t, GOAL, block.get());
-            boolean front = block != Content.LIT_BLOCKS.get(5) && block != Content.LIT_BLOCKS.get(6) && block != Content.LIT_BLOCKS.get(7);
+            boolean ceiling = block == Content.LIT_BLOCKS.get(7) || block == Content.LIT_BLOCKS.get(8);
+            boolean front = block != Content.LIT_BLOCKS.get(5) && block != Content.LIT_BLOCKS.get(6) && !ceiling;
             shoot(t, player, GOAL);
             is(t, GOAL, front ? Glass.State.BROKEN : Glass.State.WHOLE);
             if (front) continue;
-            Direction side = block == Content.LIT_BLOCKS.get(7) ? Direction.DOWN : Direction.UP;
+            Direction side = ceiling ? Direction.DOWN : Direction.UP;
             BusTests.machine(t, GOAL).shot(side.getOpposite(), 4, 100);
             is(t, GOAL, Glass.State.WHOLE);
             BusTests.machine(t, GOAL).shot(side, 1, 10);

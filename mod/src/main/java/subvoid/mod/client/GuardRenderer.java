@@ -23,7 +23,7 @@ import subvoid.mod.guard.Guard;
 /** Draws guards. What they are and what they say stands over their heads in green. */
 final class GuardRenderer extends HumanoidMobRenderer<Guard, GuardRenderer.Model> {
     private static final ResourceLocation TEXTURE = Subvoid.id("textures/entity/guard.png");
-    private static final float SHADOW = 0.5f, SIZE = 0.9375f, LETTER = 0.022f;
+    private static final float SHADOW = 0.5f, SIZE = 0.9375f, SEAT = 0.6f, LETTER = 0.022f;
     private static final int WORDS = 0xFF55FF6E, NAME = 0xFF2FA845, EDGE = 0xFF051A0A;
     /** How close one has to be to read a name, and what they say, in blocks. */
     private static final double NAMES = 10, SPEECH = 40;
@@ -35,7 +35,10 @@ final class GuardRenderer extends HumanoidMobRenderer<Guard, GuardRenderer.Model
     }
 
     @Override public ResourceLocation getTextureLocation(Guard guard) { return TEXTURE; }
-    @Override protected void scale(Guard guard, PoseStack pose, float partialTick) { pose.scale(SIZE, SIZE, SIZE); }
+    @Override protected void scale(Guard guard, PoseStack pose, float partialTick) {
+        pose.scale(SIZE, SIZE, SIZE);
+        if (guard.seated()) pose.translate(0, SEAT, 0);
+    }
     @Override protected boolean shouldShowName(Guard guard) { return guard.isAlive() && (guard.speech() != null || entityRenderDispatcher.distanceToSqr(guard) < NAMES * NAMES); }
 
     @Override
@@ -69,6 +72,7 @@ final class GuardRenderer extends HumanoidMobRenderer<Guard, GuardRenderer.Model
         public void setupAnim(Guard guard, float walk, float speed, float age, float yaw, float pitch) {
             Shooting.Stance stance = Shooting.stance(guard);
             crouching = false;
+            riding = guard.seated();
             leftArmPose = ArmPose.EMPTY;
             rightArmPose = stance.reloading() ? ArmPose.CROSSBOW_CHARGE : stance.aiming() ? ArmPose.CROSSBOW_HOLD : ArmPose.EMPTY;
             super.setupAnim(guard, walk, speed, age, yaw, pitch);
