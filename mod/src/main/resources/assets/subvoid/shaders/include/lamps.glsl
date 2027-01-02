@@ -48,7 +48,9 @@ vec3 lampTint(vec3 here, vec3 normal) {
     float level = min(lamp.a / room.g, 1.0) * 15.0, sky = min(room.r / room.g, 1.0) * 15.0;
     vec3 dark = texture(LightMap, vec2(0.5, sky + 0.5) / 16.0).rgb;
     vec3 lit = texture(LightMap, vec2(level + 0.5, sky + 0.5) / 16.0).rgb;
-    vec3 tint = (dark + max(lampShown(lampSum(place, room.g), sky) - dark, 0.0) * lamp.rgb / lamp.a) / max(lit, 0.004);
+    // Where a lamp fades into the dark, its color has less to say than small lights that only the game knows. Without this, they would end in black spots
+    vec3 faint = max(0.09 - dark, 0.0);
+    vec3 tint = (faint + dark + max(lampShown(lampSum(place, room.g), sky) - dark, 0.0) * lamp.rgb / lamp.a) / max(faint + lit, 0.004);
     vec3 edge = smoothstep(vec3(0.40), vec3(0.46), abs(here) / FIELD);
     return mix(clamp(tint, 0.0, 6.0), vec3(1.0), max(edge.x, max(edge.y, edge.z)));
 }
