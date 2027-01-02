@@ -44,6 +44,8 @@ public final class Grid extends SavedData {
     private static final Map<ServerLevel, Grid> ALL = new ConcurrentHashMap<>();
 
     private ServerLevel level;
+    /** Another plan than that of its world, for tests. */
+    private @Nullable Atlas plan;
     /** Cables of the world that are gone, and those that people hung. */
     private final Set<Line> gone = ConcurrentHashMap.newKeySet(), hung = new HashSet<>();
     /** Transformers beside sites that are gone, and power plants that do not work. */
@@ -82,12 +84,12 @@ public final class Grid extends SavedData {
 
     // What people change
 
-    void hung(Line line) {
+    public void hung(Line line) {
         if (!gone.remove(line)) hung.add(line);
         changed();
     }
 
-    void cut(Line line) {
+    public void cut(Line line) {
         if (!hung.remove(line)) gone.add(line);
         changed();
     }
@@ -129,19 +131,36 @@ public final class Grid extends SavedData {
         changed();
     }
 
+    /** Whether a power plant gives nothing until someone starts it again. */
+    public void down(long plant, boolean off) {
+        if (off ? down.add(plant) : down.remove(plant)) changed();
+    }
+
     /** Before the land of a power plant goes away, this decides whether it works from now on. */
     private void judge(Transformer transformer) {
         Atlas.Site site = siteOf(transformer.getBlockPos());
         if (site == null || !site.kind().equals(PLANT) || !generator(transformer, site.id()) || transformer.age() < START) return;
         boolean works = works(transformer) || loaded.values().stream().anyMatch(other -> generator(other, site.id()) && works(other));
-        if (works ? down.remove(site.id()) : down.add(site.id())) setDirty();
+        down(site.id(), !works);
     }
 
     private static boolean works(Transformer transformer) { return transformer.usual() > WORKS || transformer.stored() > Transformer.HOLDS / 2; }
 
     // What the world was made with
 
-    private @Nullable Atlas atlas() { return Atlas.of(level); }
+    private @Nullable Atlas atlas() { return plan != null ? plan : Atlas.of(level); }
+
+    /** Tests run in a world without sites. They can give it the plan of another one, and take it away again with null. */
+    public void plan(@Nullable Atlas other) {
+        plan = other;
+        powers.clear();
+        yards.clear();
+        transformers.clear();
+        gone.clear();
+        down.clear();
+        nets.clear();
+        before = Map.of();
+    }
 
     /** Whether the world has put a transformer there that joins a site. */
     public boolean planned(BlockPos at) {

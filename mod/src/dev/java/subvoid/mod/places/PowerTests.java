@@ -22,6 +22,7 @@ import subvoid.mod.content.Content;
 import subvoid.mod.content.HighVoltage;
 import subvoid.mod.content.MachineBlockEntity;
 import subvoid.mod.content.Transformer;
+import subvoid.mod.grid.Grid;
 import subvoid.mod.grid.Line;
 import subvoid.mod.grid.Lines;
 import subvoid.mod.wiring.Wiring;
@@ -59,6 +60,40 @@ public final class PowerTests {
                 if (reached.add(at)) for (Line line : power.at(at)) if (!line.bare()) open.add(line.other(at));
             }
             for (Power.Station station : power.stations()) t.assertTrue(station.yard().bushings().stream().anyMatch(at -> reached.contains(station.at().offset(at))), "No cable from one yard to another");
+        }
+        t.succeed();
+    }
+
+    /** A site has power as long as a cable leads from it to a power plant that works. */
+    @GameTest(template = "empty", timeoutTicks = 1200)
+    public static void sitesGoDarkWithoutTheirLine(GameTestHelper t) {
+        Atlas atlas = AtlasTests.atlas(t, 1);
+        Grid grid = Grid.of(t.getLevel());
+        grid.plan(atlas);
+        try {
+            Atlas.Group group = atlas.groupAt(BlockPos.ZERO);
+            Power power = atlas.power(group);
+            List<Atlas.Site> sites = group.sites().stream().filter(site -> power.station(site.id()) != null).toList(), plants = sites.stream().filter(group.plants()::contains).toList();
+            for (Atlas.Site site : sites) t.assertTrue(Boolean.TRUE.equals(grid.feeds(site.center())), site.kind() + " has no power");
+            Atlas.Site cutOff = sites.stream().filter(site -> !plants.contains(site)).findFirst().orElseThrow();
+            Power.Station station = power.station(cutOff.id());
+            List<Line> lines = station.yard().bushings().stream().flatMap(clamp -> power.at(station.at().offset(clamp)).stream()).filter(line -> !line.bare()).distinct().toList();
+            t.assertFalse(lines.isEmpty(), "No cable leads to " + cutOff.kind());
+            lines.forEach(grid::cut);
+            t.assertTrue(Boolean.FALSE.equals(grid.feeds(cutOff.center())), "It has power without a cable");
+            for (Atlas.Site plant : plants) t.assertTrue(Boolean.TRUE.equals(grid.feeds(plant.center())), "The power plant went dark too");
+            lines.subList(1, lines.size()).forEach(grid::hung);
+            grid.hung(lines.getFirst());
+            t.assertTrue(Boolean.TRUE.equals(grid.feeds(cutOff.center())), "It stays dark with its cables back");
+            for (Atlas.Site plant : plants) {
+                t.assertTrue(Boolean.TRUE.equals(grid.feeds(cutOff.center())), "One power plant is not enough");
+                grid.down(plant.id(), true);
+            }
+            for (Atlas.Site site : sites) t.assertTrue(Boolean.FALSE.equals(grid.feeds(site.center())), site.kind() + " has power without a power plant");
+            grid.down(plants.getFirst().id(), false);
+            for (Atlas.Site site : sites) t.assertTrue(Boolean.TRUE.equals(grid.feeds(site.center())), site.kind() + " stays dark");
+        } finally {
+            grid.plan(null);
         }
         t.succeed();
     }
