@@ -1,0 +1,472 @@
+# Stories that go on for some days. Each part is a mail. docs/groups.md explains how to write them.
+
+= coolant
+site p plant
+site h head
+cast a systems p
+cast b command p
+cast c supply h
+- 0 a>b | Loop {loop=2-6}: pressure does not agree with itself
+Loop {loop} has lost {drop=11-38} kPa since {t}. The three gauges on it report three different values. I have recalibrated all of them [twice|against the spare|by hand] and they still disagree, each by the same amount as before.
+
+The pumps are not the cause. I ran {pump=1-4} dry for ninety seconds and the loss continued at the same rate.
+
+There is no water on the floor. I have checked every channel between the pool and the turbines. Whatever leaves the loop does not arrive anywhere.
+
+I request permission to stop one turbine and open the return line.
+- 2h-5h b>a | Re: Loop {loop}
+Denied. Output stays where it is. Two sites depend on this plant tonight and neither was told that it can fail.
+
+Keep the loop topped up from the reserve. Record what you add. Do not record why.
+- 7h-16h a>b | Loop {loop}, reserve
+Added {litres=140-900} liters since your answer. The reserve lasts for {left=3-9} cycles at this rate.
+
+The return line was opened after all. I did not open it. The seal on the valve wheel was cut from the inside of the cabinet, and the cabinet was locked. I have closed the line again and changed the lock.
+
+The loss stopped for [forty minutes|an hour|eleven minutes]. Then it resumed on loop {other=7-9}, which was dry.
+- 5h-12h b>c | Water for {p}
+Requesting {litres} liters of treated water and two sealed valve cabinets, type with no inner handle.
+
+I am aware that the allocation for this period is used. The alternative is that we reduce output, and I will name you as the reason.
+- 6h-20h c>b | Re: Water for {p}
+Approved in part. {part=90-400} liters are on the next transport that passes you. The cabinets do not exist. They were never manufactured. The type number you gave belongs to a door.
+
+Close this matter with what you have. Output is the only figure that is read above my level.
+
+= silent_outpost
+site o outpost
+site h head
+site n any
+cast a signals h
+cast b security h
+cast c command n
+cast d command o
+- 0 a>b | {o} has missed a report
+{o} did not report at {t}. This is the first miss in {n=40-300} cycles.
+
+The line is intact. The carrier is present. When I open the channel I can hear the room: a fan, and something that is moved across the floor at regular intervals.
+
+I have called {calls=4-19} times. Nobody has refused the call. It is simply not taken.
+- 1h-3h b>c | Visual check of {o}
+You are closest. Send two, not more. They look from a distance and they count lights. They do not enter, and they do not answer if they are addressed by name.
+
+Report directly to me. Leave {o} out of the subject line from here on.
+- 4h-9h c>b | Visual check
+Done. Lights: all. Posts: all manned. They saw [three|four|five] figures at their usual positions.
+
+The figures did not move for the whole of the observation, which was {mins=35-80} minutes. Then all of them turned toward us at the same time, although we were in cover.
+
+My people are back. One of them has asked to be reassigned. I have granted it.
+- 2h-7h d>@h | {o}: status
+Status is nominal. Strength is complete. There was no interruption.
+
+We have read that a visual check took place. It was not necessary. We saw you well before you saw us.
+- 3h-8h b>a | Close the entry
+Enter the missed report as a fault of the receiver. {o} reports on time again, and [to the second|more exactly than any other site|in the same words each time].
+
+Do not call them outside of the schedule. Do not ask {d} how the night was.
+
+= recall_audit
+site h head
+site q any
+cast a medical h
+cast b security q
+cast c command q
+- 0 a>c | Recall audit, {q}
+The following is due for a recall audit: {b}.
+
+Procedure is unchanged. They answer forty questions about themselves. We compare the answers with the previous audit. A deviation of up to four is accepted.
+
+Send them rested and without their visor. Do not tell them which questions were asked last time, even if they want to know. Particularly if they want to know.
+- 6h-14h a>c | Result for {b}
+Forty of forty. No deviation in content.
+
+There was also no deviation in wording, in pauses or in duration. The recording of this audit and the recording of the last one can be laid over each other. I have done this. They cancel out, and what remains is the sound of the room.
+
+People do not do this. I am not sure how I should classify it. The form has a field for too many errors and none for too few.
+- 3h-9h c>a | Re: Result for {b}
+Classify it as passed.
+
+{b} is the most reliable member of this site. I do not want to learn what they would have to answer to be less reliable.
+- 10h-22h b>a | My audit
+I am told that I passed.
+
+I would like to see the recording. I do not remember being asked anything. I remember the chair, and that the light was switched off when I sat down and switched on when I stood up, and that it was later by [two hours|an hour and a half|most of a shift].
+- 2h-5h a>b | Re: My audit
+Recordings are not released to the person they concern.
+
+The light was on the whole time. You are cleared for duty.
+
+= convoy
+site s station|warehouse
+site q any
+site h head
+cast a supply s
+cast b command q
+cast c supply h
+- 0 c>a | Transport {num=1000-9999}
+Load and release transport {num} for {q}. {boxes=14-60} crates, mixed. The list is attached to the crates and is not to be copied.
+
+Crate {crate=100-999} is not on the list. It travels anyway. It stays upright and it does not stand next to food.
+- 5h-11h a>b | Transport {num} has left
+{num} left at {t} with two drivers and {boxes} crates. Expect it within the cycle.
+
+The drivers have asked what {crate} contains because it is [warm|heavier after each stop|audible when the engine is off]. I told them that it is a filter.
+- 9h-20h b>a | {num} has not arrived
+It is past the window. We have light on the road and nobody on it.
+
+State the route they took and whether either of them had a reason not to come.
+- 2h-6h a>b | Re: {num} has not arrived
+Route is the lower road, as ordered. Neither had a reason. One has family listed, but the entry is {years=9-31} years old and was never confirmed.
+
+The transmitter of {num} still answers. According to it, the truck is at your gate. It has been there since [{t}|before we loaded it].
+- 3h-9h b>c | {num}: closed
+Found it. It stands [forty|sixty|ninety] meters from our gate, in a hollow that cannot be seen from the towers. Engine off, doors locked from inside, cargo complete. {boxes} crates. Crate {crate} is present and cold.
+
+No drivers. The seats were still adjusted for them. We took the cargo and left the truck.
+
+I want it noted that {crate} was the only crate that had been opened and closed again with care.
+
+= depth
+site l lab|base|plant
+site h head
+cast a systems l
+cast b command l
+cast c command h
+- 0 a>b | Below level {lv=4-5}
+The survey of the lowest floor is complete. The slab is {thick=40-90} centimeters thick. Under it is a void.
+
+It is not a cave. I have lowered a lamp through the drill hole. There is a corridor with a handrail. The handrail is at the correct height. The paint on it is the color we use.
+
+None of our drawings show it. Our drawings start with a statement that the ground here was never broken before us.
+- 4h-10h b>c | Construction below {l}
+We have found a built space below our own. I attach the survey.
+
+I ask two things. Whether this site was constructed on an older one. And if so, why this was not stated to the person who answers for it.
+- 8h-18h c>b | Re: Construction below {l}
+Fill the hole. Use the quick mixture and stay until it has set.
+
+The ground was never broken before us. That sentence is in every site file because it is required there. You are not asked to find it plausible.
+- 6h-15h a>b | The hole
+Filled at {t}, as ordered. {bags=6-22} bags, which is more than the volume of the hole. I stopped when it stopped taking any.
+
+This morning the surface was even and dry, and there was a second hole next to it. Same diameter. The dust lies on our side, so it was drilled from below.
+
+I have put a steel plate over both and parked the lift on it.
+
+= ration
+site q any
+site s warehouse|station
+site h head
+cast a provision q
+cast b supply s
+cast c supply h
+- 0 a>b | One portion too many
+Strength here is {n=6-34}. For {d=5-19} cycles, {n} portions have been prepared and {n} have been eaten. I then began to count people at the table and arrive at one less.
+
+It is not theft. The plate is used, cleaned and returned to its place with the others. Nobody sees who does it, including me, and I stand next to it.
+
+Increase the allocation by one or tell me that I may stop.
+- 5h-12h b>c | Forwarded: portion count at {q}
+I pass this on without comment. This is the third site in this period. In each case the surplus is exactly one.
+- 7h-16h c>@* | Counting of portions
+Kitchens report the number of portions that were prepared. They do not report the number of people who ate.
+
+If these figures differ, the first one is correct. Sites that are short by one receive one more from the next delivery. There is nothing to investigate.
+- 9h-20h a>b | Re: Counting of portions
+Understood. I prepare {n} and one.
+
+Since the change, the plate is no longer used. It stands where I put it and the food is cold in the morning. I ask whether I should keep doing it. I would prefer an order in either direction.
+
+= exercise
+site b base
+site q any
+site r any
+cast a command b
+cast p security b
+cast c command q
+cast d command r
+- 0 a>p | Exercise {name=100-999}: preparation
+Prepare an exercise for {q} and {r}. Subject: loss of a site without warning. Both sites are to be told one cycle ahead, not earlier.
+
+Assumption: an intruder alone or in a very small number, well informed, who uses our own systems against us. Assume that they can read this mail.
+- 8h-15h p>c | Exercise {name}: your part
+At a time that I do not state, {q} is regarded as lost. From that moment you do not transmit, you do not answer, and you do not open to anyone, including those who know the code.
+
+Anyone who attempts to help is counted as a loss. The purpose is to find out how long the others need until they stop trying.
+- 1h-2h p>d | Exercise {name}: your part
+{q} will stop answering. You will be asked what you intend to do. The correct answer is a request for instructions.
+
+Reinforcement is not part of the exercise. It is not part of the plan either.
+- 14h-26h p>a | Exercise {name}: result
+{r} requested instructions after {sec=35-170} seconds. This is within limits.
+
+{q} remained silent for the whole duration and is still silent. I ended the exercise at {t} and have confirmed the end three times. They answered the third time and asked me to prove that it was over.
+
+I consider this a success.
+- 3h-8h a>@* | Conclusion from exercise {name}
+One. A site that does not answer is lost. Nobody goes there to check.
+Two. An alarm is a report and not a request.
+Three. Codes are changed by whoever holds them, without waiting for an order.
+
+{q} performed correctly. This is not praise. It is the standard.
+
+= new_arrival
+site h head
+site q any
+cast a command h
+cast b command q
+cast c security q
+- 0 a>b | Transfer to {q}
+You receive one member from the reserve. Designation will be given by the carrier. Treat the file as complete. Gaps in it are intended.
+
+They know their work. Do not ask where they learned it.
+- 7h-15h b>a | Re: Transfer to {q}
+Arrived at {t}, on foot, from a direction in which there is no road. Equipment clean. Correct code on the first attempt.
+
+They went to their bunk without being shown where it is. It was the right one. It belonged to {gone=the one before|somebody who is no longer listed|the member we lost in the last period}, and the locker opened for them.
+- 10h-20h c>b | The new one
+Shift with the new one was without incident. They see well in the dark and say little.
+
+At the end they thanked me for the time at the [northern post|lower gate|relay hut]. I have never been on shift there with them. I was there with someone else, {years=2-7} years ago, and what they mentioned is something I told nobody.
+- 2h-5h b>c | Re: The new one
+Then you have something in common. Keep the roster as it is.
+
+= signal
+site q any
+site h head
+cast a signals q
+cast b signals h
+- 0 a>b | Carrier on {freq=118-470}.{dec=10-95}
+Since {t} there is a carrier on {freq}.{dec}. No modulation that I can identify. Bearing changes with the time of day, by {deg=8-15} degrees each hour, so the source is either far above us or is being walked around the site in a circle.
+
+It is weak. It becomes stronger when nobody is at the receiver. I have this from the log and not from observation, for obvious reasons.
+- 3h-8h b>a | Re: Carrier on {freq}.{dec}
+We have it as well. So do {k=3-6} others. Compare your bearing with the table below and tell me where the lines meet.
+
+  {h4}  {h4}  {h4}
+  {h4}  {h4}  {h4}
+- 2h-6h a>b | Bearings
+They meet at my receiver. I have repeated it with the antenna disconnected and they still meet here.
+
+I then went through the older tapes. The carrier is on all of them, back to cycle {old=5100-6900}. It is part of the noise that we calibrate against. We noticed it because it stopped for four seconds and then went on.
+- 9h-16h b>@* | {freq}.{dec} is blocked
+The frequency {freq}.{dec} is removed from all receivers. This is done remotely. You do not have to do anything.
+
+Operators who hear it without a receiver report to medical. Not to me, and not to each other.
+
+= theft
+site w warehouse|base
+site h head
+cast a supply w
+cast b command w
+cast c security h
+- 0 a>b | Missing from the locked store
+Count at {t}. Missing: {rounds=120-600} rounds, [two medical cases|one suppressor and its mount|four filter cartridges], one energy cell.
+
+The lock was opened with the valid code. The log shows one entry and no exit. I have searched the store with [two|three] others. Nobody is in it.
+- 1h-4h b>c | Loss at {w}
+See the forwarded count. I suspect somebody from outside who has read our files. The code was in the log of the computer, split as prescribed. It takes patience to put it together, but it does not take more than that.
+
+I have changed the code. The new one is filed in the same way, because the regulation does not know another.
+- 5h-11h c>@* | Unregistered person
+An unregistered person is active in this region. Alone. No transmitter, no visor signature, no known affiliation. They take ammunition and medicine, they read, and they leave the lights the way they found them.
+
+They are not to be spoken to. They are not to be followed beyond the fence. Movement that our sensors cannot name is fired upon.
+
+Do not write codes into mails. Six sites have done so since yesterday, including two in their answer to the order not to.
+- 8h-18h b>c | Re: Unregistered person
+The items are back. All of them, in the right places, and the count agrees. The rounds are from a different lot, {lot=1000-9999}. That lot has not been issued yet.
+
+I no longer know what I should report.
+
+= power_shed
+site p plant
+site q any
+site h head
+cast a systems p
+cast b command q
+cast c supply h
+- 0 a>@* | Load reduction
+The grid of this group carries {load=78-97} percent of what the lines can take. From {later} on, circuits are cut in this order: quarters, kitchens, corridors, medical.
+
+Weapons, doors and communication are not cut. If yours are, the fault is local and you repair it without calling me.
+- 3h-7h b>a | {q} is dark
+You have cut more than quarters. Since {t} we have no light outside of the gate. The doors run on their own cells, which are good for {h=5-14} hours.
+
+There are noises in the dark half of the building and I cannot send anyone in there with a reason that I would accept myself.
+- 1h-3h a>b | Re: {q} is dark
+I have not cut {q}. According to my board you draw more than before, {kw=4-19} kW, constant, from a circuit that is labelled as spare.
+
+Find out what is connected to your spare circuit. I can give you light within a minute. I would also give light to that.
+- 2h-5h b>a | Re: {q} is dark
+The spare circuit leads down through the floor of the store room and into rock. Cut it.
+- 20m-50m a>b | Done
+Cut at {t}. You should have light. Your draw fell to normal at once.
+
+About a minute later, every site on the line sank by the same {kw} kW, one after the other, in order of distance from you. The last one was us. Then it was gone.
+- 6h-12h c>a | Loss figures
+I see {kw} kW of losses in your table with the remark "left the grid". That is not a category. Enter it as heat.
+
+= succession
+site q any
+site h head
+cast a command h
+cast b security q
+cast c command q
+- 0 a>b | Confidential: {c}
+You take over {q} if {c} is not able to. Able means three things: answers within one minute, answers in full sentences, and does not ask who is calling.
+
+Check this once in each shift. Do not let them notice. They were told the same about you.
+- 9h-20h b>a | Re: Confidential: {c}
+First: {s1=8-25} seconds. Full sentences. Did not ask.
+Second: {s2=26-44} seconds. Full sentences. Did not ask.
+Third: {s3=45-59} seconds. {c} then said: you are counting. I did not deny it.
+
+They are within the limits. They have begun to place a clock on the desk when I come in.
+- 12h-22h c>a | My deputy
+{b} is observing me. They do it well and I have no complaint. I only want to state that I observe them too, as ordered, and that they needed {s4=61-90} seconds this morning.
+
+They were asleep. I do not know whether that counts.
+- 2h-6h a>c | Re: My deputy
+It counts.
+
+{b} remains in place for now. Both of you are valued for your exactness. Delete this exchange. The system will tell me when you have.
+
+= patient
+site q lab|base|plant
+cast a medical q
+cast b command q
+cast c systems q
+- 0 a>b | Three cases
+Three admissions since {t}. Different shifts, different quarters, no contact with each other. All of them woke up at the same time and sat on the edge of the bed until somebody came.
+
+No fever, no toxins. They are oriented. Each of them asked me, independently, whether the [pump|lift|large door] had already started. I said no. They were visibly relieved.
+- 4h-9h a>c | A question about the building
+Is there anything that runs at {t2=02|03|04}:{mm=10-55} each night? A motor, a valve, a scheduled test. Something that can be felt in a bed on the second level.
+- 1h-4h c>a | Re: A question about the building
+Nothing is scheduled at that time. I keep that quarter of an hour free because the meters are unreliable then.
+
+What you can feel in the beds is not from us. I had a sensor on the foundation for some nights. It is a single slow movement, downward, of less than a millimeter. In the morning the building stands where it stood.
+- 8h-16h a>b | {n=7-19} cases
+Now {n}. I have stopped admitting them. They are fit for duty and their performance has improved.
+
+I want to draw your attention to the fact that they now stand up and go to the same wall, all of them, and wait there, and go back to bed. It is the wall behind which the [stairs|reactor hall|cold store] would be if the building were symmetrical.
+- 3h-9h b>a | Re: {n} cases
+It is not symmetrical. Move the beds to the other side and stop counting.
+
+= firmware
+site h head
+site q any
+cast a systems h
+cast b systems q
+cast c security q
+- 0 a>@* | Visor update {v=3-9}.{w=10-60}
+Visors load version {v}.{w} during the next rest period. Keep them on the charger and keep the charger closed.
+
+Changes:
+- Recognition at low light is faster by {pc=8-35} percent.
+- The marker for members of the group is green, as before.
+- The function "last seen" was removed.
+- 11h-20h c>b | Visor after the update
+It marks somebody in the [corridor to the store|yard|stairwell]. Green, so one of ours. Distance {m=4-17} meters. I have looked with and without the visor. Without it there is nothing.
+
+The marker has a name field. It shows my name.
+- 2h-5h b>a | Report from {q}, version {v}.{w}
+One unit displays a contact that is not there and labels it with the handle of its own wearer. I have exchanged the visor. The replacement shows the same, two meters closer.
+
+It does not appear on any other visor. I had {c} walk toward the marker. It keeps its distance to them and stays between them and the door.
+- 4h-10h a>b | Re: Report from {q}
+Known. The function "last seen" was not removed completely. It should show where a member was last seen alive.
+
+Switch off the name field. I have no explanation for the date that it gives, which is {days=2-40} cycles ahead.
+
+= prisoner
+site b base|lab
+cast a security b
+cast d medical b
+cast c command b
+- 0 a>c | Person in cell {cell=2-9}
+Picked up at the fence at {t}. No papers, no device, no injuries. Wears clothing of a cut that we do not issue anymore.
+
+They do not speak. They write. So far they have written one line, several times: {num=1000-9999}. This is not a code of ours. I have tried it on all doors.
+- 5h-10h d>c | Examination, cell {cell}
+Healthy. Age between thirty and sixty, I cannot narrow it down. Pulse {bpm=28-41}. They allowed everything and watched my hands.
+
+There is a mark behind the left ear, an old one. It is the mark that we give to the members of this site, in the version from before cycle {old=4000-6200}. The site did not exist then.
+- 7h-14h a>c | Cell {cell}
+Empty at {t}. Locked, both bolts, seal intact. The guard was present the entire time and remembers no cell with this number.
+
+I went there to see for myself. The numbers go from {c1=1|2} to {cell2=10|11|12}, and there is one door less than I have keys.
+- 1h-3h c>a | Re: Cell {cell}
+Hand in the key.
+
+= harvest_of_dead
+site q any
+site h head
+cast a command q
+cast b medical h
+cast c command h
+- 0 a>b | Casualty at {q}
+One loss, cause: fall, {m=6-19} meters, no witness. Body is in the cold room. Name has been removed from the duty list and the bunk was cleared.
+
+I ask for the usual form.
+- 4h-9h b>a | Re: Casualty at {q}
+There is no loss at {q}. All of your members transmit, including the one you mean. Heart rate {bpm=52-71}, temperature a little low.
+
+Check the cold room again before I sign anything.
+- 2h-5h a>b | Re: Casualty at {q}
+The body is there. I stood in front of it with your message in my hand. I then called the handle over the radio. It answered from the roof, out of breath, and asked whether it was late for its shift.
+
+I have let it work. I do not know what else I should have done. It does good work.
+- 6h-14h c>a | Duty list of {q}
+The name is to be put back on the list. Once.
+
+What is in the cold room is equipment. Return it with the next transport and label it as such.
+
+= storm
+site q any
+site r any
+site h head
+cast a signals q
+cast b signals r
+cast c command h
+- 0 c>@* | Weather order
+Pressure falls faster than the model permits. From {later} on: no movement in the open, antennas to rest position, external doors on manual.
+
+Whoever is outside when the doors close is outside. This was decided before any of us held a rank and it is not up for discussion during a storm.
+- 5h-9h a>b | Are you seeing this
+Wind {w=24-41} meters per second at the mast. Visibility nothing.
+
+There are lights in it. A row of {k=5-14}, at walking pace, parallel to our fence. They keep a distance of [twenty|thirty] meters to each other, exactly. No transport is registered and no patrol is out.
+- 20m-90m b>a | Re: Are you seeing this
+Yes. They passed us before they passed you, and if your time is right, they covered {km=3-9} kilometers in six minutes.
+
+Ours carried something between them. Turn off the outer lamps. We had them on. The last one in the row stopped and looked at it for a long time.
+- 9h-16h a>c | Storm report {q}
+Damage: {pan=2-11} panels, one antenna, the sign. Losses: none.
+
+Tracks along the fence in both directions. Those that lead away are deeper than those that arrive.
+
+= ledger
+site s station|warehouse
+site h head
+cast a supply s
+cast b supply h
+cast c command s
+- 0 b>a | Order {o=1000-9999}: clarification
+You have signed for {n=12-80} units under order {o}. We did not issue order {o}. The number is reserved for a period that begins in {d=20-90} cycles.
+
+State what you received and from whom.
+- 4h-10h a>b | Re: Order {o}
+Received: {n} units, sealed, each about as long as a person. Carrier had valid papers, correct uniform and no smell of fuel although the truck was running.
+
+They are in hall {hall=1-3}. I have not opened one. The papers say that they are to be opened by the person who is named on them. I looked through the names. They are ours. I did not find a name that is missing, and I found no name twice.
+- 2h-6h b>a | Re: Re: Order {o}
+Do not open them. Do not tell anyone about the names. Is mine among them?
+- 1h-2h a>b | Re: Re: Re: Order {o}
+Yes. It is at the front.
+- 9h-18h c>b | Hall {hall}
+The hall is empty and has been swept. The papers in our folder now bear your signature, with today's date, for collection of {n1=1|one} unit.
+
+I assume that you know about this.
