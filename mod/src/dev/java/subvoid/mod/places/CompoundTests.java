@@ -110,7 +110,7 @@ public final class CompoundTests {
                 Set<String> names = new HashSet<>();
                 for (Plan.Spot spot : plan.spots()) for (Part.Placed block : Part.get(spot.part()).blocks()) {
                     if (!(block.state().getBlock() instanceof MachineBlock) || block.settings() == null || !block.settings().contains(ComputerMachine.ARCHIVE)) continue;
-                    String name = new Story(0, 1, "site", Deep.level(spot), 0).fill(block.settings().getString(MachineBlockEntity.NAME));
+                    String name = new Story(0, 1, Home.alone(0, "base"), Deep.level(spot), 0).fill(block.settings().getString(MachineBlockEntity.NAME));
                     t.assertTrue(name.matches(Disk.NAME) && names.add(name), "Two computers have the name " + name + ", or it is not a name, in " + plan.spots());
                 }
                 Set<BlockKey> walked = walked(plan);
@@ -199,9 +199,9 @@ public final class CompoundTests {
             BlockPos origin = new BlockPos(3000, 64, 30000);
             var pieces = Warehouse.pieces(PartPiece.box(origin, plan.size(), 0), origin, 0, plan, random);
             Directory directory = new Directory();
-            Survey.note(directory, pieces);
+            Survey.note(t.getLevel(), directory, pieces);
             List<BlockPos> dishes = new ArrayList<>(), computers = new ArrayList<>();
-            for (var piece : pieces) if (piece instanceof PartPiece part) part.machines((pos, state, settings, level) -> {
+            for (var piece : pieces) if (piece instanceof PartPiece part) part.machines(t.getLevel(), (pos, state, settings, level) -> {
                 if (state.is(Content.DISH.get())) dishes.add(pos);
                 if (Directory.computer(state) && !settings.getString(MachineBlockEntity.NAME).isEmpty()) computers.add(pos);
             });

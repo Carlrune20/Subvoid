@@ -6,12 +6,14 @@ import java.util.Deque;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 import java.util.TreeMap;
 import java.util.function.BiConsumer;
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.level.block.state.BlockState;
 import subvoid.api.Frame;
+import subvoid.api.Machine;
 import subvoid.api.PortKey;
 import subvoid.api.PowerResult;
 import subvoid.api.PowerSpec;
@@ -24,10 +26,16 @@ import subvoid.sim.shell.Absent;
 /**
  * Links the router that it is wired to with those of other places, as far as {@link Directory#RANGE}. It needs open sky. Only what routers say goes
  * through it. For places that are not loaded it answers itself, with what the world knows about them.
+ *
+ * <p>Dishes only talk to others on the same network, and pass on what they hear there, so that a network is as large as the chain of its dishes. Whoever knows its name
+ * can join it. Those without a network have one together.
  */
 public final class Dish extends MachineBlockEntity {
     /** Finds places that nobody visited yet, and tells the world's directory about them. */
     public static BiConsumer<ServerLevel, BlockPos> surveyor = (level, pos) -> {};
+
+    /** Setting with the name of its network. */
+    public static final String NETWORK = "network";
 
     private static final long DEMAND = 100_000;
     private static final int LOOK_TICKS = 20, REPAIR_TICKS = 200, ROUTE_TICKS = 5, MAX_WAITING = 64;
@@ -35,6 +43,7 @@ public final class Dish extends MachineBlockEntity {
     private static final int BANDWIDTH = 192;
     /** Ticks after which a silent router is gone, and what was behind it. */
     private static final int SILENCE = 200, OLD = 1200;
+    private static final String NAMES = "[A-Za-z0-9][A-Za-z0-9_-]{0,23}|-", NONE = "-";
 
     /** A place that is not loaded. */
     private record Far(String name, Absent answers, List<Net.Route> nets, int version) {}
@@ -62,10 +71,22 @@ public final class Dish extends MachineBlockEntity {
     /** How many places it reaches. */
     @Override protected String state() { return String.valueOf(active() ? others.size() + far.size() : 0); }
     @Override public void pulse(double strength) { damaged = REPAIR_TICKS; }
+    /** Whether it has power and can talk. */
+    public boolean works() { return active(); }
+
+    /** The name of its network, or nothing. */
+    public String network() { return setting(NETWORK); }
+
+    @Override public Set<String> settingNames() { return Set.of(NAME, NETWORK); }
+
     @Override public boolean reaches(String address) { return active() && ways.containsKey(address); }
 
     @Override
     public void receive(String port, Frame frame) {
+        if (frame.topic().equals(Frame.SET) && frame.to().equals(address())) {
+            join(frame.body().strip());
+            return;
+        }
         boolean everyone = frame.to().equals(Frame.EVERYONE);
         // What another dish on the same wires brought here does not go up again
         if (!active() || !Net.TOPICS.contains(frame.topic()) || ways.containsKey(frame.from()) || !everyone && !ways.containsKey(frame.to())) return;
@@ -84,6 +105,16 @@ public final class Dish extends MachineBlockEntity {
             Packet packet = Packet.parse(frame.body());
             if (packet != null) place.answers.heard(packet, answer -> bring(new Frame(place.name, frame.from(), Packet.TOPIC, answer.toString())));
         }
+    }
+
+    /** Goes to another network, or to the one without a name. */
+    private void join(String network) {
+        if (!network.matches(NAMES) || network.equals(network())) return;
+        configure(NETWORK, network.equals(NONE) ? "" : network);
+        ways.clear();
+        far.clear();
+        others = List.of();
+        waiting.clear();
     }
 
     /** Takes what another dish sends. */
@@ -126,12 +157,15 @@ public final class Dish extends MachineBlockEntity {
         surveyor.accept(server, worldPosition);
         Directory directory = Directory.of(server);
         behind.values().removeIf(heard -> now - heard.when > OLD);
-        directory.dish(worldPosition, behind.values().stream().map(Heard::route).toList());
+        directory.dish(worldPosition, network(), behind.values().stream().map(Heard::route).toList());
         ways.values().removeIf(way -> now - way.when > SILENCE);
         var bus = LevelNetwork.of(server).bus;
         var near = bus.connected(new PortKey(Convert.key(worldPosition), "data"));
-        others = bus.machines().stream().filter(machine -> machine instanceof Dish dish && dish != this && dish.active() && !near.contains(Convert.key(dish.worldPosition)) && dish.worldPosition.closerThan(worldPosition, Directory.RANGE)).map(Dish.class::cast).toList();
-        List<BlockPos> absent = directory.near(worldPosition).stream().filter(pos -> !directory.behind(pos).isEmpty() && directory.absent(server, pos)).toList();
+        Map<BlockPos, Dish> here = new HashMap<>();
+        for (Machine machine : bus.machines()) if (machine instanceof Dish dish && dish.active() && dish.network().equals(network())) here.put(dish.worldPosition, dish);
+        List<BlockPos> reached = directory.reached(worldPosition, pos -> here.containsKey(pos) || directory.absent(server, pos));
+        others = reached.stream().map(here::get).filter(dish -> dish != null && !near.contains(Convert.key(dish.worldPosition))).toList();
+        List<BlockPos> absent = reached.stream().filter(pos -> !here.containsKey(pos) && !directory.behind(pos).isEmpty()).toList();
         far.keySet().retainAll(absent);
         for (BlockPos pos : absent) {
             Far before = far.get(pos);
@@ -152,5 +186,5 @@ public final class Dish extends MachineBlockEntity {
     protected void broken() { if (level instanceof ServerLevel server) Directory.of(server).forget(worldPosition); }
 
     @Override
-    public String reading() { return !powered ? "no power" : !sky ? "needs open sky" : damaged > 0 ? "knocked out" : !clear ? "jammed" : "reaches " + (others.size() + far.size()) + " places"; }
+    public String reading() { return !powered ? "no power" : !sky ? "needs open sky" : damaged > 0 ? "knocked out" : !clear ? "jammed" : (network().isEmpty() ? "" : "network " + network() + ", ") + "reaches " + (others.size() + far.size()) + " places"; }
 }

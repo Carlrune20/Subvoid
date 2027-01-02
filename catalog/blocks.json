@@ -1010,6 +1010,7 @@
         "name",
         "parts",
         "password",
+        "post",
         "scratches",
         "software",
         "system"
@@ -17976,6 +17977,7 @@
         "name",
         "parts",
         "password",
+        "post",
         "scratches",
         "software",
         "system"
@@ -52411,6 +52413,7 @@
         "parts",
         "password",
         "phosphor",
+        "post",
         "scratches",
         "software",
         "system"
@@ -52832,7 +52835,8 @@
         "soundLoss": 22.0
       },
       "settings": [
-        "name"
+        "name",
+        "network"
       ],
       "states": [
         {
@@ -88836,6 +88840,7 @@
         "name",
         "parts",
         "password",
+        "post",
         "scratches",
         "software",
         "system"
@@ -102119,6 +102124,7 @@
         "name",
         "parts",
         "password",
+        "post",
         "scratches",
         "software",
         "system"
@@ -108408,6 +108414,7 @@
         "parts",
         "password",
         "phosphor",
+        "post",
         "scratches",
         "software",
         "system"
@@ -115753,6 +115760,7 @@
         "name",
         "parts",
         "password",
+        "post",
         "scratches",
         "software",
         "system"
@@ -116296,6 +116304,7 @@
         "parts",
         "password",
         "phosphor",
+        "post",
         "scratches",
         "software",
         "system"
@@ -145630,6 +145639,7 @@
         "name",
         "parts",
         "password",
+        "post",
         "scratches",
         "software",
         "system"

@@ -149,7 +149,7 @@ public final class Charts {
         List<Chart.Mark> marks = new ArrayList<>();
         if (step <= SITES) for (Buildings.Building building : buildings.in(left * step, top * step, SIDE * step, set -> set.is(KNOWN))) {
             var box = building.walls();
-            marks.add(new Chart.Mark(title(building), (box.minX() + box.maxX()) / 2, (box.minZ() + box.maxZ()) / 2));
+            marks.add(new Chart.Mark(building.name(), (box.minX() + box.maxX()) / 2, (box.minZ() + box.maxZ()) / 2));
             if (step <= WALLS) walls.addAll(building.cells().keySet());
         }
         boolean[] border = borders(left, top, step);
@@ -171,9 +171,6 @@ public final class Charts {
     }
 
     private static int line(double height, int lines) { return (int) Math.floor(height / lines); }
-
-    /** What a building is called until someone gives it a better name. */
-    private static String title(Buildings.Building building) { return building.name(); }
 
     /** Cells where a sector ends. It only looks closely where the corners of a part are not in the same one. */
     private boolean[] borders(int left, int top, int step) {

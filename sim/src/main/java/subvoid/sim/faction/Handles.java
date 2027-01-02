@@ -38,6 +38,9 @@ public final class Handles {
     /** Names for one group. Nobody there has the name of someone else. */
     Handles(Random random) { this.random = random; }
 
+    /** A name for someone who belongs to no group. */
+    public static String any(long seed) { return new Handles(Seeds.random(seed)).next(); }
+
     String next() {
         for (int tries = 0; ; tries++) {
             int kind = random.nextInt(100);

@@ -34,6 +34,8 @@ public final class SkyView extends DimensionSpecialEffects.OverworldEffects {
     /** The wind starts over after this many ticks, before the numbers get too large for a shader. */
     private static final int WIND_TICKS = 2_000_000;
     private static final float BRIGHTER_WITHOUT_SUNLIGHT = 1.3f;
+    /** The grey that the game adds to all light, once before the brightness in the options and once after it. */
+    private static final float GREY = 0.75f * 0.04f;
 
     private VertexBuffer box;
     private float[] values = new float[SkyPart.VALUES];
@@ -125,6 +127,9 @@ public final class SkyView extends DimensionSpecialEffects.OverworldEffects {
             float lamp = LightTexture.getBrightness(level.dimensionType(), pixelX) * blockLightRedFlicker;
             colors.add(0, 0.96f * (lamp - lamp * ((lamp * 0.6f + 0.4f) * 0.6f + 0.4f)), 0.96f * (lamp - lamp * (lamp * lamp * 0.6f + 0.4f)));
         }
+        // Where no light comes, it is black. A little has to stay, because night vision divides by it
+        float grey = GREY * closed(pixelY);
+        colors.sub(grey, grey, grey).max(new Vector3f(0.0005f));
         float[] sky = values(level, partialTicks);
         float usual = skyDarken * 0.95f + 0.05f;
         if (level.getSkyFlashTime() > 0) return;
@@ -133,7 +138,19 @@ public final class SkyView extends DimensionSpecialEffects.OverworldEffects {
         int i = SkyPart.AMBIENT.start();
         float cool = Mth.lerp(0.35f, skyDarken, 1);
         colors.add(reaches * (sky[i] * strength - cool * usual), reaches * (sky[i + 1] * strength - cool * usual), reaches * (sky[i + 2] * strength - usual));
-        colors.max(new Vector3f());
+        colors.max(new Vector3f(0.0005f));
+    }
+
+    /** How far a place is from the open sky, from 0 to 1. Nights outside stay as bright as they are. */
+    private static float closed(int skyLight) { return 1 - skyLight / 15f; }
+
+    /** Takes away the grey that the game adds after everything else, so that even the highest brightness in the options shows nothing in the dark. */
+    public static int darken(int skyLight, int color) {
+        if (!active(Minecraft.getInstance().level)) return color;
+        float grey = 255 * GREY * closed(skyLight);
+        int darker = color & 0xFF000000;
+        for (int shift = 0; shift < 24; shift += 8) darker |= Math.round(Math.max((color >> shift & 255) - grey, 0) * 255 / (255 - grey)) << shift;
+        return darker;
     }
 
     /** The color of the haze in some direction. The same sum as {@code clearSky} in {@code sky.glsl}, at the horizon. */

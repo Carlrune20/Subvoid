@@ -102,7 +102,7 @@ public final class NetworkTests {
         BusTests.connect(t, FAR_ROUTER, "4", FAR_DISH, "data", DATA);
         Directory directory = Directory.of(t.getLevel());
         BlockPos gone = t.absolutePos(DISH).offset(700, 0, 0);
-        directory.dish(gone, List.of(Net.told("10.3.1.0/24 1 deep vault")));
+        directory.dish(gone, "", List.of(Net.told("10.3.1.0/24 1 deep vault")));
         directory.host(gone.below(9), "watch", Ip.parse("10.3.1.9"), true, Map.of("log", "nobody came back\n"), List.of("admin"));
         directory.guard(gone.below(8), List.of(Subnet.parse("10.3.1.0/24")), "deny all deep ssh\n");
         t.startSequence().thenWaitUntil(() -> t.assertTrue(directory.behind(t.absolutePos(FAR_DISH)).stream().anyMatch(route -> route.place().equals("away")), "The world knows " + directory.behind(t.absolutePos(FAR_DISH)) + ", " + BusTests.machine(t, FAR_DISH).reading()))
@@ -111,5 +111,25 @@ public final class NetworkTests {
                 .thenExecute(() -> run(t, DESK, "clear; fetch watch.deep.vault log; cat log")).thenWaitUntil(() -> says(t, DESK, "nobody came back"))
                 .thenExecute(() -> run(t, DESK, "clear; mail watch.deep.vault 'are you there'; echo sent")).thenWaitUntil(() -> says(t, DESK, "sent"))
                 .thenExecute(() -> t.assertTrue(directory.save(new CompoundTag(), t.getLevel().registryAccess()).toString().contains("are you there"), "The letter is lost: " + shown(t, DESK))).thenSucceed();
+    }
+
+    /** Whoever knows the name of a network can join it, and its dishes pass on what comes from further away than one of them reaches. */
+    @GameTest(template = "empty", batch = "dishes_join", timeoutTicks = 2400)
+    public static void dishesJoinANetwork(GameTestHelper t) {
+        start(t);
+        machine(t, ROUTER, Content.ROUTER, "name", "hub", "/etc/network", "place den\n1 10.9.1.1/24 office\n");
+        machine(t, DISH, Content.DISH);
+        machine(t, DESK, Content.TERMINAL, "name", "desk");
+        BusTests.connect(t, ROUTER, "1", DESK, "data", DATA);
+        BusTests.connect(t, ROUTER, "4", DISH, "data", DATA);
+        Directory directory = Directory.of(t.getLevel());
+        BlockPos near = t.absolutePos(DISH).offset(0, 0, 900), far = near.offset(0, 0, 900);
+        directory.dish(near, "Nyx-Test01", List.of(Net.told("10.4.1.0/24 1 deep cellar")));
+        directory.dish(far, "Nyx-Test01", List.of(Net.told("10.5.1.0/24 1 deep attic")));
+        t.startSequence().thenIdle(300).thenExecute(() -> run(t, DESK, "networks")).thenIdle(60)
+                .thenExecute(() -> t.assertTrue(!shown(t, DESK).contains("cellar"), "It is on a network that it did not join: " + shown(t, DESK)))
+                .thenExecute(() -> run(t, DESK, "clear; ssh hub \"echo Nyx-Test01 > /dev/dish0\""))
+                .thenWaitUntil(() -> t.assertTrue(BusTests.machine(t, DISH).reading().startsWith("network Nyx-Test01, reaches 2"), BusTests.machine(t, DISH).reading() + " and " + shown(t, DESK))).thenIdle(200)
+                .thenExecute(() -> run(t, DESK, "clear; networks")).thenWaitUntil(() -> says(t, DESK, "attic")).thenExecute(() -> says(t, DESK, "cellar")).thenSucceed();
     }
 }

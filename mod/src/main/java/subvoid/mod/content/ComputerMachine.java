@@ -10,6 +10,7 @@ import java.util.Map;
 import java.util.Objects;
 import java.util.Set;
 import java.util.concurrent.ThreadLocalRandom;
+import java.util.function.BiConsumer;
 import java.util.function.ToIntFunction;
 import java.util.stream.Collectors;
 import java.util.stream.IntStream;
@@ -61,6 +62,11 @@ public abstract class ComputerMachine extends MachineBlockEntity {
     public static final String ARCHIVE = "archive";
     /** Names of what is installed on it already, such as "map radar". */
     private static final String SOFTWARE = "software";
+    /** Where a computer of a group gets its mail and its log from. Only what the world makes has it. */
+    public static final String POST = "post";
+    /** Gives such a computer what came since the last time. */
+    public static BiConsumer<ServerLevel, ComputerMachine> postman = (level, computer) -> {};
+    private static final int POST_TICKS = 200;
     /** How often it checks its radio and its USB cables. */
     private static final int LOOK_TICKS = 10;
     /** How often the world takes note of what others can ask it for, and gives it its mail. */
@@ -288,7 +294,7 @@ public abstract class ComputerMachine extends MachineBlockEntity {
 
     // Settings and sites
 
-    @Override public Set<String> settingNames() { return Set.of(NAME, "channel", "disk", "parts", "system", "scratches", SOFTWARE, PASSWORD, ARCHIVE, FILE); }
+    @Override public Set<String> settingNames() { return Set.of(NAME, "channel", "disk", "parts", "system", "scratches", SOFTWARE, PASSWORD, ARCHIVE, POST, FILE); }
 
     @Override
     public void onLoad() {
@@ -454,6 +460,7 @@ public abstract class ComputerMachine extends MachineBlockEntity {
         computer.address(address());
         computer.tick();
         if ((level.getGameTime() + worldPosition.hashCode()) % RECORD_TICKS == 0) Directory.of((ServerLevel) level).record(worldPosition, computer);
+        if (works() && !setting(POST).isEmpty() && (level.getGameTime() + worldPosition.hashCode()) % POST_TICKS == 0) postman.accept((ServerLevel) level, this);
         if (savedChanges != computer.fileChanges()) changed();
         savedChanges = computer.fileChanges();
         String name = computer.on() ? computer.name() : called;
@@ -493,6 +500,21 @@ public abstract class ComputerMachine extends MachineBlockEntity {
 
     /** Runs a line of a script for someone who knows the password. */
     public final void order(String script) { computer.order(script); }
+
+    /** Whether it runs and has a system. */
+    public final boolean works() { return computer.on() && computer.system() != null; }
+
+    /** Takes note of what it got so far. See {@link #POST}. */
+    public final void post(String box) { note(POST, box); }
+
+    /** Puts a letter into the mailbox of its owner. */
+    public final void mail(String from, String when, String text) { computer.deliver(Computer.OWNER, from, when, text); }
+
+    /** Adds lines to a file. */
+    public final void write(String path, String text) { computer.append(path, text); }
+
+    /** Throws the oldest letters of its owner away if there are more than so many. */
+    public final void tidy(int most) { computer.tidy(Computer.OWNER, most); }
 
     static void act(Seat seat, Action action, String text) {
         switch (action) {

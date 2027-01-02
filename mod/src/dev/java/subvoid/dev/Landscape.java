@@ -44,7 +44,8 @@ import subvoid.mod.sky.Skies;
 /**
  * Pictures of the real world instead of the {@link Showcase}: {@code -Pviews=land:x,z,up,yaw,pitch,sky,time;...}. With the name of a structure and an @ before it, as in
  * {@code outpost@20,20,10,...}, the first three count from the floor in the middle of the closest one, and with {@code lab/hall@} or {@code lab/lab_deep/hall@} from the floor in the middle of that piece of it. {@code hall}, {@code containers}, {@code cold} and {@code bunker} are new warehouses, and
- * {@code note} is a piece of paper. {@code map} is a map on a laptop, with the keys that someone presses there, such as {@code map + + l@0,0,...}.
+ * {@code note} is a piece of paper. {@code map} is a map on a laptop, with the keys that someone presses there, such as {@code map + + l@0,0,...}. {@code dark} is a tunnel under the ground, 48 blocks long from its first wall, with one lantern at the start.
+ * An eighth number is the brightness in the options, and a ninth word gives night vision.
  */
 final class Landscape {
     private static final Logger LOG = LoggerFactory.getLogger(Landscape.class);
@@ -53,11 +54,11 @@ final class Landscape {
     private static final int DISTANCE = Integer.getInteger("subvoid.distance", 12), DRAWING = Integer.getInteger("subvoid.drawing", 35) * 1000, LONGEST = Integer.getInteger("subvoid.wait", 150) * 1000;
 
     /** @param near a structure or a biome that x and z count from, or nothing for the middle of the world */
-    private record View(String near, double x, double z, double up, float yaw, float pitch, String sky, int time) {
+    private record View(String near, double x, double z, double up, float yaw, float pitch, String sky, int time, double brightness, boolean nightVision) {
         static View read(String text) {
             String near = text.contains("@") ? text.substring(0, text.indexOf('@')) : "";
             String[] parts = text.substring(text.indexOf('@') + 1).split(",");
-            return new View(near, Double.parseDouble(parts[0]), Double.parseDouble(parts[1]), Double.parseDouble(parts[2]), Float.parseFloat(parts[3]), Float.parseFloat(parts[4]), parts[5], Integer.parseInt(parts[6]));
+            return new View(near, Double.parseDouble(parts[0]), Double.parseDouble(parts[1]), Double.parseDouble(parts[2]), Float.parseFloat(parts[3]), Float.parseFloat(parts[4]), parts[5], Integer.parseInt(parts[6]), parts.length > 7 ? Double.parseDouble(parts[7]) : 0.5, parts.length > 8);
         }
     }
 
@@ -67,7 +68,7 @@ final class Landscape {
     private static final int EMPTY = 1_000;
     /** Kinds of warehouses that it builds itself, without a turn. The first three numbers count from their lowest corner. */
     private static final List<String> BUILT = List.of("hall", "containers", "cold", "bunker");
-    private static final String NOTE = "note", MAP = "map";
+    private static final String NOTE = "note", MAP = "map", DARK = "dark";
     private static final Map<String, BlockPos> MIDDLES = new HashMap<>(), PIECES = new HashMap<>();
     private static int view = -1;
     private static BlockPos laptop = BlockPos.ZERO;
@@ -124,6 +125,7 @@ final class Landscape {
         drawnSince = 0;
         pressed = 0;
         View next = VIEWS.get(view);
+        mc.options.gamma().set(next.brightness);
         mc.getSingleplayerServer().execute(() -> {
             var level = player.serverLevel();
             level.getGameRules().getRule(GameRules.RULE_DAYLIGHT).set(false, level.getServer());
@@ -137,6 +139,8 @@ final class Landscape {
             int ground = next.near.isEmpty() || next.near.equals(NOTE) || next.near.startsWith(MAP) ? level.getChunk((int) x >> 4, (int) z >> 4).getHeight(Heightmap.Types.MOTION_BLOCKING, (int) x & 15, (int) z & 15) : middle.getY() + 1;
             player.teleportTo(level, x, ground + next.up, z, next.yaw, next.pitch);
             player.addEffect(new MobEffectInstance(MobEffects.LEVITATION, -1, 255, false, false));
+            if (next.nightVision) player.addEffect(new MobEffectInstance(MobEffects.NIGHT_VISION, -1, 0, false, false));
+            else player.removeEffect(MobEffects.NIGHT_VISION);
         });
     }
 
@@ -169,6 +173,7 @@ final class Landscape {
             find(level, name.substring(0, name.indexOf('/')));
             return PIECES.get(name);
         }
+        if (name.equals(DARK)) return tunnel(level);
         int built = BUILT.indexOf(name);
         if (built >= 0) {
             int x = 160 * built;
@@ -203,6 +208,18 @@ final class Landscape {
         }
         LOG.info("LANDSCAPE the closest {} is at {}, {} by {}, with {}", name, middle, ground.getXSpan(), ground.getZSpan(), start.getPieces().stream().skip(1).map(piece -> piece.createTag(StructurePieceSerializationContext.fromLevel(level)).getString("part")).toList());
         return middle;
+    }
+
+    /** A tunnel with chests along its walls, where no light comes in. */
+    private static BlockPos tunnel(ServerLevel level) {
+        BlockPos start = new BlockPos(0, -30, 0);
+        for (BlockPos pos : BlockPos.betweenClosed(start.offset(-4, -1, -1), start.offset(4, 5, 49))) {
+            int x = pos.getX() - start.getX(), y = pos.getY() - start.getY(), z = pos.getZ() - start.getZ();
+            boolean wall = Math.abs(x) > 2 || y < 1 || y > 4 || z < 0 || z > 48;
+            boolean chest = Math.abs(x) == 2 && y == 1 && z % 6 == 3;
+            level.setBlockAndUpdate(pos, (wall ? Blocks.STONE_BRICKS : chest ? Blocks.BARREL : x == 0 && y == 1 && z == 1 ? Blocks.LANTERN : Blocks.AIR).defaultBlockState());
+        }
+        return start;
     }
 
     private static boolean whole(Minecraft mc) {

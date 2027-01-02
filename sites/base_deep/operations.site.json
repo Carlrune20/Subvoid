@@ -205,13 +205,13 @@
     "power": {"kind":"link","at":[8,6,8]}
   },
   "settings": {
-    "2 2 2": {"/etc/motd":"Operations, base {mark}\nOrders are at the bottom of the file, as always.\n","/home/orders":"1  Hold the upper levels.\n2  If the upper levels fall, hold the lower levels.\n3  There is no third order. Stop asking.\n","archive":"work_guards","name":"plan-{level}","software":"map radar"},
+    "2 2 2": {"/etc/motd":"Operations, base {mark}\nOrders are in /home/orders. Confirm by line number.\n","/home/orders":"1  Hold the upper levels.\n2  If the upper levels fall, hold the lower levels.\n3  Withheld. You will know when it applies.\n","archive":"work_guards","name":"plan-{level}","software":"map radar"},
     "4 2 2": {"archive":"work_guards","name":"scout-{level}","software":"map"},
-    "11 2 2": {"archive":"work_guards","name":"x-{level}"},
+    "11 2 2": {"archive":"work_guards","name":"post-{level}"},
     "13 2 2": {"/etc/motd":"Lines\nNorth  dead\nEast   dead\nWest   answers, but not in words\n","archive":"work_machines","name":"lines-{level}"},
-    "2 2 4": {"archive":"work_guards","name":"x-{level}"},
-    "4 2 4": {"archive":"work_guards","name":"line-{level}"},
-    "11 2 4": {"archive":"work_guards","name":"post-{level}"},
+    "2 2 4": {"archive":"work_guards","name":"line-{level}"},
+    "4 2 4": {"archive":"work_guards","name":"track-{level}"},
+    "11 2 4": {"archive":"work_guards","name":"round-{level}"},
     "13 2 4": {"archive":"work_guards","name":"relay-{level}"},
     "3 2 13": {"name":"table-{level}","software":"map"},
     "4 6 4": {"brightness":"100","color":"white"},

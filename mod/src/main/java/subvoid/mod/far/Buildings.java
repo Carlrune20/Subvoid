@@ -23,6 +23,7 @@ import net.minecraft.world.level.levelgen.structure.StructureStart;
 import net.minecraft.world.level.levelgen.structure.placement.RandomSpreadStructurePlacement;
 import org.jetbrains.annotations.Nullable;
 import org.slf4j.Logger;
+import subvoid.mod.places.Groups;
 import subvoid.mod.places.Outline;
 import subvoid.sim.far.FarTile;
 
@@ -39,7 +40,7 @@ final class Buildings {
     private static final int ROOM = 14;
 
     /** One building.
-     * @param name what kind of place it is, such as "Outpost"
+     * @param name what the place is called, such as "Base Palisade-23"
      * @param box all of it, with the ground that is changed around it
      */
     record Building(String name, BoundingBox box, BoundingBox walls, int floor, int slope, double steepness, Map<Long, Cell> cells) {}
@@ -92,7 +93,10 @@ final class Buildings {
         }
     }
 
+    /** The name of the place, or what kind it is if it has none. */
     private static String title(ServerLevel level, StructureStart start) {
+        Groups.Label label = Groups.label(level, start.getChunkPos());
+        if (label != null) return label.name();
         ResourceLocation id = level.registryAccess().registryOrThrow(Registries.STRUCTURE).getKey(start.getStructure());
         return id == null ? "Site" : id.getPath().substring(0, 1).toUpperCase(Locale.ROOT) + id.getPath().substring(1).replace('_', ' ');
     }

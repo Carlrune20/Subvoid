@@ -36,6 +36,8 @@ public final class Computer extends Seat {
     public static final int MAX_EDIT = 10_000;
     /** On a computer that needs no disk, the script that runs when it starts and the text it shows first. */
     public static final String BOOT = "boot", GREETING = "motd";
+    /** The name of whoever uses a computer that has no other users. */
+    public static final String OWNER = User.OWNER.name();
     /** The file with the radio channel on a computer that needs no disk. */
     private static final String CHANNEL = "channel";
     /** The same for the address that someone chose. */
@@ -314,6 +316,26 @@ public final class Computer extends Seat {
         } catch (ShellError e) {
             log.add("mail from " + from + ": " + e.getMessage());
             return false;
+        }
+    }
+
+    /** Adds text to the end of a file, or starts one. Nothing happens if the disk is full or damaged. */
+    public void append(String path, String text) {
+        String file = path.replaceFirst("^/", ""), folder = file.contains("/") ? file.substring(0, file.lastIndexOf('/')) : "";
+        try {
+            if (kind(folder) == null) makeFolder(folder);
+            write(file, (kind(file) == null ? "" : read(file)) + text);
+        } catch (ShellError e) {
+            log.add(path + ": " + e.getMessage());
+        }
+    }
+
+    /** Throws the oldest letters of a user away if there are more than so many. */
+    public void tidy(String user, int most) {
+        try {
+            Post.tidy(this, user, most);
+        } catch (ShellError e) {
+            log.add("mail for " + user + ": " + e.getMessage());
         }
     }
 

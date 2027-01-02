@@ -26,6 +26,18 @@ the seed of the world, so it is the same whenever someone looks.
 
 The code is in `sim/src/main/java/subvoid/sim/faction`.
 
+## While people play
+
+The computers of a site get new mail and new lines in their logs every few seconds while they run, in the same order as if someone had been there all the time. A computer that was off gets the last
+mails at once when it starts. What to write is put together on a thread of its own, and the server only puts the finished text on the disks.
+
+- **Attacks.** When guards raise the alarm, their site reports it to the head site, which answers, and others nearby hear of it. Later someone counts who is left. Nobody comes to help.
+- **The dead** write no more. Mail to them still arrives.
+- **Silence.** A site talks to the others with the [dish](networks.md#between-places) on its roof. Without power or without the dish it reports nothing, hears nothing, and the others get no mail from it until the dish works again
+  or another one on the network of the group stands there.
+
+`Comms.java` does this, and `Groups.java` gives the places of the map their names and people. Attacks and the dead are all that a world saves of it.
+
 ## Mail
 
 Everyone in a group writes to the others: orders, security and mission briefings, requests for supplies, status reports, letters, and stories that go on for several days between the same people. All of it follows
