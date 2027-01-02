@@ -6,7 +6,6 @@
     "l": "subvoid:lab_service_wall",
     "r": "subvoid:rack_case[active=false,facing=south]",
     "a": "subvoid:lab_panel_raised",
-    "b": "subvoid:lab_panel_clamped",
     "s": "subvoid:steel_grating_slab[type=bottom,waterlogged=false]",
     "t": "subvoid:steel_storage_crate[facing=west]",
     "e": "subvoid:steel_grating_slab[type=top,waterlogged=false]",
@@ -15,11 +14,16 @@
     "_": "subvoid:lab_fridge[active=false,facing=west,lock=none,vials=0]",
     "p": "subvoid:lab_panel_bolted",
     "n": "subvoid:screen[active=false,down=false,facing=south,glass=whole,left=false,right=false,up=false]",
-    "m": "subvoid:terminal[active=false,facing=west,glass=whole,phosphor=green]",
     "T": "subvoid:teal_panel",
     "i": "subvoid:ceiling_light[active=false,face=ceiling,facing=north,glass=whole]",
     "g": "subvoid:ceiling_strip_fixture[active=false,face=ceiling,facing=north,glass=whole]",
-    "L": "subvoid:lab_tile"
+    "L": "subvoid:lab_tile",
+    "f": "subvoid:desk_computer[active=false,facing=west,glass=whole,phosphor=green]",
+    "j": "subvoid:office_chair[facing=east]",
+    "k": "subvoid:laptop[active=false,facing=west,open=true]",
+    "u": "subvoid:office_desk[facing=west,left=true,right=true]",
+    "q": "subvoid:office_desk[facing=west,left=false,right=true]",
+    "v": "subvoid:office_desk[facing=west,left=true,right=false]"
   },
   "layers": [
     [
@@ -42,10 +46,10 @@
     ],
     [
       "lllllll  lllllll",
-      "l r   a  a    bl",
-      "l     a  a  s bl",
-      "l ssssa  a    bl",
-      "l     a  a  s bl",
+      "l r   a  a    ql",
+      "l     a  a  sjul",
+      "l ssssa  a    ul",
+      "l     a  a  sjvl",
       "l ss           l",
       "laaaa      aaaal",
       "                ",
@@ -61,9 +65,9 @@
     [
       "ppppppp  ppppppp",
       "pnnnn          p",
-      "p             mp",
+      "p             fp",
       "p              p",
-      "p             mp",
+      "p             kp",
       "p              p",
       "p              p",
       "                ",

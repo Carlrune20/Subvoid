@@ -3,12 +3,15 @@ package subvoid.dev;
 import com.mojang.authlib.GameProfile;
 import java.util.List;
 import java.util.UUID;
+import java.util.stream.IntStream;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.gametest.framework.GameTest;
 import net.minecraft.gametest.framework.GameTestHelper;
+import net.minecraft.nbt.CompoundTag;
 import net.minecraft.world.InteractionHand;
+import net.minecraft.world.RandomizableContainer;
 import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.context.UseOnContext;
@@ -25,8 +28,11 @@ import subvoid.mod.content.Building;
 import subvoid.mod.content.ComputerMachine;
 import subvoid.mod.content.Content;
 import subvoid.mod.content.Laptop;
+import subvoid.mod.content.Locker;
 import subvoid.mod.content.MachineBlock;
+import subvoid.mod.content.NoteItem;
 import subvoid.mod.content.Panes;
+import subvoid.mod.content.StorageCrate;
 import subvoid.mod.content.Structures;
 
 /** Laptops, and desks for them. */
@@ -95,6 +101,21 @@ public final class LaptopTests {
     }
 
     /** Legs only stand at the ends of a row. */
+    /** Papers with passwords lie in them, among the loot. */
+    @GameTest(template = "empty")
+    public static void officeLockersHoldPapers(GameTestHelper t) {
+        t.setBlock(AT, Building.OFFICE_LOCKER.get());
+        StorageCrate locker = (StorageCrate) t.getBlockEntity(AT);
+        CompoundTag tag = new CompoundTag(), settings = new CompoundTag();
+        settings.putString(Locker.NOTE, "The code is 1234");
+        tag.put("settings", settings);
+        tag.putString(RandomizableContainer.LOOT_TABLE_TAG, Subvoid.id("places/locker").toString());
+        locker.loadWithComponents(tag, t.getLevel().registryAccess());
+        locker.loadWithComponents(locker.saveWithoutMetadata(t.getLevel().registryAccess()), t.getLevel().registryAccess());
+        t.assertValueEqual(IntStream.range(0, locker.getContainerSize()).mapToObj(locker::getItem).filter(stack -> NoteItem.text(stack).equals("The code is 1234")).count(), 1L, "papers");
+        t.succeed();
+    }
+
     @GameTest(template = "empty")
     public static void desksJoin(GameTestHelper t) {
         BlockState desk = Building.DESK.get().defaultBlockState();

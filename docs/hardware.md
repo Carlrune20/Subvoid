@@ -10,6 +10,12 @@ screen and network card, and comes with a basic CPU and basic DRAM. [Microcontro
 | Rack | 2 | 4 | 4 | 2 | 4 | 2 | 2 | 2 | 60 W |
 | Rugged. Lets through a quarter of a blast | 1 | 2 | 4 | 1 | 2 | 1 | 1 | 1 | 50 W |
 
+Two computers come whole, like the terminal, and take the same parts:
+
+- The **desk computer** has a case, a screen and a keyboard for an office desk.
+- The **field laptop** has a battery of 800 mAh, which lasts about 20 minutes and charges on any wire with power. Put it down and click it to use it. Sneak and click to close the lid, and it sleeps.
+  When you take it down it keeps its files, its parts and its charge. Its letters are green.
+
 The mainboard decides how many of those places work. Places without a socket are red.
 The SATA disks it takes are 1, 2, 3 and 4 by tier, and the NVMe drives 0, 1, 1 and 2. A bay takes a floppy, CD, Blu-ray or tape
 drive, and the disk goes next to it. A terminal has one SATA socket, one bay and one USB port.
@@ -72,6 +78,7 @@ session show exactly the same, in letters that fit the larger one. The computer 
 | --- | --- |
 | `parts` | `basic_board basic_supply basic_processor basic_memory basic_graphics basic_network` |
 | `disk` | `hdd`, or several, such as `nvme floppy cd`. `floppy:install` is an install disk, and `cd:radar` has [software](terminals.md#software) on it. The first hard disk, SSD or NVMe gets the system |
+| `software` | `map radar` installs both before anyone comes |
 | `system` | `none` leaves the disks as they are |
 | `scratches` | How many of 100 places on its floppies, CDs and Blu-ray discs are scratched |
 | `label` | The label of the disk in an external drive |
