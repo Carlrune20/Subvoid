@@ -1,0 +1,19 @@
+{
+  "variants": {
+    "facing=north": {
+      "model": "subvoid:block/office_desk_drawers"
+    },
+    "facing=east": {
+      "model": "subvoid:block/office_desk_drawers",
+      "y": 90
+    },
+    "facing=south": {
+      "model": "subvoid:block/office_desk_drawers",
+      "y": 180
+    },
+    "facing=west": {
+      "model": "subvoid:block/office_desk_drawers",
+      "y": 270
+    }
+  }
+}

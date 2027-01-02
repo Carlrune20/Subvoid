@@ -49,6 +49,7 @@ import subvoid.mod.content.GearCase;
 import subvoid.mod.content.Gearbox;
 import subvoid.mod.content.GearedShaft;
 import subvoid.mod.content.Lights;
+import subvoid.mod.content.Laptop;
 import subvoid.mod.content.Locker;
 import subvoid.mod.content.Look;
 import subvoid.mod.content.LooseGear;
@@ -88,6 +89,10 @@ final class MachineRenderer implements BlockEntityRenderer<MachineBlockEntity> {
     private static final float SCREEN_X = 13.6f, SCREEN_Y = 14.8f, SCREEN_Z = 5.9f, SCREEN_WIDTH = 11.4f;
     /** What the screen of a terminal is tilted around, in pixels, and how far. */
     private static final float HINGE_Y = 6.6f, HINGE_Z = 6, TILT = 22.5f;
+    /** The same for a laptop. */
+    private static final float LID_X = 13.2f, LID_Y = 10.7f, LID_Z = 12.24f, LID_WIDTH = 10.4f, LID_HINGE_Y = 3, LID_HINGE_Z = 13;
+    /** And for the computer on a desk, whose screen stands upright. */
+    private static final float DESK_X = 12.8f, DESK_Y = 12.4f, DESK_Z = 6.86f, DESK_WIDTH = 9.6f;
     /** The edge around the glass of a display, and how far back the glass is, in blocks. */
     private static final float FRAME = 1.25f / 16, GLASS = 12.5f / 16;
     private static final int TEXT_RANGE = 12, GEAR_RANGE = 32, THING_RANGE = 40;
@@ -116,6 +121,7 @@ final class MachineRenderer implements BlockEntityRenderer<MachineBlockEntity> {
         switch (machine) {
             case Pulleys.Pulley pulley -> rope(pulley, partialTick, pose, buffers);
             case Terminal terminal -> screen(terminal, pose, buffers);
+            case Laptop laptop -> screen(laptop, pose, buffers);
             case Peripherals.Panel panel -> display(panel, pose, buffers);
             case GearedShaft shaft -> {
                 Direction.Axis axis = state.getValue(MachineBlock.Shaft.AXIS);
@@ -576,10 +582,25 @@ final class MachineRenderer implements BlockEntityRenderer<MachineBlockEntity> {
         if (!near(terminal, TEXT_RANGE) || !terminal.view().on()) return;
         pose.pushPose();
         face(pose, terminal.getBlockState().getValue(MachineBlock.Facing.FACING));
-        pose.translate(0, HINGE_Y / 16, HINGE_Z / 16);
+        boolean desk = terminal.getBlockState().is(Content.DESK_COMPUTER);
+        if (desk) pose.translate(DESK_X / 16, DESK_Y / 16, DESK_Z / 16);
+        else {
+            pose.translate(0, HINGE_Y / 16, HINGE_Z / 16);
+            pose.mulPose(Axis.XP.rotationDegrees(TILT));
+            pose.translate(SCREEN_X / 16, (SCREEN_Y - HINGE_Y) / 16, (SCREEN_Z - HINGE_Z) / 16);
+        }
+        text(terminal.view(), (desk ? DESK_WIDTH : SCREEN_WIDTH) / 16 / (terminal.view().columns() * TerminalScreen.CELL), pose, buffers);
+        pose.popPose();
+    }
+
+    private void screen(Laptop laptop, PoseStack pose, MultiBufferSource buffers) {
+        if (!near(laptop, TEXT_RANGE) || !laptop.open() || !laptop.view().on()) return;
+        pose.pushPose();
+        face(pose, laptop.getBlockState().getValue(MachineBlock.Facing.FACING));
+        pose.translate(0, LID_HINGE_Y / 16, LID_HINGE_Z / 16);
         pose.mulPose(Axis.XP.rotationDegrees(TILT));
-        pose.translate(SCREEN_X / 16, (SCREEN_Y - HINGE_Y) / 16, (SCREEN_Z - HINGE_Z) / 16);
-        text(terminal.view(), SCREEN_WIDTH / 16 / (terminal.view().columns() * TerminalScreen.CELL), pose, buffers);
+        pose.translate(LID_X / 16, (LID_Y - LID_HINGE_Y) / 16, (LID_Z - LID_HINGE_Z) / 16);
+        text(laptop.view(), LID_WIDTH / 16 / (laptop.view().columns() * TerminalScreen.CELL), pose, buffers);
         pose.popPose();
     }
 

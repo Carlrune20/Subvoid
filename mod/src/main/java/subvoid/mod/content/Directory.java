@@ -143,7 +143,7 @@ public final class Directory extends SavedData {
     public static boolean computer(BlockState state) { return system(state) || Arrays.stream(Chip.values()).anyMatch(chip -> Content.microcontroller(chip).getItem() == state.getBlock().asItem()); }
 
     /** Whether that is more than a microcontroller. */
-    public static boolean system(BlockState state) { return Stream.of(Content.TERMINAL, Content.DESKTOP_CASE, Content.RACK_CASE, Content.RUGGED_CASE).anyMatch(state::is); }
+    public static boolean system(BlockState state) { return Stream.of(Content.TERMINAL, Content.DESK_COMPUTER, Content.LAPTOP, Content.DESKTOP_CASE, Content.RACK_CASE, Content.RUGGED_CASE).anyMatch(state::is); }
 
     /** Marks a chunk as looked at. Returns whether it was not yet. */
     public boolean survey(long chunk) {

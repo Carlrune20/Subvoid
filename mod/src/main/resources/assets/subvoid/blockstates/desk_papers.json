@@ -1,0 +1,19 @@
+{
+  "variants": {
+    "facing=north": {
+      "model": "subvoid:block/desk_papers"
+    },
+    "facing=east": {
+      "model": "subvoid:block/desk_papers",
+      "y": 90
+    },
+    "facing=south": {
+      "model": "subvoid:block/desk_papers",
+      "y": 180
+    },
+    "facing=west": {
+      "model": "subvoid:block/desk_papers",
+      "y": 270
+    }
+  }
+}

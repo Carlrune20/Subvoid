@@ -113,7 +113,7 @@ public final class LockTests {
             t.setBlock(AT, Blocks.AIR);
             t.setBlock(AT, crate.get());
             click(t, player, ItemStack.EMPTY);
-            int size = crate == Building.AMMO_CASE || crate == Building.MEDICAL_CASE ? 18 : 27;
+            int size = crate == Building.AMMO_CASE || crate == Building.MEDICAL_CASE || crate == Building.DESK_DRAWERS ? 18 : 27;
             t.assertTrue(player.containerMenu instanceof ChestMenu menu && menu.getContainer().getContainerSize() == size, crate.getId() + " opens " + player.containerMenu);
             player.closeContainer();
         }

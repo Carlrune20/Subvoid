@@ -22,6 +22,7 @@ import org.jetbrains.annotations.Nullable;
 import subvoid.api.MaterialProfile;
 import subvoid.mod.content.Materials;
 import subvoid.mod.content.Moving;
+import subvoid.mod.content.Panes;
 import subvoid.mod.content.Look;
 import subvoid.mod.content.MachineBlockEntity;
 import subvoid.mod.content.Swinging;
@@ -107,7 +108,9 @@ public final class Bullets {
 
     /** What a bullet does to a block that it struck. The server calls this, whoever shoots. @param damage of the whole bullet */
     public static void damage(ServerLevel level, Struck struck, int power, double damage) {
-        if (struck.pos() != null && level.getBlockEntity(struck.pos()) instanceof MachineBlockEntity machine) machine.shot(struck.face(), power, damage * struck.left());
+        if (struck.pos() == null) return;
+        if (level.getBlockEntity(struck.pos()) instanceof MachineBlockEntity machine) machine.shot(struck.face(), power, damage * struck.left());
+        else Panes.shot(level, struck.pos(), struck.face(), damage * struck.left());
     }
 
     /** The first thing in reach of an arm, or null. */

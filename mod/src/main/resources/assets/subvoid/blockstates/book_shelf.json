@@ -1,0 +1,19 @@
+{
+  "variants": {
+    "facing=north": {
+      "model": "subvoid:block/book_shelf"
+    },
+    "facing=east": {
+      "model": "subvoid:block/book_shelf",
+      "y": 90
+    },
+    "facing=south": {
+      "model": "subvoid:block/book_shelf",
+      "y": 180
+    },
+    "facing=west": {
+      "model": "subvoid:block/book_shelf",
+      "y": 270
+    }
+  }
+}

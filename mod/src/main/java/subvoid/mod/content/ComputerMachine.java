@@ -24,6 +24,7 @@ import net.minecraft.world.Containers;
 import net.minecraft.world.SimpleContainer;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.component.ItemContainerContents;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.state.BlockState;
 import org.jetbrains.annotations.Nullable;
@@ -351,6 +352,23 @@ public abstract class ComputerMachine extends MachineBlockEntity {
         refit();
     }
 
+    /** What it starts from when it is new. */
+    Disk.Kind boot() { return Disk.Kind.HDD; }
+
+    /** Gives one that somebody just put down the disk and the system that new ones have. */
+    final void outfit() {
+        fresh = true;
+        if (level instanceof ServerLevel) setUp();
+    }
+
+    /** All that is in it. */
+    final ItemContainerContents contents() { return ItemContainerContents.fromItems(parts.getItems()); }
+
+    final void refill(ItemContainerContents inside) {
+        inside.copyInto(parts.getItems());
+        parts.setChanged();
+    }
+
     /** Files that every new one has, unless its site has others. */
     Map<String, String> usual() { return Map.of(); }
 
@@ -362,7 +380,7 @@ public abstract class ComputerMachine extends MachineBlockEntity {
         Disk boot = disks.stream().filter(disk -> disk != null && disk.kind.fixed()).findFirst().orElse(null);
         boolean wanted = !setting("system").equals("none");
         if (boot == null && wanted) {
-            ItemStack stack = Content.disk(Disk.Kind.HDD);
+            ItemStack stack = Content.disk(boot());
             int free = IntStream.range(0, housing.places.size()).filter(i -> housing.places.get(i) == Socket.SATA && parts.getItem(i).isEmpty()).findFirst().orElse(-1);
             if (free < 0 || housing.open() && board(parts, housing) == null && files.isEmpty()) return;
             parts.getItems().set(free, stack);

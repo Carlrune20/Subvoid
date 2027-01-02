@@ -62,6 +62,7 @@ import subvoid.mod.arms.Guns;
 import subvoid.mod.content.Arms;
 import subvoid.mod.content.Content;
 import subvoid.mod.content.Lights;
+import subvoid.mod.content.Laptop;
 import subvoid.mod.content.MachineBlock;
 import subvoid.mod.content.MachineBlockEntity;
 import subvoid.mod.content.MeterItem;
@@ -132,6 +133,7 @@ public final class SubvoidClient {
                 }
                 switch (machine) {
                     case Terminal terminal -> minecraft.setScreen(new TerminalScreen(terminal));
+                    case Laptop laptop -> { if (laptop.open()) minecraft.setScreen(new TerminalScreen(laptop)); }
                     case Peripherals.Panel panel -> minecraft.setScreen(new TerminalScreen(panel));
                     case Peripherals.Keyboard keyboard -> minecraft.setScreen(new TerminalScreen(keyboard));
                     default -> {}

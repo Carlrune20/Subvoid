@@ -1,0 +1,19 @@
+{
+  "variants": {
+    "facing=north": {
+      "model": "subvoid:block/office_printer"
+    },
+    "facing=east": {
+      "model": "subvoid:block/office_printer",
+      "y": 90
+    },
+    "facing=south": {
+      "model": "subvoid:block/office_printer",
+      "y": 180
+    },
+    "facing=west": {
+      "model": "subvoid:block/office_printer",
+      "y": 270
+    }
+  }
+}

@@ -1,0 +1,14 @@
+{
+  "parent": "minecraft:block/block",
+  "textures": {"particle": "subvoid:block/cubicle_partition", "t": "subvoid:block/cubicle_partition"},
+  "elements": [
+    { "from": [7, 0, 7], "to": [9, 16, 9], "faces": {
+      "down": {"texture": "#t", "uv": [9.75, 0.25, 10.25, 1.25], "cullface": "down"},
+      "up": {"texture": "#t", "uv": [9.75, 0.25, 10.25, 1.25], "cullface": "up"},
+      "north": {"texture": "#t", "uv": [0.125, 0.25, 0.625, 8.25]},
+      "south": {"texture": "#t", "uv": [0.125, 0.25, 0.625, 8.25]},
+      "west": {"texture": "#t", "uv": [0.125, 0.25, 0.625, 8.25]},
+      "east": {"texture": "#t", "uv": [0.125, 0.25, 0.625, 8.25]}
+    } }
+  ]
+}
