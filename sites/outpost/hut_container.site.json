@@ -22,7 +22,6 @@
     "S": "subvoid:slate_container_wall[down=false,facing=south,up=false]",
     "p": "subvoid:concrete_step_light[active=false,facing=south,glass=whole]",
     "k": "subvoid:bolted_locker[active=false,facing=south,lock=none]",
-    "m": "subvoid:terminal[active=false,facing=south,glass=whole,phosphor=green]",
     "E": "subvoid:ceiling_light[active=false,face=ceiling,facing=north,glass=whole]",
     "O": "subvoid:olive_container_wall[down=false,facing=south,up=false]",
     "u": "subvoid:corrugated_steel[axis=z]",
@@ -31,7 +30,8 @@
     "t": "subvoid:steel_i_beam[axis=y,turned=false]",
     "T": "subvoid:steel_i_beam[axis=x,turned=false]",
     "U": "subvoid:router[active=false,facing=south]",
-    "D": "subvoid:dish[active=false,facing=south]"
+    "D": "subvoid:dish[active=false,facing=south]",
+    "f": "subvoid:laptop[active=false,facing=south,open=true]"
   },
   "layers": [
     [
@@ -71,7 +71,7 @@
       "          ",
       "          ",
       " coocwclc ",
-      " im v _ n ",
+      " if v _ n ",
       " i      n ",
       " i      n ",
       " iU v _ n ",
@@ -182,7 +182,6 @@
   "wires": [
     {"type":"subvoid:red_wire","from":"5 1 10 power","to":"2 3 6 power","stops":[],"path":[[46,7,81],[46,7,79],[46,16,79],[46,16,80],[29,16,80],[29,16,77],[29,31,77],[16,31,77],[16,31,53],[15,31,53],[15,31,52]]},
     {"type":"subvoid:data_wire","from":"5 1 10 data","to":"2 3 6 data","stops":[],"path":[[41,7,81],[41,7,79],[41,23,79],[41,23,80],[28,23,80],[28,23,77],[28,31,77],[28,31,52],[24,31,52]]},
-    {"type":"subvoid:red_wire","from":"2 3 6 power","to":"2 2 4 power","stops":[],"path":[[15,31,52],[15,31,32],[15,24,32],[24,24,32],[24,16,32],[24,16,33]]},
     {"type":"subvoid:data_wire","from":"2 3 6 data","to":"2 2 4 data","stops":[],"path":[[24,31,52],[24,31,32],[14,31,32],[14,16,32],[15,16,32],[15,16,33]]},
     {"type":"subvoid:red_wire","from":"5 1 10 power","to":"7 3 6 power","stops":[],"path":[[46,7,81],[46,7,77],[46,32,77],[47,32,77],[47,32,52],[47,23,52],[50,23,52],[50,25,52],[49,25,52],[49,30,52],[50,30,52],[50,31,52],[55,31,52]]},
     {"type":"subvoid:data_wire","from":"5 1 10 data","to":"7 3 6 data","stops":[],"path":[[41,7,81],[41,7,77],[41,32,77],[41,32,73],[41,23,73],[46,23,73],[46,23,71],[47,23,71],[47,23,55],[50,23,55],[50,25,55],[49,25,55],[49,30,55],[49,30,53],[50,30,53],[50,31,53],[64,31,53],[64,31,52]]},
@@ -190,11 +189,12 @@
     {"type":"subvoid:data_wire","from":"5 1 10 data","to":"4 4 11 data","stops":[],"path":[[41,7,81],[41,7,78],[41,32,78],[40,32,78],[40,39,78],[40,39,92]]},
     {"type":"subvoid:red_wire","from":"7 1 4 power","to":"7 3 6 power","stops":[],"path":[[60,16,36],[60,16,32],[55,16,32],[55,31,32],[55,31,52]]},
     {"type":"subvoid:red_wire","from":"2 2 4 power","to":"3 1 4 power","stops":[],"path":[[24,16,33],[28,16,33],[28,16,31],[28,8,31]]},
-    {"type":"subvoid:data_wire","from":"2 2 4 data","to":"3 1 4 data","stops":[],"path":[[15,16,33],[15,24,33],[16,24,33],[16,24,31],[16,8,31],[27,8,31]]},
     {"type":"subvoid:red_wire","from":"2 3 6 power","to":"2 2 7 power","stops":[],"path":[[15,31,52],[15,31,71],[15,12,71],[17,12,71],[17,12,64],[24,12,64],[24,12,60],[24,16,60]]},
     {"type":"subvoid:red_wire","from":"2 2 7 power","to":"2 6 8 power","stops":[],"path":[[24,16,60],[24,16,59],[24,8,59],[24,8,63],[37,8,63],[37,31,63],[22,31,63],[22,48,63],[21,48,63]]},
     {"type":"subvoid:data_wire","from":"2 3 6 data","to":"2 2 7 1","stops":[],"path":[[24,31,52],[24,31,56],[37,31,56],[37,8,56],[37,8,55],[22,8,55],[22,16,55]]},
-    {"type":"subvoid:data_wire","from":"2 2 7 4","to":"2 6 8 data","stops":[],"path":[[16,16,55],[16,8,55],[15,8,55],[15,8,71],[14,8,71],[14,31,71],[17,31,71],[17,31,63],[17,48,63],[18,48,63]]}
+    {"type":"subvoid:data_wire","from":"2 2 7 4","to":"2 6 8 data","stops":[],"path":[[16,16,55],[16,8,55],[15,8,55],[15,8,71],[14,8,71],[14,31,71],[17,31,71],[17,31,63],[17,48,63],[18,48,63]]},
+    {"type":"subvoid:red_wire","from":"2 3 6 power","to":"2 2 4 power","stops":[],"path":[[15,31,52],[15,31,32],[15,22,32],[23,22,32],[23,16,32],[23,16,33],[24,16,33]]},
+    {"type":"subvoid:data_wire","from":"2 2 4 data","to":"3 1 4 data","stops":[],"path":[[15,16,33],[15,22,33],[16,22,33],[16,22,31],[16,8,31],[27,8,31]]}
   ],
   "markers": {
     "data": {"kind":"link","at":[5,1,10]},

@@ -12,11 +12,15 @@
     "w": "subvoid:wire_mesh_glass",
     "l": "subvoid:steel_storage_crate[facing=west]",
     "a": "subvoid:lab_fridge[active=false,facing=east,lock=none,vials=0]",
-    "r": "subvoid:terminal[active=false,facing=south,glass=whole,phosphor=green]",
     "u": "subvoid:blue_steel_plates",
     "i": "subvoid:ceiling_light[active=false,face=ceiling,facing=north,glass=whole]",
     "n": "subvoid:ceiling_strip_fixture[active=false,face=ceiling,facing=north,glass=whole]",
-    "f": "subvoid:reinforced_concrete"
+    "f": "subvoid:reinforced_concrete",
+    "d": "subvoid:desk_computer[active=false,facing=south,glass=whole,phosphor=green]",
+    "j": "subvoid:office_chair[facing=north]",
+    "o": "subvoid:office_desk[facing=south,left=true,right=true]",
+    "k": "subvoid:office_desk[facing=south,left=false,right=true]",
+    "p": "subvoid:office_desk[facing=south,left=true,right=false]"
   },
   "layers": [
     [
@@ -40,8 +44,8 @@
     [
       "hhhhhhh  hhhhhhh",
       "h     t  t     h",
-      "hsss  t  t  sssh",
-      "h     t  t     h",
+      "hkop  t  t  sssh",
+      "h  j  t  t     h",
       "hm    t  t    eh",
       "h              h",
       "htttt      tttth",
@@ -58,7 +62,7 @@
     [
       "ttttttt  ttttttt",
       "t     w  w     t",
-      "t  r  w  w     t",
+      "t  d  w  w     t",
       "t     w  w     t",
       "t     w  w     t",
       "t              t",
@@ -152,8 +156,8 @@
     {"type":"subvoid:red_wire","from":"8 5 8 power","to":"11 5 4 power","stops":[],"path":[[63,47,68],[62,47,68],[62,47,36],[87,47,36]]},
     {"type":"subvoid:red_wire","from":"8 5 8 power","to":"4 5 11 power","stops":[],"path":[[63,47,68],[31,47,68],[31,47,92]]},
     {"type":"subvoid:red_wire","from":"8 5 8 power","to":"2 1 14 power","stops":[],"path":[[63,47,68],[63,47,119],[15,47,119],[15,8,119],[15,8,115]]},
-    {"type":"subvoid:red_wire","from":"8 5 8 power","to":"3 2 2 power","stops":[],"path":[[63,47,68],[61,47,68],[61,47,8],[47,47,8],[47,8,8],[32,8,8],[32,8,17],[32,16,17]]},
-    {"type":"subvoid:data_wire","from":"8 5 8 data","to":"3 2 2 data","stops":[],"path":[[72,47,68],[72,47,65],[8,47,65],[8,47,17],[8,16,17],[23,16,17]]}
+    {"type":"subvoid:data_wire","from":"8 5 8 data","to":"3 2 2 data","stops":[],"path":[[72,47,68],[72,47,65],[8,47,65],[8,47,17],[8,16,17],[23,16,17]]},
+    {"type":"subvoid:red_wire","from":"8 5 8 power","to":"3 2 2 power","stops":[],"path":[[63,47,68],[63,47,67],[8,47,67],[8,32,67],[8,32,47],[8,14,47],[8,14,17],[32,14,17],[32,16,17]]}
   ],
   "markers": {
     "data": {"kind":"link","at":[8,5,8]},

@@ -26,6 +26,8 @@ final class ChosenTests {
     }
 
     private static Stream<String> tests(String name) {
+        // One test of a class
+        if (name.contains("#")) return Stream.of(name.substring(name.indexOf('#') + 1).toLowerCase(Locale.ROOT));
         try {
             return Arrays.stream(Class.forName(name.contains(".") ? "subvoid." + name : ChosenTests.class.getPackageName() + "." + name).getDeclaredMethods()).map(method -> method.getName().toLowerCase(Locale.ROOT));
         } catch (ClassNotFoundException e) {

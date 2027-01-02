@@ -9,13 +9,14 @@
     "b": "subvoid:bolted_locker[active=false,facing=east,lock=none]",
     "o": "subvoid:bolted_locker[active=false,facing=west,lock=none]",
     "e": "subvoid:steel_grating_slab[type=top,waterlogged=false]",
-    "l": "subvoid:steel_plate",
     "i": "subvoid:olive_cargo_crate[facing=west]",
-    "r": "subvoid:terminal[active=false,facing=north,glass=whole,phosphor=green]",
     "u": "subvoid:blue_steel_plates",
     "n": "subvoid:ceiling_light[active=false,face=ceiling,facing=north,glass=whole]",
     "g": "subvoid:ceiling_strip_fixture[active=false,face=ceiling,facing=north,glass=whole]",
-    "f": "subvoid:reinforced_concrete"
+    "f": "subvoid:reinforced_concrete",
+    "a": "subvoid:desk_computer[active=false,facing=north,glass=whole,phosphor=green]",
+    "j": "subvoid:office_chair[facing=south]",
+    "d": "subvoid:office_desk[facing=north,left=false,right=false]"
   },
   "layers": [
     [
@@ -50,8 +51,8 @@
       "h            s h",
       "hss   t  t  ee h",
       "hb    t  t seesh",
-      "hb    t  t  ee h",
-      "hss   t  t l  ih",
+      "hb    t  t jee h",
+      "hss   t  t d  ih",
       "hhhhhhh  hhhhhhh"
     ],
     [
@@ -69,7 +70,7 @@
       "tee   t  t     t",
       "t     t  t     t",
       "t     t  t     t",
-      "tee   t  t r   t",
+      "tee   t  t a   t",
       "ttttttt  ttttttt"
     ],
     [

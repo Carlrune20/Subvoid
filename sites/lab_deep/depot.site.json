@@ -15,11 +15,11 @@
     "d": "subvoid:bolted_locker[active=false,facing=north,lock=none]",
     "_": "subvoid:lab_panel_bolted",
     "g": "subvoid:steel_grating_slab[type=top,waterlogged=false]",
-    "m": "subvoid:terminal[active=false,facing=north,glass=whole,phosphor=cyan]",
     "p": "subvoid:teal_panel",
     "c": "subvoid:ceiling_light[active=false,face=ceiling,facing=north,glass=whole]",
     "n": "subvoid:ceiling_strip_fixture[active=false,face=ceiling,facing=north,glass=whole]",
-    "L": "subvoid:lab_tile"
+    "L": "subvoid:lab_tile",
+    "f": "subvoid:laptop[active=false,facing=north,open=true]"
   },
   "layers": [
     [
@@ -73,7 +73,7 @@
       "_                      _",
       "_ sggggggs    sggggggs _",
       "_                      _",
-      "_    m                 _",
+      "_    f                 _",
       "___________  ___________"
     ],
     [

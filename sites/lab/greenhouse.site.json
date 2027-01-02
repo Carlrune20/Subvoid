@@ -15,9 +15,9 @@
     "n": "subvoid:container_door[facing=south,hinge=right,open=false]",
     "u": "subvoid:status_light_wall[active=false,facing=south,glass=whole]",
     "r": "subvoid:reinforced_glass",
-    "m": "subvoid:terminal[active=false,facing=west,glass=whole,phosphor=cyan]",
     "i": "subvoid:ceiling_strip_fixture[active=false,face=ceiling,facing=north,glass=whole]",
-    "p": "subvoid:lab_panel_bolted"
+    "p": "subvoid:lab_panel_bolted",
+    "f": "subvoid:laptop[active=false,facing=west,open=true]"
   },
   "layers": [
     [
@@ -60,7 +60,7 @@
       "                ",
       " arrrrrrrrrrrra ",
       " r            r ",
-      " r          m r ",
+      " r          f r ",
       " r            r ",
       " r            r ",
       " r            r ",
