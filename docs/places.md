@@ -42,7 +42,7 @@ The first level is where people arrived and rested: a reception, a cafeteria, a 
 - The reactor under a power plant runs when a player finds it, and looks after itself. Its fuel stands in a pool of water with walls of glass, and control rods hang between it. A service
   on the computer in the hall moves them: deeper the hotter the fuel is, and all the way in when the water gets too hot or runs low. Four turbines drive a dynamo of about 1,800 W, which fills
   the batteries of the pumps and of the drive that holds the rods. Without power the rods fall in. The service writes the numbers to `/home/status`, where the info screens in the
-  hall, the control room and the reception get them. `cat /home/start` there says how to do it by hand. See [power plants](power-plants.md#reactor-in-a-pool).
+  hall, the control room and the reception get them. `cat /home/start` there says how to do it by hand. See [power plants](power-plants.md#reactor).
 
 ## Computers
 

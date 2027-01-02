@@ -5,7 +5,7 @@ an armory, a shooting range, a movement course, and food, medicine and tools. An
 Solar tables that follow the sun and two wind turbines with storm brakes stand up there too.
 
 A walkway along the front leads to a second building across a courtyard. It has lockers and safes with codes, every building block with its name,
-two IPv4 networks with a router and a firewall, a steam hall with a pool reactor and a simple one, and an arena where guards fight. The courtyard has a
+two IPv4 networks with a router and a firewall, a steam hall with a large and a small reactor, and an arena where guards fight. The courtyard has a
 pool with lamps in it, a geothermal plant, and a wall of buttons that lead to the closest generated place of each kind.
 
 The buildings are `sites/showcase.site.json` and `sites/showcase-wing.site.json`, made with the commands of the block editor. The game places them on a flat spot in the hills and adds what a
