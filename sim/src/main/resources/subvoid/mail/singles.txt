@@ -1,0 +1,680 @@
+# Mails that stand alone.
+
+= order_doors
+site h head
+site q any
+cast a command h
+cast b command q
+- 0 a>b | Order {o=100-999}: doors
+From this cycle on, doors between sections stay shut. Whoever passes one closes it and waits until it reports. Two people never pass the same door at the same time in opposite directions.
+
+There were objections to this at another site. That site now has fewer doors.
+
+= order_rotation
+site h head
+site q any
+cast a security h
+cast b security q
+- 0 a>b | Order {o=100-999}: rotation
+Move [two|three|four] units from the gate to the interior and replace them with the same number from the interior. Do this [without|before] an announcement.
+
+Reason: the gate has become predictable. {t} and {t} are the minutes in which nobody looks [north|east|west]. I have this from the recordings, and if I can see it, so can others.
+
+= order_burn
+site h head
+site q any
+cast a command h
+cast b command q
+- 0 a>b | Order {o=100-999}: files
+Files older than {n=300-900} cycles are to be destroyed. Paper is burned. Disks are overwritten three times and then burned.
+
+You will come across a folder that has your own handle on it. It goes into the fire like the others. I trust that you do not need to be told why I mention it.
+
+= order_perimeter
+site h head
+site q any
+cast a security h
+cast b command q
+- 0 a>b | Order {o=100-999}: perimeter
+Extend the outer round by {m=40-180} meters to the [north|south|east|west]. The ground there was quiet for too long.
+
+Units walk it in pairs with lights off. If they find structures that are not in the register, they note the place and do not go in. There are more of those than the register admits. They were here before us and they are [not our concern|nobody's concern|none of your concern].
+
+= order_answer
+site h head
+site q any
+cast a command h
+cast b command q
+- 0 a>b | You were asked a question
+I asked you {n=2-5} cycles ago how many of your people would open fire on a former member of their own site. You sent me the strength of the site.
+
+Those are two different numbers, or they should be. Answer again.
+
+= sec_briefing
+site h head
+site q any
+cast a security h
+cast b security q
+- 0 a>@q | Security briefing {n=10-99}
+Situation: no confirmed contact in this region since cycle {old=6900-7280}. Movement without signature [continues|has doubled|is now also seen by day].
+
+Threat: single intruders. They wait for darkness, they cut the power first, and they take one of you before the others notice. Count yourselves by voice every {k=10-20} minutes.
+
+Conduct: stay in reach of each other. Do not run through a door behind which one of you has just fallen. Close it, and go around.
+
+Questions go to {b}. I have asked {b} not to answer all of them.
+
+= sec_friendly
+site q any
+cast a security q
+cast b command q
+- 0 a>b | Incident at the {t} shift
+Two of ours pointed weapons at each other for {sec=8-90} seconds in the corridor to the [store|generator|lower stairs]. Both had their visors on, both were marked green. Both gave the same reason: the other one moved wrong.
+
+I have watched the recording. They are right, in both cases.
+
+= sec_mark
+site q any
+cast a security q
+cast b command q
+- 0 a>b | Marks at the fence
+Found at {t}: a row of scratches on the outside of the fence, [seven|nine|twelve] in total, evenly spaced, the lowest at the height of a knee.
+
+I compared them with the log. They match the lights that were on in the building last night, in number and in height. Somebody drew us.
+
+= sec_inspection
+site h head
+site q any
+cast a security h
+cast b command q
+- 0 a>b | Inspection of {q}
+Result: {pc=52-94} of 100.
+
+Deducted for a door that was held open by a [chair|crate|boot], for a password under a keyboard, and for a guard who greeted me by my old name.
+
+I will come again. You will not be told when, and I will not come by the road.
+
+= sec_dark
+site q any
+cast a security q
+- 0 a>@q | Dark sections
+Nobody waits in a dark section. If a lamp fails, stand still, say your handle, and move backward to where you came from. Do not search for the switch. If you hear your handle before you have said it, do not answer.
+
+This is a reminder and not a new rule. {n=2-5} of you did not read it the first time.
+
+= mission_recon
+site h head
+site q any
+cast a command h
+cast b security q
+- 0 a>b | Mission {m=100-999}: observation
+Objective: a group of low buildings, about {km=2-9} kilometers from your site, not registered. Find out whether anyone uses them.
+
+Method: two units, no light, no radio beyond the fence. Observe through one full night. Count doors, chimneys and dogs. There should be no dogs.
+
+Not part of the objective: entering, collecting, helping. If someone there asks who you are, you have failed and you return.
+
+= mission_recover
+site h head
+site q any
+cast a command h
+cast b command q
+- 0 a>b | Mission {m=100-999}: recovery
+A survey team stopped transmitting in a tunnel in your area. {k=3-6} members. Equipment is to be brought back: one drill, one recorder, all batteries.
+
+The order says equipment, and it says so deliberately. Play the recorder back only as far as necessary to confirm that it is the right one. The first [ten|twenty] seconds are enough.
+
+= mission_debrief
+site q any
+site h head
+cast a security q
+cast b command h
+- 0 a>b | Mission {m=100-999}: result
+Left at {t} with {k=4-6}, returned at {t2=10-23}:{mm=10-55} with {k}. Target was empty. Stoves cold, beds made, table laid for {k}.
+
+The units ate nothing and touched nothing. They report that the clock on the wall was correct. I mention it because a clock needs someone to wind it.
+
+= mission_escort
+site h head
+site s station|warehouse
+cast a supply h
+cast b security s
+- 0 a>b | Mission {m=100-999}: escort
+One vehicle, one container, {km=6-40} kilometers. Your units ride behind it and never beside it.
+
+The container is ventilated. Nobody looks through the ventilation. If it asks for water, there is a hose in the cab, and the driver knows what to do. You do not stop for this.
+
+= sup_request
+site q any
+site h head
+cast a supply q
+cast b supply h
+- 0 a>b | Request {r=1000-9999}
+Needed at {q}, in this order:
+
+  {n1=20-180}  rounds, rifle
+  {n2=4-40}  filter cartridges
+  {n3=2-12}  lamps, [white|cold white|amber]
+  {n4=10-90}  meters of cable, red
+  {n5=1-6}  locks, without keys
+
+The last request was filled except for the locks. The note said that locks are only given to sites that have lost something. We have not reported a loss. I can, if that helps.
+
+= sup_refusal
+site h head
+site q any
+cast a supply h
+cast b supply q
+- 0 a>b | Request {r=1000-9999}: refused
+Refused: {n=12-60} blankets, [reading material|a second stove|a radio for the quarters].
+
+Comfort is not a category. Resubmit the blankets as insulation.
+
+= sup_audit
+site w warehouse|station|base
+site h head
+cast a supply h
+cast b supply w
+- 0 a>b | Audit of stock
+You list {n=800-4000} items. I counted {n}. In {y=6-19} years, this is the first stock that agrees with its list.
+
+I therefore assume that the list was written after the count. Send me the previous version, and the one before.
+
+= sup_fuel
+site q any
+site h head
+cast a supply q
+cast b supply h
+- 0 a>b | Fuel at {q}
+Level: {pc=14-71} percent. Consumption is {k=3-11} liters per cycle above plan. The generator ran for {h=2-7} hours while the breaker was open, so it fed nothing. It was started by hand.
+
+The hatch of the generator room was greased. We do not grease it, so that we hear it.
+
+= sup_medical
+site q any
+site h head
+cast a medical q
+cast b supply h
+- 0 a>b | Medical stock
+Painkillers: {n=0-9}. Bandages: {n2=6-40}. Sleeping agent: {n3=60-240}, untouched.
+
+Nobody asks for the sleeping agent anymore. I offered it to [four|five|six] people who have not slept for days. They said, in nearly the same words, that they were afraid to miss something.
+
+= sys_clock
+site q any
+cast a systems q
+cast b signals q
+- 0 a>b | Clocks
+The clocks on the lower floors lose {sec=2-14} seconds per cycle against those on the upper ones. They are of the same type. I exchanged two of them. The fault stays on the floor and does not travel with the clock.
+
+Set them each morning. Use the upper ones. I would like to be sure that those are the correct ones.
+
+= sys_relay
+site q any
+site h head
+cast a signals q
+cast b signals h
+- 0 a>b | Echo on the line to {h}
+Our messages return after {sec=3-50} seconds. They are complete and the checksum is valid. In the last one a word was different: where I had written "all posts manned", the echo said "all posts [known|counted|found]".
+
+I have terminated the line properly on our side. Please check yours.
+
+= sys_lift
+site l base|lab|plant
+cast a systems l
+cast b command l
+- 0 a>b | Lift
+The car went down at {t} without a call and came up {mins=4-31} minutes later. Load on the way down: none. Load on the way up: {kg=61-94} kilograms.
+
+It was empty when the doors opened. I stood in front of it. The scale then returned to zero, slowly, over about [ten|twenty] seconds, as if something stepped off with care.
+
+= sys_wiring
+site q any
+cast a systems q
+cast b command q
+- 0 a>b | Wiring, section {s=2-9}
+The plan shows {n=6-14} circuits. I find {n} and one. The additional one is older than the building and carries voltage. It is connected to nothing at this end.
+
+I have labelled it and left it alone. The label was turned around when I came back.
+
+= sys_camera
+site q any
+cast a systems q
+cast b security q
+- 0 a>b | Recordings
+Of the last {n=12-40} nights, [one|two] nights have a gap. {mins=2-9} minutes, always from {t}. There is no cut. The picture simply continues later, and the door at the end of the corridor is at a different angle.
+
+I did not find out who was on duty. The list for those nights has a name that I cannot read, although it was printed.
+
+= sys_archive
+site q any
+site h head
+cast a systems q
+cast b signals h
+- 0 a>b | Old entries
+While cleaning the archive I found reports from {q} for cycles before {old=3000-5800}. The site was built in {old}.
+
+They are in our format. They list strength, stock and weather. The last one reads in full: "Handed over to the next ones. They look like us. Did not wake them."
+
+Shall I keep them with the others?
+
+= sys_power_low
+site p plant
+site h head
+cast a systems p
+cast b supply h
+- 0 a>b | Output, cycle report
+Average {kw=6-38} kW, peak {kw2=40-88} kW. Fuel is at {pc=31-90} percent. Rods move freely.
+
+The hall was warmer than it should be, by {deg=2-6} degrees, on the side that faces away from the reactor. I have noted it every cycle for {n=10-60} cycles. You have never asked about it, so I ask whether you read this.
+
+= let_arrival
+site q any
+site r any
+cast a command q
+cast b command r
+- 0 a>b | From {q}
+I have been given {q}. My predecessor left the office clean, with the exception of a list of the other wardens in this group and one word behind each of them. Behind yours it says "[waits|listens|remembers|late]".
+
+I greet you. I do not expect an answer to this, but I would like to know what the word behind mine is, if you have such a list as well.
+
+= let_anniversary
+site h head
+site q any
+cast a command h
+cast b security q
+- 0 a>b | Recognition
+You have served for {n=1000-3900} cycles without an entry. This is recorded and it is appreciated.
+
+You receive [one additional ration|a new visor glass|six hours of rest that are not monitored]. Please confirm the receipt. People without entries are sometimes difficult to find in the system, and I want to be certain that you exist.
+
+= let_private
+site q any
+site r any
+cast a signals q
+cast b signals r
+- 0 a>b | Not official
+We trained in the same room. You sat to my left and you tapped on the table when you were thinking: short, short, long. I hear it on the line from {r} sometimes, under the traffic, at night.
+
+If that is you, stop. Somebody will notice. If it is not you, tell me that as well, and do it in a way that I can verify.
+
+= let_condolence
+site q any
+site r any
+cast a command q
+cast b command r
+- 0 a>b | On your loss
+I read the list. {n=2-5} from your site. One of them was with us before, and was good at waiting.
+
+We are not meant to write about this. So I write that our stock of [boots|visors|bunks] in the sizes concerned is available to you, and you will understand what I mean by it.
+
+= let_names
+site q any
+cast a medical q
+cast b provision q
+- 0 a>b | A request
+You asked me whether I remember the name that I had before the handle. I said yes. That was not correct. I remember that it was short, and the voice of the person who called it across a yard, and that there was snow.
+
+Do you still have yours? You do not have to tell me what it is. Write it on something and keep it away from your locker.
+
+= let_windowsill
+site q any
+site r any
+cast a provision q
+cast b provision r
+- 0 a>b | Seeds
+Something grows in the gap under our north wall. It has no color to speak of and it turns toward the lamp and not toward the sun. I water it. I did not report it, and I am telling you because you told me about the bird.
+
+I have put [three|four|five] seeds into the lining of the next sack of flour. Do not plant them near a place where people sleep.
+
+= let_forward
+site q any
+cast a command q
+- 0 a>@q | To everyone at {q}
+The season changes. Nights are longer by {mins=2-9} minutes each cycle. You will feel tired and you will feel watched. Only one of these is new.
+
+Keep to the routine. Eat at the table. Speak with each other about things that do not matter; it has been found to help. We are {n=5-34} and we will still be {n} when it becomes light again.
+
+= let_radio
+site q any
+site r any
+cast a signals q
+cast b signals r
+- 0 a>b | The songs
+Somebody transmits music on {freq=88-107}.{dec=1-9}, [very low|between two and three in the night|only when it rains]. An old voice and one instrument. It is not one of ours and it is not directed at us.
+
+I know that I must report it. I will do so at the end of this period. Until then you can listen as well, if you are careful.
+
+= let_question
+site q any
+site h head
+cast a security q
+cast b medical h
+- 0 a>b | A question for you as a medic
+How long can somebody be awake before they see things that are not there?
+
+And is there also a number for the other direction: how long somebody has to sleep until they no longer see what is there? I ask because of the others. They are so calm.
+
+= not_quarters
+site q any
+cast a command q
+- 0 a>@q | Quarters
+Bunks are assigned. Exchange among yourselves is not permitted, because we find people by their bunk.
+
+Bunk {n=3-19} stays empty. It is to be made each morning like the others. Whoever does it this period is named on the list at the door, and has said that they do not mind.
+
+= not_noise
+site l base|lab|plant
+cast a systems l
+- 0 a>@l | Noise from the lower levels
+What you hear at night is air in the pipes. It is rhythmical because the pumps are. It stops when someone enters the corridor because the doors change the pressure.
+
+Please do not knock back. It was harmless the first time. Since then it has learned to [wait for an answer|begin the conversation|count].
+
+= not_mirror
+site q any
+cast a medical q
+- 0 a>@q | Washrooms
+The mirrors were removed for cleaning. They will not be replaced. Nobody has to report this as a loss.
+
+Those who shave do it in pairs.
+
+= not_drill
+site q any
+cast a security q
+- 0 a>@q | Alarm test
+A test takes place during this cycle. Everyone goes to their position, weapons loaded, and stays there until I call it off in person.
+
+In person means that you see my face. My voice alone is not enough. It was enough last time, and I had not said anything.
+
+= not_lost
+site q any
+cast a supply q
+- 0 a>@q | Found
+Found in the [corridor|yard|store]: one glove, left, size small. One key without number. A photograph of this building, taken from above and at night. In it, {n=2-9} people stand on the roof.
+
+To be collected from me. The glove is the only thing that I can hand out without a question.
+
+= not_visitors
+site q any
+cast a command q
+- 0 a>@q | Visit
+Somebody from above my level visits this site at a time that I was not told. They wear no rank. You will recognize them by the fact that the doors open for them.
+
+Answer what they ask. They will ask each of you who was here before you. The correct answer is: nobody.
+
+= order_name
+site h head
+site q any
+cast a command h
+cast b command q
+- 0 a>b | Order {o=100-999}: names
+Handles are not shortened. They are not translated. I have heard that your people call you something else when you are not in the room.
+
+Find out what it is, and whether it is the name you had. If it is, find out who told them.
+
+= order_stairs
+site h head
+site l base|lab|plant
+cast a command h
+cast b command l
+- 0 a>b | Order {o=100-999}: lower stairs
+The stairs below the second level stay locked until I say otherwise. Supplies for those who are down there go through the [hatch|lift, without a passenger].
+
+They know that it is locked. They asked for it. Do not open if they change their minds.
+
+= order_transfer
+site h head
+site q any
+site r any
+cast a command h
+cast b security q
+cast c command r
+- 0 a>b | Order {o=100-999}: transfer
+You go to {r} with the next transport. {c} has asked for someone with your file.
+
+Take your weapon, your visor, and one object. Somebody else will take over your bunk tonight, so do not leave anything in it that you would not want to be understood.
+
+= sec_password
+site q any
+cast a signals q
+cast b security q
+- 0 a>b | Attempts at the terminal
+{n=6-60} wrong passwords since {t}, one every {sec=20-90} seconds. All of them were real words. They were names, in alphabetical order, and it stopped at yours.
+
+It did not enter yours. It typed it and then deleted it letter by letter. Change your password anyway.
+
+= sec_shots
+site q any
+cast a security q
+cast b command q
+- 0 a>b | Discharge of a weapon
+{k=1-4} shots at {t} on the [roof|north side|ramp]. The shooter reports a figure at {m=40-160} meters that did not react when it was hit and did not react when it was missed.
+
+We went there. There is a coat on a pole. It is one of our coats. It has {k2=5-22} holes, and most of them are old.
+
+= sec_gate
+site q any
+cast a security q
+cast b command q
+- 0 a>b | Gate
+Somebody knocked at {t}. Three times, pause, three times. That was the signal up to cycle {old=6500-7200}, and only {n=2-4} of us are left who know it.
+
+All {n} were inside. I did not open. I wrote the time down because I would like to know whether I was right.
+
+= sec_dog
+site q any
+cast a security q
+cast b security q
+- 0 a>b | Handover
+Quiet until {t}. Then an animal at the fence, size of a dog, and it sat down and looked at post {p2=2-6}. It looked at whoever was on duty and not at the lamp.
+
+It comes each night, {mins=3-12} minutes later than the night before. In {k=9-30} nights it will be there at sunrise, and then we will see what it is.
+
+= mission_tunnel
+site h head
+site q any
+cast a security h
+cast b security q
+- 0 a>b | Mission {m=100-999}: tunnel
+A tunnel entrance has opened {km=1-5} kilometers from {q} after the rain. Concrete frame, rails, a sign that has been painted over.
+
+Take three. Go in as far as the daylight does. Record air, water, and whether the lamps are warm. If there is a generator, it is to remain off. Something down there has been without light for a long time and has got used to it.
+
+= mission_line
+site p plant
+site q any
+cast a systems p
+cast b security q
+- 0 a>b | Mission {m=100-999}: power line
+Mast {n=3-40} between us and {q} hums at a lower tone than the others. I need someone to go there and put a hand on it.
+
+Look at the insulators and count them. Look at the ground. If the grass lies flat in a circle, do not step into it and come back. I will then know what it is and I will reroute.
+
+= mission_watch
+site h head
+site o outpost
+cast a command h
+cast b command o
+- 0 a>b | Mission {m=100-999}: watch
+For the next {n=5-20} nights, {o} observes one point only: the ridge in the [north|south|east|west], lowest place. Nothing has happened there.
+
+I want to know the minute in which that ceases to be true. I expect it, and for this reason I do not tell you what it will look like.
+
+= sup_boots
+site q any
+site h head
+cast a supply q
+cast b supply h
+- 0 a>b | Return of {n=8-40} pairs of boots
+I return the boots from the last delivery. They are of good quality, in our sizes, and every pair was worn.
+
+Not much. Perhaps for one march. There is red earth in the profile, and there is no red earth within {km=100-700} kilometers of any of our sites. Where do these come from?
+
+= sup_crates
+site s station|warehouse
+site q any
+cast a supply s
+cast b supply q
+- 0 a>b | Shipment {s1=1000-9999}
+With the next transport: {n1=10-60} plates, {n2=2-9} breakers, {n3=40-200} meters of cable, {n4=1-4} door drives.
+
+The door drives are used ones. They come from {q2=a site that is not listed anymore|the lower levels of a laboratory|a door that was opened from the wrong side}. I had them cleaned. They still turn by themselves for a moment when they are connected, always in the direction of "shut".
+
+= sup_paper
+site q any
+site h head
+cast a supply q
+cast b supply h
+- 0 a>b | Paper
+We have used {n=400-2000} sheets in this period. I cannot find the reason in our files.
+
+I then found the sheets. They are in the [ceiling of the corridor|space behind the lockers|empty bunk], in a neat stack, written on both sides in small letters. It is our duty roster for the next {y=4-30} years. I checked the coming week, and it is correct.
+
+= sup_water
+site q any
+cast a provision q
+cast b systems q
+- 0 a>b | Water
+The water tastes of [iron|salt|nothing at all] since {t}. I have boiled it and it still does. The tank is clean, and it is fuller than it was when I closed it.
+
+I use the bottles for now. There are {n=12-90}. Please look at the pipe before I have to open the last one.
+
+= sys_sensor
+site q any
+cast a systems q
+cast b security q
+- 0 a>b | Sensor {s=3-28}
+Sensor {s} reports motion {n=30-400} times each night. I exchanged it. I then took it off the wall and put it in a drawer, and it reports the same.
+
+I have put it into the drawer of your desk, so that you can form your own opinion. Keep the drawer shut. It is quieter then.
+
+= sys_disk
+site q any
+cast a systems q
+cast b command q
+- 0 a>b | Disk of your computer
+The disk was full. I looked for what fills it. It is a recording from the microphone, {h=90-900} hours, and nobody started it.
+
+I listened to some of it. You talk in your sleep, {b}. You talk to somebody, and you leave pauses for the answers. I have deleted it. In the pauses there was nothing, if you want to know.
+
+= sys_door
+site l base|lab|plant
+cast a systems l
+cast b command l
+- 0 a>b | Blast door, level {lv=2-4}
+The door on level {lv} needs {s1=11-19} seconds to close. It needed {s2=7-10} last period. The motor is fine. I measured the gap in the rail, and the corridor is {mm=3-22} millimeters wider than it was.
+
+If this goes on, it will no longer close in {y=40-300} cycles. I do not know how one repairs a corridor.
+
+= sys_test
+site p plant
+cast a systems p
+cast b security p
+- 0 a>b | Test of the rods
+I drop the rods at {later} for a test. Light fails for {sec=4-11} seconds until the batteries take over. Tell your people.
+
+During the last test, all of them had moved one place to the left when the light came back. They had not noticed. Ask them to stay where they are this time, or at least to move to the right.
+
+= let_teacher
+site q any
+site r any
+cast a security q
+cast b security r
+- 0 a>b | You trained me
+You taught me to count the steps to every door. I still do. At {q} it is {n=11-48} from my bunk to the gate. Since last week it is {n} and one.
+
+I am writing to ask what you told us to do in this case. I remember that there was something, and that you said it only once.
+
+= let_promise
+site q any
+site r any
+cast a medical q
+cast b medical r
+- 0 a>b | Between us
+We agreed that one of us would write when it starts. It has started. I recognized it by the fact that I find nothing unusual anymore.
+
+I sleep well. I am content. Please do what we agreed on, and do not wait until I ask you not to.
+
+= let_thanks
+site q any
+site p plant
+cast a command q
+cast b systems p
+- 0 a>b | The light
+On behalf of {q}: the light was steady during the whole of last night. People noticed. They sat together in the corridor under the lamp for longer than necessary and nobody sent them to bed.
+
+It is not usual to thank a power plant. I thought that somebody should know what the other end of the line looks like.
+
+= let_last
+site o outpost
+site q any
+cast a security o
+cast b signals q
+- 0 a>b | From the hill
+From up here I see your lamps. {n=6-20} of them, and the one on the left that flickers. I look at it during my watch. It is the only thing within {km=3-12} kilometers that is not finished with being whatever it is.
+
+Please do not repair it.
+
+= let_reply
+site h head
+site q any
+cast a medical h
+cast b provision q
+- 0 a>b | Your question
+You asked whether they can be reached, those who stand at the wall. Yes. They react to warmth and to their old names, if you have them.
+
+But consider whether you want to. They come back for a few minutes, and they remember everything in between, and then you have to tell them where they are.
+
+= not_kitchen
+site q any
+cast a provision q
+- 0 a>@q | Table
+Food is at six, at twelve and at eighteen. There is a place for everyone. If you find somebody in your place, take another one and say nothing. They do not stay long.
+
+Salt is out. I have asked for it {n=3-9} times.
+
+= not_range
+site b base
+cast a security b
+- 0 a>@b | Range
+Practice for everyone who scored under {pc=70-90}. The targets were exchanged. The new ones have faces. This was not my decision and I do not find it helpful.
+
+If one of them resembles somebody, take the next lane. Do not take it home with you. Two are missing already.
+
+= not_listen
+site l lab
+cast a research l
+- 0 a>@l | Samples
+Samples are moved with two people, one of whom watches the other. Gloves are burned. If a sample is lighter than on its label, it goes back at once. If it is heavier, leave the room and close the door, and do not run, because they follow movement.
+
+Nobody gives them names. Sample {n=1000-9999} had a name, and it learned it.
+
+= res_result
+site l lab
+site h head
+cast a research l
+cast b command h
+- 0 a>b | Series {s=100-999}
+{n=40-900} runs. The result is the same each time, to the last digit that the instrument can show. I then asked a colleague to change the setup without telling me how. The result is the same.
+
+I do not measure a property of the sample. I have begun to suspect that it has understood what we would like to see.
+
+= res_growth
+site l lab
+cast a research l
+cast b medical l
+- 0 a>b | Growth in chamber {c=2-14}
+It has reached the glass. {mm=4-30} millimeters in one night, and it did not grow evenly. It is shaped like the inside of a hand, at the height at which {b} leans on the pane.
+
+I do not want to worry you. Please lean on it somewhere else, so that we have a second value.
+
+= res_request
+site l lab
+site w warehouse|station
+cast a research l
+cast b supply w
+- 0 a>b | Equipment for {l}
+We need {n1=2-8} glass vessels of {n2=20-90} liters, {n3=3-9} locks that can be operated from outside only, and [a scale that measures below zero|a clock that we can trust|a bed with straps, used, size does not matter].
+
+I know how this list reads. We are careful. There were {n4=3-9} of us when this began, and there are still {n4}, if one counts generously.

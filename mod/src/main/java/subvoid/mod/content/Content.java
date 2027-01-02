@@ -187,10 +187,6 @@ public final class Content {
     public static final DeferredBlock<MachineBlock> CONDENSER = facing("condenser", machinery(), Turbines.Condenser::new, Plumbing.ports(Bus.WATER, Side.values()));
     public static final DeferredBlock<MachineBlock> GEOTHERMAL_TAP = facing("geothermal_tap", machinery(), Geothermal::new,
             with(Plumbing.ports(Bus.WATER, Side.NORTH, Side.SOUTH, Side.WEST, Side.EAST), pipe("steam", Bus.STEAM, Flow.OUT, Side.UP), data(Flow.OUT, Side.UP, 6, 6)));
-    public static final DeferredBlock<MachineBlock> REACTOR_CORE = facing("reactor_core", machinery().strength(6, 30), Reactor::new,
-            with(Plumbing.ports(Bus.WATER, Side.NORTH, Side.SOUTH, Side.WEST, Side.EAST, Side.DOWN), pipe("steam", Bus.STEAM, Flow.OUT, Side.UP), data(Flow.BOTH, Side.NORTH, 6, 1)));
-    public static final DeferredBlock<MachineBlock> REACTOR_CHAMBER = facing("reactor_chamber", machinery().strength(6, 30), Reactor.Chamber::new,
-            with(Plumbing.ports(Bus.WATER, Side.NORTH, Side.SOUTH, Side.WEST, Side.EAST, Side.DOWN), pipe("steam", Bus.STEAM, Flow.OUT, Side.UP)));
     /** A reactor that people build in a pool. */
     public static final DeferredBlock<MachineBlock> FUEL_ASSEMBLY = machine("fuel_assembly", () -> new Vessel.AssemblyBlock(machinery().lightLevel(state -> state.getValue(MachineBlock.ACTIVE) ? 9 : 0)));
     public static final DeferredBlock<Vessel.RodBlock> CONTROL_ROD = block("control_rod", () -> new Vessel.RodBlock(machinery(), Block.box(5, 0, 5, 11, 16, 11))), ROD_FRAME = block("rod_frame", () -> new Vessel.RodBlock(machinery(), Block.box(0, 13, 0, 16, 16, 16)));
@@ -203,11 +199,10 @@ public final class Content {
     public static final DeferredBlock<MachineBlock> STEAM_GENERATOR = facing("steam_generator", machinery(), Vessel.SteamGenerator::new, pipe("hot", Bus.HOT_WATER, Flow.IN, Side.WEST), pipe("cooled", Bus.WATER, Flow.OUT, Side.EAST),
             pipe("water", Bus.WATER, Flow.IN, Side.SOUTH), pipe("steam", Bus.STEAM, Flow.OUT, Side.UP), data(Flow.OUT, Side.NORTH, 6, 1));
     /** Everything in a steam plant. */
-    static final List<DeferredBlock<? extends Block>> STEAM = List.of(GEOTHERMAL_TAP, REACTOR_CORE, REACTOR_CHAMBER, FUEL_ASSEMBLY, CONTROL_ROD, ROD_FRAME, ROD_DRIVE, VESSEL_INLET, VESSEL_OUTLET, STEAM_GENERATOR, HOT_WATER_PIPE, STEAM_TURBINE, CONDENSER, WATER_PUMP, WATER_TANK, WATER_PIPE, STEAM_PIPE, WATER_VALVE, STEAM_VALVE, STEAM_VENT);
+    static final List<DeferredBlock<? extends Block>> STEAM = List.of(GEOTHERMAL_TAP, FUEL_ASSEMBLY, CONTROL_ROD, ROD_FRAME, ROD_DRIVE, VESSEL_INLET, VESSEL_OUTLET, STEAM_GENERATOR, HOT_WATER_PIPE, STEAM_TURBINE, CONDENSER, WATER_PUMP, WATER_TANK, WATER_PIPE, STEAM_PIPE, WATER_VALVE, STEAM_VALVE, STEAM_VENT);
 
-    /** What goes into the grid of a reactor. */
-    public static final DeferredItem<Item> FUEL_ROD = ITEMS.registerSimpleItem("fuel_rod", new Item.Properties().durability(1000)), SPENT_FUEL_ROD = ITEMS.registerSimpleItem("spent_fuel_rod", new Item.Properties().stacksTo(1)),
-            WATER_CHANNEL = ITEMS.registerSimpleItem("water_channel"), HEAT_SPREADER = ITEMS.registerSimpleItem("heat_spreader"), NEUTRON_REFLECTOR = ITEMS.registerSimpleItem("neutron_reflector");
+    /** What goes into the fuel of a reactor, and what is left of it. */
+    public static final DeferredItem<Item> FUEL_ROD = ITEMS.registerSimpleItem("fuel_rod", new Item.Properties().durability(1000)), SPENT_FUEL_ROD = ITEMS.registerSimpleItem("spent_fuel_rod", new Item.Properties().stacksTo(1));
 
     public static final DeferredBlock<MachineBlock> GEARBOX = facing("gearbox", machinery(), Machines.Gears::gearbox,
             shaft("back", Flow.BOTH, Side.SOUTH), shaft("front", Flow.BOTH, Side.NORTH));
@@ -300,7 +295,6 @@ public final class Content {
 
     public static final Supplier<MenuType<PartsMenu>> PARTS_MENU = MENUS.register("parts", () -> IMenuTypeExtension.create(PartsMenu::new));
     public static final Supplier<MenuType<CellMenu>> CELL_MENU = MENUS.register("cells", () -> IMenuTypeExtension.create(CellMenu::new));
-    public static final Supplier<MenuType<ReactorMenu>> REACTOR_MENU = MENUS.register("reactor", () -> IMenuTypeExtension.create(ReactorMenu::new));
     public static final Supplier<MenuType<LockMenu>> LOCK_MENU = MENUS.register("lock", () -> IMenuTypeExtension.create(LockMenu::new));
 
     /** Which stored disk an item stands for. */

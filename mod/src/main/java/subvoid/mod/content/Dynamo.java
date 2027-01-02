@@ -20,11 +20,11 @@ import subvoid.api.RotationSpec;
  */
 final class Dynamo extends Machines.Turning {
     /** Most load from its best speed on, in proportion to the speed below that, and what it takes to turn it alone, in stress units for each turn a minute. */
-    static final double TORQUE = 80, BEST = 240, DRAG = 1;
+    static final double TORQUE = 800, BEST = 240, DRAG = 1;
     /** What it makes of one stress unit, in milliwatts. A motor needs 111 for one. */
     static final double YIELD = 100;
-    /** As much as a wire carries. */
-    static final long MOST = 2_000_000;
+    /** Ten times what a usual wire carries. */
+    static final long MOST = 20_000_000;
     /** Share of what the shafts can give that it leaves alone, and of the rest that it takes more each tick. Several on one shaft must not take the same twice. */
     private static final double RESERVE = 0.05, STEP = 0.125;
 
