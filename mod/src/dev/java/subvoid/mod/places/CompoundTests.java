@@ -50,6 +50,7 @@ import subvoid.mod.content.Locker;
 import subvoid.mod.content.MachineBlock;
 import subvoid.mod.content.MachineBlockEntity;
 import subvoid.mod.content.Structures;
+import subvoid.mod.content.Transformer;
 import subvoid.mod.guard.Guard;
 import subvoid.mod.wiring.WireStorage;
 import subvoid.sim.net.Net;
@@ -65,6 +66,8 @@ public final class CompoundTests {
     private static final int REPORTS = 3000;
     /** Ticks until the reactor makes power again after people come back. */
     private static final int BACK = 1200;
+    /** Ticks that the dynamos need to fill half of the empty transformers. */
+    private static final int DRAWN = 120;
     /** How far the floor of a car is under its pulley on the upper floor. */
     private static final int LIFTED = 5;
 
@@ -345,6 +348,13 @@ public final class CompoundTests {
             t.assertTrue(lost.isEmpty(), "Computers without an address: " + lost);
             t.assertValueEqual(nets.size(), 1 + plan.spots().stream().mapToInt(Deep::level).max().orElseThrow(), "networks behind the dish");
             checkReactor(t, machines(level, chunks));
+            // The other sites of a group would take all that its transformers hold
+            only(machines(level, chunks), Content.TRANSFORMER.get()).forEach(transformer -> ((Transformer) transformer).stored(0));
+        }).thenIdle(kind == CompoundKind.PLANT ? DRAWN : 0).thenExecute(() -> {
+            if (kind != CompoundKind.PLANT) return;
+            List<Integer> watts = readings(machines(level, chunks), Content.DYNAMO.get()).stream().map(reading -> Integer.parseInt(reading.substring(0, reading.indexOf(' ')).replace(",", ""))).sorted().toList();
+            LOG.info("PLACES the plant makes {} W", watts);
+            t.assertTrue(watts.stream().mapToInt(each -> each).sum() >= 60_000, "The plant is too weak: " + watts);
             // People go away and come back
             for (ChunkPos chunk : chunks) level.setChunkForced(chunk.x, chunk.z, false);
         }).thenWaitUntil(() -> {
@@ -388,8 +398,10 @@ public final class CompoundTests {
         List<String> core = readings(machines, Content.VESSEL_OUTLET.get()), rods = readings(machines, Content.ROD_DRIVE.get()), dynamos = readings(machines, Content.DYNAMO.get());
         String status = watch(machines).disks().getFirst().contents().getOrDefault("home/status", "");
         LOG.info("PLACES the reactor: {}, rods {}, dynamo {}, pumps {}, tanks {}, status {}", core, rods, dynamos, readings(machines, Content.WATER_PUMP.get()), readings(machines, Content.WATER_TANK.get()), status.replace("\n", " | "));
-        t.assertTrue(dynamos.size() == 1 && !dynamos.getFirst().startsWith("0 W"), "The dynamo makes nothing: " + dynamos);
-        t.assertTrue(status.contains("normal") && !status.contains("Rods    0 %"), "Its computer does not watch it: " + status);
+        // One under the ground, and two in each of the two houses
+        t.assertTrue(dynamos.size() == 5 && dynamos.stream().noneMatch(dynamo -> dynamo.contains(" 0 rpm")) && dynamos.stream().filter(dynamo -> !dynamo.startsWith("0 W")).count() >= 3, "The dynamos make nothing: " + dynamos);
+        // Nobody uses all of it, so the rods can be in for a moment
+        t.assertTrue(status.contains("normal") && !status.contains("Power   0 W"), "Its computer does not watch it: " + status);
     }
 
     /** The computer lets the rods fall in when nothing cools the reactor any more. */

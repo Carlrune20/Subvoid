@@ -1,0 +1,30 @@
+{
+  "variants": {
+    "facing=up": {
+      "model": "subvoid:block/red_marker_light"
+    },
+    "facing=down": {
+      "model": "subvoid:block/red_marker_light",
+      "x": 180
+    },
+    "facing=north": {
+      "model": "subvoid:block/red_marker_light",
+      "x": 90
+    },
+    "facing=south": {
+      "model": "subvoid:block/red_marker_light",
+      "x": 90,
+      "y": 180
+    },
+    "facing=west": {
+      "model": "subvoid:block/red_marker_light",
+      "x": 90,
+      "y": 270
+    },
+    "facing=east": {
+      "model": "subvoid:block/red_marker_light",
+      "x": 90,
+      "y": 90
+    }
+  }
+}

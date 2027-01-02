@@ -19,6 +19,7 @@ import subvoid.api.BlockKey;
 import subvoid.api.PortKey;
 import subvoid.api.PowerResult;
 import subvoid.api.PowerSpec;
+import subvoid.mod.grid.Grid;
 import subvoid.mod.wiring.LevelNetwork;
 import subvoid.sim.BusNetwork;
 
@@ -28,6 +29,10 @@ public final class CellBank extends Machines.Lasting {
 
     /** Light from as many charged crystals as fit. Lithium cells only have small lamps. */
     static final int BRIGHTEST = 9;
+
+    /** How full a sealed one is kept, how fast it fills again in milliwatts, and how many times as fast as usual it runs out without the grid. */
+    private static final double KEPT = 0.8;
+    private static final long CHARGES = 500_000, SHARED = 4;
 
     public final PowerCell kind;
     private final Cells cells;
@@ -123,7 +128,14 @@ public final class CellBank extends Machines.Lasting {
     @Override
     public void powered(String port, PowerResult result) {
         flow = result.charged();
-        if (flow == 0 || sealed) return;
+        if (sealed) {
+            Boolean fed = level instanceof ServerLevel server ? Grid.of(server).feeds(worldPosition) : null;
+            // The cable under the site keeps it full. Without that it has to do for everyone, and does not last
+            if (fed == null || fed && PowerCell.stored(cells.getItems()) >= PowerCell.capacity(cells.getItems()) * KEPT) return;
+            if (fed) flow = CHARGES;
+            else flow *= SHARED;
+        }
+        if (flow == 0) return;
         PowerCell.flow(cells.getItems(), flow);
         refresh();
     }
