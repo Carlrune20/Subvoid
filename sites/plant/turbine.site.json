@@ -423,7 +423,7 @@
     "21 2 2": {"name":"south","target":"script"},
     "24 3 5": {"gear":"basic_large_cogwheel"},
     "24 4 4": {"gear":"basic_small_cogwheel"},
-    "5 6 12": {"/etc/motd":"Turbine hall\nUnit 1  stopped\nUnit 2  stopped, on turning gear\nUnit 3  sold\n","/home/shift":"We were told to stop them for a week and to keep them warm.\nThen we were told to stop keeping them warm.\nThe batteries carry the lights. Do not plug in the kettle.\n  {name:d}\n","archive":"work_machines","name":"turbines"},
+    "5 6 12": {"/etc/motd":"Turbine hall\nUnit 1  stopped\nUnit 2  stopped, on turning gear\nUnit 3  removed by order of the group\n","/home/shift":"We were told to stop them for a week and to keep them warm.\nThen we were told to stop keeping them warm.\nThe batteries carry the lights. No other loads.\n  {name:d}\n","archive":"work_machines","name":"turbines"},
     "17 10 6": {"gears":"5b:basic_small 2b:basic_large 2f:basic_small 5f:basic_large"},
     "18 10 6": {"name":"shift"},
     "16 11 5": {"cells":"4","charge":"80","sealed":"true"},

@@ -16,7 +16,7 @@ import java.util.Set;
 public record Mail(long time, Member from, long site, Duty duty, String to, String text) {
     /** Instead of a site: the whole group. */
     public static final long ALL = Long.MIN_VALUE;
-    static final Comparator<Mail> ORDER = Comparator.comparingLong(Mail::time).thenComparing(mail -> mail.from.handle());
+    public static final Comparator<Mail> ORDER = Comparator.comparingLong(Mail::time).thenComparing(mail -> mail.from.handle());
 
     /** Whether a computer at a site has it. It keeps those that were sent from there, too.
      * @param duties of those who work at it, or none for a computer that everyone uses
