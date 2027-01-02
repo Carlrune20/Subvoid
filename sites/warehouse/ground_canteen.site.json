@@ -141,7 +141,7 @@
   "settings": {
     "2 1 1": {"cells":"4","charge":"90","sealed":"true"},
     "3 1 1": {"cells":"4","charge":"90","sealed":"true"},
-    "3 2 6": {"/etc/motd":"{site}, canteen\nWhat is in the refrigerator has names on it. Read them.\n","/home/board":"For sale: boots, worn once. Ask {name:a}.\n\nWhoever took my rations from the locker: I counted them.  {name:b}\n\nCards on Friday, if the generator lasts.\n","archive":"cage","name":"canteen"},
+    "3 2 6": {"/etc/motd":"{site}, canteen\nOne ration for each name on the list. Nothing for names that are not.\n","/home/board":"Boots, one pair, no longer needed. Collect from {name:a}.\n\nTwo rations are missing from my locker. I have the count and the hours.  {name:b}\n\nLights out at 2100. Anyone seen after that is logged.\n","archive":"cage","name":"canteen"},
     "5 3 1": {"limit":"1800"}
   }
 }

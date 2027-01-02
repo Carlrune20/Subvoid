@@ -25,7 +25,10 @@
     "S": "subvoid:steel_i_beam[axis=z,turned=false]",
     "p": "subvoid:ceiling_strip_fixture[active=false,face=ceiling,facing=north,glass=whole]",
     "y": "subvoid:cable_tray[axis=z]",
-    "u": "subvoid:corrugated_steel[axis=z]"
+    "u": "subvoid:corrugated_steel[axis=z]",
+    "R": "subvoid:router[active=false,facing=north]",
+    "T": "subvoid:steel_i_beam[axis=y,turned=false]",
+    "D": "subvoid:dish[active=false,facing=south]"
   },
   "layers": [
     [
@@ -74,7 +77,7 @@
       "        ",
       "        ",
       "        ",
-      "   n    ",
+      "   n R  ",
       "        ",
       "s       ",
       "cccccccc"
@@ -177,7 +180,7 @@
       "        ",
       "ffffffff",
       "uuuuuuuu",
-      "uuuuuuuu",
+      "uuuuuTuu",
       "uuuuuuuu",
       "uuuuuuuu"
     ],
@@ -195,7 +198,7 @@
       "uuuuuuuu",
       "        ",
       "        ",
-      "        ",
+      "     D  ",
       "        "
     ]
   ],
@@ -210,7 +213,11 @@
     {"type":"subvoid:red_wire","from":"4 7 11 power","to":"6 1 12 power","stops":[],"path":[[31,63,92],[31,63,111],[48,63,111],[48,32,111],[47,32,111],[47,8,111],[51,8,111],[51,8,104]]},
     {"type":"subvoid:data_wire","from":"3 2 11 data","to":"6 1 12 data","stops":[],"path":[[32,16,94],[32,16,96],[32,8,96],[47,8,96],[47,8,104],[52,8,104]]},
     {"type":"subvoid:data_wire","from":"6 3 13 data","to":"4 7 11 data","stops":[],"path":[[51,23,110],[51,23,111],[56,23,111],[56,32,111],[49,32,111],[49,63,111],[49,63,92],[40,63,92]]},
-    {"type":"subvoid:data_wire","from":"4 7 11 data","to":"3 2 11 data","stops":[],"path":[[40,63,92],[40,63,111],[40,55,111],[40,55,112],[40,48,112],[40,48,111],[40,8,111],[40,8,96],[40,16,96],[40,16,94],[32,16,94]]}
+    {"type":"subvoid:data_wire","from":"4 7 11 data","to":"3 2 11 data","stops":[],"path":[[40,63,92],[40,63,111],[40,55,111],[40,55,112],[33,55,112],[33,48,112],[33,48,111],[33,8,111],[33,8,96],[33,16,96],[33,16,94],[32,16,94]]},
+    {"type":"subvoid:red_wire","from":"4 7 11 power","to":"5 2 11 power","stops":[],"path":[[31,63,92],[31,63,93],[39,63,93],[39,63,111],[39,55,111],[39,55,112],[39,48,112],[39,48,111],[39,8,111],[39,8,96],[39,16,96],[39,16,91]]},
+    {"type":"subvoid:red_wire","from":"5 2 11 power","to":"5 9 13 power","stops":[],"path":[[39,16,91],[39,17,91],[39,17,96],[41,17,96],[41,8,96],[41,8,111],[41,48,111],[41,48,112],[41,55,112],[41,55,111],[41,63,111],[41,63,103],[41,72,103],[45,72,103]]},
+    {"type":"subvoid:data_wire","from":"4 7 11 data","to":"5 2 11 1","stops":[],"path":[[40,63,92],[40,63,93],[47,63,93],[47,63,111],[47,55,111],[47,55,112],[47,48,112],[42,48,112],[42,48,111],[42,8,111],[42,8,96],[42,16,96],[41,16,96]]},
+    {"type":"subvoid:data_wire","from":"5 2 11 4","to":"5 9 13 data","stops":[],"path":[[47,16,96],[46,16,96],[46,8,96],[46,8,111],[46,48,111],[46,48,112],[46,55,112],[42,55,112],[42,55,111],[42,63,111],[42,63,103],[42,72,103]]}
   ],
   "markers": {
     "data": {"kind":"link","at":[4,7,3]},
@@ -223,6 +230,8 @@
     "3 1 1": {"cells":"4","charge":"80","sealed":"true"},
     "6 1 12": {"code":"{code:store}","name":"store"},
     "3 1 13": {"locked":"true"},
-    "3 2 11": {"/etc/motd":"{site}, unmanned depot\nWhoever comes by writes in /home/log. Letters are in /home/mail,\nlists of the stock in /home/lists. To find something in there:\ncat /home/log/* | grep truck\n","/home/notes":"Leave the batteries alone. The generator is only for when they are\nempty, and a full tank lasts ten minutes.\nBring fuel cans back. {name:b} keeps leaving them in the hall.\n\nThe second locker is bolted because someone keeps helping themselves to the food.\nYou know who you are. The wrench is with me.\n  {name:a}\n","archive":"store","name":"depot"}
+    "3 2 11": {"/etc/motd":"{site}, unmanned depot\nWhoever comes by writes in /home/log. Letters are in /home/mail,\nlists of the stock in /home/lists. To find something in there:\ncat /home/log/* | grep truck\n","/home/notes":"Leave the batteries alone. The generator is only for when they are\nempty, and a full tank lasts ten minutes.\nReturn every fuel can. {name:b} was written up for the last one.\n\nThe second locker is bolted. Rations were taken from it twice.\nThe wrench is with me. A third time goes to the warden.\n  {name:a}\n","archive":"store","name":"depot"},
+    "5 2 11": {"/etc/network":"place {place}\n1 10.{region}.0.1/24 surface\n","name":"router-0"},
+    "5 9 13": {"network":"{group}"}
   }
 }

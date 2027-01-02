@@ -13,6 +13,7 @@ import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.resources.ResourceKey;
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.RandomizableContainer;
 import net.minecraft.world.level.ChunkPos;
@@ -67,8 +68,10 @@ final class PartPiece extends StructurePiece {
     private final int depth;
     /** The second number of all addresses in the building. */
     private final int region;
+    /** Its place in the {@link Atlas}, or {@link Atlas#NOWHERE}. */
+    private final long site;
 
-    PartPiece(String name, BlockPos origin, int quarters, int wall, long seed, int strength, int depth, int region) {
+    PartPiece(String name, BlockPos origin, int quarters, int wall, long seed, int strength, int depth, int region, long site) {
         super(Places.PART.get(), 0, box(origin, Part.get(name).size(), quarters));
         this.name = name;
         this.origin = origin;
@@ -78,6 +81,7 @@ final class PartPiece extends StructurePiece {
         this.strength = strength;
         this.depth = depth;
         this.region = region;
+        this.site = site;
     }
 
     PartPiece(StructurePieceSerializationContext context, CompoundTag tag) {
@@ -90,6 +94,7 @@ final class PartPiece extends StructurePiece {
         strength = Math.clamp(tag.getInt("strength"), Puzzle.EASIEST, Puzzle.HARDEST);
         depth = tag.getInt("depth");
         region = tag.getInt("region");
+        site = tag.contains("site") ? tag.getLong("site") : Atlas.NOWHERE;
     }
 
     @Override
@@ -102,16 +107,21 @@ final class PartPiece extends StructurePiece {
         tag.putInt("strength", strength);
         tag.putInt("depth", depth);
         tag.putInt("region", region);
+        tag.putLong("site", site);
     }
 
     String part() { return name; }
 
-    private Story story() { return new Story(seed, strength, name.substring(0, name.indexOf('/')).replace("_deep", ""), depth, region); }
+    /** The id of the place that it belongs to, or {@link Atlas#NOWHERE}. */
+    long site() { return site; }
+
+    /** @param now the time of the world, in ticks */
+    private Story story(ServerLevel level, long now) { return new Story(seed, strength, Groups.of(level).home(site, seed, name.substring(0, name.indexOf('/')).replace("_deep", ""), now), depth, region); }
 
     /** Every machine, as it will be. */
-    void machines(MachineReader reader) {
+    void machines(ServerLevel level, MachineReader reader) {
         Part part = Part.get(name);
-        Story story = story();
+        Story story = story(level, level.getDayTime());
         for (Part.Placed block : part.blocks()) if (block.state().getBlock() instanceof MachineBlock) reader.read(world(block.at()), block.state(), block.settings() == null ? new CompoundTag() : story.settings(block.settings()), block.at().equals(part.links().get(Part.BELOW)) ? depth + 1 : depth);
     }
 
@@ -134,7 +144,7 @@ final class PartPiece extends StructurePiece {
     public void postProcess(WorldGenLevel world, StructureManager structures, ChunkGenerator generator, RandomSource random, BoundingBox reach, ChunkPos chunk, BlockPos middle) {
         Part part = Part.get(name);
         Rotation rotation = Rotation.values()[quarters];
-        Story story = story();
+        Story story = story(world.getLevel(), world.dayTime());
         Map<BlockKey, String> notes = notes(part, story);
         for (Part.Placed block : part.blocks()) {
             BlockPos pos = world(block.at());
@@ -148,7 +158,7 @@ final class PartPiece extends StructurePiece {
         for (Part.Mark spawn : part.spawns()) {
             BlockPos pos = world(spawn.at());
             boolean leader = spawn.name().equals(LEADER);
-            if (reach.isInside(pos) && (leader || new Random(luck(pos)).nextInt(100) < (Deep.under(name) ? GUARDED_DEEP : GUARDED))) Guard.post(world, pos, leader);
+            if (reach.isInside(pos) && (leader || new Random(luck(pos)).nextInt(100) < (Deep.under(name) ? GUARDED_DEEP : GUARDED))) Guard.post(world, pos, leader, site);
         }
     }
 

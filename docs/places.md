@@ -42,15 +42,17 @@ The first level is where people arrived and rested: a reception, a cafeteria, a 
 - The reactor under a power plant runs when a player finds it, and looks after itself. Its fuel stands in a pool of water with walls of glass, and control rods hang between it. A service
   on the computer in the hall moves them: deeper the hotter the fuel is, and all the way in when the water gets too hot or runs low. Four turbines drive a dynamo of about 1,800 W, which fills
   the batteries of the pumps and of the drive that holds the rods. Without power the rods fall in. The service writes the numbers to `/home/status`, where the info screens in the
-  hall, the control room and the reception get them. `cat /home/start` there says how to do it by hand. See [power plants](power-plants.md#reactor-in-a-pool).
+  hall, the control room and the reception get them. `cat /home/start` there says how to do it by hand. See [power plants](power-plants.md#reactor).
 
 ## Computers
 
 Every room where someone worked has a computer with about 40 files: mail, a log for each day, and papers that fit the room. `Desk.java` writes them, from the job in the `archive`
-setting: `work_office`, `work_front`, `work_kitchen`, `work_science`, `work_machines`, `work_guards`, `work_medical` or `work_gate`. Files that the site has itself stay.
+setting: `work_office`, `work_front`, `work_kitchen`, `work_science`, `work_machines`, `work_guards`, `work_medical` or `work_gate`. Files that the site has itself stay. Logs are called `cycle-` and the number of the day.
+
+Mail and logs [keep coming](groups.md#while-people-play) while someone is near. `{site}` in a text is what the place is and its name, `{mark}` the name alone, `{area}` where it is and `{group}` who it belongs to.
 
 Each level has its own data wires, and a [router](networks.md) at every way down joins it to the next one. The house with the first stairs also has the router of the ground, with a dish on
-its roof for other places. What a computer has in `/share` can be fetched from anywhere, and some of it helps with the codes. Every minute or so its computers send a report to the one named `gate-` and the number of the level, in the room with the batteries, which puts
+its roof for the other places of its group. Outposts, stations, airfields and warehouses have a router and a dish too. What a computer has in `/share` can be fetched from anywhere, and some of it helps with the codes. Every minute or so its computers send a report to the one named `gate-` and the number of the level, in the room with the batteries, which puts
 them together in `/home/reports`. The info screens in the reception and the control room get theirs from there. All names are different in one place: `{level}` in a name or a text is
 the number of the level.
 
@@ -59,7 +61,7 @@ Info screens are `screen` blocks over a `rack_case` with a script in `/etc/start
 ## Changing them
 
 `CompoundKind.java` says which pieces each place has and how they stand. The pieces are in `sites/<name of the place>`, and markers, codes and loot work as in the
-warehouses. A new folder in `sites` becomes part of the mod by itself. `{mark}` in a text is a letter and a number that belong to the place, as in `Outpost {mark}`.
+warehouses. A new folder in `sites` becomes part of the mod by itself. `{mark}` in a text is the name of the place, as in `Outpost {mark}`.
 
 Levels under the ground are planned by `Level.java`, from the areas and rooms that `CompoundKind.java` lists. A room in a `_deep` folder can have any size that is a multiple of four, with
 a doorway of 2 by 3 blocks in the middle of each side and the `link` markers on a lamp in the middle of its ceiling. Corridors are not pieces: `wide_` and `narrow_` in the same folder are cross

@@ -256,7 +256,7 @@ public final class GuardTests {
     @GameTest(template = "empty", batch = "guard_post")
     public static void guardsComeWithBuildings(GameTestHelper t) {
         BusTests.floor(t);
-        for (int i = 0; i < 5; i++) Guard.post(t.getLevel(), t.absolutePos(new BlockPos(3 + 2 * i, 2, 8)), i == 2);
+        for (int i = 0; i < 5; i++) Guard.post(t.getLevel(), t.absolutePos(new BlockPos(3 + 2 * i, 2, 8)), i == 2, Guard.NOWHERE);
         t.startSequence().thenIdle(10).thenExecute(() -> {
             List<Guard> all = t.getEntities(Guards.GUARD.get());
             t.assertTrue(all.size() == 5 && all.stream().filter(Guard::leader).count() == 1, "There are " + all.size() + " with " + all.stream().filter(Guard::leader).count() + " leaders");
